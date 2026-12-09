@@ -1,10 +1,11 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import { ToolsFindMailboxByIdService } from '@app/tools/mailbox/application/find/tools-find-mailbox-by-id.service.js';
 import {
   MAILBOX_READER_ERROR_CODE,
   MailboxCatalogProviders,
   MailboxReaderError,
+  type MailboxOutboundConnection,
   type MailboxOutboundProvider,
 } from '@aurora/modules/mailbox/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
@@ -98,29 +99,76 @@ export class ToolsMailboxSenderService {
         from: mailbox.senderName
           ? { name: mailbox.senderName, address: mailbox.address }
           : mailbox.address,
-        to: mail.to,
-        cc: mail.cc,
-        bcc: mail.bcc,
-        replyTo: mail.replyTo,
-        subject: mail.subject,
-        text: mail.text,
-        html: mail.html,
-        attachments: mail.attachments,
+        ...this.mailFields(mail),
       });
     } catch (error) {
-      if (error instanceof MailboxReaderError) throw error;
-
-      // A library error can quote the server's reply or the envelope: only a category survives,
-      // and no `cause`.
-      const code = (error as { code?: unknown }).code;
-      throw new MailboxReaderError(
-        code === 'EAUTH'
-          ? MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS
-          : MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
-        code === 'EAUTH'
-          ? 'The outbound provider rejected the credentials'
-          : 'The outbound provider did not accept the message',
-      );
+      throw toSenderError(error);
     }
   }
+
+  /**
+   * The stateless unsaved test: sends through a transport built from `connection` for this call
+   * only, under a unique name that `finally` removes, so it never reads, replaces or alters the
+   * `tools-mailbox-<id>` transporter or fingerprint of a stored mailbox. Sends from the given
+   * address, with no display name (no record exists), and fails visibly when the platform mailer
+   * is disabled. Nothing is persisted.
+   *
+   * @rule BR-TOOLS-MAILBOX-004
+   * @rule BR-TOOLS-MAILBOX-006
+   */
+  async sendUnsaved(
+    connection: MailboxOutboundConnection,
+    mail: ToolsMailboxOutgoingMail,
+  ): Promise<void> {
+    if (!this.mailerService) throw new ToolsMailboxMailerDisabledException();
+
+    const transporterName = `tools-mailbox-unsaved-${randomUUID()}`;
+
+    this.mailerService.addTransporter(
+      transporterName,
+      this.mailboxProviders.outboundDescriptor(connection.provider).createTransport(connection),
+    );
+
+    try {
+      await this.mailerService.sendMail({
+        transporterName,
+        from: connection.address,
+        ...this.mailFields(mail),
+      });
+    } catch (error) {
+      throw toSenderError(error);
+    } finally {
+      this.mailerService.removeTransporter(transporterName);
+    }
+  }
+
+  // Fields are forwarded one by one: a `from` smuggled into the mail never reaches the mailer.
+  private mailFields(mail: ToolsMailboxOutgoingMail) {
+    return {
+      to: mail.to,
+      cc: mail.cc,
+      bcc: mail.bcc,
+      replyTo: mail.replyTo,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      attachments: mail.attachments,
+    };
+  }
+}
+
+// A library error can quote the server's reply or the envelope: only a category survives, and no
+// `cause`.
+function toSenderError(error: unknown): MailboxReaderError {
+  if (error instanceof MailboxReaderError) return error;
+
+  const code = (error as { code?: unknown }).code;
+  return new MailboxReaderError(
+    code === 'EAUTH'
+      ? MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS
+      : MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+    code === 'EAUTH'
+      ? 'The outbound provider rejected the credentials'
+      : 'The outbound provider did not accept the message',
+  );
 }

@@ -63,7 +63,7 @@ prompts.
 
 | Field                   | Type          | Effect                                                                                                                                                                                         |
 | ----------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `widget.tab`            | string        | Tab id. Fields sharing `tab` render in the same tab panel. **View mode only.**                                                                                                                 |
+| `widget.tab`            | string        | Tab id. Fields sharing `tab` render in the same tab panel. On a `grid-elements-manager` / `grid-select-multiple-elements` relation it puts that relation section in the tab (a relation tab holds only relations). **View mode only.** |
 | `widget.group`          | string        | Section id. Fields sharing `group` render under a common section title + separator. **Both modes.**                                                                                            |
 | `widget.detailSort`     | number        | Ascending order within group. Default `Infinity`.                                                                                                                                              |
 | `widget.isDetailHidden` | boolean       | Hides field from the form.                                                                                                                                                                     |
@@ -182,6 +182,13 @@ Has any field with `tab`?
 **Critical**: `tab` is **ignored in dialog mode** (too little space) — `form-body.eta` computes
 `useFormTabs = hasFormTabs && !isDialog`.
 
+**Relation sections in tabs**: a `grid-elements-manager` or `grid-select-multiple-elements` property
+with `widget.tab` renders its section card INSIDE that tab (the detail shell projects it into the
+form), beside the tabs of plain fields. Rules to audit against: a relation tab holds ONLY relation
+sections (mixing fields and a relation in one tab fails generation); relation tabs appear in edit mode only; the form opens on the first tab with
+fields; the tab order and label follow the same `detailSort` / `<bc>.<mod>.<TabPascal>` rules as
+field tabs. A relation WITHOUT `widget.tab` stays a card below the form.
+
 Every branch of this tree — the whole form when there are no groups, each `<section hlmCard>` group
 block, and each tab's content — renders `FORM_GRID_CLASS`, and each one's field list gets its own
 independent `applyAutoExpand` pass (see Grid section above).
@@ -238,7 +245,7 @@ This skill runs inside `aurora-catalyst-prototype`. When composing or auditing h
 ### Protocol
 
 1. **Resolve input**. Accept one of:
-   - A `.aurora.yaml` schema excerpt
+   - A `.module.yaml` schema excerpt
    - A TypeScript `.types.ts` interface
    - A free-form brief (list of fields + types + intent) If the input lacks field types or counts,
      STOP and ASK.

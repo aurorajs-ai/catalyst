@@ -39,7 +39,7 @@ Files to touch:
 - packages/core-back/src/domain/decorators/
 - packages/cli/src/templates/codegen/backend/@api/
 - backend/src/@api/iam/shared/
-- cliter/
+- blueprint/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

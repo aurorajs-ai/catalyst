@@ -1,0 +1,1 @@
+ALTER TABLE "o_auth_application" DROP COLUMN "is_master";

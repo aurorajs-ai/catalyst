@@ -35,10 +35,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
     vi.clearAllMocks();
     sequence.length = 0;
     findByIdService.main.mockResolvedValue(heldInvoice);
-    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id: code === 'BLOCKED' ? BLOCKED_ID : APPROVED_ID,
-      code,
-    }));
+    stateReader.findStateByCode.mockImplementation(
+      async (_entityType: string, _field: string, code: string) => ({
+        id: code === 'BLOCKED' ? BLOCKED_ID : APPROVED_ID,
+        code,
+      }),
+    );
     stateMover.main.mockImplementation(async () => {
       sequence.push('move');
       return { invoice: releasedInvoice };
@@ -186,8 +188,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
   });
 
   it('fails when APPROVED is not configured', async () => {
-    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) =>
-      code === 'BLOCKED' ? { id: BLOCKED_ID, code } : null,
+    stateReader.findStateByCode.mockImplementation(
+      async (_entityType: string, _field: string, code: string) =>
+        code === 'BLOCKED' ? { id: BLOCKED_ID, code } : null,
     );
 
     await expect(service.main({ invoiceId: INVOICE_ID, isAutomatic: true })).rejects.toThrow(

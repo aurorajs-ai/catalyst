@@ -14,4 +14,4 @@ steps:
     text: Pulsa el título de una columna para ordenar. El menú de los tres puntos de cada fila permite editarla o eliminarla.
   - target: help
     title: Ayuda
-    text: Abre el manual de esta pantalla. Desde ahí también puedes repetir este recorrido cuando quieras.
+    text: "Abre la ayuda: el manual de esta pantalla o, si no tiene, el buscador del manual. Desde ahí también puedes repetir este recorrido cuando quieras."

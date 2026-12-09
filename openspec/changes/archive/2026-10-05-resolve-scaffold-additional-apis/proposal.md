@@ -1,6 +1,6 @@
 ## Why
 
-Backlog task **T-175**. Fourteen `additionalApis` declared in `cliter/*.aurora.yaml` still ship the
+Backlog task **T-175**. Fourteen `additionalApis` declared in `blueprint/*.aurora.yaml` still ship the
 CLI scaffold body `TODO: implement business logic` (measured 2026-10-05; 4 of the original 18 were
 implemented by other tasks and `check-password-me` no longer exists). They answer with empty data
 (`[]`, `true`) behind real permissions, their invented contracts (`query, constraint -> [Entity]!`,
@@ -79,8 +79,8 @@ None.
 
 ## Impact
 
-- **YAML**: `cliter/business-partner-portal/{partner-contact,supplier-document}.aurora.yaml`,
-  `cliter/common/country.aurora.yaml`, `cliter/iam/{account,tenant,role}.aurora.yaml`.
+- **YAML**: `blueprint/business-partner-portal/{partner-contact,supplier-document}.aurora.yaml`,
+  `blueprint/common/country.aurora.yaml`, `blueprint/iam/{account,tenant,role}.aurora.yaml`.
 - **Backend**: `@app`/`@api` of `business-partner-portal/{partner-contact,supplier-document}`,
   `common/country`, `iam/{account,tenant,role}`; `business-partner-portal.seed.ts`;
   `@api/graphql.ts` (regenerated); new e2e under `backend/test/acceptance/business-partner-portal/`.

@@ -13,6 +13,7 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { hlmMuted } from '@spartan-ng/helm/typography';
 import type { Table } from '@tanstack/angular-table';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
 
 @Component({
   selector: 'au-table-pagination',
@@ -128,7 +129,7 @@ import type { Table } from '@tanstack/angular-table';
 })
 export class TablePagination<T> {
   readonly table = input.required<Table<T>>();
-  readonly pageSizes = input<number[]>([5, 10, 20, 10000]);
+  readonly pageSizes = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
   /**
    * When true, hides the row-selection count and shows only the total row count.
    * Use for read-only tables (e.g. report viewer) that have no row selection.

@@ -126,7 +126,7 @@ const CONTACT_ROLE_ID = randomUUID(); // no backing row needed — see header co
 // T-200: `legalEntityIds` is now required (min 1) on every create-business-partner payload
 // (widget `multiple-select`, `nullable: false`). One shared legal-entity row, seeded in
 // `beforeAll`, is referenced by every scenario below — the pivot's own FK columns both carry
-// `avoidConstraint: true` (see business-partner.aurora.yaml), so `country_id` needs no backing
+// `avoidConstraint: true` (see business-partner.module.yaml), so `country_id` needs no backing
 // `common_country` row either.
 const S_LEGAL_ENTITY_ID = randomUUID();
 const S_COUNTRY_ID = randomUUID(); // no backing row needed — legal_entity.country_id has no FK

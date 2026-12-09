@@ -14,7 +14,7 @@ Gates (fresh context, before commit/PR):
 
 ## 0. Schema polish
 
-- [x] 0.1 Edit `cliter/tools/procedure.aurora.yaml`: change `version` from `varchar(16)`/semver to a per-procedure correlative integer (type + description: "Per-procedure correlative revision number, not semver; highest version is the desired state"). Drop `maxLength`. (catalyst-schema)
+- [x] 0.1 Edit `blueprint/tools/procedure.aurora.yaml`: change `version` from `varchar(16)`/semver to a per-procedure correlative integer (type + description: "Per-procedure correlative revision number, not semver; highest version is the desired state"). Drop `maxLength`. (catalyst-schema)
 - [x] 0.2 Confirm `front.detailMode: view` is set on the module config (read-only detail). Add it if absent.
 - [x] 0.3 Sanity-check the rest of the schema against the legacy (only `timestamp`→`dateTime` should differ, like key-value); leave the four `additionalApis` and `excludedOperations` as declared.
 

@@ -8,7 +8,8 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { CustomFieldCatalogService } from '@aurora';
 import { PDF_VIEWER_ENGINE, type PdfViewerEngine } from '@aurora/components/pdf-viewer';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ScreenContextService } from '@aurora/modules/screen-context';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderIssuesEnum,
@@ -23,6 +24,7 @@ import scopeEn from '../../../../../../../../public/i18n/business-partner-portal
 import scopeEs from '../../../../../../../../public/i18n/business-partner-portal/es.json';
 import rootEn from '../../../../../../../../public/i18n/en.json';
 import {
+  acceptReviewPurchaseInvoiceHeaderMutation,
   findByIdQuery,
   forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
@@ -30,6 +32,7 @@ import {
   reprocessPurchaseInvoiceHeaderMutation,
   savePurchaseInvoiceHeaderMutation,
 } from '../data-access/purchase-invoice-header.graphql';
+import { formatAmount } from '../data-access/purchase-invoice-review.derive';
 import { PurchaseInvoiceDocumentPanel } from '../ui/purchase-invoice-document-panel.component';
 import PurchaseInvoiceHeaderDetailComponent from './purchase-invoice-header-detail.component';
 import { PurchaseInvoiceHeaderTimeline } from './purchase-invoice-header-timeline.component';
@@ -71,7 +74,7 @@ const invoice = (
     subtotal: 100,
     taxAmount: 21,
     totalAmount: 121,
-    state: { name: 'In review', category: { code: 'REVIEW' } },
+    state: { nameI18n: { en: 'In review', es: 'En revisión' }, category: { code: 'REVIEW' } },
     customFieldValues: [],
     traces: [],
     stateHistories: [
@@ -80,7 +83,7 @@ const invoice = (
         isAutomatic: true,
         createdAt: '2026-09-01T10:00:00.000Z',
         fromState: null,
-        toState: { id: 's-1', name: 'In review', color: 'amber' },
+        toState: { id: 's-1', nameI18n: { en: 'In review' }, color: 'amber' },
       },
     ],
     supplierDocument: {
@@ -161,8 +164,9 @@ function setup(
             Saved: { M: 'Saved' },
             Successfully: 'successfully',
           },
+          es: {},
         },
-        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
       }),
     ],
     providers: [
@@ -239,7 +243,12 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
   it('shows the page header: icon and title, and under it the toolbar with the invoice number, its state as a tag and the actions', async () => {
     const { fixture } = setup(
       invoice({
-        state: { name: 'In review', color: '#f59e0b', category: { code: 'REVIEW' } },
+        state: {
+          nameI18n: { en: 'In review', es: 'En revisión' },
+          translatedLocales: ['en', 'es'],
+          color: '#f59e0b',
+          category: { code: 'REVIEW' },
+        },
       } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
     );
     await settle(fixture);
@@ -259,6 +268,43 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
     expect(
       (tag.querySelector('[data-testid="state-dot"]') as HTMLElement).style.backgroundColor,
     ).toBe('rgb(245, 158, 11)');
+  });
+
+  it('shows the ERP status as a second tag, with its own color, next to the state', async () => {
+    const { fixture } = setup(
+      invoice({
+        erpStatus: {
+          nameI18n: { en: 'Posted', es: 'Contabilizada' },
+          translatedLocales: ['en', 'es'],
+          color: '#2563eb',
+        },
+      } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+    );
+    await settle(fixture);
+
+    const tag = el(fixture, 'invoice-erp-status')!;
+    expect(tag.textContent?.trim()).toBe('Posted');
+    expect(
+      (tag.querySelector('[data-testid="state-dot"]') as HTMLElement).style.backgroundColor,
+    ).toBe('rgb(37, 99, 235)');
+    expect(el(fixture, 'invoice-state')?.textContent?.trim()).toBe('In review');
+  });
+
+  it('shows no ERP status tag while SAP has not reported', async () => {
+    const { fixture } = setup(
+      invoice({ erpStatus: null } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+    );
+    await settle(fixture);
+
+    expect(el(fixture, 'invoice-erp-status')).toBeNull();
+  });
+
+  it('shows the state name in the active language of the panel', async () => {
+    const { fixture } = setup();
+    TestBed.inject(TranslocoService).setActiveLang('es');
+    await settle(fixture);
+
+    expect(el(fixture, 'invoice-state')?.textContent?.trim()).toBe('En revisión');
   });
 
   it('keeps the invoice number and its state while editing', async () => {
@@ -525,7 +571,12 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
   });
 
   describe('flow actions', () => {
-    const FLOW_BUTTONS = ['reprocess-button', 'accept-duplicate-button', 'release-hold-button'];
+    const FLOW_BUTTONS = [
+      'reprocess-button',
+      'accept-duplicate-button',
+      'accept-review-button',
+      'release-hold-button',
+    ];
 
     const inState = (
       code: string,
@@ -533,7 +584,7 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
     ) =>
       invoice({
-        state: { code, name: code, category: { code: 'REVIEW' } },
+        state: { code, nameI18n: { en: code }, category: { code: 'REVIEW' } },
         issues,
         ...overrides,
       } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
@@ -699,6 +750,138 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       },
     );
 
+    describe('accept review', () => {
+      const FIELDS = ['supplierInvoiceNumber', 'invoiceDate', 'totalAmount'];
+      const doubtful = () =>
+        inState('IN_REVIEW', ['DOUBTFUL_DOCUMENT'], {
+          businessPartnerId: 'bp-1',
+          supplierInvoiceNumber: 'SI-DOUBT-77',
+          invoiceDate: '2026-09-01T00:00:00.000Z',
+          totalAmount: 1234.5,
+        } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+
+      const acceptButton = () => dialogButton('Accept review') as HTMLButtonElement;
+      const checkbox = (field: string) =>
+        document.querySelector<HTMLElement>(
+          `hlm-checkbox[data-field="${field}"] [role="checkbox"]`,
+        )!;
+      const check = async (fixture: ComponentFixture<unknown>, fields: string[]) => {
+        for (const field of fields) checkbox(field).click();
+        await settle(fixture);
+      };
+
+      it('offers the button to an invoice in review with a doubtful document and a supplier', async () => {
+        const { fixture } = setup(doubtful());
+        await settle(fixture);
+
+        expect(offered(fixture)).toEqual(['reprocess-button', 'accept-review-button']);
+        expect(el(fixture, 'accept-review-button')!.textContent).toContain('Accept review');
+      });
+
+      it('opens a dialog without running anything and shows the current value of the three key fields', async () => {
+        const { fixture, apollo } = setup(doubtful());
+        await settle(fixture);
+
+        await click(fixture, 'accept-review-button');
+
+        const content = document.querySelector('hlm-alert-dialog-content')!;
+        expect(content.textContent).toContain('SI-DOUBT-77');
+        expect(content.textContent).toContain('01-09-2026');
+        expect(content.textContent).toContain(formatAmount(1234.5));
+        expect(FIELDS.every((field) => checkbox(field) !== null)).toBe(true);
+        expect(apollo.mutate).not.toHaveBeenCalled();
+      });
+
+      it('keeps Accept disabled until the three fields are confirmed one by one', async () => {
+        const { fixture } = setup(doubtful());
+        await settle(fixture);
+        await click(fixture, 'accept-review-button');
+
+        expect(acceptButton().disabled).toBe(true);
+        await check(fixture, ['supplierInvoiceNumber']);
+        expect(acceptButton().disabled).toBe(true);
+        await check(fixture, ['invoiceDate']);
+        expect(acceptButton().disabled).toBe(true);
+        await check(fixture, ['totalAmount']);
+        expect(acceptButton().disabled).toBe(false);
+        // Unchecking one disables it again.
+        await check(fixture, ['invoiceDate']);
+        expect(acceptButton().disabled).toBe(true);
+      });
+
+      it('runs the operation with only the invoice id, re-reads the invoice and toasts', async () => {
+        const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
+        const { fixture, apollo } = setup(
+          doubtful(),
+          () =>
+            of({
+              data: { businessPartnerPortalAcceptReviewPurchaseInvoiceHeader: { id: 'inv-1' } },
+            }),
+          inState('EXTRACTED', [], { supplierInvoiceNumber: 'SI-AFTER-ACCEPT' }),
+        );
+        await settle(fixture);
+        await click(fixture, 'accept-review-button');
+        await check(fixture, FIELDS);
+
+        acceptButton().click();
+        await vi.waitFor(() => expect(success).toHaveBeenCalledTimes(1));
+        await settle(fixture);
+
+        expect(apollo.mutate).toHaveBeenCalledTimes(1);
+        const request = apollo.mutate.mock.calls[0][0] as unknown as {
+          mutation: unknown;
+          variables: { payload: unknown };
+        };
+        expect(request.mutation).toBe(acceptReviewPurchaseInvoiceHeaderMutation);
+        expect(request.variables.payload).toEqual({ id: 'inv-1' });
+        expect(fixture.nativeElement.textContent).toContain('SI-AFTER-ACCEPT');
+        expect(offered(fixture)).toEqual([]);
+      });
+
+      it('runs nothing when the dialog is cancelled', async () => {
+        const { fixture, apollo } = setup(doubtful());
+        await settle(fixture);
+        await click(fixture, 'accept-review-button');
+        await check(fixture, FIELDS);
+
+        dialogButton('Cancel')!.click();
+        await settle(fixture);
+
+        expect(apollo.mutate).not.toHaveBeenCalled();
+      });
+
+      it('empties the confirmations when the dialog is opened again', async () => {
+        const { fixture } = setup(doubtful());
+        await settle(fixture);
+        await click(fixture, 'accept-review-button');
+        await check(fixture, FIELDS);
+        dialogButton('Cancel')!.click();
+        await settle(fixture);
+
+        await click(fixture, 'accept-review-button');
+
+        expect(acceptButton().disabled).toBe(true);
+        expect(checkbox('totalAmount').getAttribute('aria-checked')).not.toBe('true');
+      });
+
+      it('has the labels, the dialog texts and the refusal in English and Spanish', () => {
+        for (const key of [
+          'AcceptReview',
+          'AcceptReviewSuccess',
+          'AcceptReviewConfirmTitle',
+          'AcceptReviewConfirmDescription',
+        ]) {
+          const english = (scopeEn as any)['purchase-invoice-header'][key];
+          const spanish = (scopeEs as any)['purchase-invoice-header'][key];
+          expect(english, `en ${key}`).toBeTruthy();
+          expect(spanish, `es ${key}`).toBeTruthy();
+          expect(spanish, `es ${key} is English`).not.toBe(english);
+        }
+        expect((scopeEn as any).error.purchaseInvoiceReviewNotAcceptable).toBeTruthy();
+        expect((scopeEs as any).error.purchaseInvoiceReviewNotAcceptable).toBeTruthy();
+      });
+    });
+
     it('shows the invoice the operation returned when the re-read finds nothing', async () => {
       const success = vi.spyOn(toast, 'success').mockReturnValue('toast-1');
       const returned = inState('EXTRACTED', [], { supplierInvoiceNumber: 'SI-RETURNED' });
@@ -824,6 +1007,47 @@ describe('PurchaseInvoiceHeaderDetailComponent', () => {
       expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(
         'https://files.test/doc.pdf?sig=renewed',
       );
+    });
+  });
+
+  describe('screen context', () => {
+    it('publishes the five sections of what the screen shows and withdraws them with the screen', async () => {
+      const doubtful = invoice({
+        issues: ['DOUBTFUL_DOCUMENT'],
+        state: {
+          code: 'IN_REVIEW',
+          nameI18n: { en: 'In review', es: 'En revisión' },
+          category: { code: 'REVIEW' },
+        },
+      } as unknown as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+      const { fixture } = setup(doubtful);
+      await settle(fixture);
+      const context = TestBed.inject(ScreenContextService);
+
+      const snapshot = context.snapshot();
+
+      expect(snapshot?.screenId).toBe('business-partner-portal.purchase-invoice-header');
+      expect(snapshot?.status).toEqual({ label: 'In review' });
+      expect(snapshot?.issues).toEqual(['Doubtful Document']);
+      // Without a supplier Accept review is hidden and the context says why; Reprocess is shown.
+      expect(snapshot?.actions?.find(({ label }) => label === 'Accept review')).toEqual({
+        label: 'Accept review',
+        available: false,
+        missingConditions: ['The invoice has a supplier assigned'],
+      });
+      expect(snapshot?.actions?.find(({ label }) => label === 'Reprocess')?.available).toBe(true);
+      expect(snapshot?.facts).toContainEqual({
+        label: 'Supplier Invoice Number',
+        value: 'SI-LOADED',
+      });
+      expect(snapshot?.rows?.map(({ label, count }) => [label, count])).toEqual([
+        ['Lines', 1],
+        ['Tax breakdown and totals', 0],
+      ]);
+
+      fixture.destroy();
+
+      expect(context.snapshot()).toBeNull();
     });
   });
 });

@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -39,6 +44,10 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
+import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from '../data-access/partner-payment-method.list-config';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';
 import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-list-actions-cell.component';
@@ -50,6 +59,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -67,7 +77,10 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.partner-payment-method.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideLandmark"
@@ -79,15 +92,25 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.partner-payment-method.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -101,9 +124,14 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.partner-payment-method.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -118,10 +146,11 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.partner-payment-method.NoPartnerPaymentMethodsFound')
         "
+        data-tour="business-partner-portal.partner-payment-method.table"
       />
 
       <!-- Pagination -->
@@ -171,9 +200,11 @@ export default class PartnerPaymentMethodListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.partnerPaymentMethod.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod>;
+        pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod> | undefined;
+        workingState: ResolvedWorkingState;
         businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
         paymentMethodOptions: BusinessPartnerPortalPaymentMethod[];
       }
@@ -221,6 +252,28 @@ export default class PartnerPaymentMethodListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly businessPartnerFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalBusinessPartner>({
+      listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{tin}',
+    });
+  protected readonly paymentMethodFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPaymentMethod>({
+      listConfig: PAYMENT_METHOD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPaymentMethodStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'businessPartner.tin': this.businessPartnerFilterSource,
+    'paymentMethod.name': this.paymentMethodFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.PartnerPaymentMethods' },
@@ -233,7 +286,17 @@ export default class PartnerPaymentMethodListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

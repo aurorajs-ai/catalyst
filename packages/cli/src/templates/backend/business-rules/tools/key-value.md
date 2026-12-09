@@ -22,7 +22,7 @@ keywords:
   - getKeyValue
   - setKeyValue
 paths:
-  - cliter/tools/key-value.aurora.yaml
+  - blueprint/tools/key-value.module.yaml
   - backend/src/@app/tools/key-value/**
   - backend/src/@api/tools/key-value/**
   - backend/src/@bridges/tools/key-value/**

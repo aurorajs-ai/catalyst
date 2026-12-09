@@ -20,6 +20,7 @@ import { of } from 'rxjs';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import { TAX_LIST_CONFIG } from '../../../fiscal/tax';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
+import { PARTNER_ADDRESS_LIST_CONFIG } from '../../partner-address';
 import { previewPurchaseInvoiceHeaderQuery } from '../data-access/purchase-invoice-header.graphql';
 import {
   type PurchaseInvoiceReviewPreview,
@@ -108,6 +109,33 @@ const HEADER_REQUIRED_GROUP: CustomFieldCaptureGroup = {
   ],
 };
 
+/** An invoice with no supplier assigned yet, whose columns differ from what the document read. */
+const UNASSIGNED_EXTRACTED_DATA = {
+  header: {
+    supplierLegalName: 'READ NAME SL',
+    supplierTin: 'A70000047',
+    supplierAddressLine1: 'Calle Mayor 1',
+    supplierAddressLine2: 'Piso 2',
+    supplierPostalCode: '28001',
+    supplierCity: 'Madrid',
+    supplierProvince: 'Madrid',
+    supplierCountryCode: 'ES',
+    legalEntityTin: 'B-READ-1',
+  },
+};
+
+function invoiceWithoutSupplier(): BusinessPartnerPortalPurchaseInvoiceHeader {
+  return invoice({
+    businessPartnerId: null,
+    businessPartner: null,
+    supplierLegalName: 'COLUMN NAME',
+    supplierTin: 'COLUMN-TIN',
+    supplierAddressLine1: 'Column street',
+    legalEntityTin: 'COLUMN-LE-TIN',
+    extractedData: UNASSIGNED_EXTRACTED_DATA,
+  } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>);
+}
+
 function invoice(
   overrides: Partial<BusinessPartnerPortalPurchaseInvoiceHeader> = {},
 ): BusinessPartnerPortalPurchaseInvoiceHeader {
@@ -151,6 +179,9 @@ function invoice(
         quantity: 1,
         unitPrice: 100,
         productCode: 'P-1',
+        subtotal: 100,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 100,
         taxes: [{ id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 21 }],
         customFieldValues: [],
@@ -162,6 +193,9 @@ function invoice(
         quantity: 5,
         unitPrice: 10,
         productCode: 'P-2',
+        subtotal: 50,
+        discountPercent: 0,
+        discountAmount: 0,
         positionTotal: 50,
         taxes: [],
         customFieldValues: [],
@@ -200,6 +234,8 @@ interface SetupOptions {
   preview?: PurchaseInvoiceReviewPreview;
   suppliers?: unknown[];
   taxes?: unknown[];
+  /** The billing addresses the partner master returns for the supplier (default: one in Italy). */
+  billingAddresses?: unknown[];
 }
 
 function setup(options: SetupOptions = {}) {
@@ -214,6 +250,15 @@ function setup(options: SetupOptions = {}) {
       }
       if (request.query === BUSINESS_PARTNER_LIST_CONFIG.queryGet) {
         return of({ data: { objects: options.suppliers ?? SUPPLIERS } });
+      }
+      if (request.query === PARTNER_ADDRESS_LIST_CONFIG.queryGet) {
+        return of({
+          data: {
+            objects: options.billingAddresses ?? [
+              { rowId: 1, countryId: 'country-it', isPrimary: true },
+            ],
+          },
+        });
       }
       if (request.query === TAX_LIST_CONFIG.queryGet) {
         return of({ data: { objects: options.taxes ?? TAXES } });
@@ -306,19 +351,19 @@ afterEach(() => {
 describe('PurchaseInvoiceHeaderFormComponent', () => {
   describe('read-only mode', () => {
     it('explains the header, fiscal data, lines and breakdown cards with an info icon next to the title, not with a text under it', async () => {
-      const { fixture } = setup({ mode: 'view' });
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
       const text = fixture.nativeElement.textContent as string;
-      expect(text).not.toContain('Check what was read');
-      expect(text).not.toContain('Copied from the supplier');
+      expect(text).not.toContain('Current values of the invoice');
+      expect(text).not.toContain('Values read from the document');
       expect(text).not.toContain('calculated from the lines');
       for (const [testId, label] of [
-        ['header-help', 'Check what was read from the document and correct it if needed.'],
         [
-          'fiscal-data-help',
-          'Copied from the supplier and the legal entity when they were assigned. They are not edited here.',
+          'header-help',
+          'Current values of the invoice: read from the document, completed by the model or corrected by hand.',
         ],
+        ['detected-data-help', 'Values read from the document.'],
         ['lines-help', 'Description, taxes and amount of each line, as printed on the document.'],
         [
           'breakdown-help',
@@ -364,15 +409,44 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(el(fixture, 'total')?.textContent).toContain('176,00');
     });
 
-    it('shows the supplier and legal-entity fiscal data from the invoice copy, as text', async () => {
-      const { fixture } = setup({ mode: 'view' });
+    it('shows the data detected in the document, from extractedData and not from the columns, while no supplier is assigned', async () => {
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
-      const copy = el(fixture, 'fiscal-copy')!;
-      expect(copy.textContent).toContain('IONOS SE');
-      expect(copy.textContent).toContain('B-COPY-111');
-      expect(copy.textContent).toContain('Acme Sociedad Limitada');
-      expect(copy.textContent).toContain('B-ACME-1');
+      const block = el(fixture, 'detected-data')!;
+      expect(block.textContent).toContain('READ NAME SL');
+      expect(block.textContent).toContain('A70000047');
+      expect(block.textContent).toContain('Calle Mayor 1');
+      expect(block.textContent).toContain('28001');
+      expect(block.textContent).toContain('ES');
+      expect(block.textContent).toContain('B-READ-1');
+      expect(block.textContent).not.toContain('COLUMN NAME');
+      expect(block.textContent).not.toContain('COLUMN-TIN');
+      expect(block.textContent).not.toContain('COLUMN-LE-TIN');
+      expect(fixture.nativeElement.textContent).not.toContain('Fiscal data on the invoice');
+    });
+
+    it('does not show the detected data once a supplier is assigned', async () => {
+      const { fixture } = setup({
+        mode: 'view',
+        invoice: invoice({
+          extractedData: UNASSIGNED_EXTRACTED_DATA,
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      });
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).toBeNull();
+    });
+
+    it('places the detected data above the purchase invoice details', async () => {
+      const { fixture } = setup({ mode: 'view', invoice: invoiceWithoutSupplier() });
+      await settle(fixture);
+
+      const block = el(fixture, 'detected-data')!;
+      const details = el(fixture, 'header-help')!;
+      expect(
+        block.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it('shows the header custom fields under the card title with no group title, indented like the lines', async () => {
@@ -516,6 +590,302 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(warning.textContent).not.toContain('OLD-READ');
     });
 
+    it('shows each reason the document is doubtful with its figures from the preview', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: { reason: 'TOTALS_MISMATCH', taxBase: 100, taxAmount: 21, total: 130 },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
+                field: 'lines[1].positionTotal',
+                operands: ['290', '29'],
+                operator: 'subtract',
+                result: 300,
+                value: 261,
+              },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'VALUE_NOT_RESULT',
+                field: 'subtotal',
+                operands: ['290', '29'],
+                operator: 'subtract',
+                result: 261,
+                value: 262,
+              },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'NO_OPERATION',
+                field: 'totalAmount',
+                operands: [],
+                operator: null,
+                result: null,
+                value: 290,
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(5);
+      expect(reasons[0].textContent).toContain('invoiceDate');
+      expect(reasons[1].textContent).toContain('100');
+      expect(reasons[1].textContent).toContain('21');
+      expect(reasons[1].textContent).toContain('130');
+      // The three ways a numeric value is not applied read differently: a false operation, a value
+      // that is not its result, and a value no operation backs.
+      expect(reasons[2].textContent).toContain('lines[1].positionTotal');
+      expect(reasons[2].textContent).toContain('does not hold');
+      expect(reasons[2].textContent).toContain('290,00 − 29,00 = 300,00');
+      expect(reasons[3].textContent).toContain('subtotal');
+      expect(reasons[3].textContent).toContain('262,00');
+      expect(reasons[3].textContent).toContain('not the result');
+      expect(reasons[3].textContent).toContain('290,00 − 29,00 = 261,00');
+      expect(reasons[4].textContent).toContain('totalAmount');
+      expect(reasons[4].textContent).toContain('290,00');
+      expect(reasons[4].textContent).toContain('no operation backs');
+    });
+
+    it.each([
+      ['UNKNOWN_BREAKDOWN', 'does not exist'],
+      ['HUMAN_CORRECTION', 'manual correction'],
+      ['TOTALS_MISMATCH', 'without those rows'],
+    ])(
+      'reads a rejected removal of tax breakdown rows by its cause (%s), never as a raw key (BR-BPP-PURCHASE-INVOICE-HEADER-086)',
+      async (cause, text) => {
+        vi.useFakeTimers();
+        const { fixture } = setup({
+          mode: 'view',
+          preview: previewOf({
+            warnings: [
+              {
+                code: 'DOUBT_REASON',
+                rowKind: null,
+                rowId: null,
+                detail: { reason: 'TAX_BREAKDOWN_REMOVAL_REJECTED', cause, detail: 'x' },
+              },
+            ] as never,
+          }),
+        });
+        await tick(fixture, 1000);
+
+        const reason = fixture.nativeElement.querySelector('[data-testid="doubt-reason"]');
+        expect(reason.textContent).toContain(text);
+        expect(reason.textContent).not.toContain('DoubtReason');
+      },
+    );
+
+    it('names the reason that stayed unanswered, not the code of the entry', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'REASON_UNANSWERED',
+                reasonIndex: 0,
+                askedReason: 'TOTALS_MISMATCH',
+                explanation: 'Kept in the stored doubt, never shown',
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(1);
+      expect(reasons[0].textContent).toContain('did not settle this reason');
+      expect(reasons[0].textContent).toContain('totals do not add up');
+      expect(reasons[0].textContent).not.toContain('Kept in the stored doubt');
+    });
+
+    it('shows one line per step 2 action: the field label, the previous value and the new one', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'totalAmount', kind: 'correct', from: '100', to: '110' },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const actions = fixture.nativeElement.querySelectorAll('[data-testid="doubt-action"]');
+      expect(actions).toHaveLength(1);
+      expect(actions[0].textContent.trim()).toBe('Total Amount: from 100 to 110');
+      expect(el(fixture, 'doubt-action-operation')).toBeNull();
+      expect(el(fixture, 'doubt-action-evidence')).toBeNull();
+    });
+
+    it('shows an em dash for a null new value', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'subtotal', kind: 'discard', from: '12', to: null },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-action')!.textContent.trim()).toBe('Subtotal: from 12 to —');
+    });
+
+    it('shows an em dash for a null previous value', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'subtotal', kind: 'discard', from: null, to: '12' },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-action')!.textContent.trim()).toBe('Subtotal: from — to 12');
+    });
+
+    it('shows the raw code of a field that has no label', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_ACTION',
+              rowKind: null,
+              rowId: null,
+              detail: { field: 'taxBreakdowns[0].base', kind: 'correct', from: '100', to: '110' },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-action')!.textContent.trim()).toBe(
+        'taxBreakdowns[0].base: from 100 to 110',
+      );
+    });
+
+    it('shows a fixed line inside the card of a reason the second reading did not resolve', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate', unanswered: true },
+            },
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: { reason: 'KEY_FIELD_MISSING', field: 'totalAmount' },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      const reasons = fixture.nativeElement.querySelectorAll('[data-testid="doubt-reason"]');
+      expect(reasons).toHaveLength(2);
+      expect(reasons[0].textContent).toContain('invoiceDate');
+      expect(reasons[0].textContent).toContain('The second reading did not resolve it');
+      expect(reasons[1].textContent).not.toContain('The second reading did not resolve it');
+    });
+
+    it('writes a none operation of a rejected value with its operand and result', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({
+        mode: 'view',
+        preview: previewOf({
+          warnings: [
+            {
+              code: 'DOUBT_REASON',
+              rowKind: null,
+              rowId: null,
+              detail: {
+                reason: 'OPERATION_INVALID',
+                cause: 'OPERATION_FALSE',
+                field: 'totalAmount',
+                operands: ['289'],
+                operator: 'none',
+                result: 290,
+                value: 290,
+              },
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-reason')!.textContent).toContain('289,00 = 290,00');
+    });
+
+    it('shows no doubt warning when the preview carries none', async () => {
+      vi.useFakeTimers();
+      const { fixture } = setup({ mode: 'view' });
+      await tick(fixture, 1000);
+
+      expect(el(fixture, 'doubt-reason')).toBeNull();
+      expect(el(fixture, 'doubt-action')).toBeNull();
+    });
+
     it('shows no verdict from the trace while the preview says there is none', async () => {
       const withOldTrace = invoice({
         traces: [
@@ -578,7 +948,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
     });
 
     it('never offers the supplier and legal-entity fiscal data for editing and never sends them', async () => {
-      const { fixture, saved } = setup();
+      const { fixture, saved } = setup({ invoice: invoiceWithoutSupplier() });
       await settle(fixture);
 
       const typed = (
@@ -586,9 +956,10 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       )
         .map((input) => input.value)
         .join('|');
-      expect(typed).not.toContain('IONOS SE');
-      expect(typed).not.toContain('B-COPY-111');
-      expect(el(fixture, 'fiscal-copy')?.querySelector('input')).toBeNull();
+      expect(typed).not.toContain('READ NAME SL');
+      expect(typed).not.toContain('A70000047');
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+      expect(el(fixture, 'detected-data')?.querySelector('input')).toBeNull();
 
       await submit(fixture);
       expect(Object.keys(saved[0])).not.toContain('supplierTin');
@@ -611,6 +982,29 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         'Intra-community purchase',
       ]);
       expect(el(fixture, 'fiscal-position-field')?.textContent).toContain('Operation type');
+    });
+
+    it('keeps the detected data visible in edit mode while the reviewer picks a supplier, since none is stored yet', async () => {
+      const { fixture } = setup({ mode: 'edit', invoice: invoiceWithoutSupplier() });
+      await settle(fixture);
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+
+      byTestId(fixture, 'supplier-select').triggerEventHandler('selected', 'bp-1');
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).not.toBeNull();
+    });
+
+    it('hides the detected data in edit mode when the stored invoice has a supplier', async () => {
+      const { fixture } = setup({
+        mode: 'edit',
+        invoice: invoice({
+          extractedData: UNASSIGNED_EXTRACTED_DATA,
+        } as Partial<BusinessPartnerPortalPurchaseInvoiceHeader>),
+      });
+      await settle(fixture);
+
+      expect(el(fixture, 'detected-data')).toBeNull();
     });
   });
 
@@ -683,6 +1077,38 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       const queries = supplierQueries(apollo);
       expect(queries.at(-1)?.variables['query']).toMatchObject({
         where: { legalEntities: { id: { eq: 'le-2' } } },
+      });
+    });
+
+    describe('tax catalog', () => {
+      const taxQueries = (apollo: ReturnType<typeof setup>['apollo']) =>
+        apollo.query.mock.calls
+          .map(([request]) => request)
+          .filter((request) => request.query === TAX_LIST_CONFIG.queryGet);
+
+      it('is the catalog of the country of the supplier billing address, not of the legal entity', async () => {
+        const { fixture, apollo } = setup();
+        await settle(fixture);
+
+        const queries = taxQueries(apollo);
+        expect(queries).toHaveLength(1);
+        expect(queries[0].variables['query']).toMatchObject({
+          where: { countryId: { eq: 'country-it' } },
+        });
+      });
+
+      it('is empty, and not even requested, when the supplier has no billing address', async () => {
+        const { fixture, apollo } = setup({ billingAddresses: [] });
+        await settle(fixture);
+
+        expect(taxQueries(apollo)).toHaveLength(0);
+      });
+
+      it('is empty when no supplier is selected', async () => {
+        const { fixture, apollo } = setup({ invoice: invoice({ businessPartnerId: null }) });
+        await settle(fixture);
+
+        expect(taxQueries(apollo)).toHaveLength(0);
       });
     });
 
@@ -771,7 +1197,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(taxes[1]).toEqual({ id: expect.any(String), taxId: 'tax-4' });
     });
 
-    it('offers the purchase taxes of the country of the legal entity', async () => {
+    it('offers the purchase taxes of the country of the supplier billing address', async () => {
       const { fixture, apollo } = setup();
       await settle(fixture);
 
@@ -780,7 +1206,7 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
         .find((call) => call.query === TAX_LIST_CONFIG.queryGet)!;
       expect(request.variables['query']).toMatchObject({
         where: {
-          countryId: { eq: 'country-es' },
+          countryId: { eq: 'country-it' },
           scope: { eq: 'PURCHASES' },
           isActive: { eq: true },
         },
@@ -823,9 +1249,9 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       await tick(fixture, 1000);
       apollo.query.mockClear();
 
-      await typeInto(fixture, 'line-amount', '110');
+      await typeInto(fixture, 'line-quantity', '110');
       await tick(fixture, 100);
-      await typeInto(fixture, 'line-amount', '120');
+      await typeInto(fixture, 'line-quantity', '120');
       await tick(fixture, 299);
       expect(previewCalls(apollo)).toHaveLength(0);
 
@@ -836,10 +1262,109 @@ describe('PurchaseInvoiceHeaderFormComponent', () => {
       expect(calls[0].variables['payload']).toMatchObject({
         id: 'inv-1',
         positions: [
-          { id: 'pos-1', positionTotal: 120 },
-          { id: 'pos-2', positionTotal: 50 },
+          { id: 'pos-1', quantity: 120, unitPrice: 100, discountPercent: 0 },
+          { id: 'pos-2', quantity: 5, unitPrice: 10, discountPercent: 0 },
         ],
       });
+    });
+
+    it('shows what the preview derived for the line (amount and the discount figure not typed) without asking again', async () => {
+      vi.useFakeTimers();
+      const { fixture, apollo } = setup({
+        invoice: invoice({
+          positions: [
+            {
+              id: 'pos-1',
+              positionNumber: 1,
+              description: 'First',
+              quantity: 1,
+              unitPrice: 100,
+              productCode: null,
+              subtotal: 100,
+              discountPercent: 10,
+              discountAmount: 10,
+              positionTotal: 90,
+              taxes: [],
+              customFieldValues: [],
+            },
+          ] as never,
+        }),
+        preview: previewOf({
+          positions: [
+            {
+              id: 'pos-1',
+              quantity: 1,
+              unitPrice: 100,
+              subtotal: 100,
+              discountPercent: 20,
+              discountAmount: 20,
+              positionTotal: 80,
+              taxes: [],
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+      await typeInto(fixture, 'line-discount-percent', '20');
+      await tick(fixture, 1000);
+
+      expect((el(fixture, 'line-discount-amount') as HTMLInputElement).value).toBe('20');
+      expect(el(fixture, 'line-amount')?.textContent).toContain('80,00');
+      // Initial preview + the one for the typed percent; writing the derived figures back is not a change.
+      expect(previewCalls(apollo)).toHaveLength(2);
+    });
+
+    it('sends the quantity, the unit price and the one discount figure typed last, never the amount', async () => {
+      vi.useFakeTimers();
+      const { fixture, saved } = setup({
+        invoice: invoice({
+          positions: [
+            {
+              id: 'pos-1',
+              positionNumber: 1,
+              description: 'First',
+              quantity: 2,
+              unitPrice: 100,
+              productCode: null,
+              subtotal: 200,
+              discountPercent: 10,
+              discountAmount: 20,
+              positionTotal: 180,
+              taxes: [],
+              customFieldValues: [],
+            },
+          ] as never,
+        }),
+      });
+      await tick(fixture, 1000);
+      await typeInto(fixture, 'line-discount-amount', '15');
+      await tick(fixture, 1000);
+
+      fixture.componentInstance.submit();
+      await tick(fixture);
+
+      expect(saved[0].positions[0]).toEqual(
+        expect.objectContaining({
+          id: 'pos-1',
+          quantity: 2,
+          unitPrice: 100,
+          discountAmount: 15,
+        }),
+      );
+      expect(Object.keys(saved[0].positions[0])).not.toContain('discountPercent');
+      expect(Object.keys(saved[0].positions[0])).not.toContain('positionTotal');
+    });
+
+    it('does not save while the unit price of a line is empty', async () => {
+      vi.useFakeTimers();
+      const { fixture, saved } = setup();
+      await tick(fixture, 1000);
+
+      await typeInto(fixture, 'line-unit-price', '');
+      fixture.componentInstance.submit();
+      await tick(fixture);
+
+      expect(saved).toHaveLength(0);
     });
 
     it('shows the amounts the preview derived and sends none of its own', async () => {

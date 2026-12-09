@@ -3,6 +3,7 @@ import { expect } from 'chai';
 
 import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
 import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
 import type {
   RemoteRunOptions,
@@ -17,13 +18,18 @@ import {
   ROOT_USER_PROBE_SCRIPT,
 } from '../../src/deploy/domain/preflight.js';
 
-function environment(name: string, backups?: CoolifyEnvironmentTarget['backups']): CoolifyEnvironmentTarget {
+function environment(
+  name: string,
+  backups?: CoolifyEnvironmentTarget['backups'],
+  runner = false,
+): CoolifyEnvironmentTarget {
   return {
     back: { dir: 'backend', dotEnvEnc: `.env.${name}.enc`, image: 'ghcr.io/o/p/backend', redis: false },
     ...(backups && { backups }),
     front: { envConfiguration: name, image: 'ghcr.io/o/p/frontend' },
     name,
     project: { name: 'alpha', repo: 'o/p' },
+    runner,
     server: { host: '203.0.113.10', port: 22, privateKeyPath: '/k', user: 'root' },
     source: 'main',
   };
@@ -252,12 +258,62 @@ function silentLogger(): LoggerPort {
   };
 }
 
+const REGISTRATION_TOKEN = 'AABBCC-registration-token-value';
+
+/** The platform layer only asks for registration tokens: any other call is a bug. */
+class FakeCiCd implements CiCdPort {
+  readonly tokenRequests: Array<{ repo: string; shellCalls: CallKind[] }> = [];
+
+  constructor(private readonly shell: FakeRemoteShell) {}
+
+  async createRunnerRegistrationToken(params: { repo: string }): Promise<string> {
+    this.tokenRequests.push({ repo: params.repo, shellCalls: this.shell.kinds() });
+
+    return REGISTRATION_TOKEN;
+  }
+
+  async deleteRunner(): Promise<void> {
+    throw new Error('unexpected deleteRunner');
+  }
+
+  async deleteVariables(): Promise<void> {
+    throw new Error('unexpected deleteVariables');
+  }
+
+  async findRunnerByName(): Promise<undefined> {
+    throw new Error('unexpected findRunnerByName');
+  }
+
+  async listSecretNames(): Promise<string[]> {
+    throw new Error('unexpected listSecretNames');
+  }
+
+  async listVariables(): Promise<Record<string, string>> {
+    throw new Error('unexpected listVariables');
+  }
+
+  async setSecrets(): Promise<void> {
+    throw new Error('unexpected setSecrets');
+  }
+
+  async setVariables(): Promise<void> {
+    throw new Error('unexpected setVariables');
+  }
+
+  async verifyAuth(): Promise<void> {
+    throw new Error('unexpected verifyAuth');
+  }
+}
+
 function build(
   shell: FakeRemoteShell,
   secrets: { adminPassword?: string; sudoPassword?: string } = {},
+  cicd: CiCdPort = new FakeCiCd(shell),
+  logger: LoggerPort = silentLogger(),
 ): CoolifyPlatformAdapter {
   return new CoolifyPlatformAdapter({
-    logger: silentLogger(),
+    cicd,
+    logger,
     remoteShell: shell,
     secrets,
   });
@@ -334,6 +390,8 @@ describe('CoolifyPlatformAdapter', () => {
         deploy_keys: [],
         docker_address_pool: '172.30.0.0/16',
         full_upgrade: false,
+        runner_absent: [],
+        runner_identities: [],
         ssh_port: 22,
       });
     });
@@ -398,6 +456,113 @@ describe('CoolifyPlatformAdapter', () => {
         await build(shell).ensurePlatform(withBackups, { backupDestination: SFTP, fullUpgrade: false });
 
         expect(JSON.stringify(varsOf(shell))).to.not.match(/password|secret|encryption|key_pem|shop/i);
+      });
+    });
+
+    describe('runner registration token', () => {
+      const withRunner: CoolifyServerTarget = {
+        ...TARGET,
+        environments: [environment('prod', undefined, true), environment('dev')],
+      };
+
+      it('requests one token for the repository, after the bootstrap and right before the playbook', async () => {
+        const shell = new FakeRemoteShell();
+        const cicd = new FakeCiCd(shell);
+
+        await build(shell, {}, cicd).ensurePlatform(withRunner);
+
+        expect(cicd.tokenRequests).to.have.length(1);
+        expect(cicd.tokenRequests[0].repo).to.equal('o/p');
+        expect(cicd.tokenRequests[0].shellCalls.at(-1)).to.equal('bootstrap');
+        expect(cicd.tokenRequests[0].shellCalls).to.not.include('playbook');
+      });
+
+      it('sends the token only inside the secrets JSON on stdin, as CATALYST_RUNNER_TOKEN', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).ensurePlatform(withRunner);
+
+        expect(shell.callOf('playbook').stdin).to.equal(
+          `${JSON.stringify({ CATALYST_RUNNER_TOKEN: REGISTRATION_TOKEN })}\n`,
+        );
+      });
+
+      it('sends it after the sudo password and next to the admin password', async () => {
+        const shell = new FakeRemoteShell({
+          preflight: probeOutput({ sudo: 'rc=1\nsudo: a password is required\n' }),
+          rootUser: 'coolify_db=present\nroot_user_count=0\n',
+        });
+
+        await build(shell, { adminPassword: ADMIN_PASSWORD, sudoPassword: SUDO_PASSWORD }).ensurePlatform(withRunner);
+
+        expect(shell.callOf('playbook').stdin).to.equal(
+          `${SUDO_PASSWORD}\n${JSON.stringify({
+            CATALYST_COOLIFY_ADMIN_PASSWORD: ADMIN_PASSWORD,
+            CATALYST_RUNNER_TOKEN: REGISTRATION_TOKEN,
+          })}\n`,
+        );
+      });
+
+      it('keeps the token out of every argument list, every playbook variable and every log line', async () => {
+        const shell = new FakeRemoteShell();
+        const lines: string[] = [];
+        const logger: LoggerPort = {
+          ...silentLogger(),
+          error: (message) => lines.push(message),
+          info: (message) => lines.push(message),
+          step(text) {
+            lines.push(text);
+            return {
+              fail: (message) => lines.push(message),
+              succeed: (message) => lines.push(message),
+              warn: (message) => lines.push(message),
+            };
+          },
+          success: (message) => lines.push(message),
+          warn: (message) => lines.push(message),
+        };
+
+        await build(shell, {}, new FakeCiCd(shell), logger).ensurePlatform(withRunner);
+
+        for (const call of shell.calls) {
+          expect(call.argv.join(' ')).to.not.include(REGISTRATION_TOKEN);
+        }
+
+        expect(lines.join('\n')).to.not.include(REGISTRATION_TOKEN);
+      });
+
+      it('requests no token when no environment of the server declares a runner', async () => {
+        const shell = new FakeRemoteShell();
+        const cicd = new FakeCiCd(shell);
+
+        await build(shell, {}, cicd).ensurePlatform({ ...TARGET, environments: [environment('prod')] });
+
+        expect(cicd.tokenRequests).to.deep.equal([]);
+        expect(shell.callOf('playbook').stdin).to.equal('{}\n');
+      });
+
+      it('requests no token in the audit, which registers nothing', async () => {
+        const shell = new FakeRemoteShell();
+        const cicd = new FakeCiCd(shell);
+
+        await build(shell, {}, cicd).auditPlatform(withRunner);
+
+        expect(cicd.tokenRequests).to.deep.equal([]);
+        expect(shell.callOf('playbook').stdin).to.equal('{}\n');
+      });
+
+      it('passes the runner identities of the run to the playbook, in both directions', async () => {
+        const shell = new FakeRemoteShell();
+
+        await build(shell).ensurePlatform(withRunner);
+
+        const vars = varsOf(shell);
+        expect((vars.runner_identities as Array<{ identity: string }>).map((entry) => entry.identity)).to.deep.equal([
+          'alpha.prod',
+        ]);
+        expect((vars.runner_absent as Array<{ identity: string }>).map((entry) => entry.identity)).to.deep.equal([
+          'alpha.dev',
+        ]);
       });
     });
 

@@ -13,7 +13,7 @@ of how reports are browsed.
 
 ### Requirement: Report category aggregate with name and color
 
-The `report-category` aggregate in the `reporting` BC SHALL be a fully managed CRUD aggregate (list + detail) storing `name` (varchar, required) and `color` (a hex color string stored as `varchar` with a `color-picker` widget, required), plus the standard `id`, `rowId`, and audit fields. The `color` MUST be persisted as a short varchar (max length 8) following the project precedent (`hub/app.aurora.yaml`), because Aurora has no dedicated `color` type; hex-format validation is a business-rule concern (BR-REPORT-CATEGORY), not a schema constraint.
+The `report-category` aggregate in the `reporting` BC SHALL be a fully managed CRUD aggregate (list + detail) storing `name` (varchar, required) and `color` (a hex color string stored as `varchar` with a `color-picker` widget, required), plus the standard `id`, `rowId`, and audit fields. The `color` MUST be persisted as a short varchar (max length 8) following the project precedent (`hub/app.module.yaml`), because Aurora has no dedicated `color` type; hex-format validation is a business-rule concern (BR-REPORT-CATEGORY), not a schema constraint.
 
 #### Scenario: Category is created with a name and color
 

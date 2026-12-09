@@ -8,7 +8,7 @@ This screen stores the application's configuration values (a switch, a limit, th
 
 ## View the configuration values
 
-Open **Key-values** in the **Tools** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each value, its **Row ID**, **Key**, **Type**, **Value**, whether **Cache enabled**, whether it is **Active**, and its **Description**. When nothing matches, it shows "No key-values found."
 

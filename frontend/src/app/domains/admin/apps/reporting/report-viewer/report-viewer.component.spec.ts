@@ -26,6 +26,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
 import { ReportFilterFormComponent, TablePagination } from '@aurora';
+import { DataTableLayoutStore, SessionStorageDataTableLayoutStore } from '@aurora/components';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, Subject, throwError } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';
@@ -574,6 +575,7 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      providers: [{ provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore }],
       imports: [
         ReportViewerComponent,
         TranslocoTestingModule.forRoot({

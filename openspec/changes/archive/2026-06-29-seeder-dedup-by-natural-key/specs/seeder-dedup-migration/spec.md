@@ -2,17 +2,17 @@
 
 ### Requirement: Backing UNIQUE indexes exist on the natural keys
 
-The `iam/permission` and `iam/bounded-context` Sequelize models MUST carry a UNIQUE index on the natural-key column — `{ fields: ['name'], unique: true }` for permission and `{ fields: ['root'], unique: true }` for bounded context — sourced from `index: unique` in the corresponding `cliter/iam/*.aurora.yaml` schema. These indexes are the precondition for `ON CONFLICT (col)` in the regenerated seeders; without them the seeder throws at application bootstrap.
+The `iam/permission` and `iam/bounded-context` Sequelize models MUST carry a UNIQUE index on the natural-key column — `{ fields: ['name'], unique: true }` for permission and `{ fields: ['root'], unique: true }` for bounded context — sourced from `index: unique` in the corresponding `blueprint/iam/*.aurora.yaml` schema. These indexes are the precondition for `ON CONFLICT (col)` in the regenerated seeders; without them the seeder throws at application bootstrap.
 
 #### Scenario: Permission name carries a unique index
 
-- **WHEN** the `iam/permission` model is generated from `cliter/iam/permission.aurora.yaml`
+- **WHEN** the `iam/permission` model is generated from `blueprint/iam/permission.aurora.yaml`
 - **THEN** the model declares a UNIQUE index over `name` (`{ fields: ['name'], unique: true }`)
 - **AND** the schema property `name` declares `index: unique`
 
 #### Scenario: Bounded-context root carries a unique index
 
-- **WHEN** the `iam/bounded-context` model is generated from `cliter/iam/bounded-context.aurora.yaml`
+- **WHEN** the `iam/bounded-context` model is generated from `blueprint/iam/bounded-context.aurora.yaml`
 - **THEN** the model declares a UNIQUE index over `root` (`{ fields: ['root'], unique: true }`)
 - **AND** the schema property `root` declares `index: unique`
 

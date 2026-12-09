@@ -5,11 +5,13 @@
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, then both stacks after each
 #     `add`, and the backend module graph loads. The packages install in this order, each on top of
-#     the previous ones because each requires them: identity, reporting, dashboard,
-#     production-planning, queue-manager, common, storage-account, automation, fiscal, sap-integration,
-#     business-partner-portal. Reporting goes in before production-planning so the first one proves
-#     it compiles with no cube but the identity one; production-planning then contributes its cube to
-#     the same registry. `storage-account` has no frontend half, so it gets no frontend build.
+#     the previous ones because each requires them: identity, reporting, dashboard, queue-manager,
+#     common, storage-account, automation, fiscal, sap-integration, then the framework solution
+#     business-partner-portal. `storage-account` has no frontend half, so it gets no frontend build.
+#   - business-partner-portal is not in the CLI tarball: a project fetches it from its private
+#     repository, which this job cannot read. The job publishes the solution tree from this checkout
+#     with the packager, turns it into a local git repository tagged with the CLI version and runs
+#     `catalyst add business-partner-portal --from file://<that repository>`. No credential is needed.
 # Fresh does not imply compiling: the drift check was green while the scaffold had hundreds of errors.
 #
 # The CLI under test is the one built from this commit and installed from its own `npm pack`
@@ -30,6 +32,22 @@ on:
   pull_request:
     paths:
       - 'scripts/packager/**'
+      - 'blueprint/packages/business-partner-portal.yaml'
+      - 'backend/src/@api/business-partner-portal/**'
+      - 'backend/src/@app/business-partner-portal/**'
+      - 'backend/src/@bridges/business-partner-portal/**'
+      - 'backend/src/@bridges/providers/business-partner-portal-*.bridge.ts'
+      - 'backend/src/@bridges/providers/iam-account-provisioner.bridge.ts'
+      - 'backend/src/@bridges/providers/iam-tenant-writer.bridge.ts'
+      - 'backend/src/@config/business-partner-portal/**'
+      - 'backend/src/@config/bullmq/business-partner-portal-queue.*'
+      - 'backend/src/i18n/*/businessPartnerPortal.json'
+      - 'backend/src/assets/email/templates/business-partner-portal-notice.mjml'
+      - 'backend/src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql'
+      - 'backend/src/database/procedures/business_partner_portal_*/**'
+      - 'backend/test/acceptance/business-partner-portal/**'
+      - 'frontend/src/app/domains/admin/apps/business-partner-portal/**'
+      - 'frontend/public/i18n/business-partner-portal/**'
       - 'packages/cli/src/templates/backend/**'
       - 'packages/cli/src/templates/frontend/**'
       - 'packages/cli/src/templates/monorepo/**'
@@ -42,19 +60,25 @@ on:
 
 env:
   NODE_VERSION: 26
+  # `catalyst new` and `catalyst add` commit to `aurora/scaffold` and merge it, and a runner has no
+  # git identity.
+  GIT_AUTHOR_NAME: catalyst-ci
+  GIT_AUTHOR_EMAIL: catalyst-ci@users.noreply.github.com
+  GIT_COMMITTER_NAME: catalyst-ci
+  GIT_COMMITTER_EMAIL: catalyst-ci@users.noreply.github.com
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -81,13 +105,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/pack/"*.tgz
           echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
 
-      # `catalyst new` commits the scaffold, and a runner has no git identity.
+      # `catalyst new` creates the board's graph-holder task through the board CLI, and fails without
+      # it. The version is the one `backlog-graph.yml` pins.
+      - name: Install the board CLI
+        run: npm install --global backlog.md@1.57.4
+
       - name: Assemble the project with catalyst new
-        env:
-          GIT_AUTHOR_NAME: catalyst-ci
-          GIT_AUTHOR_EMAIL: catalyst-ci@users.noreply.github.com
-          GIT_COMMITTER_NAME: catalyst-ci
-          GIT_COMMITTER_EMAIL: catalyst-ci@users.noreply.github.com
         run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
 
       - name: Check the dotfiles npm leaves out of a tarball
@@ -103,11 +126,11 @@ jobs:
       - name: Check the business-rules index of catalyst new
         working-directory: ${{ runner.temp }}/app
         run: |
-          for f in cliter/business-rules-index.json docs/business-rules/INDEX.md; do
+          for f in blueprint/business-rules-index.json docs/business-rules/INDEX.md; do
             test -f "$f" || { echo "::error::$f was not generated by catalyst new"; exit 1; }
           done
-          node -e "const total = JSON.parse(require('node:fs').readFileSync('cliter/business-rules-index.json', 'utf8')).totalRules; if (total !== 0) { console.error('::error::the index of a new project must hold 0 rules, got ' + total); process.exit(1); }"
-          if git ls-tree -r --name-only aurora/scaffold | grep -E '^(cliter/business-rules-index\.json|docs/business-rules/INDEX\.md)$'; then
+          node -e "const total = JSON.parse(require('node:fs').readFileSync('blueprint/business-rules-index.json', 'utf8')).totalRules; if (total !== 0) { console.error('::error::the index of a new project must hold 0 rules, got ' + total); process.exit(1); }"
+          if git ls-tree -r --name-only aurora/scaffold | grep -E '^(blueprint/business-rules-index\.json|docs/business-rules/INDEX\.md)$'; then
             echo "::error::the aurora/scaffold commit carries a business-rules index file"
             exit 1
           fi
@@ -161,22 +184,6 @@ jobs:
         run: node -e "await import('./dist/src/app.module.js')"
 
       - name: Build the frontend with dashboard installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-front build
-
-      - name: Install the production-planning package with catalyst add
-        working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add production-planning < /dev/null
-
-      - name: Build the backend with production-planning installed
-        working-directory: ${{ runner.temp }}/app
-        run: pnpm --filter aurora-back build
-
-      - name: Load the compiled backend module graph with production-planning installed
-        working-directory: ${{ runner.temp }}/app/backend
-        run: node -e "await import('./dist/src/app.module.js')"
-
-      - name: Build the frontend with production-planning installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
@@ -272,9 +279,35 @@ jobs:
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
 
+      # The solution repository is built from this checkout under `$RUNNER_TEMP`, so nothing is written
+      # in the working tree. The tag is the CLI version because `catalyst add --from` clones the tag
+      # equal to the version the CLI renders with; the bare clone is the remote `file://` reads.
+      - name: Build the local business-partner-portal repository
+        env:
+          SOLUTION: ${{ runner.temp }}/bpp-work
+          PUBLISH_DIR: ${{ runner.temp }}/bpp-publish
+        run: |
+          VERSION=$(node -p "require('./packages/cli/package.json').version")
+          mkdir -p "$SOLUTION"
+          node --input-type=module -e "
+            const { publishPackage } = await import('./scripts/packager/lib/index.mjs');
+            await publishPackage({
+              name: 'business-partner-portal',
+              root: '.',
+              solutionRoot: process.env.SOLUTION,
+              publishDir: process.env.PUBLISH_DIR,
+            });
+          "
+          git -C "$SOLUTION" init --quiet --initial-branch=main
+          git -C "$SOLUTION" add --all
+          git -C "$SOLUTION" commit --quiet --message "chore(release): $VERSION"
+          git -C "$SOLUTION" tag "$VERSION"
+          git clone --quiet --bare "$SOLUTION" "$RUNNER_TEMP/bpp.git"
+          echo "BPP_REPOSITORY=file://$RUNNER_TEMP/bpp.git" >> "$GITHUB_ENV"
+
       - name: Install the business-partner-portal package with catalyst add
         working-directory: ${{ runner.temp }}/app
-        run: $CATALYST_BIN add business-partner-portal < /dev/null
+        run: $CATALYST_BIN add business-partner-portal --from "$BPP_REPOSITORY" < /dev/null
 
       - name: Build the backend with business-partner-portal installed
         working-directory: ${{ runner.temp }}/app

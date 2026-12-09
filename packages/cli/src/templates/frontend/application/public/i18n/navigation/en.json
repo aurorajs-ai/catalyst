@@ -25,5 +25,14 @@
     "OperationNotCompletedNotice": "This action could not be completed. Please try again."
   },
   "Tags": "Tags",
-  "UserManual": "User manual"
+  "UserManual": "User manual",
+  "Language": "Language",
+  "Fullscreen": "Fullscreen",
+  "ExitFullscreen": "Exit fullscreen",
+  "Palette": "Palette",
+  "ProfileMenu": "Profile menu",
+  "Theme": "Theme",
+  "ThemeLight": "Light",
+  "ThemeDark": "Dark",
+  "ThemeSystem": "System"
 }

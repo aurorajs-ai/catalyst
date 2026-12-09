@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './custom-field-definition.graphql';
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-cell.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition-cell.module.yaml
  */
 import { AutomationCreateRulesEngineDefinitionCellInput } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineDefinitionCellRepository } from '@app/automation/rules-engine-definition-cell/infrastructure/drizzle/automation-drizzle-rules-engine-definition-cell.repository.js';

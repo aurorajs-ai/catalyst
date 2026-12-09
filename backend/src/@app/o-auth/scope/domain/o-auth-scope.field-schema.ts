@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.aurora.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthScope, derived from cliter/o-auth/scope.aurora.yaml.
+ * Field schema for OAuthScope, derived from blueprint/o-auth/scope.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthScopeFieldSchema: FieldSchema[] = [

@@ -6,12 +6,13 @@
  * `copyMonorepo()` (`scripts/packager/monorepo.mjs`) mirrors far more of the repository root than
  * `backend/**`/`frontend/**`/`package.json`/`pnpm-workspace.yaml`/`scripts/packager/**` (the set the
  * workflow listed before this test existed): `.claude/**`, `.husky/**`, `docs/**`,
- * `cliter/harness-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
+ * `blueprint/harness-rules-index.json`, `CLAUDE.md`, etc. A PR that only edits a skill under
  * `.claude/skills/` desynchronizes the mirror and the gate never even triggers. This test resolves
  * every glob `copyMonorepo()` copies against the workflow's `paths:` list and fails if one is
  * missing, so the two cannot drift apart the way they did before. The business-rules sidecar
- * (`lib/business-rules-sidecar.mjs`) is built from `cliter/*\/business-rules/*.md`, which is not a
- * `copyMonorepo()` glob, so its own source glob is asserted separately.
+ * (`lib/business-rules-sidecar.mjs`) is built from `blueprint/*\/business-rules/*.md`, which is not a
+ * `copyMonorepo()` glob, so its own source glob is asserted separately; so is the module-definitions
+ * sidecar's (`blueprint/*\/*.module.yaml`).
  *
  * Runner: `pnpm test:packager` (`node --test "scripts/packager/**\/*.test.mjs"`).
  */
@@ -19,7 +20,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { BUSINESS_RULES_SOURCE_GLOB, MANUAL_SOURCE_GLOB, SIDECAR_ROOT_FILE_GLOBS } from './lib/index.mjs';
+import {
+  BUSINESS_RULES_SOURCE_GLOB,
+  MANUAL_SOURCE_GLOB,
+  MODULE_DEFINITIONS_SOURCE_GLOB,
+  SIDECAR_ROOT_FILE_GLOBS,
+} from './lib/index.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MONOREPO_PACKAGER_PATH = path.join(REPO_ROOT, 'scripts', 'packager', 'monorepo.mjs');
@@ -68,9 +74,23 @@ describe('the drift-check workflow covers the manual sidecar', () => {
   });
 });
 
+describe('the drift-check workflow covers the module-definitions sidecar', () => {
+  it('lists MODULE_DEFINITIONS_SOURCE_GLOB in paths:, so a PR that changes only a module.yaml runs the check', () => {
+    assert.ok(
+      extractWorkflowPaths().includes(MODULE_DEFINITIONS_SOURCE_GLOB),
+      `the module-definitions sidecar is built from ${MODULE_DEFINITIONS_SOURCE_GLOB}, but the ` +
+        "workflow's paths: filter does not list it",
+    );
+  });
+});
+
 describe('the drift-check workflow covers the sidecar root files', () => {
-  it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml or CONTEXT.md runs the check', () => {
-    assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, ['cliter/*/processes.yaml', 'cliter/*/CONTEXT.md']);
+  it('lists every SIDECAR_ROOT_FILE_GLOBS entry in paths:, so a PR that changes only processes.yaml, CONTEXT.md or actions.yaml runs the check', () => {
+    assert.deepEqual(SIDECAR_ROOT_FILE_GLOBS, [
+      'blueprint/*/processes.yaml',
+      'blueprint/*/CONTEXT.md',
+      'blueprint/*/actions.yaml',
+    ]);
     const workflowPaths = extractWorkflowPaths();
     const missing = SIDECAR_ROOT_FILE_GLOBS.filter((glob) => !workflowPaths.includes(glob));
     assert.deepEqual(missing, [], `the sidecar ships these sources, but paths: does not list ${missing}`);
@@ -90,6 +110,28 @@ describe('the drift-check workflow paths: filter stays in lockstep with copyMono
       [],
       `copyMonorepo() copies these globs, but the drift-check workflow's paths: filter does not ` +
         `list them, so a PR touching only them never triggers the drift check: ${missing.join(', ')}`,
+    );
+  });
+});
+
+describe('the drift-check workflow covers the package manifests', () => {
+  it("lists blueprint/packages/**, so a PR that changes only a manifest's copy paths runs the check", () => {
+    assert.ok(
+      extractWorkflowPaths().includes('blueprint/packages/**'),
+      'the packager publishes each package from blueprint/packages/<package>.yaml, but the ' +
+        "workflow's paths: filter does not list it",
+    );
+  });
+});
+
+describe('the drift-check workflow covers the OpenSpec skill sources', () => {
+  it('lists .agents/**, so a PR that changes only the skills behind the .claude/skills symlinks runs the check', () => {
+    // WHY explicit: `.agents/` is not a copyMonorepo() root; the mirror reaches it only through the
+    // `.claude/skills/openspec-*` symlinks, so the lockstep test above cannot derive it.
+    assert.ok(
+      extractWorkflowPaths().includes('.agents/**'),
+      'the packager mirrors .claude/skills/openspec-* symlinks that point into .agents/skills, but ' +
+        "the workflow's paths: filter does not list .agents/**",
     );
   });
 });

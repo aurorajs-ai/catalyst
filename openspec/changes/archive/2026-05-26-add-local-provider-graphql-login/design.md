@@ -49,10 +49,10 @@ Backend GraphQL configuration: `backend/src/@aurora/modules/graphql/graphql-conf
 The new mutation goes in a NEW file `backend/src/@api/o-auth/oauth-flows/oauth-flows.graphql` alongside the hand-written controller `issue-token.controller.ts` and the new resolver `issue-token.resolver.ts`.
 
 **Alternatives considered:**
-- Extend `backend/src/@api/o-auth/credential/graphql/o-auth-credential.graphql` (currently only Query). Rejected because the credential aggregate is configured as audit-log read-only externally (see `cliter/o-auth/credential.aurora.yaml`'s `excludedOperations` + `excludedFiles`). Mixing a write mutation into its schema file blurs that boundary and risks Cliter's three-way merge fighting future regens.
+- Extend `backend/src/@api/o-auth/credential/graphql/o-auth-credential.graphql` (currently only Query). Rejected because the credential aggregate is configured as audit-log read-only externally (see `blueprint/o-auth/credential.aurora.yaml`'s `excludedOperations` + `excludedFiles`). Mixing a write mutation into its schema file blurs that boundary and risks Catalyst's three-way merge fighting future regens.
 - Inline into the auto-generated `o-auth-credential.graphql` and mark as manually maintained. Rejected for the same reason.
 
-**Rationale**: `oauth-flows.graphql` lives in the same hand-written folder as the REST controller. It documents (by location) that this is the protocol-flow surface — not a Cliter-generated CRUD aggregate. Backend `typePaths: ['./**/*.graphql']` will pick it up without any module config change.
+**Rationale**: `oauth-flows.graphql` lives in the same hand-written folder as the REST controller. It documents (by location) that this is the protocol-flow surface — not a Catalyst-generated CRUD aggregate. Backend `typePaths: ['./**/*.graphql']` will pick it up without any module config change.
 
 ### Decision 2: Single polymorphic mutation, dispatched by `grantType`
 
@@ -241,9 +241,9 @@ UX gap documented in `tasks.md` follow-up 13.2. Targeted for Phase 2.3.
 
 ### Decision 8 (NEW, post-implementation) — Module registration follows the barrel-and-spread aggregate pattern
 
-This was NOT in the original design — emerged during implementation. The first attempt created a dedicated `flows.module.ts` imported by `app.module.ts`. User pushback: every Cliter aggregate uses the barrel-and-spread pattern (`<aggregate>/index.ts` exports arrays; `<bc>.module.ts` spreads them); hand-written flows MUST follow the same convention to avoid fragmenting the project's mental model.
+This was NOT in the original design — emerged during implementation. The first attempt created a dedicated `flows.module.ts` imported by `app.module.ts`. User pushback: every Catalyst aggregate uses the barrel-and-spread pattern (`<aggregate>/index.ts` exports arrays; `<bc>.module.ts` spreads them); hand-written flows MUST follow the same convention to avoid fragmenting the project's mental model.
 
-OUTCOME: `flows.module.ts` removed. `@app/o-auth/flows/index.ts` exports `OAuthFlowsHandlers` + `OAuthFlowsServices` + domain. `@api/o-auth/flows/index.ts` exports `OAuthFlowsApiControllers` + `OAuthFlowsApiResolvers`. `o-auth.module.ts` (Cliter-generated, manually-maintained sections) imports both barrels and spreads them — no entry in `app.module.ts`.
+OUTCOME: `flows.module.ts` removed. `@app/o-auth/flows/index.ts` exports `OAuthFlowsHandlers` + `OAuthFlowsServices` + domain. `@api/o-auth/flows/index.ts` exports `OAuthFlowsApiControllers` + `OAuthFlowsApiResolvers`. `o-auth.module.ts` (Catalyst-generated, manually-maintained sections) imports both barrels and spreads them — no entry in `app.module.ts`.
 
 This deviation triggered updates to the `catalyst-project-structure` skill + the `architecture-checkpoint` hook + the project memory so this convention is enforced in future hand-written flows.
 

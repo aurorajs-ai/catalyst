@@ -74,7 +74,7 @@ LEIDO en el codigo (no medido todavia en base de datos):
    la clave llega. NO sirve para `type`, que si se elige al crear. Al esquema le falta el concepto
    "editable solo en creacion". Llevar esa semantica al generador queda FUERA de esta tarea; se
    registra como pendiente aparte.
-5. La regla no esta escrita en `cliter/iam/business-rules/account.md`.
+5. La regla no esta escrita en `blueprint/iam/business-rules/account.md`.
 
 El error nuevo del backend necesita clave de traduccion en `backend/src/i18n/es/iam.json` y
 `backend/src/i18n/en/iam.json`, siguiendo el patron de `iam.error.uniqueEmail`.
@@ -96,7 +96,7 @@ Files to touch:
 - backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts
 - backend/src/i18n/es/iam.json
 - backend/src/i18n/en/iam.json
-- cliter/iam/business-rules/account.md
+- blueprint/iam/business-rules/account.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -108,7 +108,7 @@ Files to touch:
 - [x] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
 - [x] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
 - [x] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
-- [x] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
+- [x] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en blueprint/iam/business-rules/account.md con su identificador BR
 <!-- AC:END -->
 
 ## Definition of Done
@@ -203,7 +203,7 @@ no dependen de ella por accidente.
 - Ruido de `packages/core-back/dist` (regenerado por `pnpm install`) revertido, fuera del diff.
 
 ### Catalogo de reglas (criterio #8)
-- `BR-IAM-ACCOUNT-002` escrita en `cliter/iam/business-rules/account.md`, estado `active`,
+- `BR-IAM-ACCOUNT-002` escrita en `blueprint/iam/business-rules/account.md`, estado `active`,
   severidad `blocking`, 9 casos exhaustivos.
 - `pnpm br:generate` EXIT=0 (110 reglas en 34 ficheros); `pnpm br:validate` EXIT=0, 0 errores,
   0 warnings.
@@ -355,7 +355,7 @@ explicita del proyecto que lo exige como paso fijo de pre-push. Es la SEXTA vez 
 tumba una PR en este repo, y la segunda por no consultar la lista (no por orden ni por contenido).
 
 El caso era especialmente claro: el cambio tocaba CUATRO globs espejados a la vez (`backend/`,
-`frontend/`, `cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`). No habia lectura
+`frontend/`, `blueprint/business-rules-index.json`, `docs/business-rules/INDEX.md`). No habia lectura
 razonable del diff bajo la cual el espejo siguiera sincronizado.
 
 Orden correcto, ya aplicado: reglas -> `br:generate`/`br:validate` -> espejo -> `pnpm test:packager`

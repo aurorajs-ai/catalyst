@@ -1,6 +1,12 @@
 {
+  "chapter": {
+    "NavigationPath": "Where to find it"
+  },
   "help": {
+    "Back": "Back",
     "Description": "Help for this screen.",
+    "Forward": "Forward",
+    "GuidedTours": "Guided tours",
     "ReplayTour": "Replay the tour",
     "Title": "Help"
   },

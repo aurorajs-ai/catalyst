@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

@@ -15,15 +15,18 @@ import {
   CurrentAccountService,
   provideAuthenticatedInitializer,
   provideAuthentication,
-  AnonymousCurrentAccountAdapter,
 } from '@aurora/modules/authentication';
+import { CommandPaletteNavigation } from '@aurora/modules/command-palette/command-palette-navigation';
 import { provideApollo } from '@aurora/modules/graphql';
 import { LangService } from '@aurora/modules/lang';
 import { ManualService } from '@aurora/modules/manual';
 import { provideValidationMessages } from '@aurora/pipes';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
+import { auroraPortProviders } from './aurora-port.providers';
 import { auroraWidgetProviders } from './aurora-widget.providers';
+import { SidebarCommandPaletteNavigation } from './domains/admin/layout/sidebar/sidebar-command-palette-navigation';
+
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
  *
@@ -46,6 +49,10 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
+  // The command palette lists the screens of the sidebar tree, which `@aurora` cannot import (HR-PORTS-001).
+  { provide: CommandPaletteNavigation, useClass: SidebarCommandPaletteNavigation },
+  // The framework ports bound to an adapter (`CurrentAccountService`) live in `aurora-port.providers.ts`.
+  ...auroraPortProviders,
   // Register every BC's Aurora widgets into the widget multi-token with one spread. The per-BC
   // `provideWidget(...)` arrays are aggregated in `aurora-widget.providers.ts`, so adding a BC's
   // widgets never touches this composition root. Consumers read them via
@@ -77,5 +84,4 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
         console.error('[LangService] initial load failed, using cached/empty state', err);
       });
   }),
-  { provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }
 ];

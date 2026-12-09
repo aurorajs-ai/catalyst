@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamBaselineSampleDto, IamUpdateBaselineViewByIdDto } from '@api/iam/baseline-view/index.js';
 import { IamUpsertBaselineViewHandler } from '@app/iam/baseline-view/index.js';

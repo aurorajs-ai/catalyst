@@ -9,11 +9,9 @@
  * The documents, invoices and the legal entity it creates stay in the throwaway database (see
  * ../README.md): recreate the database copy between runs you want to compare from a clean state.
  */
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-  ToolsKeyValueTypeEnum,
 } from '@api/graphql.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.js';
@@ -22,10 +20,6 @@ import { BusinessPartnerPortalPurchaseInvoiceProcessingWorker } from '@app/busin
 import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send.worker.js';
 import { BusinessPartnerPortalSupplierDocumentExtractionWorker } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.js';
 import { BusinessPartnerPortalSupplierDocumentReceptionService } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-reception.service.js';
-import {
-  TOOLS_KEY_VALUE_CONFIG,
-  type IToolsKeyValueConfig,
-} from '@bridges/tools/key-value/ports/index.js';
 import {
   BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
@@ -99,27 +93,6 @@ describe('document extraction queues — load', () => {
     }
 
     return true;
-  };
-
-  /** Seeds the three thresholds the extraction worker reads, when the database copy lacks them. */
-  const ensureExtractionConfig = async (): Promise<void> => {
-    const keyValue = loadApp.moduleRef.get<IToolsKeyValueConfig>(TOOLS_KEY_VALUE_CONFIG, {
-      strict: false,
-    });
-    const defaults = [
-      [BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD, 0.5],
-      [BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD, 0.8],
-      [
-        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-        0.8,
-      ],
-    ] as const;
-
-    for (const [key, value] of defaults) {
-      if ((await keyValue.getKeyValue(key)) === null) {
-        await keyValue.setKeyValue(key, value, ToolsKeyValueTypeEnum.NUMBER);
-      }
-    }
   };
 
   const createLegalEntity = async (): Promise<string> => {
@@ -226,7 +199,6 @@ describe('document extraction queues — load', () => {
     for (const { name, worker } of PIPELINE) {
       concurrency[name] = loadApp.moduleRef.get(worker, { strict: false }).worker.concurrency;
     }
-    await ensureExtractionConfig();
   }, 600_000);
 
   afterAll(async () => {

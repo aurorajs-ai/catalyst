@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { IamTag, IamUpdateTagByIdInput } from '@api/graphql.js';
 import { IamFindTagByIdService } from '@app/iam/tag/application/find/iam-find-tag-by-id.service.js';
@@ -35,7 +35,7 @@ export class IamUpdateTagByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, tag);
     await this.updateByIdService.main(
       {

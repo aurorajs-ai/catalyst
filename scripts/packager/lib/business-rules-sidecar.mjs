@@ -7,11 +7,11 @@ const SIDECAR_ROOT = 'packages/cli/src/templates/backend/business-rules';
  * Source files the sidecars are built from. `cli-template-drift-check.yml` lists it in its `paths:`
  * so a pull request that changes only a rule file still runs the drift check.
  */
-export const BUSINESS_RULES_SOURCE_GLOB = 'cliter/*/business-rules/*.md';
+export const BUSINESS_RULES_SOURCE_GLOB = 'blueprint/*/business-rules/*.md';
 
 /**
  * Remove every `### Implementa` section (from that heading up to the next `## ` or `### ` heading, or
- * the end of the file). Its evidence paths (migrations, `cliter/` schemas, `packages/core-back/`)
+ * the end of the file). Its evidence paths (migrations, `blueprint/` schemas, `packages/core-back/`)
  * resolve only in aurora-catalyst, so in a consumer project `br:validate` would warn on each one; the
  * code keeps its `@rule` citations. Everything else stays byte-identical.
  */
@@ -38,13 +38,13 @@ export function stripImplementaSections(content) {
  * into the project, which generates its own index from them.
  *
  * Selection is by directory, never by the frontmatter of a rule. The folder is removed first because
- * `copyToCLI` only cleans each package's own tree: a rule deleted from `cliter/` would otherwise stay
+ * `copyToCLI` only cleans each package's own tree: a rule deleted from `blueprint/` would otherwise stay
  * in the committed mirror, invisible to the drift gate. A bounded context without a rules directory
  * gets no folder.
  */
 export function writeBusinessRulesSidecar({
   boundedContext,
-  sourceRoot = 'cliter',
+  sourceRoot = 'blueprint',
   outRoot = SIDECAR_ROOT,
 }) {
   const outDir = `${outRoot}/${boundedContext}`;

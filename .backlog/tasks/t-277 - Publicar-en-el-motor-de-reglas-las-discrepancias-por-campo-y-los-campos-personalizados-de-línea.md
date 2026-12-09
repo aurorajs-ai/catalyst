@@ -38,7 +38,7 @@ Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/pu
 
 Files to touch:
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/
-- cliter/automation/rules-engine-field.aurora.yaml
+- blueprint/automation/rules-engine-field.aurora.yaml
 - backend/src/@app/automation/rules-engine-field/
 - frontend/src/app/domains/admin/apps/automation/rules-engine-field/
 - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/

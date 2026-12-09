@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 export * from './application.detail-config';
 export * from './application.graphql';

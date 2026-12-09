@@ -1,0 +1,118 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: refresh-token
+moduleNames: refresh-tokens
+aggregateName: OAuthRefreshToken
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  detailMode: dialog
+  displayField: id
+  solidIcon: lucideHash
+  outlineIcon: lucideHash
+description: |
+  Module containing OAuth 2.0 refresh tokens. Refresh tokens are long-lived credentials used to obtain new access tokens without requiring user re-authentication. Each refresh token is associated with a single access token, belongs to a token family and is stored only as a SHA-256 digest.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the refresh token. UUID v4 format, generated automatically on creation.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: rowId
+    description: |
+      Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+  - name: accessTokenId
+    description: |
+      ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance.
+    type: id
+    nullable: false
+    relationship:
+      type: one-to-one
+      aggregateName: OAuthAccessToken
+      modulePath: o-auth/access-token
+      field: accessToken
+      avoidConstraint: true
+    index: index
+  - name: tokenHash
+    description: |
+      Lowercase hex SHA-256 digest of the refresh token value; the value itself is never stored. A digest of a 384-bit random value needs no salt or slow hash and allows an exact indexed lookup when the client presents the token. It is not a credential, so it is not declared secret and the repository can query it without a masked-property exemption.
+    type: char
+    length: 64
+    index: unique
+    nullable: false
+  - name: familyId
+    description: |
+      Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account.
+    type: id
+    index: index
+    nullable: false
+  - name: isRevoked
+    description: |
+      Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse.
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: true
+  - name: expiresAt
+    description: |
+      Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security).
+    type: dateTime
+    nullable: true
+  - name: createdAt
+    description: |
+      Timestamp when the refresh token was created. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp when the refresh token was last updated. Automatically updated on modification.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - operation: deleteById
+    layers:
+      - rest
+  - find
+  - operation: findById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - get
+  - getRaw
+  - max
+  - min
+  - operation: paginate
+    layers:
+      - rest
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert
+excludedFiles:
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-token.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-create-refresh-tokens.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-update-refresh-tokens.controller.ts
+  - src/@api/o-auth/refresh-token/controllers/o-auth-upsert-refresh-token.controller.ts
+  - src/@api/o-auth/refresh-token/seeder/o-auth-refresh-token.seeder.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-token.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-create-refresh-tokens.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-update-refresh-tokens.resolver.ts
+  - src/@api/o-auth/refresh-token/resolvers/o-auth-upsert-refresh-token.resolver.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.handler.ts
+  - src/@app/o-auth/refresh-token/application/create/o-auth-create-refresh-tokens.service.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.handler.ts
+  - src/@app/o-auth/refresh-token/application/update/o-auth-update-refresh-tokens.service.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.handler.ts
+  - src/@app/o-auth/refresh-token/application/upsert/o-auth-upsert-refresh-token.service.ts

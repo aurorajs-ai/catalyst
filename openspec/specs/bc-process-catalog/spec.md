@@ -1,15 +1,15 @@
 # bc-process-catalog Specification
 
 ## Purpose
-Gives every bounded context one current-state catalog of its business processes — the user goals
-reached across several screens — declared as identifiers, validated by a script, cited by the manual,
+Gives every bounded context one current-state catalog of its business processes — the ordered
+actions that take the business to a state with value of its own — declared as identifiers, validated by a script, cited by the manual,
 and kept current on every development path with a human approving each change.
 
 ## Requirements
 
 ### Requirement: Each bounded context declares its processes in one catalog file
 
-A bounded context SHALL declare its processes in `cliter/<bc>/processes.yaml`, whose only top-level key
+A bounded context SHALL declare its processes in `blueprint/<bc>/processes.yaml`, whose only top-level key
 SHALL be `processes`, a list. Each process SHALL have exactly these keys: `id`, `goal`, `steps`, `rules`
 and `status`. `goal` SHALL be one sentence in the language of the business rules (Spanish). `steps` SHALL
 be a non-empty ordered list; each step SHALL have `screen` and MAY have `optional: true`, and no other
@@ -18,7 +18,7 @@ key. `rules` SHALL be a list of business-rule identifiers, possibly empty. `stat
 
 #### Scenario: A process with an optional step
 
-- **WHEN** `cliter/iam/processes.yaml` declares `grant-access` with the steps `iam.role` (optional),
+- **WHEN** `blueprint/iam/processes.yaml` declares `grant-access` with the steps `iam.role` (optional),
   `iam.tenant` (optional) and `iam.account`
 - **THEN** the catalog is valid and the process reads as: optionally prepare a role, optionally create
   a tenant, then create the account
@@ -81,14 +81,14 @@ rule cited by the process, not a step or a branch of the process.
 
 ### Requirement: Developer context is separate from the catalog
 
-`cliter/<bc>/CONTEXT.md` SHALL hold developer context only (purpose, dependencies, technical notes,
+`blueprint/<bc>/CONTEXT.md` SHALL hold developer context only (purpose, dependencies, technical notes,
 known pitfalls). It SHALL NOT list business rules or user processes. When a `CONTEXT.md` is migrated,
 each business-rule statement it held SHALL either be covered by an existing rule of the catalog or be
 declared as a new rule, and each user flow SHALL become a process of the catalog.
 
 #### Scenario: A restated rule during migration
 
-- **WHEN** the migration of `cliter/tools/CONTEXT.md` meets «Mailbox Secrets: validated, encrypted at
+- **WHEN** the migration of `blueprint/tools/CONTEXT.md` meets «Mailbox Secrets: validated, encrypted at
   rest, masked on every read»
 - **THEN** the entry is removed because rules `BR-TOOLS-MAILBOX-*` already state it, or it is declared
   as a new rule when no rule does
@@ -107,12 +107,12 @@ SHALL leave every result for a person to review in one pull request. It SHALL NO
 
 ### Requirement: Every change to a catalog is approved by a person
 
-A pull request whose diff changes a `cliter/<bc>/processes.yaml` SHALL be marked for human review, and
+A pull request whose diff changes a `blueprint/<bc>/processes.yaml` SHALL be marked for human review, and
 the merge of that pull request SHALL be the approval of the change. A `planned` process SHALL be added
 when a PRD that names it is decomposed, and SHALL become `active` in the pull request of the piece that
 ships it.
 
 #### Scenario: A dispatched worker changes a process
 
-- **WHEN** a dispatched attempt edits `cliter/iam/processes.yaml`
+- **WHEN** a dispatched attempt edits `blueprint/iam/processes.yaml`
 - **THEN** its pull request is marked for human review and the worker does not stop to ask

@@ -74,7 +74,7 @@ function inputBlocks(sdl: string, aggregateName: string): NamedBlock[] {
 
 /**
  * Scopes an assertion to one DTO class's member list — never the whole file,
- * whose `@source cliter/...` header is outside the contract under test.
+ * whose `@source blueprint/...` header is outside the contract under test.
  */
 function dtoBody(rendered: string, className: string): string {
   const match = rendered.match(new RegExp(`class ${className}\\s*\\{([\\s\\S]*)\\}\\s*$`));

@@ -1,5 +1,5 @@
 /**
- * Validates every `cliter/<bc>/processes.yaml` (the business-process catalog of a bounded context):
+ * Validates every `blueprint/<bc>/processes.yaml` (the business-process catalog of a bounded context):
  * schema first, then references to the navigation tree and to the business-rules index.
  * A bounded context without the file declares nothing.
  */
@@ -21,7 +21,7 @@ export interface RawProcessFile {
 export interface ReferenceContext {
   /** Every url of the navigation tree, e.g. `/iam/role`. */
   navigationUrls: ReadonlySet<string>;
-  /** `byId` of `cliter/business-rules-index.json`. */
+  /** `byId` of `blueprint/business-rules-index.json`. */
   rulesById: Readonly<Record<string, { state?: string }>>;
 }
 
@@ -147,20 +147,20 @@ export const validateReferences = (files: readonly RawProcessFile[], context: Re
   return errors;
 };
 
-export const validateCatalog = (options: ReferenceContext & { cliterDir: string }): CatalogResult => {
-  const { cliterDir, ...context } = options;
+export const validateCatalog = (options: ReferenceContext & { blueprintDir: string }): CatalogResult => {
+  const { blueprintDir, ...context } = options;
   const errors: string[] = [];
   const parsed: RawProcessFile[] = [];
 
-  const bcs = readdirSync(cliterDir, { withFileTypes: true })
+  const bcs = readdirSync(blueprintDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
 
   for (const bc of bcs) {
-    const path = join(cliterDir, bc, 'processes.yaml');
+    const path = join(blueprintDir, bc, 'processes.yaml');
     if (!existsSync(path)) continue;
-    const file = `cliter/${bc}/processes.yaml`;
+    const file = `blueprint/${bc}/processes.yaml`;
     let document: unknown;
     try {
       document = parseYaml(readFileSync(path, 'utf8'));
@@ -185,10 +185,10 @@ if (isMain) {
   const navigationUrls = new Set(
     readNavigationTree(join(repoRoot, 'frontend/src/app/domains/admin/navigation-data.ts')).map((entry) => entry.url),
   );
-  const index = JSON.parse(readFileSync(join(repoRoot, 'cliter/business-rules-index.json'), 'utf8')) as {
+  const index = JSON.parse(readFileSync(join(repoRoot, 'blueprint/business-rules-index.json'), 'utf8')) as {
     byId: ReferenceContext['rulesById'];
   };
-  const { files, errors } = validateCatalog({ cliterDir: join(repoRoot, 'cliter'), navigationUrls, rulesById: index.byId });
+  const { files, errors } = validateCatalog({ blueprintDir: join(repoRoot, 'blueprint'), navigationUrls, rulesById: index.byId });
 
   if (errors.length > 0) {
     for (const error of errors) console.error(error);

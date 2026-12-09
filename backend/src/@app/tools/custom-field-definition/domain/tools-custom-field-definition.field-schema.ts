@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsCustomFieldDefinition, derived from cliter/tools/custom-field-definition.aurora.yaml.
+ * Field schema for ToolsCustomFieldDefinition, derived from blueprint/tools/custom-field-definition.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsCustomFieldDefinitionFieldSchema: FieldSchema[] = [

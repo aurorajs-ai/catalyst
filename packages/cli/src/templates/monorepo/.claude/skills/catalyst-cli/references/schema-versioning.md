@@ -1,6 +1,6 @@
 # Aurora schema versioning — how to discover and pin the current version
 
-The `*.aurora.yaml` schema is versioned via SchemaStore. The catalog at SchemaStore lists every published Aurora schema family with version metadata. The skill needs this when:
+The `*.module.yaml` schema is versioned via SchemaStore. The catalog at SchemaStore lists every published Aurora schema family with version metadata. The skill needs this when:
 
 - Validating a YAML against the canonical grammar.
 - Discovering newly published fields the catalog has added since the project was last bumped.
@@ -22,13 +22,14 @@ Inside, the Aurora entry looks like:
 {
   "name": "Aurora Agile Meta-Framework",
   "description": "Yaml for Aurora Agile Meta-Framework",
-  "fileMatch": ["*.aurora.yaml", "*.aurora.yml"],
-  "url": "https://www.schemastore.org/aurora-1.3.json",
+  "fileMatch": ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"],
+  "url": "https://www.schemastore.org/aurora-2.0.json",
   "versions": {
     "1.0": "https://www.schemastore.org/aurora-1.0.json",
     "1.1": "https://www.schemastore.org/aurora-1.1.json",
     "1.2": "https://www.schemastore.org/aurora-1.2.json",
-    "1.3": "https://www.schemastore.org/aurora-1.3.json"
+    "1.3": "https://www.schemastore.org/aurora-1.3.json",
+    "2.0": "https://www.schemastore.org/aurora-2.0.json"
   }
 }
 ```
@@ -75,7 +76,7 @@ If a field is **valid in the JSON schema** but **not yet supported by the codege
 
 ## Pinning the project to a specific version
 
-Most editor integrations pick up `*.aurora.yaml` files via the SchemaStore `fileMatch` automatically. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
+Editors associate the `blueprint/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
 
 ```yaml
 # yaml-language-server: $schema=https://www.schemastore.org/aurora-1.2.json

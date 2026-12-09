@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { BusinessPartnerPortalDrizzlePurchaseInvoiceTaxBreakdownRepository } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-tax-breakdown.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

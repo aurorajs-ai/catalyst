@@ -456,10 +456,29 @@ declare module '@spartan-ng/brain/sonner' {
  */
 const AURORA_AMBIENT = `
 declare module '@aurora' {
+  import type { Signal } from '@angular/core';
   import type { FieldTree } from '@angular/forms/signals';
   import type { TypedDocumentNode } from '@apollo/client/core';
   import type { CoreLang } from '@src/src/app/aurora.types';
   import type { Observable } from 'rxjs';
+
+  // add-guided-action-prefill (design D2/D6): the registry the generated form registers with
+  // when its module declares \`hasAssistant: true\`.
+  export interface AssistedFieldDescriptor {
+    name: string;
+    kind: 'boolean' | 'enum' | 'other' | 'relation' | 'text';
+    labelKey: string;
+    options?: { value: string; labelKey?: string }[];
+    isMasked: boolean;
+  }
+  export declare class AssistedFormService {
+    register(registration: {
+      formId: string;
+      mode: Signal<'new' | 'edit'>;
+      form: unknown;
+      fields: AssistedFieldDescriptor[];
+    }): void;
+  }
 
   export declare class LangService {
     panel(): CoreLang[];
@@ -496,6 +515,35 @@ declare module '@aurora' {
 
   export declare function buildSortOrder(order: unknown[]): unknown;
   export declare const DEFAULT_PAGE_SIZE: number;
+
+  // add-table-identity-and-url-working-state: what the generated list resolver and list
+  // component import to read and bind the URL working state.
+  export interface TableWorkingState {
+    search: string;
+    sort: { id: string; desc: boolean } | null;
+    page: number;
+    size: number;
+    filter: unknown;
+  }
+  export interface ResolvedWorkingState {
+    state: TableWorkingState;
+    issues: Array<'filter' | 'sort' | 'page' | 'size'>;
+    filter: 'none' | 'valid' | 'invalid' | 'deferred';
+    deferredFilterRaw?: string;
+    skipFetch: boolean;
+  }
+  export declare const CUSTOM_FIELD_COLUMN_PREFIX: string;
+  export declare function buildFilterWhere(tree: unknown, columns: unknown, resolveFilter?: unknown): unknown;
+  export declare function buildSearchWhere(value: string, columns: unknown): unknown;
+  export declare function buildWorkingStateMetadata(
+    columns: unknown,
+    options: { defaultPageSize?: number; deferredColumnPrefixes?: string[] },
+  ): unknown;
+  export declare function resolveListWorkingState(
+    route: unknown,
+    options: { tableId: string; metadata: unknown },
+  ): ResolvedWorkingState;
+  export declare function toColumnFilters(tree: unknown, columns: unknown[]): unknown[];
 
   export interface FindByIdVariables {
     readonly constraint?: unknown;

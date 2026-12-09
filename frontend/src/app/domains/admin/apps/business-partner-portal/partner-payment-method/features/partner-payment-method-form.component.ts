@@ -1,10 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import {
+  AuroraPasswordInput,
   DatePicker,
   DateTimePicker,
   itemLabelOf,
@@ -38,6 +39,7 @@ import {
     DatePicker,
     DateTimePicker,
     SearchSelect,
+    AuroraPasswordInput,
     ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
@@ -127,10 +129,12 @@ import {
           <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-payment-method.AccountNumber') }}
           </label>
-          <input
-            id="accountNumber"
+          <aurora-password-input
+            [inputId]="'accountNumber'"
             [formField]="signalForm.accountNumber"
-            hlmInput
+            [showGenerate]="false"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
           />
           @for (error of signalForm.accountNumber().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -172,10 +176,12 @@ import {
           <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-payment-method.RoutingNumber') }}
           </label>
-          <input
-            id="routingNumber"
+          <aurora-password-input
+            [inputId]="'routingNumber'"
             [formField]="signalForm.routingNumber"
-            hlmInput
+            [showGenerate]="false"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
           />
           @for (error of signalForm.routingNumber().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -187,10 +193,12 @@ import {
           <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-payment-method.Iban') }}
           </label>
-          <input
-            id="iban"
+          <aurora-password-input
+            [inputId]="'iban'"
             [formField]="signalForm.iban"
-            hlmInput
+            [showGenerate]="false"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
           />
           @for (error of signalForm.iban().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -202,10 +210,12 @@ import {
           <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-payment-method.SwiftCode') }}
           </label>
-          <input
-            id="swiftCode"
+          <aurora-password-input
+            [inputId]="'swiftCode'"
             [formField]="signalForm.swiftCode"
-            hlmInput
+            [showGenerate]="false"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
           />
           @for (error of signalForm.swiftCode().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -401,7 +411,20 @@ export class PartnerPaymentMethodFormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as BusinessPartnerPortalPartnerPaymentMethod);
+      const payload: Record<string, unknown> = { ...this.model() };
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['accountNumber']) {
+        delete payload['accountNumber'];
+      }
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['routingNumber']) {
+        delete payload['routingNumber'];
+      }
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['iban']) {
+        delete payload['iban'];
+      }
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['swiftCode']) {
+        delete payload['swiftCode'];
+      }
+      this.save.emit(payload as unknown as BusinessPartnerPortalPartnerPaymentMethod);
     });
   }
 }

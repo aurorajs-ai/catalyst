@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager/queue-load-snapshot.aurora.yaml
+ * @source blueprint/queue-manager/queue-load-snapshot.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

@@ -1,16 +1,22 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryGet,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import {
   type BusinessPartnerPortalPartnerAddress,
@@ -19,35 +25,49 @@ import {
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
-import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
-import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { forkJoin, map, of } from 'rxjs';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2/data-access';
+import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3/data-access';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
 import { getPartnerAddressStandaloneColumns } from '../partner-address.columns';
 import { PARTNER_ADDRESS_DETAIL_CONFIG } from './partner-address.detail-config';
 import { PARTNER_ADDRESS_LIST_CONFIG } from './partner-address.list-config';
 export const partnerAddressListResolver: ResolveFn<{
-  pagination: DataTableData<BusinessPartnerPortalPartnerAddress>;
+  pagination: DataTableData<BusinessPartnerPortalPartnerAddress> | undefined;
+  workingState: ResolvedWorkingState;
   countryOptions: CommonCountry[];
   administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
   administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
   administrativeAreaLevel3Options: CommonAdministrativeAreaLevel3[];
-}> = () => {
+}> = (route) => {
   const { queryPagination, paginationKey } = PARTNER_ADDRESS_LIST_CONFIG;
-  const relations = getRelationsNode(getPartnerAddressStandaloneColumns());
-  const pagination$ = queryPaginate<BusinessPartnerPortalPartnerAddress>(
-    queryPagination,
-    paginationKey,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
-    },
-  );
+  const columns = getPartnerAddressStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'businessPartnerPortal.partnerAddress.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<BusinessPartnerPortalPartnerAddress>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
   }).pipe(map((rows) => rows as CommonCountry[]));
@@ -68,6 +88,7 @@ export const partnerAddressListResolver: ResolveFn<{
   ).pipe(map((rows) => rows as CommonAdministrativeAreaLevel3[]));
   return forkJoin({
     pagination: pagination$,
+    workingState: of(workingState),
     countryOptions: countryOptions$,
     administrativeAreaLevel1Options: administrativeAreaLevel1Options$,
     administrativeAreaLevel2Options: administrativeAreaLevel2Options$,

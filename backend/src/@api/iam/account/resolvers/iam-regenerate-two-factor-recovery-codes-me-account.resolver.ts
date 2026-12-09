@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamAccount, IamTwoFactorRecoveryCodes } from '@api/graphql.js';
 import { IamRegenerateTwoFactorRecoveryCodesMeAccountHandler } from '@app/iam/account/index.js';

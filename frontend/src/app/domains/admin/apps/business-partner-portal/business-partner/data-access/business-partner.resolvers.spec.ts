@@ -1,3 +1,4 @@
+import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 /**
  * T-4.3: `businessPartnerListResolver` builds its `query` with no `relations` node, so the list's
  * `tenant.name` column (declared in `business-partner.columns.ts` with
@@ -9,7 +10,11 @@
  */
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import {
+  convertToParamMap,
+  type ActivatedRouteSnapshot,
+  type RouterStateSnapshot,
+} from '@angular/router';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,13 +31,19 @@ describe('businessPartnerListResolver', () => {
     query.mockReturnValue(of({ data: {} }));
 
     TestBed.configureTestingModule({
-      providers: [{ provide: Apollo, useValue: { query } }],
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
     });
   });
 
   async function runResolver() {
     const result = TestBed.runInInjectionContext(() =>
-      businessPartnerListResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      businessPartnerListResolver(
+        { queryParamMap: convertToParamMap({}) } as ActivatedRouteSnapshot,
+        {} as RouterStateSnapshot,
+      ),
     );
     return isObservable(result) ? await firstValueFrom(result) : result;
   }
@@ -40,11 +51,9 @@ describe('businessPartnerListResolver', () => {
   it('sends query.relations so the backend eager-loads tenant', async () => {
     await runResolver();
 
-    // T-200: the resolver now ALSO fetches the `legalEntities` options list (for the
-    // create/edit form's multiple-select) via a second Apollo query, in parallel with
-    // pagination — the pagination query is still the FIRST call. The default purchases fiscal
-    // position select adds a third options query.
-    expect(query).toHaveBeenCalledTimes(3);
+    // The list is opened as a view (no dialog), so its resolver sends the pagination query only: the
+    // `legalEntities` and purchases fiscal position options belong to the detail/new resolvers.
+    expect(query).toHaveBeenCalledTimes(1);
     const variables = query.mock.calls[0][0]?.variables as {
       query?: { relations?: Record<string, unknown> };
     };
@@ -68,7 +77,10 @@ describe('businessPartnerDetailResolver', () => {
     query.mockReturnValue(of({ data: {} }));
 
     TestBed.configureTestingModule({
-      providers: [{ provide: Apollo, useValue: { query } }],
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
     });
   });
 

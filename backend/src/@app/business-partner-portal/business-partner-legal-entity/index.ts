@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner-legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/business-partner-legal-entity.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

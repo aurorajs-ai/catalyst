@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql.js';
 import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service.js';
@@ -43,7 +43,7 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, customFieldGroup);
     if (payload.labelI18n !== undefined) {
       await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');

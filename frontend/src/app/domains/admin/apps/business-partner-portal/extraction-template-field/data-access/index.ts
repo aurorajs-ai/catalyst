@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 export * from './extraction-template-field.detail-config';
 export * from './extraction-template-field.graphql';

@@ -5,22 +5,22 @@ category: Processes
 tags: [processes, catalog, bootstrap, context]
 ---
 
-Skill: `.claude/skills/processes-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-processes-guard/SKILL.md` — read it before running this command.
 
-Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, migrate its
+Draft `blueprint/<bc>/processes.yaml` from the evidence of one bounded context, migrate its
 `CONTEXT.md` and add the manual markers. One run per BC, one pull request per BC.
 
-**Input**: `<bc>` (kebab-case), a directory of `cliter/`.
+**Input**: `<bc>` (kebab-case), a directory of `blueprint/`.
 
 **Steps**
 
 1. **Gather the evidence** (delegate the reading when it is large)
 
    - Navigation tree: `frontend/src/app/domains/admin/apps/<bc>/<bc>.navigation.ts` (the screens).
-   - Manual chapters: `cliter/<bc>/manual/<lang>/*.md`, for every language.
+   - Manual chapters: `blueprint/<bc>/manual/<lang>/*.md`, for every language.
    - Dossier PRDs: `pnpm manual:dossier <bc>`.
-   - `cliter/<bc>/CONTEXT.md`, every section.
-   - Business rules: `cliter/<bc>/business-rules/*.md` and `cliter/business-rules-index.json`.
+   - `blueprint/<bc>/CONTEXT.md`, every section.
+   - Business rules: `blueprint/<bc>/business-rules/*.md` and `blueprint/business-rules-index.json`.
 
 2. **Draft the catalog** following the skill (format, lifecycle, what is a process and what is not)
 
@@ -42,10 +42,11 @@ Draft `cliter/<bc>/processes.yaml` from the evidence of one bounded context, mig
      file:line evidence. Any other entry no rule covers: do not drop it silently; list it under `Nuevas` in the
      report of this command, for whoever writes the proposal or the pull request description, so it
      follows the `/business-rules:promote` flow.
-   - Split «Main Flows»: the user path across screens goes to `processes.yaml`; a law goes to a rule
-     (existing id in `rules`, or `Nuevas` as above); handler orchestration goes to Technical Notes. A
-     flow with no user path across screens (an API, a headless job, a single screen) goes to
-     Technical Notes only. When a flow moves to Technical Notes, replace each law sentence with the id
+   - Split «Main Flows»: a flow that reaches a business end through one or more screens goes to
+     `processes.yaml`; a law goes to a rule (existing id in `rules`, or `Nuevas` as above); handler
+     orchestration goes to Technical Notes. A flow with no screen (an API, a headless job) goes to
+     Technical Notes only; its visible effect, if any, belongs to the manual (see the skill, «What a
+     process is»). When a flow moves to Technical Notes, replace each law sentence with the id
      of its rule, or list it under `Nuevas`.
    - Sweep every other section (Purpose, Modules, Dependencies, Technical Notes, the capability and
      gotcha sections) sentence by sentence for laws: a behavior the system enforces on users or data

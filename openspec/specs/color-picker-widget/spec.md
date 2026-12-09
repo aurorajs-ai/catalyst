@@ -17,7 +17,7 @@ The Aurora YAML schema SHALL accept `color-picker` as a valid value of `widget.t
 
 #### Scenario: A field declares the color-picker widget
 
-- **WHEN** a `*.aurora.yaml` property declares `widget:` with `type: color-picker` and is validated against `aurora-1.4.json`
+- **WHEN** a `*.module.yaml` property declares `widget:` with `type: color-picker` and is validated against `aurora-1.4.json`
 - **THEN** validation succeeds and the editor (yaml-language-server) offers `color-picker` among the autocomplete options for `widget.type`
 
 #### Scenario: An unknown widget type is still rejected

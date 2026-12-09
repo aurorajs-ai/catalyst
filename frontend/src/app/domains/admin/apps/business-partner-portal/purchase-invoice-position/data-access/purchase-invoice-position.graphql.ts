@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -47,7 +47,6 @@ export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNo
       subtotal
       taxAmount
       hasManualTaxAmounts
-      discountAmount
       totalAmount
       paidAmount
       currencyCode

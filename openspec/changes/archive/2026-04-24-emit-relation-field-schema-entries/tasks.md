@@ -21,7 +21,7 @@
 - [x] 3.2 Los imports SHALL ser `import` normales, NO `import type` (se necesita referencia runtime para el thunk)
 - [x] 3.3 Serializar cada entry `relation` en el array `[...]` como: `{ name: 'X', type: 'relation', cardinality: 'one'|'many', target: () => <Target>FieldSchema }` — con el thunk inline
 - [x] 3.4 Mantener la posición relativa de cada entry: las entries scalar en su orden original del YAML, las entries `relation` adicionales (caso shape 1) inmediatamente después de la scalar de la que derivan (convención de legibilidad)
-- [x] 3.5 Mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.aurora.yaml` intacto
+- [x] 3.5 Mantener el header `@aurora-catalyst-generated` + `@source blueprint/<path>.aurora.yaml` intacto
 - [x] 3.6 Ejecutar Prettier sobre el output final, como siempre (ya cableado en `file-writer.ts:30` vía `formatCode` de `prettier-engine.ts`)
 
 ## 4. Verificación upstream (bump no aplica al CLI)
@@ -40,7 +40,7 @@
 - [x] 5.6 Test: YAML con `type: relationship` + `relationship.type: one-to-many` → cardinality `'many'`
 - [x] 5.7 Test: YAML con `type: relationship` + `relationship.type: many-to-many` → cardinality `'many'`; pivot IGNORADO en la emisión del padre
 - [x] 5.8 Test: colisión de nombres entre una shape 1 expandida y una shape 2 → throw
-- [ ] 5.9 Test: aggregate real de ejemplo (`cliter/iam/account.aurora.yaml`) → lista de entries esperada (fixture), coincide byte a byte con la lista emitida _(diferido a bloque 6: integración con YAML real)_
+- [ ] 5.9 Test: aggregate real de ejemplo (`blueprint/iam/account.aurora.yaml`) → lista de entries esperada (fixture), coincide byte a byte con la lista emitida _(diferido a bloque 6: integración con YAML real)_
 - [x] 5.10 Test: aggregate con múltiples many-to-one apuntando al mismo target (improbable pero representable) → dedupe de imports, emisión de ambas entries `relation`
 - [x] 5.11 Test: **shape 1 one-to-one owning side** — `{ name: 'accountId', type: 'id', relationship: { type: 'one-to-one', field: 'account', aggregateName: 'IamAccount', modulePath: 'iam/account' } }` (caso real: `IamUser.accountId`) → emite dual entries con cardinality `'one'`
 - [x] 5.12 Test: shape 1 con `relationship.type: one-to-many` (YAML inválido) → throw con mensaje que cite el aggregate y pida declararla como shape 2
@@ -51,7 +51,7 @@
 ## 6. Tests de integración — regeneración del monorepo
 
 - [x] 6.1 Cubierto por `test/generator/engine/field-schema-render.test.ts` (7 casos de render end-to-end sobre la plantilla `.eta`, cada uno simulando un shape distinto: scalar-only, shape 1 many-to-one, shape 1 one-to-one owning side, shape 2 many-to-many + one-to-many con pivot ignorado, autoIncrement + enum + decimal + rules.minLength, header preservado, dedupe de imports). Aserciones sobre el string generado (imports emitidos, entries `relation`, cardinalidades, thunks). Complementa bloque 5 (helper unit) y bloque 7 (live HTTP) — cierra la pirámide: unit helper / template render / live end-to-end
-- [x] 6.2 Cubierto por los mismos tests del 6.1 (el caso many-to-many + pivot ignorado + one-to-many mix está en el test "emits single relation entries for shape 2 many-to-many and one-to-many, ignoring pivot"). No hay YAMLs de `cliter/kitchen-sink/**` en el repo del CLI — la auditoría del bloque 1.3 los enumeró en `/Users/carlos/Projects/aurora/aurora/cliter/kitchen-sink/`, fuera de scope del CLI repo
+- [x] 6.2 Cubierto por los mismos tests del 6.1 (el caso many-to-many + pivot ignorado + one-to-many mix está en el test "emits single relation entries for shape 2 many-to-many and one-to-many, ignoring pivot"). No hay YAMLs de `blueprint/kitchen-sink/**` en el repo del CLI — la auditoría del bloque 1.3 los enumeró en `/Users/carlos/Projects/aurora/aurora/blueprint/kitchen-sink/`, fuera de scope del CLI repo
 - [x] 6.3 `tsc --noEmit` strict sobre proyecto fixture: ejecutado en aurora-catalyst/backend (task 7.3), exit 0. Valida que los schemas generados compilan contra el `FieldSchema` discriminated union de `core-back@1.1.0`, incluyendo thunks `target: () => <Target>FieldSchema` y ciclos A↔B. Más robusto que un fixture sintético porque usa un backend real con tipado completo
 - [x] 6.4 Omitido según propia instrucción del task: "si el CLI tiene test harness con esbuild/webpack, probar; si no, omitir". El CLI no tiene bundler harness; los ciclos de import se validan indirectamente vía 7.3 (tsc compila) y 7.4 (pipeline recursa en runtime sin errores de TDZ)
 

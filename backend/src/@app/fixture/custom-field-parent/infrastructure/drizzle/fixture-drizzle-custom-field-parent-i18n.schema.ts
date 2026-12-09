@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  */
 
 import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';

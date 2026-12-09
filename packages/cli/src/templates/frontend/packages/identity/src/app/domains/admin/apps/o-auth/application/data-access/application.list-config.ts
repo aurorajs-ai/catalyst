@@ -1,0 +1,13 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/o-auth/application.module.yaml
+ */
+import { deleteByIdMutation, getQuery, paginationQuery } from './application.graphql';
+
+export const APPLICATION_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  queryGet: getQuery,
+  getKey: 'objects',
+  mutationDeleteObjectById: deleteByIdMutation,
+} as const;

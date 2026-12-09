@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 export { IamAccountDto } from './iam-account.dto.js';
 export { IamActivateTwoFactorMeAccountDto } from './iam-activate-two-factor-me-account.dto.js';

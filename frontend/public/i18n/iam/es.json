@@ -58,7 +58,8 @@
     "ResetTwoFactorDescription": "El usuario tendrá que configurar de nuevo la verificación en dos pasos. Las sesiones que ya estén abiertas se mantienen.",
     "ResetTwoFactorConfirm": "Restablecer",
     "ResetTwoFactorCancel": "Cancelar",
-    "ResetTwoFactorDone": "Verificación en dos pasos restablecida"
+    "ResetTwoFactorDone": "Verificación en dos pasos restablecida",
+    "DAncestorTenants": "DAncestorTenants"
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",

@@ -1,7 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 
 export const boundedContexts = [
   {
@@ -341,4 +342,322 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.mailbox */
+
+  /* #region tools.assistantUsagePolicy */
+  {
+    id: '162029d8-da41-522b-9a24-ea7f21bc0e5b',
+    name: 'tools.assistantUsagePolicy.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '217770e7-6d97-57c5-9cf7-d47073d5693a',
+    name: 'tools.assistantUsagePolicy.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'e12b1d08-57cf-51ad-8908-0a28b7fd24e2',
+    name: 'tools.assistantUsagePolicy.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'bb092726-f6ea-574b-abef-607adcaa777d',
+    name: 'tools.assistantUsagePolicy.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'a595f363-078c-5e87-844a-276389afe342',
+    name: 'tools.assistantUsagePolicy.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '266f635a-8b07-5d29-8910-e0886dd056cc',
+    name: 'tools.assistantUsagePolicy.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantUsagePolicy */
+
+  /* #region tools.assistantUsage */
+  {
+    id: '4a059709-3452-5172-a1c6-6b1e27a73bd8',
+    name: 'tools.assistantUsage.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3c3d9ab5-342d-53f4-9ac1-52dcd669ccf1',
+    name: 'tools.assistantUsage.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '503a79ca-6578-52b7-bdd5-6fe8b15f7256',
+    name: 'tools.assistantUsage.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'eda43cf8-398d-50bc-af2b-634e7bb2a79c',
+    name: 'tools.assistantUsage.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c63e965c-e39a-53c7-aba0-c43004085674',
+    name: 'tools.assistantUsage.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3118570c-dae6-5974-a066-2fc55a2bc26d',
+    name: 'tools.assistantUsage.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantUsage */
+
+  /* #region tools.assistant */
+  {
+    id: '4207f390-ba65-41cc-be66-095c12abe552',
+    name: 'tools.assistant.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1b60809f-1022-4fd9-8793-08f9f6cedf7f',
+    name: 'tools.assistant.ask',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistant */
+
+  /* #region tools.assistantConversation */
+  {
+    id: 'a61ddd52-c1da-5397-b576-36f189cb24c1',
+    name: 'tools.assistantConversation.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6a617ddc-3afc-559d-afa4-f94e942ae4ce',
+    name: 'tools.assistantConversation.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'afd9af3a-cd64-5b70-9cd8-d520949eeac0',
+    name: 'tools.assistantConversation.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '232d1312-3d65-513b-920c-5edbee1d4459',
+    name: 'tools.assistantConversation.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '88289ada-7563-58eb-90aa-5f4476eedc90',
+    name: 'tools.assistantConversation.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'bdd815a0-874d-5f6e-ad0e-73cdd6207f57',
+    name: 'tools.assistantConversation.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.assistantConversation */
+
+  /* #region tools.fileStorage */
+  {
+    id: '3a70d5ad-0dea-5582-874c-d836a05fa18c',
+    name: 'tools.fileStorage.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'd66ba2c9-7b5d-5406-941b-fcd06a4b107e',
+    name: 'tools.fileStorage.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '655b0221-49d6-5619-b968-89e69e471117',
+    name: 'tools.fileStorage.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '2c98640f-dd29-5031-92ad-3a582d6fbf39',
+    name: 'tools.fileStorage.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '6fc16c5e-3fee-5df1-9b93-11f31959e20a',
+    name: 'tools.fileStorage.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '73c20bde-75f6-580f-87ce-aa2b3f33c7f8',
+    name: 'tools.fileStorage.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.fileStorage */
+
+  /* #region tools.tableView */
+  {
+    id: 'c1eabdf3-3d9d-5be5-971c-1309b8abae4f',
+    name: 'tools.tableView.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '23f136e5-607b-5604-b615-9e41593c4c4e',
+    name: 'tools.tableView.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '46200009-392f-59bd-b576-9c38993060a4',
+    name: 'tools.tableView.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'e05603b0-620e-56e3-bd5e-ee28d1b338db',
+    name: 'tools.tableView.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '7f9b9c7f-a03f-5db0-a938-ad9adbb61eab',
+    name: 'tools.tableView.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  // Not a CRUD permission: the global grant to share a saved view with a tenant.
+  {
+    id: '5c313f33-c5f2-57f5-9a12-84e7098041fa',
+    name: 'tools.tableView.share',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.tableView */
 ];
+
+// #region AI customizations — tools.assistant key-values, seeded through TOOLS_KEY_VALUE_SEEDER
+export const keyValues = [
+  {
+    id: '0085182d-a69a-4266-8915-275d9a49061a',
+    key: 'tools.assistant.isEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Assistant master switch. Null or false keeps the assistant off.',
+  },
+  {
+    id: 'c02c892b-849d-4339-947c-70de277fa5ed',
+    key: 'tools.assistant.monthlyTokenCap',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description: 'Global monthly token cap across all accounts. Null means no global cap.',
+  },
+  {
+    id: '6cd416ca-fc32-47e8-bbc2-88a2d4c4c63f',
+    key: 'tools.assistant.conversationRetentionDays',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '90',
+    isCached: true,
+    isActive: true,
+    description:
+      'Days a stored assistant conversation turn is kept before the daily purge deletes it. Null deletes nothing.',
+  },
+  {
+    id: 'ab6a4d23-5162-4cd4-97de-870ebe6ce6b6',
+    key: 'tools.assistant.maxQuestionLength',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '2000',
+    isCached: true,
+    isActive: true,
+    description:
+      'Maximum characters of a question to the assistant; a longer one is refused before any cost. Null means no limit.',
+  },
+  {
+    id: 'e6e29281-8af4-4973-a5b0-41722468d4c2',
+    key: 'tools.assistant.model',
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-haiku-5-5',
+    isCached: true,
+    isActive: true,
+    description:
+      'Model id the assistant provider is asked to use. Null or empty makes every question fail until set.',
+  },
+  {
+    id: 'f098e722-5066-425a-8f07-4e655ff23d72',
+    key: 'tools.assistant.models',
+    type: ToolsKeyValueTypeEnum.OBJECT,
+    value: JSON.stringify({
+      'claude-haiku-5-5': { hosting: 'HOSTED', inputPricePerMTok: 0.1, outputPricePerMTok: 0.5 },
+      'google/gemma-4-e4b': { hosting: 'SELF_HOSTED', inputPricePerMTok: 0, outputPricePerMTok: 0 },
+      'google/gemma-4-26b-a4b-qat': {
+        hosting: 'SELF_HOSTED',
+        inputPricePerMTok: 0,
+        outputPricePerMTok: 0,
+      },
+      'qwen/qwen3.8-27b': { hosting: 'SELF_HOSTED', inputPricePerMTok: 0, outputPricePerMTok: 0 },
+      'qwen/qwen3.6-35b-a3b': {
+        hosting: 'SELF_HOSTED',
+        inputPricePerMTok: 0,
+        outputPricePerMTok: 0,
+      },
+    }),
+    isCached: true,
+    isActive: true,
+    description:
+      'Map by model id of the models the assistant may answer with: hosting (HOSTED or SELF_HOSTED) and input and output price per million tokens. Every stored turn takes its hosting and estimated cost from here; a model absent from the map leaves both empty. Edit by hand; the seed never overwrites it.',
+  },
+  {
+    id: '05c1227c-f506-4574-a61a-26e08165634b',
+    key: 'tools.assistant.isPushToTalkEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Offers push-to-talk voice input in the assistant chat. Anything but true keeps it off.',
+  },
+  {
+    id: '382bdae0-8848-403b-a024-e15515faa6a8',
+    key: 'tools.assistant.isHandsFreeEnabled',
+    type: ToolsKeyValueTypeEnum.BOOLEAN,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'Offers hands-free voice input in the assistant chat. Anything but true keeps it off.',
+  },
+  {
+    id: '1e1875d5-b204-4a48-857f-ddc0c5bb9395',
+    key: 'tools.assistant.voiceId',
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: null,
+    isCached: true,
+    isActive: true,
+    description:
+      'ElevenLabs voice id the assistant speaks with. Null or empty makes speech fail until set.',
+  },
+];
+// #endregion

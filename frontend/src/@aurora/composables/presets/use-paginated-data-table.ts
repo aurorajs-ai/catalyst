@@ -14,7 +14,10 @@ import {
   type ColumnFilter,
   type DataTableColumnDef,
   type DataTableData,
+  type FilterTree,
   type ServerTableState,
+  type TableSortState,
+  type TableWorkingState,
 } from '../../components/data-table/types';
 import type { QueryStatement, RelationsBlock, WhereClause } from '../../query-dsl';
 import { useTableColumnOrder } from '../atoms/data-table/use-table-column-order';
@@ -44,13 +47,18 @@ export interface PaginatedDataTableConfig<T> {
    * mounts), a plain array when it never changes.
    */
   readonly searchableColumnIds?:
-    | Array<string | CustomFieldSearchColumn>
-    | (() => Array<string | CustomFieldSearchColumn>);
+    Array<string | CustomFieldSearchColumn> | (() => Array<string | CustomFieldSearchColumn>);
   readonly defaultPageSize?: number;
+  /**
+   * Working state the atoms start with (typically the parsed URL state). Its `size` wins over
+   * `defaultPageSize`. It only hydrates the atoms: the first fetch stays the caller's job
+   * (`seed` with the resolver's page, or `refetch`).
+   */
+  readonly initialState?: TableWorkingState;
   /** External `where` constraint ANDed with the user's search/filter where. */
   readonly constraint?: () => WhereClause | null | undefined;
   /**
-   * Translates a raw `ColumnFilter` from the generic filter UI into the
+   * Translates the raw `ColumnFilter` built from a custom-field leaf of the filter tree into the
    * exact-condition `CustomFieldFilter` descriptor `buildFilterWhere`
    * expects, when the filter targets a synthetic custom-field column
    * (`resolveCustomFieldFilter` in `custom-field-column.ts` builds this).
@@ -79,10 +87,19 @@ export interface PaginatedDataTable<T> extends DataTableResult<T> {
   readonly state: Signal<ServerTableState>;
   readonly search: ReturnType<typeof useTableSearch>;
   readonly filters: ReturnType<typeof useTableFilters>;
+  /** Serializable snapshot of search, sort, page, size and filter; the preset never reads or writes the URL. */
+  readonly workingState: Signal<TableWorkingState>;
   refetch(): Promise<void>;
   seed(d: DataTableData<T>): void;
   setSearch(s: string): void;
-  setFilters(f: ColumnFilter[]): void;
+  /** Sets the filter tree (null clears it), resets to page 0 and refetches. */
+  setFilters(tree: FilterTree | null): void;
+  /** Sets the sort (null clears it), resets to page 0 and refetches. */
+  setSort(sort: TableSortState | null): void;
+  /** Moves to a zero-based page and refetches. */
+  setPage(page: number): void;
+  /** Sets every atom from `state` without resetting the page and without fetching. */
+  hydrate(state: TableWorkingState): void;
 }
 
 /**
@@ -106,10 +123,19 @@ export interface PaginatedDataTable<T> extends DataTableResult<T> {
 export function usePaginatedDataTable<T>(
   config: PaginatedDataTableConfig<T>,
 ): PaginatedDataTable<T> {
-  const search = useTableSearch();
-  const sort = useTableSort();
-  const pagination = useTablePagination(config.defaultPageSize ?? DEFAULT_PAGE_SIZE);
-  const filters = useTableFilters();
+  const initial = config.initialState;
+  const resolveColumns = (): DataTableColumnDef<T>[] =>
+    typeof config.columns === 'function' ? config.columns() : config.columns;
+
+  const search = useTableSearch(initial?.search);
+  const sort = useTableSort(
+    initial?.sort ? [{ id: initial.sort.id, desc: initial.sort.desc }] : [],
+  );
+  const pagination = useTablePagination(
+    initial?.size ?? config.defaultPageSize ?? DEFAULT_PAGE_SIZE,
+    initial?.page ?? 0,
+  );
+  const filters = useTableFilters(initial?.filter ?? null);
   const selection = useTableSelection();
   const columnVisibility = useTableColumnVisibility();
   const columnOrder = useTableColumnOrder();
@@ -120,8 +146,7 @@ export function usePaginatedDataTable<T>(
   // right state when columns become available.
   let initialPinning: ColumnPinningState = { left: [], right: [] };
   try {
-    const initialColumns = typeof config.columns === 'function' ? config.columns() : config.columns;
-    initialPinning = derivePinningState(initialColumns);
+    initialPinning = derivePinningState(resolveColumns());
   } catch {
     /* leave empty */
   }
@@ -140,13 +165,7 @@ export function usePaginatedDataTable<T>(
         ? config.searchableColumnIds()
         : (config.searchableColumnIds ?? []);
     const searchWhere = buildSearchWhere(search.value(), searchableColumnIds);
-    const resolvedFilters = config.resolveFilter
-      ? filters
-          .value()
-          .map(config.resolveFilter)
-          .filter((f): f is ColumnFilter | CustomFieldFilter => f !== undefined)
-      : filters.value();
-    const filterWhere = buildFilterWhere(resolvedFilters);
+    const filterWhere = buildFilterWhere(filters.value(), resolveColumns(), config.resolveFilter);
     const userWhere =
       searchWhere && filterWhere
         ? { and: [searchWhere, filterWhere] }
@@ -179,10 +198,28 @@ export function usePaginatedDataTable<T>(
     void refetch();
   }
 
-  function setFilters(f: ColumnFilter[]): void {
-    filters.set(f);
+  function setFilters(tree: FilterTree | null): void {
+    filters.set(tree);
     resetPageIndex();
     void refetch();
+  }
+
+  function setSort(next: TableSortState | null): void {
+    sort.set(next ? [{ id: next.id, desc: next.desc }] : []);
+    resetPageIndex();
+    void refetch();
+  }
+
+  function setPage(page: number): void {
+    pagination.set({ pageIndex: page, pageSize: pagination.state().pageSize });
+    void refetch();
+  }
+
+  function hydrate(next: TableWorkingState): void {
+    search.set(next.search);
+    sort.set(next.sort ? [{ id: next.sort.id, desc: next.sort.desc }] : []);
+    pagination.set({ pageIndex: next.page, pageSize: next.size });
+    filters.set(next.filter);
   }
 
   const binding = useDataTable<T>({
@@ -212,9 +249,20 @@ export function usePaginatedDataTable<T>(
   const state = computed<ServerTableState>(() => ({
     sorting: sort.state(),
     pagination: pagination.state(),
-    columnFilters: filters.value(),
+    filter: filters.value(),
     search: search.value(),
   }));
+
+  const workingState = computed<TableWorkingState>(() => {
+    const currentSort = sort.state()[0];
+    return {
+      search: search.value(),
+      sort: currentSort ? { id: currentSort.id, desc: currentSort.desc } : null,
+      page: pagination.state().pageIndex,
+      size: pagination.state().pageSize,
+      filter: filters.value(),
+    };
+  });
 
   return {
     ...binding,
@@ -223,9 +271,13 @@ export function usePaginatedDataTable<T>(
     state,
     search,
     filters,
+    workingState,
     refetch,
     seed: tableData.seed,
     setSearch,
     setFilters,
+    setSort,
+    setPage,
+    hydrate,
   };
 }

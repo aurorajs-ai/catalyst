@@ -4,7 +4,7 @@ El engine de generación actual (`src/generator/engine/`) usa un pipeline determ
 
 1. `template-engine.ts` renderiza el `.eta` en memoria.
 2. `prettier-engine.ts` formatea el contenido.
-3. `file-writer.ts` calcula `sha1(contents)` y lo compara contra el `integrity` del lockfile (`cliter/{bc}/.locks/{scope}/{module}.lock.json`).
+3. `file-writer.ts` calcula `sha1(contents)` y lo compara contra el `integrity` del lockfile (`blueprint/{bc}/.locks/{scope}/{module}.lock.json`).
 4. Si coincide → overwrite. Si no → `.origin`.
 5. `lock-file.ts` persiste los nuevos hashes tras la generación.
 

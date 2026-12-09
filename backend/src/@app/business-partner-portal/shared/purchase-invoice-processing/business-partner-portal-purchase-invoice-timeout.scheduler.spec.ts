@@ -41,10 +41,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler', () => {
       calls.push('read-key');
       return 30;
     });
-    stateReader.findStateByCode.mockImplementation(async (_type: string, code: string) => ({
-      id: STATE_IDS[code],
-      code,
-    }));
+    stateReader.findStateByCode.mockImplementation(
+      async (_type: string, _field: string, code: string) => ({
+        id: STATE_IDS[code],
+        code,
+      }),
+    );
     tx.execute.mockImplementation(async () => {
       calls.push('lock');
       return { rows: [{ acquired: lockAcquired }] };
@@ -238,7 +240,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler', () => {
   it('never asks for SENT nor any other state: only the four states of the flow are looked up', async () => {
     await scheduler.run();
 
-    expect(stateReader.findStateByCode.mock.calls.map(([, code]) => code).sort()).toEqual([
+    expect(stateReader.findStateByCode.mock.calls.map(([, , code]) => code).sort()).toEqual([
       'EXTENDING',
       'EXTRACTED',
       'PROCESSING',

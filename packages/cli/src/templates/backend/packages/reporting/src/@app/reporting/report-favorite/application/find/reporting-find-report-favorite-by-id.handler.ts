@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  *
  * BR-REPORT-FAVORITE: accountId ALWAYS resolved from handlerMeta.currentAccount.id.
  * The generated scaffold took accountId as a plain positional arg and used it

@@ -109,7 +109,7 @@ For the same reason the `length > 100` string threshold is fixed at the helper l
 ## Migration Plan
 
 1. Land the helper module + template changes in a single commit (no flag, no two-phase rollout — the codegen is internally versioned).
-2. Run `aurora generate` (or the project's regen entry point) against `aurora-catalyst/cliter/iam/*.aurora.yaml`. Verify the diff on each `<mod>.columns.ts` and `<mod>-list.component.ts`:
+2. Run `aurora generate` (or the project's regen entry point) against `aurora-catalyst/blueprint/iam/*.aurora.yaml`. Verify the diff on each `<mod>.columns.ts` and `<mod>-list.component.ts`:
    - Every scalar and FK column gained a `size` (and optionally `minSize`).
    - Every scalar non-boolean column's `cell` now ends in `?? ''}\``.
    - `actions` and `select` columns in `<mod>-list.component.ts` gained `sticky: 'left'`.

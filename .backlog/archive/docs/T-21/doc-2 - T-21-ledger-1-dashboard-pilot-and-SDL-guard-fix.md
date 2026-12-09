@@ -26,13 +26,13 @@ regenerates the 8 that are materialized in `backend/src/@app/`. It is NOT report
 | BC | Status | Evidence |
 | --- | --- | --- |
 | business-partner-portal, production-planning, hub, dashboard, o-auth, reporting, biller, iam | Regenerate (materialized) | module directories exist under `backend/src/@app/<bc>/` |
-| support | Not applicable | no `backend/src/@app/support`; legacy lock format `cliter/support/<module>-lock.json` (paths `src/...`) that `loadLockFiles` never reads; `openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations/tasks.md:138-145` (owner gate skips it) |
+| support | Not applicable | no `backend/src/@app/support`; legacy lock format `blueprint/support/<module>-lock.json` (paths `src/...`) that `loadLockFiles` never reads; `openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations/tasks.md:138-145` (owner gate skips it) |
 | whatsapp | Not applicable | same evidence as `support` |
 
 Inside `business-partner-portal`, two YAML modules are absent from the code and are NOT
 fabricated:
 
-- `partner-address`: phase 2, blocked on migrating BC `common` (`cliter/business-partner-portal/CONTEXT.md:25,82-87,94-96`).
+- `partner-address`: phase 2, blocked on migrating BC `common` (`blueprint/business-partner-portal/CONTEXT.md:25,82-87,94-96`).
   Its lock has 152 entries for files that do not exist.
 - `legal-entity`: same dependency, not documented in `CONTEXT.md`. No lock, no code, no
   YAML references it. Its 4 relations target `common/country` and
@@ -155,10 +155,10 @@ Once adopted, these files equal the template output (sha1 = lock) and stop produ
 | --- | --- | --- | --- |
 | `backend/src/@app/dashboard/dashboard.relations.ts` | step 6 patch `[FILE PATCHED] declareBackSchemaInBcRelations`: adds `dashboardLayoutItem.layout: r.one.dashboardLayout(...)` | ADOPT | contract output for the `layoutId` many-to-one in `layout-item.aurora.yaml`; intra-BC; layout-item has no transport |
 | same | removes the `MANUALLY COMPLETED` comment | ADOPT | coverage proof: the comment, import, schema key and relation block were removed, and a regen re-emitted the import, key and relation byte-identically. This meets the condition the comment states ("remove if a fixed CLI regen re-emits it") |
-| `cliter/dashboard/.locks/back/layout-item.lock.json` | 2 integrities (`.graphql`, `@api/.../index.ts`) | ADOPT | the lock records the fixed template output |
-| `cliter/dashboard/layout-item.aurora.yaml` | `saveSchema` (step 10) removes 14 comment lines (IDOR notes in `excludedFiles`) | KEEP (restored with `git checkout`) | the comments document the security exclusion. No non-comment line changed. Deviation: `saveSchema` drops YAML comments (generator behaviour, not fixed here) |
+| `blueprint/dashboard/.locks/back/layout-item.lock.json` | 2 integrities (`.graphql`, `@api/.../index.ts`) | ADOPT | the lock records the fixed template output |
+| `blueprint/dashboard/layout-item.aurora.yaml` | `saveSchema` (step 10) removes 14 comment lines (IDOR notes in `excludedFiles`) | KEEP (restored with `git checkout`) | the comments document the security exclusion. No non-comment line changed. Deviation: `saveSchema` drops YAML comments (generator behaviour, not fixed here) |
 | `backend/src/@app/dashboard/dashboard.seed.ts` | none | — | unchanged (AVOID_OVERWRITING); 13 `dashboard.` permission names |
-| `cliter/dashboard/.locks/back/layout.lock.json`, `cliter/dashboard/layout.aurora.yaml` | none | — | unchanged |
+| `blueprint/dashboard/.locks/back/layout.lock.json`, `blueprint/dashboard/layout.aurora.yaml` | none | — | unchanged |
 
 ## 6. Coverage and idempotence
 

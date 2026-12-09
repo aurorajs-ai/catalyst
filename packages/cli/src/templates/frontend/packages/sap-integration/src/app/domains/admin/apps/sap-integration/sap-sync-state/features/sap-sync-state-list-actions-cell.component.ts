@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

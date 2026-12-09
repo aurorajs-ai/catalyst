@@ -6,7 +6,7 @@ TDD is active: every red task runs its spec and sees it fail before the green ta
 
 ## 1. Field code length 128 (automation, generated)
 
-- [x] 1.1 Set `code.maxLength: 128` in `cliter/automation/rules-engine-field.aurora.yaml` and say in its description that a consumer may build codes from a prefix plus a 64-character identifier; verify with `git diff` that only that property changed.
+- [x] 1.1 Set `code.maxLength: 128` in `blueprint/automation/rules-engine-field.aurora.yaml` and say in its description that a consumer may build codes from a prefix plus a 64-character identifier; verify with `git diff` that only that property changed.
 - [x] 1.2 Run `pnpm cli:build`, then `catalyst generate back module --name=automation/rules-engine-field --force` and `catalyst generate front module --name=automation/rules-engine-field --force`; reconcile every `.origin` one file at a time (`catalyst origin diff <path>`), keeping only the length hunks; revert `automation.seed.ts`, `automation.navigation.ts` and `automation-icons.providers.ts` unless their diff belongs here, and check the "Reglas" entry and panel routes survive. Verify `catalyst origin list` is empty and `backend/src/@app/automation/rules-engine-field/infrastructure/drizzle/automation-drizzle-rules-engine-field.schema.ts` declares `length: 128`.
 - [x] 1.3 Run `pnpm db:generate --name widen-rules-engine-field-code`; verify the new `backend/src/database/migrations/drizzle/<timestamp>_widen-rules-engine-field-code/migration.sql` holds only the `ALTER COLUMN "code" SET DATA TYPE varchar(128)` and that `pnpm db:check` exits 0.
 - [x] 1.4 Run `npx vitest run src/@app/automation/ src/@bridges/automation/` from `backend/` and verify both stay green after the regen.

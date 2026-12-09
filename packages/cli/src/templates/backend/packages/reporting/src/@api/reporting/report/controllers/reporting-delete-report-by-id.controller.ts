@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { ReportingReportDto } from '@api/reporting/report/index.js';
 import { ReportingDeleteReportByIdHandler } from '@app/reporting/report/index.js';

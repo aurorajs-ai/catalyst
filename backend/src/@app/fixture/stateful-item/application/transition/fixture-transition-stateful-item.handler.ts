@@ -1,9 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { FixtureStatefulItem, FixtureTransitionStatefulItemInput } from '@api/graphql.js';
-import { FIXTURE_STATEFUL_ITEM_ENTITY_TYPE } from '@app/fixture/shared/index.js';
+import {
+  FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+  FIXTURE_STATEFUL_ITEM_STATE_FIELD,
+} from '@app/fixture/shared/index.js';
 import { FixtureFindStatefulItemByIdService } from '@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.service.js';
 import { FixtureUpdateStatefulItemByIdService } from '@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
@@ -60,6 +63,7 @@ export class FixtureTransitionStatefulItemHandler {
       };
       const targetState = await this.transitioner.transition(
         FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+        FIXTURE_STATEFUL_ITEM_STATE_FIELD,
         payload.id,
         statefulItem.stateId,
         payload.toStateId,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql.js';
 import { ReportingDrizzleReportFavoriteRepository } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.repository.js';

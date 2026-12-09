@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 */
 <%_
   const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy, {
@@ -14,39 +14,13 @@
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 /**
- * Field schema for <%= it.schema.aggregateName %>, derived from cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml.
+ * Field schema for <%= it.schema.aggregateName %>, derived from <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
 <% for (const entry of entries) { -%>
 <%   if (entry.kind === 'scalar') { -%>
-  {
-    name: '<%= entry.name %>',
-    type: '<%= entry.type %>',
-<%     if (entry.nullable !== undefined) { -%>
-    nullable: <%= entry.nullable %>,
-<%     } -%>
-<%     if (entry.maxLength !== undefined) { -%>
-    maxLength: <%= entry.maxLength %>,
-<%     } -%>
-<%     if (entry.enumOptions) { -%>
-    enumOptions: [<%= entry.enumOptions.map((o) => `'${o}'`).join(', ') %>],
-<%     } -%>
-<%     if (entry.decimals) { -%>
-    decimals: [<%= entry.decimals[0] %>, <%= entry.decimals[1] %>],
-<%     } -%>
-<%     if (entry.rules && entry.rules.translationKey) { -%>
-    rules: { minLength: <%= entry.rules.minLength %>, translationKey: '<%= entry.rules.translationKey %>' },
-<%     } else if (entry.rules) { -%>
-    rules: { minLength: <%= entry.rules.minLength %> },
-<%     } -%>
-<%     if (entry.readOnly) { -%>
-    readOnly: true,
-<%     } -%>
-<%     if (entry.createOnly) { -%>
-    createOnly: true,
-<%     } -%>
-  },
+<%~ include('/partials/field-schema-scalar-entry', { entry }) -%>
 <%   } else { -%>
   {
     name: '<%= entry.name %>',
@@ -55,6 +29,14 @@ export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
     target: () => <%= entry.targetAggregate %>FieldSchema,
   },
 <%   } -%>
+<% } -%>
+<% if (it.i18nTable.hasI18nTableCompanion(it.schema)) { -%>
+  {
+    name: '<%= it.i18nTable.getI18nTableRelationLabel(it.schema) %>',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => <%= it.i18nTable.getI18nTableAggregateName(it.schema) %>FieldSchema,
+  },
 <% } -%>
 <% if (it.schema.hasCustomFields) { -%>
   {
@@ -82,6 +64,20 @@ export const <%= it.customFieldValue.getCustomFieldValueFieldSchemaSymbol(it.sch
     nullable: <%= entry.nullable %>,
 <%   } -%>
   },
+<% } -%>
+];
+<% } -%>
+<% if (it.i18nTable.hasI18nTableCompanion(it.schema)) { -%>
+
+/**
+ * FieldSchema for the <%= it.schema.aggregateName %>I18n companion table (i18nStrategy: table).
+ * Target of the `<%= it.i18nTable.getI18nTableRelationLabel(it.schema) %>` relation above: the repository only lets a query
+ * traverse relations declared here. The companion's own relation back to the parent is
+ * deliberately not declared.
+ */
+export const <%= it.i18nTable.getI18nTableAggregateName(it.schema) %>FieldSchema: FieldSchema[] = [
+<% for (const entry of it.i18nTable.getI18nTableFieldSchemaEntries(it.schema)) { -%>
+<%~ include('/partials/field-schema-scalar-entry', { entry }) -%>
 <% } -%>
 ];
 <% } -%>

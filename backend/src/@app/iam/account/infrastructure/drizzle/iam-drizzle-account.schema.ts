@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import {
   bigint,
@@ -30,6 +30,7 @@ export const iamAccountTable = pgTable(
     dApplicationCodes: varchar('d_application_codes', { length: 255 }).array().notNull(),
     dPermissions: jsonb('d_permissions').notNull(),
     dTenants: uuid('d_tenants').array().notNull(),
+    dAncestorTenants: uuid('d_ancestor_tenants').array().notNull().default([]),
     hasAddChildTenants: boolean('has_add_child_tenants').notNull().default(false),
     meta: jsonb('meta'),
     managedBy: varchar('managed_by', { length: 64 }),

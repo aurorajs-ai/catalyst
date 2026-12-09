@@ -5,7 +5,7 @@
  * and its related requirements for module barrel and features sub-barrel.
  *
  * Scenarios covered (all cite their spec scenario):
- *   Spec-Resolver-SameBC:       resolver imports target list-config via module barrel
+ *   Spec-Resolver-SameBC:       resolver imports target list-config via data-access sub-barrel
  *   Spec-Resolver-CrossBC:      resolver imports target via cross-BC barrel
  *   Spec-Resolver-Dedup:        two FKs to same target → one import with two symbols
  *   Spec-Detail-Grid:           detail component imports columns+list-config via module barrel
@@ -14,7 +14,7 @@
  *   Spec-Barrel-ListConfig:     module barrel re-exports data-access and features leaf barrels
  *   Spec-Features-Content:      features barrel exports list+detail as named, form/* as star
  *   Spec-Features-Detail:       detail component uses features sub-barrel for child embed
- *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (always)
+ *   Spec-Features-Named:        features barrel exports * form and list-actions-cell (when the aggregate has a row action)
  *   Spec-Features-Dialog-Embed: features barrel in dialog+embedSupport exports form-embed
  *   Spec-Detail-Pivot-GraphQL:  detail component imports pivot GraphQL via the pivot data-access sub-barrel
  *   Spec-Detail-Pivot-GraphQL-CrossBC: same, for a pivot in another bounded context
@@ -90,46 +90,47 @@ function movePivotToBoundedContext(
 
 describe('frontend codegen — cross-module barrel imports', () => {
     describe('Resolvers template — barrel import specifiers', () => {
-        it('[Spec-Resolver-SameBC] resolver imports target list-config via the module barrel (same BC)', () => {
-            // Scenario: resolver imports the target list-config via the module barrel
+        it('[Spec-Resolver-SameBC] resolver imports target list-config via the data-access sub-barrel (same BC)', () => {
+            // Scenario: resolver imports the target list-config via the data-access sub-barrel
             // WHEN iam/role has a relational property targeting iam/permission (same BC)
-            // THEN import is `from '../../permission'` — no data-access/ in specifier
+            // THEN import is `from '../../permission/data-access'` — the sub-barrel, never the root barrel
+            // (the root re-exports features/ and closes a cycle: NG0919)
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'role');
                 return render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
             });
 
-            // Must use barrel path
-            expect(out).to.include("from '../../permission'");
-            // Must NOT use deep data-access path for a cross-module specifier
+            expect(out).to.include("from '../../permission/data-access'");
+            expect(out).to.not.include("from '../../permission'");
+            // Must NOT reach past the sub-barrel into a file
             expect(out).to.not.match(/from '\.\.\/\.\.\/.+\/data-access\//);
         });
 
-        it('[Spec-Resolver-CrossBC] cross-BC target resolves to the cross-BC barrel', () => {
-            // Scenario: cross-BC target resolves to the cross-BC barrel
+        it('[Spec-Resolver-CrossBC] cross-BC target resolves to the cross-BC data-access sub-barrel', () => {
+            // Scenario: cross-BC target resolves to the cross-BC data-access sub-barrel
             // WHEN iam/account has a relational property targeting o-auth/client
-            // THEN import specifier is `../../../o-auth/client`
+            // THEN import specifier is `../../../o-auth/client/data-access`
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'account');
                 return render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
             });
 
-            expect(out).to.include("from '../../../o-auth/client'");
-            // Must NOT use deep data-access path
+            expect(out).to.include("from '../../../o-auth/client/data-access'");
+            expect(out).to.not.include("from '../../../o-auth/client'");
             expect(out).to.not.match(/from '\.\.\/\.\.\/\.\.\/.+\/data-access\//);
         });
 
         it('[Spec-Resolver-Dedup] two relational properties targeting the same module share one import', () => {
             // Scenario: two relational properties targeting the same module share one import
             // WHEN iam/user has two FKs both targeting iam/permission
-            // THEN one single import from '../../permission' carries both symbols
+            // THEN one single import from '../../permission/data-access' carries both symbols
             const out = withFixturesCwd(() => {
                 const schema = loadSchema('iam', 'user');
                 return render(TEMPLATE_RESOLVERS, buildTemplateData(schema));
             });
 
             // Only ONE import statement from the barrel (not two separate imports)
-            const barrelImports = (out.match(/from '\.\.\/\.\.\/permission'/g) ?? []);
+            const barrelImports = (out.match(/from '\.\.\/\.\.\/permission\/data-access'/g) ?? []);
             expect(barrelImports).to.have.lengthOf(1);
 
             // Both list-config symbols must be present (dedup merges into one import with two names)
@@ -300,7 +301,7 @@ describe('frontend codegen — cross-module barrel imports', () => {
             expect(out).to.not.include("export * from './tag-list.component';");
         });
 
-        it('[Spec-Features-Named] features barrel always exports * form and list-actions-cell', () => {
+        it('[Spec-Features-Named] features barrel exports * form and list-actions-cell when the aggregate has a row action', () => {
             // Scenario: WHEN iam/permission (view mode, no embedSupport) generates features/index.ts
             // THEN form component and list-actions-cell component are star-exported
             const out = withFixturesCwd(() => {
@@ -384,17 +385,17 @@ describe('frontend codegen — cross-module barrel imports', () => {
     // ──────────────────────────────────────────────────────────────────────────
 
     describe('Resolvers template — the frontend site never adopts a backend shape', () => {
-        it('keeps the target module barrel and never acquires the field-schema /domain sub-barrel', () => {
+        it('keeps the target data-access sub-barrel and never acquires the field-schema /domain sub-barrel', () => {
             // Same fixture the backend import-shape guard uses, so the two sites
             // are compared on ONE schema. The frontend specifier is a relative
-            // module barrel; the backend field-schema specifier for the SAME
+            // data-access sub-barrel; the backend field-schema specifier for the SAME
             // relation is `@app/iam/regen-gadget/domain`. A regeneration that
             // normalizes either into the other is the defect being pinned.
             const out = withRegenerationFixture(({ readOnlySchema }) =>
                 render(TEMPLATE_RESOLVERS, buildTemplateData(readOnlySchema)),
             );
 
-            expect(out).to.include("from '../../regen-gadget'");
+            expect(out).to.include("from '../../regen-gadget/data-access'");
             expect(out, 'the /domain sub-barrel belongs to the backend field schema').to.not.include(
                 "from '../../regen-gadget/domain'",
             );

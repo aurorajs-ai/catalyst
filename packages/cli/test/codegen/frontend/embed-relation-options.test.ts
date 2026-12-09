@@ -91,7 +91,10 @@ describe('frontend codegen — embed-mode relation options', () => {
     expect(init).to.include('this.roleOptions.set(');
     expect(out).to.match(/import \{[^}]*\bbuildSortOrder\b[^}]*\} from '@aurora'/);
     expect(out).to.match(/import \{[^}]*\bqueryGet\b[^}]*\} from '@aurora'/);
-    expect(out).to.match(/import \{ ROLE_LIST_CONFIG \} from '\.\.\/\.\.\/role'/);
+    // Sub-barrel, never the root barrel: the root re-exports features/ and closes a cycle
+    // when the target detail embeds this list (NG0919).
+    expect(out).to.match(/import \{ ROLE_LIST_CONFIG \} from '\.\.\/\.\.\/role\/data-access'/);
+    expect(out).to.not.match(/ROLE_LIST_CONFIG \} from '\.\.\/\.\.\/role'/);
   });
 
   it('embeddable list without relations emits no option loading', () => {
@@ -156,7 +159,11 @@ describe('frontend codegen — embed-mode relation options', () => {
       expect(init).to.include('this.roleOptions.set(');
       expect(init).to.not.include('permissionOptions');
       expect(init).to.not.include('PERMISSION_LIST_CONFIG');
-      expect(out).to.not.match(/import \{ PERMISSION_LIST_CONFIG \} from/);
+      // The import now exists for the parent FK column's relation filter source (standalone
+      // mode filters by it); the option loader above still never uses it.
+      expect(out).to.match(/import \{ PERMISSION_LIST_CONFIG \} from '\.\.\/\.\.\/permission\/data-access'/);
+      expect(out).to.not.match(/PERMISSION_LIST_CONFIG \} from '\.\.\/\.\.\/permission'/);
+      expect(out).to.include('useRelationFilterSource<IamPermission>');
     });
 
     it('keeps binding every relation in the non-embed form element and the standalone path', () => {

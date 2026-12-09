@@ -32,7 +32,7 @@ This change introduces `front.displayField` (single field name, default `'name'`
   - `src/generator/domain/property-filters.ts` (or new helper file) — `getDisplayFieldRef(schema)` and `getTemplateDisplayFieldExpr(schema, rowExpr)` helpers, wired to `it.filters.*` (or `it.mappers.*`) template binding.
   - `test/generator/domain/` — unit tests for the two new helpers.
 - **Files modified in `aurora-json-schema`** (cross-repo): `aurora-1.4.json` adds `displayField` and `templateDisplayField` properties under `frontDefinition`.
-- **Files modified in `aurora-catalyst/cliter/iam/`** (downstream): `account.aurora.yaml` declares `front.displayField: email` (or `username`).
+- **Files modified in `aurora-catalyst/blueprint/iam/`** (downstream): `account.aurora.yaml` declares `front.displayField: email` (or `username`).
 - **Out of scope (sub-changes B and C):**
   - Pivot emission policy (skipping list/detail/form/columns for m2m-derived pivots) → sub-change B.
   - `grid-select-multiple-elements` manager-pattern rewrite → sub-change C.

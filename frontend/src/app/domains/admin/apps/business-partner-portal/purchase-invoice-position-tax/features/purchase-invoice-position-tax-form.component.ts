@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, submit } from '@angular/forms/signals';
@@ -100,7 +100,7 @@ import {
             id="amount"
             type="number"
             [formField]="signalForm.amount"
-            step="0.01"
+            step="0.0001"
             hlmInput
           />
           @for (error of signalForm.amount().errors(); track error.kind) {

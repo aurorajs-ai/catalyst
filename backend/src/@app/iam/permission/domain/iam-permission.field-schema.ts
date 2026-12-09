@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain/index.js';
 import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for IamPermission, derived from cliter/iam/permission.aurora.yaml.
+ * Field schema for IamPermission, derived from blueprint/iam/permission.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const IamPermissionFieldSchema: FieldSchema[] = [

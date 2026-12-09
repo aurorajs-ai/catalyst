@@ -6,7 +6,7 @@ import type {
   AutomationRulesEnginePersistedRow,
 } from './automation-rules-engine-definition.types.js';
 
-/** Definition name, columns, their order and the definition order; creating and deleting it. */
+/** Definition name and description, columns, their order and the definition order; creating and deleting it. */
 export const AUTOMATION_RULES_ENGINE_STRUCTURE_PERMISSION =
   'automation.rulesEngineDefinition.update';
 
@@ -40,11 +40,15 @@ function columnChanged(
   );
 }
 
+/**
+ * @rule BR-AUTOMATION-RULES-ENGINE-016
+ * @rule BR-AUTOMATION-RULES-ENGINE-030 (the description is part of the structure)
+ */
 function structureChanged(
   persisted: AutomationRulesEnginePersistedDefinition,
   desired: AutomationSaveRulesEngineDefinitionInput,
 ): boolean {
-  if (persisted.name !== desired.name) {
+  if (persisted.name !== desired.name || !sameValue(persisted.description, desired.description)) {
     return true;
   }
 

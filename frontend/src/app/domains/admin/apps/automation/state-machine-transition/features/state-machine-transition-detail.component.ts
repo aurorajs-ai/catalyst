@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -245,14 +245,14 @@ export default class StateMachineTransitionDetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.roleLinkedTable.sort.set(state.sorting);
       this.roleLinkedTable.pagination.set(state.pagination);
-      this.roleLinkedTable.filters.set(state.columnFilters);
+      this.roleLinkedTable.filters.set(state.filter);
       this.roleLinkedTable.search.set(state.search);
       void this.roleLinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.roleCandidatesTable.sort.set(state.sorting);
       this.roleCandidatesTable.pagination.set(state.pagination);
-      this.roleCandidatesTable.filters.set(state.columnFilters);
+      this.roleCandidatesTable.filters.set(state.filter);
       this.roleCandidatesTable.search.set(state.search);
       void this.roleCandidatesTable.refetch();
     },

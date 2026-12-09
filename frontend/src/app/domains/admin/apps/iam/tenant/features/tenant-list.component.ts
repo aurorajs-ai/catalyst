@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -50,6 +55,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -83,15 +89,25 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.tenant.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -102,9 +118,14 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="iam.tenant.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -119,8 +140,9 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('iam.tenant.NoTenantsFound')"
+        data-tour="iam.tenant.table"
       />
 
       <!-- Pagination -->
@@ -130,6 +152,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -239,9 +262,11 @@ export default class TenantListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'iam.tenant.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<IamTenant>;
+        pagination: DataTableData<IamTenant> | undefined;
+        workingState: ResolvedWorkingState;
         parentOptions: IamTenant[];
       }
     | undefined;
@@ -291,6 +316,18 @@ export default class TenantListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly parentFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'parent.name': this.parentFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Tenants' }]);
   readonly shell = useAggregateShell<IamTenant>({
@@ -302,7 +339,17 @@ export default class TenantListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

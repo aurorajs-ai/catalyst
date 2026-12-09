@@ -30,7 +30,7 @@ interface FiscalTransactionalConnection {
 
 /**
  * Boot-time seed of the default fiscal catalog (tax groups, fiscal positions, taxes and the
- * tax↔position pivot) for Spain, Portugal and Italy — see `cliter/fiscal/CONTEXT.md` for what
+ * tax↔position pivot) for Spain, Portugal and Italy — see `blueprint/fiscal/CONTEXT.md` for what
  * this catalog includes and deliberately leaves out.
  *
  * Seeds ONLY on an EMPTY installation: it checks whether any `FiscalTaxGroup` row exists

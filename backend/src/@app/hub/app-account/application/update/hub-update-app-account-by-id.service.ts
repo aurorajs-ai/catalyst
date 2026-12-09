@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app-account.aurora.yaml
+ * @source blueprint/hub/app-account.module.yaml
  */
 import { HubUpdateAppAccountByIdInput } from '@api/graphql.js';
 import { HubDrizzleAppAccountRepository } from '@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.repository.js';

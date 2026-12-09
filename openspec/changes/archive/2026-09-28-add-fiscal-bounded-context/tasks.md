@@ -6,19 +6,19 @@
 
 ## 2. Retire business-partner-portal/operation-type
 
-- [x] 2.1 Delete `cliter/business-partner-portal/operation-type.aurora.yaml` and its locks `.locks/back/operation-type.lock.json` and `.locks/front/operation-type.lock.json`
+- [x] 2.1 Delete `blueprint/business-partner-portal/operation-type.aurora.yaml` and its locks `.locks/back/operation-type.lock.json` and `.locks/front/operation-type.lock.json`
 - [x] 2.2 Delete `backend/src/@app/business-partner-portal/operation-type/` and `backend/src/@api/business-partner-portal/operation-type/`, and remove the operation-type blocks from `business-partner-portal.seed.ts` (whole `#region businessPartnerPortal.operationType`), `business-partner-portal.relations.ts`, `@app/business-partner-portal/index.ts` and `@api/business-partner-portal/business-partner-portal.module.ts`
 - [x] 2.3 Remove `BusinessPartnerPortalOperationType` from `backend/src/@config/drizzle/aurora-field-schemas.ts` (import and map entry)
 - [x] 2.4 Delete `frontend/src/app/domains/admin/apps/business-partner-portal/operation-type/` and remove its entries from `business-partner-portal.routes.ts`, `business-partner-portal.navigation.ts` and `business-partner-portal-icons.providers.ts` (`lucideGlobe`, its only bpp user)
 - [x] 2.5 Remove the operation-type keys from `frontend/public/i18n/business-partner-portal/{en,es}.json` and `frontend/public/i18n/navigation/{en,es}.json`; verify both files still parse as JSON
-- [x] 2.6 Verify the teardown: `grep -rniE "operation-type|operationType|operation_type" backend/src frontend/src frontend/public cliter --exclude-dir=migrations` returns only `backend/src/@api/graphql.ts` and `frontend/src/app/aurora.types.ts` (regenerated in 4.4)
+- [x] 2.6 Verify the teardown: `grep -rniE "operation-type|operationType|operation_type" backend/src frontend/src frontend/public blueprint --exclude-dir=migrations` returns only `backend/src/@api/graphql.ts` and `frontend/src/app/aurora.types.ts` (regenerated in 4.4)
 
 ## 3. Fiscal YAML schemas (D1, D2)
 
-- [x] 3.1 Create `cliter/fiscal/tax-group.aurora.yaml` from the backup (`git show backup/T-124-bpp-catalog:cliter/business-partner-portal/tax-group.aurora.yaml`): `boundedContextName: fiscal`, `aggregateName: FiscalTaxGroup`, index names `fiscal_tax_group_*`, descriptions adapted to the fiscal BC
-- [x] 3.2 Create `cliter/fiscal/position.aurora.yaml` from the backup `fiscal-position.aurora.yaml`: `moduleName: position`, `moduleNames: positions`, `aggregateName: FiscalPosition`, index names `fiscal_position_*`; drop the "shown as Operation on the invoice header" sentence (T-125 decides the label)
-- [x] 3.3 Create `cliter/fiscal/tax.aurora.yaml` from the backup `tax.aurora.yaml`: `aggregateName: FiscalTax`, index names `fiscal_tax_*`, `taxGroupId` → `FiscalTaxGroup` / `fiscal/tax-group`, `countryId` → `CommonCountry` / `common/country`, the m2m field renamed `positions` (`singularName: position`, `aggregateName: FiscalPosition`, `modulePath: fiscal/position`) with pivot `boundedContextName: fiscal`, `moduleName: tax-position`, `moduleNames: taxes-positions`, `aggregateName: FiscalTaxPosition`, keys `taxId` + `positionId` (both `avoidConstraint: true`) and the canon `excludedOperations`; no `deductible` field
-- [x] 3.4 Validate the three YAMLs: every property has a description, every `indexName` ≤ 63 characters and unique, the m2m block validates with ajv against the aurora schema (canon `cliter/iam/role.aurora.yaml`), and `grep -n "business-partner-portal\|BusinessPartnerPortal\|bpp_" cliter/fiscal/*.yaml` returns nothing
+- [x] 3.1 Create `blueprint/fiscal/tax-group.aurora.yaml` from the backup (`git show backup/T-124-bpp-catalog:blueprint/business-partner-portal/tax-group.aurora.yaml`): `boundedContextName: fiscal`, `aggregateName: FiscalTaxGroup`, index names `fiscal_tax_group_*`, descriptions adapted to the fiscal BC
+- [x] 3.2 Create `blueprint/fiscal/position.aurora.yaml` from the backup `fiscal-position.aurora.yaml`: `moduleName: position`, `moduleNames: positions`, `aggregateName: FiscalPosition`, index names `fiscal_position_*`; drop the "shown as Operation on the invoice header" sentence (T-125 decides the label)
+- [x] 3.3 Create `blueprint/fiscal/tax.aurora.yaml` from the backup `tax.aurora.yaml`: `aggregateName: FiscalTax`, index names `fiscal_tax_*`, `taxGroupId` → `FiscalTaxGroup` / `fiscal/tax-group`, `countryId` → `CommonCountry` / `common/country`, the m2m field renamed `positions` (`singularName: position`, `aggregateName: FiscalPosition`, `modulePath: fiscal/position`) with pivot `boundedContextName: fiscal`, `moduleName: tax-position`, `moduleNames: taxes-positions`, `aggregateName: FiscalTaxPosition`, keys `taxId` + `positionId` (both `avoidConstraint: true`) and the canon `excludedOperations`; no `deductible` field
+- [x] 3.4 Validate the three YAMLs: every property has a description, every `indexName` ≤ 63 characters and unique, the m2m block validates with ajv against the aurora schema (canon `blueprint/iam/role.aurora.yaml`), and `grep -n "business-partner-portal\|BusinessPartnerPortal\|bpp_" blueprint/fiscal/*.yaml` returns nothing
 
 ## 4. Generation (D3, D4)
 
@@ -43,8 +43,8 @@
 ## 7. i18n and documentation
 
 - [x] 7.1 Curate `frontend/public/i18n/fiscal/{en,es}.json` and the fiscal keys of `frontend/public/i18n/navigation/{en,es}.json` reusing the curated values of the backup (`git show backup/T-124-bpp-catalog:frontend/public/i18n/business-partner-portal/en.json`, `es.json`, `navigation/en.json`, `es.json`), renamed to the fiscal scope and keys (`positions`, not `fiscalPositions`); verify every generated key has a value in both languages and no `businessPartnerPortal.*` tax key is left
-- [x] 7.2 Write `cliter/fiscal/CONTEXT.md` (purpose, the four modules, what belongs — the catalog and future fiscal rules such as T-210's default fiscal position — and what does not — invoices, which only reference it; dependency on `common/country`; consumers planned in T-125/T-126/T-127/T-148, the last one through a `@bridges/fiscal/` port per HR-BRIDGES-002)
-- [x] 7.3 Update `cliter/business-partner-portal/CONTEXT.md`: remove the `operation-type` row and add under Dependencies the planned dependency on `fiscal` (T-125/T-126/T-127/T-210)
+- [x] 7.2 Write `blueprint/fiscal/CONTEXT.md` (purpose, the four modules, what belongs — the catalog and future fiscal rules such as T-210's default fiscal position — and what does not — invoices, which only reference it; dependency on `common/country`; consumers planned in T-125/T-126/T-127/T-148, the last one through a `@bridges/fiscal/` port per HR-BRIDGES-002)
+- [x] 7.3 Update `blueprint/business-partner-portal/CONTEXT.md`: remove the `operation-type` row and add under Dependencies the planned dependency on `fiscal` (T-125/T-126/T-127/T-210)
 
 ## 8. Build and boot verification
 
@@ -55,12 +55,12 @@
 
 ## 9. Fiscal tax territory (region) — owner-approved scope addition (D10)
 
-- [x] 9.1 Add `administrativeAreaLevel1Id` to `cliter/fiscal/tax.aurora.yaml` right after `countryId`: nullable many-to-one to `common/administrative-area-level-1`, index `fiscal_tax_administrative_area_level_1_id`, `avoidConstraint: true`, `select` widget, copying the exact shape of `administrativeAreaLevel1Id` in `cliter/business-partner-portal/legal-entity.aurora.yaml`
+- [x] 9.1 Add `administrativeAreaLevel1Id` to `blueprint/fiscal/tax.aurora.yaml` right after `countryId`: nullable many-to-one to `common/administrative-area-level-1`, index `fiscal_tax_administrative_area_level_1_id`, `avoidConstraint: true`, `select` widget, copying the exact shape of `administrativeAreaLevel1Id` in `blueprint/business-partner-portal/legal-entity.aurora.yaml`
 - [x] 9.2 Regenerate `fiscal/tax` back and front with `--force`; reconcile any `.origin` hunk by hunk (relevance first), keeping the existing `countryOptions` null-guard in `/* #region customizations */`; regenerate GraphQL types (back and front)
 - [x] 9.3 In `aurora-drizzle-schema.spec.ts`: add the second cross-BC entry `administrativeAreaLevel1 → commonAdministrativeAreaLevel1` to the `fiscalTax` `CROSS_BC_INVENTORY` entry, pin 15 tables / 23 entries and update the count comments; fail-then-pass proof (temporarily remove the new relation block, see the test FAIL, restore exactly, see it pass); verify `aurora-field-schemas.spec.ts` count stays 74
 - [x] 9.4 Second migration: `pnpm db:generate --name add-fiscal-tax-region`; it MUST ask no hints (stop and report if it does); verify `migration.sql` is a plain `ALTER TABLE "fiscal_tax" ADD COLUMN "administrative_area_level_1_id" uuid` plus its index; `pnpm db:check` exits 0
 - [x] 9.5 Curate the `fiscal.tax.AdministrativeAreaLevel1Id` (form) and `fiscal.tax.AdministrativeAreaLevel1` (list column) i18n keys in `frontend/public/i18n/fiscal/{en,es}.json` — en "Region", es "Región"; verify every `fiscal.tax.*` key the tax components use exists in both languages
-- [x] 9.6 Update `cliter/fiscal/CONTEXT.md`: the `tax` module row and the Dependencies section mention the optional dependency on `common/administrative-area-level-1`
+- [x] 9.6 Update `blueprint/fiscal/CONTEXT.md`: the `tax` module row and the Dependencies section mention the optional dependency on `common/administrative-area-level-1`
 - [x] 9.7 Backend `tsc --noEmit` filtered to `fiscal|@config/drizzle` and frontend `tsc --noEmit` (full app) report no error
 
 ## 10. Review gates

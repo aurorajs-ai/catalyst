@@ -32,11 +32,11 @@ Hecho cuando: dTenants se recalcula al emitir token igual que dPermissions, hasA
 Test command: pnpm --filter aurora-back test
 
 Files to touch:
-- cliter/iam/account.aurora.yaml
+- blueprint/iam/account.aurora.yaml
 - backend/src/@app/iam/account/
 - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
 - backend/src/@app/o-auth/flows/application/create-token/
-- cliter/business-partner-portal/partner-contact.aurora.yaml
+- blueprint/business-partner-portal/partner-contact.aurora.yaml
 - backend/src/@app/business-partner-portal/shared/services/
 - backend/test/acceptance/business-partner-portal/
 <!-- SECTION:DESCRIPTION:END -->
@@ -68,7 +68,7 @@ Fases previstas:
 1. Investigación de base: forma del adaptador iam-account-loader (opción refreshPermissions), rutas de emisión de token por grant type, estado de dTenants/hasAddChildTenants en YAML y Drizzle, y recuperación del test de aislamiento y de la guarda de provisión del commit b2c6bc081.
 2. /opsx:propose — cambio nuevo con proposal, design, delta spec y tasks.
 3. /opsx:apply en modo Automático, con TDD activo (tier:complex).
-   3.1 Persistir hasAddChildTenants en cliter/iam/account.aurora.yaml + migración Drizzle; create y update lo guardan (AC1).
+   3.1 Persistir hasAddChildTenants en blueprint/iam/account.aurora.yaml + migración Drizzle; create y update lo guardan (AC1).
    3.2 Recalcular dTenants al emitir token, junto a dPermissions: tenants directos + descendientes si hasAddChildTenants; persistir solo si cambia; tolerante a fallos (AC2) + test (AC3).
    3.3 Regenerar iam/account y partner-contact con el CLI ya compilado en este slot; reconciliar los .origin siguiendo D10, incluido re-apuntar las #region customizations de los tres handlers al parámetro posicional account (handlerMeta.currentAccount deja de poblarse).
    3.4 Volver partner-contact a hasTenant: true y restaurar partner-contact-tenant-scoping.e2e-spec.ts desde b2c6bc081 (AC4).
@@ -89,7 +89,7 @@ Punto único de enganche. Los tres grant types PASSWORD, REFRESH_TOKEN y AUTHORI
 
 Patrón a replicar en iam-account-loader.adapter.ts: detección de cambio con Obj.diff, que es detección y no payload de update, así que HR-PERSISTENCE-001 no aplica; escritura solo si cambia; fail-soft por defecto y fail-closed en la variante strict. mapToAuthenticatedAccount lee hoy dTenants del snapshot almacenado, sin recálculo alguno.
 
-Confirmado con evidencia: hasAddChildTenants no existe en cliter/iam/account.aurora.yaml ni como columna en iam-drizzle-account.schema.ts. Vive solo como campo transitorio del DTO y del input GraphQL, leído una vez en los handlers de create y update y descartado.
+Confirmado con evidencia: hasAddChildTenants no existe en blueprint/iam/account.aurora.yaml ni como columna en iam-drizzle-account.schema.ts. Vive solo como campo transitorio del DTO y del input GraphQL, leído una vez en los handlers de create y update y descartado.
 
 La expansión de descendientes está duplicada literalmente en iam-create-account.handler.ts:133-150 y en iam-update-account-by-id.handler.ts:160-180. El recorrido real es Obj.getNestedObjectsFromParentId, en packages/core-back/src/domain/shared/obj.ts:276. No existe servicio dedicado.
 
@@ -170,7 +170,7 @@ Por que. El intento 1 agoto el limite de sesion en mitad de la reconciliacion de
 
 Que se ha quitado. 48 ficheros `.origin`, 24 bajo `backend/src` y 24 bajo el scaffold del generador en `packages/cli/src/templates/backend/packages/iam/`. Ese segundo grupo es el hallazgo que nadie vio: la regeneracion escribio dentro del arbol de plantillas del CLI, que ya existe en main con 615 ficheros. Restaurados ademas `backend/src/@app/iam/iam.seed.ts` (12 permisos de los pivotes roleAccount y tenantAccount, deriva ajena a este cambio), el lock del modulo y tres ficheros reales del scaffold.
 
-Que se conserva. La propiedad `hasAddChildTenants` en `cliter/iam/account.aurora.yaml`, su reflejo en `iam-account.dto.ts` y `iam-update-accounts.dto.ts`, y los 7 artefactos de la propuesta OpenSpec `refresh-dtenants-on-token-issuance`. El diff contra la base de fusion queda en 11 ficheros, todos del cambio.
+Que se conserva. La propiedad `hasAddChildTenants` en `blueprint/iam/account.aurora.yaml`, su reflejo en `iam-account.dto.ts` y `iam-update-accounts.dto.ts`, y los 7 artefactos de la propuesta OpenSpec `refresh-dtenants-on-token-issuance`. El diff contra la base de fusion queda en 11 ficheros, todos del cambio.
 
 CORRECCION sobre el carril. Escribi antes que el carril frontier no concede la reconciliacion de `.origin`. Es falso, y lo mido: `scripts/backlog/lanes/frontier.settings.json` concede `Bash(node packages/cli/bin/run.js:*)` y `Bash(catalyst:*)`, sin ningun deny de por medio. Las 9 denegaciones del log salen de la cadena que el worker envio: el comando empezaba por una barra invertida y un salto de linea antes de `node`, y el emparejamiento es por prefijo, asi que la regla concedida no aplicaba. No hay nada que cambiar en el carril. El reintento solo tiene que invocar el comando sin adornos delante.
 
@@ -206,7 +206,7 @@ created: 2026-09-15 23:14
 ---
 Criterios marcados con evidencia, en la rama `task/T-82`, cabeza `a6d8d6a58`. Medido con el comando declarado y con las dos suites de aceptacion ejecutadas de verdad.
 
-AC #1 — `cliter/iam/account.aurora.yaml` declara `hasAddChildTenants` boolean, `nullable: false`, `defaultValue: false`. La migracion `20260915113209_add-iam-account-has-add-child-tenants` emite `ALTER TABLE iam_account ADD COLUMN has_add_child_tenants boolean DEFAULT false NOT NULL`. La columna llega al schema Drizzle, al field schema y a los DTO de create y update. Los dos handlers lo persisten, y sus specs afirman sobre el payload guardado.
+AC #1 — `blueprint/iam/account.aurora.yaml` declara `hasAddChildTenants` boolean, `nullable: false`, `defaultValue: false`. La migracion `20260915113209_add-iam-account-has-add-child-tenants` emite `ALTER TABLE iam_account ADD COLUMN has_add_child_tenants boolean DEFAULT false NOT NULL`. La columna llega al schema Drizzle, al field schema y a los DTO de create y update. Los dos handlers lo persisten, y sus specs afirman sobre el payload guardado.
 
 AC #2 — opcion `refreshTenants` en `account-loader.port.ts`, recalculo en `IamAccountLoaderAdapter.loadById` con su propio try/catch, independiente del de permisos. Escribe solo si cambia, comparando conjuntos ordenados. Tolerante a fallos por defecto, con variante estricta. Las cuatro puertas de emision lo piden: password, refresh, authorization-code y el flujo de impersonation.
 

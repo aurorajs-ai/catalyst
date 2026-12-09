@@ -23,16 +23,16 @@ const meta: Meta<ColumnToggle<unknown>> = {
     tableId: {
       control: 'text',
       description:
-        'Optional disambiguator for two tables on the same route. The persistence key is `au-data-table-state:<router.url>:<tableId>`. Default empty; set when a route hosts more than one `<au-column-toggle>` (e.g., a manager + a sibling list).',
+        'Required stable identity of the table (`<bc>.<module>.<variant>[.<dataKey>]`, e.g. `iam.tag.list`). The persistence key is `au-data-table-state:<tableId>`; the route and query string take no part in it, so two tables on one route must declare different ids.',
     },
   },
   args: {
-    tableId: '',
+    tableId: 'iam.tag.list',
   },
   parameters: {
     aurora: {
       category: 'data-table',
-      when: "A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is persisted in localStorage by route+tableId so the user's layout survives reloads.",
+      when: "A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is kept in sessionStorage by tableId so the layout survives reloads of the tab.",
       whenNot:
         'If the consumer wants no user customization (a fixed table), do NOT mount this component. Layout/sticky stays controlled exclusively by the column definitions in that case.',
     },
@@ -78,12 +78,12 @@ export const TwoZoneDragAndDrop: Story = {
 };
 
 export const PersistedState: Story = {
-  name: 'Persisted state (localStorage by route+tableId)',
+  name: 'Persisted state (sessionStorage by tableId)',
   parameters: {
     docs: {
       description: {
         story:
-          'On every change to pinning, visibility, or order, the toggle serializes `{ columnPinning, columnVisibility, columnOrder }` to `localStorage` under the key `au-data-table-state:<router.url>:<tableId>`. On component init, if a persisted entry exists for that key, the toggle restores the state into TanStack BEFORE rebuilding its own item list — the table renders with the user\'s saved layout on first frame.\n\n"Reset to default" removes the storage entry AND restores the defaults captured at first init (the pinning derived from `colDef.sticky`, plus the original visibility and column order). Restoration is wrapped in `try/catch` so a corrupted entry does not crash the component; it simply falls back to defaults.',
+          'On every change to pinning, visibility, or order, the toggle serializes `{ columnPinning, columnVisibility, columnOrder }` to `sessionStorage` under the key `au-data-table-state:<tableId>`. On component init, if a persisted entry exists for that key, the toggle restores the state into TanStack BEFORE rebuilding its own item list — the table renders with the user\'s saved layout on first frame.\n\n"Reset to default" removes the storage entry AND restores the defaults captured at first init (the pinning derived from `colDef.sticky`, plus the original visibility and column order). Restoration is wrapped in `try/catch` so a corrupted entry does not crash the component; it simply falls back to defaults.',
       },
     },
   },

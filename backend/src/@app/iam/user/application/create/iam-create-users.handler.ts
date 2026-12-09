@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 import { IamCreateUserInput } from '@api/graphql.js';
 import { IamCreateUsersService } from '@app/iam/user/application/create/iam-create-users.service.js';

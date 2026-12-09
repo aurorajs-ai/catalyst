@@ -1,0 +1,16 @@
+{
+  "AskAssistant": "Preguntar al asistente: «{{ text }}»",
+  "Description": "Busca acciones, pantallas y el manual.",
+  "Empty": "Sin resultados.",
+  "Groups": {
+    "Actions": "Acciones",
+    "GoTo": "Ir a",
+    "Manual": "Manual",
+    "OnThisScreen": "En esta pantalla"
+  },
+  "OpenManual": "Ir al manual",
+  "Placeholder":"Escribe una acción, una pantalla o una pregunta…",
+  "ShowMore": "Ver más",
+  "Title":"Paleta de comandos",
+  "Trigger": "Buscar…"
+}

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source blueprint/reporting/report-category.module.yaml
  */
 import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -19,6 +19,7 @@ export const getReportCategoryStandaloneColumns = (properties?: {
       label: () => translator?.translate('reporting.report-category.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -31,6 +32,7 @@ export const getReportCategoryStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -43,6 +45,7 @@ export const getReportCategoryStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

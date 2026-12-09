@@ -1,6 +1,12 @@
 {
+  "chapter": {
+    "NavigationPath": "Dónde está"
+  },
   "help": {
+    "Back": "Atrás",
     "Description": "Ayuda de esta pantalla.",
+    "Forward": "Adelante",
+    "GuidedTours": "Recorridos guiados",
     "ReplayTour": "Repetir el recorrido",
     "Title": "Ayuda"
   },

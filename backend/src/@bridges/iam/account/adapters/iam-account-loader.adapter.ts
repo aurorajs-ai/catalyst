@@ -5,7 +5,11 @@ import {
   IamUpdateAccountByIdService,
 } from '@app/iam/account/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
-import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import {
+  iamCreatePermissionsFromRoles,
+  iamResolveAccountAncestorTenants,
+  iamResolveAccountTenants,
+} from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 import type {
   AuthenticatedAccount,
@@ -158,12 +162,15 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
   }
 
   /**
-   * Opt-in recompute path for dTenants — same shape as `refreshPermissions`, kept as its own
+   * Opt-in recompute path for dTenants and dAncestorTenants — same shape as `refreshPermissions`, kept as its own
    * try/catch (not nested inside it) so the two refreshes are independent in failure
    * (design D2): one throwing must never suppress the other. Returns the override to apply,
    * or an empty object when nothing changed.
    *
    * @rule BR-IAM-ACCOUNT-015
+   * @rule BR-IAM-ACCOUNT-023 — dAncestorTenants is recomputed here with dTenants, in one write.
+   * @rule BR-IAM-ACCOUNT-007 — runs only when the caller asks (`refreshTenants`); the per-request
+   *   load never reaches it, so no tenant query is issued there.
    */
   private async refreshTenants(
     account: IamAccount,
@@ -179,18 +186,20 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
         .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
         .map((tenant) => tenant.id);
 
-      // The whole tenant table is only needed to walk descendants, so skip the read
-      // entirely when the account cannot widen its scope or has nothing to widen from.
+      // One read of the tenant table serves both derivations (descendants for `dTenants`,
+      // ancestors for `dAncestorTenants`); ancestors are needed whatever the flag, so only an
+      // account with no direct tenant skips it.
       let tenantRows: IamTenant[] = [];
-      if (account.hasAddChildTenants && directTenantIds.length > 0) {
+      if (directTenantIds.length > 0) {
         tenantRows = await this.getTenants.main();
       }
 
-      const recomputed = iamResolveAccountTenants(
+      const recomputedTenants = iamResolveAccountTenants(
         directTenantIds,
         tenantRows,
         Boolean(account.hasAddChildTenants),
       );
+      const recomputedAncestors = iamResolveAccountAncestorTenants(directTenantIds, tenantRows);
 
       // Same reasoning as the permission refresh: this is change DETECTION, its result is
       // never written, so HR-PERSISTENCE-001 does not apply — Obj.diff stays correct here.
@@ -199,35 +208,43 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
       // persisted. Obj.diff compares arrays index by index, so it must run against SORTED
       // copies — comparing the raw arrays would report a change (and write) on every token
       // issuance for a same-membership reorder.
-      const stored = (account.dTenants ?? []) as string[];
-      const sortedRecomputed = [...recomputed].sort();
-      const sortedStored = [...stored].sort();
-      const valueDiff = Obj.diff(sortedRecomputed, sortedStored);
-      const hasChanges = recomputed.length !== stored.length || Object.keys(valueDiff).length > 0;
+      const changes: Partial<IamAccount> = {};
+      if (this.hasSetChanged(recomputedTenants, account.dTenants)) {
+        changes.dTenants = recomputedTenants;
+      }
+      if (this.hasSetChanged(recomputedAncestors, account.dAncestorTenants)) {
+        changes.dAncestorTenants = recomputedAncestors;
+      }
 
-      if (!hasChanges) return {};
+      if (Object.keys(changes).length === 0) return {};
 
-      await this.updateAccountById.main(
-        { id: account.id, dTenants: recomputed },
-        undefined,
-        undefined,
-      );
+      await this.updateAccountById.main({ id: account.id, ...changes }, undefined, undefined);
       // Same reasoning as the dPermissions refresh: this write never emits
       // `iam.account.updated`, so the authentication cache needs an explicit evict here.
       await this.invalidateAuthenticationCache(account.id);
-      return { dTenants: recomputed };
+      return changes;
     } catch (error) {
       const strict = mode === 'strict';
       this.logger.error(
         strict
-          ? `[IamAccountLoaderAdapter] dTenants refresh failed for account ${account.id} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
-          : `[IamAccountLoaderAdapter] dTenants refresh failed for account ${account.id} — falling back to stored snapshot`,
+          ? `[IamAccountLoaderAdapter] tenant refresh failed for account ${account.id} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
+          : `[IamAccountLoaderAdapter] tenant refresh failed for account ${account.id} — falling back to stored snapshot`,
         error instanceof Error ? error.stack : String(error),
       );
 
       if (strict) throw error;
       return {};
     }
+  }
+
+  /** Set comparison of two id lists, both unordered: runs `Obj.diff` against sorted copies. */
+  private hasSetChanged(recomputed: string[], stored: string[] | null | undefined): boolean {
+    const sortedStored = [...(stored ?? [])].sort();
+    const sortedRecomputed = [...recomputed].sort();
+    return (
+      sortedRecomputed.length !== sortedStored.length ||
+      Object.keys(Obj.diff(sortedRecomputed, sortedStored)).length > 0
+    );
   }
 
   /**
@@ -294,6 +311,7 @@ export function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAcc
     dApplicationCodes: (account.dApplicationCodes ?? []) as string[],
     dPermissions: { ...permissions, all: allPermissions },
     dTenants: account.dTenants ?? [],
+    dAncestorTenants: account.dAncestorTenants ?? [],
     hasAddChildTenants: Boolean(account.hasAddChildTenants),
     meta: (account.meta ?? null) as Record<string, unknown> | null,
     roles: (account.roles ?? []).map((role) => ({

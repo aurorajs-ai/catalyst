@@ -142,8 +142,8 @@ the template. The INPUT types keep the YAML nullability — masking is a read co
 `.../@app/__module_name__/application/get/__bounded_context_name__-get-raw-__module_names__.handler.ts.eta`
 emits no decorator at all; its sibling `…-get-__module_names__.handler.ts.eta:41` emits
 `@Format(<Aggregate>FieldSchema)`. All four masked-property aggregates exclude `getRaw` today —
-`cliter/iam/user.aurora.yaml:122`, `cliter/o-auth/application.aurora.yaml:122`,
-`cliter/o-auth/access-token.aurora.yaml:100`, `cliter/o-auth/refresh-token.aurora.yaml:80` — so
+`blueprint/iam/user.aurora.yaml:122`, `blueprint/o-auth/application.aurora.yaml:122`,
+`blueprint/o-auth/access-token.aurora.yaml:100`, `blueprint/o-auth/refresh-token.aurora.yaml:80` — so
 nothing leaks. Enable it on one of them and the leak is total: the new
 `masked-property-query-guard` does not intervene, because it rejects querying BY a masked property,
 never returning one.
@@ -174,7 +174,7 @@ Recorded as residual 4 of `BR-OAUTH-ACCESSTOKEN-002` and as archived task 12.6.
 
 `.../@app/__module_name__/application/create/__bounded_context_name__-create-__module_name__.service.ts.eta:40`
 (and its `…-create-__module_names__` and handler siblings) import `<Bc>Create<Mod>Input` from
-`@api/graphql` unconditionally. `cliter/o-auth/credential.aurora.yaml:129-155` excludes via
+`@api/graphql` unconditionally. `blueprint/o-auth/credential.aurora.yaml:129-155` excludes via
 `excludedFiles` both the create DTO/resolver/controller AND
 `src/@api/o-auth/credential/graphql/o-auth-credential.graphql` — the artifact that would declare
 that input — so the type does not exist and the emitted import does not resolve. That is precisely
@@ -218,7 +218,7 @@ a tracked file's entry with no warning:
   `result` argument and never pushes, so `o-auth.seed.ts` left BOTH module locks.
 
 Measured on 2026-09-02 (archived `tasks.md` 3.7, CORRECTION block): five entries dropped across
-`cliter/o-auth/.locks/back/{access-token,refresh-token}.lock.json`, hand-restored, with the archive
+`blueprint/o-auth/.locks/back/{access-token,refresh-token}.lock.json`, hand-restored, with the archive
 recording plainly that the restoration **does not survive the next `--force` regen**.
 
 A missing entry is not inert. `handleExistingFile` treats `!lockEntry` as "unmodified"
@@ -257,7 +257,7 @@ non-`table` i18n strategy. Remedy named in the error: drop `isI18n` from the pro
 module's `i18nStrategy` to `'table'`.
 
 **Cost, measured rather than assumed: zero breakage in this repository.** Swept all 77
-`cliter/**/*.aurora.yaml` module documents (own properties and every many-to-many pivot's
+`blueprint/**/*.aurora.yaml` module documents (own properties and every many-to-many pivot's
 properties) for the combination — **0 offenders**. Breaking only for an external consumer YAML
 that happens to declare it.
 
@@ -298,7 +298,7 @@ Archived as out-of-scope item 1 of `mask-oauth-token-columns`. Verified 2026-09-
 
 - The only file in the whole frontend that references badge-cell icons,
   `frontend/src/app/domains/admin/apps/iam/account/account.columns.ts`, is listed under
-  `excludedFiles` in `cliter/iam/account.aurora.yaml:294`. The generator neither emits it nor reads it.
+  `excludedFiles` in `blueprint/iam/account.aurora.yaml:294`. The generator neither emits it nor reads it.
 - `grep -rln "iconName\|HlmBadgeIconCell" packages/cli/src/templates/codegen/` returns **zero**. No
   `.eta` emits a badge cell at all; the generator has no concept of the icons it is accused of not
   declaring.
@@ -473,12 +473,12 @@ reasonably argue the residual list is load-bearing enough to warrant a derogatio
   exactamente el camino que la regla prescribe.
 
 Ninguna otra regla activa gobierna las rutas tocadas (`packages/cli/src/generator/**`,
-`packages/cli/src/templates/codegen/frontend/**`): `cliter/harness-rules/*` cubre
+`packages/cli/src/templates/codegen/frontend/**`): `blueprint/harness-rules/*` cubre
 `backend/src/**` y `frontend/src/**`, no el generador.
 
 ### Amendment (2026-09-03) — harness rules for the absorbed defects
 
-Re-resolved from `cliter/harness-rules-index.json` `byPath` against every path this change now
+Re-resolved from `blueprint/harness-rules-index.json` `byPath` against every path this change now
 touches. `packages/cli/**` is still governed by **no** active rule; what the amendment adds is the
 consumer regeneration and the registry edit, which do land on governed paths.
 
@@ -523,7 +523,7 @@ the authentication module graph). `HR-BARRELS-001` is `derogated` and therefore 
 - **Fallo duro nuevo**: un YAML con un `additionalApi` cuyo nombre colisione dejará de generar y
   abortará con un error nombrando el ofensor. Es el comportamiento buscado (hoy corrompe tipos en
   silencio), pero es **BREAKING** para cualquier YAML que hoy tenga esa colisión latente — hay que
-  barrer `cliter/**` antes de publicar.
+  barrer `blueprint/**` antes de publicar.
 - **Espejo del scaffold**: este change toca `src/generator/**` y `src/templates/codegen/**`, que
   **no** son territorio del packager (que espeja `backend/`, `frontend/` y la raíz hacia
   `src/templates/{backend,frontend,monorepo}`). Aun así las tasks incluyen ejecutar

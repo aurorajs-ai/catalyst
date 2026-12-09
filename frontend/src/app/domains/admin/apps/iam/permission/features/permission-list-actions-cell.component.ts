@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';

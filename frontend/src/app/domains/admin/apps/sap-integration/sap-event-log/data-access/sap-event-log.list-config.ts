@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './sap-event-log.graphql';
 

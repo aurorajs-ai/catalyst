@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import {
   bigint,

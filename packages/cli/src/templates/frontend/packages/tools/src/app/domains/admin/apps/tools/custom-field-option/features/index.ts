@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-option.aurora.yaml
+ * @source blueprint/tools/custom-field-option.module.yaml
  */
 export { default as CustomFieldOptionDetailComponent } from './custom-field-option-detail.component';
 export * from './custom-field-option-form.component';

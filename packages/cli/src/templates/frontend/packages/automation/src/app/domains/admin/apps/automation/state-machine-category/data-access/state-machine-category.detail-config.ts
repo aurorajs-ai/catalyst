@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 import { findByIdQuery, updateByIdMutation } from './state-machine-category.graphql';
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getTenantStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.tenant.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -33,6 +34,7 @@ export const getTenantStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'parentId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -45,6 +47,7 @@ export const getTenantStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -57,6 +60,7 @@ export const getTenantStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -67,7 +71,6 @@ export const getTenantStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('iam.tenant.Logo') ?? 'Logo',
       sortable: true,
-      filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -78,6 +81,7 @@ export const getTenantStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.tenant.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -95,6 +99,7 @@ export const getTenantStandaloneColumns = (properties?: {
       header: () => translator?.translate('iam.tenant.Accounts') ?? 'Accounts',
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -108,6 +113,7 @@ export const getTenantStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

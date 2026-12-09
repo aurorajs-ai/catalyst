@@ -1,11 +1,11 @@
 /**
  * Stable `data-tour` targets on the generated screens (add-in-app-user-manual, D8).
  *
- * Contract under test: the page header, the help action, the main action of the
+ * Contract under test: the page header, the main action of the
  * list header, the list filter, the data table and the form save action carry
  * `data-tour="<bc>.<module>.<role>"`, with `<bc>` and `<module>` the kebab-case
- * names the generator uses everywhere else. Roles: header, help, main-action,
- * filter, table, save. Each assertion pins the role to the element it must sit on,
+ * names the generator uses everywhere else. Roles: header, main-action,
+ * filter, table, save (the `help` role belongs to the site header, not to a generated screen). Each assertion pins the role to the element it must sit on,
  * so moving or dropping the attribute fails the test.
  */
 
@@ -116,21 +116,19 @@ function expectSaveButton(out: string, count = 1): void {
 
 function expectListTargets(out: string): void {
   expect(tourTag(out, 'header')).to.match(/^<div\b/);
-  const help = tourTag(out, 'help');
-  expect(help).to.match(/^<button\b/);
-  expect(help).to.include('openHelp(helpId)');
+  expect(tourTags(out, 'help')).to.have.lengthOf(0);
   expect(tourTag(out, 'filter')).to.match(/^<au-table-filters\b/);
   expect(tourTag(out, 'table')).to.match(/^<au-data-table\b/);
 }
 
 function expectDetailTargets(out: string): void {
   expect(tourTag(out, 'header')).to.match(/^<div\b/);
-  expect(tourTag(out, 'help')).to.include('openHelp(helpId)');
+  expect(tourTags(out, 'help')).to.have.lengthOf(0);
   expectSaveButton(out);
 }
 
 describe('frontend codegen — data-tour targets', () => {
-  it('list (view mode): header, help, main action, filter and table are tagged', () => {
+  it('list (view mode): header, main action, filter and table are tagged', () => {
     const out = render(TEMPLATE_LIST, buildTemplateData(PLAIN_SCHEMA));
     expectListTargets(out);
     const main = tourTag(out, 'main-action');
@@ -162,11 +160,11 @@ describe('frontend codegen — data-tour targets', () => {
     );
   });
 
-  it('detail (plain frame): header, help and save are tagged', () => {
+  it('detail (plain frame): header and save are tagged', () => {
     expectDetailTargets(render(TEMPLATE_DETAIL, buildTemplateData(PLAIN_SCHEMA)));
   });
 
-  it('detail (tabbed frame): header, help and save are tagged', () => {
+  it('detail (tabbed frame): header and save are tagged', () => {
     const out = render(TEMPLATE_DETAIL, buildTemplateData(TABBED_SCHEMA));
     expect(out).to.include('<!-- Tabbed -->');
     expectDetailTargets(out);

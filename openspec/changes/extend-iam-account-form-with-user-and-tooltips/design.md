@@ -1,6 +1,6 @@
 ## Context
 
-El proyecto Aurora Catalyst expone un panel administrativo (Angular 21 + Spartan + Tailwind 3) que se genera vía `aurora-catalyst-cli` a partir de los YAML schemas en `cliter/`. El form scaffolded para `iam/account` sigue el patrón estándar (FormGroup plano + `hlm-field` + `effect()` que resetea el form al cambiar `initial`), suficiente para CRUD primitivo pero ciego a la naturaleza dual del agregado: una cuenta puede ser tipo SERVICE (sin perfil de usuario) o tipo USER (con relación 1:1 a `iam/user`, que aporta nombre, apellidos, idioma y contraseña hasheada).
+El proyecto Aurora Catalyst expone un panel administrativo (Angular 21 + Spartan + Tailwind 3) que se genera vía `aurora-catalyst-cli` a partir de los YAML schemas en `blueprint/`. El form scaffolded para `iam/account` sigue el patrón estándar (FormGroup plano + `hlm-field` + `effect()` que resetea el form al cambiar `initial`), suficiente para CRUD primitivo pero ciego a la naturaleza dual del agregado: una cuenta puede ser tipo SERVICE (sin perfil de usuario) o tipo USER (con relación 1:1 a `iam/user`, que aporta nombre, apellidos, idioma y contraseña hasheada).
 
 Existe una implementación de referencia totalmente funcional en el proyecto Aurora monolítico previo (`/Users/carlos/Projects/aurora/aurora/frontend/src/app/modules/admin/apps/iam/account/`) construida con Material 19, ngx-mat-select-search, RxwebValidators y `MatPasswordStrengthModule`. Esa referencia ha resuelto en producción todos los problemas de UX que esta propuesta replica conceptualmente: condicionalidad por tipo, async unique validators con `avoidEmails`/`avoidUsernames` para el camino de edición, generador y toggle de password, repetir contraseña con compare validator, y celdas compactas con tooltip + badge para relaciones cardinales.
 
@@ -139,7 +139,7 @@ Los validators específicos de iam (`uniqueEmailValidator`, `uniqueUsernameValid
 
 ### Decisión 9: `excludedFiles` en YAML para preservar overrides
 
-**Elección**: Añadir a `cliter/iam/account.aurora.yaml` el bloque:
+**Elección**: Añadir a `blueprint/iam/account.module.yaml` el bloque:
 
 ```yaml
 excludedFiles:
@@ -147,7 +147,7 @@ excludedFiles:
   - src/app/domains/admin/apps/iam/account/account.columns.ts
 ```
 
-Y a `cliter/iam/user.aurora.yaml` los archivos UI standalone (form, list, detail, columns, list-actions-cell).
+Y a `blueprint/iam/user.module.yaml` los archivos UI standalone (form, list, detail, columns, list-actions-cell).
 
 **Alternativas consideradas**:
 

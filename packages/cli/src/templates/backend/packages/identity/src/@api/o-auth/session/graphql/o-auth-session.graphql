@@ -1,0 +1,50 @@
+# @aurora-catalyst-generated
+# @source blueprint/o-auth/session.module.yaml
+
+type OAuthSession {
+  """
+  Unique identifier for the hub session. UUID v4 format, generated on creation and carried by the hub_session cookie as its `jti` claim.
+  """
+  id: ID!
+  """
+  ID of the account the session belongs to. Indexed so account-wide revocation (deactivation, password change) can revoke every session of one account. No relationship declared: the account lives in another bounded context (iam).
+  """
+  accountId: ID!
+  """
+  Indicates whether the session has been revoked. Set to true on logout and on account-wide revocation; a revoked session is no longer accepted by the authorize endpoint even when its cookie has not expired.
+  """
+  isRevoked: GraphQLBoolean!
+  """
+  Expiration timestamp of the session, equal to the cookie lifetime at creation. Used by the authorize endpoint to reject a session whose cookie outlived it and by the retention purge.
+  """
+  expiresAt: GraphQLISODateTime!
+  """
+  Timestamp when the session was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp when the session was last updated. Automatically updated on modification.
+  """
+  updatedAt: GraphQLISODateTime
+}
+
+input OAuthCreateSessionInput {
+  id: ID!
+  accountId: ID!
+  isRevoked: GraphQLBoolean!
+  expiresAt: GraphQLISODateTime!
+}
+
+input OAuthUpdateSessionByIdInput {
+  id: ID!
+  accountId: ID
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}
+
+input OAuthUpdateSessionsInput {
+  id: ID
+  accountId: ID
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}

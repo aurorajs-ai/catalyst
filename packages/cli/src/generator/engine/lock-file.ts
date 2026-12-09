@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import type { LockFile, Scope } from '../domain/model.js';
 
-import { LOCK_JSON_VERSION } from '../domain/config.js';
+import { BLUEPRINT_FOLDER, LOCK_JSON_VERSION } from '../domain/config.js';
 
 /**
  * SHA-1 hex digest. Used as the integrity primitive for the lockfile.
@@ -18,7 +18,7 @@ export function sha1(content: string): string {
   return crypto.createHash('sha1').update(content).digest('hex');
 }
 
-/** Load lock files from `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
+/** Load lock files from `blueprint/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
 export function loadLockFiles(
   boundedContextName: string,
   moduleName: string,
@@ -27,7 +27,7 @@ export function loadLockFiles(
 ): LockFile[] {
   const lockPath = path.join(
     cwd,
-    'cliter',
+    BLUEPRINT_FOLDER,
     boundedContextName,
     '.locks',
     scope,
@@ -125,7 +125,7 @@ export function mergeLockFiles(
   return merged;
 }
 
-/** Save lock files to `cliter/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
+/** Save lock files to `blueprint/{boundedContext}/.locks/{scope}/{moduleName}.lock.json`. */
 // eslint-disable-next-line max-params
 export function saveLockFiles(
   boundedContextName: string,
@@ -135,7 +135,7 @@ export function saveLockFiles(
   scope: Scope,
   cwd: string = process.cwd(),
 ): void {
-  const dir = path.join(cwd, 'cliter', boundedContextName, '.locks', scope);
+  const dir = path.join(cwd, BLUEPRINT_FOLDER, boundedContextName, '.locks', scope);
 
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });

@@ -26,7 +26,7 @@ ordinal: 41001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: la capacidad de campos personalizados de tools está a medio construir y ninguna entidad la puede usar. El propietario decidió el 2026-09-18 terminarla dentro del alcance de ACME y estrenarla en la factura.
-Evidencia: el commit 04eb72808 borró el único camino de escritura y el piloto IamTag; el resolver generado de customFieldValues devuelve siempre un array vacío; ninguna plantilla del CLI usa au-custom-field-capture-form; ningún YAML de cliter/ declara hasCustomFields; los 12 tests cubren solo el CRUD de definiciones; cliter/tools/CONTEXT.md no documenta la capacidad.
+Evidencia: el commit 04eb72808 borró el único camino de escritura y el piloto IamTag; el resolver generado de customFieldValues devuelve siempre un array vacío; ninguna plantilla del CLI usa au-custom-field-capture-form; ningún YAML de blueprint/ declara hasCustomFields; los 12 tests cubren solo el CRUD de definiciones; blueprint/tools/CONTEXT.md no documenta la capacidad.
 Hecho cuando: una entidad con hasCustomFields guarda, valida, lee, muestra en su formulario generado y filtra en su listado sus campos personalizados, con un test e2e del ciclo completo.
 
 Modo framework: toca las plantillas de packages/cli.
@@ -42,7 +42,7 @@ Test command: pnpm cli:test
 - [x] #4 El listado generado ofrece columnas y filtros de campos personalizados con la infraestructura que ya existe en data-table
 - [x] #5 Una entidad hija, editada dentro del grid de su padre, puede adoptar campos personalizados
 - [x] #6 Un test e2e cubre definir un campo, guardar un valor, leerlo y filtrar por él
-- [x] #7 cliter/tools/CONTEXT.md y la skill catalyst-tools documentan la capacidad, y el registro de skills está regenerado
+- [x] #7 blueprint/tools/CONTEXT.md y la skill catalyst-tools documentan la capacidad, y el registro de skills está regenerado
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,7 +70,7 @@ Evidencia por criterio (rama task/T-163):
 
 6. E2E: backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts, 45 tests en verde contra base de datos real, con limpieza a 0 filas. Cubre definir, guardar, leer, actualizar, borrar en cascada, rechazos, rollback dentro de la transaccion y filtro con filas y count.
 
-7. Documentacion: cliter/tools/CONTEXT.md, backend/.claude/skills/catalyst-tools/SKILL.md (seccion nueva y triggers), puntero en catalyst-schema, REGISTRY.md regenerado (test:skills-index 21/21) y docs/AURORA-CATALYST-BRIEF.md actualizado.
+7. Documentacion: blueprint/tools/CONTEXT.md, backend/.claude/skills/catalyst-tools/SKILL.md (seccion nueva y triggers), puntero en catalyst-schema, REGISTRY.md regenerado (test:skills-index 21/21) y docs/AURORA-CATALYST-BRIEF.md actualizado.
 
 Verificacion final tras fusionar main: pnpm cli:test 3202, pnpm test:contracts 30/30, e2e del fixture 45/45 con 0 filas, pnpm test:packager 264/264, backend compila, tsc del frontend limpio en las dos configuraciones, db:check sin deriva, espejos del packager sin diferencias. Las 7 puertas de CI del PR #280 en verde.
 

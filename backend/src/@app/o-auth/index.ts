@@ -46,7 +46,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 export const OAuthHandlers = [
   ...OAuthClientHandlers,

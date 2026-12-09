@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

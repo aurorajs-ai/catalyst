@@ -39,7 +39,7 @@ This follows the same script + LLM continuation pattern as `/business-rules:audi
    - **B) Drift (mechanical)** —
      - **(1)** `paths` and `### Anchor patterns` globs matching ZERO files on disk (dead enforcement / too-narrow pattern). Prose placeholders (`<bc>`, `@(api|app|…)`, `…/...`) are skipped — they are illustrations, not globs.
      - **(2)** an active rule's `detect.pattern` matching NO governed file (dead teeth); a pattern with a very high match count is surfaced as "possibly too broad" with the judgment deferred to section E.
-     - **(3)** a `scope: bc-bound` rule whose `cliter/<bc>/` directory is absent (uninstalled BC).
+     - **(3)** a `scope: bc-bound` rule whose `blueprint/<bc>/` directory is absent (uninstalled BC).
      - **(4)** `scope` ↔ `bounded_contexts` incoherence (project → empty, bc-bound → exactly 1, multi-bc → ≥2).
      - **(5)** orphan `@rule HR-…` citations in code (id not in the index) + zombie rules (active, >30 days, uncited). Empty today — no HR citations yet — but future-proof.
      - **(6)** stale `[VERIFICAR]` / `[ASUNCIÓN]` markers in rule bodies whose file `last_updated` is older than 30 days.
@@ -57,7 +57,7 @@ This follows the same script + LLM continuation pattern as `/business-rules:audi
 
    a. **Load the index**
 
-      Read `cliter/harness-rules-index.json`. Build the working set as the union of `state: active` and `state: proposed` rules (skip derogated).
+      Read `blueprint/harness-rules-index.json`. Build the working set as the union of `state: active` and `state: proposed` rules (skip derogated).
 
    b. **Pair rules to compare**
 
@@ -145,6 +145,6 @@ The size bucket from section A informs how to scope step 2:
 - The structural script is read-only. Step 2 is also read-only; Claude must NEVER modify the catalog from inside this command — any catalog change is a deliberate follow-up (derogate + create new, or a path/typo fix), run separately with `pnpm hr:generate && pnpm hr:validate`.
 - The semantic verdicts are **best-effort guidance**, not enforcement. Treat the report as input for human review, not as ground truth.
 - A semantic change to a rule's `### Enunciado` or `### Casos exhaustivos` is **derogate + create new with a new id**, never an in-place edit (HR convention; see `references/format.md`).
-- `/harness-rules:document` and `/harness-rules:promote` do NOT exist by design — HR are not bootstrapped from an aggregate's code, nor crystallized per-change. Do not look for them. See `.claude/skills/harness-rules-guard/references/enforcement.md`.
+- `/harness-rules:document` and `/harness-rules:promote` do NOT exist by design — HR are not bootstrapped from an aggregate's code, nor crystallized per-change. Do not look for them. See `.claude/skills/catalyst-harness-rules-guard/references/enforcement.md`.
 - Don't suppress findings without explicit reasoning; they are signals about catalog health.
 - The semantic sweep uses the tokens of the active Claude Code subscription. There is no API key, no SDK call, no remote routine — the analysis happens in this session.

@@ -82,4 +82,22 @@ describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received do
     );
     expect(receptionService.main).not.toHaveBeenCalled();
   });
+
+  // BR-BPP-SUPPLIER-DOCUMENT-040: ocrData is read-only on the API; the field schema (real, not
+  // mocked) rejects the key, so dropping `readOnly` from the YAML makes this case fail.
+  it('rejects a payload carrying ocrData with 400 — reception service NOT called', async () => {
+    const payload = {
+      id: 'f47ac10b-58cc-4372-a567-0e02b2c3d482',
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.EMAIL,
+      status: 'UPLOADED',
+      retryCount: 0,
+      isArchived: false,
+      ocrData: { invoiceNumber: 'INV-1' },
+    };
+
+    await expect(handler.main(payload as any, handlerMeta as any)).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(receptionService.main).not.toHaveBeenCalled();
+  });
 });

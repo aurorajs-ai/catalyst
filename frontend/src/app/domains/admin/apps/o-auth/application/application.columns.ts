@@ -1,8 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -20,6 +20,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.application.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -44,6 +46,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -56,21 +59,16 @@ export const getApplicationStandaloneColumns = (properties?: {
         'TokenEndpointAuthMethod',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['NONE', 'CLIENT_SECRET_BASIC'],
+        i18nPrefix: 'o-auth.application.TokenEndpointAuthMethod',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
           inputs: { prefix: 'o-auth.application.TokenEndpointAuthMethod' },
         }),
-    },
-    {
-      accessorKey: 'isMaster',
-      id: 'isMaster',
-      size: 100,
-      label: () => translator?.translate('o-auth.application.IsMaster') ?? 'IsMaster',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorFn: (row) =>
@@ -86,6 +84,7 @@ export const getApplicationStandaloneColumns = (properties?: {
       header: () => translator?.translate('o-auth.application.Clients') ?? 'Clients',
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

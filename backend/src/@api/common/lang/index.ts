@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 // 1 - export DTOs
 export { CommonCreateLangDto } from './dto/common-create-lang.dto.js';

@@ -8,7 +8,7 @@ Cada definición describe un campo personalizado: cómo se llama, de qué tipo e
 
 ## Consultar las definiciones
 
-Abre **Campos** en el menú de la herramienta (dentro de **Campos personalizados**). Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada definición, su **Clave**, su **Grupo**, su **Label**, su **Tipo**, los **Decimales**, si es **Obligatorio**, **Buscable** y **Filtrable**, su **Orden** y sus **Clases**. Si no hay resultados, aparece el mensaje «No se encontraron definiciones de campos personalizados.»
 

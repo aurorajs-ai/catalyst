@@ -49,32 +49,32 @@ The emitted monorepo template MUST contain `scripts/harness-rules/` in full, inc
 
 ### Requirement: The distributed template ships the harness-rules catalog and its index
 
-The emitted monorepo template MUST contain the nine `cliter/harness-rules/*.md` topic files and
-`cliter/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
+The emitted monorepo template MUST contain the nine `blueprint/harness-rules/*.md` topic files and
+`blueprint/harness-rules-index.json`. Without the index the shipped hooks load but govern nothing, and
 the `docs/harness-rules/INDEX.md` the template already emitted links to files that do not exist. The
 ten rules are framework constraints, not any consumer's business invariants.
 
 #### Scenario: Catalog files present in the emitted template
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules/` is inspected
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules/` is inspected
 - **THEN** it contains `barrels.md`, `bridges.md`, `dev-modes.md`, `generated-code.md`,
   `module-graph.md`, `modules.md`, `ports-adapters.md`, `protocol-flows.md` and `types-acl.md`
 
 #### Scenario: Machine index present and complete
 
-- **WHEN** `packages/cli/src/templates/monorepo/cliter/harness-rules-index.json` is read
+- **WHEN** `packages/cli/src/templates/monorepo/blueprint/harness-rules-index.json` is read
 - **THEN** its `byId` map contains the ten active rules of the source catalog, and its `byPath` array
   preserves the path patterns the hooks look rules up by
 
 #### Scenario: The emitted human index no longer dangles
 
-- **WHEN** the `../../cliter/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
+- **WHEN** the `../../blueprint/harness-rules/*.md` links in the emitted `docs/harness-rules/INDEX.md`
   are resolved against the template tree
 - **THEN** every link resolves to a file that exists inside the template
 
 ### Requirement: The emitted harness index carries a normalized generation timestamp
 
-The `generatedAt` field of the emitted `cliter/harness-rules-index.json` MUST be rewritten to the
+The `generatedAt` field of the emitted `blueprint/harness-rules-index.json` MUST be rewritten to the
 fixed sentinel at copy time, as the `- Generado:` line of the emitted `docs/harness-rules/INDEX.md` is.
 The source value is wall-clock (stamped by `pnpm hr:generate`) and the drift check compares whole
 directories rather than lines, so an unrelated `hr:generate` run would otherwise report drift on an
@@ -237,8 +237,8 @@ where the import never got far enough to evaluate that.
 
 ### Requirement: The distributed template carries no business-rules index
 
-The emitted monorepo template MUST NOT contain `cliter/business-rules-index.json` nor
-`docs/business-rules/INDEX.md`. Both are derived from the `cliter/*/business-rules/*.md` files on
+The emitted monorepo template MUST NOT contain `blueprint/business-rules-index.json` nor
+`docs/business-rules/INDEX.md`. Both are derived from the `blueprint/*/business-rules/*.md` files on
 disk, and the template ships none of those files, so an index copied from this repository would
 describe bounded contexts the project does not have. Keeping them out of the template also keeps them
 out of `aurora/scaffold`, so `catalyst upgrade` never merges them. The rest of the business-rules
@@ -249,7 +249,7 @@ tooling keeps shipping: `scripts/business-rules/`, the `br:*` scripts, the `run_
 #### Scenario: Neither index file is emitted
 
 - **WHEN** the packager finishes and `packages/cli/src/templates/monorepo/` is inspected
-- **THEN** neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` exists
+- **THEN** neither `blueprint/business-rules-index.json` nor `docs/business-rules/INDEX.md` exists
 
 #### Scenario: The rest of the business-rules documentation still ships
 
@@ -260,7 +260,7 @@ tooling keeps shipping: `scripts/business-rules/`, the `br:*` scripts, the `run_
 
 `catalyst new <app>` MUST run `pnpm br:generate` at the project root after `pnpm install` has
 finished, because the script runs through `tsx`, which the install provides. The generated
-`cliter/business-rules-index.json` and `docs/business-rules/INDEX.md` are install-time artifacts: they
+`blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md` are install-time artifacts: they
 exist in the working tree of `main` and are not part of the `aurora/scaffold` commit. A project with no
 rule files gets an empty but valid index, so the catalog scripts that require an index find one from
 the first moment.
@@ -268,15 +268,137 @@ the first moment.
 #### Scenario: A new project has its own empty index
 
 - **WHEN** `catalyst new <app>` finishes
-- **THEN** `<app>/cliter/business-rules-index.json` exists and reports `totalRules` `0`
+- **THEN** `<app>/blueprint/business-rules-index.json` exists and reports `totalRules` `0`
 - **AND** `<app>/docs/business-rules/INDEX.md` exists
 
 #### Scenario: The index stays out of the scaffold commit
 
 - **WHEN** the files of the `aurora/scaffold` commit of a new project are listed
-- **THEN** neither `cliter/business-rules-index.json` nor `docs/business-rules/INDEX.md` is among them
+- **THEN** neither `blueprint/business-rules-index.json` nor `docs/business-rules/INDEX.md` is among them
 
 #### Scenario: The catalog scripts find an index in a new project
 
 - **WHEN** `pnpm br:check` runs in a project just created by `catalyst new`
 - **THEN** it does not fail with the missing-index message
+
+### Requirement: The distributed template ships the OpenSpec workflow skills as regular files
+
+The emitted monorepo template MUST contain `.claude/skills/openspec-{apply-change,archive-change,explore,propose,sync-specs}/SKILL.md` as regular files, even though in the source repository `.claude/skills/openspec-*` are directory symlinks into `.agents/skills/`. The template MUST NOT contain a symlink there nor an `.agents/` directory, so a scaffolded project gets working skills with no dangling link.
+
+#### Scenario: Workflow skills arrive as regular files
+
+- **WHEN** the packager finishes and `packages/cli/src/templates/monorepo/.claude/skills/openspec-*/` is inspected
+- **THEN** each of the five directories is a real directory holding a regular `SKILL.md` whose content equals the source skill
+
+#### Scenario: No symlink and no .agents in the template
+
+- **WHEN** the emitted template is searched for symbolic links and for an `.agents/` directory
+- **THEN** neither is found
+
+#### Scenario: The packager suite stays green
+
+- **WHEN** `pnpm test:packager` runs after the OpenSpec update
+- **THEN** it passes
+
+### Requirement: The distributed template ships the graph workflow and an empty team roster
+
+The emitted monorepo template MUST contain the graph workflow under `.github/workflows/` with the same
+content as this repository's, and a `.backlog/team.yaml` whose `developers` list is empty. The roster
+of this repository MUST NOT be copied, since its developers are not the new project's. Both files are
+part of the `aurora/scaffold` commit.
+
+#### Scenario: The template carries the graph workflow
+
+- **WHEN** the packager finishes and `packages/cli/src/templates/monorepo/` is inspected
+- **THEN** it holds the graph workflow, byte-equal to the repository's own copy
+
+#### Scenario: The template roster is empty
+
+- **WHEN** the template's `.backlog/team.yaml` is read
+- **THEN** its `developers` list is empty and no name or email of this repository appears in it
+
+#### Scenario: The drift check runs when the workflow changes
+
+- **WHEN** a pull request changes only the graph workflow
+- **THEN** `cli-template-drift-check.yml` runs, since its `paths:` filter lists the workflow
+
+### Requirement: `catalyst new` SHALL create the graph-holder task after the install
+
+`catalyst new <app>` MUST create, after `pnpm install` has finished, one board task labelled
+`board:graph` and `mode:supervised` with no test command, then fill its description with
+`pnpm backlog:graph --write`. The task lands in the working tree of `main`, outside the
+`aurora/scaffold` commit. A failure of either step MUST fail `catalyst new` with the command's
+message.
+
+#### Scenario: A new project has one graph holder
+
+- **WHEN** `catalyst new <app>` finishes
+- **THEN** exactly one task of `<app>`'s board carries `board:graph`, and its description starts with
+  the view's header
+
+#### Scenario: The holder stays out of the scaffold commit
+
+- **WHEN** the files of the `aurora/scaffold` commit of a new project are listed
+- **THEN** no file under `.backlog/tasks/` is among them
+
+#### Scenario: A missing board CLI fails the command visibly
+
+- **WHEN** `catalyst new <app>` runs on a machine with no `backlog` binary on the `PATH`
+- **THEN** it fails naming the command that could not run, instead of finishing without a holder
+
+### Requirement: The distributed template ships the catalog-check workflow
+
+The emitted monorepo template MUST contain `.github/workflows/business-rules-check.yml`, byte-equal to
+this repository's own copy, as part of the `aurora/scaffold` commit. Its content MUST NOT reference a
+file that exists only in this repository. The template copy is a tracked generated artifact under the
+mirror's drift gate (HR-ARTIFACTS-001).
+
+#### Scenario: The template carries the catalog-check workflow
+
+- **WHEN** the packager finishes and `packages/cli/src/templates/monorepo/` is inspected
+- **THEN** it holds `.github/workflows/business-rules-check.yml`, byte-equal to the repository's own copy
+
+#### Scenario: The drift check runs when the workflow changes
+
+- **WHEN** a pull request changes only `.github/workflows/business-rules-check.yml`
+- **THEN** `cli-template-drift-check.yml` runs, since its `paths:` filter lists the workflow
+
+#### Scenario: An installed project receives the workflow on upgrade
+
+- **WHEN** a project created before this change runs `catalyst upgrade` with a CLI that includes it
+- **THEN** the `aurora/scaffold` merge adds `.github/workflows/business-rules-check.yml` to the project
+
+### Requirement: The catalog-check workflow runs the catalog validations on Node 26
+
+On every triggering pull request, `.github/workflows/business-rules-check.yml` MUST run `br:validate`,
+`processes:validate`, `manual:compile`, the index sync check (`br:generate` plus a diff that ignores the
+timestamp lines), and `br:validate:citations` as advisory. It MUST use the same Node version as the
+template's other workflows (26). It MUST NOT run the frontend import-cycle check
+(`pnpm --filter aurora-front cycles`): the pre-commit hook that runs it ships byte-equal in the template.
+
+#### Scenario: The job fails on a broken catalog
+
+- **WHEN** a triggering pull request leaves `processes:validate` or `manual:compile` failing
+- **THEN** the job fails, while a failing `br:validate:citations` alone does not fail it
+
+### Requirement: The catalog-check workflow runs on every input of a catalog validation
+
+The `pull_request.paths` filter of `.github/workflows/business-rules-check.yml` MUST list every file
+that feeds one of its validations. Besides the business-rules sources and scripts, that includes
+`blueprint/*/processes.yaml`, `blueprint/*/actions.yaml`, `blueprint/*/manual/**`, `docs/manual/**`,
+`frontend/public/i18n/**`, `scripts/manual/**`, `scripts/_catalog-runtime/**` (the parser the
+validators import), `frontend/src/app/domains/admin/navigation-data.ts`,
+`frontend/src/app/project.composition.ts` (the navigation of the project's own bounded contexts) and
+`frontend/src/app/domains/admin/apps/*/*.navigation.ts`.
+
+#### Scenario: A removed navigation route still referenced by an action fails the pull request
+
+- **WHEN** a pull request removes a route from a `*.navigation.ts` while `blueprint/<bc>/actions.yaml`
+  still declares an action with that route
+- **THEN** the workflow runs and `manual:compile` fails the job
+
+#### Scenario: A pull request that changes only actions.yaml runs the workflow
+
+- **WHEN** a pull request changes only `blueprint/<bc>/actions.yaml`, declaring a route no navigation
+  item has
+- **THEN** the workflow runs and `manual:compile` fails the job

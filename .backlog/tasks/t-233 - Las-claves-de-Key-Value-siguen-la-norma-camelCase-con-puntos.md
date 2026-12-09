@@ -33,8 +33,8 @@ Files to touch:
 - backend/src/@bridges/production-planning/operator-account/ports/production-planning-operator-account-reader.port.ts
 - backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts
 - frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.spec.ts
-- cliter/production-planning/
-- cliter/business-partner-portal/business-rules/
+- blueprint/production-planning/
+- blueprint/business-partner-portal/business-rules/
 - openspec/specs/
 - backend/.claude/skills/catalyst-tools/SKILL.md
 <!-- SECTION:DESCRIPTION:END -->
@@ -64,7 +64,7 @@ Evidencia de los criterios (commit 133aa715f, rama task/T-233):
 - #2 business-partner-portal-iam-provisioning.service.ts importa BusinessPartnerKeysEnum y ya no declara las constantes BPP_*_KEY.
 - #3 Por lectura de código (sin arranque real; el propietario confirma que no hay otras instalaciones): los seeders hacen upsert con conflictTarget ['id'] y conflictUpdateFields ['key','type','description'] (business-partner-portal.seeder.ts:46-49, production-planning.seeder.ts:52-55); value no está en la lista, así que se conserva. Los ids de las semillas no cambian.
 - #4 backend/.claude/skills/catalyst-tools/SKILL.md:162-163 documenta la norma <bc>.<área>.<nombre>.
-- #5 business rules (business-partner.md, partner-contact.md, production-order-position.md), cliter/production-planning/CONTEXT.md y los cuatro specs de openspec/specs/ citan las claves nuevas; fixture br-hr-regression-baseline.txt regenerado.
+- #5 business rules (business-partner.md, partner-contact.md, production-order-position.md), blueprint/production-planning/CONTEXT.md y los cuatro specs de openspec/specs/ citan las claves nuevas; fixture br-hr-regression-baseline.txt regenerado.
 Verificación: TDD rojo 28 fallos → verde 112/112 backend, 9/9 frontend, 222/222 hooks; comando de la tarea 103/103 tras el último ajuste. Prettier OK en los ficheros tocados. hr:lint-barrels solo da avisos informativos previos (HR-BARRELS-004). br:validate 0 errores. Juez ciego (judgment-day, un juez): APPROVED, 5/5 criterios presentes, una sugerencia aplicada (posición del import). /code-review medium: sin hallazgos.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/381

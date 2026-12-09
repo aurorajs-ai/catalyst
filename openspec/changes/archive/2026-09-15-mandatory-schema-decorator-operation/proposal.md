@@ -124,11 +124,11 @@ Six active rules cite the array-form decorator in their `Implementa` / mechanism
 `Enunciado`, case table, cascade, or state machine changes, and the catalog convention explicitly
 allows correcting a pointer in `Implementa` without derogating. All six are therefore **mantiene**:
 
-- `BR-IAM-USER-001` — **mantiene**. `cliter/iam/business-rules/user.md:80` draws
+- `BR-IAM-USER-001` — **mantiene**. `blueprint/iam/business-rules/user.md:80` draws
   `@ApplySchema(IamUserFieldSchema)` in its flow diagram. The password hashing and masking it
   governs are driven by the field schema's `type: 'password'`, which `operation` does not reach
   (`sanitize-record.function.ts:238` gates on `createOnly` only).
-- `BR-IAM-ACCOUNT-003` — **mantiene**. `cliter/iam/business-rules/account.md:275` cites
+- `BR-IAM-ACCOUNT-003` — **mantiene**. `blueprint/iam/business-rules/account.md:275` cites
   `sanitize-record.function.ts` for the `readOnly` rejection, and `:280`/`:298` record that the
   `dPermissions` recompute writes through an UNDECORATED service and therefore escapes the
   rejection. Both statements survive unchanged: `readOnly` rejects in EVERY operation, independent
@@ -138,17 +138,17 @@ allows correcting a pointer in `Implementa` without derogating. All six are ther
   strengthens the generic mechanism without migrating it, exactly as
   `create-only-property-semantics` already recorded ("modules that carry the invariant by hand today
   are not migrated"). The migration is a separate change.
-- `BR-OAUTH-APPLICATION-001` — **mantiene**. `cliter/o-auth/business-rules/application.md:129-137`
+- `BR-OAUTH-APPLICATION-001` — **mantiene**. `blueprint/o-auth/business-rules/application.md:129-137`
   cite the create and update handlers' `@ApplySchema(OAuthApplicationFieldSchema)` as the mechanism
   that bcrypt-hashes `secret`. The password type handler runs on both operations before and after.
-- `BR-PROD-EQUIPMENT-001` — **mantiene**. `cliter/production-planning/business-rules/equipment.md:70`
+- `BR-PROD-EQUIPMENT-001` — **mantiene**. `blueprint/production-planning/business-rules/equipment.md:70`
   and `:133` cite `@ApplySchema` as what applies `rules.minLength: 1` to `processIds`. `validate`
   runs regardless of `operation`.
-- `BR-BILLER-003` — **mantiene**. `cliter/biller/business-rules/transit.md:82` cites
+- `BR-BILLER-003` — **mantiene**. `blueprint/biller/business-rules/transit.md:82` cites
   `biller-create-transit.service.ts:14-18` describing `@ApplySchema` in the create flow; the create
   operation is what it already describes.
 
-Nuevas: none. ZERO schemas declare `createOnly` today (0 matches in `cliter/`, 0 in `backend/src`),
+Nuevas: none. ZERO schemas declare `createOnly` today (0 matches in `blueprint/`, 0 in `backend/src`),
 so no rule depends on the behaviour this change tightens, and this change declares no new invariant.
 
 No contradiction was found, so no resolution decision was required.
@@ -157,7 +157,7 @@ No contradiction was found, so no resolution decision was required.
 
 Governing rules come from the REGENERATED paths — `backend/src/@app/**`, `backend/src/@api/**`,
 `backend/src/@api/**/*.module.ts` and `backend/src/@app/**/domain/**/*.field-schema.ts`. No `byPath`
-pattern in `cliter/harness-rules-index.json` matches `packages/core-back/**`, `packages/cli/**`,
+pattern in `blueprint/harness-rules-index.json` matches `packages/core-back/**`, `packages/cli/**`,
 `scripts/**` or `openspec/**`, so the hand-written half of this change is ungoverned by path.
 
 - **HR-CODEGEN-001** (blocking) — **COMPLY**. Generated files are changed by regenerating them, not

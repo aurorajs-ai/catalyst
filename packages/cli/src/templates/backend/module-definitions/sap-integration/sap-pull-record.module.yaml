@@ -1,0 +1,98 @@
+version: 0.0.1
+boundedContextName: sap-integration
+moduleName: sap-pull-record
+moduleNames: sap-pull-records
+aggregateName: SapIntegrationSapPullRecord
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  outlineIcon: lucideInbox
+  solidIcon: lucideInbox
+  displayField: sapKey
+description: |
+  One row per record extracted from SAP by the pull path, append-only: every extraction of the same key writes a new row, so a row is immutable once written except for its processing status. The table is the queue: the extraction cycle inserts rows as PENDING, a consumer reads them by business object code in rowId order and marks each PROCESSED or FAILED, and the extraction cycle purges old PROCESSED rows by retention. Duplicates caused by the overlap window are absorbed by the idempotent consumer. businessObjectCode is a scalar with no relation to SapPullSource, so deleting a source never cascades over unprocessed rows. Not audited: rows are machine-written in page-sized batches and auditing would add one audit row per record.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the record row. UUID v4 generated automatically. Primary key.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Sequential auto-incremented identifier. Consumers process rows in ascending rowId so the newest extraction of a key lands last. Not exposed in external APIs.
+  - name: businessObjectCode
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: index
+    indexName: sap_int_pull_record_bo_code_status
+    indexFields:
+      - businessObjectCode
+      - status
+    description: |
+      Code of the business object this record belongs to, copied from the source at extraction time. Scalar, not a relation: the consumer knows the code, and deleting a source must not cascade over unprocessed rows. Consumers read the rows by this code and status.
+  - name: sapKey
+    type: varchar
+    maxLength: 255
+    nullable: false
+    description: |
+      Value of the key field of the source for this record. Example: the BusinessPartner number. Several rows may share it, one per extraction.
+  - name: payload
+    type: jsonb
+    nullable: false
+    description: |
+      Raw OData record exactly as SAP returned it, with no mapping and no type conversion. It is a value stored as received, not a reference to another aggregate. The consumer is the anti-corruption layer that translates it.
+  - name: status
+    type: enum
+    enumOptions:
+      - PENDING
+      - PROCESSED
+      - FAILED
+    nullable: false
+    defaultValue: PENDING
+    description: |
+      Single discriminator of the outcome of processing. PENDING: stored and waiting for the consumer. PROCESSED: the consumer handled it. FAILED: the consumer could not handle it and may retry while attempts stay below the source maxAttempts.
+  - name: attempts
+    type: int
+    nullable: false
+    defaultValue: 0
+    description: |
+      Number of failed processing attempts. Incremented by the consumer on each failure. A record is retryable while it is FAILED and attempts is below the source maxAttempts.
+  - name: errorMessage
+    type: text
+    nullable: true
+    description: |
+      Message of the last processing failure written by the consumer. NULL when the record has never failed.
+  - name: processedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the consumer marked the record PROCESSED. The retention purge measures the age of a row from it. NULL while the record is PENDING or FAILED.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of extraction: the moment the row was stored. Generated automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last status change written by the consumer.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of deletion. NULL for every live row. The retention purge removes rows physically.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement

@@ -10,18 +10,18 @@ and `iam` manuals: neither dossier held a PRD of its own (only the ACME portal P
 help-center change, cited by unrelated tasks), so the process-coverage check of `/manual:write` ran
 against nothing. OpenSpec specs cannot fill the gap: 266 of 432 labelled tasks (62 %) take
 `path:direct` and never update a spec, and a spec describes one capability while a process crosses
-several. `cliter/<bc>/CONTEXT.md` mixes developer notes with restated business rules
+several. `blueprint/<bc>/CONTEXT.md` mixes developer notes with restated business rules
 (`tools` «Key Business Rules» repeats `BR-TOOLS-MAILBOX-*`) and handler-level «Main Flows», and no
 hook or script reads or validates it.
 
 ## What Changes
 
-- New per-BC catalog `cliter/<bc>/processes.yaml`: each process declares a stable `id`, a one-line
+- New per-BC catalog `blueprint/<bc>/processes.yaml`: each process declares a stable `id`, a one-line
   `goal`, ordered `steps` (a screen of the navigation tree, optionally `optional: true`), the `rules`
   that limit it (business-rule ids) and a `status` (`planned | active | retired`). Identifiers only,
   plus the goal sentence; the narrative stays in the manual.
 - A validator checks the catalog: ids unique per BC, every screen present in the BC navigation tree,
-  every rule id present in `cliter/business-rules-index.json`, and every `active` process narrated by
+  every rule id present in `blueprint/business-rules-index.json`, and every `active` process narrated by
   exactly one manual section carrying the marker `<!-- process: <id> -->`.
 - The manual dossier reads `processes.yaml` and the process-coverage check of `/manual:write` and
   `/manual:release` becomes a deterministic check of the validator, replacing the PRD-based list.
@@ -31,9 +31,9 @@ hook or script reads or validates it.
 - A skill `processes-guard`, with the commands `/processes:check` and `/processes:document` (named as
   `business-rules-guard` and its `/business-rules:*` commands), holds the catalog format and how to
   draft, update or check a process. It is loaded by a path rule
-  on `cliter/*/processes.yaml`, by an acceptance criterion that `catalyst-backlog` adds to every task
+  on `blueprint/*/processes.yaml`, by an acceptance criterion that `catalyst-backlog` adds to every task
   labelled `bc:<bc>`, and by a `## Processes affected` section of SDD proposals.
-- `cliter/*/processes.yaml` joins the soft list of `scripts/backlog/guards.ts` (`HUMAN_REVIEW_PATHS`):
+- `blueprint/*/processes.yaml` joins the soft list of `scripts/backlog/guards.ts` (`HUMAN_REVIEW_PATHS`):
   a pull request that changes a process is marked for human review, which is the approval.
 - A command `/processes:document <bc>` drafts the initial catalog of a BC and migrates its
   `CONTEXT.md`. Pilots: `tools` and `iam`, whose manuals already narrate processes.
@@ -53,7 +53,7 @@ hook or script reads or validates it.
   the catalog through the section marker instead of being listed from PRDs.
 - `backlog-task-lifecycle`: a task labelled `bc:<bc>` carries the process-review acceptance criterion.
 - `backlog-task-dispatcher`: the soft list that marks a pull request for human review includes
-  `cliter/*/processes.yaml`.
+  `blueprint/*/processes.yaml`.
 
 ## Processes affected
 
@@ -90,20 +90,20 @@ Laws stated by the pilot `CONTEXT.md` files that no rule covered:
 
 ## Harness rules applicable
 
-None. No active harness rule's `byPath` pattern matches the touched paths (`cliter/*/processes.yaml`,
-`cliter/*/CONTEXT.md`, `scripts/manual/**`, `scripts/backlog/guards.ts`, `.claude/**`,
+None. No active harness rule's `byPath` pattern matches the touched paths (`blueprint/*/processes.yaml`,
+`blueprint/*/CONTEXT.md`, `scripts/manual/**`, `scripts/backlog/guards.ts`, `.claude/**`,
 `openspec/config.yaml`, `packages/cli/src/templates/monorepo/**`). HR-DOCS-001 governs only the
 business-rules and harness-rules orientation READMEs.
 
 ## Impact
 
-- New: `cliter/<bc>/processes.yaml` (pilots `tools`, `iam`), the process skill, its path rule, the
+- New: `blueprint/<bc>/processes.yaml` (pilots `tools`, `iam`), the process skill, its path rule, the
   `/processes:document` command, the validator.
 - Changed: `scripts/manual/dossier.ts` and the manual compile or a sibling validator,
   `.claude/skills/catalyst-user-manual/SKILL.md` and the `/manual:*` commands,
   `.claude/skills/catalyst-backlog/SKILL.md`, `scripts/backlog/guards.ts`, `openspec/config.yaml`
   (proposal rule for `## Processes affected`), root `CLAUDE.md` (BC documentation section),
-  `cliter/tools/CONTEXT.md`, `cliter/iam/CONTEXT.md`, the CLI monorepo templates, the skill registry.
+  `blueprint/tools/CONTEXT.md`, `blueprint/iam/CONTEXT.md`, the CLI monorepo templates, the skill registry.
 - Out of scope: migrating the other 18 `CONTEXT.md` files (one `/processes:document` run each, later),
   the help-center assistant (it keeps reading only the manual), and the value of `openspec/specs`
   (open question in the design).

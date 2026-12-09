@@ -1,6 +1,6 @@
 /**
  * E2E acceptance test — the custom-fields capability, proven end to end on the fixture bounded
- * context (`cliter/fixture/`), per `openspec/changes/complete-custom-fields-capability/design.md`
+ * context (`blueprint/fixture/`), per `openspec/changes/complete-custom-fields-capability/design.md`
  * D9.
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it over GraphQL with

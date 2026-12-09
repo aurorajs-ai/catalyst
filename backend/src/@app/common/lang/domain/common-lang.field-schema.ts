@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for CommonLang, derived from cliter/common/lang.aurora.yaml.
+ * Field schema for CommonLang, derived from blueprint/common/lang.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const CommonLangFieldSchema: FieldSchema[] = [

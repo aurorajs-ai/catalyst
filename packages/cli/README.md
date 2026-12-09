@@ -11,6 +11,11 @@ A new CLI generated with oclif
 * [Usage](#usage)
 * [Commands](#commands)
 * [Command Topics](#command-topics)
+* [Adopt an installed project](#adopt-an-installed-project)
+* [Adopt existing pipeline files](#adopt-existing-pipeline-files)
+* [Package kinds and solutions](#package-kinds-and-solutions)
+* [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
+* [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
 * [Validate connection to a spreadsheet](#validate-connection-to-a-spreadsheet)
@@ -40,7 +45,7 @@ $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
 running command...
 $ catalyst (--version)
-@aurorajs.dev/catalyst-cli/2.1.0 darwin-arm64 node-v24.16.0
+@aurorajs.dev/catalyst-cli/6.0.0 darwin-arm64 node-v26.13.0
 $ catalyst --help [COMMAND]
 USAGE
   $ catalyst COMMAND
@@ -53,7 +58,7 @@ USAGE
 <!-- commands -->
 # Command Topics
 
-* [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project.
+* [`catalyst add`](docs/add.md) - Add an Aurora package to an existing project through its "aurora/scaffold" branch.
 * [`catalyst ai`](docs/ai.md) - AI provider configuration sync (CLAUDE.md, AGENTS.md, skills symlinks)
 * [`catalyst autocomplete`](docs/autocomplete.md) - Display autocomplete installation instructions.
 * [`catalyst backup`](docs/backup.md) - List, take and restore the backup copies of a Coolify environment
@@ -64,13 +69,195 @@ USAGE
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
-* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow and its supporting files from templates (interactive).
+* [`catalyst pipeline`](docs/pipeline.md) - Install a deploy workflow and its supporting files through the "aurora/scaffold" branch (interactive).
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
-* [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold into an installed project through its "aurora/scaffold" branch.
+* [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold and the locked packages into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
+
+# Adopt an installed project
+
+`catalyst add` and `catalyst upgrade` read the installed packages only from `aurora.lock.yaml` at the project root, and merge through the `aurora/scaffold` branch. A project created before the lockfile has no `aurora.lock.yaml`, so both commands refuse with `aurora.lock.yaml not found at the project root`. Adopt it once, by hand; there is no adoption command. Pick the path by what the project has installed:
+
+| The project has | Path | Example |
+| --- | --- | --- |
+| No package installed (`backend/src/@app` holds only `.gitkeep`) | A: empty lockfile | `acme-business-partner-portal` |
+| Packages installed by an older CLI | B: `git merge -s ours` | `globex-pp-aurora` |
+
+Both paths need `aurora/scaffold` to exist locally (`git branch --list aurora/scaffold`; a fresh clone gets it with `git fetch origin aurora/scaffold:aurora/scaffold`), `main` checked out with no changes other than install and codegen output (such as `pnpm-lock.yaml` or `backend/src/@api/graphql.ts`, tracked or not; the post-merge steps rewrite it, so commit it after the upgrade), and the current CLI installed (`npm install -g @aurorajs.dev/catalyst-cli`).
+
+## Path A: empty lockfile
+
+1. Read the CLI version: `catalyst --version` prints `@aurorajs.dev/catalyst-cli/<version> ...`.
+2. Write `aurora.lock.yaml` at the project root with exactly this content, `<version>` being the number from step 1:
+
+   ```yaml
+   cliVersion: <version>
+   packages: []
+   ```
+
+   The next render writes the same bytes, so the merge adds the file once, without a conflict.
+3. Commit it: `git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
+4. Run `catalyst upgrade`. It renders the scaffold of the running CLI, commits it on `aurora/scaffold` and runs `git merge --no-edit aurora/scaffold`. After a clean merge it runs the post-merge steps itself: dependency install, GraphQL types and the business-rules index. Their output (`pnpm-lock.yaml`, `backend/src/@api/graphql.ts`, `blueprint/business-rules-index.json`, `docs/business-rules/INDEX.md`) is never part of the scaffold commit.
+5. On conflicts the command exits non-zero and leaves the merge in progress. The composition files (the ones whose header says `@aurora-catalyst-generated`, such as `backend/src/app.module.ts`) are now generated, so a conflict there means the project edited them: take the generated side and move your lines into `project.composition.ts` (`backend/src/project.composition.ts`, `frontend/src/app/project.composition.ts`), which a render never rewrites. Then `git add`, `git commit` and run the post-merge steps the command printed. To discard the attempt: `git merge --abort`.
+6. Push both branches: `git push origin main aurora/scaffold`.
+
+## Path B: `git merge -s ours`
+
+The project already holds package files that `aurora/scaffold` does not. Git cannot compute a three-way merge without a base that contains them, so you build that base by hand and mark it as merged without taking its content.
+
+> **Warning: render the base with the CLI version that installed the packages.** The base is what the next `catalyst upgrade` diffs against. A base rendered with another version makes that diff wrong: content the project never received is treated as already merged, or the project's own code is treated as new. Find the version before step 1: it is the one that ran `catalyst add` for each package (`git log --format='%h %ad %s' --date=short -- backend/src/@app/<package>` gives the date; the `chore(scaffold): catalyst-cli <version>` commits on `aurora/scaffold` give the versions in use). If the packages were installed by different versions, stop: this guide does not cover that case.
+
+Below, `V` is that version. Use the package names `catalyst add` accepted in `V`: a package pulls in its requirements (`identity` brings `tools`).
+
+1. Render the base outside the project, with the CLI at version `V`:
+
+   ```sh
+   cd ..
+   npx -y @aurorajs.dev/catalyst-cli@V new base
+   cd base
+   npx -y @aurorajs.dev/catalyst-cli@V add <package>   # once per installed package
+   ```
+
+2. Write `aurora.lock.yaml` in `base/`: `cliVersion` is `V` and `packages` lists every installed package, requirements included, one per line, sorted alphabetically (the CLI writes it that way). For `globex-pp-aurora`:
+
+   ```yaml
+   cliVersion: 2.1.0
+   packages:
+     - identity
+     - reporting
+     - tools
+   ```
+
+3. Commit the base as a child of the `aurora/scaffold` tip, from the project root, through a temporary index so `main` and its working tree stay untouched. Install and codegen output that the scaffold never holds stays out:
+
+   ```sh
+   cd ../<project>
+   PREV=$(git rev-parse aurora/scaffold) && echo "previous tip: $PREV"
+   export GIT_INDEX_FILE=$(mktemp -u)
+   git --work-tree=../base add -A
+   git rm -q -f --cached --ignore-unmatch pnpm-lock.yaml backend/src/@api/graphql.ts \
+     blueprint/business-rules-index.json docs/business-rules/INDEX.md
+   COMMIT=$(git commit-tree "$(git write-tree)" -p aurora/scaffold -m "chore(scaffold): catalyst-cli V with its packages")
+   git update-ref refs/heads/aurora/scaffold "$COMMIT" "$PREV"
+   unset GIT_INDEX_FILE
+   ```
+
+   Keep `$PREV`: `git update-ref refs/heads/aurora/scaffold <previous tip>` restores the branch.
+
+4. Check that the package trees are identical on `main` and on the base. The package trees are the paths each locked package declares under `backend.paths` and `frontend.paths` in its `package.yaml`. Read them from the CLI you run `catalyst upgrade` with (a CLI older than the lockfile ships none); `M` below assumes a global npm install:
+
+   ```sh
+   M="$(npm root -g)/@aurorajs.dev/catalyst-cli/dist/templates/backend/packages"
+   for p in identity reporting tools; do   # the lockfile's packages
+     awk '/^backend:/{h="backend"} /^frontend:/{h="frontend"} /^    - (src|test|public)\//{print h"/"$2}' "$M/$p/package.yaml"
+   done | xargs git diff --stat main aurora/scaffold --
+   ```
+
+   **The output must be empty.** If it is not, do not merge. Read each hunk:
+
+   - The base holds older or newer package content than `main`: the base was rendered with the wrong version. Restore the branch (`git update-ref refs/heads/aurora/scaffold <previous tip>`), find the right `V` and repeat from step 1.
+   - The hunk is an edit the project made on purpose to a package file: it is not a base error and `-s ours` keeps it. Continue only after confirming that every remaining hunk is such an edit; the next upgrade reports them as local changes.
+
+5. Merge the base without taking its content: `git merge -s ours --no-edit aurora/scaffold`. `main` keeps its tree and `aurora/scaffold` becomes an ancestor of it.
+6. Commit the lockfile on `main`, with the bytes the base holds: `git show aurora/scaffold:aurora.lock.yaml > aurora.lock.yaml && git add aurora.lock.yaml && git commit -m "chore(scaffold): add the package lockfile"`.
+7. Run `catalyst upgrade` with the current CLI. It renders the scaffold plus the locked packages at the current version and merges. Every composition file is rewritten as generated, so expect conflicts on the files the project edited.
+8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed (on conflict it names them without running them), and commit the tracked output they change. The order of entries inside a generated file is not a registration: a reordering the project made there is lost. To discard the attempt: `git merge --abort`.
+9. Push both branches: `git push origin main aurora/scaffold`.
+10. Remove the scratch project: `rm -rf ../base`.
+
+# Adopt existing pipeline files
+
+A project that already holds the files of a pipeline set (`.github/workflows/deploy.yml`, the Dockerfiles) has no `pipeline` field in `aurora.lock.yaml`, so `catalyst upgrade` renders none of them and a template fix never reaches it. The CLI never infers the set from the files present: the lockfile declares it. Adopt it once:
+
+1. If the lockfile is behind, run `catalyst upgrade` first: `catalyst pipeline` refuses when the running CLI differs from `cliVersion`.
+2. Run `catalyst pipeline` and choose the set. It records `pipeline: github/coolify` in the lockfile, commits the set on `aurora/scaffold` and merges it. `aurora/scaffold` has no base for these files yet, so git merges them as two additions of the same path: a file identical to the set merges cleanly, a file that differs conflicts once.
+3. On conflicts the command exits non-zero and leaves the merge in progress. Resolve each file (keep the project's edits where they are intended), then `git add` and `git commit`. To discard the attempt: `git merge --abort`.
+4. Push both branches: `git push origin main aurora/scaffold`.
+
+From then on `catalyst upgrade` merges the set's changes three-way. To restore a file to the set's rendering: `git checkout aurora/scaffold -- <path>`.
+
+# Package kinds and solutions
+
+A package is one of three kinds. "Solution" here names a package kind; it is not the "solution" of the `framework-solution-boundary` spec, which means the application in `backend/src/@app/` that consumes `packages/core-back`.
+
+| Kind | Where it ships | Who owns it | How a project gets it |
+| --- | --- | --- | --- |
+| `framework` | The public CLI tarball | catalyst | `catalyst add <package>` |
+| `framework-solution` | Its own private git repository, tagged with the CLI version; never the CLI | catalyst, distributed to several clients | `catalyst add <package> --from <repository-url>` |
+| client solution | Its client's repository; catalyst holds no manifest for it | the client | It is the project's own code |
+
+The manifest's `kind` field and the rule that decides the kind are in `src/generator/domain/README.md`.
+
+## A client solution
+
+A client solution is a project created with `catalyst new` in its own repository. Its bounded contexts are project-owned: no manifest lists them, so no render writes them and `catalyst generate` registers them in `project.composition.ts`.
+
+`catalyst upgrade` brings it to the running CLI version through `aurora/scaffold`: it renders the scaffold plus the packages in `aurora.lock.yaml` and merges the result (`catalyst upgrade --help` lists the steps). The render never touches the project's own modules, so the team adapts them to whatever the new version changed and resolves the conflicts the merge reports in the files both sides edited.
+
+The render also writes the `*.module.yaml` of every installed package to `blueprint/<bc>/`, so a project module can relate to a package bounded context and `catalyst generate` resolves the target. Running `catalyst generate` on a package-owned module is possible, and it is the developer's declared choice. `catalyst generate back` rewrites the shipped `*.module.yaml`, so a later upgrade that changes that file merges against the rewrite. The render ships no `.locks/`, so `--force` overwrites the package code with no `.origin` to review; without `--force` existing files are skipped. The ownership guard skips its composition registration (except the field schema of an aggregate the manifest does not declare).
+
+## A framework solution
+
+A framework solution is a package that catalyst owns and that the public CLI does not ship. Its repository has the CLI template layout (`backend/packages/<name>/package.yaml`, the code under `backend/` and `frontend/`, and the business-rules, manual, module-definitions and navigation i18n sidecars), is tagged with the CLI version literally (`3.2.0`) at every CLI release, and holds exactly one package (`scripts/packager/README.md`, "Releasing framework solutions").
+
+Install it from the root of the project, on the branch that should receive it:
+
+```sh
+catalyst add <package> --from <repository-url>
+```
+
+- `<repository-url>` is the `repository` of the package's manifest. The CLI names no repository: the project always supplies the URL.
+- The CLI clones it at the tag equal to the `cliVersion` of `aurora.lock.yaml`, with your own git credentials. A failed fetch or a missing tag stops the command before anything is written.
+- The package name must not be one the CLI ships, and the running CLI must equal `cliVersion` (otherwise run `catalyst upgrade` first).
+- The command records the package in `aurora.lock.yaml` as a `{ name, source }` entry and writes its manifest to `blueprint/packages/<name>.yaml`, which `catalyst generate` reads to know the package's bounded contexts without network access. Never edit that file: the next render rewrites it.
+
+```yaml
+packages:
+  - identity
+  - name: business-partner-portal
+    source: <repository-url>
+```
+
+From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at the version they render with, so the repository must carry a tag for each CLI release a project upgrades to. A package the project locks by bare name that the CLI no longer ships is migrated once, by hand: "Install a framework solution from its repository" below.
+
+# Leave a package the CLI no longer ships
+
+A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`.
+
+1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. While the CLI ships a package, the render writes its `*.module.yaml` to `blueprint/<bc>/` (the module-definitions sidecar); the release that removes it stops delivering them, so copy them too, and copy by hand only what the render never delivers, such as `blueprint/<bc>/.locks/`.
+2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
+3. Run `catalyst upgrade` with the new CLI. A clean merge is committed at once. It deletes every package file the project never changed and drops the package's registrations from the generated composition files (`app.module.ts`, `routes.ts`, the Drizzle and field-schema aggregators and the rest). A file the project changed shows as a modify/delete conflict.
+4. Restore the deleted files from the commit before the merge, which `ORIG_HEAD` names:
+
+   ```sh
+   git checkout ORIG_HEAD -- <paths>
+   ```
+
+   `<paths>` are the package's `backend.paths` and `frontend.paths` as they stood in the CLI version the project was on, prefixed with `backend/` or `frontend/` (read the `package.yaml` under `dist/templates/{backend,frontend}/packages/<package>/` of that version's tarball: `npm pack @aurorajs.dev/catalyst-cli@<version>`), plus `blueprint/<bc>/` and the package's `navigation.<Key>` entries in `public/i18n/navigation/{lang}.json` when the merge removed them. On a conflicted merge, resolve each modify/delete by keeping the file (`git add <file>`).
+5. Register the bounded context by hand in `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which a render never rewrites. Backend: the module, the bridges provider and its adapter, the Drizzle schema and relations (the cross-BC relations the manifest declared: three to `iamAccount` for `production-planning`) and the field schemas of its aggregates (twelve for `production-planning`). Frontend: the route, the `projects` navigation and the icons.
+6. Run `pnpm back:graphql:types`, build both stacks, commit, and push `main` and `aurora/scaffold` (`git push origin main aurora/scaffold`).
+
+From then on the package is project-owned: nothing in the CLI mentions it, and `catalyst generate` registers its bounded contexts in `project.composition.ts` like any other bounded context of the project.
+
+# Install a framework solution from its repository
+
+A project that locks a framework solution by bare name (`- business-partner-portal`, as ACME does) is in a deadlock once the CLI stops shipping it: `catalyst upgrade` refuses the plain name, and `catalyst add <package> --from <url>` refuses because the lockfile `cliVersion` differs from the running CLI. Break it once by editing the lockfile by hand.
+
+1. On a clean `main` with `aurora/scaffold` present, replace the bare entry of `aurora.lock.yaml` with a `source` entry (the URL is the `repository` of the package's manifest):
+
+   ```yaml
+   packages:
+     - name: business-partner-portal
+       source: <repository-url>
+   ```
+
+2. Commit it: `git commit -am "chore(scaffold): lock business-partner-portal with its source"`.
+3. Run `catalyst upgrade`. It fetches the repository at the tag equal to the running CLI version, renders the package from that clone like a shipped one, writes `blueprint/packages/<name>.yaml` and merges; the merge carries the ordinary upgrade delta. If the tag does not exist, the command stops before changing anything and names the entry, the URL and the tag.
+4. Resolve conflicts, if any, as in "Path A" step 5, then run the post-merge steps the command prints.
+5. Push both branches: `git push origin main aurora/scaffold`.
 
 # Sheets (Google Sheets Sync)
 
@@ -109,7 +296,7 @@ sheets:
       description: 'Common module schemas'
 ```
 
-YAML schemas are expected in `./cliter/{bounded_context}/*.aurora.yaml`.
+YAML schemas are expected in `./blueprint/{bounded_context}/*.module.yaml`.
 
 ## Usage
 
@@ -222,9 +409,28 @@ What `provision` leaves on the server, per environment: a Coolify project and en
 
   `backend/.keys/` is gitignored. Keep a copy of the private key outside the repository: without it nobody can decrypt the file.
 
-## Known limit: SSH must reach the server from GitHub
+## Reachability: how the workflow reaches the server
 
-The workflow connects to the server over SSH from a GitHub-hosted runner, so the server's SSH port must be reachable from the internet. Restricting SSH to a VPN or to fixed addresses at the provider breaks deployments. The key it uses can only start a deployment (see "The deploy trigger").
+The workflow's deploy step connects to the server over SSH, and where it runs decides what must be reachable:
+
+- **`runner` undeclared (the default).** The deploy step runs on a hosted runner, so the server's SSH port must be reachable from the internet; a server that is not needs `runner: true`.
+- **`runner: true` (a server reachable only through a VPN).** `provision` installs a self-hosted runner on the server and the deploy step runs there. The server needs outbound HTTPS to `github.com`, `api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`, `*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`, `github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`, `release-assets.githubusercontent.com`, `ghcr.io` and `pkg-containers.githubusercontent.com`, and no inbound port. The list follows [GitHub's "Accessible domains by function"](https://docs.github.com/en/actions/reference/runners/self-hosted-runners); GitHub may change it. The `gh` you run `provision` with needs admin rights on `project.repo` for an environment that declares `runner: true`, and again when you remove one: GitHub allows managing self-hosted runners only to repository administrators. A project that never declared `runner` needs no more than the write access `provision` already used: the runner API is called only when the environment's `<ENV>_DEPLOY_RUNNER` variable exists.
+
+The key the deploy step uses can only start a deployment (see "The deploy trigger").
+
+### The self-hosted runner
+
+With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow if the project declares the pipeline set in `aurora.lock.yaml` (an earlier single-job-per-half workflow ignores `<ENV>_DEPLOY_RUNNER`); a project that holds the files without declaring the set adopts it first, as in "Adopt existing pipeline files".
+
+Each half of the workflow is two jobs. The build job (checkout, install, tests, image build and push) always runs on a hosted runner. The deploy job holds only the SSH deploy step, takes no repository permission, and runs on the runners that `<ENV>_DEPLOY_RUNNER` names, or on `ubuntu-latest` when the variable is absent. The runner therefore runs no third-party code.
+
+Security posture of the runner. A self-hosted runner sits inside the server's network: GitHub's own guidance is that it can be persistently compromised by untrusted code in a workflow.
+
+- It runs only the deploy step: the same `ssh` call, with the same deploy key and forced command as a hosted runner, so it gains no privilege over Coolify.
+- Its account is one per deploy identity, with a locked password and no sudo rights, and outside the `docker` group (control of the Docker daemon is root-equivalent). It cannot read the deploy token file, Coolify's files or any application's runtime variables.
+- It opens no inbound port: it long-polls GitHub over outbound HTTPS.
+- The runner is registered on the repository, so a workflow on any branch can target its label. Anyone with write access to the repository can therefore run a job on the server, inside the VPN; that is the same group that can already read the deploy key from a workflow on any branch. Branch protection on `environments/**` controls who deploys, not who reaches the runner: grant write access to `project.repo` only to people you would give a shell on the server.
+- The server side (files, owners, modes, the registration token) is in `ansible/README.md`, "Runner contract".
 
 ## `aurora.yaml`
 
@@ -249,7 +455,7 @@ deployment:
       email: ops@my-domain.com
 
 server:
-  host: 203.0.113.10              # also where GitHub connects; an IPv4 address with dns.provider
+  host: 203.0.113.10              # also the host the deploy step connects to; an IPv4 address with dns.provider
   ssh:
     user: root
     private_key: ~/.ssh/project.pem   # an OpenSSH key
@@ -265,11 +471,14 @@ environments:                     # names match ^[a-z][a-z0-9-]*$
       dot_env_enc: .env.prod.enc  # optional, default .env.<env>.enc, relative to dir
       database: { type: postgresql, name: prod_db, user: prod_user }   # absent = no database
       redis: true                 # optional, absent = no Redis
+    runner: true                  # optional, default false: a self-hosted runner on this server runs the deploy jobs (a server behind a VPN)
     front:
       domain: app.my-domain.com
       dns_zone: my-domain.com
       env_configuration: prod     # Angular configuration, default = the environment name
 ```
+
+`runner` sits on the environment, beside `source`, `back` and `front`, and must be `true` or `false`.
 
 A resource is created only when its declaration exists: the CLI never reads the installed packages or the git remote to decide. `back.database.type` must be `postgresql`. A `dns_zone` without `deployment.dns.provider` is an error. Every problem is reported in one message before any remote action. Each environment may override `server:`; environments that share a host and port share one server.
 
@@ -283,11 +492,13 @@ A resource is created only when its declaration exists: the CLI never reads the 
 | `CATALYST_SUDO_PASSWORD` | The SSH user is not root and its sudo asks for a password |
 | `CATALYST_COOLIFY_ADMIN_PASSWORD` | The Coolify admin account does not exist yet |
 
+`runner: true` needs no variable of yours: `provision` asks `gh` for a one-hour registration token right before each server's run and passes it on the standard input.
+
 They are never written to `aurora.yaml`, a file or a log. `gh` must be authenticated; its token is `gh`'s own.
 
 ## The encrypted file
 
-`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from, or generated into, `<back.dir>/oauth-{private,public}.key`), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-{private,public}.key`; when either file is missing and the backend application already holds `OAUTH_PRIVATE_KEY`, the run stops without writing a file or a variable, because a new pair would make every stored secret undecryptable, so run it from the checkout that holds the pair or copy the pair there; when the environment holds no key yet, the pair is generated into those files and uploaded), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 
@@ -314,7 +525,7 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | `BOOTSTRAP_ADMIN_EMAIL` | The first user's email (the login) |
 | `BOOTSTRAP_ADMIN_PASSWORD` | The first user's password. A secret: it lives only in the encrypted file. When unset the seeder uses the default `admin1234`, a value that is public, so always set it |
 | `LOGGER_ERROR_LOG_PATH`, `LOGGER_CONSOLE_LOG_PATH` | Under the image's log directory: `/app/backend/logs/error.log` and `/app/backend/logs/console.log`. The backend does not boot without them |
-| `APP_TIMEZONE`, `TZ` | Your time zone |
+| `APP_TIMEZONE` | Your time zone |
 
 **The first user.** The seeder creates the admin only on a system with no accounts, and only when `BOOTSTRAP_SEED=true` (outside production it runs without the variable). On later boots it creates nothing and never changes the password; it only completes the Administrator role's permissions. A system that already has accounts but no bootstrap admin does not get one back. After the first deployment `BOOTSTRAP_SEED` can be removed from the encrypted file. The email and password are read when the process starts, so set both before the first deploy: they cannot be changed from the variables afterwards, so change the password through the application.
 
@@ -365,9 +576,9 @@ In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in `
 catalyst new my-project && cd my-project && catalyst add identity   # once
 pnpm db:generate --name init   # the backend's first migration, which the add identity banner requires
 # declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
-catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow)
+catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow); the merge commits them
 (cd backend && catalyst env encrypt --env prod --config ../aurora.yaml)
-git add -A && git commit -m "ci: add the Coolify pipeline"
+git add -A && git commit -m "chore: encrypt the prod environment"
 git remote add origin git@github.com:my-org/my-project.git   # the repository declared in project.repo
 git push -u origin main
 export CATALYST_GHCR_TOKEN=ghp_...
@@ -391,7 +602,7 @@ With a declared domain (cases 1 and 2) the commands above are the whole flow. Wi
 
 `provision` creates a `catalyst-deploy` account on the server. Its only entry per project and environment (the deploy identity `<project>.<env>`, so two projects on one server never overwrite each other) is a restricted key (`restrict,command=…`): any connection runs one forced command that accepts exactly `backend` or `frontend`, starts the Coolify deployment of that application and waits for its result. It has no shell, no forwarding, no sudo and no Docker access. The Coolify token it uses lives on the server (`0400`), never in GitHub. Provisioning a project leaves the entries, files and tokens of the other projects on that server untouched. An entry of the earlier environment-only format belongs to no project: the next `provision` removes it (the audit reports it until then), and the project that held it must run `provision` again to get a new key, since its old one stops logging in.
 
-GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT` and `<ENV>_FRONT_ENV_CONFIGURATION`. The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
+GitHub holds, per environment `<ENV>` (upper case, `-` as `_`): the secret `<ENV>_DEPLOY_SSH_KEY`, and the variables `<ENV>_DEPLOY_SSH_HOST`, `<ENV>_DEPLOY_SSH_PORT`, `<ENV>_DEPLOY_SSH_KNOWN_HOSTS` (the server's host keys, read over the connection `provision` already trusts), `<ENV>_DEPLOY_SSH_KEY_FINGERPRINT`, `<ENV>_FRONT_ENV_CONFIGURATION` and, with `runner: true`, `<ENV>_DEPLOY_RUNNER` (the JSON list of runner labels the deploy jobs run on). The workflow checks the host key strictly (`StrictHostKeyChecking=yes`).
 
 **Rotating the deploy key**: delete the GitHub secret `<ENV>_DEPLOY_SSH_KEY` and run `catalyst provision`. A new key pair is generated in memory, the server's entry is replaced (the old key stops working at once) and the new private half is written to GitHub.
 

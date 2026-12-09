@@ -299,8 +299,8 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     beforeAll(async () => {
       // Pre-create the colliding application via raw INSERT
       await db.execute(
-        sql`INSERT INTO o_auth_application (id, code, name, secret, is_master)
-         VALUES (${ROLLBACK_COLLIDER_ID}, ${ROLLBACK_CODE}, ${'Collider — e2e rollback test; cleaned in afterAll'}, ${'irrelevant-collider-secret-e2e'}, false)`,
+        sql`INSERT INTO o_auth_application (id, code, name, secret)
+         VALUES (${ROLLBACK_COLLIDER_ID}, ${ROLLBACK_CODE}, ${'Collider — e2e rollback test; cleaned in afterAll'}, ${'irrelevant-collider-secret-e2e'})`,
       );
     });
 

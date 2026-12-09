@@ -2,7 +2,7 @@
 
 ## Why
 
-Hoy conviven cuatro catálogos de idiomas desconectados: el JSON hardcodeado del backend (`core-langs.ts`, servido por `coreGetLangs`), la lista de Transloco (`transloco.config.ts`), la config muerta `environment.lang` (declarada en los cinco environments, cero consumidores) y el aggregate `CommonLang` (`cliter/common/lang.aurora.yaml`, nunca generado). Además, las traducciones de datos se implementan a mano (patrón jsonb artesanal en `tools/custom-field-group`) porque el CLI catalyst perdió el codegen de tablas i18n al migrar del legacy `aurora-cli`. Centralizamos: una única fuente de verdad, activación explícita por entorno para el panel, y dos estrategias de traducción de datos generables por el CLI.
+Hoy conviven cuatro catálogos de idiomas desconectados: el JSON hardcodeado del backend (`core-langs.ts`, servido por `coreGetLangs`), la lista de Transloco (`transloco.config.ts`), la config muerta `environment.lang` (declarada en los cinco environments, cero consumidores) y el aggregate `CommonLang` (`blueprint/common/lang.aurora.yaml`, nunca generado). Además, las traducciones de datos se implementan a mano (patrón jsonb artesanal en `tools/custom-field-group`) porque el CLI catalyst perdió el codegen de tablas i18n al migrar del legacy `aurora-cli`. Centralizamos: una única fuente de verdad, activación explícita por entorno para el panel, y dos estrategias de traducción de datos generables por el CLI.
 
 ## What Changes
 
@@ -55,7 +55,7 @@ Ninguna regla existente se contradice ni se modifica: las BR de `tools` (custom-
 
 - **Backend**: `@config/lang/` (nuevo composition point), `@aurora/shared.module.ts` (deja de decidir el binding), `@aurora/modules/lang/` (adaptadores JSON se mantienen), `@app/common/` + `@api/common/` (BC generado + adaptador tabla + seed), `database/` (migración tablas common).
 - **Frontend**: `environments/*.ts` (la config `lang` pasa de muerta a operativa), `app.config.ts` (Transloco lee environment), `@aurora/modules/lang/lang.service.ts` (expone la intersección), `site-header.ts` (switcher), `iam/account` (resolver + form del selector).
-- **Schemas**: `cliter/common/*.aurora.yaml` adaptados a la convención i18n nueva.
+- **Schemas**: `blueprint/common/*.aurora.yaml` adaptados a la convención i18n nueva.
 - **Docs/skills**: skill nueva del mecanismo de idiomas + documentación de desarrollador; actualización del registry de skills.
 - **Dependencia externa (gating)**: el codegen embedded/tabla vive en `aurora-catalyst-cli` (+ `aurora-json-schema` para la propiedad de estrategia). Este change produce los briefings; la generación de `country` (estrategia tabla) y la futura regeneración de `custom-field-*` con campos i18n generados quedan bloqueadas hasta que ese change externo se archive. La regeneración de `custom-field-*` queda explícitamente FUERA de este change.
 - **Datos existentes**: `IamUser.langId` sigue siendo válido (UUIDs preservados). Sin migración de datos.

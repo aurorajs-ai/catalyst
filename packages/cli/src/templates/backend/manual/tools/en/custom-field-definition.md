@@ -8,7 +8,7 @@ Each definition describes one custom field: its name, its type and how it behave
 
 ## View the definitions
 
-Open **Fields** in the tool menu (under **Custom fields**). To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each definition, its **Key**, **Group**, **Label**, **Type**, **Decimal places**, whether it is **Required**, **Searchable** and **Filterable**, its **Sort** and its **Classes**. If there are no results, the message "No custom field definitions found." appears.
 

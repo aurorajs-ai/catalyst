@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.aurora.yaml
+ * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       label: () => translator?.translate('common.administrative-area-level-1.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -33,6 +34,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'countryId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -45,6 +47,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -58,6 +61,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -70,6 +74,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -82,6 +87,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -93,6 +99,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
         translator?.translate('common.administrative-area-level-1.Latitude') ?? 'Latitude',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -104,6 +111,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
         translator?.translate('common.administrative-area-level-1.Longitude') ?? 'Longitude',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -114,6 +122,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       label: () => translator?.translate('common.administrative-area-level-1.Zoom') ?? 'Zoom',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -124,6 +133,11 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       label: () => translator?.translate('common.administrative-area-level-1.MapType') ?? 'MapType',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['ROADMAP', 'SATELLITE', 'HYBRID', 'TERRAIN'],
+        i18nPrefix: 'common.administrative-area-level-1.MapType',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {

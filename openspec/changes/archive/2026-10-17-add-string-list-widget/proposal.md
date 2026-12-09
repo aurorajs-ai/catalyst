@@ -45,7 +45,7 @@ component were consented to by the owner on 2026-10-16, in session (T-275 / T-28
 `patches/` directory (pnpm patch of `@spartan-ng/brain`, carried to scaffolded apps by the packager)
 was consented to by the owner on 2026-10-17, after the real-browser check measured the defect.
 
-Out of scope: using the widget on the 16 existing `varchar[]` properties in `cliter/`; changing
+Out of scope: using the widget on the 16 existing `varchar[]` properties in `blueprint/`; changing
 Spartan upstream or the vendored Helm; changing how the generated dialog-form templates are laid out.
 
 ## Capabilities

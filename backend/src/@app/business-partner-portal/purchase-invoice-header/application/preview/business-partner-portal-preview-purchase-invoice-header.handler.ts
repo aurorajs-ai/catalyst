@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes a query statement
  * and returns a list of invoices; this operation takes the edited invoice (design D3) and returns
@@ -29,7 +29,7 @@ export class BusinessPartnerPortalPreviewPurchaseInvoiceHeaderHandler {
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-003
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
    */
   async main(
     payload: BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput,

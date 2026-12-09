@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.aurora.yaml
+ * @source blueprint/automation/rules-engine-entity.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the body is AutomationGetOptionsRulesEngineEntityDto
  * and the operation returns the options (code and label) of one field or action parameter.

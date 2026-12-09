@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { CommonLangDto, CommonUpdateLangByIdDto } from '@api/common/lang/index.js';
 import { CommonUpdateLangByIdHandler } from '@app/common/lang/index.js';

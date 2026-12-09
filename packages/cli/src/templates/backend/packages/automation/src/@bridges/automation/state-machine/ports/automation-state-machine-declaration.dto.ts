@@ -16,7 +16,8 @@ export interface AutomationStateMachineCategoryDeclaration {
 export interface AutomationStateMachineStateDeclaration {
   /** Machine-scoped code, unique across `minimumStates` and `initialConfiguration.states`. */
   code: string;
-  name: string;
+  /** Name per locale (for example `{ es: 'Recibido', en: 'Received' }`), seeded once with the state row. */
+  nameI18n: Record<string, string>;
   /** Code of a category declared in the same declaration. */
   categoryCode: string;
   color?: string;
@@ -36,6 +37,12 @@ export interface AutomationStateMachineTransitionDeclaration {
 export interface AutomationStateMachineDeclaration {
   /** Aggregate name of the consuming entity (for example `FixtureStatefulItem`). */
   entityType: string;
+  /**
+   * Column of the consuming entity that stores this machine's state (for example `stateId`). Never
+   * inferred: the consumer always declares it. `entityType` + `field` identify the machine, so one
+   * entity can register several, one per field.
+   */
+  field: string;
   label: string;
   categories: AutomationStateMachineCategoryDeclaration[];
   /** States the consumer's code depends on: never deletable, category immutable. */

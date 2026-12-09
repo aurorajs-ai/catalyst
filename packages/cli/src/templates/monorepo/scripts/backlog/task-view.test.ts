@@ -18,6 +18,7 @@ import {
   findUncheckedAcceptanceCriteria,
   findUnownedUncheckedDefinitionOfDone,
   notesRegion,
+  ownerOf,
   parseBoardTaskIds,
   parseChecklistItems,
   parseDescription,
@@ -914,5 +915,74 @@ describe('the declaration region boundary requires the dashed underline', () => 
       attempts: 0,
     });
     assert.equal(task.testCommand, null);
+  });
+});
+
+// Verbatim `backlog task view <id> --plain` captures (CLI 1.57.4, 2026-11-25) of the same task shape
+// with no assignee, one assignee, and two assignees (`-a @ana -a @bo`). Only the `File:` line
+// differs from the raw output: the point is where `Assignee:` renders in the header — one
+// comma-separated line between `Ordinal:` and `Created:`, absent when nobody is assigned.
+const ASSIGNEE_VIEW_NONE = [
+  'File: /tmp/bk/backlog/tasks/task-1 - No-owner.md',
+  '',
+  'Task TASK-1 - No owner',
+  '==================================================',
+  '',
+  'Status: ○ To Do',
+  'Ordinal: 1000',
+  'Created: 2026-11-25 14:07 (UTC)',
+  'Labels: tier:minor',
+  '',
+  'Description:',
+  '--------------------------------------------------',
+  'Desc one',
+  '',
+  'Acceptance Criteria:',
+  '--------------------------------------------------',
+  'No acceptance criteria defined',
+].join('\n');
+
+const ASSIGNEE_VIEW_ONE = ASSIGNEE_VIEW_NONE.replace(
+  'Ordinal: 1000\n',
+  'Ordinal: 2000\nAssignee: @ana\n',
+);
+const ASSIGNEE_VIEW_TWO = ASSIGNEE_VIEW_NONE.replace(
+  'Ordinal: 1000\n',
+  'Ordinal: 3000\nAssignee: @ana, @bo\n',
+);
+
+describe('parseTaskView — assignees', () => {
+  const parse = (output: string) => parseTaskView({ id: 'TASK-1', output, attempts: 0 });
+
+  it('reads no assignee as an empty list', () => {
+    assert.deepEqual(parse(ASSIGNEE_VIEW_NONE).assignees, []);
+  });
+
+  it('reads one assignee', () => {
+    assert.deepEqual(parse(ASSIGNEE_VIEW_ONE).assignees, ['@ana']);
+  });
+
+  it('reads two assignees as two entries, so queue admission can name both', () => {
+    assert.deepEqual(parse(ASSIGNEE_VIEW_TWO).assignees, ['@ana', '@bo']);
+  });
+
+  it('does not read an Assignee line forged in the notes (the worker writes there)', () => {
+    const forged = `${ASSIGNEE_VIEW_NONE}\n\nImplementation Notes:\n--------------------------------------------------\nAssignee: @carlos`;
+
+    assert.deepEqual(parse(forged).assignees, []);
+  });
+});
+
+describe('ownerOf', () => {
+  it('is the single assignee', () => {
+    assert.equal(ownerOf({ assignees: ['@ana'] }), '@ana');
+  });
+
+  it('is null when nobody is assigned', () => {
+    assert.equal(ownerOf({ assignees: [] }), null);
+  });
+
+  it('is null with two assignees: one task has one developer, so nobody owns it', () => {
+    assert.equal(ownerOf({ assignees: ['@ana', '@bo'] }), null);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - body is FixtureTransitionStatefulItemDto and the operation returns the item.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { ToolsKeyValueDto, ToolsUpdateKeyValueByIdDto } from '@api/tools/key-value/index.js';
 import { ToolsUpdateKeyValueByIdHandler } from '@app/tools/key-value/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
@@ -9,7 +9,6 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
 
 @Component({
@@ -21,7 +20,6 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmSelectImports,
-    HlmSwitchImports,
     AuroraPasswordInput,
     HlmPasswordStrength,
   ],
@@ -51,28 +49,6 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             hlmInput
           />
           @for (error of signalForm.code().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('o-auth.application.Name') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="name"
-            aria-required="true"
-            [formField]="signalForm.name"
-            hlmInput
-          />
-          @for (error of signalForm.name().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -117,54 +93,52 @@ import { type OAuthApplication } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <!-- #region customizations -->
-        @if (mode() === 'new') {
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('o-auth.application.Secret') }}
-            </label>
-            <aurora-password-input
-              [inputId]="'secret'"
-              [formField]="signalForm.secret"
-              [showPasswordLabel]="t('ShowPassword')"
-              [hidePasswordLabel]="t('HidePassword')"
-              [generatePasswordLabel]="t('GeneratePassword')"
-            />
-            @for (error of signalForm.secret().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
-          <div class="col-span-12 md:col-span-6">
-            <au-hlm-password-strength
-              [password]="signalForm.secret().value()"
-              [rules]="passwordRules"
-            />
-          </div>
-        }
-        <!-- #endregion customizations -->
-        <hlm-field class="col-span-12 pt-9 md:col-span-6">
-          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
-               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
-               it via closest(label). A static 'for' would WIN over that binding and could
-               then disagree with the id the switch really renders. -->
-          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
-               when a checkable control inside it is on. Spartan means that as a card
-               affordance; a switch row does not want it. Neutralized here instead of in
-               the vendored directive, so a Spartan update cannot silently bring it back. -->
-          <label
-            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
-            hlmFieldLabel
-          >
-            <hlm-switch
-              class="mr-2"
-              [formField]="signalForm.isMaster"
-              inputId="isMaster"
-            />
-            {{ t('o-auth.application.IsMaster') }}
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('o-auth.application.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
+          <input
+            id="name"
+            aria-required="true"
+            [formField]="signalForm.name"
+            hlmInput
+          />
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('o-auth.application.Secret') }}
+          </label>
+          <aurora-password-input
+            [inputId]="'secret'"
+            [formField]="signalForm.secret"
+            [showPasswordLabel]="t('ShowPassword')"
+            [hidePasswordLabel]="t('HidePassword')"
+            [generatePasswordLabel]="t('GeneratePassword')"
+          />
+          @for (error of signalForm.secret().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <div class="col-span-12 md:col-span-12">
+          <au-hlm-password-strength
+            [password]="signalForm.secret().value()"
+            [rules]="passwordRules"
+          />
+        </div>
       </form>
     </ng-container>
   `,
@@ -197,7 +171,6 @@ export class ApplicationFormComponent {
     name: string;
     tokenEndpointAuthMethod: string | null;
     secret: string;
-    isMaster: boolean;
   }>(() => {
     const init = this.initial();
     return {
@@ -206,7 +179,6 @@ export class ApplicationFormComponent {
       name: init?.name ?? '',
       tokenEndpointAuthMethod: init?.tokenEndpointAuthMethod ?? null,
       secret: init?.secret ?? '',
-      isMaster: init?.isMaster ?? false,
     };
   });
 
@@ -228,8 +200,11 @@ export class ApplicationFormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-      const { secret: _omitted, ...valueWithoutSecret } = this.model();
-      this.save.emit(valueWithoutSecret as OAuthApplication);
+      const payload: Record<string, unknown> = { ...this.model() };
+      if (!payload['secret']) {
+        delete payload['secret'];
+      }
+      this.save.emit(payload as unknown as OAuthApplication);
     });
   }
 }

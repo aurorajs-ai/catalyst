@@ -24,7 +24,7 @@ ordinal: 58500
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-HR-BRIDGES-001 (`cliter/harness-rules/bridges.md`, `active`, `blocking`) exige que toda dependencia cruzada entre bounded contexts se materialice bajo `backend/src/@bridges/<bc>/`. Su enforcement de ESLint (`backend/eslint.config.mjs:54-93`) apunta a `files: ['src/@app/**/*.ts']`, y sus `paths` a `backend/src/@bridges/**`.
+HR-BRIDGES-001 (`blueprint/harness-rules/bridges.md`, `active`, `blocking`) exige que toda dependencia cruzada entre bounded contexts se materialice bajo `backend/src/@bridges/<bc>/`. Su enforcement de ESLint (`backend/eslint.config.mjs:54-93`) apunta a `files: ['src/@app/**/*.ts']`, y sus `paths` a `backend/src/@bridges/**`.
 
 `backend/src/@config/drizzle/aurora-drizzle-schema.ts` no cae en NINGUNO de los dos. Ahí vive `crossBcRelations`, que es literalmente el punto donde una relacion cruza de contexto en la capa de persistencia. **No esta exento: la regla simplemente no le llega.** Sin gobierno por accidente, no por decision.
 
@@ -37,7 +37,7 @@ Ojo con el alcance: extender un `glob` no es lo mismo que ampliar el enunciado d
 Test command: pnpm test:catalog
 
 Files to touch:
-- cliter/harness-rules/bridges.md
+- blueprint/harness-rules/bridges.md
 - backend/eslint.config.mjs
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -60,7 +60,7 @@ Files to touch:
 
 <!-- SECTION:PLAN:BEGIN -->
 Consenso con el supervisor (2026-09-13), opción B mínima:
-1. Derogar HR-BRIDGES-001 y crear HR-BRIDGES-002 en cliter/harness-rules/bridges.md. Se conserva el núcleo (casos 1-4 y la aclaración de tools).
+1. Derogar HR-BRIDGES-001 y crear HR-BRIDGES-002 en blueprint/harness-rules/bridges.md. Se conserva el núcleo (casos 1-4 y la aclaración de tools).
 2. Excepciones con nombre: E1 (un *.field-schema.ts de domain/ importa solo el domain/ de otro BC) y E2 (solo @config/drizzle/aurora-drizzle-schema.ts declara relaciones cruzadas e importa solo <bc>.relations). Supuesto: una sola base de datos.
 3. Sección de enforcement alineada 1:1 con backend/eslint.config.mjs: application/, infrastructure/ y domain/ (fuera de E1) + E1 + E2. Límite explícito: @app/<bc>/shared/** y @api/** no los revisa ESLint; no son exención y la regla no afirma que cumplan.
 4. Ciclo de vida mínimo: índices generados, fixture del hook afectado y las 5 rutas del espejo del packager. Sin punteros en otras 3 reglas, sin traducir la 001, sin tareas extra.
@@ -96,7 +96,7 @@ PR mergeado: tarea completada.
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Cerrada tras el merge de la PR #172 (merge 222b5ec15 en main, head 7cd99eb74, 3 checks en verde).
-- HR-BRIDGES-001 derogada; HR-BRIDGES-002 activa en cliter/harness-rules/bridges.md, con E1 (field-schemas), E2 (aurora-drizzle-schema.ts) y el enforcement de ESLint alineado con un límite declarado (shared/, @api/**, @bridges/**, otros @config/).
+- HR-BRIDGES-001 derogada; HR-BRIDGES-002 activa en blueprint/harness-rules/bridges.md, con E1 (field-schemas), E2 (aurora-drizzle-schema.ts) y el enforcement de ESLint alineado con un límite declarado (shared/, @api/**, @bridges/**, otros @config/).
 - Índices, fixture del hook y espejo del packager integrados en origin/main (espejo idéntico salvo generatedAt).
 - OpenSpec, archive y spec sync: no aplican (path:direct, sin change). Business-rules promote: no aplica.
 - Fuera de alcance, sin tarea por decisión del supervisor: 20 imports cruzados en shared/ y @api/** (16 DTO generados + 4 manuales).

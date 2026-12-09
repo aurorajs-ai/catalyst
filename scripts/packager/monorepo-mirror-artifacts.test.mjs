@@ -1,6 +1,6 @@
 /**
  * Regression coverage for the packager steps that operate on the emitted `.husky/pre-commit`, the
- * generated-catalog files and the copied `scripts/`/`cliter/` subtrees (`copyMonorepo()` /
+ * generated-catalog files and the copied `scripts/`/`blueprint/` subtrees (`copyMonorepo()` /
  * `normalizeGeneratedTimestamps()` in `monorepo.mjs`). Those functions read/write a hardcoded
  * `${PUBLISH}` path rather than a parameterized directory, so — unlike
  * `editPackageJson`/`editPnpmWorkspace` — they cannot be driven in isolation via `emitTemplate()`.
@@ -115,9 +115,9 @@ describe('the emitted pnpm patches', () => {
 });
 
 describe('the emitted generated-catalog artifacts', () => {
-  it("normalizes cliter/harness-rules-index.json's generatedAt to a fixed sentinel", () => {
+  it("normalizes blueprint/harness-rules-index.json's generatedAt to a fixed sentinel", () => {
     const index = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     assert.equal(index.generatedAt, SENTINEL_TIMESTAMP);
@@ -136,7 +136,7 @@ describe('the emitted generated-catalog artifacts', () => {
 describe('the emitted template carries no business-rules index', () => {
   it('emits neither the machine index nor its INDEX.md, both derived from the project own rules', () => {
     assert.equal(
-      fs.existsSync(path.join(TEMPLATE_DIR, 'cliter', 'business-rules-index.json')),
+      fs.existsSync(path.join(TEMPLATE_DIR, 'blueprint', 'business-rules-index.json')),
       false,
     );
     assert.equal(
@@ -190,7 +190,7 @@ describe('the emitted template ships the harness runtime the shipped hooks impor
 });
 
 describe('the emitted template ships the harness-rules catalog', () => {
-  const catalogDir = path.join('cliter', 'harness-rules');
+  const catalogDir = path.join('blueprint', 'harness-rules');
 
   it('copies every topic file', () => {
     assert.deepEqual(fileNamesIn(TEMPLATE_DIR, catalogDir), fileNamesIn(REPO_ROOT, catalogDir));
@@ -198,10 +198,10 @@ describe('the emitted template ships the harness-rules catalog', () => {
 
   it('copies the machine index verbatim, modulo the normalized timestamp', () => {
     const emitted = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
     const source = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     assert.deepEqual(emitted, { ...source, generatedAt: SENTINEL_TIMESTAMP });
@@ -209,7 +209,7 @@ describe('the emitted template ships the harness-rules catalog', () => {
 
   it('emits an index the hooks can actually look rules up in', () => {
     const index = JSON.parse(
-      fs.readFileSync(path.join(TEMPLATE_DIR, 'cliter', 'harness-rules-index.json'), 'utf8'),
+      fs.readFileSync(path.join(TEMPLATE_DIR, 'blueprint', 'harness-rules-index.json'), 'utf8'),
     );
 
     // Guards the hole verbatim-comparison alone leaves: two structurally empty indexes are equal.
@@ -259,5 +259,60 @@ describe('the emitted package.json', () => {
   it('still strips fs-extra, which only the packager uses, and keeps ts-morph for the manual compile', () => {
     assert.equal(packageJson.devDependencies['fs-extra'], undefined);
     assert.ok(packageJson.devDependencies['ts-morph']);
+  });
+});
+
+describe('the emitted multi-developer board files', () => {
+  it("ships the graph workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'backlog-graph.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  // A project validates its catalogs on pull requests with the same workflow this repository uses;
+  // without it a broken `actions.yaml` route only surfaced in the deploy build (globex PR #38).
+  it("ships the catalog-check workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'business-rules-check.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  // A `*.schema.ts` without its migration compiles and passes the tests, and fails only against the
+  // deploy database; the drift check stops it at the pull request (T-478).
+  it("ships the schema drift check workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'schema-drift-check.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  it("ships an empty team roster, never this repository's developers", () => {
+    const roster = fs.readFileSync(path.join(TEMPLATE_DIR, '.backlog', 'team.yaml'), 'utf8');
+
+    assert.equal(roster, 'developers: []\n');
+    // The copy of THIS repository's roster carries a name and an email; neither may travel.
+    assert.ok(!roster.includes('@') && !/^\s*name:/m.test(roster));
+  });
+});
+
+describe('the emitted worktree link script', () => {
+  // The shipped `CLAUDE.md` (Worktree Gate) and the shipped dispatcher (`slots.ts`, slot
+  // provisioning) both run `bash scripts/worktree-link.sh`; without it a scaffolded app cannot
+  // provision a worktree the backend boots in.
+  it('ships, because the shipped dispatcher invokes it', () => {
+    const slots = fs.readFileSync(path.join(TEMPLATE_DIR, 'scripts', 'backlog', 'slots.ts'), 'utf8');
+    assert.match(slots, /'scripts\/worktree-link\.sh'/);
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, 'scripts', 'worktree-link.sh')));
   });
 });

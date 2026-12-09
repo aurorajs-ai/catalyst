@@ -106,9 +106,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     expect(db.transaction).toHaveBeenCalledTimes(1);
     expect(sequence.slice(0, 4)).toEqual(['begin', 'port', 'update', 'commit']);
 
-    const [entityType, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
+    const [entityType, field, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
       transitioner.transition.mock.calls[0];
     expect(entityType).toBe('BusinessPartnerPortalPurchaseInvoiceHeader');
+    expect(field).toBe('stateId');
     expect(itemId).toBe(INVOICE_ID);
     expect(fromStateId).toBe(STORED_STATE_ID);
     expect(toStateId).toBe(TARGET_STATE_ID);
@@ -137,6 +138,21 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
       isDuplicateForced: true,
     });
     expect(meta.repositoryOptions.transaction).toBe(tx);
+  });
+
+  it('writes isDoubtResolved with the state, like isDuplicateForced', async () => {
+    await service.main({
+      invoiceId: INVOICE_ID,
+      toStateId: TARGET_STATE_ID,
+      isAutomatic: false,
+      invoiceChanges: { isDoubtResolved: true },
+    });
+
+    expect(updateByIdService.main.mock.calls[0][0]).toEqual({
+      id: INVOICE_ID,
+      stateId: TARGET_STATE_ID,
+      isDoubtResolved: true,
+    });
   });
 
   describe('in-transaction callback', () => {
@@ -202,8 +218,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     await service.main({ invoiceId: INVOICE_ID, toStateId: TARGET_STATE_ID, isAutomatic: true });
 
     const call = transitioner.transition.mock.calls[0];
-    expect(call[4]).toBe(true);
-    expect(call[5]).toBeNull();
+    expect(call[5]).toBe(true);
+    expect(call[6]).toBeNull();
   });
 
   it('writes nothing and runs no StateEntered when the port rejects', async () => {
@@ -245,8 +261,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
 
       expect(repository.findByIdForUpdate).toHaveBeenCalledWith(INVOICE_ID, { transaction: tx });
       expect(sequence.slice(0, 4)).toEqual(['begin', 'port', 'update', 'commit']);
-      expect(transitioner.transition.mock.calls[0][2]).toBe(STORED_STATE_ID);
-      expect(transitioner.transition.mock.calls[0][4]).toBe(true);
+      expect(transitioner.transition.mock.calls[0][3]).toBe(STORED_STATE_ID);
+      expect(transitioner.transition.mock.calls[0][5]).toBe(true);
       expect(result?.state).toBe(state);
       expect(stateEnteredService.main).toHaveBeenCalledTimes(1);
     });
@@ -272,27 +288,31 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
     });
 
     it('resolves the codes through the reader: moveToIfIn reads both states by code', async () => {
-      stateReader.findStateByCode.mockImplementation(async (_type: string, code: string) => ({
-        ...state,
-        id: code === 'EXTRACTED' ? STORED_STATE_ID : TARGET_STATE_ID,
-        code,
-      }));
+      stateReader.findStateByCode.mockImplementation(
+        async (_type: string, _field: string, code: string) => ({
+          ...state,
+          id: code === 'EXTRACTED' ? STORED_STATE_ID : TARGET_STATE_ID,
+          code,
+        }),
+      );
 
       const result = await service.moveToIfIn(INVOICE_ID, 'EXTRACTED', 'PROCESSING');
 
       expect(result?.state.id).toBe(TARGET_STATE_ID);
-      expect(transitioner.transition.mock.calls[0][3]).toBe(TARGET_STATE_ID);
-      expect(transitioner.transition.mock.calls[0][4]).toBe(true);
-      expect(transitioner.transition.mock.calls[0][5]).toBeNull();
+      expect(transitioner.transition.mock.calls[0][4]).toBe(TARGET_STATE_ID);
+      expect(transitioner.transition.mock.calls[0][5]).toBe(true);
+      expect(transitioner.transition.mock.calls[0][6]).toBeNull();
     });
 
     describe('moveToIfIn extras', () => {
       beforeEach(() => {
-        stateReader.findStateByCode.mockImplementation(async (_type: string, code: string) => ({
-          ...state,
-          id: code === 'IN_REVIEW' ? STORED_STATE_ID : TARGET_STATE_ID,
-          code,
-        }));
+        stateReader.findStateByCode.mockImplementation(
+          async (_type: string, _field: string, code: string) => ({
+            ...state,
+            id: code === 'IN_REVIEW' ? STORED_STATE_ID : TARGET_STATE_ID,
+            code,
+          }),
+        );
       });
 
       it('writes the invoice changes and the issue changes in the same update as the state', async () => {
@@ -314,8 +334,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
           account: account as never,
         });
 
-        expect(transitioner.transition.mock.calls[0][4]).toBe(false);
-        expect(transitioner.transition.mock.calls[0][5]).toBe(account);
+        expect(transitioner.transition.mock.calls[0][5]).toBe(false);
+        expect(transitioner.transition.mock.calls[0][6]).toBe(account);
       });
 
       it('keeps the guard: a row no longer in the expected state is not moved even with extras', async () => {
@@ -384,12 +404,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService', () => {
 
       expect(stateReader.findStateByCode).toHaveBeenCalledWith(
         'BusinessPartnerPortalPurchaseInvoiceHeader',
+        'stateId',
         'EXTRACTED',
       );
       const call = transitioner.transition.mock.calls[0];
-      expect(call[3]).toBe(TARGET_STATE_ID);
-      expect(call[4]).toBe(true);
-      expect(call[5]).toBeNull();
+      expect(call[4]).toBe(TARGET_STATE_ID);
+      expect(call[5]).toBe(true);
+      expect(call[6]).toBeNull();
       expect(result.state).toBe(state);
     });
 

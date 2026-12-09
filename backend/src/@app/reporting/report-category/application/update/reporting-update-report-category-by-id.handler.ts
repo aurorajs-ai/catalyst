@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source blueprint/reporting/report-category.module.yaml
  */
 import { ReportingReportCategory, ReportingUpdateReportCategoryByIdInput } from '@api/graphql.js';
 import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service.js';
@@ -41,7 +41,7 @@ export class ReportingUpdateReportCategoryByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, reportCategory);
     await this.updateByIdService.main(
       {

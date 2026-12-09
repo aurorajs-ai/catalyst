@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 export { ToolsCreateMigrationDto } from './tools-create-migration.dto.js';
 export { ToolsMigrationDto } from './tools-migration.dto.js';

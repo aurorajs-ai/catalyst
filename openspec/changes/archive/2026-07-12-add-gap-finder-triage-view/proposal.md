@@ -10,7 +10,7 @@ Esta es la **change 5 del programa** (tier Complex). Es la **primera change del 
 
 ## What Changes
 
-- **Tres campos nuevos en `cliter/gap-finder/investment-idea.aurora.yaml`** (regenerados con `catalyst generate`): `discardCategory` (enum nullable, taxonomía cerrada de 5 valores), `discardComment` (text nullable), `discardedAt` (dateTime nullable). Los tres nullable: una idea nace SIN descartar; una idea DESCARTADA = `discardedAt` NOT NULL. Un descarte es una anotación a nivel de idea, NO una `decision` (BR-GAPFINDER-001 intacta — ver «Business rules affected»).
+- **Tres campos nuevos en `blueprint/gap-finder/investment-idea.aurora.yaml`** (regenerados con `catalyst generate`): `discardCategory` (enum nullable, taxonomía cerrada de 5 valores), `discardComment` (text nullable), `discardedAt` (dateTime nullable). Los tres nullable: una idea nace SIN descartar; una idea DESCARTADA = `discardedAt` NOT NULL. Un descarte es una anotación a nivel de idea, NO una `decision` (BR-GAPFINDER-001 intacta — ver «Business rules affected»).
 
 - **Regeneración del módulo `investment-idea`** (back + front) vía `catalyst generate`, seguida de **auditoría de `.origin`** (con foco en el seed del BC — memoria del proyecto: el `.origin` del seed puede colapsar permisos). El seed NO debería regenerarse (no se añade permiso), pero se audita igual.
 
@@ -56,7 +56,7 @@ Esta es la **change 5 del programa** (tier Complex). Es la **primera change del 
 
 ## Business rules affected
 
-Consultado `cliter/gap-finder/business-rules/` vía el índice (`cliter/business-rules-index.json`).
+Consultado `blueprint/gap-finder/business-rules/` vía el índice (`blueprint/business-rules-index.json`).
 
 - **BR-GAPFINDER-001 — `mantiene`**: «Toda decisión exige comentario y queda anclada al estudio (study) que la motivó». Un descarte a nivel de idea NO es una `decision`: no crea fila en `decision`, no exige `studyId`, no toca `decision.studyId` NOT NULL. La regla queda INTACTA — el descarte de idea y la decisión de inversión son planos distintos.
 - **BR-GAPFINDER-016 / -017 / -018 — `mantiene`**: gobiernan el `study-run`/pipeline (dedupe FR-15, validación de ticker en vivo, `study_run`=ejecución). El cross-link «Estudiar» reutiliza el flujo de V2 sin alterarlo; el gate y el dedupe siguen aplicándose en la `launch.page`.
@@ -70,9 +70,9 @@ Consultado `cliter/gap-finder/business-rules/` vía el índice (`cliter/business
 
 ## Harness rules applicable
 
-Consultado `cliter/harness-rules-index.json` (`byPath`/`byKeyword`).
+Consultado `blueprint/harness-rules-index.json` (`byPath`/`byKeyword`).
 
-- **HR-CODEGEN-001 — COMPLY (blocking, `cliter/gap-finder/investment-idea.aurora.yaml` + `backend/src/@app|@api/gap-finder/investment-idea/**` + `frontend/.../apps/gap-finder/investment-idea/**`)**: el cambio de esquema se expresa en la YAML y se propaga con `catalyst generate`; los ficheros generados se editan/regeneran directamente y los `.origin` se reconcilian (no se crea módulo paralelo para «no tocar» el generado). La vista de triaje NO es un shadow del CRUD generado: es una feature de workbench hand-authored que CONSUME las queries generadas.
+- **HR-CODEGEN-001 — COMPLY (blocking, `blueprint/gap-finder/investment-idea.aurora.yaml` + `backend/src/@app|@api/gap-finder/investment-idea/**` + `frontend/.../apps/gap-finder/investment-idea/**`)**: el cambio de esquema se expresa en la YAML y se propaga con `catalyst generate`; los ficheros generados se editan/regeneran directamente y los `.origin` se reconcilian (no se crea módulo paralelo para «no tocar» el generado). La vista de triaje NO es un shadow del CRUD generado: es una feature de workbench hand-authored que CONSUME las queries generadas.
 - **HR-MODULES-001 — COMPLY (blocking, `frontend/.../apps/gap-finder/**`)**: `workbench/features/triage` es una vista net-new de analista (hermana de `launch`/`report-selector`), NO una copia del `investment-idea` generado. El CRUD generado sigue intacto y alcanzable por URL.
 - **HR-BARRELS-001 — COMPLY (informational, `frontend/.../apps/**`)**: los imports cruzados van por barrel — `from '@aurora'` (composables/graphql/servicios), `@spartan-ng/helm/*`, y el reuso de configs de otros módulos (`COMPANY_LIST_CONFIG`, `STUDY_LIST_CONFIG`) por el barrel del módulo (`.../gap-finder/company`, `.../gap-finder/study`), nunca por deep-path a `data-access/*`. Los imports internos del workbench usan rutas relativas `./`.
 - **HR-MODES-001 — COMPLY (informational, `frontend/.../apps/**`)**: Solution mode. Se OMITE la columna de prioridad especulativa; el pre-screen y el descarte se resuelven con el mínimo código sobre la forma establecida; los componentes viven locales a `workbench/ui/` (sin promoción a `@aurora/components`).
@@ -92,7 +92,7 @@ Como el gate es basado-en-superficie, no se dispara `/security-review`. En `task
 
 ## Impact
 
-- **Esquema**: `cliter/gap-finder/investment-idea.aurora.yaml` (+3 campos).
+- **Esquema**: `blueprint/gap-finder/investment-idea.aurora.yaml` (+3 campos).
 - **Backend (regenerado, mecánico)**: `backend/src/@app/gap-finder/investment-idea/**` y `backend/src/@api/gap-finder/investment-idea/**` (field-schema, drizzle schema, DTOs, GraphQL, resolvers/controllers) + regeneración de tipos GraphQL (nuevo enum `GapFinderInvestmentIdeaDiscardCategoryEnum`). **Sin backend hand-written.** Auditoría de `.origin` obligatoria (foco: `gap-finder.seed.ts`).
 - **Frontend (regenerado, mecánico)**: `frontend/.../apps/gap-finder/investment-idea/**` (columnas/form/graphql/i18n del CRUD) + `frontend/src/app/aurora.types.ts` (nuevo enum).
 - **Frontend (hand-authored, aditivo)**:

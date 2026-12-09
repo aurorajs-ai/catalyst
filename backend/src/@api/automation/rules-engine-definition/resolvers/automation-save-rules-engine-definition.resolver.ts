@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - payload is AutomationSaveRulesEngineDefinitionInput and the mutation returns the saved definition.

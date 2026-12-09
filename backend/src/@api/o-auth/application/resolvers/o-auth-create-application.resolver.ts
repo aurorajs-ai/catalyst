@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { OAuthApplication, OAuthCreateApplicationInput } from '@api/graphql.js';
 import { OAuthCreateApplicationHandler } from '@app/o-auth/application/index.js';

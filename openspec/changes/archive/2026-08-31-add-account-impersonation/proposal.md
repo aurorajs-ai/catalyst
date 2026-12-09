@@ -35,7 +35,7 @@ to catalyst in Framework mode with those four gaps closed.
 - **Audit row on every impersonation.** An `OAuthCredential` row is written with
   `grantType: IMPERSONATION`, `accountId` = target, a new `impersonatorAccountId` = real actor,
   `refreshTokenId: null`, plus `ipAddress` and `userAgent`. This is a schema-first change to
-  `cliter/o-auth/credential.aurora.yaml` (new enum option + new nullable FK property) followed by
+  `blueprint/o-auth/credential.aurora.yaml` (new enum option + new nullable FK property) followed by
   regeneration and a Drizzle migration.
 - **Anti-escalation vetoes.** The flow rejects: (i) a target account that holds ANY permission in the
   impersonation privilege deny-list — not just `oAuth.credential.impersonalize`, also the write
@@ -149,7 +149,7 @@ to catalyst in Framework mode with those four gaps closed.
 ## Impact
 
 - **Schema (source of truth)**
-  - `cliter/o-auth/credential.aurora.yaml` — `grantType` gains `IMPERSONATION`;
+  - `blueprint/o-auth/credential.aurora.yaml` — `grantType` gains `IMPERSONATION`;
     new nullable `impersonatorAccountId` FK to `IamAccount`. Requires `pnpm cli:build` before
     `catalyst generate`, then a Drizzle migration (`pnpm db:generate`).
 - **Backend**

@@ -43,6 +43,7 @@ const hubAccount = (id: string): Record<string, unknown> => ({
   dApplicationCodes: [],
   dPermissions: { all: [] },
   dTenants: [],
+  dAncestorTenants: [],
   hasAddChildTenants: false,
   meta: null,
   roles: [],
@@ -147,6 +148,22 @@ describe('AuroraHubConsumerAdapter', () => {
       const [url, , config] = post.mock.calls[0];
       expect(url).toBe(`${HUB_URL}/graphql`);
       expect(config.headers.Authorization).toBe(req.headers.authorization);
+    });
+
+    it('requests dAncestorTenants in the iamMeAccount selection and carries the hub value on the principal', async () => {
+      const accountId = randomUUID();
+      const ancestors = [randomUUID(), randomUUID()];
+      post.mockResolvedValue({
+        data: {
+          data: { iamMeAccount: { ...hubAccount(accountId), dAncestorTenants: ancestors } },
+        },
+      });
+
+      const result = await adapter.validate(buildRequest(), buildPayload(accountId));
+
+      const [, body] = post.mock.calls[0];
+      expect(body.query).toMatch(/\bdAncestorTenants\b/);
+      expect(result.dAncestorTenants).toEqual(ancestors);
     });
 
     it('rejects with the hub message when the hub answers with GraphQL errors', async () => {

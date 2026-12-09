@@ -90,7 +90,7 @@ independent mechanisms in `DrizzleCriteria` (`packages/core-back/src/infrastruct
   `MaskedPropertyQueryGuard.assertAggregationSafe` (`core-back`) walks `aggregation.groupBy[]`
   and `aggregation.fields[].field` across relation hops and REJECTS a dot-path resolving to a
   masked property — `OAuthApplication.secret` is `type: password`; and
-  `cliter/hub/app.aurora.yaml` excludes `count`/`max`/`min`/`sum`, so hub/app emits no aggregation
+  `blueprint/hub/app.aurora.yaml` excludes `count`/`max`/`min`/`sum`, so hub/app emits no aggregation
   endpoint at all. The residual — a NON-masked joined column reaching a SELECT list keyed by its
   literal dot-path, which `@Format` then skips — is the MEDIUM finding already deferred to T-22.
 
@@ -117,12 +117,12 @@ is the correct behaviour for the module being generated: the alternative is a ba
 spec forbids.
 
 The blast radius is the problem. `discoverDeclaredCrossBcRelations` (`cross-bc-relations-discovery.ts`)
-scans EVERY `cliter/**/*.aurora.yaml` in the project, and `declareBackSchemaInBcRelations` calls it
-on every generation. So one badly-shaped declaration ANYWHERE in `cliter/` aborts
+scans EVERY `blueprint/**/*.aurora.yaml` in the project, and `declareBackSchemaInBcRelations` calls it
+on every generation. So one badly-shaped declaration ANYWHERE in `blueprint/` aborts
 `catalyst generate` for EVERY module, including modules that have nothing to do with it.
 
 **Trigger:** author a cross-BC `one-to-many` without `key`, or a cross-BC `one-to-one` without
-`field`, in any `cliter/<bc>/<module>.aurora.yaml`. No YAML in this repository has that shape
+`field`, in any `blueprint/<bc>/<module>.aurora.yaml`. No YAML in this repository has that shape
 today (2026-09-08 sweep, 30 declared cross-BC references, all carry `key`/`field`), which is why
 this is latent rather than live.
 
@@ -142,7 +142,7 @@ This is ASYMMETRIC with the per-BC path: `upsertBcRelationsFile` rewrites a modu
 relations block, so the per-BC file self-heals on regen while the cross-BC one does not. A reader
 who knows the per-BC behaviour will reasonably assume the same here, and be wrong.
 
-**Trigger:** any rename or removal of a cross-BC `relationship` in `cliter/**`, followed by a
+**Trigger:** any rename or removal of a cross-BC `relationship` in `blueprint/**`, followed by a
 regen. **Cost of the miss:** a `defineRelationsPart` entry pointing at a column or table that no
 longer exists — the same class of failure this change exists to remove, arriving from the other
 direction.
@@ -151,10 +151,10 @@ direction.
 declares (it already has it — `buildCrossBcRelationCandidates` returns exactly that per schema) and
 replace the owner's whole block rather than one property, mirroring `upsertBcRelationsFile`.
 
-### 3. A CLI test reaches out of its own package into the consumer's `cliter/`
+### 3. A CLI test reaches out of its own package into the consumer's `blueprint/`
 
 `packages/cli/test/codegen/backend/cross-bc-navigation-field.test.ts` reads the monorepo's real
-`cliter/` schemas. Every other test in the package builds its own fixtures. It buys real-shape
+`blueprint/` schemas. Every other test in the package builds its own fixtures. It buys real-shape
 coverage at the price of a test that cannot run against `packages/cli` alone and that changes
 meaning whenever a consumer YAML changes. Recorded, not restructured — untangling it is a test-
 architecture decision, not part of this capability.
@@ -181,7 +181,7 @@ degenerates to declaration order: own takes the first match, target the second. 
 a presentation name — the very reason it was rejected as a source of truth about a column. So there
 is no correct answer available at this point, and inventing one would be a second heuristic.
 
-Latent, not live: all 12 many-to-many declarations in `cliter/**` target a different module. Found
+Latent, not live: all 12 many-to-many declarations in `blueprint/**` target a different module. Found
 independently by both judges of this change's dual review. The limit is now stated in
 `findPivotForeignKeys`'s own doc comment rather than implied, so the first person to declare a
 self-referencing many-to-many reads it before it bites them.

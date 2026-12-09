@@ -23,7 +23,7 @@ provision --+-- coolify --> ProvisionService --+--> IonosDnsAdapter    (shared: 
 
 **Non-Goals:**
 - A check that rejects retired or unknown keys in `aurora.yaml`. Unknown keys stay ignored (owner decision, 2026-10-18).
-- The Plesk field of the `hub` BC (`cliter/hub/app.aurora.yaml`, `hub-app.dto.ts` and their mirrors): it is product data, not the CLI provider.
+- The Plesk field of the `hub` BC (`blueprint/hub/app.aurora.yaml`, `hub-app.dto.ts` and their mirrors): it is product data, not the CLI provider.
 - Generic "Plesk-style restricted hosting" remarks in `backend/.claude/skills/catalyst-schema-migrations/SKILL.md` and `backend/src/database/migrations/drizzle/README.md`: they describe a class of hosting for migrations, not the CLI provider.
 - Removing CNAME support from `IonosDnsAdapter`. The adapter is a general DNS capability; only the Plesk path used CNAME, but trimming an adapter's capability is not part of retiring a provider.
 

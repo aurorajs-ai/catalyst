@@ -35,7 +35,7 @@ None
 
 ## Business rules affected
 
-None. F5 es un cambio engine-level (borrado de motor + retipado de puertos + release major + upstream de vocabulario). No toca semántica de dominio: ninguna query cambia su resultado observable, solo el TIPO del puerto y el origen del import del vocabulario. Verificado contra `cliter/business-rules-index.json`: el único BR rozado por el programa fue `BR-HUB-APP-016` (visibilidad del launchpad, `mantiene` en F4); F5 no toca esa query — el swap de import del vocabulario del frontend preserva exactamente el predicado. Sin contradicciones, sin extensiones, sin derogaciones.
+None. F5 es un cambio engine-level (borrado de motor + retipado de puertos + release major + upstream de vocabulario). No toca semántica de dominio: ninguna query cambia su resultado observable, solo el TIPO del puerto y el origen del import del vocabulario. Verificado contra `blueprint/business-rules-index.json`: el único BR rozado por el programa fue `BR-HUB-APP-016` (visibilidad del launchpad, `mantiene` en F4); F5 no toca esa query — el swap de import del vocabulario del frontend preserva exactamente el predicado. Sin contradicciones, sin extensiones, sin derogaciones.
 
 ## Harness rules applicable
 

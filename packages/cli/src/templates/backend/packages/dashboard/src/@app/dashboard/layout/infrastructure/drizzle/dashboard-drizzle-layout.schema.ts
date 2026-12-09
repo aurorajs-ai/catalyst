@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.aurora.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED indexes — re-apply after regen:
  * the PARTIAL UNIQUE index on account_id WHERE role_id IS NULL is hand-added below. It cannot
@@ -20,7 +20,7 @@ export const dashboardLayoutTable = pgTable(
   'dashboard_layout',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accountId: uuid('account_id'),
     roleId: uuid('role_id'),
     name: varchar('name', { length: 128 }),

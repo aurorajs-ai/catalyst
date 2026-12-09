@@ -1,0 +1,100 @@
+# @aurora-catalyst-generated
+# @source blueprint/o-auth/application.module.yaml
+enum OAuthApplicationTokenEndpointAuthMethodEnum {
+  NONE
+  CLIENT_SECRET_BASIC
+}
+
+type OAuthApplication {
+  """
+  Unique identifier for the application. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client).
+  """
+  code: GraphQLString!
+  """
+  Human-readable name for the application. Displayed in authorization prompts and admin interfaces.
+  """
+  name: GraphQLString!
+  """
+  How the application authenticates at the token and revocation endpoints (RFC 7591 token_endpoint_auth_method). NONE: public client, identified only by its client_id in the form body, no secret (authorization code + PKCE, e.g. the SPA). CLIENT_SECRET_BASIC: confidential client, presents its secret with HTTP Basic authentication.
+  """
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum!
+  """
+  Application secret used for authentication by a CLIENT_SECRET_BASIC application; absent (null) for a NONE application. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that.
+  """
+  secret: GraphQLString
+  """
+  Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.
+  """
+  clients: [OAuthClient]
+  """
+  Timestamp when the application was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp when the application was last updated. Automatically updated on modification.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means active application. When set, application is excluded from normal queries but preserved for audit trail.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input OAuthCreateApplicationInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum!
+  secret: GraphQLString
+  clientIds: [ID!]
+}
+
+input OAuthUpdateApplicationByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum
+  secret: GraphQLString
+  clientIds: [ID!]
+}
+
+input OAuthUpdateApplicationsInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum
+  secret: GraphQLString
+  clientIds: [ID!]
+}
+type Query {
+  oAuthFindApplicationById(id: ID, constraint: QueryStatementInput): OAuthApplication
+
+  oAuthGetApplications(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthApplication]!
+
+  oAuthPaginateApplications(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  oAuthCreateApplication(payload: OAuthCreateApplicationInput!): OAuthApplication
+
+  oAuthUpdateApplicationById(
+    payload: OAuthUpdateApplicationByIdInput!
+    constraint: QueryStatementInput
+  ): OAuthApplication
+
+  oAuthDeleteApplicationById(id: ID!, constraint: QueryStatementInput): OAuthApplication
+}

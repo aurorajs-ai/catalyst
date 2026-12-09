@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 import { BusinessPartnerPortalExtractionTemplateField } from '@api/graphql.js';
 import { BusinessPartnerPortalGetExtractionTemplateFieldsService } from '@app/business-partner-portal/extraction-template-field/application/get/business-partner-portal-get-extraction-template-fields.service.js';

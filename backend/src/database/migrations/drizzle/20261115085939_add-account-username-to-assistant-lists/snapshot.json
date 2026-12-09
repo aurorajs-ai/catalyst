@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e6ff301d-e14e-4bdc-803b-47d1d9d9cad8",
+  "prevIds": [
+    "a0a86794-0d65-4c21-a2fa-941a34caa501"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_conversation",
+        "account_username"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_conversation.account_username",
+        "n|col|public.tools_assistant_conversation.account_username",
+        "e|col|public.tools_assistant_conversation.account_username"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_conversation",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tools_assistant_usage",
+        "account_username"
+      ],
+      "writes": [
+        "s|col|public.tools_assistant_usage.account_username",
+        "n|col|public.tools_assistant_usage.account_username",
+        "e|col|public.tools_assistant_usage.account_username"
+      ],
+      "reads": [
+        "n|tbl|public.tools_assistant_usage",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_conversation",
+        "name": "account_username",
+        "type": "varchar(128)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_assistant_usage",
+        "name": "account_username",
+        "type": "varchar(128)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

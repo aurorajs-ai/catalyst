@@ -35,7 +35,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/
 - frontend/src/@aurora/components/multiple-search-select/
 - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/
-- cliter/business-partner-portal/business-rules/purchase-invoice-header.md
+- blueprint/business-partner-portal/business-rules/purchase-invoice-header.md
 - openspec/changes/purchase-invoice-tax-sign-and-grouped-selector/
 <!-- SECTION:DESCRIPTION:END -->
 

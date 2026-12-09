@@ -6,7 +6,7 @@ A custom field cannot hold a credential today. The definition types are TEXT, NU
 
 ## What Changes
 
-- `ENCRYPTED` becomes a valid `custom-field-definition.type` (enum in `cliter/tools/custom-field-definition.aurora.yaml`, regenerated `tools` BC).
+- `ENCRYPTED` becomes a valid `custom-field-definition.type` (enum in `blueprint/tools/custom-field-definition.aurora.yaml`, regenerated `tools` BC).
 - The generated satellite table `<bc>_<module>_custom_field_value` of every `hasCustomFields` module gains a dedicated `valueEncrypted` column typed `encrypted`: a `text` column, a nullable SDL field and a FieldSchema entry of type `'encrypted'`. It is not indexed.
 - The generated value service routes an ENCRYPTED value to `valueEncrypted` as ciphertext, encrypted exactly once with the framework's public key. A non-string value is rejected with a 400.
 - No API read returns the value. The FieldSchema masks it on every formatted read, including `customFieldValues` loaded as a relation. The masked-property query guard rejects `valueEncrypted` in `where`, `order` and `aggregation`. The generated frontend fragment does not select it.
@@ -53,7 +53,7 @@ None.
 
 ## Impact
 
-- **Schema**: `cliter/tools/custom-field-definition.aurora.yaml` (`type` enum).
+- **Schema**: `blueprint/tools/custom-field-definition.aurora.yaml` (`type` enum).
 - **Generator** (`packages/cli`): `src/generator/domain/custom-field-value.ts` (value property set) and the value service template under `src/templates/codegen/backend/@app/__module_name__/application/custom-field-value/`; the generated frontend form templates (`__module_name__-form.component.ts.eta`, `__module_name__-form-embed.component.ts.eta`) for the persisted-row required rule; generator tests.
 - **Backend**: regenerated `tools/custom-field-definition` (GraphQL enum `ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED`) and fixture modules; one Drizzle migration adding `value_encrypted` to both fixture value tables; `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
 - **Frontend**: `frontend/src/@aurora/components/data-table/` (`CustomFieldValueType`, `pickCustomFieldValue`, `mergeCustomFieldColumns`, `resolveCustomFieldFilter`), `frontend/src/@aurora/components/custom-field-capture-form/` (component, entry schema, capture-model builder), the `tools` catalog adapter mapping and the `tools` admin i18n label; regenerated fixture frontend modules.

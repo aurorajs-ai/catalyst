@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -10,19 +10,6 @@ export class ReportingUpdateReportsDto {
     description: 'Unique identifier for the report row. UUID v4.',
   })
   id?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Key that matches a registered ReportCube (e.g. "reporting.pilot").The engine looks up the cube by this key at execution time. Must matcha cube registered via provideReport() in the module\'s DI container.',
-  })
-  definitionKey?: string;
-
-  @ApiProperty({
-    type: String,
-    description: 'Human-readable display name for the report (shown in the catalog card).',
-  })
-  name?: string;
 
   @ApiProperty({
     type: String,
@@ -53,53 +40,11 @@ export class ReportingUpdateReportsDto {
   updateFrequency?: string;
 
   @ApiProperty({
-    type: Object,
-    description:
-      "The cube instance (ReportSelection jsonb): which dimensions, measures, defaultfilters and default sort to apply. Validated against the cube's whitelist atexecution time (BR-REPORT / selection-whitelist). Stored as JSONB.",
-  })
-  selection?: any;
-
-  @ApiProperty({
-    type: Boolean,
-    description:
-      'When true, this is a seeded system report visible to all accounts with thereporting-read permission, regardless of accountId. When false, visibilityis controlled by the `visibility` field.',
-  })
-  isSystem?: boolean;
-
-  @ApiProperty({
-    type: String,
-    description:
-      "Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload.",
-  })
-  accountId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      "Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.",
-  })
-  visibility?: string;
-
-  @ApiProperty({
     type: String,
     description:
       'Scoping tenant for this report. The catalog query filters by`tenantId IN account.dTenants`. NULL means not scoped to any specific tenant(would be visible regardless of tenant context — use with care, typically onlyfor isSystem reports that span all tenants).',
   })
   tenantId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response.',
-  })
-  lastRunAt?: string;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response.',
-  })
-  lastRowCount?: number;
 
   @ApiProperty({
     type: [String],

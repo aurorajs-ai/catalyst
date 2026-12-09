@@ -12,7 +12,7 @@ removes the aggregate and keeps `connectionId` only as a lightweight, optional l
 ## What Changes
 
 - **BREAKING** Remove the `SapConnection` aggregate: delete
-  `cliter/sap-integration/sap-connection.aurora.yaml` and regenerate so its generated
+  `blueprint/sap-integration/sap-connection.aurora.yaml` and regenerate so its generated
   backend (`@app/sap-integration/sap-connection`, `@api/sap-integration/sap-connection`) and
   the `sap-connection` frontend module disappear. Stale generated dirs that the regen does
   not prune are removed by hand.
@@ -30,7 +30,7 @@ removes the aggregate and keeps `connectionId` only as a lightweight, optional l
 - `SapMonitoringQueryService` keeps its `connectionId` filter — now filtering the scalar
   column (minimal / no change). The frontend EventLog and SyncState views keep working with
   one fewer related module.
-- Update `cliter/sap-integration/CONTEXT.md`: drop any notion of a DB-stored connection;
+- Update `blueprint/sap-integration/CONTEXT.md`: drop any notion of a DB-stored connection;
   document the optional `SAP_CONNECTION_ID` label env and that connection config is
   env/SOPS only.
 - Preserve the hand-written providers in the generated `sap-integration.module.ts`
@@ -71,9 +71,9 @@ None
 
 ## Impact
 
-- **Schema**: `cliter/sap-integration/sap-connection.aurora.yaml` (deleted);
-  `cliter/sap-integration/sap-event-log.aurora.yaml`,
-  `cliter/sap-integration/sap-sync-state.aurora.yaml` (`connectionId` → nullable scalar).
+- **Schema**: `blueprint/sap-integration/sap-connection.aurora.yaml` (deleted);
+  `blueprint/sap-integration/sap-event-log.aurora.yaml`,
+  `blueprint/sap-integration/sap-sync-state.aurora.yaml` (`connectionId` → nullable scalar).
 - **Backend (generated, removed)**: `@app/sap-integration/sap-connection/**`,
   `@api/sap-integration/sap-connection/**` and their barrels / module wiring.
 - **Backend (hand-written, changed)**:
@@ -86,7 +86,7 @@ None
   shape (already `string | null`). `application/services/sap-monitoring-query.service.ts`
   filter unchanged in shape.
 - **Frontend (generated, removed)**: the `sap-connection` module (list + detail + nav).
-- **Docs**: `cliter/sap-integration/CONTEXT.md`.
+- **Docs**: `blueprint/sap-integration/CONTEXT.md`.
 - **Config**: new optional env `SAP_CONNECTION_ID` (non-secret label).
 - **Tests**: specs that referenced `SapConnection` / `resolveActiveConnectionId` updated
   (consumer, scheduler, ingest, worker, sync-state).

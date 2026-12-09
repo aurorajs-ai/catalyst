@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:61aed291b4a6ecb08d75545426caef7e23426135",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
+    },
+    {
+      "integrity": "sha1:ad21956a98177709ab7a69b41da8f97fa1be179e",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/sap-event-log.columns.ts"
+    },
+    {
+      "integrity": "sha1:d8e651522f2b88aa15421439134a6ed8232c62dc",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:1d00c7848f231c0ed0d7f4a79a18f0ece3b01da0",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.graphql.ts"
+    },
+    {
+      "integrity": "sha1:66287225b57adcee66cb4ec0ae135429ed868da9",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.list-config.ts"
+    },
+    {
+      "integrity": "sha1:18318031f5d925ac87927ba08f82d1af28ea46e3",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/sap-event-log.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:2cb31bca4a11c7ea21f05d636107f21fc1b2487a",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:edb0418191d7521f8ca121bc760d9549a36224b9",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:33afafa7f952af018507a4c2f71bcea201faf9fa",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-form.component.ts"
+    },
+    {
+      "integrity": "sha1:e3fe6b1d92ec17406ce4a99c03f81123149fe519",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:99b63132600d9ed19317981735285431382b1983",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list.component.ts"
+    },
+    {
+      "integrity": "sha1:51a7c9cb92a279b2c1b31ac9913cef1f19bffa60",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/index.ts"
+    },
+    {
+      "integrity": "sha1:43c670291bbdd0e80dffc8e4bfa081a5a51e4b69",
+      "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

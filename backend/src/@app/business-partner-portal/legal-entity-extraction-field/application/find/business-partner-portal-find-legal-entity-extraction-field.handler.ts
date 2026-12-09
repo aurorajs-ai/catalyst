@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { BusinessPartnerPortalLegalEntityExtractionField } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityExtractionFieldService } from '@app/business-partner-portal/legal-entity-extraction-field/application/find/business-partner-portal-find-legal-entity-extraction-field.service.js';

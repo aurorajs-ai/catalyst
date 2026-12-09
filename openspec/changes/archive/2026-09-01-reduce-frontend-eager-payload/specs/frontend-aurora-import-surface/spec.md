@@ -145,12 +145,12 @@ The harness-rules catalog MUST record the convention change: `HR-BARRELS-001` mo
 
 #### Scenario: The old rule is derogated, not edited
 
-- **WHEN** `cliter/harness-rules/barrels.md` is read after the change
+- **WHEN** `blueprint/harness-rules/barrels.md` is read after the change
 - **THEN** `HR-BARRELS-001` carries state `derogated`, a derogation note naming its replacement, and its original statement and case matrix unchanged
 
 #### Scenario: The replacement rule is active
 
-- **WHEN** the regenerated `cliter/harness-rules-index.json` is inspected
+- **WHEN** the regenerated `blueprint/harness-rules-index.json` is inspected
 - **THEN** it lists `HR-BARRELS-003` with state `active`, and lists `HR-BARRELS-001` with state `derogated`
 
 #### Scenario: The replacement permits declared sub-barrel aliases

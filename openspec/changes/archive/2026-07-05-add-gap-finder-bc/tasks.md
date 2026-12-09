@@ -4,7 +4,7 @@ Implementación por lotes de capability (design, Risks): cada lote = autoría de
 
 ## 1. Preparación del BC
 
-- [x] 1.1 Crear `cliter/gap-finder/CONTEXT.md` documentando el dominio (visión del PRD, las 5 áreas de capability, los 23 módulos y su mapeo tabla-PRD→módulo, referencia a los documentos normativos de `gap-finder/`)
+- [x] 1.1 Crear `blueprint/gap-finder/CONTEXT.md` documentando el dominio (visión del PRD, las 5 áreas de capability, los 23 módulos y su mapeo tabla-PRD→módulo, referencia a los documentos normativos de `gap-finder/`)
 - [x] 1.2 Verificar contra `catalyst-cli`/`catalyst-schema` la invocación exacta de generación por módulo y la versión de schema YAML que consume el CLI (debe ser ≥1.2 para `indexFields`; si el CLI valida contra una versión anterior, activar el fallback de D2 y anotarlo) — ✅ soportado: `code-gen.ts` `indexesManager` emite `uniqueIndex(name).on(table.a, table.b)` desde `indexFields`; comandos `catalyst generate back|front module --name=gap-finder/<module>` (no interactivo)
 
 ## 2. Lote analysis-data (7 módulos) — incluye el primer uso de indexFields

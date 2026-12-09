@@ -11,7 +11,11 @@ import {
 } from '@angular/core';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { classes } from '@spartan-ng/helm/utils';
-import { createPageArray, outOfBoundCorrection } from './hlm-numbered-pagination';
+import {
+  createPageArray,
+  keepPaginationFocus,
+  outOfBoundCorrection,
+} from './hlm-numbered-pagination';
 import { HlmPagination } from './hlm-pagination';
 import { HlmPaginationContent } from './hlm-pagination-content';
 import { HlmPaginationEllipsis } from './hlm-pagination-ellipsis';
@@ -20,6 +24,8 @@ import { HlmPaginationLink } from './hlm-pagination-link';
 import { HlmPaginationNext } from './hlm-pagination-next';
 import { HlmPaginationPrevious } from './hlm-pagination-previous';
 import { injectHlmPaginationConfig } from './hlm-pagination.token';
+
+let nextId = 0;
 
 @Component({
   selector: 'hlm-numbered-pagination-query-params',
@@ -63,6 +69,7 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
               <hlm-pagination-ellipsis />
             } @else {
               <a
+                [attr.tabindex]="currentPage() === page ? -1 : null"
                 [link]="currentPage() !== page ? link() : undefined"
                 [queryParams]="{ page }"
                 [isActive]="currentPage() === page"
@@ -90,11 +97,20 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
     </nav>
 
     <!-- Show Page Size selector -->
+    <label
+      class="sr-only"
+      [for]="_pageSizeTriggerId"
+    >
+      {{ pageSizeAriaLabel() }}
+    </label>
     <hlm-select
       class="ml-auto"
       [(value)]="itemsPerPage"
     >
-      <hlm-select-trigger class="w-fit">
+      <hlm-select-trigger
+        class="w-fit"
+        [buttonId]="_pageSizeTriggerId"
+      >
         <hlm-select-value />
       </hlm-select-trigger>
       <hlm-select-content *hlmSelectPortal>
@@ -191,6 +207,14 @@ export class HlmNumberedPaginationQueryParams {
    */
   public readonly previousAriaLabel = input<string>(this._config.previousAriaLabel);
 
+  /**
+   * The accessible label of the page size selector
+   * Defaults to config's pageSizeAriaLabel
+   */
+  public readonly pageSizeAriaLabel = input<string>(this._config.pageSizeAriaLabel);
+
+  protected readonly _pageSizeTriggerId = `hlm-numbered-pagination-query-params-page-size-${nextId++}`;
+
   protected readonly _pageSizesWithCurrent = computed(() => {
     const pageSizes = this.pageSizes();
     return pageSizes.includes(this.itemsPerPage())
@@ -234,5 +258,6 @@ export class HlmNumberedPaginationQueryParams {
 
   constructor() {
     classes(() => 'flex items-center justify-between gap-2 px-4 py-2');
+    keepPaginationFocus(this._pages, this.showEdges);
   }
 }

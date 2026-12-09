@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal
+ * @source blueprint/business-partner-portal
  */
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
@@ -280,6 +280,13 @@ export const permissions = [
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
+  // Hand-added (additionalApis accept-review): not generated, re-apply if a regen drops it.
+  {
+    id: '1654d059-5bc2-4466-a965-666a3af6912d',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.acceptReview',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
   // Hand-added (additionalApis release-hold): not generated, re-apply if a regen drops it.
   {
     id: '614b3565-deec-476c-8ed9-38a733b44dd7',
@@ -298,6 +305,13 @@ export const permissions = [
   {
     id: '10ece714-ddae-5be7-8ae4-a1882067b9ce',
     name: 'businessPartnerPortal.purchaseInvoiceHeader.downloadSupplierDocument',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  // Hand-added (additionalApis report-erp-status): not generated, re-apply if a regen drops it.
+  {
+    id: 'd4395785-a362-5d07-8f34-bd96e92e1204',
+    name: 'businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
@@ -822,34 +836,13 @@ export const keyValues = [
     description: 'OAuth client ID for the business partner portal',
   },
   {
-    id: '35068fd9-efdd-48e5-bc41-6efa71081d77',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DISCARD_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
+    id: '3e8a1f6c-5d27-4b90-a1c4-7f2d9e0b8a35',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL,
+    type: ToolsKeyValueTypeEnum.STRING,
+    value: 'claude-haiku-5-5',
     isCached: true,
     isActive: true,
-    description:
-      'Classification confidence (0 to 1) below which a received document is discarded as not being an invoice',
-  },
-  {
-    id: '6fc3a24b-45a4-4043-b191-a912ec06929e',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_DOUBT_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description:
-      'Classification confidence (0 to 1) below which a document classified as an invoice is flagged as doubtful',
-  },
-  {
-    id: 'b940dbe0-9b93-4920-bd7f-369e59c97140',
-    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-    type: ToolsKeyValueTypeEnum.NUMBER,
-    value: null,
-    isCached: true,
-    isActive: true,
-    description:
-      'Step 1 confidence (0 to 1) below which a field that holds a value is read again by extraction step 2. Empty turns this trigger off: step 2 then runs only when the effective extraction profile has fields',
+    description: 'Anthropic model that reads the document in extraction step 1',
   },
   {
     id: 'aa0bbf90-3bd6-48e2-84eb-f697f2723702',
@@ -869,6 +862,26 @@ export const keyValues = [
     isActive: true,
     description:
       'When true, extraction step 2 sends its request through the Anthropic Message Batches API: cheaper, but the answer can take up to 24 hours and the invoice waits in the EXTENDING state',
+  },
+  {
+    id: '7d1c9a52-3e0b-4f6e-9a47-2b8f5c1d6e03',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_THRESHOLD,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '0.8',
+    isCached: true,
+    isActive: true,
+    description:
+      'Minimum name score (0 to 1) a supplier needs to be assigned when the CIF read matches several suppliers. The score is the share of the words of the shorter name, read or master, found in the other one',
+  },
+  {
+    id: 'c5a84e17-9b2d-4d3a-8e61-f0a7b3d29c48',
+    key: BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_IDENTIFICATION_SUPPLIER_NAME_MATCH_MARGIN,
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '0.3',
+    isCached: true,
+    isActive: true,
+    description:
+      'Minimum lead (0 to 1) of the best supplier name score over the second best to assign it when the CIF read matches several suppliers. A tie never assigns',
   },
   {
     id: 'e074eb2d-6442-4926-85a9-5e98442cec56',

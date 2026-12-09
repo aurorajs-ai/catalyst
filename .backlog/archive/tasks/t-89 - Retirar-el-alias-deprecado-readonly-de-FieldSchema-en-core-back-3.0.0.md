@@ -26,7 +26,7 @@ Problema: el alias readonly de FieldSchema esta deprecado, y tres documentos del
 
 Evidencia: la promesa esta en type-handler.types.ts:77, TYPE-HANDLERS.md:566 y .claude/skills/catalyst-schema/types-reference.md:225. El alias sigue declarado (type-handler.types.ts:79) y sigue honrado en runtime (sanitize-record.function.ts:201-205). Lo destapo el juez A de judgment-day sobre T-76, y lo confirme por medicion.
 
-Coste medido el 2026-09-14, y es el motivo del tier Medium: CERO usos del alias en todo el repositorio. La busqueda de readonly da 0 en los field-schema de backend/src y 0 en los aurora.yaml de cliter. Siete ficheros usan ya readOnly. No hay migracion de esquemas que hacer.
+Coste medido el 2026-09-14, y es el motivo del tier Medium: CERO usos del alias en todo el repositorio. La busqueda de readonly da 0 en los field-schema de backend/src y 0 en los aurora.yaml de blueprint. Siete ficheros usan ya readOnly. No hay migracion de esquemas que hacer.
 
 Ojo con una asimetria: la normalizacion del generador que convierte un readonly de YAML en readOnly (property-mappers.ts:705) NO se retira. Al desaparecer el alias del tipo, esa normalizacion pasa a ser MAS necesaria, no menos: es lo unico que protege a quien escriba la grafia vieja en un YAML.
 

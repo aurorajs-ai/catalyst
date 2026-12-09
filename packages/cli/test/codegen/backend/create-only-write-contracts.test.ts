@@ -82,7 +82,7 @@ const CODE_NO_FLAG_SCHEMA: ModuleDefinitionSchema = {
 
 /**
  * Scopes an assertion to one DTO class's member list — never the whole file
- * (which also carries the `@source cliter/...` header, where `code` appears
+ * (which also carries the `@source blueprint/...` header, where `code` appears
  * as a substring of the file path for every fixture, flag or not).
  */
 function extractDtoBody(rendered: string, className: string): string {
@@ -168,7 +168,7 @@ describe('backend codegen — createOnly write-contract asymmetry (add-create-on
       expect(updateManyInputMatch![1]).to.include('name:');
       // Scoped to each DTO's own member list (extractDtoBody), never a
       // substring check against the WHOLE rendered file — the file's own
-      // `@source cliter/production-planning/production-order-header.aurora.yaml`
+      // `@source blueprint/production-planning/production-order-header.module.yaml`
       // header and generated class names already contain "name" as a
       // substring (moduleName, aggregateName, "ProductionOrderHeader" has no
       // "name" but other fixtures could), which would make the assertion

@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema } from '@app/business-partner-portal/purchase-invoice-position-tax/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoicePosition, derived from cliter/business-partner-portal/purchase-invoice-position.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoicePosition, derived from blueprint/business-partner-portal/purchase-invoice-position.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchema[] = [
@@ -57,7 +57,7 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
     name: 'unitPrice',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'discountPercent',
@@ -69,19 +69,19 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
     name: 'discountAmount',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'subtotal',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'positionTotal',
     type: 'decimal',
     nullable: false,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'expenseCategory',

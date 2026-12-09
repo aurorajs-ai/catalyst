@@ -122,7 +122,7 @@ Mapping de cardinalidad en shape 2:
 
 ### Requirement: Pivot ignored in parent aggregate emission
 
-El generador SHALL IGNORAR el bloque `relationship.pivot` al emitir el `FieldSchema` del aggregate padre en relaciones many-to-many. Ninguna entry del padre apunta al aggregate pivot. El pivot se emite como módulo independiente cuando su propio `*.aurora.yaml` se genera; sus entries `relation` shape 1 hacia los dos extremos siguen las reglas normales de many-to-one.
+El generador SHALL IGNORAR el bloque `relationship.pivot` al emitir el `FieldSchema` del aggregate padre en relaciones many-to-many. Ninguna entry del padre apunta al aggregate pivot. El pivot se emite como módulo independiente cuando su propio `*.module.yaml` se genera; sus entries `relation` shape 1 hacia los dos extremos siguen las reglas normales de many-to-one.
 
 #### Scenario: Parent aggregate has no entry pointing to pivot
 
@@ -187,12 +187,19 @@ Si la expansión shape 1 (FK + relation con alias) produce un `name` que colisio
 
 ### Requirement: Header and source trace preserved in generated output
 
-El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source cliter/<path>.aurora.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
+El generador SHALL mantener el header `@aurora-catalyst-generated` + `@source blueprint/<path>.module.yaml` al inicio del fichero generado. Las entries `relation` añadidas NO SHALL alterar la presencia ni el formato de este header.
 
 #### Scenario: Header remains at top of file
 
 - **WHEN** se regenera un `*.field-schema.ts` que ahora incluye entries `relation`
 - **THEN** las primeras líneas del fichero siguen siendo el comment block con `@aurora-catalyst-generated` y `@source ...`
+
+#### Scenario: The source trace names the module definition file
+
+- **WHEN** se genera el `*.field-schema.ts` del módulo `iam/account`
+- **THEN** el header contiene `@source blueprint/iam/account.module.yaml`
+- **AND** el comentario de documentación del field schema dice `derived from blueprint/iam/account.module.yaml.`
+- **AND** ninguna línea del fichero contiene `.aurora.yaml`
 
 ### Requirement: Upstream dependency bump to core-back with schema-pipeline
 
@@ -262,7 +269,7 @@ Every property `type` the generator recognizes — that it will resolve through 
 
 #### Scenario: a YAML declaring `type: encrypted` fails validation
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: encrypted`
+- **WHEN** a `*.module.yaml` declares a property with `type: encrypted`
 - **THEN** validation against `aurora-2.0.json` SHALL fail because `encrypted` is not in the `type` enum
 - **AND** generation SHALL NOT proceed to emit a module for that schema
 
@@ -274,11 +281,11 @@ Every property `type` the generator recognizes — that it will resolve through 
 
 ### Requirement: Unrecognized property types fail fast at schema load time, before any file is generated
 
-`loadSchema` SHALL reject a `*.aurora.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types.
+`loadSchema` SHALL reject a `*.module.yaml` declaring any `aggregateProperties[].type` that is not a member of the recognized property-type vocabulary — including an array property's `arrayOptions.type`, and a type nested inside a many-to-many relationship's `pivot.aggregateProperties`. The rejection MUST happen before `loadSchema` returns (i.e. before `addDefaults` completes and before any generator handler writes a file), and the error MUST be actionable: it MUST name the offending `<boundedContextName>/<moduleName>.<propertyName>`, the received type, and the full list of valid types.
 
 #### Scenario: an invented property type is rejected at load time with an actionable error
 
-- **WHEN** a `*.aurora.yaml` declares a property with a `type` that is not in the recognized vocabulary
+- **WHEN** a `*.module.yaml` declares a property with a `type` that is not in the recognized vocabulary
 - **THEN** `loadSchema` SHALL throw before returning the schema
 - **AND** the error message SHALL include the bounded-context/module/property path, the received type, and the list of valid types
 - **AND** the error SHALL NOT be an inactionable low-level `TypeError` such as "is not a function"
@@ -315,14 +322,14 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: A precision above 15 is rejected at load time with an actionable error
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: decimal` and `decimals: [16, 14]`
+- **WHEN** a `*.module.yaml` declares a property with `type: decimal` and `decimals: [16, 14]`
 - **THEN** loading the schema fails before any file is generated
 - **AND** the error names the bounded-context/module/property path, the declared precision 16, the
   maximum of 15, the reason, and the remedy
 
 #### Scenario: A precision of 15 loads
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: decimal` and `decimals: [15, 2]`
+- **WHEN** a `*.module.yaml` declares a property with `type: decimal` and `decimals: [15, 2]`
 - **THEN** the schema loads without error
 
 #### Scenario: A precision above 15 inside a many-to-many pivot is also rejected
@@ -334,8 +341,53 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: No schema in the repository declares a precision above 15
 
-- **WHEN** every `cliter/**/*.aurora.yaml` in the repository is loaded (as every `catalyst generate`
+- **WHEN** every `blueprint/**/*.module.yaml` in the repository is loaded (as every `catalyst generate`
   run does while it discovers cross-BC relations)
 - **THEN** none of them is rejected by this gate — `latitude` is declared `decimals: [9, 7]` and
   `longitude` `decimals: [10, 7]` wherever they appear, `business-partner-portal/partner-address`
   included
+
+### Requirement: An i18n-table aggregate declares its companion relation
+
+For an aggregate with `i18nStrategy: table` and at least one `isI18n: true` property, the generator
+SHALL emit, in the aggregate's `FieldSchema`, a relation entry named after the companion relation
+label (`<module>I18n`, the same label the Drizzle relations entry and the read handlers use), with
+`cardinality: 'many'` and a target thunk that returns the companion's own `FieldSchema`. The
+generator SHALL emit that target in the SAME file as `<AggregateName>I18nFieldSchema`, with one
+scalar entry per companion column (`id`, `rowId`, the parent foreign key, `langId`, each translated
+property with its declared YAML type and constraints, and the auditing timestamps). The companion's
+relation back to its parent SHALL NOT be declared, and neither SHALL any other relation without a
+consumer. An aggregate without `i18nStrategy: table`, or without `isI18n` properties, SHALL keep its
+`FieldSchema` byte for byte.
+
+#### Scenario: A table-i18n aggregate emits the companion relation and target
+
+- **WHEN** the generator renders the `FieldSchema` of `common/country` (`i18nStrategy: table`, translated `name`, `slug` and administrative-area labels)
+- **THEN** `CommonCountryFieldSchema` SHALL contain `{ name: 'countryI18n', type: 'relation', cardinality: 'many', target: () => CommonCountryI18nFieldSchema }`
+- **AND** the same file SHALL export `CommonCountryI18nFieldSchema` with scalar entries for `id`, `rowId`, `countryId`, `langId`, every translated property and `createdAt` / `updatedAt` / `deletedAt`
+
+#### Scenario: The companion target declares no back-relation
+
+- **WHEN** `CommonCountryI18nFieldSchema` is inspected
+- **THEN** it SHALL contain no relation entry
+
+#### Scenario: A translated property keeps its declared type in the companion target
+
+- **WHEN** a translated property is declared `{ name: 'name', type: 'varchar', maxLength: 128, nullable: false }`
+- **THEN** its entry in the companion target SHALL be `{ name: 'name', type: 'varchar', nullable: false, maxLength: 128, rules: { minLength: 1 } }`
+
+#### Scenario: Non-table aggregates are unchanged
+
+- **WHEN** the generator renders the `FieldSchema` of an aggregate with `i18nStrategy: embedded`, or with no `isI18n` property
+- **THEN** the output SHALL contain no `<module>I18n` entry and no `<AggregateName>I18nFieldSchema` export
+
+### Requirement: Custom-field value targets declare no back-relation
+
+For an aggregate with `hasCustomFields: true`, the generated `<AggregateName>CustomFieldValueFieldSchema`
+SHALL keep declaring only the value table's columns. The value table's relation back to its parent
+SHALL NOT be declared, so the repository rejects any query that traverses it.
+
+#### Scenario: The custom-field value target has no relation entries
+
+- **WHEN** the generator renders the `FieldSchema` of an aggregate with `hasCustomFields: true`
+- **THEN** `<AggregateName>CustomFieldValueFieldSchema` SHALL contain no relation entry

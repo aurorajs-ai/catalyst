@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 import { IamBaselineSample, IamUpdateBaselineDialogByIdInput } from '@api/graphql.js';
 import { IamFindBaselineDialogByIdService } from '@app/iam/baseline-dialog/application/find/iam-find-baseline-dialog-by-id.service.js';
@@ -43,7 +43,7 @@ export class IamUpdateBaselineDialogByIdHandler
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, baselineDialog);
     await this.updateByIdService.main(
       {

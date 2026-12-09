@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './sap-sync-state.graphql';
 

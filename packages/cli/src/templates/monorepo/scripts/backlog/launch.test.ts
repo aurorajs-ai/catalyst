@@ -73,6 +73,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: [],
+  assignees: [],
   testCommand: null,
   acceptanceCriteria: [],
   definitionOfDone: [],

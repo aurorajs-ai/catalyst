@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting
+ * @source blueprint/reporting
  */
 export const boundedContexts = [
   {
@@ -47,6 +47,15 @@ export const permissions = [
   {
     id: 'c603619b-c15c-52b2-a060-2fb3fcbbc24e',
     name: 'reporting.reportManager.access',
+    boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
+    roleIds: [],
+  },
+  // End-user permission gating the catalog, execute-report and toggle-report-favorite
+  // (precedent: hub.launchpad.access). The generic `reporting.report.*` permissions stay
+  // admin-only because the generic report endpoints do not filter by account or tenant.
+  {
+    id: '7b1e4c52-9d3a-4f60-8a2e-5c6d0f91b3e8',
+    name: 'reporting.catalog.access',
     boundedContextId: '20bbb86f-d350-51f5-8f84-d7d90afe6d5f',
     roleIds: [],
   },

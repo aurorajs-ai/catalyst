@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-entity.aurora.yaml
+ * @source blueprint/tools/custom-field-entity.module.yaml
  */
 import { ToolsPaginateCustomFieldEntitiesHandler } from '@app/tools/custom-field-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';

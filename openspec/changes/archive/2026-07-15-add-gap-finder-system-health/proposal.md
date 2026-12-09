@@ -234,7 +234,7 @@ en contexto FRESH materializada en `tasks.md` ANTES del gate de verificación fi
 ## Impact
 
 - **Backend**:
-  - Schema: `cliter/gap-finder/source-registry.aurora.yaml` (+ `lastLatencyMs` int nullable) → regen
+  - Schema: `blueprint/gap-finder/source-registry.aurora.yaml` (+ `lastLatencyMs` int nullable) → regen
     del módulo `source-registry`.
   - `healthcheck()` real en `backend/src/@app/gap-finder/sources/infrastructure/adapters/{fmp/fmp.adapter.ts,fred/fred.adapter.ts}`.
   - Nuevos `@app/gap-finder/shared/services/gap-finder-source-healthcheck.{scheduler,service}.ts`

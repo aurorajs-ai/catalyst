@@ -32,6 +32,8 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { publishSolutionTree } from '../lib/publish-solution-tree.mjs';
+
 const PACKAGER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(PACKAGER_DIR, '..', '..', '..');
 const TEMPLATE_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'application');
@@ -191,14 +193,14 @@ describe('every specifier of the backend application template resolves', () => {
   });
 });
 
-/** Packages `catalyst add identity` installs (`members` of `identity` in `generator/domain/config.ts`). */
-const IDENTITY_MEMBERS = ['iam', 'o-auth', 'tools'];
+/** Template trees `catalyst add identity` copies (`templateTrees` of `identity` in `generator/domain/config.ts`). */
+const IDENTITY_TREES = ['identity', 'tools'];
 
 describe('every specifier of the application template overlaid with the identity package resolves', () => {
-  it('iam, o-auth and tools bring no import into a bounded context nobody installs', () => {
+  it('identity and tools bring no import into a bounded context nobody installs', () => {
     const layers = [
       { root: SRC_DIR, prefix: 'src' },
-      ...IDENTITY_MEMBERS.map((member) => ({
+      ...IDENTITY_TREES.map((member) => ({
         root: path.join(PACKAGES_DIR, member, 'src'),
         prefix: 'src',
       })),
@@ -214,7 +216,7 @@ describe('every specifier of the application template overlaid with the identity
   });
 });
 
-// ── T-163 follow-up A: the fixture BC (cliter/fixture/, design D8: "exists only to prove
+// ── T-163 follow-up A: the fixture BC (blueprint/fixture/, design D8: "exists only to prove
 // framework capabilities ... nothing depends on it") must never reach a scaffolded app, exactly
 // like AuthorizationCodeModule/IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
 // in `application.mjs`) ────────────────────────────────────────────────────────────────────────
@@ -303,8 +305,18 @@ const SUPPLIER_PORTAL_PREREQUISITES = {
   ],
 };
 
+// A framework solution is never in the CLI mirror: its layer is read from the tree the packager
+// publishes for its own repository.
+const SOLUTION_BACKEND_DIRS = {
+  'business-partner-portal': path.join(
+    await publishSolutionTree('business-partner-portal'),
+    'backend',
+    'packages',
+  ),
+};
+
 function packageLayer(packageFolder) {
-  const root = path.join(PACKAGES_DIR, packageFolder, 'src');
+  const root = path.join(SOLUTION_BACKEND_DIRS[packageFolder] ?? PACKAGES_DIR, packageFolder, 'src');
   assert.ok(
     fs.existsSync(root),
     `the backend package tree ${path.relative(REPO_ROOT, root)} does not exist: publish it with ` +
@@ -316,7 +328,7 @@ function packageLayer(packageFolder) {
 function overlayLayers(packageFolders) {
   return [
     { root: SRC_DIR, prefix: 'src' },
-    ...IDENTITY_MEMBERS.map((member) => packageLayer(member)),
+    ...IDENTITY_TREES.map((member) => packageLayer(member)),
     ...packageFolders.map((folder) => packageLayer(folder)),
   ];
 }

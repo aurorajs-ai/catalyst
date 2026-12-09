@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { FixturePaginateCustomFieldChildrenHandler } from '@app/fixture/custom-field-child/index.js';

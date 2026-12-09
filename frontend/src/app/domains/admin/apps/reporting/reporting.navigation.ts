@@ -6,7 +6,7 @@ export const reportingNavigation: NavItem[] = [
     translation: 'navigation.Reporting',
     url: '/reporting',
     icon: 'lucideChartBar',
-    permission: 'reporting.access',
+    permission: 'reporting.catalog.access',
   },
   {
     title: 'Report manager',
@@ -21,6 +21,13 @@ export const reportingNavigation: NavItem[] = [
         url: '/reporting/report-category',
         icon: 'lucideTag',
         permission: 'reporting.reportCategory.access',
+      },
+      {
+        title: 'Report definitions',
+        translation: 'navigation.Reports',
+        url: '/reporting/report',
+        icon: 'lucideFileText',
+        permission: 'reporting.report.access',
       },
     ],
   },

@@ -328,4 +328,20 @@ describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
 
     expect(result).toHaveLength(0);
   });
+  // @rule BR-HUB-APP-018 — a deactivated app disappears from the launchpad even when the
+  // caller holds its access permission.
+  it('(filter-5) omits an inactive app even when the caller holds its permission', async () => {
+    getService.main.mockResolvedValue([
+      { id: '1', code: 'activeapp', name: 'Active', isActive: true },
+      { id: '2', code: 'inactiveapp', name: 'Inactive', isActive: false },
+    ]);
+
+    const currentAccount = {
+      dPermissions: { all: ['hub.app.activeapp.access', 'hub.app.inactiveapp.access'] },
+    };
+
+    const result = await handler.main(undefined, undefined, handlerMeta, currentAccount);
+
+    expect(result.map((a: any) => a.code)).toEqual(['activeapp']);
+  });
 });

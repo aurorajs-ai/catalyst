@@ -48,6 +48,8 @@ export class AnonymousCurrentAccountAdapter extends CurrentAccountService {
   readonly loaded = signal(true);
   /** No account is ever loaded, so there is no id, no photo and nothing to take initials from. */
   readonly accountId = signal<string | null>(null);
+  /** An anonymous session belongs to no tenant. */
+  readonly tenants = signal<readonly { id: string; name: string }[]>([]);
   readonly avatarSrc = signal<string | null>(null);
   readonly initials = signal('');
 

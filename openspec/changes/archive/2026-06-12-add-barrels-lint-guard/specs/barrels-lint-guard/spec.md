@@ -56,7 +56,7 @@ The linter SHALL enforce the three HR-BARRELS-002 anchor patterns: (a) a `backen
 
 ### Requirement: Exit code maps to catalog severity dynamically
 
-The linter MUST read each rule's `state` and `severity` from `cliter/harness-rules-index.json` at startup and derive its exit code from the worst violated rule: any violation of a `blocking` rule yields exit 1, violations of `informational` rules only yield exit 2, and a clean run yields exit 0. Checks belonging to a rule whose state is not `active` SHALL be skipped entirely.
+The linter MUST read each rule's `state` and `severity` from `blueprint/harness-rules-index.json` at startup and derive its exit code from the worst violated rule: any violation of a `blocking` rule yields exit 1, violations of `informational` rules only yield exit 2, and a clean run yields exit 0. Checks belonging to a rule whose state is not `active` SHALL be skipped entirely.
 
 #### Scenario: Informational violations do not break the build
 

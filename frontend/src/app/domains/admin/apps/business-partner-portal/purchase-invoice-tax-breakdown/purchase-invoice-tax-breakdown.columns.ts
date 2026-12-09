@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
         'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -37,6 +38,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'purchaseInvoiceHeaderId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -52,6 +54,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'taxId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -66,6 +69,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -79,6 +83,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
         ) ?? 'Percentage',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -91,6 +96,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
         'Base',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -103,6 +109,7 @@ export const getPurchaseInvoiceTaxBreakdownStandaloneColumns = (properties?: {
         'Amount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

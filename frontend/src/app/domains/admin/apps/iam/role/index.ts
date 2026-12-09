@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.aurora.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 export * from './data-access';
 export * from './features';

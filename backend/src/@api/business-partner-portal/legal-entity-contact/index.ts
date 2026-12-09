@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalCreateLegalEntityContactDto } from './dto/business-partner-portal-create-legal-entity-contact.dto.js';

@@ -24,7 +24,7 @@ ordinal: 1000
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el formulario que genera el CLI inicia todo campo booleano en false aunque el YAML declare defaultValue: true. Un registro creado desde la pantalla se guarda con el valor contrario al declarado si el usuario no toca el interruptor; con isActive, la entidad nace inactiva.
-Evidencia: packages/cli/src/generator/domain/property-pick-model.ts:37, getPickModelDefault devuelve 'false' para todo boolean sin leer defaultValue. Medido en T-123 (operation-type) y T-129 (legal-entity), que tuvieron que corregirlo a mano con ?? true; cinco formularios llevan hoy ese arreglo a mano y 11 YAML de cliter declaran un booleano con defaultValue: true (2026-09-22).
+Evidencia: packages/cli/src/generator/domain/property-pick-model.ts:37, getPickModelDefault devuelve 'false' para todo boolean sin leer defaultValue. Medido en T-123 (operation-type) y T-129 (legal-entity), que tuvieron que corregirlo a mano con ?? true; cinco formularios llevan hoy ese arreglo a mano y 11 YAML de blueprint declaran un booleano con defaultValue: true (2026-09-22).
 Hecho cuando: el formulario generado inicia cada booleano con el defaultValue que declara el YAML, y en false solo cuando no declara ninguno. Regenerar los formularios existentes queda fuera: cada uno recibe el cambio en su próxima regeneración.
 
 Test command: pnpm cli:test

@@ -1,7 +1,7 @@
 ## 1. Schema (DOC INTENT)
 
 - [x] 1.1 Añadir `widget: { type: multiple-search-select, span: 12 }` al campo `scopeOptions`
-      en `cliter/o-auth/client.aurora.yaml`. NO ejecutar `catalyst generate`.
+      en `blueprint/o-auth/client.aurora.yaml`. NO ejecutar `catalyst generate`.
 - [x] 1.2 Verificar que el resto del diff de ese YAML solo contiene este cambio (el typo
       `accessTokenLifetimeSecondsDe` queda fuera de scope y NO se toca en este change).
 

@@ -20,12 +20,17 @@ import { Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/commo
 import { businessPartnerPortalApplyPurchaseInvoiceIssueChanges } from '../functions/business-partner-portal-apply-purchase-invoice-issue-changes.function.js';
 import type { BusinessPartnerPortalPurchaseInvoiceHeaderIssueCode } from './business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+} from './business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from './business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 
 /** The invoice columns a move writes in its own transaction, next to `stateId`. */
 export interface BusinessPartnerPortalPurchaseInvoiceHeaderMoveChanges {
   isDuplicateForced?: boolean;
+  /** A person accepted the review of the doubt: set only by accepting it, never by a generic move. */
+  isDoubtResolved?: boolean;
   issues?: string[];
   stepTwoDiscrepancies?: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }
@@ -160,6 +165,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {
 
       const accepted = await this.transitioner.transition(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
         invoiceId,
         stored.stateId,
         toStateId,
@@ -212,6 +218,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult> {
     const target = await this.stateReader.findStateByCode(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+      BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
       stateCode,
     );
 
@@ -245,10 +252,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService {
     const [from, to] = await Promise.all([
       this.stateReader.findStateByCode(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
         fromStateCode,
       ),
       this.stateReader.findStateByCode(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
         toStateCode,
       ),
     ]);

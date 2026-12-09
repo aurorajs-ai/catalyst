@@ -16,7 +16,7 @@
  * the backend never implements (or that the route code-writer no longer
  * emits) is a dead click, same rationale as the other two gates.
  *
- * Fixtures: `test/codegen/frontend/__fixtures__/cliter/iam/` (reused from
+ * Fixtures: `test/codegen/frontend/__fixtures__/blueprint/iam/` (reused from
  * delete-operation-gate.test.ts — `account-delete-excluded` / `-dialog-` /
  * plain `account`; the fixture name is a placeholder, `excludedOperations`
  * is always overridden in-memory at the call site).

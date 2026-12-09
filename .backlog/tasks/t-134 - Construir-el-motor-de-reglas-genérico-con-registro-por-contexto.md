@@ -26,12 +26,12 @@ ordinal: 12001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD ACME (F8) pide un motor de reglas configurable y acumulativo. El propietario decidió el 2026-09-18 que sea una capacidad de producto: otro cliente debe añadir campos, operadores y acciones sin tocar el núcleo.
-Evidencia: ningún contexto de cliter/ tiene motor de reglas; la F8+ de la Fase 2 ya exige añadir acciones en el propio ACME.
+Evidencia: ningún contexto de blueprint/ tiene motor de reglas; la F8+ de la Fase 2 ya exige añadir acciones en el propio ACME.
 Hecho cuando: un contexto inscribe sus campos comparables y sus acciones, el cliente configura reglas con orden de ejecución, y el motor evalúa un elemento y ejecuta todas las acciones cuyas condiciones se cumplen.
 
 Lugar decidido el 2026-09-30: módulos nuevos del motor en el contexto automation, junto a la máquina de estados (T-224 crea el contexto y mueve la máquina). Motor propio, sin librería de npm. Decisiones del explore en las notas.
 
-Artefactos nuevos permitidos: los módulos del motor de reglas dentro de automation (cliter/automation/, backend/src/@app/automation/, @bridges/automation/rules-engine/, frontend automation) y el puerto de inscripción en @bridges. Los módulos CRUD de Reglas y Buzones del PRD pertenecen al motor, no al portal.
+Artefactos nuevos permitidos: los módulos del motor de reglas dentro de automation (blueprint/automation/, backend/src/@app/automation/, @bridges/automation/rules-engine/, frontend automation) y el puerto de inscripción en @bridges. Los módulos CRUD de Reglas y Buzones del PRD pertenecen al motor, no al portal.
 
 Test command: pnpm --filter aurora-back test
 <!-- SECTION:DESCRIPTION:END -->
@@ -95,7 +95,7 @@ Puertas: conformidad con la spec (todos los escenarios implementados), /security
 
 ## Pendientes (no son trabajo de esta tarea)
 
-- Skill propia de automation (design D15): sería un artefacto nuevo y necesita el consentimiento del propietario por la puerta de artefactos arquitectónicos. Hoy la máquina de estados se documenta en catalyst-tools y el motor en cliter/automation/CONTEXT.md.
+- Skill propia de automation (design D15): sería un artefacto nuevo y necesita el consentimiento del propietario por la puerta de artefactos arquitectónicos. Hoy la máquina de estados se documenta en catalyst-tools y el motor en blueprint/automation/CONTEXT.md.
 - Tras /opsx:archive: /business-rules:promote de las 10 reglas BR-AUTOMATION-RULES-ENGINE y, después, las citas @rule opcionales (tarea 11.4).
 - 12.1 y 12.2 quedan sin marcar: back:lint, hr:lint-barrels y tsc fallan en el árbol completo por errores anteriores a este cambio (29 ficheros con errores de tsc, ninguno del cambio); el cambio no añade ninguno.
 

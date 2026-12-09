@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.aurora.yaml
+ * @source blueprint/o-auth/credential.module.yaml
  */
 // 1 - export DTOs
 export { OAuthCredentialDto } from './dto/o-auth-credential.dto.js';

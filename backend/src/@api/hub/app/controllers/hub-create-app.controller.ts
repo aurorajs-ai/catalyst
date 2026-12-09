@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { HubAppDto, HubCreateAppDto } from '@api/hub/app/index.js';
 import { HubCreateAppHandler } from '@app/hub/app/index.js';

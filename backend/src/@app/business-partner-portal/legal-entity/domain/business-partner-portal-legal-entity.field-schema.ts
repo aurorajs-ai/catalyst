@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
@@ -9,11 +9,12 @@ import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administr
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
+import { ToolsFileStorageFieldSchema } from '@app/tools/file-storage/domain/index.js';
 import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalLegalEntity, derived from cliter/business-partner-portal/legal-entity.aurora.yaml.
+ * Field schema for BusinessPartnerPortalLegalEntity, derived from blueprint/business-partner-portal/legal-entity.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
@@ -153,7 +154,24 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     target: () => ToolsMailboxFieldSchema,
   },
   {
+    name: 'archiveFileStorageId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'archiveFileStorage',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ToolsFileStorageFieldSchema,
+  },
+  {
     name: 'sendWithUnmatchedTaxes',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
+    name: 'sendWithAmbiguousTaxes',
     type: 'boolean',
     nullable: false,
   },

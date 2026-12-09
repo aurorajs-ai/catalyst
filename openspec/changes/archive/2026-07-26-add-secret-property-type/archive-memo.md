@@ -24,7 +24,7 @@ A new property type `secret` — a masked-on-read string — was added end-to-en
 
 ## Consumer Migration Executed (`aurora-catalyst`)
 
-- `cliter/iam/user.aurora.yaml`: `twoFactorAuthenticationSecret` and `rememberToken` changed from `type: varchar` to `type: secret`.
+- `blueprint/iam/user.aurora.yaml`: `twoFactorAuthenticationSecret` and `rememberToken` changed from `type: varchar` to `type: secret`.
 - Regenerated `iam/user` (back + front) plus the frontend of every other module whose emitted fragment/columns changed under the D10 `password` extension: `o-auth/application`, `o-auth/client`, `hub/app`, `iam/account` (front only). The `o-auth/application-client` m2m pivot has no standalone `.aurora.yaml` and its frontend data-access is already skipped in `detailMode: dialog`; its leftover `secret`-adjacent selection was orphaned dead code and hand-stripped.
 - `iam-drizzle-user.schema.ts` diffed clean against `HEAD` for the two touched columns (D8: no DB migration needed — `secret` emits the same `varchar` column).
 - Retired the two fields (and the now-obsolete `// SECURITY` comment) from the hand-trimmed `iam/user/data-access/user.graphql.ts`, converging with the new automatic omission; same convergence applied to `iam/account`'s nested `user{}` block via a manual surgical edit (its `.origin` mixed the good hunk with unrelated regressions, rejected as a whole).
@@ -49,7 +49,7 @@ A new property type `secret` — a masked-on-read string — was added end-to-en
 3. **Optional e2e (task 7.6, skipped this session).** `backend/test/acceptance/iam/` asserting the masked read at the HTTP/GraphQL layer under `catalyst-backend-testing` conventions (`dPermissions.all` seed for the `@Auth` endpoint). Left for a follow-up if desired; not blocking.
 4. **`npm publish` of `aurora-core-back` remains pending.** Same open item already tracked for the i18n-embedded-service change — `link:` makes the `SecretTypeHandler` visible to the backend for local verification without publishing, but a real release has not been cut.
 5. **SDL comment parity on masked fields (nit from judgment-day).** The judge noted the generated SDL could carry a doc-comment on `secret`/`password` fields signaling "masked on read" for API consumers browsing the schema — cosmetic, not a functional gap, left as a nice-to-have.
-6. **`BR-IAM-USER-001` not yet promoted.** Task 8.4 (`/business-rules:promote` in the consumer, crystallizing `cliter/iam/business-rules/user.md`) is intentionally left open — this archive covers the generator + core-back capability and the consumer regen, not the business-rules crystallization step.
+6. **`BR-IAM-USER-001` not yet promoted.** Task 8.4 (`/business-rules:promote` in the consumer, crystallizing `blueprint/iam/business-rules/user.md`) is intentionally left open — this archive covers the generator + core-back capability and the consumer regen, not the business-rules crystallization step.
 
 ## Spec Changes
 

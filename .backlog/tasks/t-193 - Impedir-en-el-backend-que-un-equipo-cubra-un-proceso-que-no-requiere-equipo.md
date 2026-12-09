@@ -38,7 +38,7 @@ Files to touch:
 - backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.handler.ts
 - backend/src/@app/production-planning/equipment/application/create/production-planning-create-equipment.handler.ts
 - backend/src/@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.handler.ts
-- cliter/production-planning/business-rules/equipment.md
+- blueprint/production-planning/business-rules/equipment.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -46,7 +46,7 @@ Files to touch:
 - [x] #1 Decidido qué validaciones se implementan (solo la 2, o la 1 y la 2)
 - [x] #2 Validación 2: cambiar isEquipmentRequired a false en un proceso asignado a algún equipo devuelve 400 y no persiste el cambio
 - [x] #3 Validación 1 (si se decide): crear o editar un equipo con un processId cuyo isEquipmentRequired es false devuelve 400
-- [x] #4 Regla de negocio nueva en cliter/production-planning/business-rules/equipment.md, citada con @rule en los handlers
+- [x] #4 Regla de negocio nueva en blueprint/production-planning/business-rules/equipment.md, citada con @rule en los handlers
 <!-- AC:END -->
 
 ## Definition of Done
@@ -65,7 +65,7 @@ Decisión 2026-09-27 (propietario): solo la validación 2. La validación 1 qued
 Evidencia (commit bebe3a958, rama task/T-193):
 - #2: production-planning-update-process-by-id.handler.ts lanza BadRequestException({ statusCode: 400, message, translation: 'production-planning.error.processEquipmentRequiredInUse' }) antes de persistir si el proceso pasa de true a false y la tabla pivote equipment-process tiene alguna fila con su processId. El spec cubre los casos 1, 2, 5 y 6 de la regla y NotFound; cada test falla si se rompe su condición (rojo medido).
 - #3: no aplica. La validación 1 quedó fuera por decisión del propietario.
-- #4: BR-PROD-EQUIPMENT-002 en cliter/production-planning/business-rules/equipment.md, citada con @rule en el handler; br:validate da 0 errores.
+- #4: BR-PROD-EQUIPMENT-002 en blueprint/production-planning/business-rules/equipment.md, citada con @rule en el handler; br:validate da 0 errores.
 - Textos i18n en frontend/public/i18n/production-planning/{en,es}.json. Sin statusCode en el cuerpo, Apollo no publica originalError y el frontend muestra 'SomethingWentWrong' (medido en @nestjs/apollo y graphql.ts).
 - Verificación: 130 tests de production-planning en verde, prettier y tsc limpios, hr:lint-barrels sin violaciones en los ficheros staged, la app arranca (sonda test/app.e2e-spec.ts).
 - Revisión: /code-review medium sin hallazgos. judgment-day en 3 rondas, APROBADO.

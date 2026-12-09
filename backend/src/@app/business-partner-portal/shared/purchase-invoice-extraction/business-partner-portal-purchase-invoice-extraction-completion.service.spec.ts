@@ -14,7 +14,6 @@ const INVOICE_ID = '22222222-2222-4222-8222-222222222222';
 const field = (name: string, value = 'v'): BusinessPartnerPortalInvoiceOcrExtraField => ({
   name,
   value,
-  confidence: 0.8,
 });
 
 describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () => {
@@ -91,7 +90,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       expect(received).toEqual([
         {
           purchaseInvoiceHeaderId: INVOICE_ID,
-          extraFields: [{ name: 'PO Number', value: 'PO-9', confidence: 0.8 }],
+          extraFields: [{ name: 'PO Number', value: 'PO-9' }],
           missingExtraFieldNames: ['Delivery Note', 'Cost Center'],
         },
       ]);
@@ -257,10 +256,15 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
       });
     });
 
-    it('does not route a doubtful document', async () => {
+    it('routes a doubtful document like any other: the step 2 decision reads the doubt from stored data', async () => {
       await complete({ isDoubtful: true });
 
-      expect(routingService.main).not.toHaveBeenCalled();
+      expect(routingService.main).toHaveBeenCalledWith({
+        invoiceId: INVOICE_ID,
+        fromStateCode: 'RECEIVED',
+        origin: 'IDENTIFICATION',
+      });
+      expect(stateMover.moveTo).not.toHaveBeenCalled();
     });
 
     it('does not route when a listener failed', async () => {
@@ -275,7 +279,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
   });
 
   describe('doubtful document', () => {
-    it('goes from RECEIVED to IN_REVIEW holding DOUBTFUL_DOCUMENT, after the handlers', async () => {
+    it('is routed after the handlers, not moved to review by this service', async () => {
       eventEmitter.on(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_EXTRACTED_EVENT, async () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
         sequence.push('handler-done');
@@ -283,8 +287,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService', () =
 
       await complete({ isDoubtful: true });
 
-      expect(sequence).toEqual(['handler-done', 'move:IN_REVIEW']);
-      expect(writtenIssues()).toEqual(['DOUBTFUL_DOCUMENT']);
+      expect(sequence).toEqual(['handler-done', 'route']);
       expect(createTraceService.main).not.toHaveBeenCalled();
     });
   });

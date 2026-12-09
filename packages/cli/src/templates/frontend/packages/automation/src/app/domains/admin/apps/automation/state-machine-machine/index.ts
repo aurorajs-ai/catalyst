@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 export * from './data-access';
 export * from './features';

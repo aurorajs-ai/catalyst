@@ -110,7 +110,7 @@ The Business Rules and Harness Rules blocks SHALL remain byte-identical to their
 
 ### Requirement: Indexed skill roster excludes non-discriminating triggers
 
-The seven orphaned root skills SHALL declare trigger vocabularies: `business-rules-guard`, `catalyst-delegation`, `catalyst-langs`, `catalyst-query-dsl`, `catalyst-report-creator`, `catalyst-skill-creator` and `judgment-day`. The `typescript` skill MUST be excluded, because its real trigger is "any TypeScript file" and a keyword vocabulary for it would fire on nearly every prompt or on none.
+The seven orphaned root skills SHALL declare trigger vocabularies: `catalyst-business-rules-guard`, `catalyst-delegation`, `catalyst-langs`, `catalyst-query-dsl`, `catalyst-report-creator`, `catalyst-skill-creator` and `judgment-day`. The `typescript` skill MUST be excluded, because its real trigger is "any TypeScript file" and a keyword vocabulary for it would fire on nearly every prompt or on none.
 
 #### Scenario: The seven skills are indexed
 
@@ -129,7 +129,7 @@ A slash command whose governing skill declares that command as a trigger SHALL r
 #### Scenario: The business-rules commands name their skill
 
 - **WHEN** any of `.claude/commands/business-rules/{audit,check,document,promote}.md` is read
-- **THEN** it references `.claude/skills/business-rules-guard/SKILL.md`
+- **THEN** it references `.claude/skills/catalyst-business-rules-guard/SKILL.md`
 
 ### Requirement: Scope routing tables list every skill of their scope
 
@@ -153,17 +153,3 @@ Two skills that can fire on the same context SHALL each state in their `descript
 
 - **WHEN** the descriptions of `catalyst-widget-creator` and `layout-design-system` are read
 - **THEN** each names the other and states the condition that routes to it
-
-### Requirement: Explore checks the archive before proposing options
-
-The explore procedure SHALL require searching `openspec/changes/archive/*/design.md` and `openspec/changes/archive/*/proposal.md` for the topic's keywords before laying out any option, because the decision has often already been made and re-deriving it produces contradictions.
-
-#### Scenario: The step exists in both copies of the procedure
-
-- **WHEN** `.claude/skills/openspec-explore/SKILL.md` and `.claude/commands/opsx/explore.md` are read
-- **THEN** both contain the archive-search step, placed before options are presented
-
-#### Scenario: The step precedes option framing
-
-- **WHEN** the explore procedure runs on a topic with prior archived decisions
-- **THEN** the archive search happens before any alternative is proposed to the user

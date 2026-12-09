@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 // 1 - export DTOs
 export { AutomationStateMachineMachineDto } from './dto/automation-state-machine-machine.dto.js';

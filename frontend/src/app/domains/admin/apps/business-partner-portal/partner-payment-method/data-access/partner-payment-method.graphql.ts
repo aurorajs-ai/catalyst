@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -60,12 +60,8 @@ export const businessPartnerPortalPartnerPaymentMethodFields: TypedDocumentNode<
       meta
     }
     label
-    accountNumber
     accountHolderName
     bankName
-    routingNumber
-    iban
-    swiftCode
     currencyCode
     expirationDate
     isPrimary

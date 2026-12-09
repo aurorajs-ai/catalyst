@@ -1,8 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 import type { Routes } from '@angular/router';
+import { assistantConversationListResolver } from './assistant-conversation/data-access';
+import { assistantUsagePolicyListResolver } from './assistant-usage-policy/data-access';
+import { assistantUsageListResolver } from './assistant-usage/data-access';
 import {
   customFieldDefinitionDetailResolver,
   customFieldDefinitionListResolver,
@@ -24,6 +27,11 @@ import {
   customFieldOptionNewResolver,
 } from './custom-field-option/data-access';
 import {
+  fileStorageDetailResolver,
+  fileStorageListResolver,
+  fileStorageNewResolver,
+} from './file-storage/data-access';
+import {
   keyValueDetailResolver,
   keyValueListResolver,
   keyValueNewResolver,
@@ -35,6 +43,7 @@ import {
 } from './mailbox/data-access';
 import { migrationDetailResolver, migrationListResolver } from './migration/data-access';
 import { procedureDetailResolver, procedureListResolver } from './procedure/data-access';
+import { tableViewListResolver } from './table-view/data-access';
 
 export const toolsRoutes: Routes = [
   {
@@ -213,5 +222,44 @@ export const toolsRoutes: Routes = [
     loadComponent: () => import('./mailbox/features/mailbox-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: mailboxDetailResolver },
+  },
+  {
+    path: 'assistant-usage-policy',
+    loadComponent: () =>
+      import('./assistant-usage-policy/features/assistant-usage-policy-list.component'),
+    resolve: { pagination: assistantUsagePolicyListResolver },
+  },
+  {
+    path: 'assistant-usage',
+    loadComponent: () => import('./assistant-usage/features/assistant-usage-list.component'),
+    resolve: { pagination: assistantUsageListResolver },
+  },
+  {
+    path: 'assistant-conversation',
+    loadComponent: () =>
+      import('./assistant-conversation/features/assistant-conversation-list.component'),
+    resolve: { pagination: assistantConversationListResolver },
+  },
+  {
+    path: 'file-storage',
+    loadComponent: () => import('./file-storage/features/file-storage-list.component'),
+    resolve: { pagination: fileStorageListResolver },
+  },
+  {
+    path: 'file-storage/new',
+    loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: fileStorageNewResolver },
+  },
+  {
+    path: 'file-storage/edit/:id',
+    loadComponent: () => import('./file-storage/features/file-storage-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: fileStorageDetailResolver },
+  },
+  {
+    path: 'table-view',
+    loadComponent: () => import('./table-view/features/table-view-list.component'),
+    resolve: { pagination: tableViewListResolver },
   },
 ];

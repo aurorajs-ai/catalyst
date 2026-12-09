@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { ToolsCreateMailboxInput, ToolsMailbox } from '@api/graphql.js';
 import { ToolsCreateMailboxHandler } from '@app/tools/mailbox/index.js';

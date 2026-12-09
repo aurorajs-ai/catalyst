@@ -940,6 +940,16 @@ describe('checkBarrels002()', () => {
     assert.equal(violations.length, 0);
   });
 
+  it('002-B: import de @bridges/.../adapters desde project.composition.ts → OK', () => {
+    const importer = `${BACKEND}/project.composition.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
   it('002-B: import de @bridges/.../adapters desde @api/*.module.ts → OK', () => {
     const importer = `${BACKEND}/@api/iam/iam.module.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
@@ -958,6 +968,36 @@ describe('checkBarrels002()', () => {
       REPO,
     );
     assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde @config/<bc>/<bc>.providers.ts → OK', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.providers.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/business-partner-portal/country/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde otro fichero de @config → violation', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/business-partner-portal.constants.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/business-partner-portal/country/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-B: import de @bridges/.../adapters desde un *.providers.ts anidado en @config → violation', () => {
+    const importer = `${BACKEND}/@config/business-partner-portal/nested/nested.providers.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/business-partner-portal/country/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
   });
 
   it('002-B: specifier que no es .../adapters → sin chequeo', () => {

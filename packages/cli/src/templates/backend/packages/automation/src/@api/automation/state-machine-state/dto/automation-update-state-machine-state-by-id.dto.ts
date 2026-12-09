@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -21,11 +21,11 @@ export class AutomationUpdateStateMachineStateByIdDto {
   categoryId?: string;
 
   @ApiProperty({
-    type: String,
+    type: Object,
     description:
-      'Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists.',
+      'Human-readable, translatable name of the state, keyed by locale — e.g. { "en": "Draft", "es": "Borrador" }. Shown in the admin screens and to end users in the panel language. Client-editable on every state, minimum states included: the registration seeds it once per row and never overwrites it afterwards. Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: name_i18n (the per-locale map), name_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing).',
   })
-  name?: string;
+  nameI18n?: any;
 
   @ApiProperty({
     type: String,

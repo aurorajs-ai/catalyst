@@ -1,7 +1,7 @@
 /**
  * `discoverDeclaredCrossBcRelations` — the project-wide scan the
  * bidirectional trigger needs (design.md D3, tasks.md group 5): every
- * declared cross-BC relation across EVERY `cliter/<bc>/<module>.aurora.yaml`,
+ * declared cross-BC relation across EVERY `blueprint/<bc>/<module>.module.yaml`,
  * including a many-to-many property's OWN pivot module (a pivot's FK columns
  * are independently cross-BC-eligible, e.g. `hubAppAccount.account` ->
  * `iam/account` — mirrors how `addPivotReferences` registers a pivot's own
@@ -19,10 +19,19 @@ import path from 'node:path';
 
 import { discoverDeclaredCrossBcRelations } from '../../../src/generator/domain/cross-bc-relations-discovery.js';
 
-function writeYaml(cliterDir: string, boundedContextName: string, moduleName: string, content: string): void {
-  const dir = path.join(cliterDir, boundedContextName);
+function writeYaml(
+  blueprintDir: string,
+  boundedContextName: string,
+  moduleName: string,
+  content: string,
+): void {
+  const dir = path.join(blueprintDir, boundedContextName);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${moduleName}.aurora.yaml`), content, 'utf8');
+  fs.writeFileSync(
+    path.join(dir, `${moduleName}.module.yaml`),
+    content,
+    'utf8',
+  );
 }
 
 const HUB_APP_YAML = `version: 0.0.1
@@ -122,12 +131,14 @@ describe('discoverDeclaredCrossBcRelations', () => {
   afterEach(() => cleanup());
 
   it('finds a cross-BC relation declared on the owning aggregate', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    writeYaml(path.join(cwd, 'cliter'), 'iam', 'tag', IAM_TAG_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'iam', 'tag', IAM_TAG_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
-    const application = discovered.find((c) => c.relation.label === 'application');
+    const application = discovered.find(
+      (c) => c.relation.label === 'application',
+    );
     expect(application, 'hubApp.application must be discovered').to.exist;
     expect(application!.ownerBoundedContextKebab).to.equal('hub');
     expect(application!.ownerModuleKebab).to.equal('app');
@@ -136,12 +147,12 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('finds a cross-BC relation declared on a many-to-many pivot, attributed to the PIVOT module (not the parent)', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
     const account = discovered.find((c) => c.relation.label === 'account');
-    expect(account, 'hubAppAccount.account must be discovered') .to.exist;
+    expect(account, 'hubAppAccount.account must be discovered').to.exist;
     expect(account!.ownerBoundedContextKebab).to.equal('hub');
     expect(account!.ownerModuleKebab).to.equal('app-account');
     expect(account!.targetBoundedContextKebab).to.equal('iam');
@@ -155,7 +166,7 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('the many-to-many navigation property itself (hubApp.accounts) is ALSO discovered, attributed to the PARENT module', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
 
     const discovered = discoverDeclaredCrossBcRelations(cwd);
 
@@ -168,19 +179,68 @@ describe('discoverDeclaredCrossBcRelations', () => {
   });
 
   it('a module with no relationship properties at all contributes nothing', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'iam', 'tag', IAM_TAG_YAML);
+    writeYaml(path.join(cwd, 'blueprint'), 'iam', 'tag', IAM_TAG_YAML);
 
     expect(discoverDeclaredCrossBcRelations(cwd)).to.deep.equal([]);
   });
 
-  it('returns an empty array when cliter/ does not exist', () => {
-    expect(discoverDeclaredCrossBcRelations(path.join(cwd, 'nonexistent'))).to.deep.equal([]);
+  it('returns an empty array when blueprint/ does not exist', () => {
+    expect(
+      discoverDeclaredCrossBcRelations(path.join(cwd, 'nonexistent')),
+    ).to.deep.equal([]);
   });
 
   it('ignores non-YAML entries under a bounded-context directory (e.g. a .locks/ subdirectory)', () => {
-    writeYaml(path.join(cwd, 'cliter'), 'hub', 'app', HUB_APP_YAML);
-    fs.mkdirSync(path.join(cwd, 'cliter', 'hub', '.locks'), { recursive: true });
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    fs.mkdirSync(path.join(cwd, 'blueprint', 'hub', '.locks'), {
+      recursive: true,
+    });
 
     expect(() => discoverDeclaredCrossBcRelations(cwd)).to.not.throw();
+  });
+
+  it('skips a module definition that still has the old file name', () => {
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    const oldName = path.join(cwd, 'blueprint', 'hub', 'stale.aurora.yaml');
+    fs.writeFileSync(
+      oldName,
+      HUB_APP_YAML.replaceAll('moduleName: app', 'moduleName: stale'),
+      'utf8',
+    );
+
+    const modules = new Set(
+      discoverDeclaredCrossBcRelations(cwd).map((c) => c.ownerModuleKebab),
+    );
+
+    expect([...modules]).to.not.include('stale');
+    expect(modules.size).to.be.greaterThan(0);
+  });
+
+  it('treats blueprint/packages/ as package manifests, not as a bounded context', () => {
+    writeYaml(path.join(cwd, 'blueprint'), 'hub', 'app', HUB_APP_YAML);
+    const packagesDir = path.join(cwd, 'blueprint', 'packages');
+    fs.mkdirSync(packagesDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(packagesDir, 'identity.yaml'),
+      'name: identity\nlabel: Identity\n',
+      'utf8',
+    );
+    // Even a file that looks like a schema must not be read from there.
+    fs.writeFileSync(
+      path.join(packagesDir, 'probe.module.yaml'),
+      HUB_APP_YAML.replaceAll(
+        'boundedContextName: hub',
+        'boundedContextName: packages',
+      ),
+      'utf8',
+    );
+
+    const owners = new Set(
+      discoverDeclaredCrossBcRelations(cwd).map(
+        (c) => c.ownerBoundedContextKebab,
+      ),
+    );
+
+    expect([...owners]).to.deep.equal(['hub']);
   });
 });

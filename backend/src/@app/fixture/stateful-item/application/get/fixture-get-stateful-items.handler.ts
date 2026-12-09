@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { FixtureStatefulItem } from '@api/graphql.js';
 import { FixtureGetStatefulItemsService } from '@app/fixture/stateful-item/application/get/fixture-get-stateful-items.service.js';

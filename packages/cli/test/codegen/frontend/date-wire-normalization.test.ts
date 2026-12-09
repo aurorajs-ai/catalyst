@@ -22,16 +22,16 @@
  * the seed-shape assertions above.
  *
  * Fixtures:
- * - `__fixtures__/cliter/iam/date-columns.aurora.yaml` (one property of each
+ * - `__fixtures__/blueprint/iam/date-columns.module.yaml` (one property of each
  *   of the three types, no relationship) for the standalone form template.
- * - `__fixtures__/cliter/iam/date-columns-embed.aurora.yaml` — the same three
+ * - `__fixtures__/blueprint/iam/date-columns-embed.module.yaml` — the same three
  *   date-like properties plus a many-to-one relationship, because
  *   `__module_name__-form-embed.component.ts.eta` requires a parent FK to
  *   inject programmatically (SPEC-15) and `date-columns` carries none.
- * - `__fixtures__/cliter/iam/date-only.aurora.yaml` (a `date` property and no
+ * - `__fixtures__/blueprint/iam/date-only.module.yaml` (a `date` property and no
  *   `dateTime`) to pin the import gate: the picker is imported, the normalizer
  *   is not.
- * - `__fixtures__/cliter/iam/date-only-embed.aurora.yaml` — the same
+ * - `__fixtures__/blueprint/iam/date-only-embed.module.yaml` — the same
  *   date-only shape plus the many-to-one SPEC-15 requires, to pin that same
  *   import gate on the embed template.
  * - `iam/tag` (no date-like property at all) for the negative-import case.

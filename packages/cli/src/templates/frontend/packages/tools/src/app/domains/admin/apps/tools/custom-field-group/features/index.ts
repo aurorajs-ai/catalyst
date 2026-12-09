@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 export { default as CustomFieldGroupDetailComponent } from './custom-field-group-detail.component';
 export * from './custom-field-group-form.component';

@@ -11,6 +11,7 @@ import {
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
+import { CommandPaletteTrigger } from '@aurora/modules/command-palette';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -40,6 +41,7 @@ type Theme = 'light' | 'dark' | 'system';
   selector: 'app-site-header',
   imports: [
     RouterLink,
+    CommandPaletteTrigger,
     TranslocoDirective,
     NgIcon,
     HlmSidebarImports,
@@ -111,7 +113,7 @@ type Theme = 'light' | 'dark' | 'system';
         @if (isImpersonating()) {
           <ng-container *transloco="let t">
             <button
-              class="relative text-amber-600"
+              class="relative mr-2 text-amber-600"
               [hlmTooltip]="t('navigation.Impersonation.Tooltip')"
               position="bottom"
               hlmBtn
@@ -128,17 +130,20 @@ type Theme = 'light' | 'dark' | 'system';
           </ng-container>
         }
 
-        <!-- Global help: opens the manual panel for searching, from any screen -->
+        <au-command-palette-trigger />
+
+        <!-- The only help action: the chapter of the current screen, or the search when none documents it -->
         @if (manual.index().length) {
           <ng-container *transloco="let t">
             <button
               data-testid="site-header-help"
               [hlmTooltip]="t('navigation.Help')"
+              data-tour="layout.help"
               position="bottom"
               hlmBtn
               variant="ghost"
               size="icon-sm"
-              (click)="manualHelp.openSearch()"
+              (click)="openHelp()"
             >
               <ng-icon name="lucideCircleHelp" />
               <span class="sr-only">{{ t('navigation.Help') }}</span>
@@ -146,126 +151,130 @@ type Theme = 'light' | 'dark' | 'system';
           </ng-container>
         }
 
-        <!-- Language -->
-        <button
-          [hlmDropdownMenuTrigger]="langMenu"
-          [hlmTooltip]="'Language'"
-          position="bottom"
-          hlmBtn
-          variant="ghost"
-          size="icon-sm"
-        >
-          <ng-icon name="lucideLanguages" />
-        </button>
-        <ng-template #langMenu>
-          <hlm-dropdown-menu class="w-36">
-            @for (lang of langs(); track lang.id) {
-              <button
-                hlmDropdownMenuItem
-                (click)="setLang(lang.iso6392)"
-              >
-                <ng-icon
-                  name="lucideCheck"
-                  class="mr-2"
-                  [class.invisible]="currentLang() !== lang.iso6392"
-                />
-                {{ lang.name }}
-              </button>
-            }
-          </hlm-dropdown-menu>
-        </ng-template>
-
-        <!-- Fullscreen -->
-        <button
-          [hlmTooltip]="isFullscreen() ? 'Exit fullscreen' : 'Fullscreen'"
-          position="bottom"
-          hlmBtn
-          variant="ghost"
-          size="icon-sm"
-          (click)="toggleFullscreen()"
-        >
-          <ng-icon [name]="isFullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
-        </button>
-
-        <!-- Palette selector (orthogonal to light/dark; dev/staging only, hidden in prod) -->
-        @if (showPaletteSelector) {
+        <ng-container *transloco="let t">
+          <!-- Language -->
           <button
-            [hlmDropdownMenuTrigger]="paletteMenu"
-            [hlmTooltip]="'Palette'"
+            [hlmDropdownMenuTrigger]="langMenu"
+            [hlmTooltip]="t('navigation.Language')"
             position="bottom"
             hlmBtn
             variant="ghost"
             size="icon-sm"
           >
-            <ng-icon name="lucideSwatchBook" />
+            <ng-icon name="lucideLanguages" />
           </button>
-          <ng-template #paletteMenu>
-            <hlm-dropdown-menu class="w-44">
-              @for (palette of palettes; track palette.id) {
+          <ng-template #langMenu>
+            <hlm-dropdown-menu class="w-36">
+              @for (lang of langs(); track lang.id) {
                 <button
                   hlmDropdownMenuItem
-                  (click)="setPalette(palette.id)"
+                  (click)="setLang(lang.iso6392)"
                 >
                   <ng-icon
                     name="lucideCheck"
                     class="mr-2"
-                    [class.invisible]="activePalette() !== palette.id"
+                    [class.invisible]="currentLang() !== lang.iso6392"
                   />
-                  {{ palette.label }}
+                  {{ lang.name }}
                 </button>
               }
             </hlm-dropdown-menu>
           </ng-template>
-        }
 
-        <!-- Theme (light / dark / system) -->
-        <button
-          [hlmDropdownMenuTrigger]="themeMenu"
-          [hlmTooltip]="'Theme'"
-          position="bottom"
-          hlmBtn
-          variant="ghost"
-          size="icon-sm"
-        >
-          <ng-icon [name]="themeIcon()" />
-        </button>
-        <ng-template #themeMenu>
-          <hlm-dropdown-menu class="w-36">
+          <!-- Fullscreen -->
+          <button
+            [hlmTooltip]="
+              isFullscreen() ? t('navigation.ExitFullscreen') : t('navigation.Fullscreen')
+            "
+            position="bottom"
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="toggleFullscreen()"
+          >
+            <ng-icon [name]="isFullscreen() ? 'lucideMinimize' : 'lucideMaximize'" />
+          </button>
+
+          <!-- Palette selector (orthogonal to light/dark; dev/staging only, hidden in prod) -->
+          @if (showPaletteSelector) {
             <button
-              [checked]="theme() === 'light'"
-              hlmDropdownMenuCheckbox
-              (triggered)="setTheme('light')"
+              [hlmDropdownMenuTrigger]="paletteMenu"
+              [hlmTooltip]="t('navigation.Palette')"
+              position="bottom"
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
             >
-              <ng-icon
-                name="lucideSun"
-                class="mr-2"
-              />
-              Light
+              <ng-icon name="lucideSwatchBook" />
             </button>
-            <button
-              [checked]="theme() === 'dark'"
-              hlmDropdownMenuCheckbox
-              (triggered)="setTheme('dark')"
-            >
-              <ng-icon
-                name="lucideMoon"
-                class="mr-2"
-              />
-              Dark
-            </button>
-            <button
-              [checked]="theme() === 'system'"
-              hlmDropdownMenuCheckbox
-              (triggered)="setTheme('system')"
-            >
-              <ng-icon
-                name="lucideMonitor"
-                class="mr-2"
-              />
-              System
-            </button>
-          </hlm-dropdown-menu>
-        </ng-template>
+            <ng-template #paletteMenu>
+              <hlm-dropdown-menu class="w-44">
+                @for (palette of palettes; track palette.id) {
+                  <button
+                    hlmDropdownMenuItem
+                    (click)="setPalette(palette.id)"
+                  >
+                    <ng-icon
+                      name="lucideCheck"
+                      class="mr-2"
+                      [class.invisible]="activePalette() !== palette.id"
+                    />
+                    {{ palette.label }}
+                  </button>
+                }
+              </hlm-dropdown-menu>
+            </ng-template>
+          }
+
+          <!-- Theme (light / dark / system) -->
+          <button
+            [hlmDropdownMenuTrigger]="themeMenu"
+            [hlmTooltip]="t('navigation.Theme')"
+            position="bottom"
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+          >
+            <ng-icon [name]="themeIcon()" />
+          </button>
+          <ng-template #themeMenu>
+            <hlm-dropdown-menu class="w-36">
+              <button
+                [checked]="theme() === 'light'"
+                hlmDropdownMenuCheckbox
+                (triggered)="setTheme('light')"
+              >
+                <ng-icon
+                  name="lucideSun"
+                  class="mr-2"
+                />
+                {{ t('navigation.ThemeLight') }}
+              </button>
+              <button
+                [checked]="theme() === 'dark'"
+                hlmDropdownMenuCheckbox
+                (triggered)="setTheme('dark')"
+              >
+                <ng-icon
+                  name="lucideMoon"
+                  class="mr-2"
+                />
+                {{ t('navigation.ThemeDark') }}
+              </button>
+              <button
+                [checked]="theme() === 'system'"
+                hlmDropdownMenuCheckbox
+                (triggered)="setTheme('system')"
+              >
+                <ng-icon
+                  name="lucideMonitor"
+                  class="mr-2"
+                />
+                {{ t('navigation.ThemeSystem') }}
+              </button>
+            </hlm-dropdown-menu>
+          </ng-template>
+        </ng-container>
       </div>
     </header>
   `,
@@ -321,6 +330,13 @@ export class SiteHeader {
     this.document.addEventListener('fullscreenchange', () => {
       this.isFullscreen.set(!!this.document.fullscreenElement);
     });
+  }
+
+  /** Opens the chapter that documents the current screen; with none, the panel opens to search. */
+  openHelp(): void {
+    const chapterId = this.manual.chapterForRoute(this.router.url);
+    if (chapterId) this.manualHelp.openHelp(chapterId);
+    else this.manualHelp.openSearch();
   }
 
   setLang(lang: string) {

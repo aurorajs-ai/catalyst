@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { OAuthDrizzleClientRepository } from '@app/o-auth/client/infrastructure/drizzle/o-auth-drizzle-client.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

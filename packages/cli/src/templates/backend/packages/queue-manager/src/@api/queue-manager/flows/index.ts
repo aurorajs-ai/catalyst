@@ -1,6 +1,6 @@
 /**
  * Queue-manager flows barrel — follows the same barrel-and-spread convention
- * as Cliter aggregates (HR-FLOWS-001 COMPLY).
+ * as Catalyst aggregates (HR-FLOWS-001 COMPLY).
  */
 import {
   QueueManagerAuthorResolver,

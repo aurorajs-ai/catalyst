@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FiscalPaginatePositionsHandler } from '@app/fiscal/position/index.js';
 import { Auth } from '@aurora/decorators/index.js';

@@ -39,7 +39,7 @@ through SDD.
 ### Backend (NestJS + Sequelize)
 
 - Replace the `sort` field in the `hub/app-account` pivot (in
-  `cliter/hub/app.aurora.yaml` `aggregateProperties.pivot`) with two nullable
+  `blueprint/hub/app.aurora.yaml` `aggregateProperties.pivot`) with two nullable
   SMALLINT fields `x` and `y`. The ONLY position state is `(x, y)`; `sort` is
   removed entirely. `isFavorite` stays. Regenerate model, field-schema, DTOs,
   GraphQL types via the CLI. NOT a separate layout entity. `(x, y)` is
@@ -88,7 +88,7 @@ through SDD.
 ## Impact
 
 - Affected specs: `hub-launchpad` (NEW capability spec).
-- Affected schema: `cliter/hub/app.aurora.yaml` (pivot drops `sort`, gains
+- Affected schema: `blueprint/hub/app.aurora.yaml` (pivot drops `sort`, gains
   `x`, `y`).
 - Affected backend code: `@app/hub/app/application/` (new save handler +
   scaffolds; `reorder-apps` removed), `@app/hub/app-account/` (regenerated

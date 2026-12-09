@@ -1,33 +1,10 @@
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 
-const NO_HEADER_CONFIDENCE = {
-  supplierTaxId: null,
-  supplierName: null,
-  supplierAddress: null,
-  customerTaxId: null,
-  invoiceNumber: null,
-  invoiceDate: null,
-  dueDate: null,
-  paymentTerms: null,
-  currencyCode: null,
-  subtotal: null,
-  totalTax: null,
-  total: null,
-};
-const NO_LINE_CONFIDENCE = {
-  description: null,
-  quantity: null,
-  unitPrice: null,
-  amount: null,
-  taxRate: null,
-};
-const NO_TAX_CONFIDENCE = { rate: null, taxableAmount: null, taxAmount: null };
-
 const ocrResult = (
   overrides: Partial<BusinessPartnerPortalInvoiceOcrResult> = {},
 ): BusinessPartnerPortalInvoiceOcrResult => ({
-  classification: { isInvoice: true, confidence: 0.9 },
+  classification: { isInvoice: true, needsReview: false, reviewReason: null },
   header: {
     supplierTaxId: 'B12345678',
     supplierName: 'ACME SL',
@@ -41,12 +18,11 @@ const ocrResult = (
     subtotal: 100,
     totalTax: 21,
     total: 121,
-    confidence: NO_HEADER_CONFIDENCE,
   },
   lines: [],
   taxes: [],
   extraFields: [],
-  tables: [],
+  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v4' },
   rawResponse: {},
   ...overrides,
 });
@@ -76,7 +52,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         subtotal: 100,
         taxAmount: 21,
         totalAmount: 121,
-        discountAmount: 0,
         paidAmount: 0,
         legalEntityId: 'le-1',
         hasManualTaxAmounts: true,
@@ -100,7 +75,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             subtotal: null,
             totalTax: null,
             total: null,
-            confidence: NO_HEADER_CONFIDENCE,
           },
         }),
         { legalEntityId: null, totalAmountTolerance: 0.01 },
@@ -123,7 +97,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         subtotal: 0,
         taxAmount: 0,
         totalAmount: 0,
-        discountAmount: 0,
         paidAmount: 0,
         legalEntityId: null,
         hasManualTaxAmounts: true,
@@ -207,6 +180,71 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
   });
 
   describe('positions', () => {
+    it('stores the gross price, the printed commission and the net total of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+      const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 92.24, totalTax: 0, total: 92.24 },
+          lines: [
+            {
+              description: 'Booking with commission',
+              quantity: 1,
+              unitPrice: 82.24,
+              discountAmount: 15,
+              discountPercent: 0,
+              amount: 67.24,
+              taxRate: 0,
+            },
+            {
+              description: 'Booking without commission',
+              quantity: 1,
+              unitPrice: 25,
+              discountAmount: 0,
+              discountPercent: 0,
+              amount: 25,
+              taxRate: 0,
+            },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[0].position).toMatchObject({
+        unitPrice: 82.24,
+        subtotal: 82.24,
+        discountAmount: 15,
+        discountPercent: 0,
+        positionTotal: 67.24,
+      });
+      expect(positions[1].position).toMatchObject({ discountAmount: 0, subtotal: 25 });
+    });
+
+    it('stores the printed percentage of a discounted line (BR-BPP-SUPPLIER-DOCUMENT-039)', () => {
+      const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 90, totalTax: 0, total: 90 },
+          lines: [
+            {
+              description: 'Tour',
+              quantity: 2,
+              unitPrice: 50,
+              discountAmount: 10,
+              discountPercent: 10,
+              amount: 90,
+              taxRate: 0,
+            },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[0].position).toMatchObject({
+        subtotal: 100,
+        discountAmount: 10,
+        discountPercent: 10,
+        positionTotal: 90,
+      });
+    });
+
     it('numbers the lines from 1 and maps what the OCR returns', () => {
       const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
@@ -217,7 +255,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 10,
               amount: 20,
               taxRate: 21,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'Service',
@@ -225,7 +262,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 80,
               amount: 80,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -244,7 +280,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             subtotal: 20,
             positionTotal: 20,
           },
-          taxes: [{ percentage: 21 }],
+          taxes: [{ percentage: 21, amount: 4.2 }],
         },
         {
           position: {
@@ -272,7 +308,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: null,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -299,14 +334,13 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 3.333,
               amount: 10.5,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
         { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
-      expect(positions[0].position).toMatchObject({ subtotal: 10, positionTotal: 10.5 });
+      expect(positions[0].position).toMatchObject({ subtotal: 9.999, positionTotal: 10.5 });
     });
 
     it('takes the subtotal from the printed amount when quantity or unit price is missing', () => {
@@ -319,7 +353,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 55,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -339,7 +372,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 1,
               amount: 1,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -347,6 +379,36 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       );
 
       expect(positions[0].position.description).toHaveLength(510);
+    });
+
+    it('writes the tax amount of a line with a rate: net total x rate / 100, at 4 decimals (BR-BPP-SUPPLIER-DOCUMENT-042)', () => {
+      const { positions, header } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 10.05, totalTax: 2.11, total: 12.16 },
+          lines: [
+            { description: 'Odd', quantity: 1, unitPrice: 10.05, amount: 10.05, taxRate: 21 },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[0].taxes).toEqual([{ percentage: 21, amount: 2.1105 }]);
+      expect(header.extractedData.positions[0].taxes).toEqual([{ percentage: 21, amount: 2.1105 }]);
+    });
+
+    it('writes a negative tax amount for a negative line (discount or advance)', () => {
+      const { positions } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 80, totalTax: 16.8, total: 96.8 },
+          lines: [
+            { description: 'Goods', quantity: 1, unitPrice: 100, amount: 100, taxRate: 21 },
+            { description: 'Advance', quantity: 1, unitPrice: -20, amount: -20, taxRate: 21 },
+          ],
+        }),
+        { legalEntityId: null, totalAmountTolerance: 0.01 },
+      );
+
+      expect(positions[1].taxes).toEqual([{ percentage: 21, amount: -4.2 }]);
     });
 
     it('keeps a 0% rate as a tax row: the invoice printed it', () => {
@@ -359,14 +421,13 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 5,
               amount: 5,
               taxRate: 0,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
         { legalEntityId: null, totalAmountTolerance: 0.01 },
       );
 
-      expect(positions[0].taxes).toEqual([{ percentage: 0 }]);
+      expect(positions[0].taxes).toEqual([{ percentage: 0, amount: 0 }]);
     });
   });
 
@@ -381,7 +442,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 10,
               amount: 20,
               taxRate: 21,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'Service',
@@ -389,10 +449,9 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 80,
               amount: 80,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
-          taxes: [{ rate: 21, taxableAmount: 20, taxAmount: 4.2, confidence: NO_TAX_CONFIDENCE }],
+          taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 20, taxAmount: 4.2 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
@@ -401,7 +460,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(withLinesAndTaxes().header.hasManualTaxAmounts).toBe(true);
     });
 
-    it('stores the mapped header, positions with their taxes and tax breakdown as the snapshot', () => {
+    it('stores the mapped header, positions with their taxes and tax breakdown as the snapshot, with no confidence anywhere (BR-BPP-PURCHASE-INVOICE-HEADER-068)', () => {
       const mapped = withLinesAndTaxes();
 
       expect(mapped.header.extractedData).toEqual({
@@ -422,54 +481,42 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           subtotal: 100,
           taxAmount: 21,
           totalAmount: 121,
-          discountAmount: 0,
           paidAmount: 0,
           legalEntityId: 'le-1',
-          confidence: expect.any(Object),
         },
         positions: [
+          { position: mapped.positions[0].position, taxes: [{ percentage: 21, amount: 4.2 }] },
+          { position: mapped.positions[1].position, taxes: [] },
+        ],
+        taxBreakdowns: [{ percentage: 21, base: 20, amount: 4.2 }],
+        extraFields: [],
+        doubt: { reasons: [], review: null },
+        readings: [
           {
-            position: mapped.positions[0].position,
-            taxes: [{ percentage: 21, confidence: { percentage: null } }],
-            confidence: expect.any(Object),
-          },
-          {
-            position: mapped.positions[1].position,
-            taxes: [],
-            confidence: expect.any(Object),
+            step: 'STEP_ONE',
+            model: 'claude-haiku-5-5-20260101',
+            promptVersion: 'step-one-v4',
+            replacedFields: [],
           },
         ],
-        taxBreakdowns: [expect.objectContaining(mapped.taxBreakdowns[0])],
-        extraFields: [],
       });
-      expect(mapped.header.extractedData.positions).toHaveLength(2);
-      expect(mapped.header.extractedData.positions[0].taxes).toEqual([
-        { percentage: 21, confidence: { percentage: null } },
-      ]);
-      expect(mapped.header.extractedData.taxBreakdowns).toEqual([
-        {
-          percentage: 21,
-          base: 20,
-          amount: 4.2,
-          confidence: { percentage: null, base: null, amount: null },
-        },
-      ]);
+      expect(JSON.stringify(mapped.header.extractedData)).not.toContain('confidence');
     });
 
-    it('stores every OCR extra field with its name, value and confidence', () => {
+    it('stores every OCR extra field as a name and a value', () => {
       const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
           extraFields: [
-            { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
-            { name: 'locator', value: 'XK29QZ', confidence: 0.9 },
+            { name: 'agencyCode', value: 'MAD01' },
+            { name: 'locator', value: 'XK29QZ' },
           ],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
       );
 
       expect(mapped.header.extractedData.extraFields).toEqual([
-        { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
-        { name: 'locator', value: 'XK29QZ', confidence: 0.9 },
+        { name: 'agencyCode', value: 'MAD01' },
+        { name: 'locator', value: 'XK29QZ' },
       ]);
     });
 
@@ -477,20 +524,45 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
           extraFields: [
-            { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
-            { name: 'taxSecret', value: 'S-123', confidence: 0.9 },
+            { name: 'agencyCode', value: 'MAD01' },
+            { name: 'taxSecret', value: 'S-123' },
           ],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01, encryptedFieldKeys: ['taxSecret'] },
       );
 
       expect(mapped.header.extractedData.extraFields).toEqual([
-        { name: 'agencyCode', value: 'MAD01', confidence: 0.42 },
+        { name: 'agencyCode', value: 'MAD01' },
       ]);
     });
 
     it('stores an empty extraFields list when the OCR returned none', () => {
       expect(withLinesAndTaxes().header.extractedData.extraFields).toEqual([]);
+    });
+
+    it('stores the doubt reasons the extraction found, with no review yet (BR-BPP-PURCHASE-INVOICE-HEADER-069)', () => {
+      const reasons = [
+        { code: 'MODEL_NEEDS_REVIEW' as const, reviewReason: 'smudged' },
+        { code: 'KEY_FIELD_MISSING' as const, field: 'invoiceDate' as const },
+      ];
+      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(ocrResult(), {
+        legalEntityId: 'le-1',
+        totalAmountTolerance: 0.01,
+        doubtReasons: reasons,
+      });
+
+      expect(mapped.header.extractedData.doubt).toEqual({ reasons, review: null });
+    });
+
+    it('records the step 1 reading first: the model that answered and the prompt version', () => {
+      const { readings } = withLinesAndTaxes().header.extractedData;
+
+      expect(readings).toHaveLength(1);
+      expect(readings[0]).toMatchObject({
+        step: 'STEP_ONE',
+        model: 'claude-haiku-5-5-20260101',
+        promptVersion: 'step-one-v4',
+      });
     });
 
     it('does not nest the snapshot or the flag inside the snapshot header', () => {
@@ -519,7 +591,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: 55,
               amount: 110,
               taxRate,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'Breakfast',
@@ -527,7 +598,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 88,
               taxRate,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'Parking',
@@ -535,12 +605,9 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 63,
               taxRate,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
-          taxes: [
-            { rate: 10, taxableAmount: 237.27, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE },
-          ],
+          taxes: [{ kind: 'TAX', rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: tolerance },
       );
@@ -550,15 +617,15 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const totals = (positions: { position: { positionTotal: number } }[]) =>
         positions.map(({ position }) => position.positionTotal);
 
-      expect(totals(mapped.positions)).toEqual([100, 80, 57.27]);
-      expect(totals(mapped.header.extractedData.positions)).toEqual([100, 80, 57.27]);
+      expect(totals(mapped.positions)).toEqual([100, 80, 57.2727]);
+      expect(totals(mapped.header.extractedData.positions)).toEqual([100, 80, 57.2727]);
     });
 
     it('converts proportionally when the lines carry no percentage', () => {
       const mapped = corvela(null);
 
       expect(mapped.positions.map(({ position }) => position.positionTotal)).toEqual([
-        100, 80, 57.27,
+        99.9989, 79.9991, 57.2721,
       ]);
     });
 
@@ -577,7 +644,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         lines: [
           { positionNumber: 1, before: 110, after: 100 },
           { positionNumber: 2, before: 88, after: 80 },
-          { positionNumber: 3, before: 63, after: 57.27 },
+          { positionNumber: 3, before: 63, after: 57.2727 },
         ],
       });
     });
@@ -593,7 +660,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 110,
               taxRate: 10,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'B',
@@ -601,7 +667,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: null,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'C',
@@ -609,7 +674,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 110,
               taxRate: 10,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -623,6 +687,133 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       });
     });
 
+    describe('unit price and subtotal of the lines', () => {
+      const mapLines = (
+        lines: {
+          quantity: number | null;
+          unitPrice: number | null;
+          amount: number;
+          taxRate: number | null;
+        }[],
+        header: { subtotal: number; total: number },
+      ) =>
+        businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+          ocrResult({
+            header: { ...ocrResult().header, ...header },
+            lines: lines.map((line) => ({ description: 'L', ...line })),
+          }),
+          { legalEntityId: null, totalAmountTolerance: 0.01 },
+        );
+
+      it('stores the net amount as subtotal and unitPrice on a converted line of quantity 1', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 1, unitPrice: 87, amount: 87, taxRate: 10 },
+            { quantity: 1, unitPrice: 20, amount: 20, taxRate: null },
+          ],
+          { subtotal: 99.09, total: 107 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 1,
+          unitPrice: 79.0909,
+          subtotal: 79.0909,
+          positionTotal: 79.0909,
+        });
+        expect(mapped.header.extractedData.positions[0].position).toMatchObject({
+          unitPrice: 79.0909,
+          subtotal: 79.0909,
+        });
+      });
+
+      it('divides the net amount by the quantity for the unit price', () => {
+        const mapped = mapLines([{ quantity: 3, unitPrice: 110, amount: 330, taxRate: 10 }], {
+          subtotal: 300,
+          total: 330,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 3,
+          unitPrice: 100,
+          subtotal: 300,
+          positionTotal: 300,
+        });
+      });
+
+      it('uses quantity 1 when the line has none', () => {
+        const mapped = mapLines([{ quantity: null, unitPrice: null, amount: 110, taxRate: 10 }], {
+          subtotal: 100,
+          total: 110,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 1,
+          unitPrice: 100,
+          subtotal: 100,
+        });
+      });
+
+      it('keeps the net of a converted line at 4 decimals and adds no rounding remainder to it', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 1, unitPrice: 11.1, amount: 11.1, taxRate: 10 },
+            { quantity: 1, unitPrice: 50, amount: 50, taxRate: null },
+          ],
+          { subtotal: 60.1, total: 61.1 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          unitPrice: 10.0909,
+          subtotal: 10.0909,
+          positionTotal: 10.0909,
+        });
+      });
+
+      it('keeps an exempt line as printed when the converted lines and it match the subtotal', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 2, unitPrice: 10, amount: 20, taxRate: null },
+            { quantity: 1, unitPrice: 110, amount: 110, taxRate: 10 },
+          ],
+          { subtotal: 120, total: 130 },
+        );
+
+        expect(mapped.positions[0].position).toMatchObject({
+          quantity: 2,
+          unitPrice: 10,
+          subtotal: 20,
+          positionTotal: 20,
+        });
+        expect(mapped.positions[1].position).toMatchObject({ unitPrice: 100, subtotal: 100 });
+      });
+
+      it('keeps unitPrice and subtotal as read when the lines are net', () => {
+        const mapped = mapLines(
+          [
+            { quantity: 2, unitPrice: 40, amount: 80, taxRate: 21 },
+            { quantity: 1, unitPrice: 20, amount: 20, taxRate: 21 },
+          ],
+          { subtotal: 100, total: 121 },
+        );
+
+        expect(mapped.lineAmountsConversion).toBeNull();
+        expect(mapped.positions[0].position).toMatchObject({
+          unitPrice: 40,
+          subtotal: 80,
+          positionTotal: 80,
+        });
+      });
+
+      it('keeps them as read when the lines match neither total', () => {
+        const mapped = mapLines([{ quantity: 2, unitPrice: 25, amount: 50, taxRate: 21 }], {
+          subtotal: 100,
+          total: 121,
+        });
+
+        expect(mapped.positions[0].position).toMatchObject({ unitPrice: 25, subtotal: 50 });
+      });
+    });
+
     it('reads the lines as net when they add up to the subtotal, and reports no conversion', () => {
       const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         ocrResult({
@@ -633,7 +824,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 20,
               taxRate: 21,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'B',
@@ -641,7 +831,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 80,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -662,7 +851,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 50,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'B',
@@ -670,7 +858,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 30,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
         }),
@@ -692,7 +879,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           unitPrice: null,
           amount: 110,
           taxRate: 10,
-          confidence: NO_LINE_CONFIDENCE,
         },
         {
           description: 'B',
@@ -700,7 +886,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           unitPrice: null,
           amount: 110,
           taxRate: 10,
-          confidence: NO_LINE_CONFIDENCE,
         },
       ];
       const withTolerance = (totalAmountTolerance: number) =>
@@ -723,7 +908,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
             unitPrice: null,
             amount: 220,
             taxRate: 10,
-            confidence: NO_LINE_CONFIDENCE,
           },
         ],
       });
@@ -735,6 +919,57 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       });
 
       expect(result).toEqual(before);
+    });
+  });
+
+  describe('a global commission or discount (BR-BPP-SUPPLIER-DOCUMENT-030)', () => {
+    // Tax-inclusive lines: 290 - 29 = 261 (the total). The commission is a line of its own, with
+    // its tax, and the header carries no discount.
+    const withCommission = () =>
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+        ocrResult({
+          header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
+          lines: [
+            { description: 'Car rental', quantity: 1, unitPrice: 290, amount: 290, taxRate: 10 },
+            {
+              description: 'Agency commission',
+              quantity: 1,
+              unitPrice: -29,
+              amount: -29,
+              taxRate: 10,
+            },
+          ],
+          taxes: [{ kind: 'TAX', rate: 10, taxableAmount: 237.27, taxAmount: 23.73 }],
+        }),
+        { legalEntityId: 'le-1', totalAmountTolerance: 0.01 },
+      );
+
+    it('keeps the commission as a negative line, with its description as printed, its net amount and its tax', () => {
+      const [, commission] = withCommission().positions;
+
+      expect(commission.position).toMatchObject({
+        description: 'Agency commission',
+        quantity: 1,
+        unitPrice: -26.3636,
+        subtotal: -26.3636,
+      });
+      expect(commission.taxes).toEqual([{ percentage: 10, amount: -2.6364 }]);
+    });
+
+    it('passes the tax-inclusive conversion with the negative line: the net amounts add up to the subtotal', () => {
+      const mapped = withCommission();
+      const totals = mapped.positions.map(({ position }) => position.positionTotal);
+
+      expect(totals).toEqual([263.6364, -26.3636]);
+      expect(totals.reduce((sum, total) => sum + total, 0)).toBeCloseTo(237.27, 2);
+      expect(mapped.lineAmountsConversion).not.toBeNull();
+    });
+
+    it('gives the commission no special treatment: no discount on the header or on the position', () => {
+      const mapped = withCommission();
+
+      expect(mapped.header).not.toHaveProperty('discountAmount');
+      expect(mapped.positions[1].position).toMatchObject({ discountPercent: 0, discountAmount: 0 });
     });
   });
 
@@ -755,9 +990,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         ocrResult({
           header: { ...ocrResult().header, subtotal: 237.27, totalTax: 23.73, total: 261 },
           lines,
-          taxes: [
-            { rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE },
-          ],
+          taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 0.01, taxRateDeduction },
       );
@@ -768,7 +1001,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         unitPrice: null,
         amount: 110,
         taxRate: null,
-        confidence: NO_LINE_CONFIDENCE,
       },
       {
         description: 'Breakfast',
@@ -776,7 +1008,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         unitPrice: null,
         amount: 88,
         taxRate: null,
-        confidence: NO_LINE_CONFIDENCE,
       },
       {
         description: 'Parking',
@@ -784,7 +1015,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
         unitPrice: null,
         amount: 63,
         taxRate: 10,
-        confidence: NO_LINE_CONFIDENCE,
       },
     ];
 
@@ -792,12 +1022,7 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const mapped = corvela(inclusiveLines);
 
       expect(mapped.taxBreakdowns).toEqual([{ percentage: 10, base: 237.27, amount: 23.73 }]);
-      expect(mapped.header.extractedData.taxBreakdowns).toEqual([
-        {
-          ...mapped.taxBreakdowns[0],
-          confidence: { percentage: null, base: null, amount: null },
-        },
-      ]);
+      expect(mapped.header.extractedData.taxBreakdowns).toEqual(mapped.taxBreakdowns);
     });
 
     it('gives the lines without percentage a tax when the lines were tax inclusive', () => {
@@ -805,14 +1030,12 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
 
       expect(mapped.lineAmountsConversion).not.toBeNull();
       expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
-        [{ percentage: 10 }],
-        [{ percentage: 10 }],
-        [{ percentage: 10 }],
+        [{ percentage: 10, amount: 9.9999 }],
+        [{ percentage: 10, amount: 7.9999 }],
+        [{ percentage: 10, amount: 5.7273 }],
       ]);
       expect(mapped.header.extractedData.positions.map(({ taxes }) => taxes)).toEqual(
-        mapped.positions.map(({ taxes }) =>
-          taxes.map((tax) => ({ ...tax, confidence: { percentage: null } })),
-        ),
+        mapped.positions.map(({ taxes }) => taxes),
       );
     });
 
@@ -829,7 +1052,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 121,
               taxRate: 21,
-              confidence: NO_LINE_CONFIDENCE,
             },
             {
               description: 'B',
@@ -837,20 +1059,17 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
               unitPrice: null,
               amount: 140,
               taxRate: null,
-              confidence: NO_LINE_CONFIDENCE,
             },
           ],
-          taxes: [
-            { rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE },
-          ],
+          taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
         }),
         { legalEntityId: 'le-1', totalAmountTolerance: 5, taxRateDeduction: deduction },
       );
 
       expect(mapped.lineAmountsConversion).not.toBeNull();
       expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
-        [{ percentage: 21 }],
-        [{ percentage: 10 }],
+        [{ percentage: 21, amount: 21 }],
+        [{ percentage: 10, amount: 11.5701 }],
       ]);
     });
 
@@ -862,7 +1081,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           unitPrice: null,
           amount: 237.27,
           taxRate: null,
-          confidence: NO_LINE_CONFIDENCE,
         },
       ]);
 
@@ -875,15 +1093,17 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       const mapped = corvela(inclusiveLines, null);
 
       expect(mapped.taxBreakdowns).toEqual([{ percentage: null, base: null, amount: 23.73 }]);
-      expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([[], [], [{ percentage: 10 }]]);
+      expect(mapped.positions.map(({ taxes }) => taxes)).toEqual([
+        [],
+        [],
+        [{ percentage: 10, amount: 5.7273 }],
+      ]);
     });
 
     it('does not touch the OCR result it maps', () => {
       const result = ocrResult({
         lines: inclusiveLines,
-        taxes: [
-          { rate: null, taxableAmount: null, taxAmount: 23.73, confidence: NO_TAX_CONFIDENCE },
-        ],
+        taxes: [{ kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 23.73 }],
       });
       const before = structuredClone(result);
 
@@ -897,307 +1117,157 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
     });
   });
 
-  describe('field confidence', () => {
-    // Every OCR field has its own confidence, so a test fails when a key takes the confidence of
-    // another field or when a value that is not copied from the OCR does not get null.
-    const headerConfidence = {
-      supplierTaxId: 0.11,
-      supplierName: 0.12,
-      supplierAddress: 0.13,
-      customerTaxId: 0.14,
-      invoiceNumber: 0.15,
-      invoiceDate: 0.16,
-      dueDate: 0.17,
-      paymentTerms: 0.18,
-      currencyCode: 0.19,
-      subtotal: 0.21,
-      totalTax: 0.22,
-      total: 0.23,
-    };
-    const lineConfidence = {
-      description: 0.31,
-      quantity: 0.32,
-      unitPrice: 0.33,
-      amount: 0.34,
-      taxRate: 0.35,
-    };
-    const taxConfidence = { rate: 0.41, taxableAmount: 0.42, taxAmount: 0.43 };
-
-    const address = {
-      addressLine1: '1 Fictitious Street',
-      addressLine2: null,
-      city: 'Madrid',
-      postalCode: '28001',
-      province: 'Madrid',
-      country: 'ES',
-    };
-    const line = (
-      overrides: Partial<BusinessPartnerPortalInvoiceOcrResult['lines'][number]> = {},
-    ): BusinessPartnerPortalInvoiceOcrResult['lines'][number] => ({
-      description: 'Widget',
-      quantity: 2,
-      unitPrice: 10,
-      amount: 20,
-      taxRate: 21,
-      confidence: lineConfidence,
-      ...overrides,
-    });
-    const tax = (
-      overrides: Partial<BusinessPartnerPortalInvoiceOcrResult['taxes'][number]> = {},
-    ): BusinessPartnerPortalInvoiceOcrResult['taxes'][number] => ({
-      rate: 21,
-      taxableAmount: 100,
-      taxAmount: 21,
-      confidence: taxConfidence,
-      ...overrides,
-    });
-    const map = (
-      overrides: Partial<BusinessPartnerPortalInvoiceOcrResult> = {},
-      taxRateDeduction: Parameters<
-        typeof businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice
-      >[1]['taxRateDeduction'] = null,
-    ) =>
-      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
-        ocrResult({
-          header: {
-            ...ocrResult().header,
-            supplierAddress: address,
-            confidence: headerConfidence,
-          },
-          lines: [line(), line({ description: 'Service', amount: 80, taxRate: null })],
-          taxes: [tax()],
-          ...overrides,
-        }),
-        { legalEntityId: 'le-1', totalAmountTolerance: 0.01, taxRateDeduction },
-      );
-
-    it('stores the header confidence per Aurora key, with the address columns taking the one of the address', () => {
-      expect(map().header.extractedData.header.confidence).toEqual({
-        supplierLegalName: 0.12,
-        supplierTin: 0.11,
-        supplierAddressLine1: 0.13,
-        supplierAddressLine2: null,
-        supplierCity: 0.13,
-        supplierPostalCode: 0.13,
-        supplierProvince: 0.13,
-        supplierCountryCode: 0.13,
-        legalEntityTin: 0.14,
-        supplierInvoiceNumber: 0.15,
-        invoiceDate: 0.16,
-        dueDate: 0.17,
-        currencyCode: 0.19,
-        subtotal: 0.21,
-        taxAmount: 0.22,
-        totalAmount: 0.23,
-        discountAmount: null,
-        paidAmount: null,
+  describe('tax breakdown', () => {
+    const breakdownsOf = (taxes: BusinessPartnerPortalInvoiceOcrResult['taxes']) =>
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(ocrResult({ taxes }), {
         legalEntityId: null,
+        totalAmountTolerance: 0.01,
       });
+
+    it('maps rate, taxable base and tax amount as printed, with no catalogue match', () => {
+      const { taxBreakdowns } = breakdownsOf([
+        { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 },
+      ]);
+
+      expect(taxBreakdowns).toEqual([{ percentage: 21, base: 100, amount: 21 }]);
     });
 
-    it('gives the country column no confidence when the country is not an alpha-2 code', () => {
-      const mapped = map({
-        header: {
-          ...ocrResult().header,
-          supplierAddress: { ...address, country: 'Spain' },
-          confidence: headerConfidence,
-        },
-      });
-      const { header } = mapped.header.extractedData;
+    // Montaró 4000012345: "Non Hotel Sup -626.80" has no rate and no tax amount, and does not add
+    // up to the total (BR-BPP-SUPPLIER-DOCUMENT-042).
+    it('drops a row read with neither rate nor tax amount, with or without a base, from the rows and the snapshot', () => {
+      const mapped = breakdownsOf([
+        { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 },
+        { kind: 'TAX', rate: null, taxableAmount: -626.8, taxAmount: null },
+        { kind: 'TAX', rate: null, taxableAmount: null, taxAmount: null },
+      ]);
 
-      expect(header.supplierCountryCode).toBeNull();
-      expect(header.confidence.supplierCountryCode).toBeNull();
-      expect(header.confidence.supplierCity).toBe(0.13);
-    });
-
-    it('gives every address column no confidence when the OCR read no address', () => {
-      const mapped = map({
-        header: {
-          ...ocrResult().header,
-          confidence: { ...headerConfidence, supplierAddress: null },
-        },
-      });
-      const { confidence } = mapped.header.extractedData.header;
-
-      expect(confidence.supplierAddressLine1).toBeNull();
-      expect(confidence.supplierCity).toBeNull();
-      expect(confidence.supplierCountryCode).toBeNull();
-    });
-
-    it('copies a null OCR confidence as null', () => {
-      const mapped = map({
-        header: {
-          ...ocrResult().header,
-          supplierAddress: address,
-          confidence: { ...headerConfidence, invoiceNumber: null },
-        },
-      });
-
-      expect(mapped.header.extractedData.header.confidence.supplierInvoiceNumber).toBeNull();
-    });
-
-    describe('positions', () => {
-      it('stores the position confidence per Aurora key, null for what is set and not read', () => {
-        const [first] = map().header.extractedData.positions;
-
-        expect(first!.confidence).toEqual({
-          positionNumber: null,
-          description: 0.31,
-          quantity: 0.32,
-          unitPrice: 0.33,
-          discountPercent: null,
-          discountAmount: null,
-          subtotal: null,
-          positionTotal: 0.34,
-        });
-      });
-
-      it('takes the subtotal confidence from the printed amount when it stands in for quantity x unit price', () => {
-        const mapped = map({
-          lines: [line({ quantity: null, unitPrice: null, amount: 100 })],
-        });
-
-        expect(mapped.header.extractedData.positions[0]!.confidence.subtotal).toBe(0.34);
-      });
-
-      it('gives the position total the amount confidence when the amounts add up to neither total', () => {
-        const mapped = map({
-          lines: [line({ amount: 50 }), line({ amount: 30 })],
-        });
-
-        expect(mapped.lineAmountsConversion).toBeNull();
-        expect(
-          mapped.header.extractedData.positions.map(({ confidence }) => confidence.positionTotal),
-        ).toEqual([0.34, 0.34]);
-      });
-
-      it('gives the position total no confidence when the tax-inclusive reading converted it', () => {
-        const mapped = map({
-          lines: [line({ amount: 60.5 }), line({ amount: 60.5 })],
-        });
-
-        expect(mapped.lineAmountsConversion).not.toBeNull();
-        expect(
-          mapped.header.extractedData.positions.map(({ confidence }) => confidence.positionTotal),
-        ).toEqual([null, null]);
-      });
-
-      it('stores the confidence of the percentage of a position tax: the line rate, or null when deduced', () => {
-        const deduction = {
-          percentage: 10,
-          subtotal: 100,
-          taxAmount: 21,
-          total: 121,
-          tolerance: 0.01,
-        };
-        const mapped = map(
-          { lines: [line({ amount: 60.5 }), line({ amount: 60.5, taxRate: null })] },
-          deduction,
-        );
-        const [fromLine, deduced] = mapped.header.extractedData.positions;
-
-        expect(fromLine!.taxes).toEqual([{ percentage: 21, confidence: { percentage: 0.35 } }]);
-        expect(deduced!.taxes).toEqual([{ percentage: 10, confidence: { percentage: null } }]);
-      });
-    });
-
-    describe('tax breakdowns', () => {
-      it('stores the breakdown confidence per Aurora key from what the OCR read', () => {
-        expect(map().header.extractedData.taxBreakdowns).toEqual([
-          {
-            percentage: 21,
-            base: 100,
-            amount: 21,
-            confidence: { percentage: 0.41, base: 0.42, amount: 0.43 },
-          },
-        ]);
-      });
-
-      it('gives the deduced percentage and base no confidence and keeps the one of the amount', () => {
-        const mapped = map(
-          { taxes: [tax({ rate: null, taxableAmount: null })] },
-          { percentage: 10, subtotal: 100, taxAmount: 21, total: 121, tolerance: 0.01 },
-        );
-
-        expect(mapped.header.extractedData.taxBreakdowns).toEqual([
-          {
-            percentage: 10,
-            base: 100,
-            amount: 21,
-            confidence: { percentage: null, base: null, amount: 0.43 },
-          },
-        ]);
-      });
-    });
-
-    it('gives each position and each breakdown the confidence of its own source', () => {
-      const secondLineConfidence = {
-        description: 0.51,
-        quantity: 0.52,
-        unitPrice: 0.53,
-        amount: 0.54,
-        taxRate: 0.55,
-      };
-      const mapped = map({
-        lines: [
-          line({ amount: 50, taxRate: 21 }),
-          line({ amount: 30, taxRate: 10, confidence: secondLineConfidence }),
-        ],
-        taxes: [
-          tax(),
-          tax({
-            rate: 10,
-            taxableAmount: 30,
-            taxAmount: 3,
-            confidence: { rate: 0.61, taxableAmount: 0.62, taxAmount: 0.63 },
-          }),
-        ],
-      });
-      const { positions, taxBreakdowns } = mapped.header.extractedData;
-
-      expect(positions[0]!.confidence).toMatchObject({ description: 0.31, positionTotal: 0.34 });
-      expect(positions[1]!.confidence).toMatchObject({ description: 0.51, positionTotal: 0.54 });
-      expect(positions.map(({ taxes }) => taxes[0]!.confidence.percentage)).toEqual([0.35, 0.55]);
-      expect(taxBreakdowns.map(({ confidence }) => confidence)).toEqual([
-        { percentage: 0.41, base: 0.42, amount: 0.43 },
-        { percentage: 0.61, base: 0.62, amount: 0.63 },
+      expect(mapped.taxBreakdowns).toEqual([{ percentage: 21, base: 100, amount: 21 }]);
+      expect(mapped.header.extractedData.taxBreakdowns).toEqual([
+        { percentage: 21, base: 100, amount: 21 },
       ]);
     });
 
-    it('leaves the invoice rows without a confidence key: they are inserted as they are', () => {
-      const mapped = map({
-        lines: [line({ amount: 60.5 }), line({ amount: 60.5, taxRate: null })],
+    it('keeps a row with a rate and no tax amount, and a row with a tax amount and no rate', () => {
+      const mapped = breakdownsOf([
+        { kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: null },
+        { kind: 'TAX', rate: null, taxableAmount: null, taxAmount: 5 },
+      ]);
+
+      expect(mapped.taxBreakdowns).toEqual([
+        { percentage: 21, base: 100, amount: null },
+        { percentage: null, base: null, amount: 5 },
+      ]);
+      expect(mapped.header.extractedData.taxBreakdowns).toEqual(mapped.taxBreakdowns);
+    });
+
+    it('does not touch the raw OCR result: the dropped row stays in it', () => {
+      const result = ocrResult({
+        taxes: [{ kind: 'TAX', rate: null, taxableAmount: -626.8, taxAmount: null }],
+      });
+      const before = structuredClone(result);
+
+      businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
+        legalEntityId: null,
+        totalAmountTolerance: 0.01,
       });
 
-      expect(mapped.header).not.toHaveProperty('confidence');
-      for (const { position, taxes } of mapped.positions) {
-        expect(position).not.toHaveProperty('confidence');
-        for (const positionTax of taxes) {
-          expect(positionTax).not.toHaveProperty('confidence');
-        }
-      }
-      for (const breakdown of mapped.taxBreakdowns) {
-        expect(breakdown).not.toHaveProperty('confidence');
-      }
+      expect(result).toEqual(before);
     });
   });
 
-  describe('tax breakdown', () => {
-    it('maps rate, taxable base and tax amount as printed, with no catalogue match', () => {
-      const { taxBreakdowns } = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
-        ocrResult({
-          taxes: [
-            { rate: 21, taxableAmount: 100, taxAmount: 21, confidence: NO_TAX_CONFIDENCE },
-            { rate: null, taxableAmount: null, taxAmount: null, confidence: NO_TAX_CONFIDENCE },
-          ],
-        }),
-        { legalEntityId: null, totalAmountTolerance: 0.01 },
-      );
+  describe('Montaro 2026/000031: line values keep 4 decimals and round once per rate (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+    // Printed lines with the tax included, already expanded by printedCount (the step 1 answer
+    // maps one entry per printed line). They add up to the total 6697.20.
+    const printed = (amount: number, taxRate: number) => ({
+      description: 'L',
+      quantity: 1,
+      unitPrice: amount,
+      amount,
+      taxRate,
+    });
+    const lines = [
+      ...[990, 990, 120, 120, 108, 108, 300, 300, -198].map((amount) => printed(amount, 21)),
+      ...[560, 560, 360, 280.8, 1123.2, 1123.2, 280.8, -428.8].map((amount) => printed(amount, 10)),
+    ];
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+      ocrResult({
+        header: { ...ocrResult().header, subtotal: 5853.81, totalTax: 843.39, total: 6697.2 },
+        lines,
+        taxes: [
+          { kind: 'TAX', rate: 10, taxableAmount: 3508.36, taxAmount: 350.84 },
+          { kind: 'TAX', rate: 21, taxableAmount: 2345.45, taxAmount: 492.55 },
+          { kind: 'TAX', rate: null, taxableAmount: -626.8, taxAmount: null },
+        ],
+      }),
+      { legalEntityId: null, totalAmountTolerance: 0.01 },
+    );
+    const sumRounded = (values: number[]) =>
+      Math.round(values.reduce((acc, value) => acc + value, 0) * 100) / 100;
+    const ofRate = (rate: number) =>
+      mapped.positions.filter(({ taxes }) => taxes[0]?.percentage === rate);
 
-      expect(taxBreakdowns).toEqual([
-        { percentage: 21, base: 100, amount: 21 },
-        { percentage: null, base: null, amount: null },
-      ]);
+    it('stores the net of a line at 4 decimals instead of rounding it to cents', () => {
+      expect(mapped.positions[0].position).toMatchObject({
+        unitPrice: 818.1818,
+        subtotal: 818.1818,
+        positionTotal: 818.1818,
+      });
+    });
+
+    it('adds the lines of each rate up to the printed base once rounded to cents', () => {
+      expect(sumRounded(ofRate(21).map(({ position }) => position.positionTotal))).toBe(2345.45);
+      expect(sumRounded(ofRate(10).map(({ position }) => position.positionTotal))).toBe(3508.36);
+    });
+
+    it('adds the line taxes of each rate up to the printed tax once rounded to cents', () => {
+      expect(sumRounded(ofRate(21).map(({ taxes }) => taxes[0].amount!))).toBe(492.55);
+      expect(sumRounded(ofRate(10).map(({ taxes }) => taxes[0].amount!))).toBe(350.84);
+    });
+
+    it('moves no rounding remainder onto the largest line', () => {
+      // 990 / 1.21 = 818.1818...: every equal line keeps the same value.
+      const nets = ofRate(21).map(({ position }) => position.positionTotal);
+
+      expect(nets.filter((net) => net === 818.1818)).toHaveLength(2);
+      expect(nets).toContain(-163.6364);
+    });
+  });
+
+  describe('Robleda Servizi: the supplier rounds each line net to cents (BR-BPP-SUPPLIER-DOCUMENT-043)', () => {
+    const printed = (amount: number, taxRate: number | null) => ({
+      description: 'L',
+      quantity: 1,
+      unitPrice: amount,
+      amount,
+      taxRate,
+    });
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
+      ocrResult({
+        header: { ...ocrResult().header, subtotal: 6082.32, totalTax: 561.68, total: 6644 },
+        lines: [
+          ...Array.from({ length: 58 }, () => printed(87, 10)),
+          ...Array.from({ length: 42 }, () => printed(27, 10)),
+          ...Array.from({ length: 58 }, () => printed(2, null)),
+          ...Array.from({ length: 4 }, () => printed(87, null)),
+          printed(0, null),
+        ],
+        taxes: [
+          { kind: 'TAX', rate: 10, taxableAmount: 5618.32, taxAmount: 561.68 },
+          { kind: 'TAX', rate: null, taxableAmount: 464, taxAmount: 0 },
+        ],
+      }),
+      { legalEntityId: null, totalAmountTolerance: 0.01 },
+    );
+    const totals = mapped.positions.map(({ position }) => position.positionTotal);
+
+    it('stores each net rounded to cents because the printed base proves that method', () => {
+      expect(totals[0]).toBe(79.09);
+      expect(totals[58]).toBe(24.55);
+      expect(mapped.positions[0].position).toMatchObject({ unitPrice: 79.09, subtotal: 79.09 });
+    });
+
+    it('adds the lines up to the printed subtotal exactly', () => {
+      expect(Math.round(totals.reduce((sum, total) => sum + total, 0) * 100) / 100).toBe(6082.32);
     });
   });
 });

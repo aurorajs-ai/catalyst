@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
 import { BusinessPartnerPortalDrizzleExtractionFieldRepository } from '@app/business-partner-portal/extraction-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-field.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -14,8 +16,6 @@ import {
   getToggleableColumns,
   HeadSelection,
   listContainerClass,
-  ManualHelpService,
-  ManualService,
   RowSelection,
   TableExport,
   TableFilters,
@@ -24,16 +24,17 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBraces, lucideCircleHelp, lucidePlus } from '@ng-icons/lucide';
+import { lucideBraces, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsKeyValue } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -48,18 +49,15 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmTooltipImports,
   ],
-  providers: [
-    provideIcons({ lucidePlus, lucideBraces, lucideCircleHelp }),
-    provideTranslocoScope('tools'),
-  ],
+  providers: [provideIcons({ lucidePlus, lucideBraces }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
@@ -77,32 +75,23 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           />
           {{ t('tools.key-value.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              type="button"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              hlmBtn
-              data-tour="tools.key-value.help"
-              variant="ghost"
-              size="icon-sm"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -120,10 +109,13 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
             data-tour="tools.key-value.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -138,7 +130,7 @@ import { KeyValueListActionsCell } from './key-value-list-actions-cell.component
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('tools.key-value.NoKeyValuesFound')"
         data-tour="tools.key-value.table"
       />
@@ -179,11 +171,6 @@ export default class KeyValueListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/key-value'),
-  );
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -192,6 +179,13 @@ export default class KeyValueListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'tools.keyValue.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ToolsKeyValue> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly keyValueToDelete = signal<ToolsKeyValue | null>(null);
 
   // columns
@@ -236,11 +230,21 @@ export default class KeyValueListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as DataTableData<ToolsKeyValue> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

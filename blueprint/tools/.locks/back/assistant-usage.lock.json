@@ -1,0 +1,213 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:d0c2ac281dd8391543959970e4b9c08503c1200c",
+      "path": "backend/src/@app/tools/tools.seed.ts"
+    },
+    {
+      "integrity": "sha1:a5b0f15cde42dd0886c33ad19a393fe1357193a5",
+      "path": "backend/src/@app/tools/assistant-usage/application/count/tools-count-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:d1f0df66b4b619659605967eff8cf3b131330fe3",
+      "path": "backend/src/@app/tools/assistant-usage/application/count/tools-count-assistant-usage.service.ts"
+    },
+    {
+      "integrity": "sha1:d78db05590cf311e8b926d70b583c4f7d7f40cb6",
+      "path": "backend/src/@app/tools/assistant-usage/application/find/tools-find-assistant-usage-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d83bd6397a4c8af16c98d244800a83ff228df2a7",
+      "path": "backend/src/@app/tools/assistant-usage/application/find/tools-find-assistant-usage-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:901b971b764e6880c8016bed2d7641770d554db7",
+      "path": "backend/src/@app/tools/assistant-usage/application/find/tools-find-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:6a230491aedd7c5b5d1ea3ef11fc1355d4ded153",
+      "path": "backend/src/@app/tools/assistant-usage/application/find/tools-find-assistant-usage.service.ts"
+    },
+    {
+      "integrity": "sha1:f34e7a6f960c808f8de0d12ead2b3b76e725bd7f",
+      "path": "backend/src/@app/tools/assistant-usage/application/get/tools-get-assistant-usages.handler.ts"
+    },
+    {
+      "integrity": "sha1:77f2bbcb5698a4a34ac828366d58b2b710a46dc2",
+      "path": "backend/src/@app/tools/assistant-usage/application/get/tools-get-assistant-usages.service.ts"
+    },
+    {
+      "integrity": "sha1:e0f55dcc81ba45ffff5870b5717fb7be914c4bc4",
+      "path": "backend/src/@app/tools/assistant-usage/application/max/tools-max-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:98d647e77d26fcf3a9a61b774eb1a877c096bddf",
+      "path": "backend/src/@app/tools/assistant-usage/application/max/tools-max-assistant-usage.service.ts"
+    },
+    {
+      "integrity": "sha1:18582e150ca185209d933c9c1f5ae00c1f8cb709",
+      "path": "backend/src/@app/tools/assistant-usage/application/min/tools-min-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:7b921fdf29a9bb21272fb973e71fa69cffc8914c",
+      "path": "backend/src/@app/tools/assistant-usage/application/min/tools-min-assistant-usage.service.ts"
+    },
+    {
+      "integrity": "sha1:661a724ee345d31bf2686d4f6d3677e8bfe9bc22",
+      "path": "backend/src/@app/tools/assistant-usage/application/paginate/tools-paginate-assistant-usages.handler.ts"
+    },
+    {
+      "integrity": "sha1:bf49948e9e38466f932a2486cad48b4f49ffd0dd",
+      "path": "backend/src/@app/tools/assistant-usage/application/paginate/tools-paginate-assistant-usages.service.ts"
+    },
+    {
+      "integrity": "sha1:4a448fa82589440561461498a0acf56d24580e08",
+      "path": "backend/src/@app/tools/assistant-usage/application/sum/tools-sum-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:eda0f2f6b4fb72d4e457bb2ca3ca6f38d32e3d67",
+      "path": "backend/src/@app/tools/assistant-usage/application/sum/tools-sum-assistant-usage.service.ts"
+    },
+    {
+      "integrity": "sha1:6c693fed5cb89f3859e092eab1371cdd22b5e82f",
+      "path": "backend/src/@app/tools/assistant-usage/domain/tools-assistant-usage.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:bb40614328f5f5085611d44ec1e29026f9f7087f",
+      "path": "backend/src/@app/tools/assistant-usage/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:ad845fd1d01f1149628df59769129b57ec547e91",
+      "path": "backend/src/@app/tools/assistant-usage/index.ts"
+    },
+    {
+      "integrity": "sha1:da62c014036cd6ce560e73f892434a00482b8de1",
+      "path": "backend/src/@app/tools/assistant-usage/infrastructure/drizzle/tools-drizzle-assistant-usage.repository.ts"
+    },
+    {
+      "integrity": "sha1:24cac4f135ae0d25fb8d38b7d0a0f77f7d08b025",
+      "path": "backend/src/@app/tools/assistant-usage/infrastructure/drizzle/tools-drizzle-assistant-usage.schema.ts"
+    },
+    {
+      "integrity": "sha1:cbee356addcd442607d29af380491bc7a9969bd8",
+      "path": "backend/src/@app/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:2ce66baa119c3903396e3d3a84a40959794aa721",
+      "path": "backend/src/@api/tools/tools.module.ts"
+    },
+    {
+      "integrity": "sha1:6f1a7fa235159f35c4d6a489a99544f524e75a30",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-count-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:f1ef91d974d015647350a01feac108f1e48786ce",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-find-assistant-usage-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:cd10c3c2756bcc2593659dcff66669c764bce34a",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-find-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:255275335cb97ccf09cd3bd1abf9645b1e0f6f86",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-get-assistant-usages.controller.ts"
+    },
+    {
+      "integrity": "sha1:b67a586d88ff888a7546b3d6c3e4b2034bf995b9",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-max-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:1bc058a1236352d7b65dc00e45effcd215948e8c",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-min-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:33edbbafde404cf77dfaf61d4fac3c13a7466211",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-paginate-assistant-usages.controller.ts"
+    },
+    {
+      "integrity": "sha1:05650b0741a3166a4541447b0d0101c90e6697aa",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-sum-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:f5f467aca597102326b360cc59310693ef6389d6",
+      "path": "backend/src/@api/tools/assistant-usage/dto/tools-assistant-usage.dto.ts"
+    },
+    {
+      "integrity": "sha1:c8e107de209a897f82bd9c852c10fa636b8b7c9d",
+      "path": "backend/src/@api/tools/assistant-usage/dto/tools-update-assistant-usage-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:3d4db4a15722ed64cc4b68f2a882a06596a6ad9e",
+      "path": "backend/src/@api/tools/assistant-usage/dto/tools-update-assistant-usages.dto.ts"
+    },
+    {
+      "integrity": "sha1:0771f6a5d3b450c71ca58664975e58c75a61fd01",
+      "path": "backend/src/@api/tools/assistant-usage/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:0ed153e6c7b6ea3e3c45d734c581863afc8879ea",
+      "path": "backend/src/@api/tools/assistant-usage/graphql/tools-assistant-usage.graphql"
+    },
+    {
+      "integrity": "sha1:544d0b0e019c1dac8a5cc9d8c679f6ec9ded3f70",
+      "path": "backend/src/@api/tools/assistant-usage/index.ts"
+    },
+    {
+      "integrity": "sha1:8a8557661279bfbc7f6b3166c8b3925b3db90273",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-count-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5c9510aee61113cea548b89c9c583851b0e91a0d",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-find-assistant-usage-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:86c9fe7de518804c9db737712329c29e6bb10c41",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-find-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d0ec28e99fb8283053133957a1e4b7fb746a1ec5",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-get-assistant-usages.resolver.ts"
+    },
+    {
+      "integrity": "sha1:478b2030cb2340ef7022f8117b8f414ff02f5548",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-max-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f98b7a51d7c6b4cfdcda39873fbe80c5857a9205",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-min-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2b30e8da027614a8cac01af7d1ce261a2e1cb166",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-paginate-assistant-usages.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cd4199952cc0713cb35131e72b1180ec41a1042a",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-sum-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:88c4482d41271a6bab34726ce3d0dc1502d685d2",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-ask-assistant-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:c3a9046c15057d14403a8a9281faf4a18d06c1a1",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-ask-assistant-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:589c992a1b1f8c487ea59ab2df7e9fcf4aa59736",
+      "path": "backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.ts"
+    },
+    {
+      "integrity": "sha1:4a1947a52fcaafeba73f9b96d1f9f7b781597447",
+      "path": "backend/src/@api/tools/assistant-usage/controllers/tools-get-assistant-status-assistant-usage.controller.ts"
+    },
+    {
+      "integrity": "sha1:0dbfeeeac30623e9be68c8c5e3655af348cb8d6b",
+      "path": "backend/src/@api/tools/assistant-usage/resolvers/tools-get-assistant-status-assistant-usage.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b66973be60c54f7a2b94694c512f0e75fccbb956",
+      "path": "backend/src/@app/tools/assistant-usage/application/get-assistant-status/tools-get-assistant-status-assistant-usage.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

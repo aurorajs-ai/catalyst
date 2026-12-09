@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import {
   bigint,
@@ -46,13 +46,14 @@ export const businessPartnerPortalPurchaseInvoiceHeaderTable = pgTable(
     receivedDate: date('received_date', { mode: 'string' }),
     dueDate: date('due_date', { mode: 'string' }),
     stateId: uuid('state_id').notNull(),
+    erpStatusId: uuid('erp_status_id'),
     isDuplicateForced: boolean('is_duplicate_forced').notNull().default(false),
+    isDoubtResolved: boolean('is_doubt_resolved').notNull().default(false),
     issues: varchar('issues').array().notNull().default([]),
     stepTwoDiscrepancies: jsonb('step_two_discrepancies').notNull().default([]),
     subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
     taxAmount: numeric('tax_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     hasManualTaxAmounts: boolean('has_manual_tax_amounts').notNull().default(false),
-    discountAmount: numeric('discount_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     totalAmount: numeric('total_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     paidAmount: numeric('paid_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     currencyCode: char('currency_code', { length: 3 }),

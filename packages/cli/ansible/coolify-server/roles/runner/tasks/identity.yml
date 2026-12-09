@@ -1,0 +1,182 @@
+# The runner of one deploy identity. `runner` is the loop item: identity, account, name, repo_url.
+# Check mode never downloads, unpacks or registers: it reads what exists and reports each missing
+# piece as drift through a debug task marked changed, so `provision audit` needs no token.
+
+- name: Read the runner account of {{ runner.identity }}
+  ansible.builtin.command: getent passwd {{ runner.account }}
+  register: runner_account_read
+  check_mode: false
+  changed_when: false
+  failed_when: false
+
+# Locked password, no sudo, and no supplementary group at all: the docker group is root-equivalent.
+# An empty `groups` also removes a membership someone added by hand.
+- name: Create the runner account of {{ runner.identity }}
+  ansible.builtin.user:
+    name: "{{ runner.account }}"
+    comment: "Catalyst runner {{ runner.identity }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "/opt/catalyst-runner/{{ runner.identity }}"
+    create_home: false
+    password_lock: true
+    groups: ''
+    append: false
+
+# The account does not exist yet in check mode on a fresh server: the user task above is the drift.
+- name: Create the runner directory of {{ runner.identity }}
+  ansible.builtin.file:
+    path: "/opt/catalyst-runner/{{ runner.identity }}"
+    state: directory
+    owner: "{{ runner.account }}"
+    group: "{{ runner.account }}"
+    mode: '0700'
+  when: not ansible_check_mode or runner_account_read.rc == 0
+
+- name: Look for the unpacked runner of {{ runner.identity }}
+  ansible.builtin.stat:
+    path: "/opt/catalyst-runner/{{ runner.identity }}/config.sh"
+  register: runner_unpacked
+
+- name: Download the pinned runner release
+  ansible.builtin.get_url:
+    url: "https://github.com/actions/runner/releases/download/v{{ actions_runner_version }}/actions-runner-linux-{{ runner_arch }}-{{ actions_runner_version }}.tar.gz"
+    dest: "/var/cache/catalyst-actions-runner-{{ actions_runner_version }}-{{ runner_arch }}.tar.gz"
+    checksum: "sha256:{{ actions_runner_sha256[runner_arch] }}"
+    owner: root
+    group: root
+    mode: '0644'
+  when: not ansible_check_mode and not runner_unpacked.stat.exists
+
+# Inside the identity directory every file operation runs AS the runner account. Any job on the
+# runner controls that tree and can plant symlinks in it: root unpacking or copying there would write
+# or read through them (an arbitrary root write, or /etc/shadow copied into a readable file). `env -i`
+# keeps the secrets of the run out of the account's processes, which any job could read in /proc.
+- name: Unpack the runner of {{ runner.identity }}
+  ansible.builtin.command:
+    argv:
+      - env
+      - -i
+      - PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      - setpriv
+      - --reuid={{ runner.account }}
+      - --regid={{ runner.account }}
+      - --init-groups
+      - --
+      - tar
+      - --no-overwrite-dir
+      - -xzf
+      - /var/cache/catalyst-actions-runner-{{ actions_runner_version }}-{{ runner_arch }}.tar.gz
+      - -C
+      - /opt/catalyst-runner/{{ runner.identity }}
+    creates: "/opt/catalyst-runner/{{ runner.identity }}/config.sh"
+  when: not ansible_check_mode
+
+# What `svc.sh install` would do. Only when missing: it keeps the copy the runner's own self-update writes.
+- name: Place the runner service script of {{ runner.identity }}
+  ansible.builtin.command:
+    argv:
+      - env
+      - -i
+      - PATH=/usr/sbin:/usr/bin:/sbin:/bin
+      - setpriv
+      - --reuid={{ runner.account }}
+      - --regid={{ runner.account }}
+      - --init-groups
+      - --
+      - install
+      - -m
+      - '0755'
+      - /opt/catalyst-runner/{{ runner.identity }}/bin/runsvc.sh
+      - /opt/catalyst-runner/{{ runner.identity }}/runsvc.sh
+    creates: "/opt/catalyst-runner/{{ runner.identity }}/runsvc.sh"
+  when: not ansible_check_mode
+
+- name: Look for the registration of {{ runner.identity }}
+  ansible.builtin.stat:
+    path: "/opt/catalyst-runner/{{ runner.identity }}/.runner"
+  register: runner_registered
+
+# The token is read by the shell from the environment of the playbook run, never from a lookup or
+# an `environment:` entry (both would put it in a module argument). The builtin printf writes it to
+# a pipe; `env -i` starts the runner account's process without the run's environment (which holds
+# every other secret of the run, readable by any job of the account in /proc), and that process
+# reads the token from the pipe into ACTIONS_RUNNER_INPUT_TOKEN, the only variable config.sh needs.
+# The token is in no argument list. A failure is censored by no_log and replaced by a message that
+# names the environment.
+- name: Register the runner of {{ runner.identity }}
+  when: not ansible_check_mode and not runner_registered.stat.exists
+  block:
+    - name: Run the runner registration
+      ansible.builtin.shell: >-
+        printf '%s\n' "$CATALYST_RUNNER_TOKEN" |
+        env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin
+        HOME={{ ('/opt/catalyst-runner/' ~ runner.identity) | quote }}
+        setpriv --reuid={{ runner.account | quote }} --regid={{ runner.account | quote }} --init-groups --
+        /bin/sh -c 'IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && exec ./config.sh "$@"' config
+        --unattended --url {{ runner.repo_url | quote }}
+        --name {{ runner.name | quote }} --labels {{ runner.name | quote }} --work _work --replace
+      args:
+        chdir: "/opt/catalyst-runner/{{ runner.identity }}"
+      no_log: true
+      changed_when: true
+  rescue:
+    - name: Report the failed runner registration of {{ runner.identity }}
+      ansible.builtin.fail:
+        msg: >-
+          The runner of environment {{ runner.identity.split('.')[1] }} ({{ runner.identity }}) could not be
+          registered. Possible causes: the registration token expired or is invalid (a new catalyst
+          provision --env {{ runner.identity.split('.')[1] }} requests a new one); the server has no outbound
+          HTTPS to the GitHub hosts listed in the Runner contract of packages/cli/ansible/README.md; or
+          project.repo is not reachable with that token.
+
+- name: Report a runner that is not installed in check mode
+  ansible.builtin.debug:
+    msg: The runner of {{ runner.identity }} is not installed.
+  when: ansible_check_mode and not runner_unpacked.stat.exists
+  changed_when: true
+
+- name: Report a runner that is not registered in check mode
+  ansible.builtin.debug:
+    msg: The runner of {{ runner.identity }} is not registered.
+  when: ansible_check_mode and not runner_registered.stat.exists
+  changed_when: true
+
+- name: Create the runner service drop-in directory of {{ runner.identity }}
+  ansible.builtin.file:
+    path: "/etc/systemd/system/catalyst-runner@{{ runner.identity }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Set the account of the runner service of {{ runner.identity }}
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/catalyst-runner@{{ runner.identity }}.service.d/account.conf"
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Service]
+      User={{ runner.account }}
+  register: runner_dropin
+  notify: Reload systemd for the runner units
+
+# The unit and its drop-in must be known to systemd before the service is enabled.
+- name: Reload systemd now
+  ansible.builtin.meta: flush_handlers
+
+- name: Look for the registration of {{ runner.identity }} once more
+  ansible.builtin.stat:
+    path: "/opt/catalyst-runner/{{ runner.identity }}/.runner"
+  register: runner_configured
+
+# Started only once registered: without `.runner` the listener exits and Restart=always loops.
+# In check mode a unit or drop-in this run would write does not exist yet, so systemd cannot find it:
+# that drift is the file written above. An existing unit is judged by systemd itself.
+- name: Enable and start the runner service of {{ runner.identity }}
+  ansible.builtin.systemd:
+    name: "catalyst-runner@{{ runner.identity }}.service"
+    enabled: true
+    state: started
+  when: runner_configured.stat.exists and (not ansible_check_mode or not runner_dropin.changed)

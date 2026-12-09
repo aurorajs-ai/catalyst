@@ -25,7 +25,7 @@ const STATE = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE;
 
 export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
   invoiceId: string;
-  /** The source document was classified DOUBTFUL: the invoice must end in review. */
+  /** The source document was classified DOUBTFUL: only the failure path needs it; the routing reads it from stored data. */
   isDoubtful: boolean;
   /** `extraFields` of the OCR result. */
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
@@ -38,9 +38,10 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * that are the key of an active HEADER custom field definition are saved first (the store opens its
  * own transaction), so the listeners and the rules evaluation of the identification find them; then
  * the "purchase invoice extracted" event is emitted and awaited (client extensions complete their fields in its
- * listeners). A doubtful document, or a failed save or listener, moves the invoice from `RECEIVED`
- * to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` or `EXTRACTION_FAILED`. Otherwise it identifies, only for
- * the step 2 profile, and moves to `EXTENDING` when step 2 is needed or to `EXTRACTED`.
+ * listeners). A failed save or listener moves the invoice from `RECEIVED` to `IN_REVIEW` with
+ * `EXTRACTION_FAILED` (plus `DOUBTFUL_DOCUMENT` when the document was doubtful). Otherwise the routing
+ * identifies the supplier and moves to `EXTENDING` when step 2 is needed (always, for a doubtful
+ * document) or to `EXTRACTED`.
  *
  * Every listener of the event is invoked and awaited with `Promise.allSettled`, not `emitAsync`
  * (which rejects at the FIRST failing listener while the others still run, so the flow would
@@ -52,7 +53,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceExtractionCompletionInput {
  * handled like a failing listener: traced, and the invoice goes to review. The values of the
  * POSITION definitions are not saved here: a line value is the extension's job (PRD F5).
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-044
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-072
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
@@ -110,19 +111,17 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService {
 
     // The system moves the invoice: the mover runs the automatic mode, so no role is checked.
     // Only a person can clear these two issues, so they are written in the move itself.
-    const issues = [
-      ...(isDoubtful ? [ISSUE.DOUBTFUL_DOCUMENT] : []),
-      ...(persistFailure || failures.length > 0 ? [ISSUE.EXTRACTION_FAILED] : []),
-    ];
-
-    if (issues.length > 0) {
+    if (persistFailure || failures.length > 0) {
       await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW, undefined, undefined, {
-        invoiceChanges: { issues },
+        invoiceChanges: {
+          issues: [...(isDoubtful ? [ISSUE.DOUBTFUL_DOCUMENT] : []), ISSUE.EXTRACTION_FAILED],
+        },
       });
       return;
     }
 
-    // Identifies for the step 2 profile, decides step 2 and moves to EXTENDING or EXTRACTED.
+    // Identifies, decides step 2 and moves to EXTENDING or EXTRACTED; a doubtful document always
+    // goes to EXTENDING, with or without a supplier.
     await this.routingService.main({
       invoiceId,
       fromStateCode: STATE.RECEIVED,

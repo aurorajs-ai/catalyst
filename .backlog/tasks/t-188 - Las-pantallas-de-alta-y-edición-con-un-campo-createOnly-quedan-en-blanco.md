@@ -88,7 +88,7 @@ created: 2026-09-24 17:07
 error_max_turns
 Rama: task/T-188
 Log: .backlog/.dispatch/T-188/intento-1/run.log
-Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta, packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta, packages/cli/test/codegen/frontend/create-only-field-form.test.ts, packages/cli/test/codegen/frontend/custom-field-value-form.test.ts, packages/cli/test/helpers/typecheck-rendered-frontend.ts, packages/cli/test/codegen/frontend/__fixtures__/cliter/iam/create-only-table-i18n.aurora.yaml
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta, packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta, packages/cli/test/codegen/frontend/create-only-field-form.test.ts, packages/cli/test/codegen/frontend/custom-field-value-form.test.ts, packages/cli/test/helpers/typecheck-rendered-frontend.ts, packages/cli/test/codegen/frontend/__fixtures__/blueprint/iam/create-only-table-i18n.aurora.yaml
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 

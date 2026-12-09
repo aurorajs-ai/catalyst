@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { FixtureSumCustomFieldChildService } from '@app/fixture/custom-field-child/application/sum/fixture-sum-custom-field-child.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting
+ * @source blueprint/reporting
  */
 import { defineRelations } from 'drizzle-orm';
 

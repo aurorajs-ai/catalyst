@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 import { AutomationPaginateRulesEngineFieldsHandler } from '@app/automation/rules-engine-field/index.js';
 import { Auth } from '@aurora/decorators/index.js';

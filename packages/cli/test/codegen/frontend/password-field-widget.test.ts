@@ -18,7 +18,7 @@
  *   (i-new) form component emits a stable `passwordRules` member (OnPush-safe).
  *   (j-new) strength meter binds [password]="signalForm.<prop>().value()" (Signal Forms read).
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/credential.aurora.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/credential.module.yaml`
  * (a minimal IamCredential schema with `name: varchar` + `password: password`).
  *
  * Run: pnpm exec mocha --forbid-only "test/codegen/frontend/password-field-widget.test.ts"
@@ -166,7 +166,7 @@ describe('frontend codegen — password-field widget: <aurora-password-input> em
 
     it('(h) does NOT import HlmInputImports solely for the password field (component encapsulates hlmInput)', () => {
       withFixturesCwd(() => {
-        // credential.aurora.yaml has ONLY `name: varchar` + `password: password`.
+        // credential.module.yaml has ONLY `name: varchar` + `password: password`.
         // `name` is varchar → still contributes to hasInputField via the
         // ['varchar', 'char', 'int', ...] list, so HlmInputImports will appear
         // from varchar. We need a password-only fixture for this negative gate.

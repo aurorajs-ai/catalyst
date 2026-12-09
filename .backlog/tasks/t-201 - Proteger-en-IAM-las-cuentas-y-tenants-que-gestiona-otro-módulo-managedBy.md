@@ -32,8 +32,8 @@ Decisiones ya tomadas: un único campo `managedBy` en lugar de `isChild` + `pare
 Test command: pnpm --filter aurora-back test src/@app/iam/
 
 Files to touch:
-- cliter/iam/account.aurora.yaml
-- cliter/iam/tenant.aurora.yaml
+- blueprint/iam/account.aurora.yaml
+- blueprint/iam/tenant.aurora.yaml
 - backend/src/@app/iam/account/
 - backend/src/@app/iam/tenant/
 - backend/src/@api/iam/account/
@@ -66,7 +66,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios de aceptación (rama task/T-201):
-- #1: managedBy (varchar(64), admite nulo, readOnly) en cliter/iam/account.aurora.yaml y tenant.aurora.yaml; migración 20260925203016_add-iam-managed-by (dos ADD COLUMN "managed_by"); pnpm db:check sin deriva.
+- #1: managedBy (varchar(64), admite nulo, readOnly) en blueprint/iam/account.aurora.yaml y tenant.aurora.yaml; migración 20260925203016_add-iam-managed-by (dos ADD COLUMN "managed_by"); pnpm db:check sin deriva.
 - #2: e2e Scenario 9 de business-partner-portal-iam-provisioning.e2e-spec.ts (managed_by = business-partner-portal en tenant y cuenta); comprobado en desarrollo el 2026-09-27 con el partner NIKE y el contacto mike@nike.com.
 - #3: bloqueo en los 8 handlers de @app (por id y masivos) con tests unitarios y prueba de mutación; e2e Scenario 9 (409 en las cuatro mutaciones por id, también con constraint.aggregation); judgment-day APPROVED en dos rondas.
 - #4: e2e Scenario 9 (renombrar y borrar el partner siguen funcionando), Scenarios 3, 4 y 7 sobre registros gestionados.

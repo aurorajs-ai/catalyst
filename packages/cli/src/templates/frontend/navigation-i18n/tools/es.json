@@ -1,12 +1,18 @@
 {
+  "Assistant": "Asistente",
+  "AssistantConversations": "Conversaciones",
+  "AssistantUsagePolicies": "Políticas de uso",
+  "AssistantUsages": "Consumo",
   "CustomFieldDefinitions": "Campos",
   "CustomFieldEntities": "Entidades",
   "CustomFieldGroups": "Grupos",
   "CustomFieldOptions": "Opciones",
   "CustomFields": "Campos",
+  "FileStorages": "Almacenamiento",
   "KeyValues": "Clave-Valor",
   "Mailboxes": "Mailboxes",
   "Migrations": "Migraciones",
   "Procedures": "Procedures",
+  "TableViews": "Vistas de tabla",
   "Tools": "Herramientas"
 }

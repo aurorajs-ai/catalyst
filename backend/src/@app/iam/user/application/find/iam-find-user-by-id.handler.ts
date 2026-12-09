@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 import { IamUser } from '@api/graphql.js';
 import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service.js';

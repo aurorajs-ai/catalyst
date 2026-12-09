@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -75,6 +75,7 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
     dApplicationCodes
     dPermissions
     dTenants
+    dAncestorTenants
     hasAddChildTenants
     meta
     roles {
@@ -200,6 +201,10 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
       email
       username
       dPermissions
+      tenants {
+        id
+        name
+      }
       user {
         id
         name

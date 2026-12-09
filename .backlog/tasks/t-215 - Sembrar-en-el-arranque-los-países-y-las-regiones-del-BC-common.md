@@ -32,7 +32,7 @@ Test command: pnpm --filter aurora-back test src/@app/common/shared/
 Files to touch:
 - backend/src/@app/common/shared/
 - backend/src/@api/common/common.module.ts
-- cliter/fiscal/CONTEXT.md
+- blueprint/fiscal/CONTEXT.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -40,7 +40,7 @@ Files to touch:
 - [x] #1 Un seeder en backend/src/@app/common/shared/ crea al arrancar los países y las regiones de common.seed.ts que falten, y nunca modifica una fila existente
 - [x] #2 En una base vacía, el arranque completo termina sin error y FiscalCatalogSeeder encuentra ES, PT, IT, ES-CN, PT-MA y PT-AC
 - [x] #3 Tests (TDD): primer arranque crea todo; segundo arranque no crea ni cambia nada; una fila editada se conserva
-- [x] #4 Se elimina de cliter/fiscal/CONTEXT.md la precondición de cargar la geografía a mano
+- [x] #4 Se elimina de blueprint/fiscal/CONTEXT.md la precondición de cargar la geografía a mano
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,7 +60,7 @@ Evidencia de los criterios (2026-09-28):
 - #1: CommonGeographySeeder en backend/src/@app/common/shared/services/common-geography.seeder.ts, registrado a mano en common.module.ts. Por decision del propietario (nota anterior) siembra solo con la tabla vacia, dos puertas independientes, una transaccion cada una; nunca modifica una fila.
 - #2: arranque real sobre una base sin filas de negocio (esquema copiado de la base dev; una base virgen no arranca por la limitacion documentada de la migracion baseline): 248 paises, 1240 traducciones, 3332 regiones y catalogo fiscal 5/9/84/279. Segundo arranque sin cambios. Base temporal borrada.
 - #3: common-geography.seeder.spec.ts con totales literales (5 llamadas de 248 filas, idioma fijado por el nombre de Espana en cada idioma, 1 llamada de 3332 regiones), tabla con datos no crea nada, puertas independientes, error que se propaga para el rollback.
-- #4: cliter/fiscal/CONTEXT.md sin la precondicion manual; cliter/common/CONTEXT.md con la seccion Geography seed.
+- #4: blueprint/fiscal/CONTEXT.md sin la precondicion manual; blueprint/common/CONTEXT.md con la seccion Geography seed.
 Comando declarado: pnpm --filter aurora-back test src/@app/common/shared/, 11 tests en verde. test:packager 264/0.
 
 ## Registro de ejecución

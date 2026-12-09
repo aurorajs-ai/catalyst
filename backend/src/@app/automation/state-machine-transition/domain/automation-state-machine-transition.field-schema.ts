@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
 import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
@@ -8,7 +8,7 @@ import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineTransition, derived from cliter/automation/state-machine-transition.aurora.yaml.
+ * Field schema for AutomationStateMachineTransition, derived from blueprint/automation/state-machine-transition.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineTransitionFieldSchema: FieldSchema[] = [

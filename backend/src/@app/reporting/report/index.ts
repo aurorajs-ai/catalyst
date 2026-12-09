@@ -1,11 +1,16 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  ReportingCreateReportPayload,
+  ReportingUpdateReportByIdPayload,
+  ReportingUpdateReportsPayload,
+} from './application/reporting-report.payload-types.js';
 export { ReportingDrizzleReportRepository } from './infrastructure/drizzle/reporting-drizzle-report.repository.js';
 export { reportingReportTable } from './infrastructure/drizzle/reporting-drizzle-report.schema.js';
 

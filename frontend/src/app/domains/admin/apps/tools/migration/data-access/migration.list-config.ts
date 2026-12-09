@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './migration.graphql';
 

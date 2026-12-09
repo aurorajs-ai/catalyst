@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.rules-engine-field.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -35,6 +36,7 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'entityId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -47,6 +49,7 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -59,6 +62,7 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -69,6 +73,11 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.rules-engine-field.ValueType') ?? 'ValueType',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+        i18nPrefix: 'automation.rules-engine-field.ValueType',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -82,6 +91,7 @@ export const getRulesEngineFieldStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.rules-engine-field.IsLine') ?? 'IsLine',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },

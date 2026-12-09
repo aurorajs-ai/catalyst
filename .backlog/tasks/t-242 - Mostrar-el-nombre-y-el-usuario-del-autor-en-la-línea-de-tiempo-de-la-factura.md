@@ -33,8 +33,8 @@ Hecho cuando: cada fila de la línea de tiempo que hizo una persona muestra su n
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/**/*.spec.ts --watch=false
 
 Files to touch:
-- cliter/automation/state-machine-history.aurora.yaml
-- cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+- blueprint/automation/state-machine-history.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-trace.aurora.yaml
 - backend/src/@app/automation/state-machine-history/
 - backend/src/@api/automation/state-machine-history/
 - backend/src/@app/automation/automation.relations.ts

@@ -16,6 +16,9 @@
   //   childAggregateNamesPascal  pascal plural for i18n key
   //   fkField               FK property name on the child
   //   parentIdExpr          Angular expression for the parent id signal call
+  // Optional it.inTab: true when the section is projected into a form
+  // relation tab (widget.tab) — the tab panel provides the spacing, so the
+  // card drops its `mt-4`.
   //
   // The partial assumes the detail shell already declared parentId as a
   // signal reachable in the template scope.
@@ -23,7 +26,9 @@
 _%>
       @if (mode() === 'edit') {
         <section
+<% if (!it.inTab) { -%>
           class="mt-4"
+<% } -%>
           hlmCard
         >
           <div hlmCardHeader>

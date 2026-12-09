@@ -254,6 +254,21 @@ describe('provision', () => {
         },
       };
       const cicd: CiCdPort = {
+        async createRunnerRegistrationToken() {
+          spies.cicdCalls.push('createRunnerRegistrationToken');
+          return 'registration-token';
+        },
+        async deleteRunner() {
+          spies.cicdCalls.push('deleteRunner');
+        },
+        async deleteVariables() {
+          spies.cicdCalls.push('deleteVariables');
+        },
+        async findRunnerByName() {
+          spies.cicdCalls.push('findRunnerByName');
+          // eslint-disable-next-line unicorn/no-useless-undefined -- the port answers undefined when no runner matches
+          return undefined;
+        },
         async listSecretNames() {
           spies.cicdCalls.push('listSecretNames');
           return [];
@@ -285,7 +300,7 @@ describe('provision', () => {
         decrypt: () => options.decrypted ?? 'APP_CORS_ORIGIN=https://app.example.com\n',
         env: env as NodeJS.ProcessEnv,
         generateDeployKey: (environment) => deployKeyFromSeed(Buffer.alloc(32, 1), environment),
-        readOauth: () => ({ generated: false, privateKey: 'PRIV', publicKey: 'PUB' }),
+        readOauth: () => ({ privateKey: 'PRIV', publicKey: 'PUB' }),
         resolveKeyFile: () => '/keys/age.txt',
       };
 

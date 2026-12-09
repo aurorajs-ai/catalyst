@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import {
   IamAccount,
@@ -18,6 +18,7 @@ import {
   iamCallerManagedBy,
   iamCreatePermissionsFromRoles,
   IamPermissions,
+  iamResolveAccountAncestorTenants,
   iamResolveAccountTenants,
 } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
@@ -56,7 +57,9 @@ export class IamCreateAccountHandler {
   ) {}
 
   /**
-   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-012 — dApplicationCodes/dPermissions/dTenants/dAncestorTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-015 — dTenants and dAncestorTenants are derived from the direct tenants.
+   * @rule BR-IAM-ACCOUNT-023 — dAncestorTenants comes from the shared ancestor walk, never from the client.
    * @rule BR-IAM-ACCOUNT-014 — managedBy is written from meta.managedBy (or null), never from the client.
    */
   @EmitEvent('iam.account.created')
@@ -140,15 +143,15 @@ export class IamCreateAccountHandler {
     // membership: turning hasAddChildTenants off would never shrink it back, and a tenant moved
     // to another branch later would never be removed.
     const incomingTenantIds = (payload.tenantIds ?? []).filter((id): id is string => Boolean(id));
-    const tenants =
-      payload.hasAddChildTenants && incomingTenantIds.length > 0
-        ? await this.getTenantsService.main()
-        : [];
+    // The tenant rows serve both derivations (descendants for `dTenants`, ancestors for
+    // `dAncestorTenants`), so they are read whenever there is a direct tenant, whatever the flag.
+    const tenants = incomingTenantIds.length > 0 ? await this.getTenantsService.main() : [];
     const resolvedTenantIds = iamResolveAccountTenants(
       incomingTenantIds,
       tenants,
       Boolean(payload.hasAddChildTenants),
     );
+    const resolvedAncestorTenantIds = iamResolveAccountAncestorTenants(incomingTenantIds, tenants);
     // #endregion
 
     // #region escalation checks (role + tenant scope)
@@ -212,6 +215,7 @@ export class IamCreateAccountHandler {
       dApplicationCodes: computedApplicationCodes,
       dPermissions: computedPermissions,
       dTenants: resolvedTenantIds,
+      dAncestorTenants: resolvedAncestorTenantIds,
       managedBy: iamCallerManagedBy(handlerMeta) ?? null,
     };
 

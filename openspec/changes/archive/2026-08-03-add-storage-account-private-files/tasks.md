@@ -52,5 +52,5 @@
 
 ## 11. Post-archive
 
-- [ ] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize `BR-BPP-SUPPLIER-DOCUMENT` (supplier-document files are always private, read via short-TTL signed URL) into `cliter/business-partner-portal/business-rules/supplier-document.md`.
+- [ ] 11.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize `BR-BPP-SUPPLIER-DOCUMENT` (supplier-document files are always private, read via short-TTL signed URL) into `blueprint/business-partner-portal/business-rules/supplier-document.md`.
 </content>

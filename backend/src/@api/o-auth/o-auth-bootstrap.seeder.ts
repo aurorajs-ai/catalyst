@@ -111,7 +111,6 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
         code: BOOTSTRAP_OAUTH_APP_CODE,
         name: 'Aurora',
         tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
-        isMaster: true,
         clientIds: [],
       },
       handlerMeta,

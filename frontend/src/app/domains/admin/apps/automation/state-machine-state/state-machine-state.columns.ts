@@ -1,8 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationStateMachineState } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -20,6 +20,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.state-machine-state.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -35,6 +36,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'machineId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -50,6 +52,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'categoryId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -62,18 +65,25 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'name',
-      id: 'name',
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.translatedLocales,
+        ),
+      id: 'nameI18nSearchText',
       size: 300,
       minSize: 160,
       label: () => translator?.translate('automation.state-machine-state.Name') ?? 'Name',
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -86,6 +96,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -96,6 +107,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.state-machine-state.IsInitial') ?? 'IsInitial',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -106,6 +118,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.state-machine-state.IsMinimum') ?? 'IsMinimum',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -116,6 +129,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.state-machine-state.Sort') ?? 'Sort',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

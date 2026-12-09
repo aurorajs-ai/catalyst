@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthClient, derived from cliter/o-auth/client.aurora.yaml.
+ * Field schema for OAuthClient, derived from blueprint/o-auth/client.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthClientFieldSchema: FieldSchema[] = [

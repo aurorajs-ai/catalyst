@@ -27,7 +27,7 @@ RULE ID UPDATED. This task was written against HR-BARRELS-003, which commit `427
 
 Hygiene, not a blocker. The close runs the barrels linter scoped to the attempt's own changed files, and HR-BARRELS-004 is `informational` severity (exit 2), which the close treats as ADVISORY — it never fails an attempt. The acceptance criteria below are the only real gate.
 
-The fix per finding: export the asset from the target module's `index.ts` (or from a bounded sub-barrel), then import through it. Case 4 of HR-BARRELS-004 in `cliter/harness-rules/barrels.md`.
+The fix per finding: export the asset from the target module's `index.ts` (or from a bounded sub-barrel), then import through it. Case 4 of HR-BARRELS-004 in `blueprint/harness-rules/barrels.md`.
 
 WATCH FOR IMPORT CYCLES. A module barrel executes whole at runtime, so widening one can pull a supplier's services into a consumer's module graph — the failure HR-MODGRAPH-001 and HR-BARRELS-002 exist to prevent. Where the root barrel would drag too much, add a bounded sub-barrel instead (the `@aurora/modules/authentication/domain/ports` precedent).
 

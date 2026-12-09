@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:502f208a6577cfdf94cf1817cd5b6cfc80d4b434",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/procedure.columns.ts"
+    },
+    {
+      "integrity": "sha1:17f22a0a517ae15771fac1bb1898559fb9fb8c5d",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:d1ae37f77bbcf8b55d2d2be87b5e0f8ee73dcdaf",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.graphql.ts"
+    },
+    {
+      "integrity": "sha1:1ca02f021336f56ab6217c0b8fafbb8c0ae0e6e7",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.list-config.ts"
+    },
+    {
+      "integrity": "sha1:297612df3f3c3ed8f639f3f93ec974c51f7e21f9",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/procedure.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:6e3d2cc3186a1b069bbba96c6d7bf3eb09459eee",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:39b056d5c12d0b963aa49709d1d536e30b6e75fa",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:ccf6cf2a973d86f8e1bd1cf37bdebd4ae335d6e7",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-form.component.ts"
+    },
+    {
+      "integrity": "sha1:3f9a2de5d7241b9faeca0d7b9aab564a02d17c8d",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:4390f44f79a6799ac482e566664dc2198370f96f",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1a583634e67fbbe5627b1e099f248f77fbc53460",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/index.ts"
+    },
+    {
+      "integrity": "sha1:826032c7b8a04d2e667ad25198d4b5e30240c994",
+      "path": "frontend/src/app/domains/admin/apps/tools/procedure/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

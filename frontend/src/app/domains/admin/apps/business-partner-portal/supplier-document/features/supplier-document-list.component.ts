@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  *
  * #region customizations
  * Extended (not regenerated) with the upload dialog + validate/reject/recover
@@ -8,6 +8,9 @@
  * `supplier-document-reject-dialog.component.ts`, and
  * `supplier-document-list-actions-cell.component.ts` for the pieces wired
  * here.
+ * The inbox shows five columns only (`getSupplierDocumentListColumns`), has no create button
+ * (documents are born by upload or reception channel, BR-BPP-SUPPLIER-DOCUMENT-009) and opens a
+ * read-only detail dialog from the row's "View" action.
  * #endregion
  */
 import {
@@ -18,11 +21,13 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   CurrentAccountService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -40,22 +45,26 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCloudUpload, lucidePlus } from '@ng-icons/lucide';
+import { lucideCloudUpload } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalLegalEntity,
-  type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import {
   mutateRecoverSupplierDocument,
   mutateRejectSupplierDocument,
@@ -63,7 +72,9 @@ import {
 } from '../data-access/supplier-document-actions.fetcher';
 import { SUPPLIER_DOCUMENT_LIST_CONFIG } from '../data-access/supplier-document.list-config';
 import { getSupplierDocumentStandaloneColumns } from '../supplier-document.columns';
+import { SupplierDocumentDetailDialogComponent } from './supplier-document-detail-dialog.component';
 import { SupplierDocumentListActionsCell } from './supplier-document-list-actions-cell.component';
+import { getSupplierDocumentListColumns } from './supplier-document-list.columns';
 import { SupplierDocumentRejectDialogComponent } from './supplier-document-reject-dialog.component';
 import {
   SupplierDocumentUploadDialogComponent,
@@ -77,11 +88,11 @@ type PendingConfirmAction = {
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -91,9 +102,10 @@ type PendingConfirmAction = {
     ProgressUploader,
     SupplierDocumentUploadDialogComponent,
     SupplierDocumentRejectDialogComponent,
+    SupplierDocumentDetailDialogComponent,
   ],
   providers: [
-    provideIcons({ lucidePlus, lucideCloudUpload }),
+    provideIcons({ lucideCloudUpload }),
     provideTranslocoScope('business-partner-portal'),
   ],
   host: { class: 'block' },
@@ -102,7 +114,10 @@ type PendingConfirmAction = {
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.supplier-document.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideCloudUpload"
@@ -114,11 +129,20 @@ type PendingConfirmAction = {
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           @if (canUpload()) {
             <button
@@ -136,24 +160,16 @@ type PendingConfirmAction = {
               </span>
             </button>
           }
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('business-partner-portal.supplier-document.SupplierDocument') }}
-            </span>
-          </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.supplier-document.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -168,8 +184,9 @@ type PendingConfirmAction = {
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('business-partner-portal.supplier-document.NoSupplierDocumentsFound')"
+        data-tour="business-partner-portal.supplier-document.table"
       />
 
       <!-- Pagination -->
@@ -182,6 +199,13 @@ type PendingConfirmAction = {
         (uploadStarted)="uploadDialogOpen.set(false)"
         (uploaded)="onUploaded($event)"
         (cancel)="uploadDialogOpen.set(false)"
+      />
+
+      <!-- Detail dialog (read-only) -->
+      <au-supplier-document-detail-dialog
+        [open]="detailDialogOpen()"
+        [document]="detailTarget()"
+        (cancel)="detailDialogOpen.set(false)"
       />
 
       <!-- Reject dialog -->
@@ -276,7 +300,6 @@ type PendingConfirmAction = {
 export default class SupplierDocumentListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly account = inject(CurrentAccountService);
   private readonly injector = inject(Injector);
@@ -287,11 +310,12 @@ export default class SupplierDocumentListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.supplierDocument.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalSupplierDocument>;
+        pagination: DataTableData<BusinessPartnerPortalSupplierDocument> | undefined;
+        workingState: ResolvedWorkingState;
         legalEntityOptions: BusinessPartnerPortalLegalEntity[];
-        purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
       }
     | undefined;
 
@@ -299,11 +323,14 @@ export default class SupplierDocumentListComponent {
   private readonly baseColumns = getSupplierDocumentStandaloneColumns({
     translator: this.transloco,
   });
-  protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
-  protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
-  protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
-  private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relations = getRelationsNode(this.baseColumns);
+  // Toolbar helpers read the five inbox columns, not the ~30 generated ones: a filter or toggle for
+  // a column the table does not have would do nothing.
+  private readonly listColumns = getSupplierDocumentListColumns(this.baseColumns);
+  protected readonly filterableColumns = () => getFilterableColumns(this.listColumns);
+  protected readonly exportableColumns = () => getExportableColumns(this.listColumns);
+  protected readonly toggleableColumns = () => getToggleableColumns(this.listColumns);
+  private readonly searchColumns = getSearchableColumnIds(this.listColumns);
+  private readonly relations = getRelationsNode(this.listColumns);
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalSupplierDocument>[] = [
     {
       id: 'actions',
@@ -315,8 +342,8 @@ export default class SupplierDocumentListComponent {
       cell: () =>
         flexRenderComponent(SupplierDocumentListActionsCell, {
           inputs: {
-            onRequestEdit: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
-              this.onEdit(supplierDocument),
+            onRequestView: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
+              this.onView(supplierDocument),
             onRequestValidate: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
               this.onRequestValidate(supplierDocument),
             onRequestReject: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
@@ -337,8 +364,21 @@ export default class SupplierDocumentListComponent {
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
     },
-    ...this.baseColumns,
+    ...this.listColumns,
   ];
+
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+  };
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.SupplierDocuments' }]);
@@ -350,7 +390,17 @@ export default class SupplierDocumentListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   // permission gates
@@ -362,6 +412,10 @@ export default class SupplierDocumentListComponent {
   protected readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>(
     this.dataResolved?.legalEntityOptions ?? [],
   );
+
+  // detail dialog state
+  protected readonly detailDialogOpen = signal(false);
+  protected readonly detailTarget = signal<BusinessPartnerPortalSupplierDocument | null>(null);
 
   // upload dialog state
   protected readonly uploadDialogOpen = signal(false);
@@ -383,8 +437,9 @@ export default class SupplierDocumentListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(supplierDocument: BusinessPartnerPortalSupplierDocument) {
-    this.router.navigate(['/business-partner-portal/supplier-document/edit', supplierDocument.id]);
+  onView(supplierDocument: BusinessPartnerPortalSupplierDocument) {
+    this.detailTarget.set(supplierDocument);
+    this.detailDialogOpen.set(true);
   }
 
   protected openUploadDialog(): void {

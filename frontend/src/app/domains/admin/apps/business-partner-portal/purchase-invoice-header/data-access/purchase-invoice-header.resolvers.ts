@@ -1,16 +1,23 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
+  CUSTOM_FIELD_COLUMN_PREFIX,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryGet,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import {
   type BusinessPartnerPortalLegalEntity,
@@ -18,10 +25,10 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { forkJoin, map, of } from 'rxjs';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from './purchase-invoice-header.detail-config';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from './purchase-invoice-header.list-config';
@@ -31,24 +38,43 @@ import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from './purchase-invoice-header.l
 export const OUTGOING_PAYMENT_METHOD_WHERE = { direction: { eq: 'OUTGOING' } } as const;
 // #endregion
 export const purchaseInvoiceHeaderListResolver: ResolveFn<{
-  pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader>;
-}> = () => {
+  pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = PURCHASE_INVOICE_HEADER_LIST_CONFIG;
-  const relations = getRelationsNode(getPurchaseInvoiceHeaderStandaloneColumns());
-  const pagination$ = queryPaginate<BusinessPartnerPortalPurchaseInvoiceHeader>(
-    queryPagination,
-    paginationKey,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
-      constraint: { relations: { customFieldValues: true } },
-    },
-  );
-  return forkJoin({ pagination: pagination$ });
+  const columns = getPurchaseInvoiceHeaderStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'businessPartnerPortal.purchaseInvoiceHeader.list',
+    metadata: buildWorkingStateMetadata(columns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+  });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<BusinessPartnerPortalPurchaseInvoiceHeader>(queryPagination, paginationKey, {
+        query,
+        constraint: where
+          ? { where, relations: { customFieldValues: true } }
+          : { relations: { customFieldValues: true } },
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 // #region customizations

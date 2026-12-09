@@ -1,0 +1,42 @@
+name: hub
+label: Hub
+kind: framework
+requires:
+  - identity
+env:
+  APP_URL: null
+backend:
+  modules: [hub]
+  aggregates:
+    hub: [app, app-account]
+  relations:
+    hubApp:
+      accounts:
+        many: iamAccount
+        from: id
+        to: id
+        through: { table: hubAppAccount, from: appId, to: accountId }
+      application: { one: oAuthApplication, from: applicationId, to: id }
+    hubAppAccount:
+      account: { one: iamAccount, from: accountId, to: id }
+  bridges:
+    providers:
+      - name: iam-bounded-context-writer
+        token: { name: IAM_BOUNDED_CONTEXT_WRITER, from: '@bridges/iam/bounded-context/index.js' }
+      - name: iam-permission-writer
+        token: { name: IAM_PERMISSION_WRITER, from: '@bridges/iam/permission/index.js' }
+      - name: o-auth-application-provisioner
+        token: { name: OAUTH_APPLICATION_PROVISIONER, from: '@bridges/o-auth/application/index.js' }
+  paths:
+    - src/@api/hub
+    - src/@app/hub
+    - src/@bridges/providers/iam-bounded-context-writer.bridge.ts
+    - src/@bridges/providers/iam-permission-writer.bridge.ts
+    - src/@bridges/providers/o-auth-application-provisioner.bridge.ts
+    - test/acceptance/hub
+frontend:
+  routes: [hub]
+  navigation: { navMain: [hub] }
+  paths:
+    - src/app/domains/admin/apps/hub
+    - public/i18n/hub

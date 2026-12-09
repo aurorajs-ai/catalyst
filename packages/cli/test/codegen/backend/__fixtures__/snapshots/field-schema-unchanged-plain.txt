@@ -1,0 +1,162 @@
+/**
+* @aurora-catalyst-generated
+* @source blueprint/catalog/item.module.yaml
+*/
+import { CatalogCategoryFieldSchema } from '@app/catalog/category/domain/index.js';
+import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for CatalogItem, derived from blueprint/catalog/item.module.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const CatalogItemFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'name',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 64,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'status',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['DRAFT', 'ACTIVE'],
+  },
+  {
+    name: 'price',
+    type: 'decimal',
+    nullable: true,
+    decimals: [10, 2],
+  },
+  {
+    name: 'notes',
+    type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'createdBy',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+    readOnly: true,
+  },
+  {
+    name: 'sku',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 32,
+    rules: { minLength: 1 },
+    createOnly: true,
+  },
+  {
+    name: 'categoryId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'category',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CatalogCategoryFieldSchema,
+  },
+  {
+    name: 'roles',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => IamRoleFieldSchema,
+  },
+  {
+    name: 'roleIds',
+    type: 'array',
+    nullable: false,
+    rules: { minLength: 1, translationKey: 'catalog.error.itemRolesRequired' },
+  },
+  {
+    name: 'customFieldValues',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => CatalogItemCustomFieldValueFieldSchema,
+  },
+];
+
+/**
+ * FieldSchema for the CatalogItemCustomFieldValue satellite table
+ * (hasCustomFields: true — design.md D2, point 5). Referenced by the
+ * `customFieldValues` relation entry above so @Format/@ApplySchema recurse
+ * into value rows.
+ */
+export const CatalogItemCustomFieldValueFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+  },
+  {
+    name: 'itemId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'definitionId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'valueText',
+    type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'valueNumber',
+    type: 'decimal',
+    nullable: true,
+  },
+  {
+    name: 'valueDate',
+    type: 'date',
+    nullable: true,
+  },
+  {
+    name: 'valueBoolean',
+    type: 'boolean',
+    nullable: true,
+  },
+  {
+    name: 'valueOptionId',
+    type: 'id',
+    nullable: true,
+  },
+  {
+    name: 'valueOptionIds',
+    type: 'array',
+    nullable: true,
+  },
+  {
+    name: 'valueEncrypted',
+    type: 'encrypted',
+    nullable: true,
+  },
+  {
+    name: 'createdAt',
+    type: 'timestamp',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'timestamp',
+    nullable: true,
+  },
+];

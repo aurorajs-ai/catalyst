@@ -388,8 +388,8 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot, so
     // `/o-auth/authorize` can be exercised with a real hub_session cookie.
     await db.execute(sql`
-      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
-      VALUES (${APP_ID}, ${APP_CODE}, 'E2E 2FA Self Service', 'NONE', false, NOW())
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, created_at)
+      VALUES (${APP_ID}, ${APP_CODE}, 'E2E 2FA Self Service', 'NONE', NOW())
     `);
     await db.execute(sql`
       INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)

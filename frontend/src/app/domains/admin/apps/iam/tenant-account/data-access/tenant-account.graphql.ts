@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant-account.aurora.yaml
+ * @source blueprint/iam/tenant-account.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import { type IamTenantAccountFieldsFragment } from '@src/src/app/aurora.types';
@@ -32,6 +32,7 @@ export const iamTenantAccountFields: TypedDocumentNode<IamTenantAccountFieldsFra
         dApplicationCodes
         dPermissions
         dTenants
+        dAncestorTenants
         hasAddChildTenants
         meta
         managedBy

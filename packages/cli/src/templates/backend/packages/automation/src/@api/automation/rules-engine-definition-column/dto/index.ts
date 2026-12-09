@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-column.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition-column.module.yaml
  */
 export { AutomationRulesEngineDefinitionColumnDto } from './automation-rules-engine-definition-column.dto.js';
 export { AutomationUpdateRulesEngineDefinitionColumnByIdDto } from './automation-update-rules-engine-definition-column-by-id.dto.js';

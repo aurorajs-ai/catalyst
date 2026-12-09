@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source blueprint/automation/state-machine-history.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -35,7 +35,8 @@ export const automationStateMachineHistoryFields: TypedDocumentNode<
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum
@@ -46,7 +47,8 @@ export const automationStateMachineHistoryFields: TypedDocumentNode<
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum

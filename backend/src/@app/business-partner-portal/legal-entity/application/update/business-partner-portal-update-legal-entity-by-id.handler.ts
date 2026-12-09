@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import {
   BusinessPartnerPortalLegalEntity,
@@ -53,7 +53,7 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     // basePayload (customFieldValues already stripped): the relation is never a column the
     // parent's own diff/update path should see.
     const dataToUpdate = Obj.diffAtomic(basePayload, legalEntity);

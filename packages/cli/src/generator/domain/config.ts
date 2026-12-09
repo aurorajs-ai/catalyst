@@ -10,12 +10,13 @@ export const SCAFFOLD_BRANCH = 'aurora/scaffold';
 export const APP_CONTAINER = '@app';
 export const API_CONTAINER = '@api';
 export const DASHBOARD_CONTAINER = 'app/domains/admin/apps';
-export const ADMIN_CONTAINER = 'app/domains/admin';
 export const DASHBOARD_TRANSLATIONS = 'public/i18n';
 export const AURORA_CORE_BACK = '@aurorajs.dev/core-back';
 export const AURORA_CORE_FRONT = '@aurorajs.dev/core-front';
 export const AURORA_LOCAL_PACKAGE = '@aurora';
-export const SCHEMA_DEFINITION_EXTENSION = '.aurora.yaml';
+/** Folder, relative to the project root, that holds everything the project declares: module definitions, locks, manifests and sidecars. */
+export const BLUEPRINT_FOLDER = 'blueprint';
+export const SCHEMA_DEFINITION_EXTENSION = '.module.yaml';
 export const CONFIG_YAML_VERSION = '0.0.1';
 export const LOCK_JSON_VERSION = '0.2.0';
 
@@ -29,7 +30,7 @@ export const FILE_TAGS = {
   ignoredHtmlFile: '4e6c548816bc0b2087633182f1e7e0f75ecba428',
 } as const;
 
-export const SKIP_DIRECTORIES = ['node_modules', 'dist', 'coverage', 'cliter'];
+export const SKIP_DIRECTORIES = ['node_modules', 'dist', 'coverage', BLUEPRINT_FOLDER];
 
 export const ALLOWED_RENDER_EXTENSIONS = [
   '.ts',
@@ -439,28 +440,18 @@ export type PackageHalf = 'back' | 'front';
 export interface PackageDefinition {
   /**
    * Required, with no default: a missing declaration fails type-checking instead of silently
-   * meaning "both". The CLI installs exactly these halves and never probes a template directory
-   * to infer one.
+   * meaning "both".
    */
   halves: readonly PackageHalf[];
-  /**
-   * When set, `packageFolder` is a meta-package: these member template dirs are
-   * copied (in order) before the meta-package installer runs, on every declared half.
-   */
-  members?: string[];
   name: string;
   packageFolder: string;
 }
 
 /**
- * Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth`
- * reads its key-value store at runtime. Every other package is its own entry, never a meta-package,
- * and declares the packages it needs installed first in its installer banner, which the CLI never
- * checks: `production-planning` and `reporting` need `identity`; the supplier-portal packages
- * (`common`, `storage-account`, `automation`, `fiscal`, `sap-integration`,
- * `business-partner-portal`) need `identity` and, per package, `queue-manager` or each other.
- * `storage-account` ships no frontend. `dashboard` needs `identity` (its backend imports IAM) and
- * registers no widget: each widget-publishing package registers its own.
+ * The `framework` packages the CLI ships and the halves each one carries (a `framework-solution` is never listed). `catalyst add` installs from the
+ * manifests in `blueprint/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
+ * manifests name the same packages and halves. `storage-account` and `authorization-code` ship no
+ * frontend.
  */
 export const PACKAGES: PackageDefinition[] = [
   {
@@ -472,11 +463,6 @@ export const PACKAGES: PackageDefinition[] = [
     halves: ['back', 'front'],
     name: 'Automation',
     packageFolder: 'automation',
-  },
-  {
-    halves: ['back', 'front'],
-    name: 'Business Partner Portal',
-    packageFolder: 'business-partner-portal',
   },
   {
     halves: ['back', 'front'],
@@ -495,14 +481,13 @@ export const PACKAGES: PackageDefinition[] = [
   },
   {
     halves: ['back', 'front'],
-    members: ['iam', 'o-auth', 'tools'],
-    name: 'Identity (IAM + OAuth + Tools)',
-    packageFolder: 'identity',
+    name: 'Hub',
+    packageFolder: 'hub',
   },
   {
     halves: ['back', 'front'],
-    name: 'Production Planning',
-    packageFolder: 'production-planning',
+    name: 'Identity (IAM + OAuth + Tools)',
+    packageFolder: 'identity',
   },
   {
     halves: ['back', 'front'],

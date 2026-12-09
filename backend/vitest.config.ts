@@ -13,6 +13,11 @@ export default defineConfig({
     setupFiles: ['./test/vitest-setup.ts'],
     isolate: true,
     restoreMocks: true,
-    include: ['src/**/*.spec.ts', 'scripts/**/*.spec.ts', 'test/load/**/*.spec.ts'],
+    include: [
+      'src/**/*.spec.ts',
+      'scripts/**/*.spec.ts',
+      'test/load/**/*.spec.ts',
+      'test/assistant-contract/**/*.spec.ts',
+    ],
   },
 });

@@ -34,6 +34,7 @@ describe('FixtureStateMachineRegistration', () => {
     expect(registrar.register).toHaveBeenCalledTimes(1);
     expect(registrar.register.mock.calls[0][0]).toMatchObject({
       entityType: 'FixtureStatefulItem',
+      field: 'stateId',
     });
   });
 
@@ -62,6 +63,23 @@ describe('FixtureStateMachineRegistration', () => {
       ...(declaration.initialConfiguration?.states ?? []),
     ];
     expect(allStates.filter((s) => s.isInitial).map((s) => s.code)).toEqual(['RECEIVED']);
+  });
+
+  it('names every state in Spanish and English', async () => {
+    const declaration = await declared();
+    const states = [
+      ...declaration.minimumStates,
+      ...(declaration.initialConfiguration?.states ?? []),
+    ];
+
+    expect(Object.fromEntries(states.map((s) => [s.code, s.nameI18n]))).toEqual({
+      RECEIVED: { es: 'Recibido', en: 'Received' },
+      READY: { es: 'Listo', en: 'Ready' },
+      SENT: { es: 'Enviado', en: 'Sent' },
+      ERROR: { es: 'Error', en: 'Error' },
+      ARCHIVED: { es: 'Archivado', en: 'Archived' },
+      PENDING_APPROVAL: { es: 'Pendiente de aprobación', en: 'Pending approval' },
+    });
   });
 
   it('declares PENDING_APPROVAL as a configured state that NO transition targets', async () => {

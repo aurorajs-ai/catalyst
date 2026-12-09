@@ -1,7 +1,13 @@
 import '@angular/compiler';
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import {
+  DataTableLayoutStore,
+  DataTableViewsStore,
+  NoDataTableViewsStore,
+  SessionStorageDataTableLayoutStore,
+} from '@aurora/components';
 import { provideTransloco } from '@jsverse/transloco';
 import {
   type BusinessPartnerPortalPartnerAddress,
@@ -66,9 +72,17 @@ describe('PartnerAddressListComponent (embed mode)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
         provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' } }),
         { provide: Apollo, useValue: apollo },
-        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { data: {}, queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap({})),
+          },
+        },
       ],
     });
     TestBed.overrideComponent(PartnerAddressListComponent, {

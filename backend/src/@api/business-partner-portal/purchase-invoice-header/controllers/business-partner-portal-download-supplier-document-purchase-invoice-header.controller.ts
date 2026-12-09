@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - GET with the invoice id in the path (`ParseUUIDPipe`) instead of the generated query body.

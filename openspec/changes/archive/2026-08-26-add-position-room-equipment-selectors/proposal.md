@@ -2,7 +2,7 @@
 
 El diálogo de creación/edición de `production-order-position` (el "lote") no permite hoy asignar
 salas ni equipos. Los dos campos existen en el esquema y viajan en el payload
-(`roomIds` en `cliter/production-planning/production-order-position.aurora.yaml:73-81`,
+(`roomIds` en `blueprint/production-planning/production-order-position.aurora.yaml:73-81`,
 `equipments` en las líneas 82-108), y ambos forman parte del modelo del formulario
 (`production-order-position-form-embed.component.ts:110-129`), pero **ningún control los
 renderiza**: se envían siempre con su valor inicial (`[]` y `null`).
@@ -125,7 +125,7 @@ de consumo está implementada en backend y probada, pero **nadie escribe el dato
 ## Impact
 
 - **Frontend — ficheros generados editados en sitio** (todos con entrada en
-  `cliter/production-planning/.locks/front/`):
+  `blueprint/production-planning/.locks/front/`):
   - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.ts`
     — los dos selectores, el `computed()` de cascada, el `effect()` de invalidación y la
     construcción del snapshot en el submit.
@@ -140,11 +140,11 @@ de consumo está implementada en backend y probada, pero **nadie escribe el dato
     `productionCenterId` al listado embebido.
   - `.../equipment/data-access/equipment.graphql.ts` — la relación
     `equipmentFormats { id rowId name }` en el fragmento `productionPlanningEquipmentFields`
-    (cubierto por `cliter/production-planning/.locks/front/equipment.lock.json`).
+    (cubierto por `blueprint/production-planning/.locks/front/equipment.lock.json`).
 - **Frontend — fichero nuevo hand-written**: el tipo del snapshot y su función constructora pura
   (ubicación exacta decidida en `design.md`). No pertenece a ningún lock, así que el regen no lo
   toca.
-- **Sin cambios** en: `cliter/**` (YAML y esquemas), `backend/**`, `packages/cli/**`,
+- **Sin cambios** en: `blueprint/**` (YAML y esquemas), `backend/**`, `packages/cli/**`,
   `frontend/public/i18n/**` (las claves `RoomIds` y `Equipments` ya existen en es y en).
 - **Consultas GraphQL**: se reutilizan `ROOM_LIST_CONFIG.queryGet` y `EQUIPMENT_LIST_CONFIG.queryGet`
   ya generadas, con el fragmento de equipment ampliado. Los equipos se piden con

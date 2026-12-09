@@ -1,28 +1,56 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
+import { getSapEventLogStandaloneColumns } from '../sap-event-log.columns';
 import { SAP_EVENT_LOG_DETAIL_CONFIG } from './sap-event-log.detail-config';
 import { SAP_EVENT_LOG_LIST_CONFIG } from './sap-event-log.list-config';
-export const sapEventLogListResolver: ResolveFn<DataTableData<SapIntegrationSapEventLog>> = () => {
+export const sapEventLogListResolver: ResolveFn<{
+  pagination: DataTableData<SapIntegrationSapEventLog> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = SAP_EVENT_LOG_LIST_CONFIG;
-  return queryPaginate<SapIntegrationSapEventLog>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-    },
+  const columns = getSapEventLogStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'sapIntegration.sapEventLog.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<SapIntegrationSapEventLog>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const sapEventLogNewResolver: ResolveFn<boolean> = () => {

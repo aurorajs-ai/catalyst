@@ -79,7 +79,7 @@ describe('findDeclaredSurfaceObligations', () => {
   });
 
   describe('(Judgment Day round 1, confirmed warning) belongsToModule mis-attribution — composite pivot names', () => {
-    // Real measured shape: `o-auth/application.aurora.yaml` declares an m2m
+    // Real measured shape: `o-auth/application.module.yaml` declares an m2m
     // to `o-auth/client` whose pivot aggregate is `OAuthApplicationClient`,
     // owned by the PIVOT module `o-auth/application-client` — neither
     // `application` nor `client` alone. A loose `.includes(modPascal)`

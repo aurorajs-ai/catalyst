@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action.aurora.yaml
+ * @source blueprint/automation/rules-engine-action.module.yaml
  */
 import {
   AutomationCreateRulesEngineActionInput,

@@ -5,7 +5,7 @@ category: Business Rules
 tags: [business-rules, audit, drift, semantic]
 ---
 
-Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-business-rules-guard/SKILL.md` — read it before running this command.
 
 Audit the business-rules catalog. Two parts run back-to-back in the same session:
 
@@ -19,7 +19,7 @@ This follows the same script + LLM continuation pattern as `/business-rules:prom
 **Input**: Optional flags forwarded to the structural script:
 
 - `--json` → machine-consumable JSON for the structural report only.
-- A bounded-context name (e.g., `production-planning`) to scope the semantic part to a single BC.
+- A bounded-context name (e.g., `hub`) to scope the semantic part to a single BC.
 
 **Steps**
 
@@ -55,7 +55,7 @@ This follows the same script + LLM continuation pattern as `/business-rules:prom
 
    a. **Load the index**
 
-      Read `cliter/business-rules-index.json`. Build the working set as the union of `state: active` and `state: proposed` rules (skip derogated). If the user passed a bounded-context name as argument, filter the working set to rules whose `bounded_contexts` array contains it.
+      Read `blueprint/business-rules-index.json`. Build the working set as the union of `state: active` and `state: proposed` rules (skip derogated). If the user passed a bounded-context name as argument, filter the working set to rules whose `bounded_contexts` array contains it.
 
    b. **Pair rules to compare**
 

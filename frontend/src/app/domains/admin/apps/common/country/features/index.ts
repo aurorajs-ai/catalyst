@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source blueprint/common/country.module.yaml
  */
 export { default as CountryDetailComponent } from './country-detail.component';
 export * from './country-form.component';

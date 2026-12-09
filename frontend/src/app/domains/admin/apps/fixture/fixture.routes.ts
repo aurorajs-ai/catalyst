@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture
+ * @source blueprint/fixture
  */
 import type { Routes } from '@angular/router';
 import { customFieldChildListResolver } from './custom-field-child/data-access';

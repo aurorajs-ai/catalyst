@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  */
 import {
   BusinessPartnerPortalBusinessPartnerDto,

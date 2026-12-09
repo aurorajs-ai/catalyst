@@ -234,7 +234,7 @@ measured slow.
 Test strategy (TDD, mocha, `pnpm --dir packages/cli exec mocha --forbid-only "<file>"`, full suite
 `pnpm --dir packages/cli test`): `test/generator/domain/widget-type.test.ts` (tokens),
 `test/codegen/frontend/string-list-widget.test.ts` (render the form and the embed form from
-fixtures under `test/codegen/frontend/__fixtures__/cliter/`: element, `mode`, bindings, import gates
+fixtures under `test/codegen/frontend/__fixtures__/blueprint/`: element, `mode`, bindings, import gates
 both ways, plain `varchar[]` still not rendered, every `StringList.*` key referenced by the
 render exists in the scaffold mirror's `frontend/public/i18n/{en,es}.json`, and the render parses
 with `ts.transpileModule`), a validator test (scalar varchar, enum array, valid case, nothing

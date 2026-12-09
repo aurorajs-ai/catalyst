@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import {
   IamCreateAccountInput,
@@ -19,6 +19,7 @@ export type IamCreateAccountPayload = IamCreateAccountInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };
 
@@ -26,6 +27,7 @@ export type IamUpdateAccountByIdPayload = IamUpdateAccountByIdInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };
 
@@ -33,5 +35,6 @@ export type IamUpdateAccountsPayload = IamUpdateAccountsInput & {
   dApplicationCodes?: string[];
   dPermissions?: any;
   dTenants?: string[];
+  dAncestorTenants?: string[];
   managedBy?: string;
 };

@@ -1,0 +1,32 @@
+name: sap-integration
+label: SAP Integration
+kind: framework
+requires:
+  - identity
+  - queue-manager
+backend:
+  modules: [sap-integration]
+  aggregates:
+    sap-integration:
+      - sap-event-log
+      - sap-pull-record
+      - sap-pull-source
+      - sap-sync-error
+      - sap-sync-state
+  queues: [sap-queue.constants, sap-queue.module]
+  paths:
+    - src/@api/sap-integration
+    - src/@app/sap-integration
+    - src/@bridges/sap-integration
+    - src/@config/bullmq/sap-queue.constants.ts
+    - src/@config/bullmq/sap-queue.module.ts
+    - src/@config/bullmq/sap-queue.module.spec.ts
+  dependencies:
+    '@nestjs/bullmq': 12.0.0
+    bullmq: 6.5.1
+frontend:
+  routes: [sap-integration]
+  navigation: { navMain: [sap-integration] }
+  paths:
+    - src/app/domains/admin/apps/sap-integration
+    - public/i18n/sap-integration

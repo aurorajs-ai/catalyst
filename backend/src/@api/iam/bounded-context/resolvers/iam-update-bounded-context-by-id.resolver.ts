@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 import { IamBoundedContext, IamUpdateBoundedContextByIdInput } from '@api/graphql.js';
 import { IamUpdateBoundedContextByIdHandler } from '@app/iam/bounded-context/index.js';

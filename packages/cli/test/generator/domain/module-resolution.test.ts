@@ -1,6 +1,6 @@
 /**
  * `isModuleGenerated` — the resolution primitive tasks.md group 4 needs
- * (design.md D3, "Resolution test"): a YAML under `cliter/` is NOT evidence
+ * (design.md D3, "Resolution test"): a YAML under `blueprint/` is NOT evidence
  * a cross-BC relation's target exists. Evidence is the target's OWN
  * generated backend module — its `@app/<bc>/<module>/index.ts` barrel, the
  * SAME barrel `upsertBcRelationsFile`'s import targets (HR-BARRELS-002) and

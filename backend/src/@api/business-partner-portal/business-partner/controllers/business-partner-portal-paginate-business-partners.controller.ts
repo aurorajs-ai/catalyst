@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  */
 import { BusinessPartnerPortalPaginateBusinessPartnersHandler } from '@app/business-partner-portal/business-partner/index.js';
 import { Auth } from '@aurora/decorators/index.js';

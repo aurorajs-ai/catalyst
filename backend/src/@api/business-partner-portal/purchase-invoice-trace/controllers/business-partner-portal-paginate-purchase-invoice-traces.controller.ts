@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { BusinessPartnerPortalPaginatePurchaseInvoiceTracesHandler } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
 import { Auth } from '@aurora/decorators/index.js';

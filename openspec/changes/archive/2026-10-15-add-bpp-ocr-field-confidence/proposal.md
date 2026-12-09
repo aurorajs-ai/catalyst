@@ -85,8 +85,8 @@ None.
     (`BusinessPartnerPortalPurchaseInvoiceExtractedData` and the snapshot it builds) and its spec.
   - Hand-built OCR result literals in specs that must carry the new key to compile
     (`create-from-extraction.service.spec.ts`, `deduce-breakdown-tax-rate.function.spec.ts`).
-- Documentation: `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` (`extractedData`
-  description) and `cliter/business-partner-portal/CONTEXT.md`.
+- Documentation: `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` (`extractedData`
+  description) and `blueprint/business-partner-portal/CONTEXT.md`.
 - No database migration, no GraphQL schema change (`extractedData` is a JSON scalar), no frontend
   change, no new dependency.
 - Integration risk: the Anthropic adapter on the unmerged branch `task/T-271` implements the same port

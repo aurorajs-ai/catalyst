@@ -1,4 +1,4 @@
-import type { ManualLanguage, ManualTourRecord } from '../domain/index.js';
+import type { ManualActionRecord, ManualLanguage, ManualTourRecord } from '../domain/index.js';
 import { ManualFindIndexHandler } from './manual-find-index.handler.js';
 
 const TOUR = {
@@ -8,20 +8,37 @@ const TOUR = {
   steps: [{ target: 'accounts.header', title: 'Header', text: 'The page header' }],
 };
 
-const entry = (id: string, permission: string | null, tour: ManualTourRecord | null = null) => ({
+const ACTION: ManualActionRecord = {
+  id: 'create-account',
+  route: '/accounts',
+  kind: 'create',
+  tourId: 'accounts',
+  label: 'Create an account',
+  permission: 'iam.account.get',
+  prefill: [{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }],
+  detailMode: 'view',
+};
+
+const entry = (
+  id: string,
+  permission: string | null,
+  tour: ManualTourRecord | null = null,
+  actions: ManualActionRecord[] = [],
+) => ({
   id,
   title: `Title ${id}`,
   route: permission ? `/${id}` : null,
   permission,
   sectionIds: [],
   tour,
+  actions,
 });
 
 describe('ManualFindIndexHandler', () => {
   const language: ManualLanguage = {
     index: [
       entry('welcome', null),
-      entry('accounts', 'iam.account.get', TOUR),
+      entry('accounts', 'iam.account.get', TOUR, [ACTION]),
       entry('roles', 'iam.role.get'),
       entry('about', null),
     ],
@@ -47,18 +64,50 @@ describe('ManualFindIndexHandler', () => {
     expect(result.map((chapter) => chapter.id)).toEqual(['welcome', 'about']);
   });
 
-  it('exposes id, title, route and tour only, never the permission', () => {
+  it('returns the actions of a readable chapter without their permission', () => {
+    const result = handler.main({ lang: 'es', permissions: ['iam.account.get'] });
+
+    const { permission, prefill, ...exposed } = ACTION;
+    expect(permission).toBe('iam.account.get');
+    expect(prefill).toEqual([{ field: 'priority', options: ['NORMAL', 'EXPRESS'] }]);
+    expect(result.find((chapter) => chapter.id === 'accounts')?.actions).toEqual([exposed]);
+    expect(result.find((chapter) => chapter.id === 'welcome')?.actions).toEqual([]);
+  });
+
+  it('returns no action of a chapter the principal may not read', () => {
+    const result = handler.main({ lang: 'es', permissions: [] });
+
+    expect(result.flatMap((chapter) => chapter.actions)).toEqual([]);
+  });
+
+  it('exposes id, title, route, tour and actions only, never the permission', () => {
     const [first, second] = handler.main({
       lang: 'es',
       permissions: ['iam.account.get'],
     });
 
-    expect(first).toEqual({ id: 'welcome', title: 'Title welcome', route: null, tour: null });
+    expect(first).toEqual({
+      id: 'welcome',
+      title: 'Title welcome',
+      route: null,
+      tour: null,
+      actions: [],
+    });
     expect(second).toEqual({
       id: 'accounts',
       title: 'Title accounts',
       route: '/accounts',
       tour: TOUR,
+      actions: [
+        {
+          id: 'create-account',
+          route: '/accounts',
+          kind: 'create',
+          tourId: 'accounts',
+          label: 'Create an account',
+          detailMode: 'view',
+        },
+      ],
     });
   });
 

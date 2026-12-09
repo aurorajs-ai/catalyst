@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamBaselineSample, IamCreateBaselineViewInput, IamUpdateBaselineViewByIdInput, IamUpdateBaselineViewsInput } from '@api/graphql.js';
 import { iamBaselineViewTable } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.schema.js';

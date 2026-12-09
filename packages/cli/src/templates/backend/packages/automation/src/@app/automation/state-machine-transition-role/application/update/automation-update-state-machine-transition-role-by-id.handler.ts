@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.aurora.yaml
+ * @source blueprint/automation/state-machine-transition-role.module.yaml
  */
 import {
   AutomationStateMachineTransitionRole,
@@ -45,7 +45,7 @@ export class AutomationUpdateStateMachineTransitionRoleByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, stateMachineTransitionRole);
     await this.updateByIdService.main(
       {

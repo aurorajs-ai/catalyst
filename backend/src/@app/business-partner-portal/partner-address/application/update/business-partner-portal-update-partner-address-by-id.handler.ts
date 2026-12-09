@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
 import {
   BusinessPartnerPortalPartnerAddress,
@@ -40,7 +40,7 @@ export class BusinessPartnerPortalUpdatePartnerAddressByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, partnerAddress);
     await this.updateByIdService.main(
       {

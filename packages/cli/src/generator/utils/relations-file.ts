@@ -21,22 +21,14 @@
  * (`<key>: {}`) — the property itself is never removed, only its body is
  * emptied; this mirrors the pre-AST marker mechanism's behavior.
  *
- * EXTENSION (`generate-cross-bc-drizzle-relations`, tasks.md group 3):
- * `upsertCrossBcRelationEntry` below applies the same replace-or-insert
- * CONTRACT — but through `upsertPropertySorted`, NOT
- * `ObjectDriver.upsertProperty`: the cross-BC path needs an
- * order-independent insertion position (see that function's own comment),
- * which the shared primitive's plain append cannot give. It works over TWO
- * NEW structural anchors at the MERGED assembly point
- * (`@config/drizzle/aurora-drizzle-schema.ts`, a different file from the
- * per-BC one above) — the `crossBcRelations` const built with
- * `defineRelationsPart(auroraDrizzleSchema, (r) => ({ ... }))`, and the named
- * union override property in `auroraDrizzleRelations` that extends a
- * module's per-BC relations with its cross-BC set (design.md D1/D2). Unlike
- * `upsertBcRelationsFile`, a missing or reshaped anchor here is a REPORTED
- * no-op (`{ mutated: false, warning }`), never a throw — this file is more
- * likely to carry hand-written customization than the fully generator-owned
- * per-BC file (tasks.md 3.5).
+ * CROSS-BC (D17): `upsertCrossBcRelationEntry` below writes a project
+ * module's cross-BC relations into the developer-owned
+ * `project.composition.ts` (`projectCrossBcRelations` plus the owner's
+ * override in `projectDrizzleRelations`), never into a generated file. It
+ * inserts named properties in alphabetical order (`upsertPropertySorted`),
+ * so generation order does not change the result, and a missing or
+ * reshaped anchor is a REPORTED no-op (`{ mutated: false, warning }`),
+ * never a throw: that file is hand-edited by design.
  */
 
 import type { ArrowFunction, CallExpression, ObjectLiteralExpression, PropertyAssignment, SourceFile } from 'ts-morph';
@@ -46,6 +38,7 @@ import { SyntaxKind } from 'ts-morph';
 import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
 import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
 import { ObjectDriver } from '../engine/code-writer/drivers/object.driver.js';
+import { BLUEPRINT_FOLDER } from '../domain/config.js';
 import { toCamelCase } from './string-utils.js';
 
 /** One relation accessor inside a module's `defineRelations` entry. */
@@ -83,7 +76,7 @@ export function emptyBcRelationsSkeleton(boundedContextName: string): string {
 
   return `/**
 * @aurora-catalyst-generated
-* @source cliter/${boundedContextName}
+* @source ${BLUEPRINT_FOLDER}/${boundedContextName}
 */
 import { defineRelations } from 'drizzle-orm';
 
@@ -240,25 +233,21 @@ export function upsertBcRelationsFile(
   syncRelationsCallbackParameter(sourceFile);
 }
 
-// ─── Cross-BC assembly point (tasks.md group 3) ─────────────────────────
+// ─── Cross-BC relations of project bounded contexts (D17) ───────────────
 
-/** One cross-BC relation entry to upsert at the merged assembly point. */
+/** The `const` in `project.composition.ts` that holds the cross-BC relations of project modules. */
+export const PROJECT_CROSS_BC_RELATIONS = 'projectCrossBcRelations';
+
+/** One cross-BC relation of a project-owned module, upserted into `project.composition.ts`. */
 export interface CrossBcRelationEntry {
-  /**
-   * Camel-cased bounded-context name OWNING the relation (e.g. `hub` for
-   * `hubApp`) — used to reference `<bc>Relations.<ownerKey>` when building
-   * (or creating for the first time) the named union override property in
-   * `auroraDrizzleRelations`.
-   */
+  /** Camel-cased bounded context OWNING the relation; names `<bc>Relations.<ownerKey>` in the override. */
   ownerBoundedContextCamelCase: string;
-  /**
-   * Schema-map key of the owning module — the same key inside
-   * `crossBcRelations` AND the named override property in
-   * `auroraDrizzleRelations`, e.g. `hubApp`.
-   */
+  /** Schema-map key of the owning module, e.g. `salesOrder`. */
   ownerKey: string;
   /** The relation itself — same shape a per-BC entry uses. */
   relation: BcRelationEntry;
+  /** Kebab-case bounded context of the target: its `<bc>Schema` joins the relations' schema. */
+  targetBoundedContextKebab: string;
 }
 
 /** Outcome of {@link upsertCrossBcRelationEntry}. */
@@ -266,35 +255,19 @@ export interface CrossBcAssemblyUpsertResult {
   /** True when the source file was mutated. */
   mutated: boolean;
   /**
-   * Present, and `mutated` is always `false`, when an anchor could not be
-   * safely located — a reshaped or missing assembly file. Names the anchor
-   * that failed so the caller can report it (tasks.md 3.5): never a clobber,
-   * never a throw.
+   * Present, and `mutated` is always `false`, when an anchor could not be safely located in a
+   * reshaped file. Names the anchor that failed so the caller reports it: never a clobber, never a
+   * throw.
    */
   warning?: string;
 }
 
-/**
- * Resolves the `crossBcRelations = defineRelationsPart(auroraDrizzleSchema,
- * (r) => ({ ... }))` object literal by structural anchor — mirrors
- * `getDrizzleAggregationObjectLiteral` (code-writer.ts)'s warn-and-skip
- * safety valve rather than `getBcRelationsObjectLiteralOrThrow`'s throw: this
- * file is far more likely to carry hand-written customization than the
- * fully generator-owned per-BC relations file.
+const PROJECT_CROSS_BC_RELATIONS_STATEMENT = `/**
+ * Cross-bounded-context relations of your modules, merged into \`projectDrizzleRelations\` below. The
+ * schema holds your tables plus those of every bounded context they point to (HR-BRIDGES-004).
  */
-function getCrossBcRelationsObjectLiteral(sourceFile: SourceFile): ObjectLiteralExpression | undefined {
-  const declaration = sourceFile.getVariableDeclaration('crossBcRelations');
-  const callExpr = declaration?.getInitializerIfKind(SyntaxKind.CallExpression);
-  if (!callExpr || callExpr.getExpression().getText() !== 'defineRelationsPart') return undefined;
-
-  return getSecondArgumentObjectLiteral(callExpr);
-}
-
-/** Resolves the top-level `auroraDrizzleRelations` object literal by structural anchor. */
-function getAuroraDrizzleRelationsObjectLiteral(sourceFile: SourceFile): ObjectLiteralExpression | undefined {
-  const declaration = sourceFile.getVariableDeclaration('auroraDrizzleRelations');
-  return declaration?.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
-}
+const ${PROJECT_CROSS_BC_RELATIONS} = defineRelationsPart({ ...projectDrizzleSchema }, (r) => ({}));
+`;
 
 /**
  * Upserts a named property at a POSITION-INDEPENDENT location: alphabetical
@@ -354,13 +327,10 @@ function getOrCreateNestedObjectProperty(obj: ObjectLiteralExpression, key: stri
 }
 
 /**
- * Deterministic text for the named union override property in
- * `auroraDrizzleRelations` — ALWAYS both spreads (design.md D2, spec.md "a
- * module's own-BC entries and its cross-BC entries do not overwrite each
- * other"), regardless of how many cross-BC relations `ownerKey` carries: the
- * per-label content lives entirely in `crossBcRelations`, upserted
- * separately, so this shape never needs to change once created for a given
- * `ownerKey` — which is also what makes re-upserting it idempotent.
+ * Override of the owner module in `projectDrizzleRelations`: the module's own per-BC entry with its
+ * cross-BC relations added. The generated `aurora-drizzle-schema.ts` spreads `projectDrizzleRelations`
+ * last, so this entry replaces the per-BC one there. Always both spreads, so re-upserting it is
+ * idempotent whatever the number of cross-BC labels.
  */
 function buildCrossBcOverridePropertyText(ownerBoundedContextCamelCase: string, ownerKey: string): string {
   const bcRelationsVar = `${ownerBoundedContextCamelCase}Relations`;
@@ -370,63 +340,98 @@ function buildCrossBcOverridePropertyText(ownerBoundedContextCamelCase: string, 
     `    ...${bcRelationsVar}.${ownerKey},`,
     '    relations: {',
     `      ...${bcRelationsVar}.${ownerKey}.relations,`,
-    `      ...crossBcRelations.${ownerKey}.relations,`,
+    `      ...${PROJECT_CROSS_BC_RELATIONS}.${ownerKey}.relations,`,
     '    },',
     '  }',
   ].join('\n');
 }
 
+/** The `defineRelationsPart(...)` call of `projectCrossBcRelations`, created before `projectDrizzleRelations` when absent. */
+function getOrCreateProjectCrossBcCall(sourceFile: SourceFile): CallExpression | undefined {
+  const existing = sourceFile.getVariableDeclaration(PROJECT_CROSS_BC_RELATIONS);
+
+  if (!existing) {
+    const relationsStatement = sourceFile.getVariableStatement('projectDrizzleRelations');
+    if (!relationsStatement) return undefined;
+
+    sourceFile.insertStatements(relationsStatement.getChildIndex(), PROJECT_CROSS_BC_RELATIONS_STATEMENT);
+  }
+
+  const callExpr = sourceFile
+    .getVariableDeclaration(PROJECT_CROSS_BC_RELATIONS)
+    ?.getInitializerIfKind(SyntaxKind.CallExpression);
+
+  if (!callExpr || callExpr.getExpression().getText() !== 'defineRelationsPart') return undefined;
+
+  return callExpr;
+}
+
 /**
- * Upserts one cross-BC relation entry at the merged assembly point
- * (design.md D1/D2, tasks.md group 3): the property inside `crossBcRelations`
- * (nested — owner module key, then relation label) AND the named union
- * override property in `auroraDrizzleRelations` that extends the owner
- * module's per-BC relations with the cross-BC set. Idempotent by construction
- * (`upsertPropertySorted`, same replace-in-place semantics as
- * `ObjectDriver.upsertProperty`, PLUS an order-independent insertion position
- * for a NEW property — design.md D4, tasks.md 5.3/5.4: applying the same
- * entry twice yields identical output; a different entry for a registered
- * `ownerKey`/label pair replaces that property in place, touching no sibling
- * property; and TWO entries upserted in either order converge to the SAME
- * file, because a never-before-seen key always lands in the same
- * alphabetical slot regardless of which one was upserted first.
+ * Upserts one cross-BC relation of a project-owned module into `project.composition.ts`: the
+ * relation inside `projectCrossBcRelations` (owner key, then label), the target's `<bc>Schema` in
+ * the schema that relation is defined over (unless `projectDrizzleSchema` already spreads it), and
+ * the owner's override in `projectDrizzleRelations`. Named properties are inserted in alphabetical
+ * order, so generating A then B and B then A converge to the same file.
  *
- * Never clobbers, never throws: when either anchor cannot be safely located
- * as a plain object literal, nothing is mutated and the returned `warning`
- * names the anchor that failed (tasks.md 3.5). Mutates `sourceFile` in place
- * only when `mutated` is `true` — the caller is responsible for saving it.
+ * Never clobbers, never throws: when an anchor is not a plain object literal, nothing is mutated and
+ * the returned `warning` names it. The caller saves the file.
  */
 export function upsertCrossBcRelationEntry(
   sourceFile: SourceFile,
   entry: CrossBcRelationEntry,
 ): CrossBcAssemblyUpsertResult {
-  const crossBcRelationsObj = getCrossBcRelationsObjectLiteral(sourceFile);
-  if (!crossBcRelationsObj) {
+  const filePath = sourceFile.getFilePath();
+  const projectSchemaObj = sourceFile
+    .getVariableDeclaration('projectDrizzleSchema')
+    ?.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
+  const projectRelationsObj = sourceFile
+    .getVariableDeclaration('projectDrizzleRelations')
+    ?.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
+
+  if (!projectSchemaObj || !projectRelationsObj) {
     return {
       mutated: false,
-      warning: `Cannot upsert cross-BC relation: 'crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({ ... }))' is not an anchorable inline object literal in ${sourceFile.getFilePath()}.`,
+      warning: `Cannot upsert cross-BC relation: 'projectDrizzleSchema' and 'projectDrizzleRelations' must be inline object literals in ${filePath}.`,
     };
   }
 
-  const auroraDrizzleRelationsObj = getAuroraDrizzleRelationsObjectLiteral(sourceFile);
-  if (!auroraDrizzleRelationsObj) {
+  const callExpr = getOrCreateProjectCrossBcCall(sourceFile);
+  const relationsSchemaObj = callExpr?.getArguments()[0]?.asKind(SyntaxKind.ObjectLiteralExpression);
+  const crossBcObj = getSecondArgumentObjectLiteral(callExpr);
+
+  if (!relationsSchemaObj || !crossBcObj) {
     return {
       mutated: false,
-      warning: `Cannot upsert cross-BC relation: 'auroraDrizzleRelations' is not an anchorable inline object literal in ${sourceFile.getFilePath()}.`,
+      warning: `Cannot upsert cross-BC relation: '${PROJECT_CROSS_BC_RELATIONS} = defineRelationsPart({ ... }, (r) => ({ ... }))' is not anchorable in ${filePath}.`,
     };
   }
 
-  const ownerCrossBcObj = getOrCreateNestedObjectProperty(crossBcRelationsObj, entry.ownerKey);
+  const ownerCrossBcObj = getOrCreateNestedObjectProperty(crossBcObj, entry.ownerKey);
   if (!ownerCrossBcObj) {
     return {
       mutated: false,
-      warning: `Cannot upsert cross-BC relation: 'crossBcRelations.${entry.ownerKey}' exists but is not a plain object literal in ${sourceFile.getFilePath()}.`,
+      warning: `Cannot upsert cross-BC relation: '${PROJECT_CROSS_BC_RELATIONS}.${entry.ownerKey}' exists but is not a plain object literal in ${filePath}.`,
     };
+  }
+
+  ImportDriver.createImportItems(sourceFile, 'drizzle-orm', ['defineRelationsPart']);
+
+  const targetSchema = `${toCamelCase(entry.targetBoundedContextKebab)}Schema`;
+  const targetInProjectSchema = projectSchemaObj
+    .getProperties()
+    .some((property) => property.getText() === `...${targetSchema}`);
+
+  if (!targetInProjectSchema && ObjectDriver.upsertSpread(relationsSchemaObj, targetSchema)) {
+    ImportDriver.createImportItems(
+      sourceFile,
+      `@app/${entry.targetBoundedContextKebab}/${entry.targetBoundedContextKebab}.relations.js`,
+      [targetSchema],
+    );
   }
 
   upsertPropertySorted(ownerCrossBcObj, entry.relation.label, entry.relation.expression);
   upsertPropertySorted(
-    auroraDrizzleRelationsObj,
+    projectRelationsObj,
     entry.ownerKey,
     buildCrossBcOverridePropertyText(entry.ownerBoundedContextCamelCase, entry.ownerKey),
   );

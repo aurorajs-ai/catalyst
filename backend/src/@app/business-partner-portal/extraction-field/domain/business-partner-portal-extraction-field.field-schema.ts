@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalExtractionField, derived from cliter/business-partner-portal/extraction-field.aurora.yaml.
+ * Field schema for BusinessPartnerPortalExtractionField, derived from blueprint/business-partner-portal/extraction-field.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalExtractionFieldFieldSchema: FieldSchema[] = [

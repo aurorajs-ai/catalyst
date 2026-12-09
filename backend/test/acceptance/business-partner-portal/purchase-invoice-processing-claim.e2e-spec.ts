@@ -75,7 +75,6 @@ describe('business-partner-portal — atomic claim of PROCESSING (e2e)', () => {
             subtotal: 100,
             taxAmount: 21,
             hasManualTaxAmounts: false,
-            discountAmount: 0,
             totalAmount: 121,
             paidAmount: 0,
             currencyCode: 'EUR',
@@ -146,7 +145,7 @@ describe('business-partner-portal — atomic claim of PROCESSING (e2e)', () => {
 
     const machineId = (
       await rows(
-        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE} AND field = 'stateId'`,
       )
     )[0].id as string;
     for (const state of await rows(

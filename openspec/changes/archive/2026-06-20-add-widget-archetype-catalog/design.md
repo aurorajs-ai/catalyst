@@ -86,7 +86,7 @@ permission. Backward-compatible: `string` stays valid.
 
 ### D6 — Schema-first aggregations, manual and reviewed
 Enabling `count/sum/max/min/getRaw` = remove the op from `excludedOperations` in
-`cliter/<bc>/<aggregate>.aurora.yaml` + `catalyst generate`, then `@Auth`-gate the generated
+`blueprint/<bc>/<aggregate>.aurora.yaml` + `catalyst generate`, then `@Auth`-gate the generated
 resolver and mirror that permission in the widget. This change enables only the ops its validation
 widgets need; each enablement is a reviewed API-surface decision, never automated. The Stat pattern
 that needs only a count uses `paginate(limit:0) → total` (no op to enable), as the current IAM stat

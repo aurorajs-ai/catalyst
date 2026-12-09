@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamBaselineSample } from '@api/graphql.js';
 import { IamDrizzleBaselineViewRepository } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.repository.js';

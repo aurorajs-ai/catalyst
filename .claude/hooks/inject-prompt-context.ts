@@ -48,8 +48,8 @@ interface HookInput {
   cwd?: string;
 }
 
-const BR_INDEX_FILE = 'cliter/business-rules-index.json';
-const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
+const BR_INDEX_FILE = 'blueprint/business-rules-index.json';
+const HR_INDEX_FILE = 'blueprint/harness-rules-index.json';
 const SKILL_INDEX_FILE = '.claude/skills-triggers-index.json';
 const BACKLOG_CONFIG_FILE = '.backlog/config.yml';
 
@@ -317,7 +317,7 @@ export function buildBusinessRulesBlock(repoRoot: string, promptLower: string): 
   lines.push('# Business rules potencialmente relevantes para este prompt');
   lines.push('');
   lines.push(
-    `Detectadas ${scored.length} reglas activas/propuestas con relación al prompt; mostrando las ${top.length} más relevantes. El catálogo completo vive en \`cliter/<bc>/business-rules/<aggregate>.md\`.`,
+    `Detectadas ${scored.length} reglas activas/propuestas con relación al prompt; mostrando las ${top.length} más relevantes. El catálogo completo vive en \`blueprint/<bc>/business-rules/<aggregate>.md\`.`,
   );
   lines.push('');
   for (const { rule } of top) {
@@ -335,7 +335,7 @@ export function buildBusinessRulesBlock(repoRoot: string, promptLower: string): 
   }
   lines.push('---');
   lines.push(
-    'Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.',
+    'Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/openspec-archive-change`.',
   );
 
   return lines.join('\n') + '\n';
@@ -369,7 +369,7 @@ export function buildHarnessRulesBlock(repoRoot: string, promptLower: string): s
   lines.push('# Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria');
   lines.push('');
   lines.push(
-    `Detectadas ${scored.length} harness rules activas relacionadas con el prompt; mostrando las ${top.length} más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en \`cliter/harness-rules/<topic>.md\` (índice: \`cliter/harness-rules-index.json\`).`,
+    `Detectadas ${scored.length} harness rules activas relacionadas con el prompt; mostrando las ${top.length} más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en \`blueprint/harness-rules/<topic>.md\` (índice: \`blueprint/harness-rules-index.json\`).`,
   );
   lines.push('');
   for (const { rule } of top) {

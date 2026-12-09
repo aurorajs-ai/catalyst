@@ -1,8 +1,10 @@
 # Applies the Coolify server layer to the host it runs on (local connection, as root).
 # Declarations arrive as extra vars: automatic_reboot, docker_address_pool,
 # coolify_version, coolify_admin_username, coolify_admin_email, deploy_keys and, for the
-# backup role, backup_schedules, backup_unscheduled and backup_known_hosts (public data only).
-# Secrets arrive as environment variables, see run-playbook.sh.
+# backup role, backup_schedules, backup_unscheduled and backup_known_hosts (public data only) and,
+# for the runner role, runner_identities and runner_absent (public data only).
+# Secrets arrive as environment variables, see run-playbook.sh: the runner registration token is
+# CATALYST_RUNNER_TOKEN.
 - name: Provision a Coolify server
   hosts: localhost
   connection: local
@@ -18,3 +20,4 @@
     - { role: coolify, tags: [coolify] }
     - { role: deploy, tags: [deploy] }
     - { role: backup, tags: [backup] }
+    - { role: runner, tags: [runner] }

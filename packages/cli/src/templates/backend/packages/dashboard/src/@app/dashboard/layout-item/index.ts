@@ -1,10 +1,10 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.aurora.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  *
  * MANUALLY MAINTAINED — layout-item has NO public surface; it is only read/written through
  * the layout's principal-scoped my-layout / save-my-layout flow (IDOR hardening, see
- * layout-item.aurora.yaml excludedFiles). Only the create handler/service plus the get,
+ * layout-item.module.yaml excludedFiles). Only the create handler/service plus the get,
  * find-by-id and delete-by-id SERVICES survive because save-my-layout reuses them (the
  * create handler calls find-by-id to return the hydrated item); every generic transport and
  * read handler is gone. Re-apply this pruned surface after regen.

@@ -41,7 +41,7 @@ citation in the same task (the new rule's id exists only after promote; task 8.2
 
 ## 7. Documentation
 
-- [x] 7.1 Update `cliter/business-partner-portal/CONTEXT.md`: the "Reglas" step of *Purchase Invoice Identification* describes the two tables and the order resolve → identification rules → business rules → verdict → duplicates → tax validation, and the review `save` paragraph says both tables are re-evaluated; verify no remaining text says the save evaluates "solo" one rules table or lists `ASSOCIATE_TO_SUPPLIER` among the business actions
+- [x] 7.1 Update `blueprint/business-partner-portal/CONTEXT.md`: the "Reglas" step of *Purchase Invoice Identification* describes the two tables and the order resolve → identification rules → business rules → verdict → duplicates → tax validation, and the review `save` paragraph says both tables are re-evaluated; verify no remaining text says the save evaluates "solo" one rules table or lists `ASSOCIATE_TO_SUPPLIER` among the business actions
 - [x] 7.2 Add to `backend/.claude/skills/catalyst-automation/SKILL.md` (rules-engine "Register at boot") the note that a BC may register several entities, each with its own `entityType`, and only one carries `stateMachine` (sharing the state machine's `entityType`), citing the portal's two registrations as the example; verify the note is present
 - [x] 7.3 Regenerate `.claude/skills/REGISTRY.md` with `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify the registry diff reflects the skill edit and nothing else drifted
 
@@ -53,4 +53,4 @@ citation in the same task (the new rule's id exists only after promote; task 8.2
 
 ## 9. After archive
 
-- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-016 and scaffold its replacement in `cliter/business-partner-portal/business-rules/purchase-invoice-header.md`; fill the new rule's body (Spanish), set it `active`, replace the `@rule BR-BPP-PURCHASE-INVOICE-HEADER-016` citations in the touched code with the new id, refresh the pointers to -016 in BR-…-007 and -014 (`Reglas relacionadas`, `Trigger en`), and verify `pnpm br:generate && pnpm br:validate` exit 0
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-PURCHASE-INVOICE-HEADER-016 and scaffold its replacement in `blueprint/business-partner-portal/business-rules/purchase-invoice-header.md`; fill the new rule's body (Spanish), set it `active`, replace the `@rule BR-BPP-PURCHASE-INVOICE-HEADER-016` citations in the touched code with the new id, refresh the pointers to -016 in BR-…-007 and -014 (`Reglas relacionadas`, `Trigger en`), and verify `pnpm br:generate && pnpm br:validate` exit 0

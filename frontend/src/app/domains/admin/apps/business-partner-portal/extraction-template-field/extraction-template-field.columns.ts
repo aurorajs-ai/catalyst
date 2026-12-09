@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getExtractionTemplateFieldStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.extraction-template-field.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -37,6 +38,7 @@ export const getExtractionTemplateFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'extractionFieldId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -49,6 +51,7 @@ export const getExtractionTemplateFieldStandaloneColumns = (properties?: {
         'IsRequired',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -63,6 +66,7 @@ export const getExtractionTemplateFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -76,6 +80,7 @@ export const getExtractionTemplateFieldStandaloneColumns = (properties?: {
         'AdmittedValues',
       sortable: true,
       filterable: true,
+      filter: { type: 'textArray' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

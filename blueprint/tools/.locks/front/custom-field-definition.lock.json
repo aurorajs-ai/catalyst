@@ -1,0 +1,61 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:b2f8864a40bfbb6d18039b25ebfac550abf17835",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/custom-field-definition.columns.ts"
+    },
+    {
+      "integrity": "sha1:4d8277f3c59d17ac34925baee09d3ba96d455ae5",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:24cd919abc9a506bf8e9c35604d0fb43af3f9487",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.graphql.ts"
+    },
+    {
+      "integrity": "sha1:25dc8ebd7da838fa70539e594ac4c174ba23bd91",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.list-config.ts"
+    },
+    {
+      "integrity": "sha1:5ae82e749cefd9886cf1df64f3c92e2a257e9501",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/custom-field-definition.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:510034523e3ec9678e2243686f01d0305a7bd798",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:c3bbb15925ec24b85125373d8c7f9c7029394919",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:24e21954b1afa7c79c0270e17c41e59139b7ba9f",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts"
+    },
+    {
+      "integrity": "sha1:8f35756c2bf48bf1571c0e9816f648fe64c653ca",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:aa5a0a1d8cbc252a455d6f7f51aac6990746ea2d",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list-translations-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:7062352939ad1fa4092b1894cfab7add20ddcc68",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list.component.ts"
+    },
+    {
+      "integrity": "sha1:31e4db20471137a012f66a42c41dedc630b1defa",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/index.ts"
+    },
+    {
+      "integrity": "sha1:b4ad95070c4bd257f436d15ea9f99cc6acaae4cf",
+      "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

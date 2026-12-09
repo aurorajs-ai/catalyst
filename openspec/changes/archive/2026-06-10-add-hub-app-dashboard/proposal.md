@@ -3,7 +3,7 @@
 El ecosistema Aurora Catalyst necesita un registro centralizado de las aplicaciones **satélite** —
 las apps que delegan su autenticación contra la aplicación central— y un punto único desde el que un
 usuario autenticado pueda verlas y saltar a ellas. Hoy ese bounded context (`hub`) tiene su dominio
-documentado (`cliter/hub/CONTEXT.md`) y su esquema autorizado (`cliter/hub/app.aurora.yaml`), pero no
+documentado (`blueprint/hub/CONTEXT.md`) y su esquema autorizado (`blueprint/hub/app.aurora.yaml`), pero no
 existe ni el módulo `hub/app` ni el dashboard tipo *app launcher* que lo consume.
 
 Este cambio es **H0 — Fundación del bounded context `hub` + dashboard**, el primero de una secuencia
@@ -22,7 +22,7 @@ muestran en un dashboard; la mecánica de SSO y la provisión OAuth llegan en H1
 ## What Changes
 
 - **Genera el módulo `hub/app` vía la CLI de catalyst** (`catalyst generate` — *CLI-first*). El
-  esquema `cliter/hub/app.aurora.yaml` ya está autorizado y NO se modifica en este cambio. La
+  esquema `blueprint/hub/app.aurora.yaml` ya está autorizado y NO se modifica en este cambio. La
   generación produce:
   - Backend `@api/hub` (controllers REST, resolvers GraphQL, DTOs) y `@app/hub` (handlers, services,
     repository, model Sequelize, GraphQL) para el CRUD estándar del agregado `HubApp`.
@@ -46,7 +46,7 @@ muestran en un dashboard; la mecánica de SSO y la provisión OAuth llegan en H1
 
 - `hub-app-registry`: el módulo CRUD del agregado `HubApp` — alta, consulta y baja lógica del registro
   de aplicaciones satélite (metadata: `code`, `name`, `url`, `icon`, `color`, `sort`, `isActive`,
-  `description`). Generado por la CLI a partir de `cliter/hub/app.aurora.yaml`; cubre el listado y el
+  `description`). Generado por la CLI a partir de `blueprint/hub/app.aurora.yaml`; cubre el listado y el
   detalle estándar. Sin provisión OAuth (H1), sin favoritos (H2).
 - `hub-dashboard`: el dashboard *app launcher* — la vista hand-written que lee el listado de apps
   activas y las presenta como una rejilla de tarjetas enlazables. Incluye estados de carga, vacío y la
@@ -86,7 +86,7 @@ No aplican `HR-BRIDGES-001`, `HR-PORTS-001` ni `HR-ACL-001`: H0 no introduce dep
 
 ## Impact
 
-- **Esquema (no se modifica):** `cliter/hub/app.aurora.yaml`, `cliter/hub/CONTEXT.md` — fuente de
+- **Esquema (no se modifica):** `blueprint/hub/app.aurora.yaml`, `blueprint/hub/CONTEXT.md` — fuente de
   verdad de la generación; quedan intactos en este cambio.
 - **Backend (generado por la CLI):** `backend/src/@api/hub/**` (controllers, resolvers, DTOs,
   `hub.module.ts`) y `backend/src/@app/hub/**` (handlers, services, repository, model, field-schema,

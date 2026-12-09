@@ -127,7 +127,7 @@ Esto previene regresiones futuras donde alguien añada un `field:` nuevo en el t
 
 - **[Riesgo: confundir físico/lógico al editar el template]** Aplicar `toSnakeCase()` por error a un identifier TypeScript rompe la API del modelo. → Mitigación: comentar la regla en el template (con la convención de "lado izquierdo de `:` = lógico"), y reforzar con test snapshot.
 
-- **[Riesgo: `prop.relationship.key` con valores exóticos]** Si algún YAML declara `key: 'some Weird Key'`, `toSnakeCase` puede generar identifiers inesperados. → Mitigación: añadir `rg "key:" cliter/**/*.aurora.yaml` como check pre-merge para inventariar; documentar en archive-memo.
+- **[Riesgo: `prop.relationship.key` con valores exóticos]** Si algún YAML declara `key: 'some Weird Key'`, `toSnakeCase` puede generar identifiers inesperados. → Mitigación: añadir `rg "key:" blueprint/**/*.aurora.yaml` como check pre-merge para inventariar; documentar en archive-memo.
 
 - **[Riesgo: cambio en el nombre del `unique constraint` de pivots]** La línea 176 queda PascalCase. Si Sequelize genera el nombre del constraint físico a partir de `uniqueKey`, hay potencial inconsistencia entre el nombre del constraint y la convención. → Mitigación: documentar como follow-up; verificar con un dummy pivot regenerado.
 
@@ -159,7 +159,7 @@ Esto previene regresiones futuras donde alguien añada un `field:` nuevo en el t
 - Aislar el cambio facilita el rollback si emergen incompatibilidades con migrations existentes que referencien el nombre del constraint.
 - El alcance de este change ya es alto (template + helper + scaffold + core-back). Añadir una decisión que requiere validación adicional contra producción rompe la cohesión.
 
-### 9. Auditoría de `relationship.key` en `/Users/carlos/Projects/aurora/aurora-catalyst/cliter` — completada
+### 9. Auditoría de `relationship.key` en `/Users/carlos/Projects/aurora/aurora-catalyst/blueprint` — completada
 
 **Propósito de la auditoría:** dado que la Decisión #0 fija que los YAMLs permanecen camelCase y la traducción ocurre en el template, esta auditoría NO pretendía evaluar si el formato del YAML debía cambiar. Solo verifica que el corpus camelCase existente es lo suficientemente limpio para que `toSnakeCase()` produzca identifiers físicos predecibles. Caracteres exóticos (acrónimos dobles tipo `XMLHttpRequest`, separadores no estándar, mayúsculas embebidas raras) podrían generar identifiers físicos inesperados en el SQL emitido — el audit confirma que no hay tales casos.
 

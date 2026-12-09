@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  *
  * Registers this module's `aggregateName` in `tools`' custom-field entity registry at boot, so it
  * appears in the group's `entity_types` selector with no hand-written seeder, and hands `tools` the

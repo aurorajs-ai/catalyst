@@ -1,0 +1,1 @@
+ALTER TABLE "tools_table_view" ADD COLUMN "active_view_id" uuid;

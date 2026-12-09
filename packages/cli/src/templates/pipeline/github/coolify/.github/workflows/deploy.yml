@@ -3,6 +3,12 @@ name: Deploy monorepo for Coolify
 # Builds the images of the half that changed, pushes them to GHCR as <image>:<sha> and
 # <image>:<env>, and asks the server to redeploy the application over SSH. The key can only run
 # the forced command of the deploy account: it starts a deployment and waits for its result.
+#
+# Each half is two jobs. The build job (checkout, install, tests, image build and push) always runs
+# on a hosted runner. The deploy job holds only the SSH step: it runs on the runner that the GitHub
+# variable <ENV>_DEPLOY_RUNNER names (a JSON list of labels, set by `catalyst provision` when the
+# environment declares `runner: true`), or on ubuntu-latest when the variable is absent. That keeps
+# third-party code off a self-hosted runner, which sits inside the server's network.
 on:
   push:
     branches:
@@ -46,7 +52,7 @@ jobs:
       backend: ${{ steps.detect.outputs.backend }}
       frontend: ${{ steps.detect.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
 
@@ -66,6 +72,14 @@ jobs:
             exit 0
           fi
 
+          # A force push replaced BEFORE: it is no longer in the checkout, so the diff would fail
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "Previous commit not in the checkout (force push) — deploying all"
+            exit 0
+          fi
+
           CHANGED=$(git diff --name-only "$BEFORE" "$AFTER")
           # Both images build from the whole repository, so these root files change both
           ROOT=$(echo "$CHANGED" | grep -Ec '^(pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|\.npmrc)$' || true)
@@ -75,7 +89,7 @@ jobs:
           echo "backend=$( [ "$BACK" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
           echo "frontend=$( [ "$FRONT" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
 
-  deploy-backend:
+  build-backend:
     needs: [resolve, changes]
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
@@ -87,13 +101,13 @@ jobs:
       ENV_NAME: ${{ needs.resolve.outputs.env_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       - name: Install node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -105,17 +119,17 @@ jobs:
         run: pnpm --filter aurora-back test
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Build and push the backend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: backend/Dockerfile
@@ -124,7 +138,14 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:${{ env.ENV_NAME }}
 
-      # Last step: the job's result is the exit code of the deployment.
+  # Coolify pulls <image>:<env> from GHCR itself, so this job needs nothing the build produced.
+  # It runs only when its build job succeeded: a skipped or failed build skips the deploy.
+  deploy-backend:
+    needs: [resolve, build-backend]
+    runs-on: ${{ fromJSON(vars[format('{0}DEPLOY_RUNNER', needs.resolve.outputs.env_prefix)] || '"ubuntu-latest"') }}
+    permissions: {}
+    steps:
+      # The job's result is the exit code of the deployment.
       - name: Deploy the backend
         # Only this step reads the deploy key, so no other step or action of the job can.
         env:
@@ -142,7 +163,7 @@ jobs:
           ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o BatchMode=yes \
             -p "$DEPLOY_PORT" "catalyst-deploy@$DEPLOY_HOST" backend
 
-  deploy-frontend:
+  build-frontend:
     needs: [resolve, changes]
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -155,20 +176,20 @@ jobs:
       FRONT_ENV_CONFIGURATION: ${{ vars[format('{0}FRONT_ENV_CONFIGURATION', needs.resolve.outputs.env_prefix)] }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Build and push the frontend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: frontend/Dockerfile
@@ -179,7 +200,12 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:${{ env.ENV_NAME }}
 
-      # Last step: the job's result is the exit code of the deployment.
+  deploy-frontend:
+    needs: [resolve, build-frontend]
+    runs-on: ${{ fromJSON(vars[format('{0}DEPLOY_RUNNER', needs.resolve.outputs.env_prefix)] || '"ubuntu-latest"') }}
+    permissions: {}
+    steps:
+      # The job's result is the exit code of the deployment.
       - name: Deploy the frontend
         # Only this step reads the deploy key, so no other step or action of the job can.
         env:

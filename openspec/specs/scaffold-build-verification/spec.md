@@ -52,40 +52,27 @@ that compiles.
   the Query DSL symbols (`QueryStatement`, `WHERE_OPERATOR`, …) the copied sources import, and 2.0.0
   was never published
 
-### Requirement: The production-planning package installs on top of identity and builds
-
-A project assembled with `catalyst new`, `catalyst add identity` and then `catalyst add production-planning`
-MUST compile on both stacks with no hand edit, and its compiled backend module graph MUST load.
-`production-planning` requires `identity`; installing it on a project without identity is not a unit that
-compiles.
-
-#### Scenario: The backend compiles and its graph loads with production-planning installed
-
-- **WHEN** `catalyst add production-planning` runs with no TTY in a project that has identity
-- **THEN** `pnpm --filter aurora-back build` exits 0
-- **AND** `node -e "await import('./dist/src/app.module.js')"` inside `backend` exits 0
-
-#### Scenario: The frontend compiles with production-planning installed
-
-- **WHEN** `catalyst add production-planning` has installed both halves
-- **THEN** `pnpm --filter aurora-front build` exits 0
-
 ### Requirement: Continuous integration assembles the scaffold and builds it
 
 A CI job MUST, on every pull request that touches the packager or what `catalyst new` and
 `catalyst add` read, build the CLI from the repository, assemble a project with it outside the
 repository tree, and run, in this order: backend build of the `new` project, graph load,
 `add identity`, backend build, frontend build, `add reporting`, backend build, graph load, frontend
-build, `add production-planning`, backend build, graph load, frontend build; then `add queue-manager`,
-`add common`, `add storage-account`, `add automation`, `add fiscal`, `add sap-integration` and
-`add business-partner-portal`, each one followed by a backend build, a graph load and, when the package
-declares a frontend half, a frontend build. Any failing step fails the job.
+build; then `add queue-manager`, `add common`, `add storage-account`, `add automation`, `add fiscal`
+and `add sap-integration`, each one followed by a backend build, a graph load and, when the package
+declares a frontend half, a frontend build; then `add business-partner-portal --from <local
+repository>`, followed by a backend build, a graph load and a frontend build. Any failing step fails
+the job. The job installs no client solution. It installs the framework solution
+`business-partner-portal` from a local git repository, built in the job from the packager's output for
+that solution and tagged with the CLI version, so it needs no credential for the solution's private
+repository.
 
 #### Scenario: A pull request that touches the scaffold runs the job
 
 - **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
   `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/**`,
-  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml` or the workflow itself
+  `packages/cli/package.json`, `packages/cli/pnpm-lock.yaml`, the manifest
+  `blueprint/packages/business-partner-portal.yaml`, a source path that manifest declares or the workflow itself
 - **THEN** the job runs on that pull request
 
 #### Scenario: A scaffold that does not compile fails the job
@@ -112,6 +99,18 @@ declares a frontend half, a frontend build. Any failing step fails the job.
 - **WHEN** `catalyst add fiscal` has run in the job
 - **THEN** a backend build, a graph load and a frontend build run before `catalyst add sap-integration` starts
 
+#### Scenario: No client solution is installed
+
+- **WHEN** the job runs
+- **THEN** it never runs `catalyst add production-planning`
+- **AND** it needs no credential and no network access to a private repository
+
+#### Scenario: The framework solution is installed from a local repository
+
+- **WHEN** `catalyst add sap-integration` and its builds have passed
+- **THEN** the job publishes `business-partner-portal` with the packager into a directory under `$RUNNER_TEMP`, makes it a git repository with one commit tagged with the version of `packages/cli/package.json`, and runs `catalyst add business-partner-portal --from file://<that repository>` with standard input closed
+- **AND** a backend build, a graph load and a frontend build pass after it
+- **AND** the working tree of the checkout stays unmodified
 
 ### Requirement: The application packager derives what does not ship from structure and imports
 
@@ -301,13 +300,14 @@ service of those packages uses MUST be backed by a declared unique index.
 ### Requirement: The supplier-portal packages install in dependency order, build and boot
 
 A project assembled with `catalyst new` and then `catalyst add` of `identity`, `queue-manager`,
-`common`, `storage-account`, `automation`, `fiscal`, `sap-integration` and `business-partner-portal`,
-in that order, MUST compile on both stacks with no hand edit after each package, and its compiled
-backend module graph MUST load. With PostgreSQL and Redis available and only the steps the banners
-list performed, the backend MUST boot, and Bull Board MUST list the two `sap-integration` queues and the
-seven `business-partner-portal` queues. Every manual step the assembly needs MUST be named in a banner
-of `catalyst new` or of one of the installed packages, or in the backend README that `catalyst new`
-ships, which documents the `.env` of the scaffold.
+`common`, `storage-account`, `automation`, `fiscal` and `sap-integration`, in that order, and then
+`catalyst add business-partner-portal --from <its repository>`, MUST compile on both stacks with no
+hand edit after each package, and its compiled backend module graph MUST load. With PostgreSQL and
+Redis available and only the steps the banners list performed, the backend MUST boot, and Bull Board
+MUST list the two `sap-integration` queues and the seven `business-partner-portal` queues. Every
+manual step the assembly needs MUST be named in a banner of `catalyst new` or of one of the installed
+packages, or in the backend README that `catalyst new` ships, which documents the `.env` of the
+scaffold.
 
 #### Scenario: Both stacks compile after each package
 
@@ -333,7 +333,8 @@ For every package of the catalog that has prerequisites, the application templat
 `identity` member trees, the package's prerequisite trees and the package tree itself MUST resolve every
 relative and aliased specifier of every `.ts` file to a file of the overlay (the files generated at
 assembly excepted). The overlay of a package MUST NOT include the trees of the packages that list it as
-a prerequisite, so a base package that imports one of its consumers fails the check.
+a prerequisite, so a base package that imports one of its consumers fails the check. A framework
+solution's tree is taken from the packager's output for it, since the CLI mirror does not carry it.
 
 #### Scenario: common resolves without fiscal and the portal
 
@@ -342,17 +343,5 @@ a prerequisite, so a base package that imports one of its consumers fails the ch
 
 #### Scenario: The full supplier-portal overlay resolves
 
-- **WHEN** `pnpm test:packager` builds the overlay of the application, `identity`, `queue-manager` and the six supplier-portal packages
+- **WHEN** `pnpm test:packager` builds the overlay of the application, `identity`, `queue-manager`, the five framework supplier-portal packages and the tree the packager publishes for `business-partner-portal`
 - **THEN** every specifier of the overlay resolves
-
-### Requirement: The mirror carries no installation-specific acme code
-
-No file or directory under `packages/cli/src/templates/{backend,frontend}/` MUST have a path segment
-`acme`, and no `.ts` file there MUST hold a module specifier that starts with `@app/acme` or
-`@bridges/acme`. `acme` is an installation of the product, not part of it.
-
-#### Scenario: The published mirror holds no acme code
-
-- **WHEN** `pnpm test:packager` runs after `node scripts/packager/publish.mjs`
-- **THEN** no path under the backend or frontend templates contains an `acme` segment
-- **AND** no `.ts` file there imports, re-exports or mocks a module under `@app/acme` or `@bridges/acme`

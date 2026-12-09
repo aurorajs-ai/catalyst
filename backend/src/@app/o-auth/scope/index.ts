@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.aurora.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

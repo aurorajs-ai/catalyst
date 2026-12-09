@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-category.aurora.yaml
+ * @source blueprint/reporting/report-category.module.yaml
  */
 import { ReportingPaginateReportCategoriesHandler } from '@app/reporting/report-category/index.js';
 import { Auth } from '@aurora/decorators/index.js';

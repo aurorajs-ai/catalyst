@@ -85,6 +85,11 @@ export abstract class CurrentAccountService {
   /** Id of the session's account, `null` until `load()` resolves (and without an IAM adapter). */
   abstract readonly accountId: Signal<string | null>;
   /**
+   * The tenants the account is DIRECTLY assigned to (never the descendants `dTenants` adds).
+   * Empty until `load()` resolves and without an IAM adapter.
+   */
+  abstract readonly tenants: Signal<readonly { id: string; name: string }[]>;
+  /**
    * The user's photo as an `<img src>` value (a `data:` URI), `null` when the user has none, the
    * load has not resolved, or there is no IAM adapter.
    */

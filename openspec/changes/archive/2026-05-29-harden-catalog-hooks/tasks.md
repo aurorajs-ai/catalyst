@@ -2,7 +2,7 @@
 
 - [x] 1.1 Capture current stderr+exit of `architecture-checkpoint.ts` for a NEW file under `backend/src/@app/<bc>/...` (real HR index present) → baseline message (with HR-id section). Save to a temp location (not committed)
 - [x] 1.2 Capture current stderr+exit of `architecture-checkpoint.ts` with the HR index ABSENT (structural-only message) → degraded baseline
-- [x] 1.3 Record current BR index normalized hash: `jq 'del(.generatedAt)' cliter/business-rules-index.json | shasum -a 256` (must stay `4a966f158b2275a7aad1f3f225d5ba5e60d375dbe269ffc6d16bd4aac1903a33`; use SYSTEM jq)
+- [x] 1.3 Record current BR index normalized hash: `jq 'del(.generatedAt)' blueprint/business-rules-index.json | shasum -a 256` (must stay `4a966f158b2275a7aad1f3f225d5ba5e60d375dbe269ffc6d16bd4aac1903a33`; use SYSTEM jq)
 
 ## 2. ITEM 1 — Reframe checkpoint docstring (nudge, not gate)
 
@@ -23,7 +23,7 @@
 
 ## 5. ITEM 4 — Missing-index signal (non-blocking)
 
-- [x] 5.1 In `.claude/hooks/inject-prompt-context.ts`, when `cliter/harness-rules-index.json` is ABSENT (distinguish absent from present-but-empty), write ONE non-blocking line to stderr: "HR index missing — run `pnpm hr:generate` to activate harness rules". Do NOT change the exit code (still 0); do NOT emit when the index exists
+- [x] 5.1 In `.claude/hooks/inject-prompt-context.ts`, when `blueprint/harness-rules-index.json` is ABSENT (distinguish absent from present-but-empty), write ONE non-blocking line to stderr: "HR index missing — run `pnpm hr:generate` to activate harness rules". Do NOT change the exit code (still 0); do NOT emit when the index exists
 - [x] 5.2 Confirm the per-tool-call hooks (architecture-checkpoint, content-guard) do NOT emit the notice (avoid per-Write spam) — the signal is once-per-prompt only
 - [x] 5.3 `npx tsc --strict --noEmit` on inject-prompt-context
 
@@ -34,7 +34,7 @@
 - [x] 6.3 ITEM 2 degradation: malformed byPath entry / corrupt index → checkpoint still emits the structural block (exit 2), content+HR sections omitted, no throw (exit stays 2, not 1)
 - [x] 6.4 ITEM 4: prompt with HR index absent → inject emits the notice to stderr, exit 0; with index present (even empty) → no notice
 - [x] 6.5 Failsafe intact across the 3 hooks: missing/corrupt index → content-guard exit 0, inject exit 0, checkpoint structural exit 2 (re-run the degraded-input triggers)
-- [x] 6.6 BR byte-equal: `pnpm br:generate` → normalized hash equals the 1.3 baseline; revert any timestamp churn (`git checkout -- cliter/business-rules-index.json docs/business-rules/INDEX.md`)
+- [x] 6.6 BR byte-equal: `pnpm br:generate` → normalized hash equals the 1.3 baseline; revert any timestamp churn (`git checkout -- blueprint/business-rules-index.json docs/business-rules/INDEX.md`)
 - [x] 6.7 `pnpm hr:generate && pnpm hr:validate` → 6 rules, exit 0 (this change doesn't touch the catalog, but confirm nothing regressed). `npx tsc --strict --noEmit` over all changed hooks; `grep -rn "as unknown as" .claude/hooks scripts/_catalog-runtime` → none in code
 - [x] 6.8 Baselines: the ITEM 1 docstring change is comment-only (message bytes unchanged vs 1.1/1.2 EXCEPT where ITEM 2 intentionally adds the content section). Confirm the structural-only message (index absent) is byte-identical to the 1.2 baseline
 

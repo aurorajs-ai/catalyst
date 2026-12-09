@@ -1,0 +1,22 @@
+name: dashboard
+label: Dashboard
+kind: framework
+requires:
+  - identity
+backend:
+  modules: [dashboard]
+  aggregates:
+    dashboard: [layout, layout-item]
+  relations:
+    dashboardLayout:
+      account: { one: iamAccount, from: accountId, to: id }
+      role: { one: iamRole, from: roleId, to: id }
+  paths:
+    - src/@api/dashboard
+    - src/@app/dashboard
+frontend:
+  routes: [dashboard]
+  navigation: { projects: [dashboard] }
+  paths:
+    - src/app/domains/admin/apps/dashboard
+    - public/i18n/dashboard

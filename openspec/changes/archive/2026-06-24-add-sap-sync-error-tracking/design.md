@@ -7,7 +7,7 @@ The `sap-integration` BC syncs SAP S/4HANA master/transactional data into local 
 
 Neither path persists the error **cause**. `SapEventLog` has `status`, `attempts`, `lastAttemptAt` — but no error/reason field. `SyncState` has only aggregate counters. The result is that the dashboard can show "N failed" but never WHAT or WHY, forcing the customer to read logs or call a developer — the opposite of the BC's observability mission (`CONTEXT.md` Purpose).
 
-This is a **Medium** tier change: a new aggregate via Cliter codegen plus a small amount of hand-written wiring on top of the standard module shape.
+This is a **Medium** tier change: a new aggregate via Catalyst codegen plus a small amount of hand-written wiring on top of the standard module shape.
 
 Constraints honored:
 
@@ -86,7 +86,7 @@ The CLI-generated `SapSyncError` files carry the `@aurora-catalyst-generated` he
 
 ## Migration Plan
 
-1. Add `cliter/sap-integration/sap-sync-error.aurora.yaml`; run `catalyst generate` (backend + frontend). This emits the new module including a forward migration creating `sap_integration_sap_sync_error`. Verify the backend build and that the manually-maintained providers in `sap-integration.module.ts` are preserved (reconcile any `.origin`).
+1. Add `blueprint/sap-integration/sap-sync-error.aurora.yaml`; run `catalyst generate` (backend + frontend). This emits the new module including a forward migration creating `sap_integration_sap_sync_error`. Verify the backend build and that the manually-maintained providers in `sap-integration.module.ts` are preserved (reconcile any `.origin`).
 2. Add the hand-written `SapSyncErrorService` (TDD), export via barrel, register as a provider in the generated module.
 3. Wire `SapSyncWorker` (TDD) and the poller catches.
 4. Wire the frontend list + nav/routes + i18n; filters on `source`/`entityType`.

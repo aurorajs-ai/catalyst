@@ -1,5 +1,9 @@
 import { AutomationFindStateMachineCategoryByIdService } from '@app/automation/state-machine-category/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import {
+  CoreGetLangsService,
+  CoreI18nEmbeddedService,
+  DRIZZLE_CONNECTION,
+} from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -30,6 +34,12 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
   const getService = { main: vi.fn() };
   const categoryFindByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
+  const langsService = {
+    get: vi.fn(async () => [
+      { iso6392: 'es', isActive: true },
+      { iso6392: 'en', isActive: true },
+    ]),
+  };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
   };
@@ -39,11 +49,16 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
     machineId: MACHINE_ID,
     categoryId: CATEGORY_ID,
     code: 'ERROR',
-    name: 'Error',
+    nameI18n: { es: 'Error', en: 'Error' },
     color: '#ef4444',
     isInitial: false,
     isMinimum: false,
   };
+
+  const FAILED = { es: 'Fallido' };
+  const FAILED_DERIVED = { nameI18nSearchText: 'Fallido', translatedLocales: ['es'] };
+  const START = { es: 'Inicio' };
+  const START_DERIVED = { nameI18nSearchText: 'Inicio', translatedLocales: ['es'] };
 
   let handler: AutomationUpdateStateMachineStateByIdHandler;
 
@@ -77,6 +92,8 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
           useValue: categoryFindByIdService,
         },
         { provide: DRIZZLE_CONNECTION, useValue: db },
+        CoreI18nEmbeddedService,
+        { provide: CoreGetLangsService, useValue: langsService },
       ],
     }).compile();
 
@@ -86,9 +103,38 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
   it('throws NotFoundException when the state does not exist', async () => {
     findByIdService.main.mockResolvedValue(null);
 
-    await expect(handler.main({ id: STATE_ID, name: 'x' }, undefined, handlerMeta)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      handler.main({ id: STATE_ID, nameI18n: { es: 'x' } }, undefined, handlerMeta),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  describe('name', () => {
+    it('recomputes the derived search text and locales when the name changes', async () => {
+      await handler.main(
+        { id: STATE_ID, nameI18n: { es: 'Fallido', en: 'Failed' } },
+        undefined,
+        handlerMeta,
+      );
+
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        {
+          id: STATE_ID,
+          nameI18n: { es: 'Fallido', en: 'Failed' },
+          nameI18nSearchText: 'Fallido Failed',
+          translatedLocales: ['es', 'en'],
+        },
+        undefined,
+        handlerMeta,
+      );
+    });
+
+    it('rejects a locale that is not an active system language, and writes nothing', async () => {
+      await expect(
+        handler.main({ id: STATE_ID, nameI18n: { xx: 'Failed' } }, undefined, handlerMeta),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
   });
 
   describe('category', () => {
@@ -139,14 +185,14 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
       findByIdService.main.mockResolvedValue({ ...existingState, isMinimum: true });
 
       await handler.main(
-        { id: STATE_ID, categoryId: CATEGORY_ID, name: 'Failed' },
+        { id: STATE_ID, categoryId: CATEGORY_ID, nameI18n: FAILED },
         undefined,
         handlerMeta,
       );
 
       expect(categoryFindByIdService.main).not.toHaveBeenCalled();
       expect(updateByIdService.main).toHaveBeenCalledWith(
-        { id: STATE_ID, name: 'Failed' },
+        { id: STATE_ID, nameI18n: FAILED, ...FAILED_DERIVED },
         undefined,
         handlerMeta,
       );
@@ -156,13 +202,13 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
       findByIdService.main.mockResolvedValue({ ...existingState, isMinimum: true });
 
       await handler.main(
-        { id: STATE_ID, name: 'Failed', color: '#000000' },
+        { id: STATE_ID, nameI18n: FAILED, color: '#000000' },
         undefined,
         handlerMeta,
       );
 
       expect(updateByIdService.main).toHaveBeenCalledWith(
-        { id: STATE_ID, name: 'Failed', color: '#000000' },
+        { id: STATE_ID, nameI18n: FAILED, color: '#000000', ...FAILED_DERIVED },
         undefined,
         handlerMeta,
       );
@@ -203,12 +249,16 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
     it('leaves the current initial state alone when an update echoes isInitial true', async () => {
       findByIdService.main.mockResolvedValue({ ...existingState, isInitial: true });
 
-      await handler.main({ id: STATE_ID, isInitial: true, name: 'Start' }, undefined, handlerMeta);
+      await handler.main(
+        { id: STATE_ID, isInitial: true, nameI18n: START },
+        undefined,
+        handlerMeta,
+      );
 
       expect(db.transaction).not.toHaveBeenCalled();
       expect(getService.main).not.toHaveBeenCalled();
       expect(updateByIdService.main).toHaveBeenCalledWith(
-        { id: STATE_ID, name: 'Start' },
+        { id: STATE_ID, nameI18n: START, ...START_DERIVED },
         undefined,
         handlerMeta,
       );
@@ -231,13 +281,13 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
 
     it('accepts an echoed isInitial false on a state that is not the initial one', async () => {
       await handler.main(
-        { id: STATE_ID, isInitial: false, name: 'Failed' },
+        { id: STATE_ID, isInitial: false, nameI18n: FAILED },
         undefined,
         handlerMeta,
       );
 
       expect(updateByIdService.main).toHaveBeenCalledWith(
-        { id: STATE_ID, name: 'Failed' },
+        { id: STATE_ID, nameI18n: FAILED, ...FAILED_DERIVED },
         undefined,
         handlerMeta,
       );

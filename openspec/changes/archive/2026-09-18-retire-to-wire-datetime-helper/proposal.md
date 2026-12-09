@@ -90,9 +90,9 @@ None.
 
 None.
 
-Verified, not assumed: no rule in `cliter/business-rules-index.json` (117 rules across 12 bounded
+Verified, not assumed: no rule in `blueprint/business-rules-index.json` (117 rules across 12 bounded
 contexts) mentions `toWireDateTime`, `toWireDate` or the form-model seed, and a scoped search of
-`cliter/*/business-rules/*.md` finds only six `*-form.component.ts:<line>` pointers — into `biller`
+`blueprint/*/business-rules/*.md` finds only six `*-form.component.ts:<line>` pointers — into `biller`
 `customer` and `device`, `iam/account` and `hub/app` — none of which is among the 15 files this
 change edits, so no `### Implementa` pointer drifts. The rules that do govern an affected aggregate's
 date fields are backend invariants about where a value COMES FROM, not about how the form seeds it:
@@ -146,7 +146,7 @@ written there — this change writes none, and touches neither file.
   and `…-form-embed.component.ts.eta` — the `DATE_TIME` seed branch and the conditional import push.
 - `packages/cli/test/codegen/frontend/date-wire-normalization.test.ts` — assertions inverted.
 - `packages/cli/test/codegen/frontend/form-tab-emission-parity.test.ts` and its fixture
-  `__fixtures__/cliter/iam/tab-scoped-emission.aurora.yaml` — one `it` and its witness property
+  `__fixtures__/blueprint/iam/tab-scoped-emission.aurora.yaml` — one `it` and its witness property
   removed.
 - `.claude/skills/catalyst-schema/types-reference.md` — one table row.
 - `openspec/specs/frontend-module-generator/spec.md` — via the delta spec.

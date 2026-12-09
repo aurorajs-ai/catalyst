@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 export { BusinessPartnerPortalCreateLegalEntityDto } from './business-partner-portal-create-legal-entity.dto.js';
 export { BusinessPartnerPortalLegalEntityCustomFieldValueInputDto } from './business-partner-portal-legal-entity-custom-field-value.dto.js';

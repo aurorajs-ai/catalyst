@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source blueprint/common/country.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for CommonCountry, derived from cliter/common/country.aurora.yaml.
+ * Field schema for CommonCountry, derived from blueprint/common/country.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const CommonCountryFieldSchema: FieldSchema[] = [
@@ -133,5 +133,87 @@ export const CommonCountryFieldSchema: FieldSchema[] = [
     type: 'varchar',
     nullable: true,
     maxLength: 64,
+  },
+  {
+    name: 'countryI18n',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => CommonCountryI18nFieldSchema,
+  },
+];
+
+/**
+ * FieldSchema for the CommonCountryI18n companion table (i18nStrategy: table).
+ * Target of the `countryI18n` relation above: the repository only lets a query
+ * traverse relations declared here. The companion's own relation back to the parent is
+ * deliberately not declared.
+ */
+export const CommonCountryI18nFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+  },
+  {
+    name: 'countryId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'langId',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'name',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'slug',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'administrativeAreaLevel1',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'administrativeAreaLevel2',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'administrativeAreaLevel3',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
   },
 ];

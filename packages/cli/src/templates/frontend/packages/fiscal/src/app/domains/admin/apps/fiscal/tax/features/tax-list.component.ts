@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -40,6 +45,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
+import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { TAX_GROUP_LIST_CONFIG } from '../../tax-group/data-access';
+import { getTaxGroupStandaloneColumns } from '../../tax-group/tax-group.columns';
 import { TAX_LIST_CONFIG } from '../data-access/tax.list-config';
 import { getTaxStandaloneColumns } from '../tax.columns';
 import { TaxListActionsCell } from './tax-list-actions-cell.component';
@@ -51,6 +62,7 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -65,7 +77,10 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
       *transloco="let t; scope: 'fiscal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="fiscal.tax.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucidePercent"
@@ -77,15 +92,25 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="fiscal.tax.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -96,9 +121,14 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="fiscal.tax.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -113,8 +143,9 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('fiscal.tax.NoTaxesFound')"
+        data-tour="fiscal.tax.table"
       />
 
       <!-- Pagination -->
@@ -161,9 +192,11 @@ export default class TaxListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'fiscal.tax.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<FiscalTax>;
+        pagination: DataTableData<FiscalTax> | undefined;
+        workingState: ResolvedWorkingState;
         taxGroupOptions: FiscalTaxGroup[];
         countryOptions: CommonCountry[];
         administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
@@ -206,6 +239,35 @@ export default class TaxListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly taxGroupFilterSource = useRelationFilterSource<FiscalTaxGroup>({
+    listConfig: TAX_GROUP_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTaxGroupStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly administrativeAreaLevel1FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel1>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel1StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'taxGroup.name': this.taxGroupFilterSource,
+    'country.name': this.countryFilterSource,
+    'administrativeAreaLevel1.name': this.administrativeAreaLevel1FilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Taxes' }]);
   private readonly list = useGraphqlList<FiscalTax>(TAX_LIST_CONFIG);
@@ -214,7 +276,17 @@ export default class TaxListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

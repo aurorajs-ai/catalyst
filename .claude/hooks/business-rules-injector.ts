@@ -9,7 +9,7 @@
  * the prompt never mentioned them.
  *
  * Selection, in order:
- *   1. Load `cliter/business-rules-index.json` (fail-open: absent/corrupt →
+ *   1. Load `blueprint/business-rules-index.json` (fail-open: absent/corrupt →
  *      nothing to inject).
  *   2. `rulesByPath` (shared catalog runtime) — the rules whose `paths` globs
  *      match the edited file, same matcher `architecture-checkpoint.ts` and
@@ -47,7 +47,7 @@ import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
 import type { IndexedRule } from '../../scripts/_catalog-runtime/types.ts';
 import { loadRuleBody } from './inject-prompt-context.ts';
 
-const BR_INDEX_FILE = 'cliter/business-rules-index.json';
+const BR_INDEX_FILE = 'blueprint/business-rules-index.json';
 const BR_INJECTED_FILE = '.claude/.cache/br-injected.json';
 const MAX_RULES_PER_EDIT = 3;
 const MAX_STATEMENT_CHARS = 500;

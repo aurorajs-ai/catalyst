@@ -1,8 +1,0 @@
-/**
- * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
- */
-export * from './legal-entity-extraction-field.detail-config';
-export * from './legal-entity-extraction-field.graphql';
-export * from './legal-entity-extraction-field.list-config';
-export * from './legal-entity-extraction-field.resolvers';

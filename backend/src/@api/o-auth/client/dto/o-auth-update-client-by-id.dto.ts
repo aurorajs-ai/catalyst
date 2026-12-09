@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

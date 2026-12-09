@@ -20,7 +20,7 @@ actual, verificado en el worktree:
   de fichero para inyectar el índice comprimido en cada `CLAUDE.md`. Tiene guarda de entrypoint
   (`isInvokedDirectly`) y test propio (`pnpm test:skills-index`, 12/12).
 - `scripts/packager/monorepo.mjs` — copia `.claude/**` con `fast-glob` y `dot: true`. Los índices de
-  BR y HR viven en `cliter/` y por eso están **enumerados uno a uno** en el manifiesto.
+  BR y HR viven en `blueprint/` y por eso están **enumerados uno a uno** en el manifiesto.
 
 Baselines verdes en el worktree antes de tocar nada: `pnpm test:hooks` 56/56,
 `pnpm test:skills-index` 12/12.
@@ -107,7 +107,7 @@ y su contenido es **función pura de los `SKILL.md`** — sin timestamp, sin con
 
 **Por qué la ubicación**: `.claude/**` ya lo copia el packager con un glob (`dot: true`), así que el
 scaffold del CLI lo hereda **sin editar el manifiesto** — a diferencia de los índices de BR/HR, que
-viven en `cliter/` y están enumerados a mano en `scripts/packager/monorepo.mjs`. Fuera de `skills/` y
+viven en `blueprint/` y están enumerados a mano en `scripts/packager/monorepo.mjs`. Fuera de `skills/` y
 no dentro, para no colar un `.json` en el directorio que Claude Code escanea buscando skills.
 
 **Por qué determinista, y por qué esto es la decisión de más peso del change**: el fichero se

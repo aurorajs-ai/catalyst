@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/dashboard/layout.aurora.yaml
+# @source blueprint/dashboard/layout.module.yaml
 
 type DashboardLayout {
   """
@@ -43,7 +43,7 @@ type DashboardLayout {
 }
 
 # These input types are NOT exposed by any mutation (the generic create/update mutations are
-# suppressed for security — see layout.aurora.yaml excludedFiles). They are retained because the
+# suppressed for security — see layout.module.yaml excludedFiles). They are retained because the
 # CLI-generated Sequelize repository and the create SERVICE (reused by save-my-layout) type their
 # method signatures against them. Removing them breaks the build; exposing them would re-open the
 # IDOR. Keep them declared, keep them unexposed.
@@ -104,7 +104,7 @@ input DashboardSaveMyLayoutInput {
 
 type Query {
   # The generic find/find-by-id/get/paginate queries are intentionally NOT exposed
-  # (see layout.aurora.yaml excludedFiles): they would let a caller read another owner's
+  # (see layout.module.yaml excludedFiles): they would let a caller read another owner's
   # layout by id/constraint (IDOR). The only read path is dashboardMyLayoutLayout, which
   # the resolver scopes to the @CurrentAccount() principal.
 

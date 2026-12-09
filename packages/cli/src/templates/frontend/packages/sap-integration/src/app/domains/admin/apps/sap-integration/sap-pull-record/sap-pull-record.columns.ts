@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.aurora.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       label: () => translator?.translate('sap-integration.sap-pull-record.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -34,6 +35,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -46,6 +48,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -56,7 +59,6 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('sap-integration.sap-pull-record.Payload') ?? 'Payload',
       sortable: true,
-      filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -67,6 +69,11 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       label: () => translator?.translate('sap-integration.sap-pull-record.Status') ?? 'Status',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['PENDING', 'PROCESSED', 'FAILED'],
+        i18nPrefix: 'sap-integration.sap-pull-record.Status',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -80,6 +87,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       label: () => translator?.translate('sap-integration.sap-pull-record.Attempts') ?? 'Attempts',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -93,6 +101,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -104,6 +113,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
         translator?.translate('sap-integration.sap-pull-record.ProcessedAt') ?? 'ProcessedAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ * @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
  */
 <%_
   // ================================================================
@@ -54,9 +54,11 @@
   // warning (in front.handler.ts) and renders fields without tabs — keep this
   // gate symmetric with form-body.eta's `useFormTabs`.
   const isDialog = it.schema.front?.detailMode === 'dialog';
-  const hasFormTabs = it.filters.hasFormTabsProperties(embedAggregateProperties);
+  // Relation tabs are detail-shell only: the embed has no shell to project a
+  // section from, so only field tabs exist here.
+  const hasFormTabs = it.filters.hasFormTabsProperties(embedAggregateProperties, { embed: true });
   const useFormTabs = hasFormTabs && !isDialog;
-  const tabIds = useFormTabs ? it.filters.getTabsFromProperties(embedAggregateProperties) : [];
+  const tabIds = useFormTabs ? it.filters.getFormTabs(embedAggregateProperties, { embed: true }).map(t => t.id) : [];
 
   // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
   // getEmittedFormFieldsForTab consults the SAME predicate form-body.eta
@@ -250,15 +252,37 @@
     'buildCustomFieldSubmission(this.customFieldDefinitions(), customFieldValues, this.customFieldSeed())';
   const editLangExpr = hasCustomFields ? 'source.editLang' : 'this.editLang()';
 
+  /* add-guided-action-prefill (design D6): same registration as the standalone
+     form, gated on the strict literal `hasAssistant: true` of THIS module. The
+     descriptors come from emittedFormFields, which already leaves out the
+     parent FK: the embed never renders it. Keep this block equal to the one in
+     the standalone form; assisted-form-registration.test.ts compares both. */
+  const hasAssistant = it.schema.hasAssistant === true;
+  const assistedBcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const assistedModKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const assistedFields = hasAssistant
+    ? emittedFormFields.map((property) => {
+        const kind = it.predicates.getAssistedFieldKind(property);
+        const labelKey = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(it.mappers.getPropertyName(property));
+        let options = null;
+        if (kind === 'enum') {
+          const enumKeyPrefix = assistedBcKebab + '.' + assistedModKebab + '.' + it.fmt.toPascalCase(property.name);
+          options = (property.enumOptions ?? []).map((option) => `{ value: '${option}', labelKey: '${enumKeyPrefix}.${option}' }`);
+        } else if (kind === 'boolean') {
+          options = ["{ value: 'true' }", "{ value: 'false' }"];
+        }
+        const isMasked = it.predicates.isMaskedReadProperty(property) || property.hasAssistant === false;
+        return { name: it.fmt.toCamelCase(it.mappers.getPropertyName(property)), kind, labelKey, options, isMasked };
+      })
+    : [];
+
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
-  if (hasCustomFields) {
-    angularCoreItems.push('inject');
-    if (!useFormTabs) angularCoreItems.push('computed');
-  }
+  if (hasCustomFields || hasAssistant) angularCoreItems.push('inject');
+  if (hasCustomFields && !useFormTabs) angularCoreItems.push('computed');
 
   // Signal Forms validators used across this form's controls — added to the
   // @angular/forms/signals import. Mirrors the allow gate of the
@@ -297,6 +321,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasAssistant) auroraImports.push('AssistedFormService');
   if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
@@ -503,11 +528,15 @@ export class <%= modPascal %>FormEmbedComponent {
   const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
   const hasCreateOnlyFields = createOnlyFields.length > 0;
 
-  /* Same rationale as the standalone form -- an empty encrypted control in
-     edit mode means keep the stored value, so its key is omitted from the
-     save payload entirely. */
-  const encryptedFields = emittedFields.filter((f) => f.property.type === 'encrypted');
-  const hasEncryptedFields = encryptedFields.length > 0;
+  /* Same rule as the standalone form: an empty password is omitted from the
+     save payload in both modes (the backend rejects an empty string and an
+     absent key keeps the stored value); an empty encrypted control is omitted
+     only in edit mode. `editOnly` carries that difference into the emitted
+     guard. */
+  const omitWhenEmptyFields = emittedFields
+    .filter((f) => f.property.type === 'encrypted' || f.property.type === 'password')
+    .map((f) => ({ ...f, editOnly: f.property.type === 'encrypted' }));
+  const hasOmitWhenEmptyFields = omitWhenEmptyFields.length > 0;
 
   // Embedded i18n fields — same rationale as the main form template: the
   // model keeps the SCALAR control name as the editable field, but its
@@ -676,6 +705,31 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } else { -%>
   readonly signalForm = form(this.model);
 <% } -%>
+<% if (hasAssistant) { -%>
+
+  // Registers with the assisted-form registry; `mode` is passed as the signal because
+  // reading the required input during construction throws NG0950.
+  constructor() {
+    inject(AssistedFormService).register({
+      formId: '<%= assistedBcKebab %>.<%= assistedModKebab %>',
+      mode: this.mode,
+      form: this.signalForm,
+      fields: [
+<% for (const field of assistedFields) { -%>
+        {
+          name: '<%= field.name %>',
+          kind: '<%= field.kind %>',
+          labelKey: '<%= field.labelKey %>',
+<% if (field.options) { -%>
+          options: [<%~ field.options.join(', ') %>],
+<% } -%>
+          isMasked: <%= field.isMasked %>,
+        },
+<% } -%>
+      ],
+    });
+  }
+<% } -%>
 <% if (hasPasswordField) { -%>
   protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };
 <% } -%>
@@ -735,7 +789,7 @@ export class <%= modPascal %>FormEmbedComponent {
 _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
       const payload: Record<string, unknown> = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
@@ -748,8 +802,8 @@ _%>
         customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -770,7 +824,7 @@ _%>
       this.save.emit(payload);
 <% } -%>
 <% } else { -%>
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
 <% } else { -%>
@@ -779,8 +833,8 @@ _%>
 <% if (hasCustomFields) { -%>
       payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -814,7 +868,7 @@ _%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = <%= modelRef %>;
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
       const payload: Record<string, unknown> = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
 <% if (embedFkIsCreateOnly) { -%>
@@ -826,8 +880,8 @@ _%>
         customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
@@ -847,7 +901,7 @@ _%>
       this.save.emit(payload);
 <% } -%>
 <% } else { -%>
-<% if (hasEncryptedFields) { -%>
+<% if (hasOmitWhenEmptyFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload: Record<string, unknown> = { ...<%= modelRef %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
 <% } else { -%>
@@ -856,8 +910,8 @@ _%>
 <% if (hasCustomFields) { -%>
       payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+<% for (const f of omitWhenEmptyFields) { -%>
+      if (<%~ f.editOnly ? "(this.transportMode() ?? this.mode()) === 'edit' && " : '' %>!payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>

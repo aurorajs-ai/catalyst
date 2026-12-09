@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { ToolsPaginateKeyValuesHandler } from '@app/tools/key-value/index.js';
 import { Auth } from '@aurora/decorators/index.js';

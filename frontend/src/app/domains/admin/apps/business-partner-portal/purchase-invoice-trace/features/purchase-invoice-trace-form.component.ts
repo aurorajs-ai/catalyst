@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
@@ -86,6 +86,13 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
                 {{
                   t(
                     'business-partner-portal.purchase-invoice-trace.EventType.CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY'
+                  )
+                }}
+              </hlm-select-item>
+              <hlm-select-item value="SUPPLIER_NAME_TIEBREAK">
+                {{
+                  t(
+                    'business-partner-portal.purchase-invoice-trace.EventType.SUPPLIER_NAME_TIEBREAK'
                   )
                 }}
               </hlm-select-item>

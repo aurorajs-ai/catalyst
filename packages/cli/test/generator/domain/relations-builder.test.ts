@@ -112,7 +112,7 @@ const TAG_SCHEMA: ModuleDefinitionSchema = {
 // 1.1) and in this file's git history.
 
 /**
- * Real measured shape (`cliter/hub/app.aurora.yaml`): `hub.app.applicationId`
+ * Real measured shape (`blueprint/hub/app.module.yaml`): `hub.app.applicationId`
  * is a one-to-one OWNER relation to `o-auth/application` — one of the 30
  * declared cross-BC references T-4.1 measured (proposal.md, "Why"), and the
  * exact scenario `specs/backend-module-generator/spec.md` names ("a cross-BC
@@ -135,7 +135,7 @@ const CROSS_BC_SCHEMA: ModuleDefinitionSchema = {
       type: 'id',
     },
     {
-      // Hypothetical (no cross-BC one-to-many exists in cliter/ today, per
+      // Hypothetical (no cross-BC one-to-many exists in blueprint/ today, per
       // the 2026-09-08 sweep) — exercises the many-relation entry shape,
       // tasks.md 2.3, for the case that DOES declare `relationship.key`.
       name: 'invoices',
@@ -151,7 +151,7 @@ const CROSS_BC_SCHEMA: ModuleDefinitionSchema = {
       type: 'relationship',
     },
     {
-      // Real measured shape (`cliter/hub/app.aurora.yaml`): `hub.app.accounts`
+      // Real measured shape (`blueprint/hub/app.module.yaml`): `hub.app.accounts`
       // is a cross-BC many-to-many via the `hub/app-account` pivot to
       // `iam/account` — one of the two measured runtime failures
       // (proposal.md "Why"), and task 6's end-to-end scenario.
@@ -184,7 +184,7 @@ const CROSS_BC_SCHEMA: ModuleDefinitionSchema = {
 };
 
 /**
- * Real measured shape (`cliter/reporting/report.aurora.yaml`):
+ * Real measured shape (`blueprint/reporting/report.module.yaml`):
  * `reporting.report.favorites` is a cross-BC many-to-many to `iam/account`
  * through the `reporting/report-favorite` pivot, and it declares
  * `singularName: favorite` — a name that appears NOWHERE among the pivot's
@@ -256,8 +256,8 @@ const REPORT_SCHEMA: ModuleDefinitionSchema = {
 };
 
 /**
- * Real measured shape (`cliter/production-planning/production-order-position
- * .aurora.yaml`): the pivot declares the TARGET's FK (`accountId`) FIRST and
+ * Real measured shape (`blueprint/production-planning/production-order-position
+ * .module.yaml`): the pivot declares the TARGET's FK (`accountId`) FIRST and
  * the owner's (`productionOrderPositionId`) second, so it also proves the
  * derivation matches on `modulePath` rather than on declaration order.
  */
@@ -422,7 +422,7 @@ describe('buildBcRelationsModuleEntry', () => {
     // The other branch that could emit a bare accessor. Found by the spec
     // conformity gate, which read requirement 1's blanket "MUST carry an
     // explicit from/to" against every emitting branch rather than only the
-    // ones the tasks named. No YAML in `cliter/` declares this shape today —
+    // ones the tasks named. No YAML in `blueprint/` declares this shape today —
     // every cross-BC one-to-one and many-to-one carries `field` — so this
     // guards a latent case, not a live one.
     it('a cross-BC one-to-one INVERSE relation throws too: owning no FK, it cannot carry an explicit from/to either', () => {

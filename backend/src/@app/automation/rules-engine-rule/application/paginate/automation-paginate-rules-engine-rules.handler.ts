@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-rule.aurora.yaml
+ * @source blueprint/automation/rules-engine-rule.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { AutomationPaginateRulesEngineRulesService } from '@app/automation/rules-engine-rule/application/paginate/automation-paginate-rules-engine-rules.service.js';

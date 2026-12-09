@@ -32,7 +32,7 @@ Hecho cuando: un campo puede declararse BOOLEAN, el editor muestra un control s√
 Test command: pnpm --filter aurora-back test src/@app/automation/
 
 Files to touch:
-- cliter/automation/
+- blueprint/automation/
 - backend/src/@app/automation/
 - backend/src/@bridges/automation/rules-engine/
 - frontend/src/app/domains/admin/apps/automation/

@@ -12,7 +12,7 @@ See `proposal.md` — Why. The design-relevant state, all measured on this branc
   change detection with `Obj.diff`, a write only when the snapshot changed, fail-soft by default and
   fail-closed under `'strict'`. Its `mapToAuthenticatedAccount` reads `dTenants` straight off the stored
   row with no recompute at all — that single line is the defect.
-- **`hasAddChildTenants` is not persisted.** It is absent from `cliter/iam/account.aurora.yaml` and from
+- **`hasAddChildTenants` is not persisted.** It is absent from `blueprint/iam/account.aurora.yaml` and from
   `iam-drizzle-account.schema.ts`. It exists only as a transient DTO field
   (`iam-create-account.dto.ts:97-103`, banner: "Transient flag (not persisted)") and a GraphQL input,
   read once at `iam-create-account.handler.ts:136` and `iam-update-account-by-id.handler.ts:165`.
@@ -133,7 +133,7 @@ lifecycle to something with neither state nor dependencies, and pure helpers are
 
 ### D5 — `hasAddChildTenants` is declared in the YAML and reaches the database through a generated migration
 
-It is added to `cliter/iam/account.aurora.yaml` as a non-nullable boolean defaulting to `false`, so every
+It is added to `blueprint/iam/account.aurora.yaml` as a non-nullable boolean defaulting to `false`, so every
 existing row gets a defined value and today's behaviour (no expansion unless asked) is preserved. The
 column arrives through `pnpm db:generate`, never through a hand-edited `.sql`: an edited migration without
 a regenerated `snapshot.json` is a verified failure mode of this repo's drizzle workflow.
@@ -176,7 +176,7 @@ overwrites. The regenerated behaviour is proven end-to-end by the acceptance sui
 
 ### D8 — Two modules regenerate, and the second one is new blast radius
 
-The archived D10 regenerated `partner-contact` only. This change also edits `cliter/iam/account.aurora.yaml`,
+The archived D10 regenerated `partner-contact` only. This change also edits `blueprint/iam/account.aurora.yaml`,
 so `iam/account` regenerates too — a core module whose handlers carry hand-written content (the
 permission-escalation guard, the expansion block this change is extracting). Its `.origin` set has never
 been measured.
@@ -229,6 +229,6 @@ in, which is the whole point of the change. An account that never logs in keeps 
 not reachable anyway.
 
 Rollback is two independent steps, in this order: revert `hasTenant` to `false` in
-`cliter/business-partner-portal/partner-contact.aurora.yaml` and regenerate (this alone restores today's
+`blueprint/business-partner-portal/partner-contact.aurora.yaml` and regenerate (this alone restores today's
 behaviour), and only if necessary drop the column. The refresh itself is safe to leave in place — with no
 tenant-scoped aggregate it simply keeps a denormalized field accurate.

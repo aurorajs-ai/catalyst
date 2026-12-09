@@ -14,7 +14,7 @@
  *   - Es donde Prettier resuelve su binario y sus plugins (organize-imports,
  *     organize-attributes, tailwindcss). La raíz del monorepo NO los tiene, así
  *     que se invoca el Prettier del workspace al que pertenece el fichero.
- *   - El resto del repo (cliter/, docs/, scripts/, .claude/) queda fuera a
+ *   - El resto del repo (blueprint/, docs/, scripts/, .claude/) queda fuera a
  *     propósito: los catálogos tienen su propio validador en el pre-commit y su
  *     markdown no debe reformatearse con `proseWrap: always`.
  *

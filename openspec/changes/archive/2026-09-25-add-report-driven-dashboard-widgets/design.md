@@ -3,7 +3,7 @@
 See proposal.md (Why). The constraints that shape the approach:
 
 - `dashboard/layout-item` is a CLI-generated, backend-only module
-  (`cliter/dashboard/.locks/back/layout-item.lock.json`) with no public transport of its own: it is
+  (`blueprint/dashboard/.locks/back/layout-item.lock.json`) with no public transport of its own: it is
   read through `dashboardMyLayoutLayout` (`relations: { items: true }`, so every column of the item
   is returned) and written only by the batch-replace handler
   `backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts`,
@@ -49,7 +49,7 @@ See proposal.md (Why). The constraints that shape the approach:
 
 ### D1 — `config` is a nullable jsonb on `layout-item`, stored opaquely (schema-first)
 
-Add `config` (`type: jsonb`, `nullable: true`) to `cliter/dashboard/layout-item.aurora.yaml`, then
+Add `config` (`type: jsonb`, `nullable: true`) to `blueprint/dashboard/layout-item.aurora.yaml`, then
 regenerate the backend module with `catalyst generate back module --name=dashboard/layout-item
 --force` and reconcile every `.origin` hunk by hunk (HR-CODEGEN-001); the three BC-scope files
 (seed, navigation, icons) are reverted unless they belong to this change. The Drizzle migration is

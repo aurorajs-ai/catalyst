@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 export { default as TaxDetailComponent } from './tax-detail.component';
 export * from './tax-form.component';

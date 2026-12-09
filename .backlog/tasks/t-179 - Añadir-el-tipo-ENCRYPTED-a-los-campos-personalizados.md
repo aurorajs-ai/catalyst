@@ -27,7 +27,7 @@ ordinal: 56001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: los tipos de custom-field-definition son TEXT, NUMBER, DATE, BOOLEAN, SELECT y MULTISELECT. Un campo personalizado no puede guardar una credencial: iría en claro en la tabla de valores y saldría por la API en customFieldValues. ACME guarda la configuración SFTP de cada sociedad como campos personalizados de legal-entity (decisión del propietario del 2026-09-21, T-168), y esa configuración incluye una contraseña.
-Evidencia: cliter/tools/custom-field-definition.aurora.yaml, enum type; el tipo de propiedad encrypted ya existe en core-back y en el CLI (T-177).
+Evidencia: blueprint/tools/custom-field-definition.aurora.yaml, enum type; el tipo de propiedad encrypted ya existe en core-back y en el CLI (T-177).
 Hecho cuando: una definición ENCRYPTED guarda su valor cifrado en la tabla satélite, ninguna lectura de la API lo devuelve, el formulario de captura lo pide como campo de solo escritura, y el código de servidor lo descifra por repositorio.
 
 Modo framework: toca el contexto tools y las plantillas de packages/cli que generan la tabla satélite de hasCustomFields.
@@ -35,7 +35,7 @@ Modo framework: toca el contexto tools y las plantillas de packages/cli que gene
 Test command: pnpm cli:test
 
 Files to touch:
-- cliter/tools/custom-field-definition.aurora.yaml
+- blueprint/tools/custom-field-definition.aurora.yaml
 - backend/src/@app/tools/
 - backend/src/@bridges/tools/custom-field/
 - packages/cli/src/templates/
@@ -64,7 +64,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (rama task/T-179, cambio OpenSpec add-encrypted-custom-field-type):
-- AC1: ENCRYPTED en el enum de cliter/tools/custom-field-definition.aurora.yaml; columna valueEncrypted de tipo encrypted en getCustomFieldValueProperties (packages/cli/src/generator/domain/custom-field-value.ts); routeValue cifra una vez con Crypt.encryptWithAuroraPublicKey. Migración 20260923203342_add-custom-field-value-encrypted. Tests: custom-field-value-properties.test.ts, custom-field-value-service-template.test.ts y el e2e de ida y vuelta.
+- AC1: ENCRYPTED en el enum de blueprint/tools/custom-field-definition.aurora.yaml; columna valueEncrypted de tipo encrypted en getCustomFieldValueProperties (packages/cli/src/generator/domain/custom-field-value.ts); routeValue cifra una vez con Crypt.encryptWithAuroraPublicKey. Migración 20260923203342_add-custom-field-value-encrypted. Tests: custom-field-value-properties.test.ts, custom-field-value-service-template.test.ts y el e2e de ida y vuelta.
 - AC2: el FieldSchema de la tabla satélite tipa valueEncrypted como encrypted: @Format lo enmascara en GraphQL y REST (find, find-by-id, get, paginate) del padre y del hijo, y el guard rechaza where, order y aggregation sobre customFieldValues.valueEncrypted (403). El fragment nunca lo selecciona. e2e custom-field-capability.e2e-spec.ts, con pruebas por mutación del FieldSchema del padre y del hijo.
 - AC3: aurora-password-input sin semilla y con aria-required; vacío o solo espacios al editar no se envía y conserva el valor; un obligatorio ENCRYPTED se da por cumplido con la fila guardada (persistedDefinitionIds). Specs de build-custom-field-submission, custom-field-capture-entry-schema y el componente.
 - AC4: e2e escribe 's3cr3t-Pa55', lee la fila por repositorio, comprueba que no es el texto original y lo recupera con Crypt.decryptWithAuroraPrivateKey (padre e hijo); la mutación que guarda en claro lo pone en rojo.

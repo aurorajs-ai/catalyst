@@ -1,14 +1,17 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
+  CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -27,9 +30,12 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type CustomFieldFilterMeta,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -39,9 +45,14 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type FixtureCustomFieldChild } from '@src/src/app/aurora.types';
+import {
+  type FixtureCustomFieldChild,
+  type FixtureCustomFieldParent,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getCustomFieldParentStandaloneColumns } from '../../custom-field-parent/custom-field-parent.columns';
+import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent/data-access';
 import {
   getCustomFieldChildEmbedColumns,
   getCustomFieldChildStandaloneColumns,
@@ -59,6 +70,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -78,7 +90,10 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="fixture.custom-field-child.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucidePackage"
@@ -91,15 +106,27 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
+            data-tour="fixture.custom-field-child.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -112,9 +139,14 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="fixture.custom-field-child.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -129,9 +161,10 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('fixture.custom-field-child.NoCustomFieldChildrenFound')"
         [surface]="surface()"
+        data-tour="fixture.custom-field-child.table"
       />
 
       <!-- Pagination -->
@@ -141,6 +174,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -179,6 +213,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="fixture.custom-field-child.save"
                 form="custom-field-child-form-embed"
                 hlmBtn
               >
@@ -210,6 +245,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="fixture.custom-field-child.save"
                 form="custom-field-child-form"
                 hlmBtn
               >
@@ -270,6 +306,19 @@ export default class CustomFieldChildListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed' ? 'fixture.customFieldChild.embed' : 'fixture.customFieldChild.list',
+  );
+  private readonly dataResolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<FixtureCustomFieldChild> | undefined;
+              workingState: ResolvedWorkingState;
+            }
+          | undefined);
   readonly customFieldChildToDelete = signal<FixtureCustomFieldChild | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -287,18 +336,16 @@ export default class CustomFieldChildListComponent implements OnInit {
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
   private readonly customFieldCatalog = toSignal(
     this.customFieldCatalogService.fetch('FixtureCustomFieldChild'),
-    {
-      initialValue: { groups: [] },
-    },
   );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
   // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
   // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
-    this.customFieldCatalog().groups.flatMap((group) =>
+    (this.customFieldCatalog()?.groups ?? []).flatMap((group) =>
       group.definitions.flatMap((definition) => {
         if (definition.type === 'encrypted') return [];
         return [
@@ -329,7 +376,7 @@ export default class CustomFieldChildListComponent implements OnInit {
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
-    this.customFieldCatalog().groups.map((group) => group.groupId),
+    (this.customFieldCatalog()?.groups ?? []).map((group) => group.groupId),
   );
   // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
   private readonly customFieldColumns = computed(() =>
@@ -410,6 +457,18 @@ export default class CustomFieldChildListComponent implements OnInit {
     ...this.customFieldColumns(),
   ];
 
+  // relation filter sources
+  protected readonly parentFilterSource = useRelationFilterSource<FixtureCustomFieldParent>({
+    listConfig: CUSTOM_FIELD_PARENT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCustomFieldParentStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'parent.name': this.parentFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]);
   readonly shell = useAggregateShell<FixtureCustomFieldChild>({
@@ -421,6 +480,7 @@ export default class CustomFieldChildListComponent implements OnInit {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
     constraint: () => {
       const pf = this.parentFilter();
@@ -431,11 +491,30 @@ export default class CustomFieldChildListComponent implements OnInit {
     relations: () => ({ ...this.relations, customFieldValues: true }),
   });
 
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: 'fixture.customFieldChild.list',
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+    deferredMetadata: () =>
+      this.customFieldCatalog() === undefined
+        ? undefined
+        : buildWorkingStateMetadata(this.customFieldColumns(), {
+            defaultPageSize: DEFAULT_PAGE_SIZE,
+          }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
+  });
+
   constructor() {
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as
-        DataTableData<FixtureCustomFieldChild> | undefined;
-      if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
     }
   }
 

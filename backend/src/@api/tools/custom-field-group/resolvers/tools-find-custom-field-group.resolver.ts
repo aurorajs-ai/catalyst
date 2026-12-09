@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { ToolsCustomFieldGroup } from '@api/graphql.js';
 import { ToolsFindCustomFieldGroupHandler } from '@app/tools/custom-field-group/index.js';

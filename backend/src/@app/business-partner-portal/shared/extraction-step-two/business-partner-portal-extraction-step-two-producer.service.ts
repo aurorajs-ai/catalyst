@@ -1,6 +1,5 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 // Leaf path: the barrel would pull in services that reach this producer.
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-issue.types.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
@@ -9,6 +8,7 @@ import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE } from '@config/bullm
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { Queue } from 'bullmq';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_JOB_NAME = 'extend';
@@ -28,10 +28,11 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  * its context from persisted data on every attempt, so a reprocess works after a restart.
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in a state with no manual
- * exit. It is traced and moved to `IN_REVIEW` with `EXTENDING_FAILED`, which is visible and offers the step 2 repeat.
+ * exit. It is traced and moved to `IN_REVIEW` with the issues of a failed step 2 (`EXTENDING_FAILED`, which offers the repeat, plus `DOUBTFUL_DOCUMENT` for an unresolved doubtful invoice).
  * The caller already committed, so this never throws.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoProducerService {
@@ -44,6 +45,7 @@ export class BusinessPartnerPortalExtractionStepTwoProducerService {
     // WrapperType stops `design:paramtypes` from reading the class before its module evaluated.
     @Inject(forwardRef(() => BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService))
     private readonly stateMover: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService>,
+    private readonly failureIssues: BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
   ) {}
 
   async enqueue(invoiceId: string): Promise<void> {
@@ -81,7 +83,7 @@ export class BusinessPartnerPortalExtractionStepTwoProducerService {
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE.IN_REVIEW,
         undefined,
         undefined,
-        { issueChanges: { add: [ISSUE.EXTENDING_FAILED] } },
+        { issueChanges: { add: await this.failureIssues.main(invoiceId) } },
       );
     } catch (error) {
       this.logger.error(

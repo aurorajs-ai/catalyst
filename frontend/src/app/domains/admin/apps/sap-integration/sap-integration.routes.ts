@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration
+ * @source blueprint/sap-integration
  */
 import type { Routes } from '@angular/router';
 import { sapEventLogDetailResolver, sapEventLogListResolver } from './sap-event-log/data-access';

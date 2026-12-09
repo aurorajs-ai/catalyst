@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change refactor-data-table-to-atomic-composables. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Atomic composables under `@aurora/composables/atoms/<subdomain>/`
 
 Aurora Catalyst SHALL organizar todos los composables atómicos bajo `frontend/src/@aurora/composables/atoms/<subdomain>/`, con subdominio funcional (`data-table/`, `graphql/`, …). Cada atom SHALL respetar:
@@ -36,7 +38,7 @@ Aurora Catalyst SHALL organizar todos los composables atómicos bajo `frontend/s
 - `useTableSearch()` → `{ value: Signal<string>, set(s: string): void, debouncedValue: Signal<string> }`. Mantiene la query de búsqueda libre. El debouncedValue (300ms default) sirve a hosts que disparan refetch.
 - `useTableSort()` → `{ state: Signal<SortingState>, set(s: SortingState): void }`. Estado de ordenación TanStack-compatible.
 - `useTablePagination(defaultPageSize?)` → `{ state: Signal<PaginationState>, set(s: PaginationState): void, offset: Signal<number>, limit: Signal<number> }`. Page index + page size + accessors derivados.
-- `useTableFilters()` → `{ value: Signal<ColumnFilter[]>, set(f: ColumnFilter[]): void }`. Catalyst-shape `ColumnFilter[]` (usado por `buildFilterWhere`).
+- `useTableFilters()` → `{ value: Signal<FilterTree | null>, set(f: FilterTree | null): void }`. El estado es el árbol de filtro (`null` significa sin filtro) (grupos AND/OR y hojas tipadas), el mismo que viaja en el parámetro `filter` de la URL; el compilador de filtros lo traduce a `where`.
 - `useTableSelection()` → `{ ids: Signal<Set<string>>, toggleId(id: string): void, clear(): void, isSelected(id: string): Signal<boolean>, toRowSelectionState(visibleIds: () => string[]): Signal<RowSelectionState> }`. Selección por id; cross-page persistente cuando el binding pasa `getRowId: r => r.id`.
 - `useTableColumnVisibility()` → `{ state: Signal<VisibilityState>, set(s: VisibilityState): void }`. In-memory; persistencia delegable a wrapper externo.
 - `useTableColumnOrder()` → `{ state: Signal<ColumnOrderState>, set(s: ColumnOrderState): void }`.
@@ -58,6 +60,11 @@ Aurora Catalyst SHALL organizar todos los composables atómicos bajo `frontend/s
 
 - **WHEN** un host llama `tableData.seed(prefetched)` antes del primer `refetch()`
 - **THEN** `tableData.data()` es `prefetched`, `tableData.loading()` es `false`, y NO se ha emitido ninguna llamada a `paginate`
+
+#### Scenario: useTableFilters holds a filter tree
+
+- **WHEN** un consumer llama `filters.set({ and: [{ c: 'status', o: 'in', v: ['open'] }, { or: [...] }] })`
+- **THEN** `filters.value()` devuelve ese mismo árbol, sin convertirlo a una lista plana de filtros
 
 ### Requirement: `useDataTable` preset binds atoms to a TanStack table
 
@@ -102,13 +109,16 @@ El preset `usePaginatedDataTable` (en `@aurora/composables/presets/`) SHALL ser 
 - `useTableData<T>(...)` — carga via `paginate` callback que recibe en config
 - `useDataTable` — binding atoms ↔ TanStack
 
-Construye el query del fetch desde los atoms via los helpers existentes (`buildSortOrder`, `buildSearchWhere`, `buildFilterWhere`). Conecta `onSortingChange` → `refetch()`, `onPaginationChange` → `refetch()`, `setSearch` → `refetch()`, `setFilters` → `refetch()`. Cuando un cambio de search/filter ocurre, también resetea `pagination.set({pageIndex: 0, ...})` antes de refetch.
+Construye el query del fetch desde los atoms via los helpers existentes (`buildSortOrder`, `buildSearchWhere`, `buildFilterWhere`); el `where` de los filtros se compila desde el árbol de filtro del atom `useTableFilters`, con grupos AND/OR y hojas tipadas. Conecta `onSortingChange` → `refetch()`, `onPaginationChange` → `refetch()`, `setSearch` → `refetch()`, `setFilters` → `refetch()`. Cuando un cambio de search/filter ocurre, también resetea `pagination.set({pageIndex: 0, ...})` antes de refetch.
+
+El preset SHALL aceptar un estado de trabajo inicial (search, sort, page, size, filter) ya validado, y SHALL hidratar los atoms con él antes del primer fetch en lugar de empezar siempre desde los valores por defecto. El preset SHALL exponer los cambios del estado de trabajo (search, sort, page, size, filter) como una señal o salida observable, de modo que un consumer pueda enlazarlos a la URL; el preset MUST NOT leer ni escribir la URL por sí mismo.
 
 **Config:**
 - `paginate: (input: { query, constraint? }) => Observable<DataTableData<T>>`
 - `columns: DataTableColumnDef<T>[]`
 - `searchableColumnIds?: string[]`
 - `defaultPageSize?: number`
+- `initialState?: ` estado de trabajo inicial validado (search, sort, page, size, filter)
 - `constraint?: () => Record<string, unknown> | null` (constraint del padre, e.g. `{ where: { roleId } }`)
 - `relationIncludes?: () => unknown[]`
 
@@ -116,6 +126,7 @@ Construye el query del fetch desde los atoms via los helpers existentes (`buildS
 - `table: Table<T>`, `hidableColumns`
 - `data: Signal<DataTableData<T>>`, `loading: Signal<boolean>`
 - `refetch(): Promise<void>`, `seed(d): void`
+- `workingState`: el estado de trabajo actual (search, sort, page, size, filter), observable
 - Setters: `setSearch`, `setFilters`, `setSort`, `setPage`
 - Atoms re-expuestos para acceso directo si el host los necesita
 
@@ -137,6 +148,28 @@ Construye el query del fetch desde los atoms via los helpers existentes (`buildS
 - **WHEN** el user cambia el search term o aplica un column filter
 - **THEN** el atom `pagination` se actualiza a `{pageIndex: 0, pageSize: <unchanged>}` antes del refetch
 - **AND** el resultado paginado vuelve desde la primera página
+
+#### Scenario: Initial working state hydrates the atoms
+
+- **WHEN** un consumer crea el preset con `initialState` igual a `{ search: 'acme', sort: '-createdAt', page: 2, size: 25 }`
+- **THEN** los atoms de search, sort y pagination reflejan esos valores antes del primer fetch
+- **AND** el primer fetch usa offset 50, limit 25 y orden por `createdAt` descendente
+
+#### Scenario: Initial filter hydrates the filter atom
+
+- **WHEN** el preset recibe un `initialState.filter` válido `{"and":[{"c":"name","o":"contains","v":"acme"}]}`
+- **THEN** el atom de filtros contiene ese árbol y el primer fetch lo compila a `where` desde el árbol
+
+#### Scenario: Filter tree with groups and typed leaves builds the where
+
+- **WHEN** el atom de filtros contiene `{"or":[{"c":"amount","o":"between","v":["10","20"]},{"c":"status","o":"in","v":["open"]}]}`
+- **THEN** el fetch envía un `where` con `or` de una condición `amount` con `gte` 10 y `lte` 20 y una condición `status` con `in: ['open']`, no una conjunción plana
+
+#### Scenario: Working-state changes are observable
+
+- **WHEN** el user ordena por `name` y luego cambia a la página 1
+- **THEN** el estado de trabajo expuesto por el preset emite cada cambio con los valores vigentes de search, sort, page, size y filter
+- **AND** el preset no ha modificado la URL
 
 ### Requirement: `useStaticDataTable` preset for in-memory tables
 
@@ -169,4 +202,3 @@ El preset `useStaticDataTable` SHALL ser la composición canónica para tablas c
 
 - **WHEN** un consumer ya tenía `import { useGraphqlList, useAggregateShell } from '@aurora';` antes del change
 - **THEN** tras el merge esos imports siguen resolviendo (los presets se han movido a `@aurora/composables/presets/` pero el alias barrel re-exporta) — cero cambios necesarios en consumers
-

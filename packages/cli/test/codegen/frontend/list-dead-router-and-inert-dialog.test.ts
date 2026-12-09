@@ -16,7 +16,7 @@
  *   `useAggregateShell` when the degenerate case only needs `useGraphqlList`.
  *
  * Fixtures reused from `edit-operation-gate.test.ts` /
- * `delete-operation-gate.test.ts` (`test/codegen/frontend/__fixtures__/cliter/iam/`):
+ * `delete-operation-gate.test.ts` (`test/codegen/frontend/__fixtures__/blueprint/iam/`):
  * `account-delete-excluded` (view mode) and `account-dialog-delete-excluded`
  * (dialog mode) — `excludedOperations` is always overridden in-memory here.
  */

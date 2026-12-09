@@ -29,6 +29,9 @@ const position = (overrides: Partial<ReviewPositionModel> = {}): ReviewPositionM
   productCode: 'P-1',
   quantity: 5,
   unitPrice: 10,
+  discountPercent: 0,
+  discountAmount: 0,
+  discountSource: 'percent',
   positionTotal: 50,
   taxes: [
     { id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 10.5 },
@@ -139,42 +142,52 @@ afterEach(() => {
 
 describe('PurchaseInvoiceLinesGrid', () => {
   describe('edit mode', () => {
-    it('shows one row per line, in order, with the description and the amount as inputs bound to the form', async () => {
+    it('shows one row per line, in order, with the description as an input bound to the form', async () => {
       const { fixture, model } = setup();
       await settle(fixture);
 
       const rows = all(fixture, 'line-row');
       expect(rows).toHaveLength(2);
       const description = one(rows[0], 'line-description') as HTMLInputElement;
-      const amount = one(rows[0], 'line-amount') as HTMLInputElement;
       expect(description.value).toBe('Hosting');
-      expect(Number(amount.value)).toBe(50);
 
       await type(fixture, description, 'Cloud hosting');
-      await type(fixture, amount, '75.5');
 
-      expect(model().positions[0]).toMatchObject({
-        description: 'Cloud hosting',
-        positionTotal: 75.5,
-      });
-      expect(model().positions[1]).toMatchObject({ description: 'Support', positionTotal: 20 });
+      expect(model().positions[0]).toMatchObject({ description: 'Cloud hosting' });
+      expect(model().positions[1]).toMatchObject({ description: 'Support' });
     });
 
-    it('shows quantity, unit price and product code as text, never as inputs', async () => {
+    it('shows the line amount as read-only text, never as an input', async () => {
       const { fixture } = setup();
       await settle(fixture);
 
       const first = all(fixture, 'line-row')[0];
-      expect(first.textContent).toContain('5 × 10,00');
+      expect(one(first, 'line-amount')?.tagName).not.toBe('INPUT');
+      expect(one(first, 'line-amount')?.textContent).toContain('50,00');
+    });
+
+    it('edits quantity and unit price as inputs bound to the form', async () => {
+      const { fixture, model } = setup();
+      await settle(fixture);
+      const first = all(fixture, 'line-row')[0];
+
+      expect(Number((one(first, 'line-quantity') as HTMLInputElement).value)).toBe(5);
+      expect(Number((one(first, 'line-unit-price') as HTMLInputElement).value)).toBe(10);
+
+      await type(fixture, one(first, 'line-quantity') as HTMLInputElement, '3');
+      await type(fixture, one(first, 'line-unit-price') as HTMLInputElement, '12.5');
+
+      expect(model().positions[0]).toMatchObject({ quantity: 3, unitPrice: 12.5 });
+      expect(model().positions[1]).toMatchObject({ quantity: 5, unitPrice: 10 });
+    });
+
+    it('keeps the product code as text under the description, and no quantity x price hint', async () => {
+      const { fixture } = setup();
+      await settle(fixture);
+
+      const first = all(fixture, 'line-row')[0];
       expect(first.textContent).toContain('P-1');
-      // Only the description and the amount are typed into (the tax selector has its own search box).
-      const typed = Array.from(first.querySelectorAll('input')).filter(
-        (input) => !input.matches('[role="combobox"], [hlmComboboxChipInput]'),
-      );
-      expect(typed.map((input) => input.getAttribute('data-testid'))).toEqual([
-        'line-description',
-        'line-amount',
-      ]);
+      expect(first.textContent).not.toContain('×');
     });
 
     it('asks to add a line', async () => {
@@ -222,6 +235,314 @@ describe('PurchaseInvoiceLinesGrid', () => {
     });
   });
 
+  describe('optional columns', () => {
+    const plain = (overrides: Partial<ReviewPositionModel> = {}) =>
+      position({ quantity: 1, unitPrice: 100, positionTotal: 100, ...overrides });
+    const discounted = { discountPercent: 10, discountAmount: 10, positionTotal: 90 };
+    const header = (fixture: ComponentFixture<unknown>) =>
+      Array.from(fixture.nativeElement.querySelectorAll('thead th')).map((th) =>
+        (th as HTMLElement).textContent?.trim(),
+      );
+    // The test id sits on the label that wraps the switch; the switch is its inner button.
+    const switchOf = (testId: string) =>
+      body(testId)[0]?.querySelector<HTMLButtonElement>('button[role="switch"]');
+    const openOptions = async (fixture: ComponentFixture<unknown>) => {
+      one(fixture.nativeElement, 'line-columns-options')!.click();
+      await settle(fixture);
+    };
+
+    it('hides quantity, unit price and discount while every line has quantity 1 and no discount', async () => {
+      const { fixture } = setup({
+        positions: [plain(), plain({ id: 'pos-2', positionNumber: 2 })],
+      });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(0);
+      expect(all(fixture, 'line-unit-price')).toHaveLength(0);
+      expect(all(fixture, 'line-discount-percent')).toHaveLength(0);
+      expect(all(fixture, 'line-discount-amount')).toHaveLength(0);
+      expect(header(fixture)).not.toContain(scopeEn['purchase-invoice-header'].ColumnQuantity);
+    });
+
+    it('shows quantity and unit price, but not the discount, when a line has a quantity other than 1', async () => {
+      const { fixture } = setup({ positions: [plain(), plain({ id: 'pos-2', quantity: 2 })] });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(2);
+      expect(all(fixture, 'line-unit-price')).toHaveLength(2);
+      expect(all(fixture, 'line-discount-percent')).toHaveLength(0);
+    });
+
+    it('shows every optional column when a line has a discount', async () => {
+      const { fixture } = setup({ positions: [plain(), plain({ id: 'pos-2', ...discounted })] });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(2);
+      expect(all(fixture, 'line-discount-percent')).toHaveLength(2);
+      expect(all(fixture, 'line-discount-amount')).toHaveLength(2);
+      expect(header(fixture)).toEqual(
+        expect.arrayContaining([
+          scopeEn['purchase-invoice-header'].ColumnQuantity,
+          scopeEn['purchase-invoice-header'].ColumnUnitPrice,
+          scopeEn['purchase-invoice-header'].ColumnDiscountPercent,
+          scopeEn['purchase-invoice-header'].ColumnDiscountAmount,
+        ]),
+      );
+    });
+
+    it('shows the columns as text in view mode, with the same visibility rule', async () => {
+      const { fixture } = setup({
+        mode: 'view',
+        positions: [plain(), plain({ id: 'pos-2', ...discounted })],
+      });
+      await settle(fixture);
+
+      const second = all(fixture, 'line-row')[1];
+      expect(one(second, 'line-quantity')?.textContent).toContain('1');
+      expect(one(second, 'line-unit-price')?.textContent).toContain('100,00');
+      expect(one(second, 'line-discount-percent')?.textContent).toContain('10');
+      expect(one(second, 'line-discount-amount')?.textContent).toContain('10,00');
+      expect(one(second, 'line-amount')?.textContent).toContain('90,00');
+      expect(second.querySelectorAll('input')).toHaveLength(0);
+    });
+
+    it('edits both discount figures, and records the one typed last as the source', async () => {
+      const { fixture, model } = setup({ positions: [plain({ ...discounted })] });
+      await settle(fixture);
+      const row = all(fixture, 'line-row')[0];
+
+      await type(fixture, one(row, 'line-discount-amount') as HTMLInputElement, '25');
+      expect(model().positions[0]).toMatchObject({ discountAmount: 25, discountSource: 'amount' });
+
+      await type(fixture, one(row, 'line-discount-percent') as HTMLInputElement, '5');
+      expect(model().positions[0]).toMatchObject({ discountPercent: 5, discountSource: 'percent' });
+    });
+
+    /* #region AI customizations */
+    it('holds a 4-decimal discount amount as typed and lets the input step by 0.0001', async () => {
+      const { fixture, model } = setup({ positions: [plain({ ...discounted })] });
+      await settle(fixture);
+      const input = one(all(fixture, 'line-row')[0], 'line-discount-amount') as HTMLInputElement;
+
+      await type(fixture, input, '12.3456');
+
+      expect(input.step).toBe('0.0001');
+      expect(model().positions[0].discountAmount).toBe(12.3456);
+    });
+
+    it('shows a 4-decimal unit price rounded to cents in view mode while the value keeps 4', async () => {
+      const { fixture, model } = setup({
+        mode: 'view',
+        positions: [plain({ quantity: 2, unitPrice: 818.1818, positionTotal: 1636.3636 })],
+      });
+      await settle(fixture);
+
+      expect(one(all(fixture, 'line-row')[0], 'line-unit-price')?.textContent).toContain('818,18');
+      expect(model().positions[0].unitPrice).toBe(818.1818);
+    });
+    /* #endregion AI customizations */
+
+    it('does not change the source when only a different field is typed', async () => {
+      const { fixture, model } = setup({ positions: [plain({ ...discounted })] });
+      await settle(fixture);
+
+      await type(
+        fixture,
+        one(all(fixture, 'line-row')[0], 'line-quantity') as HTMLInputElement,
+        '2',
+      );
+
+      expect(model().positions[0].discountSource).toBe('percent');
+    });
+
+    it('lets the person show the columns of a clean invoice from the options control', async () => {
+      const { fixture } = setup({ positions: [plain()] });
+      await settle(fixture);
+
+      await openOptions(fixture);
+      switchOf('columns-quantity-price-toggle')!.click();
+      await settle(fixture);
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+      expect(all(fixture, 'line-discount-percent')).toHaveLength(0);
+    });
+
+    it('disables the quantity and unit price toggle, with its own reason, while a line has a quantity other than 1', async () => {
+      const { fixture } = setup({ positions: [plain({ quantity: 3 })] });
+      await settle(fixture);
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+
+      await openOptions(fixture);
+
+      expect(switchOf('columns-quantity-price-toggle')!.disabled).toBe(true);
+      expect(switchOf('columns-discount-toggle')!.disabled).toBe(false);
+      expect(body('columns-lock-reason')[0].textContent).toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByQuantity,
+      );
+      expect(body('columns-lock-reason')[0].textContent).not.toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByDiscount,
+      );
+      switchOf('columns-quantity-price-toggle')!.click();
+      await settle(fixture);
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+    });
+
+    it('releases the quantity lock once every quantity is back to 1', async () => {
+      const { fixture } = setup({ positions: [plain({ quantity: 3 })] });
+      await settle(fixture);
+      await type(
+        fixture,
+        one(all(fixture, 'line-row')[0], 'line-quantity') as HTMLInputElement,
+        '1',
+      );
+
+      await openOptions(fixture);
+
+      expect(switchOf('columns-quantity-price-toggle')!.disabled).toBe(false);
+      expect(body('columns-lock-reason')).toHaveLength(0);
+    });
+
+    it('keeps the quantity and unit price columns visible while a quantity is not 1, even after the person hid them', async () => {
+      const { fixture } = setup({ positions: [plain()] });
+      await settle(fixture);
+      await openOptions(fixture);
+      switchOf('columns-quantity-price-toggle')!.click();
+      await settle(fixture);
+      switchOf('columns-quantity-price-toggle')!.click();
+      switchOf('columns-discount-toggle')!.click();
+      await settle(fixture);
+      const row = () => all(fixture, 'line-row')[0];
+      await type(fixture, one(row(), 'line-discount-percent') as HTMLInputElement, '10');
+      await type(fixture, one(row(), 'line-quantity') as HTMLInputElement, '3');
+
+      await type(fixture, one(row(), 'line-discount-percent') as HTMLInputElement, '0');
+
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+      expect(one(row(), 'line-amount')?.tagName).not.toBe('INPUT');
+    });
+
+    it('shows only the discount reason when both locks apply', async () => {
+      const { fixture } = setup({ positions: [plain({ quantity: 3, ...discounted })] });
+      await settle(fixture);
+
+      await openOptions(fixture);
+
+      expect(body('columns-lock-reason')).toHaveLength(1);
+      expect(body('columns-lock-reason')[0].textContent).toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByDiscount,
+      );
+    });
+
+    describe('amount typed while quantity and unit price are hidden', () => {
+      it('is an input bound to the unit price, and typing sets quantity 1, no discount, source percent', async () => {
+        const { fixture, model } = setup({
+          positions: [
+            plain({ discountSource: 'amount', discountPercent: null, discountAmount: null }),
+          ],
+        });
+        await settle(fixture);
+        const row = all(fixture, 'line-row')[0];
+        const amount = one(row, 'line-amount') as HTMLInputElement;
+
+        expect(amount.tagName).toBe('INPUT');
+        expect(Number(amount.value)).toBe(100);
+
+        await type(fixture, amount, '75.5');
+
+        expect(model().positions[0]).toMatchObject({
+          quantity: 1,
+          unitPrice: 75.5,
+          discountPercent: 0,
+          discountAmount: 0,
+          discountSource: 'percent',
+        });
+      });
+
+      it('keeps what is typed when the preview writes the line amount back', async () => {
+        const { fixture, model } = setup({ positions: [plain()] });
+        await settle(fixture);
+        const amount = one(all(fixture, 'line-row')[0], 'line-amount') as HTMLInputElement;
+
+        await type(fixture, amount, '75.5');
+        model.update(({ positions }) => ({
+          // A different figure than the one typed: a write-back that reached the input would show it.
+          positions: positions.map((line) => ({ ...line, positionTotal: 80 })),
+        }));
+        await settle(fixture);
+
+        expect(Number(amount.value)).toBe(75.5);
+        expect(model().positions[0].unitPrice).toBe(75.5);
+      });
+
+      it('stays read-only text while the quantity and unit price columns are visible', async () => {
+        const { fixture } = setup({ positions: [plain({ quantity: 2, positionTotal: 200 })] });
+        await settle(fixture);
+
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
+
+      it('is text in view mode', async () => {
+        const { fixture } = setup({ positions: [plain()], mode: 'view' });
+        await settle(fixture);
+
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
+
+      it('becomes read-only again when a discount is typed in a visible discount column', async () => {
+        const { fixture } = setup({ positions: [plain()] });
+        await settle(fixture);
+        await openOptions(fixture);
+        switchOf('columns-discount-toggle')!.click();
+        await settle(fixture);
+        const row = all(fixture, 'line-row')[0];
+        expect(all(fixture, 'line-quantity')).toHaveLength(0);
+        expect(one(row, 'line-amount')?.tagName).toBe('INPUT');
+
+        await type(fixture, one(row, 'line-discount-percent') as HTMLInputElement, '10');
+
+        expect(all(fixture, 'line-quantity')).toHaveLength(1);
+        expect(one(all(fixture, 'line-row')[0], 'line-amount')?.tagName).not.toBe('INPUT');
+      });
+    });
+
+    it('disables both toggles, with the reason, while a line has a discount', async () => {
+      const { fixture } = setup({ positions: [plain({ ...discounted })] });
+      await settle(fixture);
+
+      await openOptions(fixture);
+
+      expect(switchOf('columns-quantity-price-toggle')!.disabled).toBe(true);
+      expect(switchOf('columns-discount-toggle')!.disabled).toBe(true);
+      expect(body('columns-lock-reason').length).toBeGreaterThan(0);
+      expect(body('columns-lock-reason')[0].textContent).toContain(
+        scopeEn['purchase-invoice-header'].ColumnsLockedByDiscount,
+      );
+    });
+
+    it('does not show the reason when no line has a discount', async () => {
+      const { fixture } = setup({ positions: [plain()] });
+      await settle(fixture);
+
+      await openOptions(fixture);
+
+      expect(body('columns-lock-reason')).toHaveLength(0);
+    });
+
+    it('keeps a column visible while its value is being edited down to the neutral one', async () => {
+      const { fixture, model } = setup({ positions: [plain({ quantity: 2 })] });
+      await settle(fixture);
+
+      await type(
+        fixture,
+        one(all(fixture, 'line-row')[0], 'line-quantity') as HTMLInputElement,
+        '1',
+      );
+
+      expect(model().positions[0].quantity).toBe(1);
+      expect(all(fixture, 'line-quantity')).toHaveLength(1);
+    });
+  });
+
   describe('taxes', () => {
     it('offers the catalog taxes and selects the catalog ones the line carries, leaving the unmatched out', async () => {
       const { fixture } = setup();
@@ -257,7 +578,7 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(events.unmatchedRemoved).toEqual([{ positionId: 'pos-1', taxRowId: 'ptx-u' }]);
     });
 
-    it('shows the amount the backend derived for each tax of a line, and the warning on an unmatched one', async () => {
+    it('shows the amount the backend derived for each tax of a line, and no warning text under the line', async () => {
       const view = {
         positions: [
           {
@@ -270,7 +591,12 @@ describe('PurchaseInvoiceLinesGrid', () => {
           { id: 'pos-2', taxes: [] },
         ],
         warnings: groupReviewWarnings([
-          { code: 'TAX_UNMATCHED', rowKind: 'POSITION_TAX', rowId: 'ptx-u', detail: {} },
+          {
+            code: 'TAX_UNMATCHED',
+            rowKind: 'POSITION_TAX',
+            rowId: 'ptx-u',
+            detail: { rowKind: 'POSITION_TAX', rowId: 'ptx-u', percentage: 7.5, sent: {} },
+          },
         ] as never),
       } as unknown as PurchaseInvoiceReviewView;
       const { fixture } = setup({ view });
@@ -278,10 +604,184 @@ describe('PurchaseInvoiceLinesGrid', () => {
 
       const amounts = all(fixture, 'line-tax-amount').map((el) => el.textContent?.trim());
       expect(amounts).toEqual(['10,50', '3,75']);
-      expect(one(all(fixture, 'line-row')[0], 'line-tax-warning')?.textContent).toContain(
-        'catalog',
+      expect(all(fixture, 'line-tax-warning')).toEqual([]);
+    });
+  });
+
+  describe('line tax warnings', () => {
+    const IGIC = { id: 'ptx-u', taxId: null, label: 'IGIC', percentage: 0, amount: 0 };
+    const manyLines = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        position({
+          id: `pos-${index}`,
+          positionNumber: index + 1,
+          taxes: [{ ...IGIC, id: `ptx-${index}` }],
+        }),
       );
-      expect(one(all(fixture, 'line-row')[1], 'line-tax-warning')).toBeNull();
+    const viewOf = (positions: ReviewPositionModel[], warnings: unknown[]) =>
+      ({
+        positions: positions.map(({ id, taxes }) => ({ id, taxes })),
+        warnings: groupReviewWarnings(warnings as never),
+      }) as unknown as PurchaseInvoiceReviewView;
+    const unmatchedOn = (rowId: string) => ({
+      code: 'TAX_UNMATCHED',
+      rowKind: 'POSITION_TAX',
+      rowId,
+      detail: { rowKind: 'POSITION_TAX', rowId, percentage: 0, sent: {} },
+    });
+    const withCode = (code: string, rowId: string, detail: Record<string, unknown> = {}) => ({
+      code,
+      rowKind: 'POSITION_TAX',
+      rowId,
+      detail: { rowKind: 'POSITION_TAX', rowId, percentage: 0, ...detail },
+    });
+
+    it.each(['view', 'edit'] as const)(
+      'writes one summary row per cause with the line count, not one text per line, in %s mode',
+      async (mode) => {
+        const positions = manyLines(3);
+        const view = viewOf(
+          positions,
+          positions.map(({ id }) => unmatchedOn(id.replace('pos', 'ptx'))),
+        );
+        const { fixture } = setup({ mode, positions, view });
+        await settle(fixture);
+
+        const summary = all(fixture, 'line-tax-warnings-summary');
+        const rows = all(fixture, 'line-tax-warnings-summary-row');
+        expect(summary).toHaveLength(1);
+        expect(summary[0].getAttribute('role')).toBe('alert');
+        expect(rows).toHaveLength(1);
+        expect(rows[0].textContent).toContain('IGIC 0%');
+        expect(rows[0].textContent).toContain('not in the tax catalog');
+        expect(rows[0].textContent).toContain('3 lines');
+        expect(all(fixture, 'line-tax-warning')).toEqual([]);
+      },
+    );
+
+    it('groups amount mismatches with different figures into one generic row, figures in the badges', async () => {
+      const positions = manyLines(2);
+      const view = viewOf(positions, [
+        withCode('TAX_AMOUNT_MISMATCH', 'ptx-0', { expectedAmount: 1, readAmount: 2 }),
+        withCode('TAX_AMOUNT_MISMATCH', 'ptx-1', { expectedAmount: 5, readAmount: 9 }),
+      ]);
+      const { fixture } = setup({ mode: 'view', positions, view });
+      await settle(fixture);
+
+      const rows = all(fixture, 'line-tax-warnings-summary-row');
+      expect(rows).toHaveLength(1);
+      expect(rows[0].textContent).toContain('does not match its base and rate');
+      expect(rows[0].textContent).not.toContain('Expected');
+      expect(rows[0].textContent).toContain('2 lines');
+      const reasons = all(fixture, 'unmatched-tax').map(
+        (badge) => badge.querySelector('.sr-only')!.textContent,
+      );
+      expect(reasons[0]).toContain('Expected 1');
+      expect(reasons[1]).toContain('Expected 5');
+    });
+
+    it('says an ambiguous tax matches several catalog taxes, not that it is missing', async () => {
+      const positions = manyLines(1);
+      const view = viewOf(positions, [withCode('TAX_AMBIGUOUS', 'ptx-0')]);
+      const { fixture } = setup({ mode: 'view', positions, view });
+      await settle(fixture);
+
+      const row = one(fixture.nativeElement, 'line-tax-warnings-summary-row')!.textContent;
+      expect(row).toContain('matches several catalog taxes');
+      expect(row).not.toContain('not in the tax catalog');
+      const [warned] = all(fixture, 'unmatched-tax');
+      expect(warned.querySelector('.sr-only')!.textContent).toContain('several catalog taxes');
+    });
+
+    it('says "1 line" in the singular', async () => {
+      const positions = manyLines(1);
+      const { fixture } = setup({ positions, view: viewOf(positions, [unmatchedOn('ptx-0')]) });
+      await settle(fixture);
+
+      const text = one(fixture.nativeElement, 'line-tax-warnings-summary-row')!.textContent;
+      expect(text).toContain('1 line');
+      expect(text).not.toContain('1 lines');
+    });
+
+    it('marks the warned badge and carries the reason inside it', async () => {
+      const positions = manyLines(2);
+      const { fixture } = setup({
+        mode: 'view',
+        positions,
+        view: viewOf(positions, [unmatchedOn('ptx-0')]),
+      });
+      await settle(fixture);
+
+      const [warned, clean] = all(fixture, 'unmatched-tax');
+      expect(warned.querySelector('.sr-only')!.textContent).toContain('not in the tax catalog');
+      expect(warned.getAttribute('tabindex')).toBe('0');
+      expect(warned.getAttribute('data-variant')).toBe('destructive');
+      expect(warned.querySelector('ng-icon')).not.toBeNull();
+      expect(warned.getAttribute('aria-describedby')).toBeNull();
+      expect(clean.querySelector('.sr-only')).toBeNull();
+      expect(clean.getAttribute('tabindex')).toBeNull();
+      expect(clean.getAttribute('data-variant')).toBe('secondary');
+    });
+
+    it('keeps the remove button of a warned unmatched tax working', async () => {
+      const positions = manyLines(1);
+      const { fixture, events } = setup({
+        mode: 'edit',
+        positions,
+        view: viewOf(positions, [unmatchedOn('ptx-0')]),
+      });
+      await settle(fixture);
+
+      one(fixture.nativeElement, 'unmatched-tax-remove')!.click();
+
+      expect(events.unmatchedRemoved).toEqual([{ positionId: 'pos-0', taxRowId: 'ptx-0' }]);
+    });
+
+    it.each(['view', 'edit'] as const)(
+      'marks a warned catalog tax badge too, in %s mode',
+      async (mode) => {
+        const positions = [
+          position({
+            taxes: [
+              { id: 'ptx-1', taxId: 'tax-21', label: 'VAT', percentage: 21, amount: 10.5 },
+              { id: 'ptx-2', taxId: 'tax-10', label: 'VAT', percentage: 10, amount: 5 },
+            ],
+          }),
+        ];
+        const { fixture } = setup({
+          mode,
+          positions,
+          view: viewOf(positions, [unmatchedOn('ptx-1')]),
+          taxNames: { 'tax-21': 'VAT', 'tax-10': 'VAT' },
+        });
+        await settle(fixture);
+
+        const badges = Array.from(
+          fixture.nativeElement.querySelectorAll('[data-slot="badge"]'),
+        ) as HTMLElement[];
+        const warned = badges.find((b) => b.textContent!.includes('VAT 21%'))!;
+        const clean = badges.find((b) => b.textContent!.includes('VAT 10%'));
+        expect(warned.getAttribute('data-variant')).toBe('destructive');
+        expect(warned.querySelector('ng-icon')).not.toBeNull();
+        expect(warned.querySelector('.sr-only')!.textContent).toContain('not in the tax catalog');
+        expect(warned.getAttribute('aria-describedby')).toBeNull();
+        expect(warned.getAttribute('tabindex')).toBe('0');
+        // Edit mode keeps a clean catalog tax as plain muted text, not a badge.
+        if (mode === 'view') {
+          expect(clean!.getAttribute('tabindex')).toBeNull();
+          expect(clean!.querySelector('.sr-only')).toBeNull();
+        } else {
+          expect(clean).toBeUndefined();
+        }
+      },
+    );
+
+    it('shows no summary when no line tax has a warning', async () => {
+      const positions = manyLines(2);
+      const { fixture } = setup({ positions, view: viewOf(positions, []) });
+      await settle(fixture);
+
+      expect(all(fixture, 'line-tax-warnings-summary')).toEqual([]);
     });
   });
 
@@ -476,26 +976,6 @@ describe('PurchaseInvoiceLinesGrid', () => {
       expect(first.textContent).toContain('Odd tax');
       expect(one(first, 'unmatched-tax-remove')).toBeNull();
     });
-  });
-
-  it('shows the quantity x unit price hint only when a unit price was read', async () => {
-    const { fixture } = setup({
-      positions: [
-        position({ id: 'pos-1', unitPrice: 0, quantity: 1, productCode: null }),
-        position({
-          id: 'pos-2',
-          positionNumber: 2,
-          unitPrice: 12.5,
-          quantity: 2,
-          productCode: null,
-        }),
-      ],
-    });
-    await settle(fixture);
-
-    const rows = all(fixture, 'line-row');
-    expect(rows[0].textContent).not.toContain('×');
-    expect(rows[1].textContent).toContain('2 × 12,50');
   });
 
   it('does not make the repeater re-create every row when a row changes, moves or goes', async () => {

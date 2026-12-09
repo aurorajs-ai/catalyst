@@ -162,6 +162,7 @@ import type { Option } from '../types';
                   <hlm-command-group-label>{{ t('SelectedOptions') }}</hlm-command-group-label>
                   @for (opt of selectedRows(); track opt.value) {
                     <button
+                      class="text-left"
                       [attr.aria-checked]="true"
                       [value]="opt.value"
                       [disabled]="opt.disabled ?? false"
@@ -188,6 +189,7 @@ import type { Option } from '../types';
             }
             @for (opt of mainRows(); track opt.value) {
               <button
+                class="text-left"
                 [attr.aria-checked]="false"
                 [value]="opt.value"
                 [disabled]="opt.disabled ?? false"

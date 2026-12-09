@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  */
 import type { NavItem } from '../../layout/sidebar/types';
 

@@ -1,46 +1,66 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryGet,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalPartnerPaymentMethod,
   type BusinessPartnerPortalPaymentMethod,
 } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { forkJoin, map, of } from 'rxjs';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_DETAIL_CONFIG } from './partner-payment-method.detail-config';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from './partner-payment-method.list-config';
 export const partnerPaymentMethodListResolver: ResolveFn<{
-  pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod>;
-}> = () => {
+  pagination: DataTableData<BusinessPartnerPortalPartnerPaymentMethod> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = PARTNER_PAYMENT_METHOD_LIST_CONFIG;
-  const relations = getRelationsNode(getPartnerPaymentMethodStandaloneColumns());
-  const pagination$ = queryPaginate<BusinessPartnerPortalPartnerPaymentMethod>(
-    queryPagination,
-    paginationKey,
-    {
-      query: {
-        offset: 0,
-        limit: DEFAULT_PAGE_SIZE,
-        order: buildSortOrder([]),
-        relations,
-      },
-    },
-  );
-  return forkJoin({ pagination: pagination$ });
+  const columns = getPartnerPaymentMethodStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'businessPartnerPortal.partnerPaymentMethod.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<BusinessPartnerPortalPartnerPaymentMethod>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const partnerPaymentMethodNewResolver: ResolveFn<{

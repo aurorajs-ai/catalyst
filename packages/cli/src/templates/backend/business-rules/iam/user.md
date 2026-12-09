@@ -42,7 +42,7 @@ keywords:
   - IAM_TWO_FACTOR_ENABLED
   - iam.twoFactor.required
 paths:
-  - cliter/iam/user.aurora.yaml
+  - blueprint/iam/user.module.yaml
   - backend/src/@app/iam/user/domain/iam-user.field-schema.ts
   - backend/src/@app/iam/user/application/find/**
   - backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts
@@ -617,7 +617,7 @@ tocar las columnas de 2FA (`readOnly`).
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
+- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `blueprint/iam/user.module.yaml` (descripción de la columna) y en `blueprint/iam/CONTEXT.md`, sin test.
 
 ### Tests
 
@@ -1162,7 +1162,7 @@ Sucesora de **BR-IAM-USER-009**; el API de `iam/user` (lecturas, `iamUpdateUserB
 
 ### Asunciones a verificar
 
-- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `cliter/iam/user.aurora.yaml` (descripción de la columna) y en `cliter/iam/CONTEXT.md`, sin test.
+- **[ASUNCIÓN]**: rotar el par de claves RSA de OAuth deja indescifrable todo secreto almacenado; la vía de recuperación es el restablecimiento del administrador (BR-IAM-ACCOUNT-011). Está documentado en `blueprint/iam/user.module.yaml` (descripción de la columna) y en `blueprint/iam/CONTEXT.md`, sin test.
 
 ### Tests
 

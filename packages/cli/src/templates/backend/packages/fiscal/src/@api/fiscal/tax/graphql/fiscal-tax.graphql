@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/fiscal/tax.aurora.yaml
+# @source blueprint/fiscal/tax.module.yaml
 enum FiscalTaxCategoryEnum {
   STANDARD_VAT
   EXEMPT_VAT

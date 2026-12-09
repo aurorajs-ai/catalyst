@@ -22,15 +22,17 @@ import {
   provideAuthenticatedInitializer,
   provideAuthentication,
 } from '@aurora/modules/authentication';
+import { CommandPaletteNavigation } from '@aurora/modules/command-palette/command-palette-navigation';
 import { provideApollo } from '@aurora/modules/graphql';
 import { LangService } from '@aurora/modules/lang';
 import { ManualService } from '@aurora/modules/manual';
 import { provideValidationMessages } from '@aurora/pipes';
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
+import { auroraPortProviders } from './aurora-port.providers';
 import { auroraWidgetProviders } from './aurora-widget.providers';
-import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
+import { SidebarCommandPaletteNavigation } from './domains/admin/layout/sidebar/sidebar-command-palette-navigation';
 
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
@@ -54,7 +56,10 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
-  { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
+  // The command palette lists the screens of the sidebar tree, which `@aurora` cannot import (HR-PORTS-001).
+  { provide: CommandPaletteNavigation, useClass: SidebarCommandPaletteNavigation },
+  // The framework ports bound to an adapter (`CurrentAccountService`) live in `aurora-port.providers.ts`.
+  ...auroraPortProviders,
   // complete-custom-fields-capability (D7): the scaffold this application was generated from
   // ships with NO binding for this port — the packager strips it (task 3.5), since a scaffold
   // has no `tools` bounded context to adapt against.

@@ -1,7 +1,7 @@
 /**
  * Default fiscal catalog: tax groups, fiscal positions, taxes and the tax↔position pivot for
  * Spain, Portugal and Italy (purchases and sales), including their fiscal territories (Canary
- * Islands, Madeira, Azores). Owner decision — see `cliter/fiscal/CONTEXT.md` for what this
+ * Islands, Madeira, Azores). Owner decision — see `blueprint/fiscal/CONTEXT.md` for what this
  * catalog includes, what it deliberately leaves out, and why.
  *
  * Consumed exclusively by `FiscalCatalogSeeder`, which seeds this catalog ONLY on an empty
@@ -277,7 +277,7 @@ interface RateGroupSeed {
   category: FiscalTaxCategoryEnum;
   /** One rate per generated row. An empty-classification row (exempt, intra-community, reverse
    * charge, export, import of services...) still needs a rate — always 0, per the domain rule
-   * spelled out in `position.aurora.yaml`: "the same 0% can be exempt, intra-community or
+   * spelled out in `position.module.yaml`: "the same 0% can be exempt, intra-community or
    * reverse charge". */
   rates: number[];
   sides: readonly ('P' | 'S')[];
@@ -314,7 +314,7 @@ function expandRateGroup(group: RateGroupSeed): FiscalCatalogTaxSeed[] {
       const code = `${group.country}_${territoryPrefix}${group.label}_${rateSuffix}_${side}`;
       const territoryName = group.territoryLabel ? ` (${group.territoryLabel})` : '';
       const rateName = group.classifier
-        ? group.classifier.replace(/_/g, ' ').toLowerCase()
+        ? `${rate}% ${group.classifier.replace(/_/g, ' ').toLowerCase()}`
         : `${rate}%`;
 
       const id = FISCAL_CATALOG_TAX_IDS[code];

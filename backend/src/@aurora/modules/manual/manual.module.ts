@@ -1,6 +1,11 @@
 import { manualProviderBindings } from '@config/manual/index.js';
 import { Module } from '@nestjs/common';
-import { ManualHandlers } from './application/index.js';
+import {
+  ManualCatalogSectionReader,
+  ManualHandlers,
+  ManualSearchHandler,
+} from './application/index.js';
+import { ManualSectionReader } from './domain/index.js';
 import {
   DEFAULT_MANUAL_ASSETS_DIR,
   MANUAL_ASSETS_DIR,
@@ -20,6 +25,10 @@ import { ManualResolvers } from './resolvers/index.js';
     ...manualProviderBindings,
     ...ManualHandlers,
     ...ManualResolvers,
+    // Read port for consumers outside `@aurora` (HR-PORTS-001); no assistant is bound here.
+    { provide: ManualSectionReader, useClass: ManualCatalogSectionReader },
   ],
+  // The search handler is exported for the voice turn of `tools`, which searches the manual itself.
+  exports: [ManualSectionReader, ManualSearchHandler],
 })
 export class ManualModule {}

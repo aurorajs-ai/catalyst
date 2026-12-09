@@ -82,7 +82,7 @@
 
 ## 6. Documentation — CONTEXT.md sync
 
-- [x] 6.1 Update the "Soft delete" bullet in `cliter/hub/CONTEXT.md` (line ~235): deprovision-on-delete
+- [x] 6.1 Update the "Soft delete" bullet in `blueprint/hub/CONTEXT.md` (line ~235): deprovision-on-delete
   is now built atomically (no longer a separate manual step "antes del soft delete"); note the
   asymmetry and the freed-`code` consequence. [docs — Minor]
 

@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 export { IamCreateBaselineViewDto } from './iam-create-baseline-view.dto.js';
 export { IamUpdateBaselineViewsDto } from './iam-update-baseline-views.dto.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration
+ * @source blueprint/sap-integration
  */
 export * from './sap-integration.navigation';
 export * from './sap-integration.types';

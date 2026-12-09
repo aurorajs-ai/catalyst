@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
         'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -35,9 +36,10 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
           'business-partner-portal.purchase-invoice-position-tax.PurchaseInvoicePosition',
         ) ?? 'PurchaseInvoicePosition',
       sortable: true,
-      // NOT searchable/filterable: the search box and the filter UI default to 'iLike'
-      // ('contains'), and this column's accessor is 'purchaseInvoicePosition.positionNumber', a 'smallint' column —
-      // Postgres has no 'smallint ~~* text' operator, so either would abort the paginate query.
+      // NOT searchable: the search box builds an 'iLike' on this column's accessor 'purchaseInvoicePosition.positionNumber', a 'smallint' column —
+      // Postgres has no 'smallint ~~* text' operator, so it would abort the paginate query.
+      filterable: true,
+      filter: { type: 'relation', field: 'purchaseInvoicePositionId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -52,6 +54,7 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'taxId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -66,6 +69,7 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -78,6 +82,7 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
         'Percentage',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -90,6 +95,7 @@ export const getPurchaseInvoicePositionTaxStandaloneColumns = (properties?: {
         'Amount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

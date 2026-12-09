@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalPaymentMethodDirectionEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
 import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
@@ -23,6 +24,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
   const updateByIdService = { main: vi.fn() };
   const findPaymentMethodService = { main: vi.fn() };
   const findPartnerService = { main: vi.fn() };
+  const getAddressesService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
   const customFieldValueService = { save: vi.fn() };
@@ -63,11 +65,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
       tenant: { name: 'Acme Supplies SL' },
     });
 
+    getAddressesService.main.mockResolvedValue([]);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceHeaderEditionService,
         BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: BusinessPartnerPortalGetPartnerAddressesService, useValue: getAddressesService },
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
           useValue: findByIdService,
@@ -177,6 +182,52 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
         accountId: 'account-1',
         detail: { origin: 'MANUAL_ASSIGNMENT', businessPartnerId: PARTNER_ID },
       });
+    });
+
+    it('copies the billing address of the master and traces the previous value of each address column of the invoice', async () => {
+      getAddressesService.main.mockResolvedValue([
+        {
+          type: 'BILLING',
+          isActive: true,
+          isPrimary: true,
+          addressLine1: 'Calle Mayor 1',
+          addressLine2: null,
+          city: 'Madrid',
+          postalCode: '28001',
+          country: { iso3166Alpha2: 'ES' },
+          administrativeAreaLevel1: null,
+          administrativeAreaLevel2: { name: 'Madrid' },
+        },
+      ]);
+
+      const prepared = await service.prepare({
+        invoice: {
+          ...stored,
+          supplierAddressLine1: 'Calle OCR 1',
+          supplierCity: 'Ocrville',
+          supplierPostalCode: '00000',
+          supplierProvince: 'OCR province',
+          supplierCountryCode: 'PT',
+        } as any,
+        payload: { id, businessPartnerId: PARTNER_ID },
+        handlerMeta: accountMeta as any,
+      });
+
+      expect(prepared.delta).toMatchObject({
+        supplierAddressLine1: 'Calle Mayor 1',
+        supplierAddressLine2: null,
+        supplierCity: 'Madrid',
+        supplierPostalCode: '28001',
+        supplierProvince: 'Madrid',
+        supplierCountryCode: 'ES',
+      });
+      expect(prepared.traces[0]?.detail.fields).toEqual(
+        expect.arrayContaining([
+          { name: 'supplierAddressLine1', previous: 'Calle OCR 1', next: 'Calle Mayor 1' },
+          { name: 'supplierCity', previous: 'Ocrville', next: 'Madrid' },
+          { name: 'supplierCountryCode', previous: 'PT', next: 'ES' },
+        ]),
+      );
     });
 
     it('does not copy when the supplier is unchanged and no selection is reported', async () => {

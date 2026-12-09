@@ -67,19 +67,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # packages/cli is not a workspace member, so the root install leaves it out; the packager
+      # imports the CLI's manifest and composition code, which needs the CLI's own dependencies.
+      - name: Install the CLI's own dependencies
+        run: pnpm --dir packages/cli install --frozen-lockfile
 
       - name: Harness hooks
         run: pnpm test:hooks
@@ -104,6 +109,9 @@ jobs:
 
       - name: Dev ports
         run: pnpm test:dev-ports
+
+      - name: Worktree prune
+        run: pnpm test:worktree
 
       - name: Cross-side contracts
         run: pnpm test:contracts

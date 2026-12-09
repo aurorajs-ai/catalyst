@@ -1,6 +1,6 @@
 /**
  * Core domain types for the code generator. Describes the input (module schema loaded from
- * `{bc}.aurora.yaml`) and intermediate representations used while rendering templates.
+ * `{bc}.module.yaml`) and intermediate representations used while rendering templates.
  * Types here have no behaviour — helpers live in sibling files (`property-*.ts`, `utils/code-gen.ts`).
  */
 
@@ -94,6 +94,7 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
+import type { PackageOwnedBoundedContexts } from './bounded-context-ownership.js';
 import type { ReferentialAction } from './config.js';
 import type { ExcludedLayer, ExcludedOperationEntry } from './excluded-operations.js';
 
@@ -254,6 +255,8 @@ export interface Property {
    * Overrides the default seed picked from {@link PropertyType}.
    */
   faker?: string;
+  /** `false` excludes the property from the fields the assistant may fill (module `hasAssistant: true`). */
+  hasAssistant?: boolean;
   index?: PropertyIndex;
   /** Composite index columns when this property owns a multi-column index. */
   indexFields?: string[];
@@ -321,7 +324,7 @@ export interface RelationshipPivot {
 
 /**
  * Full schema for a generated module. This is the in-memory representation
- * loaded from `cliter/<bc>/<module>.aurora.yaml`, after validation and
+ * loaded from `blueprint/<bc>/<module>.module.yaml`, after validation and
  * default-filling.
  */
 export interface ModuleDefinitionSchema {
@@ -380,11 +383,24 @@ export interface ModuleDefinitionSchema {
      * without grammatical gender.
      */
     gender?: Gender;
+    /**
+     * When true, `catalyst generate` does not add a sidebar entry for this module to
+     * `{bc}.navigation.ts` (a relation managed from its parent's detail). An entry already
+     * present is never removed. Default `false`.
+     */
+    hideFromNavigation?: boolean;
     outlineFontSetIcon?: string;
     outlineIcon?: string;
     solidFontSetIcon?: string;
     solidIcon?: string;
   };
+  /**
+   * Opts the module in to the assistant filling its creation form: the manual compile lists the
+   * `enum` and `boolean` properties of the module as `prefill` on its `create` guided action.
+   * Optional and default-absent (reads as `false`), like `hasCustomFields`; nothing is emitted
+   * from it at codegen.
+   */
+  hasAssistant?: boolean;
   hasAuditing: boolean;
   /**
    * Emits the `hasCustomFields` satellite value table + wiring (design.md D2,
@@ -393,7 +409,7 @@ export interface ModuleDefinitionSchema {
    * GraphQL field + resolver, and the FieldSchema relation entry. Optional
    * and default-absent — UNLIKE `hasOAuth`/`hasTenant`/`hasAuditing`, it is
    * NOT in `schema-loader.ts`'s `validateSchema()` required list: every
-   * existing `.aurora.yaml` (in this repo and consumer repos) must keep
+   * existing `.module.yaml` (in this repo and consumer repos) must keep
    * working without declaring it (non-breaking opt-in).
    */
   hasCustomFields?: boolean;
@@ -406,7 +422,7 @@ export interface ModuleDefinitionSchema {
    * own table (design.md D2/D3). `'table'` is recognized but NOT YET emitted
    * — its companion-table codegen is deferred to a follow-up change
    * (design.md Non-Goals). Mirrors `hasCustomFields`: optional, default-absent,
-   * non-breaking for every existing `.aurora.yaml`.
+   * non-breaking for every existing `.module.yaml`.
    */
   i18nStrategy?: 'embedded' | 'table';
   moduleName: string;
@@ -437,7 +453,7 @@ export function buildPivotSchema(
 }
 
 /**
- * Entry persisted in `cliter/<bc>/.locks/<scope>/<module>.lock.json`.
+ * Entry persisted in `blueprint/<bc>/.locks/<scope>/<module>.lock.json`.
  *
  * Records the SHA-1 hash of a generated file's full content so subsequent
  * regenerations can tell whether the user edited it.
@@ -516,6 +532,8 @@ export interface GenerationContext {
   lockFiles: LockFile[];
   /** Paths of files whose skeleton was detected as user-modified this run. */
   overwrittenFiles: string[];
+  /** Owner of each package-owned bounded context, from `aurora.lock.yaml` (D17). */
+  packageOwnedBoundedContexts: PackageOwnedBoundedContexts;
   schema: ModuleDefinitionSchema;
   scope: Scope;
 }

@@ -18,7 +18,7 @@ keywords:
   - fuente de extracción
   - pull source
 paths:
-  - cliter/sap-integration/sap-pull-source.aurora.yaml
+  - blueprint/sap-integration/sap-pull-source.module.yaml
   - backend/src/@app/sap-integration/application/services/sap-pull-delta.ts
   - backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts
   - backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts

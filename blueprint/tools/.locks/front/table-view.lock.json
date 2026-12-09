@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:be7ebe5e8f3f037945fc3aaadb7b4be121ccbbef",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:316e4937dc3a156627e80565afe15c8d090ecd6e",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:cd88eaff8016f99a62cf2fee92a8d6ec92b40f76",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/table-view.columns.ts"
+    },
+    {
+      "integrity": "sha1:a493ea29d2063d85afe1f4c209d112b6f0f6027c",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:8d0e77ad556446882738b1ee87356cfb0f04edb5",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.graphql.ts"
+    },
+    {
+      "integrity": "sha1:eeac4b46f0b2260e3e73a8d52dd0bbf1509ad342",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.list-config.ts"
+    },
+    {
+      "integrity": "sha1:0448266187cd855540c4ccc00d5b966e4989b5e9",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:187c7957dd6b571c9db41a34138f01c3656fafd2",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:be2da467b8e00a07e4b584133e67895210717056",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:bb9160f8ddba680d92f62b299a8c75b93660eda4",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-form.component.ts"
+    },
+    {
+      "integrity": "sha1:7e486fc22e29f1aa63af1ed8e724939ea4c982fc",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-list.component.ts"
+    },
+    {
+      "integrity": "sha1:53ddfe91a2ff1b234be7f79f678d2ddd4247e282",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/index.ts"
+    },
+    {
+      "integrity": "sha1:9f107708a1005ab9e538a4f38346fd21091e46b1",
+      "path": "frontend/src/app/domains/admin/apps/tools/table-view/index.ts"
+    },
+    {
+      "integrity": "sha1:70af855a6c2589a4ee7b361e8e24b3ef97f430ae",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

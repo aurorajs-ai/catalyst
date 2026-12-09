@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-error.aurora.yaml
+ * @source blueprint/sap-integration/sap-sync-error.module.yaml
  */
 import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,11 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['EVENT_MESH', 'POLLING'],
+        i18nPrefix: 'sap-integration.sap-sync-error.Source',
+      },
       exportable: true,
       cell: (info) => {
         const value = info.getValue<string>() ?? '';
@@ -43,6 +48,7 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -56,6 +62,7 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? '—'}`,
     },
@@ -66,6 +73,11 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       label: () => translator?.translate('sap-integration.sap-sync-error.Stage') ?? 'Stage',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['FETCH', 'PROJECT'],
+        i18nPrefix: 'sap-integration.sap-sync-error.Stage',
+      },
       exportable: true,
       cell: (info) => {
         const value = info.getValue<string>() ?? '';
@@ -88,6 +100,7 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => {
         const value = info.getValue<string>() ?? '';
@@ -102,6 +115,7 @@ export const getSapSyncErrorStandaloneColumns = (properties?: {
         translator?.translate('sap-integration.sap-sync-error.OccurredAt') ?? 'Occurred At',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },

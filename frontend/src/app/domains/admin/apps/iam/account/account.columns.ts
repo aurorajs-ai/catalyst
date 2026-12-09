@@ -3,7 +3,7 @@
  * for tenants/tags/scopes (icon + count badge + tooltip with joined names) and
  * user.name / user.surname columns via nested accessorFn.
  *
- * Overrides cliter/iam/account.aurora.yaml → see excludedFiles.
+ * Overrides blueprint/iam/account.module.yaml → see excludedFiles.
  */
 import { BooleanCell, HlmBadgeIconCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -18,11 +18,12 @@ export const getAccountStandaloneColumns = (properties?: {
   return [
     {
       accessorKey: 'tenants',
-      id: 'tenants',
+      id: 'tenants.name',
       size: 80,
       label: () => translator?.translate('iam.account.Tenants') ?? 'Tenants',
       enableSorting: false,
       filterable: true,
+      filter: { type: 'text' },
       relation: { association: 'tenants' },
       cell: (info) =>
         flexRenderComponent(HlmBadgeIconCell, {
@@ -40,6 +41,7 @@ export const getAccountStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.account.Tags') ?? 'Tags',
       enableSorting: false,
       filterable: true,
+      filter: { type: 'textArray' },
       cell: (info) =>
         flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
@@ -56,6 +58,7 @@ export const getAccountStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.account.Scopes') ?? 'Scopes',
       enableSorting: false,
       filterable: true,
+      filter: { type: 'textArray' },
       cell: (info) =>
         flexRenderComponent(HlmBadgeIconCell, {
           inputs: {
@@ -74,6 +77,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -87,6 +91,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -101,6 +106,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -113,6 +119,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -125,6 +132,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -135,6 +143,7 @@ export const getAccountStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.account.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -145,6 +154,11 @@ export const getAccountStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.account.Type') ?? 'Type',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['USER', 'SERVICE'],
+        i18nPrefix: 'iam.account.Type',
+      },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -158,6 +172,7 @@ export const getAccountStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

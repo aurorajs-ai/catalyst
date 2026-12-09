@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes an update-by-id
  * payload and returns a boolean; this operation takes the whole edited invoice (design D3), returns
@@ -76,9 +76,10 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
    * transaction handle: reading it inside would take a second pooled connection.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-011
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-020
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-074
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-018
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
    */
   @ApplySchema({
     schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
@@ -111,11 +112,10 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler {
       invoiceId: payload.id,
       stored: context.stored,
       desired: {
-        positions: positions.map(({ id, description, positionTotal }) => ({
-          id,
-          description,
-          positionTotal,
-          taxes: derived.positions.find((position) => position.id === id)?.taxes ?? [],
+        // The derived lines carry the computed amounts and keep the payload order.
+        positions: derived.positions.map((line, index) => ({
+          ...line,
+          description: positions[index].description,
         })),
         taxBreakdowns: derived.taxBreakdowns,
       },

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { FiscalTaxGroup, FiscalUpdateTaxGroupByIdInput } from '@api/graphql.js';
 import { FiscalFindTaxGroupByIdService } from '@app/fiscal/tax-group/application/find/fiscal-find-tax-group-by-id.service.js';
@@ -35,7 +35,7 @@ export class FiscalUpdateTaxGroupByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, taxGroup);
     await this.updateByIdService.main(
       {

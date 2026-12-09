@@ -1,33 +1,9 @@
 /**
- * The app-territory assembly point for `aggregateName` -> `FieldSchema[]`, forwarded through
- * `CoreModule.forRoot()` -> `DrizzleConfigModule.forRoot({ maskedPropertySchemas })` and consumed
- * by the masked-property query guard (`guard-masked-properties-in-query-dsl`, design D2). Direct
- * sibling of `aurora-drizzle-schema.ts` and it follows that file's shape and its placement
- * rationale verbatim: it imports from `@app/**`, so it MUST live in `@config/` (app tier, same as
- * `app.module.ts`) and never in `@aurora/`, which stays wholesale-replaceable with zero
- * app-specific knowledge (HR-PORTS-001).
+ * @aurora-catalyst-generated
+ * @source blueprint/packages
  *
- * EVERY aggregate is registered, not only the 4 that declare a `secret`/`password` property
- * themselves. A masked property is REACHABLE BY RELATION from a parent that declares none, and the
- * guard walks a relation edge through the PARENT's schema (`FieldSchemaRelation.target()`), so an
- * unregistered parent is not walked at all and every masked child behind it becomes queryable
- * again. Five such parents existed and were exploited end to end (`OAuthCredential`,
- * `IamAccount`, `OAuthClient`, `HubApp`, `OAuthApplicationClient`): a caller holding only a read
- * permission recovered a live bearer token and a bcrypt hash verbatim. Registering only the
- * declaring aggregates was therefore not a saving of dead lines — it was the hole.
- *
- * Each entry is keyed by the exact `this.aggregateName` its generated repository assigns, because
- * that is the key the guard resolves. Imports go through each module's public `domain` sub-barrel
- * (`@app/<bc>/<module>/domain` — HR-BARRELS-004 case 2), which is also what the generated
- * `*.field-schema.ts` files use for their own relation targets: this file is loaded from
- * `app.module.ts` at boot and names EVERY aggregate in the application, so a root-barrel
- * specifier here would reach every module's services, handlers and repository from a single
- * `@config` file before any NestJS module is constructed — the bounded surface is what
- * `HR-MODGRAPH-001` exists to protect.
- *
- * A missing or stale entry fails `pnpm test:contracts`
- * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
- * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
+ * Composed from the installed package manifests on every render. Register project entries in
+ * project.composition.ts instead of editing this file.
  */
 import { AutomationRulesEngineActionTypeFieldSchema } from '@app/automation/rules-engine-action-type/domain/index.js';
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
@@ -84,15 +60,6 @@ import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js'
 import { FiscalTaxGroupFieldSchema } from '@app/fiscal/tax-group/domain/index.js';
 import { FiscalTaxPositionFieldSchema } from '@app/fiscal/tax-position/domain/index.js';
 import { FiscalTaxFieldSchema } from '@app/fiscal/tax/domain/index.js';
-import {
-  FixtureCustomFieldChildCustomFieldValueFieldSchema,
-  FixtureCustomFieldChildFieldSchema,
-} from '@app/fixture/custom-field-child/domain/index.js';
-import {
-  FixtureCustomFieldParentCustomFieldValueFieldSchema,
-  FixtureCustomFieldParentFieldSchema,
-} from '@app/fixture/custom-field-parent/domain/index.js';
-import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain/index.js';
 import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
@@ -105,7 +72,6 @@ import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
-import { NorthwindShipmentFieldSchema } from '@app/northwind/shipment/domain/index.js';
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
 import { OAuthApplicationClientFieldSchema } from '@app/o-auth/application-client/domain/index.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
@@ -115,18 +81,6 @@ import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain/index.
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain/index.js';
 import { OAuthSessionFieldSchema } from '@app/o-auth/session/domain/index.js';
-import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain/index.js';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
-import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain/index.js';
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
-import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
-import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain/index.js';
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
-import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain/index.js';
-import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain/index.js';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
-import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain/index.js';
 import { QueueManagerQueueLoadSnapshotFieldSchema } from '@app/queue-manager/queue-load-snapshot/domain/index.js';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
@@ -136,30 +90,45 @@ import { SapIntegrationSapPullRecordFieldSchema } from '@app/sap-integration/sap
 import { SapIntegrationSapPullSourceFieldSchema } from '@app/sap-integration/sap-pull-source/domain/index.js';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain/index.js';
+import { ToolsAssistantConversationFieldSchema } from '@app/tools/assistant-conversation/domain/index.js';
+import { ToolsAssistantUsagePolicyFieldSchema } from '@app/tools/assistant-usage-policy/domain/index.js';
+import { ToolsAssistantUsageFieldSchema } from '@app/tools/assistant-usage/domain/index.js';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain/index.js';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain/index.js';
+import { ToolsFileStorageFieldSchema } from '@app/tools/file-storage/domain/index.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { ToolsMailboxFieldSchema } from '@app/tools/mailbox/domain/index.js';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
+import { ToolsTableViewFieldSchema } from '@app/tools/table-view/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
+import { projectFieldSchemas } from '../../project.composition.js';
 
+/**
+ * Assembly point of `aggregateName` -> `FieldSchema[]`, forwarded through `CoreModule.forRoot()` to
+ * the masked-property query guard. Every aggregate is registered, not only those declaring a
+ * secret: the guard walks relation edges through the PARENT's schema, so an unregistered parent
+ * leaves every masked child behind it queryable. Each key is the `aggregateName` of the generated
+ * repository; imports go through each module's public `domain` barrel. It lives in @config/
+ * because it imports from `@app/**` (HR-PORTS-001).
+ */
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
-  BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
-  BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
-  BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
-  BusinessPartnerPortalPurchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
-  BusinessPartnerPortalPurchaseInvoicePosition:
-    BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
-  BusinessPartnerPortalSupplierDocument: BusinessPartnerPortalSupplierDocumentFieldSchema,
-  CommonCountry: CommonCountryFieldSchema,
-  CommonLang: CommonLangFieldSchema,
-  DashboardLayout: DashboardLayoutFieldSchema,
-  DashboardLayoutItem: DashboardLayoutItemFieldSchema,
-  HubApp: HubAppFieldSchema,
-  HubAppAccount: HubAppAccountFieldSchema,
+  QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
+  ToolsAssistantConversation: ToolsAssistantConversationFieldSchema,
+  ToolsAssistantUsage: ToolsAssistantUsageFieldSchema,
+  ToolsAssistantUsagePolicy: ToolsAssistantUsagePolicyFieldSchema,
+  ToolsCustomFieldDefinition: ToolsCustomFieldDefinitionFieldSchema,
+  ToolsCustomFieldEntity: ToolsCustomFieldEntityFieldSchema,
+  ToolsCustomFieldGroup: ToolsCustomFieldGroupFieldSchema,
+  ToolsCustomFieldOption: ToolsCustomFieldOptionFieldSchema,
+  ToolsFileStorage: ToolsFileStorageFieldSchema,
+  ToolsKeyValue: ToolsKeyValueFieldSchema,
+  ToolsMailbox: ToolsMailboxFieldSchema,
+  ToolsMigration: ToolsMigrationFieldSchema,
+  ToolsProcedure: ToolsProcedureFieldSchema,
+  ToolsTableView: ToolsTableViewFieldSchema,
   IamAccount: IamAccountFieldSchema,
   IamBoundedContext: IamBoundedContextFieldSchema,
   IamPermission: IamPermissionFieldSchema,
@@ -170,7 +139,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   IamTenant: IamTenantFieldSchema,
   IamTenantAccount: IamTenantAccountFieldSchema,
   IamUser: IamUserFieldSchema,
-  NorthwindShipment: NorthwindShipmentFieldSchema,
   OAuthAccessToken: OAuthAccessTokenFieldSchema,
   OAuthApplication: OAuthApplicationFieldSchema,
   OAuthApplicationClient: OAuthApplicationClientFieldSchema,
@@ -179,89 +147,75 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   OAuthCredential: OAuthCredentialFieldSchema,
   OAuthRefreshToken: OAuthRefreshTokenFieldSchema,
   OAuthScope: OAuthScopeFieldSchema,
-  ProductionPlanningAccountProductionOrderPosition:
-    ProductionPlanningAccountProductionOrderPositionFieldSchema,
-  ProductionPlanningEquipment: ProductionPlanningEquipmentFieldSchema,
-  ProductionPlanningEquipmentFormat: ProductionPlanningEquipmentFormatFieldSchema,
-  ProductionPlanningEquipmentProcess: ProductionPlanningEquipmentProcessFieldSchema,
-  ProductionPlanningIssueType: ProductionPlanningIssueTypeFieldSchema,
-  ProductionPlanningProcess: ProductionPlanningProcessFieldSchema,
-  ProductionPlanningProduct: ProductionPlanningProductFieldSchema,
-  ProductionPlanningProductionCenter: ProductionPlanningProductionCenterFieldSchema,
-  ProductionPlanningProductionOrderHeader: ProductionPlanningProductionOrderHeaderFieldSchema,
-  ProductionPlanningProductionOrderPosition: ProductionPlanningProductionOrderPositionFieldSchema,
-  ProductionPlanningProductionOrderPositionEvent:
-    ProductionPlanningProductionOrderPositionEventFieldSchema,
-  ProductionPlanningRoom: ProductionPlanningRoomFieldSchema,
+  OAuthSession: OAuthSessionFieldSchema,
+  AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,
+  AutomationRulesEngineActionType: AutomationRulesEngineActionTypeFieldSchema,
+  AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
+  AutomationRulesEngineDefinition: AutomationRulesEngineDefinitionFieldSchema,
+  AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
+  AutomationRulesEngineDefinitionColumn: AutomationRulesEngineDefinitionColumnFieldSchema,
+  AutomationRulesEngineDefinitionRow: AutomationRulesEngineDefinitionRowFieldSchema,
+  AutomationRulesEngineEntity: AutomationRulesEngineEntityFieldSchema,
+  AutomationRulesEngineField: AutomationRulesEngineFieldFieldSchema,
+  AutomationRulesEngineOperator: AutomationRulesEngineOperatorFieldSchema,
+  AutomationRulesEngineRule: AutomationRulesEngineRuleFieldSchema,
+  AutomationStateMachineCategory: AutomationStateMachineCategoryFieldSchema,
+  AutomationStateMachineHistory: AutomationStateMachineHistoryFieldSchema,
+  AutomationStateMachineMachine: AutomationStateMachineMachineFieldSchema,
+  AutomationStateMachineState: AutomationStateMachineStateFieldSchema,
+  AutomationStateMachineTransition: AutomationStateMachineTransitionFieldSchema,
+  AutomationStateMachineTransitionRole: AutomationStateMachineTransitionRoleFieldSchema,
+  CommonAdministrativeAreaLevel1: CommonAdministrativeAreaLevel1FieldSchema,
+  CommonAdministrativeAreaLevel2: CommonAdministrativeAreaLevel2FieldSchema,
+  CommonAdministrativeAreaLevel3: CommonAdministrativeAreaLevel3FieldSchema,
+  CommonCountry: CommonCountryFieldSchema,
+  CommonLang: CommonLangFieldSchema,
+  DashboardLayout: DashboardLayoutFieldSchema,
+  DashboardLayoutItem: DashboardLayoutItemFieldSchema,
+  FiscalPosition: FiscalPositionFieldSchema,
+  FiscalTax: FiscalTaxFieldSchema,
+  FiscalTaxGroup: FiscalTaxGroupFieldSchema,
+  FiscalTaxPosition: FiscalTaxPositionFieldSchema,
+  HubApp: HubAppFieldSchema,
+  HubAppAccount: HubAppAccountFieldSchema,
   ReportingReport: ReportingReportFieldSchema,
   ReportingReportCategory: ReportingReportCategoryFieldSchema,
   ReportingReportFavorite: ReportingReportFavoriteFieldSchema,
   SapIntegrationSapEventLog: SapIntegrationSapEventLogFieldSchema,
+  SapIntegrationSapPullRecord: SapIntegrationSapPullRecordFieldSchema,
+  SapIntegrationSapPullSource: SapIntegrationSapPullSourceFieldSchema,
   SapIntegrationSapSyncError: SapIntegrationSapSyncErrorFieldSchema,
   SapIntegrationSapSyncState: SapIntegrationSapSyncStateFieldSchema,
-  ToolsCustomFieldDefinition: ToolsCustomFieldDefinitionFieldSchema,
-  ToolsCustomFieldEntity: ToolsCustomFieldEntityFieldSchema,
-  ToolsCustomFieldGroup: ToolsCustomFieldGroupFieldSchema,
-  ToolsCustomFieldOption: ToolsCustomFieldOptionFieldSchema,
-  ToolsKeyValue: ToolsKeyValueFieldSchema,
-  ToolsMigration: ToolsMigrationFieldSchema,
-  ToolsProcedure: ToolsProcedureFieldSchema,
-  CommonAdministrativeAreaLevel1: CommonAdministrativeAreaLevel1FieldSchema,
-  CommonAdministrativeAreaLevel2: CommonAdministrativeAreaLevel2FieldSchema,
-  CommonAdministrativeAreaLevel3: CommonAdministrativeAreaLevel3FieldSchema,
-  FixtureCustomFieldParent: FixtureCustomFieldParentFieldSchema,
-  FixtureCustomFieldChild: FixtureCustomFieldChildFieldSchema,
-  FixtureCustomFieldParentCustomFieldValue: FixtureCustomFieldParentCustomFieldValueFieldSchema,
-  FixtureCustomFieldChildCustomFieldValue: FixtureCustomFieldChildCustomFieldValueFieldSchema,
+  BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
   BusinessPartnerPortalBusinessPartnerLegalEntity:
     BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema,
-  BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
-  FiscalTaxGroup: FiscalTaxGroupFieldSchema,
-  FiscalPosition: FiscalPositionFieldSchema,
-  FiscalTax: FiscalTaxFieldSchema,
-  FiscalTaxPosition: FiscalTaxPositionFieldSchema,
-  BusinessPartnerPortalPaymentMethod: BusinessPartnerPortalPaymentMethodFieldSchema,
-  BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
-  BusinessPartnerPortalPurchaseInvoicePositionTax:
-    BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
-  FixtureStatefulItem: FixtureStatefulItemFieldSchema,
-  BusinessPartnerPortalPurchaseInvoiceTaxBreakdown:
-    BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema,
-  AutomationStateMachineMachine: AutomationStateMachineMachineFieldSchema,
-  AutomationStateMachineCategory: AutomationStateMachineCategoryFieldSchema,
-  AutomationStateMachineState: AutomationStateMachineStateFieldSchema,
-  AutomationStateMachineTransition: AutomationStateMachineTransitionFieldSchema,
-  AutomationStateMachineTransitionRole: AutomationStateMachineTransitionRoleFieldSchema,
-  AutomationStateMachineHistory: AutomationStateMachineHistoryFieldSchema,
-  OAuthSession: OAuthSessionFieldSchema,
-  AutomationRulesEngineEntity: AutomationRulesEngineEntityFieldSchema,
-  AutomationRulesEngineField: AutomationRulesEngineFieldFieldSchema,
-  AutomationRulesEngineOperator: AutomationRulesEngineOperatorFieldSchema,
-  AutomationRulesEngineActionType: AutomationRulesEngineActionTypeFieldSchema,
-  AutomationRulesEngineRule: AutomationRulesEngineRuleFieldSchema,
-  AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
-  AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,
-  BusinessPartnerPortalPurchaseInvoiceTrace: BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema,
-  AutomationRulesEngineDefinition: AutomationRulesEngineDefinitionFieldSchema,
-  AutomationRulesEngineDefinitionColumn: AutomationRulesEngineDefinitionColumnFieldSchema,
-  AutomationRulesEngineDefinitionRow: AutomationRulesEngineDefinitionRowFieldSchema,
-  AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
-  SapIntegrationSapPullSource: SapIntegrationSapPullSourceFieldSchema,
-  SapIntegrationSapPullRecord: SapIntegrationSapPullRecordFieldSchema,
-  BusinessPartnerPortalPartnerAddress: BusinessPartnerPortalPartnerAddressFieldSchema,
-  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue:
-    BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueFieldSchema,
-  BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
-    BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueFieldSchema,
   BusinessPartnerPortalExtractionField: BusinessPartnerPortalExtractionFieldFieldSchema,
   BusinessPartnerPortalExtractionTemplateField:
     BusinessPartnerPortalExtractionTemplateFieldFieldSchema,
-  BusinessPartnerPortalLegalEntityExtractionField:
-    BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema,
-  BusinessPartnerPortalPartnerExtractionField:
-    BusinessPartnerPortalPartnerExtractionFieldFieldSchema,
+  BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
   BusinessPartnerPortalLegalEntityCustomFieldValue:
     BusinessPartnerPortalLegalEntityCustomFieldValueFieldSchema,
-  ToolsMailbox: ToolsMailboxFieldSchema,
-  QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
+  BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
+  BusinessPartnerPortalLegalEntityExtractionField:
+    BusinessPartnerPortalLegalEntityExtractionFieldFieldSchema,
+  BusinessPartnerPortalPartnerAddress: BusinessPartnerPortalPartnerAddressFieldSchema,
+  BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
+  BusinessPartnerPortalPartnerExtractionField:
+    BusinessPartnerPortalPartnerExtractionFieldFieldSchema,
+  BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
+  BusinessPartnerPortalPaymentMethod: BusinessPartnerPortalPaymentMethodFieldSchema,
+  BusinessPartnerPortalPurchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
+  BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue:
+    BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueFieldSchema,
+  BusinessPartnerPortalPurchaseInvoicePosition:
+    BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
+  BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue:
+    BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueFieldSchema,
+  BusinessPartnerPortalPurchaseInvoicePositionTax:
+    BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
+  BusinessPartnerPortalPurchaseInvoiceTaxBreakdown:
+    BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema,
+  BusinessPartnerPortalPurchaseInvoiceTrace: BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema,
+  BusinessPartnerPortalSupplierDocument: BusinessPartnerPortalSupplierDocumentFieldSchema,
+  ...projectFieldSchemas,
 };

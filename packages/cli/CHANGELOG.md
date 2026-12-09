@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING: the folder that holds everything a project declares is now `blueprint/`.**
+  The CLI reads and writes module definitions, locks, package manifests and sidecars only under
+  `blueprint/`, resolved from the single constant `BLUEPRINT_FOLDER`. There is no fallback and no
+  detection of the previous folder name: `catalyst generate` fails with "blueprint/ folder not
+  found" when it is missing. Generated files carry `@source blueprint/...`. A project migrates once
+  with a `git mv` of the folder and a rewrite of its paths and headers; a lock integrity is carried
+  only when it matched the file before the rewrite. A major version bump is required.
+- **BREAKING: `catalyst upgrade` no longer migrates module definition files.** The
+  `<module>.aurora.yaml` to `<module>.module.yaml` rename (step 2 of the command, with its
+  migration commit) is removed: no known project holds a `*.aurora.yaml` module file. A project
+  that still has one renames it by hand; `catalyst generate` names the missing `.module.yaml` path.
+
 ### Added
 
 - **`relationship.traversableInTenantScope` — declare which relations a
@@ -113,6 +127,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Sheets commands: Google client stack upgraded, service account keys
+  only.** `googleapis` moves from 171 to 190 and `google-auth-library` from
+  10.5 to 11.3; both need Node.js >= 22, which the CLI already requires. The
+  upgrade drops the deprecated `rimraf@5` and `glob@10` from the install.
+  `GOOGLE_SERVICE_ACCOUNT` must now hold a key with `type: "service_account"`:
+  a credential of another type (`authorized_user`, `external_account`) fails at
+  authentication instead of being loaded. The variable and the README already
+  asked for a service account key.
+- **BREAKING — the CLI requires Node.js >= 22.** `engines.node` moves from
+  `>=18.0.0` to `>=22.0.0` because the oclif family moves to its current major
+  versions, which drop Node 18 and 20: `@oclif/core` 5, `@oclif/plugin-help` 7,
+  `@oclif/plugin-plugins` 7, `@oclif/plugin-autocomplete` 4 (and, for
+  development, `oclif` 6 and `@oclif/test` 5). `@oclif/core` 5 carries the
+  PowerShell security fix of `@oclif/core` 4.13.4. Commands, flags and
+  generated output do not change. Upgrade Node before you upgrade the CLI.
+- **BREAKING — module files are `<module>.module.yaml`.** The CLI reads
+  `blueprint/<bc>/<module>.module.yaml` only; a `<module>.aurora.yaml` is skipped
+  and `loadSchema` names the new file in its error. `catalyst upgrade` renames
+  every module file, rewrites the generated `@source` and `derived from` lines
+  that name it and carries the lock hashes, then commits the migration. It
+  refuses to run on a dirty tree. Editors lack schema validation for the new
+  name until the SchemaStore catalog follow-up lands.
 - **BREAKING — every emitted `@TenantConstraint` carries the relation contract
   options, and a `hasTenant: true` module that declares nothing rejects every
   relation.** The decorator of the `@api` controllers and resolvers (paginate,
@@ -435,7 +471,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   any file, naming the bounded context, the module, the property and its
   masked type. **Remedy:** drop `isI18n` from the property, or drop the
   masked type if the value was never meant to be masked. Non-breaking in
-  this repository: a sweep of all 77 `cliter/**/*.aurora.yaml` files (90
+  this repository: a sweep of all 77 `blueprint/**/*.aurora.yaml` files (90
   module documents, own and pivot properties) found zero offenders. Like the
   `getRaw` refusal, it runs over every many-to-many pivot module the
   aggregate declares.

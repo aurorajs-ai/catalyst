@@ -229,7 +229,7 @@ Depende de 1.5 (el tipo tiene que aceptar la clave).
 
 ## 4. Schema fuente
 
-- [x] 4.1 En `cliter/production-planning/production-order-header.aurora.yaml`, añadir
+- [x] 4.1 En `blueprint/production-planning/production-order-header.aurora.yaml`, añadir
       `readonly: true` a la propiedad `status`. NO tocar `nullable: false` ni
       `defaultValue: PENDING` (siguen gobernando la columna Drizzle) ni el `index`. `code` ya lo
       tiene.
@@ -409,9 +409,9 @@ cristalizar tras el archive.
 - [ ] 10.6.1 **Blast radius NO declarado originalmente sobre módulos EXISTENTES (hallazgo de
       revisión, corrige D10 en design.md y la sección Impact de proposal.md)**: **CORRECCIÓN
       (segundo hallazgo de revisión — el recuento original de esta tarea decía "dos módulos", son
-      TRES)**. `cliter/tools/procedure.aurora.yaml` (`upScript`, `downScript`),
-      `cliter/tools/migration.aurora.yaml` (mismos dos campos), y
-      `cliter/production-planning/production-order-position.aurora.yaml` (su propiedad `code`,
+      TRES)**. `blueprint/tools/procedure.aurora.yaml` (`upScript`, `downScript`),
+      `blueprint/tools/migration.aurora.yaml` (mismos dos campos), y
+      `blueprint/production-planning/production-order-position.aurora.yaml` (su propiedad `code`,
       línea 63 — no `status`, que sigue siendo candidato de adopción futura sin el flag) YA declaran
       `readonly: true` desde ANTES de este change. Sus formularios generados HOY
       (`procedure-form.component.ts` ~174-193 / 282-299, `migration-form.component.ts` equivalente,
@@ -481,7 +481,7 @@ cristalizar tras el archive.
 - [ ] 10.6.8 **Follow-up — los tres tipos de payload se emiten pese a `excludedOperations` (Ronda 1
       — silenciado sin registrar; ver también la nota sin registrar de la tarea 3.7)**: este
       agregado excluye `update`, `upsert`, `updateAndIncrement` y `createBatch`
-      (`cliter/production-planning/production-order-header.aurora.yaml:160-171`), pero el fichero de
+      (`blueprint/production-planning/production-order-header.aurora.yaml:160-171`), pero el fichero de
       tipos igual emite los tres tipos por forma de input, incluido
       `ProductionPlanningUpdateProductionOrderHeadersPayload` (forma bulk), que ningún servicio
       generado consume porque la operación bulk está excluida. Es INOFENSIVO hoy porque el SDL emite
@@ -500,7 +500,7 @@ cristalizar tras el archive.
       de pivot). Anotarlo como issue al cerrar el PR para que no se pierda.
 - [x] 10.8 **Restauradas 3 entradas de nivel BC en el lock del módulo** (hallazgo del juez A en
       judgment-day, contradicción resuelta por el orquestador contra el código). El regen eliminó de
-      `cliter/production-planning/.locks/back/production-order-header.lock.json` las entradas de
+      `blueprint/production-planning/.locks/back/production-order-header.lock.json` las entradas de
       `backend/src/@app/production-planning/production-planning.seed.ts`,
       `backend/src/@app/production-planning/index.ts` y
       `backend/src/@api/production-planning/production-planning.module.ts`. Sin entrada, el próximo

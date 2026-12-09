@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -40,6 +45,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
+import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { EXTRACTION_TEMPLATE_FIELD_DETAIL_CONFIG } from '../data-access/extraction-template-field.detail-config';
 import { EXTRACTION_TEMPLATE_FIELD_LIST_CONFIG } from '../data-access/extraction-template-field.list-config';
 import { getExtractionTemplateFieldStandaloneColumns } from '../extraction-template-field.columns';
@@ -52,6 +59,7 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -72,7 +80,10 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.extraction-template-field.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideListChecks"
@@ -84,15 +95,25 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.extraction-template-field.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -106,9 +127,14 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.extraction-template-field.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -123,10 +149,11 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.extraction-template-field.NoExtractionTemplateFieldsFound')
         "
+        data-tour="business-partner-portal.extraction-template-field.table"
       />
 
       <!-- Pagination -->
@@ -136,6 +163,7 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -177,6 +205,7 @@ import { ExtractionTemplateFieldListActionsCell } from './extraction-template-fi
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              data-tour="business-partner-portal.extraction-template-field.save"
               form="extraction-template-field-form"
               hlmBtn
             >
@@ -232,9 +261,11 @@ export default class ExtractionTemplateFieldListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.extractionTemplateField.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalExtractionTemplateField>;
+        pagination: DataTableData<BusinessPartnerPortalExtractionTemplateField> | undefined;
+        workingState: ResolvedWorkingState;
         extractionFieldOptions: BusinessPartnerPortalExtractionField[];
       }
     | undefined;
@@ -288,6 +319,19 @@ export default class ExtractionTemplateFieldListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly extractionFieldFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalExtractionField>({
+      listConfig: EXTRACTION_FIELD_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getExtractionFieldStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{code} ({scope}, {origin})',
+    });
+  protected readonly relationFilterSources = {
+    'extractionField.code': this.extractionFieldFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.ExtractionTemplateFields' },
@@ -302,8 +346,18 @@ export default class ExtractionTemplateFieldListComponent {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
+      initialState: this.dataResolved?.workingState.state,
       relations: () => this.relations,
     });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
 
   constructor() {
     if (this.dataResolved?.pagination) {

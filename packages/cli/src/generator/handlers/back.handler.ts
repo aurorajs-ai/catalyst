@@ -3,16 +3,10 @@
  * postman, tests), ts-morph reference wiring, lockfile management, and YAML config persistence.
  */
 import chalk from 'chalk';
-import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
 
-import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, TemplateElement } from '../domain/model.js';
-import type { PackageInstaller } from '../packages/package-installer.js';
 
 import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
 import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
@@ -84,7 +78,7 @@ export function validateMaskedPropertyGetRawExclusion(
   if (isOperationExcluded(schema, 'getRaw')) return;
 
   throw new Error(
-    `[masked-property-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares a masked-on-read property ('${maskedProperty.name}', type '${maskedProperty.type}') and does not exclude 'getRaw'. getRaw executes caller-supplied SQL, and record formatting only masks a field when the output key equals the declared property name — an alias like 'SELECT ${maskedProperty.name} AS x' bypasses the mask entirely. Add 'getRaw' to the aggregate's excludedOperations in *.aurora.yaml, or drop the masked declaration, and regenerate.`,
+    `[masked-property-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares a masked-on-read property ('${maskedProperty.name}', type '${maskedProperty.type}') and does not exclude 'getRaw'. getRaw executes caller-supplied SQL, and record formatting only masks a field when the output key equals the declared property name — an alias like 'SELECT ${maskedProperty.name} AS x' bypasses the mask entirely. Add 'getRaw' to the aggregate's excludedOperations in *.module.yaml, or drop the masked declaration, and regenerate.`,
   );
 }
 
@@ -182,7 +176,7 @@ export function validateTenantAwareNoConstraintOperationsExclusion(
     if (isOperationExcluded(schema, operation)) continue;
 
     throw new Error(
-      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
+      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.module.yaml, or drop hasTenant, and regenerate.`,
     );
   }
 }
@@ -382,162 +376,7 @@ export async function newBackApp(
     throw new Error(`Back application template not found at ${src}`);
   }
 
-  copyDirRecursive(src, appName, true);
-}
-
-/**
- * Backend half of `catalyst add <package>`: copies the package's backend template trees into
- * `backend/` and runs its backend installer. Workspace validation is the caller's job
- * (`addPackage` checks every declared half before any copy).
- */
-export async function addBackPackage(
-  definition: PackageDefinition,
-  flags: GenerationContext['flags'],
-): Promise<string | undefined> {
-  const { packageFolder } = definition;
-  if (!packageFolder) throw new Error('Package folder is required');
-
-  // O2 fix: resolve a single workspaceDir used for BOTH the copy destination
-  // and the installer cwd.  The package template trees are laid out as
-  // `packages/<pkg>/src/@api/...` (no `backend/` prefix), so copying into
-  // workspaceDir lands `src/@api` next to the existing `src/` tree.
-  const workspaceDir = 'backend';
-  const monorepoRoot = process.cwd();
-  const resolvedWorkspaceDir = join(monorepoRoot, workspaceDir);
-
-  const force = flags.force ?? false;
-  const allSkipped: string[] = [];
-
-  if (definition.members && definition.members.length > 0) {
-    // Meta-package: copy each member template tree into the workspace dir.
-    for (const member of definition.members) {
-      const memberSrc = join(
-        getBaseTemplatesDir(),
-        'backend',
-        'packages',
-        member,
-      );
-      if (!fs.existsSync(memberSrc)) {
-        throw new Error(
-          `Back package member folder "${member}" not found at ${memberSrc}`,
-        );
-      }
-
-      const memberSkipped = copyDirRecursive(
-        memberSrc,
-        resolvedWorkspaceDir,
-        force,
-      );
-      allSkipped.push(...memberSkipped);
-    }
-  } else {
-    // Single-package: copy the package template tree (original behavior).
-    const src = join(
-      getBaseTemplatesDir(),
-      'backend',
-      'packages',
-      packageFolder,
-    );
-    if (!fs.existsSync(src)) {
-      throw new Error(
-        `Back package folder "${packageFolder}" not found at ${src}`,
-      );
-    }
-
-    const singleSkipped = copyDirRecursive(src, resolvedWorkspaceDir, force);
-    allSkipped.push(...singleSkipped);
-  }
-
-  const installerMessage = await runPackageInstaller(
-    packageFolder,
-    workspaceDir,
-    'aurora-back',
-  );
-
-  if (allSkipped.length > 0 && !force) {
-    const skipNotice = `⚠ Skipped ${allSkipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
-    return installerMessage ? `${installerMessage}\n${skipNotice}` : skipNotice;
-  }
-
-  return installerMessage;
-}
-
-const execFileAsync = promisify(execFile);
-
-async function runPackageInstaller(
-  packageName: string,
-  workspaceDir: string,
-  workspaceFilter: string,
-): Promise<string | undefined> {
-  const __dirname = fileURLToPath(new URL('.', import.meta.url));
-  const installModulePath = join(
-    __dirname,
-    '..',
-    'packages',
-    'installers',
-    `${packageName}.js`,
-  );
-
-  if (!fs.existsSync(installModulePath)) return;
-
-  const mod = (await import(installModulePath)) as {
-    default: PackageInstaller;
-  };
-  const installer = mod.default;
-
-  const monorepoRoot = process.cwd();
-  const cwd = join(monorepoRoot, workspaceDir);
-  const tsConfigFilePath = join(cwd, 'tsconfig.json');
-
-  const project = new Project({
-    manipulationSettings: {
-      indentationText: IndentationText.TwoSpaces,
-      newLineKind: NewLineKind.LineFeed,
-      quoteKind: QuoteKind.Single,
-      usePrefixAndSuffixTextForRename: false,
-      useTrailingCommas: false,
-    },
-    tsConfigFilePath,
-  });
-
-  const exec = async (cmd: string, args: string[]): Promise<void> => {
-    await execFileAsync(cmd, args, { cwd });
-  };
-
-  const install = async (
-    packages: string[],
-    opts?: { dev?: boolean },
-  ): Promise<void> => {
-    const devFlag = opts?.dev ? ['-D'] : [];
-    await execFileAsync(
-      'pnpm',
-      ['--filter', workspaceFilter, 'add', ...devFlag, ...packages],
-      { cwd: monorepoRoot },
-    );
-  };
-
-  const sourceFile = (...segments: string[]) => {
-    const filePath = join(cwd, 'src', ...segments);
-    return project.addSourceFileAtPath(filePath);
-  };
-
-  // Same factory as the frontend installer context: the registration primitives read only the
-  // bounded-context and aggregate names, so the schema-derived fields are inert placeholders.
-  const srcDirectory = `${workspaceDir}/src`;
-  const codeWriterFor = (boundedContextName: string): CodeWriter =>
-    new CodeWriter({
-      aggregateName: '',
-      apiDirectory: API_CONTAINER,
-      appDirectory: APP_CONTAINER,
-      boundedContextName,
-      hasI18n: false,
-      logger,
-      moduleName: '',
-      moduleNames: '',
-      srcDirectory,
-    });
-
-  return installer({ codeWriterFor, cwd, exec, install, project, sourceFile });
+  copyDirRecursive(src, appName);
 }
 
 export async function generateAppFiles(
@@ -890,6 +729,7 @@ async function addReferences(
     logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
+    packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });
@@ -909,7 +749,7 @@ async function addReferences(
     await codeWriter.declareBackSchemaInBcRelations(schema);
   }
 
-  await codeWriter.declareBackBoundedContextModuleInApplicationModule();
+  await codeWriter.declareBackBoundedContextModuleInProjectComposition();
   await codeWriter.addSeedPermissions();
 
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
@@ -945,6 +785,7 @@ export async function addPivotReferences(
       logger,
       moduleName: pivot.moduleName.toLowerCase(),
       moduleNames: pivot.moduleNames.toLowerCase(),
+      packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
       srcDirectory: srcDir,
       verbose: ctx.flags.verbose,
     });
@@ -965,7 +806,7 @@ export async function addPivotReferences(
     }
 
     // eslint-disable-next-line no-await-in-loop
-    await codeWriter.declareBackBoundedContextModuleInApplicationModule();
+    await codeWriter.declareBackBoundedContextModuleInProjectComposition();
     // complete-m2m-dialog-mode-emission (D3): seed the pivot's own CRUD
     // permissions, mirroring what `addReferences` already does for the
     // owning module (line above, `addReferences`). Without this, the pivot

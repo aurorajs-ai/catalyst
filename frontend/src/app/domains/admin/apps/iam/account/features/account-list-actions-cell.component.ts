@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { Component, computed, inject, input } from '@angular/core';
 import { CurrentAccountService, TokenStore } from '@aurora';

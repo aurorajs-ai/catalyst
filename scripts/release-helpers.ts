@@ -21,6 +21,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { execFileSync } from 'node:child_process';
@@ -60,6 +61,28 @@ export interface RegistryProbeResult {
   diagnostic: string | null;
 }
 
+/** One `framework-solution` published to its own git repository after the CLI is live. */
+export interface FrameworkSolutionRelease {
+  name: string;
+  /** Git URL of the solution repository (the manifest's `repository`). */
+  repository: string;
+  /** Writes the solution tree into `solutionRoot`; injected so tests need no monorepo. */
+  publish: (solutionRoot: string) => Promise<void>;
+}
+
+/** The `framework-solution` manifests of `blueprint/packages/`: the repositories published after the CLI. */
+export async function frameworkSolutionManifests(
+  repoRoot: string,
+): Promise<Array<Pick<FrameworkSolutionRelease, 'name' | 'repository'>>> {
+  // Dynamic import: the loader's chain reaches `lodash-es`, installed only under packages/cli.
+  // A static import would crash `release:core-back` / `release:core-front` when the CLI's
+  // dependencies are absent, though neither of them calls this function.
+  const { loadPackageManifests } = await import('../packages/cli/src/generator/domain/package-manifest-loader.js');
+  return loadPackageManifests(path.join(repoRoot, 'blueprint', 'packages'))
+    .filter((manifest) => manifest.kind === 'framework-solution')
+    .map((manifest) => ({ name: manifest.name, repository: manifest.repository as string }));
+}
+
 export interface ReleasePackageOptions {
   /** Absolute path to the monorepo root. */
   repoRoot: string;
@@ -73,6 +96,8 @@ export interface ReleasePackageOptions {
   askBumpType: (currentVersion: string) => Promise<BumpSelection>;
   /** Probes whether the registry session is valid. Injected so tests never shell out to pnpm. */
   probeAuth: (cwd: string) => RegistryProbeResult;
+  /** Solutions to push to their repositories once the package is live. Only the CLI passes it. */
+  frameworkSolutions?: FrameworkSolutionRelease[];
 }
 
 /** The menu, in the same order as the shell `select` this replaced. */
@@ -389,6 +414,76 @@ function postPublishFailureMessage(
   );
 }
 
+/**
+ * Builds the error thrown when pushing a framework solution fails. By then the npm publish is
+ * live, so the message names the version, the repository and the commands that finish the push
+ * from the kept clone, without a new CLI version.
+ */
+function solutionPushFailureMessage(
+  packageName: string,
+  version: string,
+  solution: FrameworkSolutionRelease,
+  cloneDir: string,
+  reason: string,
+): string {
+  return (
+    `${packageName}@${version} YA está publicado en npm, pero la solución "${solution.name}" no ` +
+    `llegó a ${solution.repository}. NO vuelvas a bumpear.\n\n` +
+    `El clon se conserva en ${cloneDir}. Termina el push a mano:\n\n` +
+    `  cd ${cloneDir}\n` +
+    `  git add --all\n` +
+    `  git commit --allow-empty -m "chore(release): ${version}"\n` +
+    `  git tag ${version}\n` +
+    `  git push\n` +
+    `  git push origin ${version}\n\n` +
+    `(salta los pasos que ya se completaron; revisa \`git status\` y \`git log\` ahí)\n\n` +
+    `Motivo original: ${reason}`
+  );
+}
+
+/**
+ * Pushes one framework solution: clone, replace the content with the freshly published tree,
+ * commit, tag with the CLI version, push. The clone is removed on success and kept on failure.
+ */
+async function releaseFrameworkSolution(
+  solution: FrameworkSolutionRelease,
+  packageName: string,
+  version: string,
+  runCommand: RunFn,
+): Promise<void> {
+  const cloneDir = fs.mkdtempSync(path.join(os.tmpdir(), `solution-${solution.name}-`));
+
+  try {
+    console.log(`\n→ Publicando la solución ${solution.name} en ${solution.repository}…`);
+    runCommand('git', ['clone', solution.repository, cloneDir], os.tmpdir());
+
+    for (const entry of fs.readdirSync(cloneDir)) {
+      if (entry !== '.git') fs.rmSync(path.join(cloneDir, entry), { recursive: true, force: true });
+    }
+    await solution.publish(cloneDir);
+
+    runCommand('git', ['add', '--all'], cloneDir);
+    // Empty allowed: the tag pins a CLI version, and a solution unchanged since the last release
+    // still needs one.
+    runCommand('git', ['commit', '--allow-empty', '-m', `chore(release): ${version}`], cloneDir);
+    runCommand('git', ['tag', version], cloneDir);
+    runCommand('git', ['push'], cloneDir);
+    runCommand('git', ['push', 'origin', version], cloneDir);
+  } catch (error) {
+    throw new Error(
+      solutionPushFailureMessage(
+        packageName,
+        version,
+        solution,
+        cloneDir,
+        error instanceof Error ? error.message : String(error),
+      ),
+    );
+  }
+
+  fs.rmSync(cloneDir, { recursive: true, force: true });
+}
+
 // ── Orchestration ──────────────────────────────────────────────────────────────
 
 /**
@@ -515,6 +610,10 @@ export async function releasePackage(options: ReleasePackageOptions): Promise<vo
         error instanceof Error ? error.message : String(error),
       ),
     );
+  }
+
+  for (const solution of options.frameworkSolutions ?? []) {
+    await releaseFrameworkSolution(solution, packageName, newVersion, runCommand);
   }
 
   console.log(`\n✓ ${packageName}@${newVersion} publicado y etiquetado como ${tag}.`);

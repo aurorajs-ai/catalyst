@@ -71,6 +71,7 @@ export type AutomationCreateRulesEngineDefinitionColumnInput = {
 };
 
 export type AutomationCreateRulesEngineDefinitionInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
@@ -135,6 +136,7 @@ export type AutomationCreateStateMachineHistoryInput = {
 
 export type AutomationCreateStateMachineMachineInput = {
   entityType: Scalars['GraphQLString']['input'];
+  field: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
   label: Scalars['GraphQLString']['input'];
 };
@@ -146,7 +148,7 @@ export type AutomationCreateStateMachineStateInput = {
   id: Scalars['ID']['input'];
   isInitial: Scalars['GraphQLBoolean']['input'];
   machineId: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
+  nameI18n: Scalars['JSON']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -278,6 +280,8 @@ export type AutomationRulesEngineDefinition = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
   entity?: Maybe<AutomationRulesEngineEntity>;
   /** Foreign key to the rules-engine entity this definition evaluates. Fixed at creation (createOnly): its columns point at the fields and action types of that entity's catalog, and its generated rules belong to it. */
   entityId: Scalars['ID']['output'];
@@ -544,6 +548,7 @@ export type AutomationSaveRulesEngineDefinitionColumnInput = {
  */
 export type AutomationSaveRulesEngineDefinitionInput = {
   columns: Array<AutomationSaveRulesEngineDefinitionColumnInput>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   name: Scalars['GraphQLString']['input'];
@@ -624,8 +629,10 @@ export type AutomationStateMachineMachine = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Unique: a consuming entity has exactly one machine, and the registrar and the transition port resolve the machine by this value. Written only by the consumer's registration and fixed at creation (createOnly). */
+  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Together with field it is unique: an entity has at most one machine per state field, and the registrar, the reader and the transition port resolve the machine by the pair. Written only by the consumer's registration and fixed at creation (createOnly). */
   entityType: Scalars['GraphQLString']['output'];
+  /** Name of the consuming entity's column that stores the state of this machine (for example "stateId"). The consumer always declares it: the framework infers no default. Together with entityType it identifies the machine, so one entity can hold several machines, one per field, and a transition in one never changes another. Written only by the consumer's registration and fixed at creation (createOnly). */
+  field: Scalars['GraphQLString']['output'];
   /** Unique identifier for the state machine. UUID v4 format, generated automatically on creation. Referenced by categories, states, transitions and history rows. */
   id: Scalars['ID']['output'];
   /** Human-readable name of the machine shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it. */
@@ -658,12 +665,13 @@ export type AutomationStateMachineState = {
   machine?: Maybe<AutomationStateMachineMachine>;
   /** Foreign key to the state machine this state belongs to. Fixed at creation (createOnly): moving a state to another machine would orphan its transitions and history. Combined with code, forms the unique constraint that keeps a state code unambiguous within its machine. */
   machineId: Scalars['ID']['output'];
-  /** Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists. */
-  name: Scalars['GraphQLString']['output'];
+  /** Human-readable, translatable name of the state, keyed by locale — e.g. { "en": "Draft", "es": "Borrador" }. Shown in the admin screens and to end users in the panel language. Client-editable on every state, minimum states included: the registration seeds it once per row and never overwrites it afterwards. Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. The generator derives the technical columns from this single declaration: name_i18n (the per-locale map), name_i18n_search_text (plain-text concatenation of every locale, for server-side iLike search across all of them — an internal column, deliberately not exposed over GraphQL) and translated_locales (the locale codes actually present, which lets the read path fall back to an available locale when the requested one is missing). */
+  nameI18n: Scalars['JSON']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state records. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Display order of this state among the other states of its machine. Ascending, NULLs last. Client-editable. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -744,6 +752,7 @@ export type AutomationUpdateRulesEngineConditionsInput = {
 };
 
 export type AutomationUpdateRulesEngineDefinitionByIdInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -796,6 +805,7 @@ export type AutomationUpdateRulesEngineDefinitionRowsInput = {
 };
 
 export type AutomationUpdateRulesEngineDefinitionsInput = {
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -894,7 +904,7 @@ export type AutomationUpdateStateMachineStateByIdInput = {
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  nameI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -903,7 +913,7 @@ export type AutomationUpdateStateMachineStatesInput = {
   color?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  nameI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
@@ -931,6 +941,14 @@ export type AutomationUpdateStateMachineTransitionsInput = {
   isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   toStateId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+/**
+ * Payload of the accept-review operation: the invoice in review with a doubtful document whose
+ * reviewer confirms the key fields (supplier invoice number, date and total amount) as read.
+ */
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput = {
+  id: Scalars['ID']['input'];
 };
 
 export type BusinessPartnerPortalArchivingStatus = {
@@ -1072,6 +1090,7 @@ export type BusinessPartnerPortalCreateLegalEntityInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code: Scalars['GraphQLString']['input'];
@@ -1087,6 +1106,7 @@ export type BusinessPartnerPortalCreateLegalEntityInput = {
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   rowAmountTolerance: Scalars['GraphQLFloat']['input'];
+  sendWithAmbiguousTaxes: Scalars['GraphQLBoolean']['input'];
   sendWithUnmatchedTaxes: Scalars['GraphQLBoolean']['input'];
   tin: Scalars['GraphQLString']['input'];
   totalAmountTolerance: Scalars['GraphQLFloat']['input'];
@@ -1188,7 +1208,6 @@ export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
   customFieldValues?: InputMaybe<
     Array<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput>
   >;
-  discountAmount: Scalars['GraphQLFloat']['input'];
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
@@ -1288,8 +1307,6 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
@@ -1382,6 +1399,9 @@ export type BusinessPartnerPortalLegalEntity = {
   administrativeAreaLevel3?: Maybe<CommonAdministrativeAreaLevel3>;
   /** Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable. */
   administrativeAreaLevel3Id?: Maybe<Scalars['ID']['output']>;
+  archiveFileStorage?: Maybe<ToolsFileStorage>;
+  /** Reference to the file storage of the platform catalog (tools/file-storage) where this legal entity's purchase invoices are archived. The legal entity stores no host, path or credentials of its own. Several legal entities may share one file storage (no unique index). NULL means the legal entity does not archive yet; the archive process then fails the invoice as an incomplete legal entity configuration. Real foreign key that restricts deletion: a file storage in use cannot be deleted. */
+  archiveFileStorageId?: Maybe<Scalars['ID']['output']>;
   /** Inverse many-to-many relationship exposing which suppliers (business partners) are assigned to this legal entity. Populated by the same SAP provider sync (F11) that owns the assignment from the business-partner side, and edited here so the company's configuration screen (F13) can show and correct its own supplier assignment. NULL or empty indicates no supplier assigned to this company yet. */
   businessPartners?: Maybe<Array<Maybe<BusinessPartnerPortalBusinessPartner>>>;
   /** City or locality of the registered legal address. Used for document printing and fiscalreporting. */
@@ -1423,7 +1443,9 @@ export type BusinessPartnerPortalLegalEntity = {
   rowAmountTolerance: Scalars['GraphQLFloat']['output'];
   /** Auto-incrementing sequential identifier for the legal entity. Used for internal ordering,human-readable reference numbers, and optimized queries. Not exposed in external APIs. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** By default, an invoice whose tax line (read by the extraction) does not match the fiscal tax catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. The rule that reads this flag is implemented in task T-148; this field only carries the configuration. */
+  /** By default, an invoice with a tax row that matches two or more taxes of the fiscal catalog of the supplier country (same rate, several candidates) goes to manual review: the portal cannot choose the tax code on its own. An ERP that derives the tax indicator from the legal entity plus the rate does not need that choice, so this legal entity may opt in to send such invoices anyway; the row then travels to the ERP without a tax code, like an unmatched row. Independent of sendWithUnmatchedTaxes: neither flag implies the other. It covers only the ambiguous rows; the arithmetic findings always go to review. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-079. */
+  sendWithAmbiguousTaxes: Scalars['GraphQLBoolean']['output'];
+  /** By default, an invoice with a tax row (read by the extraction) that matches no tax of the fiscal catalog of the supplier country (the country of its billing address) goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. It covers only the rows with zero catalog candidates; a row with two or more candidates is governed by sendWithAmbiguousTaxes, and the arithmetic findings always go to review. It is meant for when the supplier master data is not precise and what locates it fiscally is missing (no active billing address or no territory), so its rows do not match the catalog. The rule that reads this flag is BR-BPP-PURCHASE-INVOICE-HEADER-079. */
   sendWithUnmatchedTaxes: Scalars['GraphQLBoolean']['output'];
   /** Tax identification number of the legal entity (e.g., NIF/CIF in Spain, VAT number in EU, EINin US). Required because the legal entity is the fiscal party on every invoice it issues orreceives. Format varies by country; must be validated against country-specific formats whereapplicable. */
   tin: Scalars['GraphQLString']['output'];
@@ -1667,7 +1689,7 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   __typename?: 'BusinessPartnerPortalPartnerPaymentMethod';
   /** Name of the account holder as it appears on bank statements or credit cards. Used for verification and matching during payment processing. Should match legal name or authorized user. NULL indicates not required or not applicable. Examples: "John Smith", "ABC Corporation", "John Smith DBA Smith's Shop". Important for avoiding payment rejections. */
   accountHolderName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. */
+  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   accountNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Name of the financial institution or bank. Used for reference and documentation. NULL indicates not applicable (e.g., for digital wallets or credit cards). Examples: "Chase Bank", "HSBC", "Banco Santander". Useful for financial reporting and partner communication. Not used for routing (see routingNumber). */
   bankName?: Maybe<Scalars['GraphQLString']['output']>;
@@ -1682,7 +1704,7 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration date for time-limited payment methods (credit cards, prepaid cards). NULL indicates no expiration or not applicable. Used to alert users about expiring payment methods and prevent failed transactions. Format: YYYY-MM-DD. System should warn before expiration and block use after expiration. Only month and year are typically relevant (day defaults to last day of month). */
   expirationDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. */
+  /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   iban?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the partner payment method. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method configuration in payment processing, invoicing, and financial transactions. */
   id: Scalars['ID']['output'];
@@ -1699,11 +1721,11 @@ export type BusinessPartnerPortalPartnerPaymentMethod = {
   paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   /** Foreign key reference to the payment method catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer). */
   paymentMethodId: Scalars['ID']['output'];
-  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. */
+  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   routingNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Auto-incrementing sequential identifier for the partner payment method. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. */
+  /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. Stored encrypted and write-only: no API read ever returns it, and it cannot be used in a where, order or aggregation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   swiftCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification to this partner payment method. Automatically updated on any field change. Used for tracking payment configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to sensitive payment information and security audits. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -1782,9 +1804,12 @@ export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderInput = {
  * field values, which do not take part in any derived amount.
  */
 export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderPositionInput = {
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   id: Scalars['ID']['input'];
-  positionTotal: Scalars['GraphQLFloat']['input'];
+  quantity: Scalars['GraphQLFloat']['input'];
   taxes: Array<BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxInput>;
+  unitPrice: Scalars['GraphQLFloat']['input'];
 };
 
 export type BusinessPartnerPortalPurchaseInvoiceHeader = {
@@ -1803,16 +1828,17 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   >;
   /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation. */
-  discountAmount: Scalars['GraphQLFloat']['output'];
   /** Date when payment to the supplier is due. May be specified on supplier invoice or calculated from invoiceDate plus payment terms (paymentTermDays). Used for accounts payable scheduling, cash flow planning, and avoiding late payment penalties. NULL indicates no specific due date or special terms. Important for managing working capital and supplier relationships. */
   dueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  erpStatus?: Maybe<AutomationStateMachineState>;
+  /** Accounting state of the invoice in the ERP (pending, posted, paid or cancelled), the current state of a second state machine of the same entity, declared without a foreign key constraint like stateId. It is a different dimension from stateId: the portal workflow ends at ARCHIVED, and what happens to the invoice afterwards is reported by the ERP. NULL means the ERP has not reported yet. readOnly: no generic create or update can write it, only the report-erp-status operation moves it through the state machine port, inside the transaction that writes the history row. */
+  erpStatusId?: Maybe<Scalars['ID']['output']>;
   /** Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup. */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline. */
+  /** Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[], stepTwo } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, model, promptVersion, replacedFields }: the first one is step 1. `stepTwo` is { requested[] }: the profile field requests the successful step 2 runs made, each as { scope, origin, code, dictionaryContext, profileContext, admittedValues }, so a later run asks the model only for a request that is not in the list; it is absent until a run asks a profile field. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline. */
   extractedData?: Maybe<Scalars['JSON']['output']>;
   fiscalPosition?: Maybe<FiscalPosition>;
-  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. When a supplier is assigned and the invoice has none, it takes the purchases fiscal position of the supplier master (when the master has one); a fiscal position already on the invoice is never replaced by the copy. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
   fiscalPositionId?: Maybe<Scalars['ID']['output']>;
   /** True when the amounts of the tax breakdown rows are stored as entered (manual mode) instead of being derived from the taxable base and the percentage (automatic mode). The review screen switches it per invoice; the extraction pipeline sets it to true because the breakdown amounts it stores are the ones printed on the paper invoice. Defaults to false for any invoice created outside the extraction. */
   hasManualTaxAmounts: Scalars['GraphQLBoolean']['output'];
@@ -1822,6 +1848,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   invoiceDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Internal unique invoice number for this purchase invoice in our system. Auto-generated by a database BEFORE INSERT trigger over a sequence, with format YYYY/NNNNNN (e.g., 2026/000001) and a counter that resets each year; readOnly: no generic create or update can write it. Must be unique across all purchase invoices. Used for internal tracking, accounting, and accounts payable management. Cannot be changed once created to maintain audit integrity. Different from supplierInvoiceNumber which is the supplier's reference. */
   invoiceNumber: Scalars['GraphQLString']['output'];
+  /** True once a person accepted the review of an invoice the extraction found doubtful, closing the doubt for good. While it is false and the source document is classified DOUBTFUL the invoice is doubtful: it always ends in IN_REVIEW with DOUBTFUL_DOCUMENT and is never resolved by the business rules table. With it true, no later return to the flow asks for the doubt review again or puts DOUBTFUL_DOCUMENT back. readOnly: no generic create or update can write it, only the accept-review operation sets it, in the same movement that leaves IN_REVIEW. Defaults to false. */
+  isDoubtResolved: Scalars['GraphQLBoolean']['output'];
   /** True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false. */
   isDuplicateForced: Scalars['GraphQLBoolean']['output'];
   /** Reasons why the invoice is in its current state, one code per reason; the state (stateId) says where the invoice is, the issues say why. Each code belongs to one state: IN_REVIEW (SUPPLIER_TIN_MISMATCH, CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY, SEVERAL_SUPPLIERS, REQUIRED_FIELDS_MISSING, TAX_ERROR, DOUBTFUL_DOCUMENT, EXTRACTION_FAILED, EXTENDING_FAILED, RULE_REVIEW, WITHOUT_SUPPLIER, DUPLICATED), BLOCKED (HELD), SENT (ARCHIVE_FAILED) and ERROR (TIMEOUT, SEND_ERP_ERROR). Each check of the flow sets and clears its own codes; DOUBTFUL_DOCUMENT, EXTRACTION_FAILED and EXTENDING_FAILED are cleared only by a person with the manual transition to EXTRACTED (which also clears TIMEOUT and SEND_ERP_ERROR when it leaves ERROR) or, for EXTENDING_FAILED, with the manual repeat IN_REVIEW -> EXTENDING. readOnly: only the portal code writes it, with typed constants. Filter with { issues: { contains: [...] } }. Empty list by default. */
@@ -1831,7 +1859,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   legalEntityId?: Maybe<Scalars['ID']['output']>;
   /** Legal name of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's legal name (or its name when it has no legal name). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
   legalEntityLegalName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id. Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
+  /** Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured. */
   legalEntityTin?: Maybe<Scalars['GraphQLString']['output']>;
   /** Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default. */
   meta?: Maybe<Scalars['JSON']['output']>;
@@ -1839,7 +1867,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   notes?: Maybe<Scalars['GraphQLString']['output']>;
   /** Number of the original invoice that this document rectifies, exactly as printed on the credit note (abono). Only meaningful when the document is a credit note; NULL otherwise. Free text with NO relationship to another portal invoice, because the original invoice may never have passed through the portal. Never required by the schema: a client that wants it mandatory on credit notes declares it with a rules-engine rule. It is the value for the reference invoice of the credit note in an ERP submission. */
   originalSupplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking. */
+  /** Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking. Stored in cents. */
   paidAmount: Scalars['GraphQLFloat']['output'];
   paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   /** Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the backend rejects any other with a 400 and the form offers only OUTGOING methods. NULL when the label is NULL or does not match any catalog entry. */
@@ -1863,15 +1891,15 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   stateId: Scalars['ID']['output'];
   /** Fields the second extraction step read with a value different from the one step 1 read, as a list of { scope, origin, code, positionId } (positionId null for a header field), with no values: the values stay in the EXTRACTION_STEP_TWO_FIELDS_READ trace. Deliberate snapshot of the last step 2 run (category 2 of the jsonb rule): each run replaces the list, it is never synchronized with later edits, and the manual transition to EXTRACTED empties it because a person reviewed the invoice. The DISCREPANCY_* fields of the business rules table read it. readOnly: only the portal code writes it. Empty list by default and when step 2 did not run. */
   stepTwoDiscrepancies: Scalars['JSON']['output'];
-  /** Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received. */
+  /** Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it. */
   subtotal: Scalars['GraphQLFloat']['output'];
-  /** First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** First address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, the whole address is overwritten with that address of the master (the primary one if several, otherwise the first by creation order), so an empty master field empties this one. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierAddressLine1?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Second address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Second address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the second line of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierAddressLine2?: Maybe<Scalars['GraphQLString']['output']>;
-  /** City of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** City of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the city of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierCity?: Maybe<Scalars['GraphQLString']['output']>;
-  /** ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** ISO 3166-1 alpha-2 country code of the supplier (e.g., ES, DE, MX). The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the alpha-2 code of the country of that address of the master (NULL if the address has no country), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierCountryCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file). */
   supplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
@@ -1879,17 +1907,17 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   supplierInvoiceNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Legal name of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned (identification or manual assignment) it is overwritten with the master's legal name (the name of the supplier's tenant). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured. */
   supplierLegalName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Postal code of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Postal code of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the postal code of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierPostalCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Province, state or region of the supplier as printed on the invoice, as free text. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured. */
+  /** Province, state or region of the supplier, as free text. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the name of the level 2 administrative area of that address of the master, or the name of its level 1 area when it has no level 2 (NULL if it has neither), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured. */
   supplierProvince?: Maybe<Scalars['GraphQLString']['output']>;
   /** Tax identification number of the supplier. The extraction stores it as printed on the invoice; when a supplier is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the supplier master afterwards. businessPartnerId stays as the reference to the master record. NULL when not captured. */
   supplierTin?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. */
+  /** Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it. */
   taxAmount: Scalars['GraphQLFloat']['output'];
   /** One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it. */
   taxBreakdowns?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>>>;
-  /** Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. */
+  /** Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it. */
   totalAmount: Scalars['GraphQLFloat']['output'];
   /** One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order. */
   traces?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoiceTrace>>>;
@@ -1975,11 +2003,21 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdi
   WITHOUT_LEGAL_ENTITY = 'WITHOUT_LEGAL_ENTITY',
 }
 
-/** The derived taxes of one line. */
+/**
+ * The derived amounts and taxes of one line: quantity and unitPrice as stored (rounded to their
+ * columns), subtotal = quantity x unitPrice, both discount figures (the one not sent is derived) and
+ * positionTotal = subtotal - discountAmount.
+ */
 export type BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition';
+  discountAmount: Scalars['GraphQLFloat']['output'];
+  discountPercent: Scalars['GraphQLFloat']['output'];
   id: Scalars['ID']['output'];
+  positionTotal: Scalars['GraphQLFloat']['output'];
+  quantity: Scalars['GraphQLFloat']['output'];
+  subtotal: Scalars['GraphQLFloat']['output'];
   taxes: Array<BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTax>;
+  unitPrice: Scalars['GraphQLFloat']['output'];
 };
 
 /**
@@ -2065,7 +2103,7 @@ export type BusinessPartnerPortalPurchaseInvoicePosition = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Description of the product, service, or expense for this position. Should match or clarify what the supplier listed on their invoice. Required field. Used for expense tracking, accounting categorization, and reconciliation. May include product name, service description, specifications, or expense type. Max 510 characters to allow detailed descriptions while maintaining indexing efficiency. */
   description: Scalars['GraphQLString']['output'];
-  /** Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts provided by supplier. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. Important for accurate cost tracking. */
+  /** Absolute discount amount in the invoice currency. Calculated from discountPercent or entered directly for fixed-amount discounts provided by supplier. Required field, defaults to 0.00. Subtracted from subtotalBeforeDiscount to calculate net subtotal. Used for both percentage-based and fixed-amount discounts. Should not exceed subtotalBeforeDiscount. Important for accurate cost tracking. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals. */
   discountAmount: Scalars['GraphQLFloat']['output'];
   /** Discount percentage applied by the supplier to this position (0.00 to 100.00). Required field, defaults to 0.00 (no discount). Used to calculate discountAmount (subtotalBeforeDiscount × discountPercent / 100). Reflects supplier pricing strategies, volume discounts, or promotional offers. Display as "10%" for 10.00 value. Max 100.00 for full discount (free item or promotional sample). */
   discountPercent: Scalars['GraphQLFloat']['output'];
@@ -2079,7 +2117,7 @@ export type BusinessPartnerPortalPurchaseInvoicePosition = {
   notes?: Maybe<Scalars['GraphQLString']['output']>;
   /** Sequential position number within the invoice (1, 2, 3, etc.). Used for display order and reference in communications and accounting. Required field. Should be unique within the same invoice. Helps staff identify specific positions when processing, reviewing, or querying the invoice. Typically matches the line numbering on the supplier's invoice document. */
   positionNumber: Scalars['GraphQLInt']['output'];
-  /** Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-018). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting. */
+  /** Net amount of this position, without taxes (the taxes of the position live in its child tax records, purchase-invoice-position-tax). Required field, defaults to 0.00. When the invoice prints the line amounts with the tax included, the extraction converts them to net (BR-BPP-SUPPLIER-DOCUMENT-018). The sum of the position totals across the invoice should equal the invoice subtotal. Used for displaying itemized costs and calculating the invoice subtotal. Critical for expense reporting. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals. */
   positionTotal: Scalars['GraphQLFloat']['output'];
   /** Product or service code/SKU for this position. May be our internal code or the supplier's product code. Used for inventory receiving, expense categorization, and analytics. NULL indicates a custom item or one-time expense without a standard product code. When set, can be used for automated expense classification and cost analysis. Indexed for fast product-based queries and reporting. */
   productCode?: Maybe<Scalars['GraphQLString']['output']>;
@@ -2090,11 +2128,11 @@ export type BusinessPartnerPortalPurchaseInvoicePosition = {
   quantity: Scalars['GraphQLFloat']['output'];
   /** Auto-incrementing sequential identifier for the purchase invoice position. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts; the taxes of the position live in its child tax records. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers. */
+  /** Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts; the taxes of the position live in its child tax records. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals. */
   subtotal: Scalars['GraphQLFloat']['output'];
   /** One-to-many relationship with the taxes read from the paper invoice for this position (VAT, withholding, pass-through expenses, etc.). A position may carry several taxes, and none when the invoice shows none. A pass-through expense (suplido) is a tax whose catalog entry has category PASS_THROUGH; the position has no separate flag for it. These records are the only source of the taxes of a position. */
   taxes?: Maybe<Array<Maybe<BusinessPartnerPortalPurchaseInvoicePositionTax>>>;
-  /** Price per unit in the invoice currency charged by the supplier. Required field, defaults to 0.00 (for complimentary items or to be set later). Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). Should match the unit price on the supplier's invoice. Used for cost analysis and price variance tracking. Stored with 2 decimal places for standard currency precision. */
+  /** Price per unit in the invoice currency charged by the supplier. Required field, defaults to 0. Used to calculate position subtotal before discounts and taxes (quantity × unitPrice). For a tax-included invoice reading it is the net unit price derived from the printed amount. Used for cost analysis and price variance tracking. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals. */
   unitPrice: Scalars['GraphQLFloat']['output'];
   /** Timestamp of the last modification to this purchase invoice position. Automatically updated on any field change. Used for tracking position evolution, cache invalidation, and audit compliance. Important for monitoring invoice changes, corrections, and identifying modifications after initial entry. Critical for approval workflow tracking. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2124,7 +2162,7 @@ export type BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValueInput = 
 
 export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionTax';
-  /** Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it. */
+  /** Tax amount of the line in the invoice currency, computed as positionTotal × percentage / 100 at 4 decimals. NULL when the position has no tax amount. Value used in calculations; stored with 4 decimals so that rounding to cents happens once, in the invoice totals. */
   amount?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Timestamp when the position tax was created. Automatically set on record creation. Part of the audit trail for tracking tax entry and processing. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2149,11 +2187,16 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTax = {
 /**
  * The findings the review derivation can emit. The first six keep the name of the trace event type
  * that records the same finding when the pipeline writes it; UNASSIGNED_READ_TAX_BREAKDOWN and
- * LEGAL_ENTITY_TIN_MISMATCH are findings that exist only in the preview: some read breakdown rows are
- * explained by no derived row, and the customer tax id read differs from the one of the legal entity.
+ * LEGAL_ENTITY_TIN_MISMATCH, DOUBT_REASON and DOUBT_ACTION are findings that exist only in the preview:
+ * some read breakdown rows are explained by no derived row, the customer tax id read differs from the
+ * one of the legal entity, each reason the invoice is doubtful carries a DOUBT_REASON (its detail has
+ * the reason code and its figures) and each action of the step 2 doubt review a DOUBT_ACTION (its
+ * detail has the field, the kind and the values; only an action that changes a value raises one).
  */
 export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
   CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY = 'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+  DOUBT_ACTION = 'DOUBT_ACTION',
+  DOUBT_REASON = 'DOUBT_REASON',
   LEGAL_ENTITY_TIN_MISMATCH = 'LEGAL_ENTITY_TIN_MISMATCH',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
   TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
@@ -2165,9 +2208,9 @@ export enum BusinessPartnerPortalPurchaseInvoiceReviewWarningCodeEnum {
 
 export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown = {
   __typename?: 'BusinessPartnerPortalPurchaseInvoiceTaxBreakdown';
-  /** Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it. */
+  /** Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it. */
   amount?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** Taxable base printed on the invoice for this tax, in the invoice currency. NULL when the invoice shows no base for the tax or the extraction does not detect it. */
+  /** Taxable base printed on the invoice for this tax, in the invoice currency. NULL when the invoice shows no base for the tax or the extraction does not detect it. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it. */
   base?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Timestamp when the tax breakdown row was created. Automatically set on record creation. Part of the audit trail for tracking tax entry and processing. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2198,9 +2241,9 @@ export type BusinessPartnerPortalPurchaseInvoiceTrace = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Legacy soft delete timestamp kept for schema consistency. Trace rows are never deleted and no code reads or writes this column. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. For LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED it holds subtotal and total (as read from the document), tolerance (the largest difference that counted as equal when the sum of the lines was compared with them) and lines (positionNumber, before: the amount as read, after: the stored net amount; both null for a line without amount). For TAX_RATE_DEDUCED it holds subtotal, taxAmount and total (as read from the document), tolerance (the largest difference that counted as equal when subtotal plus tax amount were compared with the total) and percentage (the deduced one). For PDF_FORWARD_FAILED it holds recipients (the mailboxes the forward was meant for) and cause (the message of the failure). For EXTRACTION_HANDLER_ERROR it also holds step when the failing part is not a listener of the extracted event: EXTRACTION_STEP_TWO (the step 2 job failed for good, with its attempts exhausted or an unrecoverable answer), EXTRACTION_STEP_TWO_ENQUEUE (the step 2 job could not be enqueued) or EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES (the value store rejected the custom values step 2 wrote); the step 2 steps carry no event name and hold step and error. For EXTRACTION_STEP_TWO_REQUESTED it holds outcome (the resolve result of the pass: invoiceId, legalEntityId, the supplier status and tin mismatch, the legal entity status and the customer tax id read), isSupplierAssociated (true when an identification rule assigned the supplier) and reasons (one entry per field step 2 reads: kind PROFILE_FIELD when the effective profile declares the field, LOW_CONFIDENCE when a dictionary field holding a value has a step 1 confidence under the threshold, plus scope, origin FIXED or CUSTOM and code and, for LOW_CONFIDENCE, confidence: the lowest step 1 confidence of the field; a field can have both). For EXTRACTION_STEP_TWO_FIELDS_READ it holds fields (one entry per requested header field and per requested line field and stored position: scope HEADER or LINE, origin FIXED or CUSTOM, code, positionId and positionNumber (both null for a header field), stepOneValue and stepOneConfidence as stored by step 1, stepTwoValue as the model answered it, typed (the option codes for a choice field), or the raw answer when it could not be read as the field type, discardedValues (the codes of a multiple-choice answer that matched no active option), outcome REPLACED, KEPT_HUMAN_CORRECTION, NOT_FOUND or EQUAL, and isDiscrepant, true only when both values exist and differ) and droppedLines (the answers for a positionNumber the invoice does not have: positionNumber, code and value as answered). For REQUIRED_EXTRACTION_FIELDS_MISSING it holds missing (one entry per required field without value: scope HEADER or LINE, origin FIXED or CUSTOM, code and positionNumbers, the ascending positions that lack the value for a LINE field and null for a header field). For SENT_TO_ERP it holds externalId (the acknowledgement id the adapter returned, stored in the invoice externalId too) and messages (the non-error messages the ERP answered, when there are any). For SEND_FAILED it holds kind (TRANSPORT when a retry could help, REJECTED when the ERP refused the invoice or it cannot be sent, ENQUEUE when the send job could not be enqueued), httpStatus (when the failure has one), messages (the messages the ERP answered, each with messageType and message, when there are any) and error (name and message of the failure, never headers or credentials). For ARCHIVED it holds remotePath (where the archive stored the file). For ARCHIVE_FAILED it holds kind (CONFIGURATION when the legal entity archive configuration is incomplete or its credentials are rejected, TRANSPORT when a retry could help and the attempts ran out, DATA when the invoice lacks what its archive path needs (invoice date, supplier or legal entity external id) or its stored document file, ENQUEUE when the archive job could not be enqueued), code (the archive port error code, when the failure has one) and error (name and message of the failure, never credentials). For RULE_ACTION it is stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
+  /** Content of the event, whose shape depends on eventType. For RULE_ACTION it holds the rule (ruleId, ruleName, priority), the action (actionId, actionTypeCode, sort, parameters) and its result (status, output, error). For EXTRACTION_HANDLER_ERROR it holds the event name and the error (name, message). For SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED it holds the origin of the copy (IDENTIFICATION, MANUAL_ASSIGNMENT or RE_IDENTIFICATION), the id of the master (businessPartnerId or legalEntityId) and the written fields (fields: name, previous value, new value). For SUPPLIER_TIN_MISMATCH it holds readTin (the tax id read from the document) and supplierTin (the tax id of the assigned supplier, null when the master has none). For CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY it holds readTin (the customer tax id read, null when none was read). For SUPPLIER_NAME_TIEBREAK it holds readName (the supplier name read, null when none was read), candidates (one entry per supplier that shares the tax id: id, name and score, the share of the words of the shorter name found in the other one, from 0 to 1) and winnerId (the supplier assigned, null when no candidate won clearly and the invoice stays with several suppliers). For TAX_UNMATCHED, TAX_AMBIGUOUS and TAX_AMOUNT_MISMATCH it holds rowKind (POSITION_TAX or TAX_BREAKDOWN), rowId (id of the tax row) and percentage (as read); TAX_UNMATCHED adds sent (true when the legal entity sends invoices with unmatched taxes, so the invoice did not go to review for this row); TAX_AMBIGUOUS adds candidateCodes (codes of the catalog taxes that match) and sent (true when the legal entity sends invoices with ambiguous taxes, so the invoice did not go to review for this row); TAX_AMOUNT_MISMATCH adds base, expectedAmount, readAmount and tolerance. For TOTAL_AMOUNT_MISMATCH it holds check (LINES_VS_SUBTOTAL or TOTAL), expectedAmount, readAmount and tolerance. For LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED it holds subtotal and total (as read from the document), tolerance (the largest difference that counted as equal when the sum of the lines was compared with them) and lines (positionNumber, before: the amount as read, after: the stored net amount; both null for a line without amount). For TAX_RATE_DEDUCED it holds subtotal, taxAmount and total (as read from the document), tolerance (the largest difference that counted as equal when subtotal plus tax amount were compared with the total) and percentage (the deduced one). For PDF_FORWARD_FAILED it holds recipients (the mailboxes the forward was meant for) and cause (the message of the failure). For EXTRACTION_HANDLER_ERROR it also holds step when the failing part is not a listener of the extracted event: EXTRACTION_STEP_TWO (the step 2 job failed for good, with its attempts exhausted or an unrecoverable answer), EXTRACTION_STEP_TWO_ENQUEUE (the step 2 job could not be enqueued) or EXTRACTION_STEP_TWO_CUSTOM_FIELD_VALUES (the value store rejected the custom values step 2 wrote); the step 2 steps carry no event name and hold step and error. For EXTRACTION_STEP_TWO_REQUESTED it holds outcome (the resolve result of the pass: invoiceId, legalEntityId, the supplier status and tin mismatch, the legal entity status and the customer tax id read), isSupplierAssociated (true when an identification rule assigned the supplier) and reasons (one entry per field step 2 reads: kind PROFILE_FIELD, because the effective profile declares the field, plus scope, origin FIXED or CUSTOM and code). For EXTRACTION_STEP_TWO_FIELDS_READ it holds fields (one entry per requested header field and per requested line field and stored position: scope HEADER or LINE, origin FIXED or CUSTOM, code, positionId and positionNumber (both null for a header field), stepOneValue as stored by step 1, stepTwoValue as the model answered it, typed (the option codes for a choice field), or the raw answer when it could not be read as the field type, discardedValues (the codes of a multiple-choice answer that matched no active option), outcome REPLACED, KEPT_HUMAN_CORRECTION, NOT_FOUND or EQUAL, and isDiscrepant, true only when both values exist and differ), droppedLines (the answers for a positionNumber the invoice does not have: positionNumber, code and value as answered), taxBreakdowns (one entry per field of a stored tax breakdown row the doubt review set: breakdownId, breakdownNumber, code, stepOneValue, stepTwoValue as a number or null, outcome and isDiscrepant), droppedTaxBreakdowns (the answers for a breakdownNumber the invoice does not have: breakdownNumber, code and value as answered) and review (the doubt review of step 2, null when it did not run: actions, each with field, kind, from, to, evidence, explanation and operation, reconciled, humanReviewReason and rejected, the reasons of the actions whose operation the code rejected). For REQUIRED_EXTRACTION_FIELDS_MISSING it holds missing (one entry per required field without value: scope HEADER or LINE, origin FIXED or CUSTOM, code and positionNumbers, the ascending positions that lack the value for a LINE field and null for a header field). For SENT_TO_ERP it holds externalId (the acknowledgement id the adapter returned, stored in the invoice externalId too) and messages (the non-error messages the ERP answered, when there are any). For SEND_FAILED it holds kind (TRANSPORT when a retry could help, REJECTED when the ERP refused the invoice or it cannot be sent, ENQUEUE when the send job could not be enqueued), httpStatus (when the failure has one), messages (the messages the ERP answered, each with messageType and message, when there are any) and error (name and message of the failure, never headers or credentials). For ARCHIVED it holds remotePath (where the archive stored the file). For ARCHIVE_FAILED it holds kind (CONFIGURATION when the legal entity archive configuration is incomplete or its credentials are rejected, TRANSPORT when a retry could help and the attempts ran out, DATA when the invoice lacks what its archive path needs (invoice date, supplier or legal entity external id) or its stored document file, ENQUEUE when the archive job could not be enqueued), code (the archive port error code, when the failure has one) and error (name and message of the failure, never credentials). For RULE_ACTION it is stored as a snapshot of what the rules engine reported, so the trace stays readable after the rule or the action is edited or deleted. */
   detail: Scalars['JSON']['output'];
-  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, or the second extraction step (step 2) could not run or finish, written by the extraction flow or by the step 2 job, which then leaves the invoice in review (IN_REVIEW) holding the EXTENDING_FAILED issue when step 2 failed, including when the custom-field value store rejects what step 2 wrote, or the EXTRACTION_FAILED issue when a listener failed. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches several catalog entries, so the invoice always goes to review. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. EXTRACTION_STEP_TWO_REQUESTED: the first identification pass decided that step 2 is needed and moved the invoice to the EXTENDING state; written by the identification pipeline in the transaction of that move, it records the data that led to the decision for the audit. The trace is read-only and never drives the flow. EXTRACTION_STEP_TWO_FIELDS_READ: one step 2 run finished and reconciled its answer with step 1, written by the step 2 job in the transaction that writes the new values, one row per run. REQUIRED_EXTRACTION_FIELDS_MISSING: a field the effective extraction profile declares required has no value on the invoice, so the processing step sets the REQUIRED_FIELDS_MISSING issue while the invoice is in PROCESSING; written on every pass that finds one. SENT_TO_ERP: the send job got the acknowledgement of the ERP adapter, written by the send worker in the transaction that moves the invoice to the SENT state. SEND_FAILED: the send could not be completed, written by the send worker when a rejection or the last failed attempt moves the invoice to ERROR with the SEND_ERP_ERROR issue, or by the send producer when the job could not be enqueued. ARCHIVED: the archive port stored the invoice file in the archive of its legal entity, written by the archive worker in the transaction that moves the invoice to the ARCHIVED state. ARCHIVE_FAILED: the archive could not be completed, written by the archive worker when a configuration failure or the last failed attempt ends the job, or by the archive producer when the job could not be enqueued; the invoice stays in SENT, holding the ARCHIVE_FAILED issue, and nothing is deleted. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
+  /** Kind of event the row records, which fixes the shape of detail. RULE_ACTION: one action executed by the rules engine, written by the rules engine recorder, one row per action of every matched rule of one evaluation. EXTRACTION_HANDLER_ERROR: a listener of the purchase invoice extracted event failed, or the second extraction step (step 2) could not run or finish, written by the extraction flow or by the step 2 job, which then leaves the invoice in review (IN_REVIEW) holding the EXTENDING_FAILED issue when step 2 failed, including when the custom-field value store rejects what step 2 wrote, or the EXTRACTION_FAILED issue when a listener failed. SUPPLIER_DATA_COPIED and LEGAL_ENTITY_DATA_COPIED: the supplier or legal entity master data was copied onto the invoice header when it was assigned, written by the identification step or by a manual assignment. SUPPLIER_TIN_MISMATCH: the supplier tax id read from the document differs from the tax id of the portal supplier assigned to the invoice. CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY: the customer tax id read from the document matches no legal entity, or several. SUPPLIER_NAME_TIEBREAK: the supplier tax id read from the document matched two or more suppliers, so the identification compared the supplier name read with their names; written by the identification step in the transaction of its other writes, with or without a winner, and informational only: it never drives the flow. TAX_UNMATCHED: a tax row read from the document (of a position or of the tax breakdown) matches no entry of the tax catalog; the invoice goes to review unless the legal entity sends invoices with unmatched taxes. TAX_AMBIGUOUS: a tax row matches two or more catalog entries; the invoice goes to review unless the legal entity sends invoices with ambiguous taxes. TAX_AMOUNT_MISMATCH: the tax amount of a row differs from base x percentage beyond the rounding tolerance of the legal entity. TOTAL_AMOUNT_MISMATCH: a document-level sum (lines against the subtotal, or subtotal plus tax amounts against the total) differs beyond the total tolerance of the legal entity. LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED: the supplier printed the line amounts with the tax included, so the extraction converted them to net amounts before storing them; written by the extraction in the transaction that creates the invoice, one row per converted invoice. TAX_RATE_DEDUCED: the OCR read the tax breakdown as a single row with only the tax amount, so the extraction deduced the percentage (tax amount / subtotal) because it matches exactly one tax of the purchase catalog, completed the breakdown row and, when the lines were tax inclusive, the taxes of the lines; written by the extraction in the transaction that creates the invoice, one row per invoice. PDF_FORWARD_FAILED: the original document could not be forwarded to the mailboxes of a FORWARD_PDF rule action, written by the forwarder after the evaluation committed, so the RULE_ACTION row of that action still says it succeeded. EXTRACTION_STEP_TWO_REQUESTED: the first identification pass decided that step 2 is needed and moved the invoice to the EXTENDING state; written by the identification pipeline in the transaction of that move, it records the data that led to the decision for the audit. The trace is read-only and never drives the flow. EXTRACTION_STEP_TWO_FIELDS_READ: one step 2 run finished and reconciled its answer with step 1, written by the step 2 job in the transaction that writes the new values, one row per run. REQUIRED_EXTRACTION_FIELDS_MISSING: a field the effective extraction profile declares required has no value on the invoice, so the processing step sets the REQUIRED_FIELDS_MISSING issue while the invoice is in PROCESSING; written on every pass that finds one. SENT_TO_ERP: the send job got the acknowledgement of the ERP adapter, written by the send worker in the transaction that moves the invoice to the SENT state. SEND_FAILED: the send could not be completed, written by the send worker when a rejection or the last failed attempt moves the invoice to ERROR with the SEND_ERP_ERROR issue, or by the send producer when the job could not be enqueued. ARCHIVED: the archive port stored the invoice file in the archive of its legal entity, written by the archive worker in the transaction that moves the invoice to the ARCHIVED state. ARCHIVE_FAILED: the archive could not be completed, written by the archive worker when a configuration failure or the last failed attempt ends the job, or by the archive producer when the job could not be enqueued; the invoice stays in SENT, holding the ARCHIVE_FAILED issue, and nothing is deleted. State changes are not traced here, the state machine history holds them. Further event types are added together with the code that writes them. */
   eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum;
   /** Unique identifier for the trace row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -2228,6 +2271,7 @@ export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
   SEND_FAILED = 'SEND_FAILED',
   SENT_TO_ERP = 'SENT_TO_ERP',
   SUPPLIER_DATA_COPIED = 'SUPPLIER_DATA_COPIED',
+  SUPPLIER_NAME_TIEBREAK = 'SUPPLIER_NAME_TIEBREAK',
   SUPPLIER_TIN_MISMATCH = 'SUPPLIER_TIN_MISMATCH',
   TAX_AMBIGUOUS = 'TAX_AMBIGUOUS',
   TAX_AMOUNT_MISMATCH = 'TAX_AMOUNT_MISMATCH',
@@ -2303,17 +2347,22 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderInput = {
 
 /**
  * A line of the review payload. id is generated by the client (a UUID), so one payload creates or
- * updates; array order is the stored order (positionNumber). Quantity, unit price and product code
- * are not accepted: the review does not edit them.
+ * updates; array order is the stored order (positionNumber). The line amount is never sent: the
+ * server computes it from quantity, unitPrice and the discount. Send exactly one of discountPercent
+ * and discountAmount (the one written last; no discount is discountPercent 0); the server derives the
+ * other, and a line that sends both or neither is rejected with a 400. Product code is not accepted.
  */
 export type BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionInput = {
   customFieldValues?: InputMaybe<
     Array<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput>
   >;
   description: Scalars['GraphQLString']['input'];
+  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  discountPercent?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   id: Scalars['ID']['input'];
-  positionTotal: Scalars['GraphQLFloat']['input'];
+  quantity: Scalars['GraphQLFloat']['input'];
   taxes: Array<BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxInput>;
+  unitPrice: Scalars['GraphQLFloat']['input'];
 };
 
 export type BusinessPartnerPortalSupplierDocument = {
@@ -2321,7 +2370,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   /** Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR. */
   businessPartnerId?: Maybe<Scalars['ID']['output']>;
-  /** Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice with enough confidence for the invoice creation flow to proceed. DOUBTFUL: classified as an invoice but with confidence below the doubt threshold, so the invoice created from it needs human review. NOT_INVOICE: not an invoice, or confidence below the discard threshold; the document ends in status DISCARDED. Both thresholds are runtime configuration (key-value), not constants. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step. */
+  /** Verdict of the extraction job about whether the document is an invoice. INVOICE: classified as an invoice whose reading passed the doubt check, so the invoice creation flow proceeds. DOUBTFUL: classified as an invoice but the doubt check tripped (the model asked for review, the number, date or total is missing, or base + tax differ from the total by more than a cent), so the invoice created from it needs human review. NOT_INVOICE: the model answered isInvoice = false; the document ends in status DISCARDED. No confidence is involved. NULL until the extraction job has classified the document. Set by the extraction job together with ocrData; read by the invoice creation step. */
   classification?: Maybe<BusinessPartnerPortalSupplierDocumentClassificationEnum>;
   /** Timestamp when the document record was created (upload initiated). Automatically set on record creation. Part of audit trail for tracking document lifecycle. Used for reporting on upload patterns and SLA calculations. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2360,9 +2409,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   linkedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Internal notes about the document processing. Can include manual review comments, special handling instructions, or resolution notes for errors. NULL indicates no notes. Not visible to supplier unless explicitly shared. Used by accounts payable staff for coordination and documentation. */
   notes?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Overall OCR confidence score from the processing system (0.00 to 100.00). Indicates reliability of extracted data. NULL until OCR completes. Low scores may trigger manual review. Used for quality metrics and processing decisions. Display as percentage in UI. Scores below threshold (e.g., 80%) may require manual verification. */
-  ocrConfidenceScore?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
+  /** The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Read-only on the API (readOnly: no generic create or update can write it); only the extraction pipeline writes it, through the application services and only while it is NULL, and it is never modified afterward. Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration. */
   ocrData?: Maybe<Scalars['JSON']['output']>;
   /** Timestamp when the external system completed processing (success or failure). NULL until processing completes. Used for SLA tracking, processing time metrics, and audit trail. Set when status transitions to PROCESSED, DISCARDED, ERROR, or REJECTED. Processing time = processedAt - sentForProcessingAt. */
   processedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -2379,7 +2426,7 @@ export type BusinessPartnerPortalSupplierDocument = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when document was transmitted to the external processing system. NULL until transmission occurs. Used for SLA tracking, processing time metrics, and troubleshooting delays. Set when status transitions to SENT_FOR_PROCESSING. */
   sentForProcessingAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (or the classifier's confidence is below the discard threshold); the pipeline stops there and no purchase invoice is created. */
+  /** Current processing status of the document. PENDING_UPLOAD: Upload initiated but file not yet received. UPLOADED: File received and stored successfully. VALIDATED: Document manually validated by operator, ready to be sent for processing. SENT_FOR_PROCESSING: Document transmitted to external system for OCR processing. PROCESSING: External system actively processing (OCR, data extraction). PROCESSED: Processing completed, data available. LINKED: Purchase invoice created and linked to this document. ERROR: Processing failed (see errorCode/errorMessage). REJECTED: Document rejected by external system or manually. DISCARDED: The extraction job decided the document is not an invoice (the model answered isInvoice = false); the pipeline stops there and no purchase invoice is created. */
   status: BusinessPartnerPortalSupplierDocumentStatusEnum;
   /** Total invoice amount as declared by supplier on upload. Used for initial validation and matching against OCR results. NULL if not provided. Discrepancies between declared and OCR-extracted amounts may trigger review workflow. Stored in supplier's declared currency. */
   supplierInvoiceAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
@@ -2529,6 +2576,7 @@ export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2543,6 +2591,7 @@ export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   rowAmountTolerance?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sendWithAmbiguousTaxes?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   sendWithUnmatchedTaxes?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   totalAmountTolerance?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -2554,6 +2603,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
   administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
   administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  archiveFileStorageId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2569,6 +2619,7 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   rowAmountTolerance?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  sendWithAmbiguousTaxes?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   sendWithUnmatchedTaxes?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   totalAmountTolerance?: InputMaybe<Scalars['GraphQLFloat']['input']>;
@@ -2788,7 +2839,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
   customFieldValues?: InputMaybe<
     Array<BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueInput>
   >;
-  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
@@ -2826,7 +2876,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput = {
   approvalNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   businessPartnerId?: InputMaybe<Scalars['ID']['input']>;
   currencyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
-  discountAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   dueDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   fiscalPositionId?: InputMaybe<Scalars['ID']['input']>;
@@ -2962,7 +3011,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
-  file?: InputMaybe<Scalars['JSON']['input']>;
   fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -2970,8 +3018,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentByIdInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel?: InputMaybe<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
@@ -2997,7 +3043,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   externalCompanyCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalDocumentId?: InputMaybe<Scalars['GraphQLString']['input']>;
   externalProcessingStatus?: InputMaybe<Scalars['GraphQLString']['input']>;
-  file?: InputMaybe<Scalars['JSON']['input']>;
   fileHash?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isArchived?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -3005,8 +3050,6 @@ export type BusinessPartnerPortalUpdateSupplierDocumentsInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   linkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  ocrConfidenceScore?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  ocrData?: InputMaybe<Scalars['JSON']['input']>;
   processedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   purchaseInvoiceHeaderId?: InputMaybe<Scalars['ID']['input']>;
   receptionChannel?: InputMaybe<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
@@ -4092,7 +4135,7 @@ export type HubApp = {
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the registered app. UUID v4 format, generated automatically on creation. Used as primary key for referencing this app across the HUB, in SSO token claims, and CLI provisioning workflows. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
+  /** Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad, and login and token issuance of its own OAuth clients fail; reactivating it restores both. Access tokens already issued stay valid until they expire. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
   /** Human-readable display name of the app (e.g., "Sistema de Facturacion", "Control de Inventario"). Shown in the HUB launchpad, app launcher, and navigation menus. Can be updated without affecting infrastructure. */
   name: Scalars['GraphQLString']['output'];
@@ -4285,6 +4328,8 @@ export type IamAccount = {
   code?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the account was created. Automatically set on record insertion. Part of audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Denormalized array of the ancestor tenant IDs (parent, grandparent, up to the root) of the account's DIRECT tenant associations, deduplicated and excluding the direct tenants themselves. Independent of hasAddChildTenants. Walked in memory over the tenant rows with a visited set, so a parentId cycle or a self-parent ends the walk and a parentId that names no tenant ends that branch. Same lifecycle as dTenants: recalculated on account create, on account update that touches the tenant scope, and on every token issuance (password / authorization_code / refresh_token grants); persist is write-only-if-changed and a recalculation failure at token issuance is fail-soft. It is NOT an authorization boundary: it only decides which shared table views an account sees, never which data it reads. Using it as a data scope would open each account to the data of its parent tenants; tenant-scoped data keeps reading dTenants only. Empty array means no ancestors. */
+  dAncestorTenants: Array<Scalars['ID']['output']>;
   /** Denormalized array of application codes that this account has access to. Stored for query performance optimization to avoid joins. Should be kept in sync with the account's roles and permissions. Updated automatically when roles or permissions change. Required field - empty array indicates no application access. */
   dApplicationCodes: Array<Scalars['GraphQLString']['output']>;
   /** Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL. */
@@ -4896,8 +4941,25 @@ export type ManualChapter = {
   title: Scalars['String']['output'];
 };
 
+export type ManualIndexAction = {
+  __typename?: 'ManualIndexAction';
+  /** How the creation form opens: `view` (its own page) or `dialog`; null when the action declares none. */
+  detailMode?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  /** `open` (the screen) or `create` (the screen and its creation form). */
+  kind: Scalars['String']['output'];
+  /** Already translated to the language of the index. */
+  label: Scalars['String']['output'];
+  /** Route of the screen the action opens. */
+  route: Scalars['String']['output'];
+  /** Id of the guided tour the action may start; null when it declares none. */
+  tourId?: Maybe<Scalars['String']['output']>;
+};
+
 export type ManualIndexChapter = {
   __typename?: 'ManualIndexChapter';
+  /** Guided actions declared for the screen; empty when it declares none. */
+  actions: Array<ManualIndexAction>;
   id: Scalars['ID']['output'];
   /** Route of the screen the chapter documents; null for a general chapter. */
   route?: Maybe<Scalars['String']['output']>;
@@ -4970,6 +5032,7 @@ export type Mutation = {
   automationUpdateStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
   automationUpdateStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
   automationUpdateStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
+  businessPartnerPortalAcceptReviewPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalCreateBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
@@ -5107,14 +5170,9 @@ export type Mutation = {
   fixtureUpdateStatefulItemById?: Maybe<FixtureStatefulItem>;
   fixtureUpsertCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   hubCreateApp?: Maybe<HubApp>;
-  hubCreateAppAccount?: Maybe<HubAppAccount>;
-  hubCreateAppsAccounts: Scalars['Boolean']['output'];
-  hubDeleteAppAccountById?: Maybe<HubAppAccount>;
   hubDeleteAppById?: Maybe<HubApp>;
-  hubDeleteAppsAccounts: Array<Maybe<HubAppAccount>>;
   hubSaveMyLaunchpadLayoutApp: Scalars['GraphQLBoolean']['output'];
   hubToggleFavoriteApp: HubToggleFavoriteResult;
-  hubUpdateAppAccountById?: Maybe<HubAppAccount>;
   hubUpdateAppById?: Maybe<HubApp>;
   iamActivateTwoFactorMeAccount: IamTwoFactorRecoveryCodes;
   iamAddMeMetaItems: Scalars['JSON']['output'];
@@ -5152,7 +5210,6 @@ export type Mutation = {
    */
   manualReportSearchNoClick: Scalars['Boolean']['output'];
   oAuthCreateApplication?: Maybe<OAuthApplication>;
-  oAuthCreateAuthorizationCode?: Maybe<OAuthAuthorizationCode>;
   oAuthCreateClient?: Maybe<OAuthClient>;
   /**
    * Issues a short-lived, non-renewable access token that acts as the target account, on behalf of
@@ -5170,56 +5227,8 @@ export type Mutation = {
   oAuthDeleteRefreshTokenById?: Maybe<OAuthRefreshToken>;
   oAuthDeleteScopeById?: Maybe<OAuthScope>;
   oAuthUpdateApplicationById?: Maybe<OAuthApplication>;
-  oAuthUpdateAuthorizationCodeById?: Maybe<OAuthAuthorizationCode>;
   oAuthUpdateClientById?: Maybe<OAuthClient>;
   oAuthUpdateScopeById?: Maybe<OAuthScope>;
-  productionPlanningCloseProductionOrderPosition: Scalars['Boolean']['output'];
-  productionPlanningCreateAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningCreateAccountsProductionOrderPositions: Scalars['Boolean']['output'];
-  productionPlanningCreateEquipment?: Maybe<ProductionPlanningEquipment>;
-  productionPlanningCreateEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
-  productionPlanningCreateEquipmentProcess?: Maybe<ProductionPlanningEquipmentProcess>;
-  productionPlanningCreateEquipmentsProcesses: Scalars['Boolean']['output'];
-  productionPlanningCreateIssueType?: Maybe<ProductionPlanningIssueType>;
-  productionPlanningCreateProcess?: Maybe<ProductionPlanningProcess>;
-  productionPlanningCreateProcesses: Scalars['Boolean']['output'];
-  productionPlanningCreateProduct?: Maybe<ProductionPlanningProduct>;
-  productionPlanningCreateProductionCenter?: Maybe<ProductionPlanningProductionCenter>;
-  productionPlanningCreateProductionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
-  productionPlanningCreateProductionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
-  productionPlanningCreateProductionOrderPositionEvent?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
-  productionPlanningCreateProductionOrderPositions: Scalars['Boolean']['output'];
-  productionPlanningCreateRoom?: Maybe<ProductionPlanningRoom>;
-  productionPlanningDeleteAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningDeleteAccountsProductionOrderPositions: Array<
-    Maybe<ProductionPlanningAccountProductionOrderPosition>
-  >;
-  productionPlanningDeleteEquipmentById?: Maybe<ProductionPlanningEquipment>;
-  productionPlanningDeleteEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
-  productionPlanningDeleteEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
-  productionPlanningDeleteEquipmentsProcesses: Array<Maybe<ProductionPlanningEquipmentProcess>>;
-  productionPlanningDeleteIssueTypeById?: Maybe<ProductionPlanningIssueType>;
-  productionPlanningDeleteProcessById?: Maybe<ProductionPlanningProcess>;
-  productionPlanningDeleteProductById?: Maybe<ProductionPlanningProduct>;
-  productionPlanningDeleteProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
-  productionPlanningDeleteProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
-  productionPlanningDeleteProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
-  productionPlanningDeleteProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
-  productionPlanningDeleteRoomById?: Maybe<ProductionPlanningRoom>;
-  productionPlanningFinishProductionProductionOrderPositionEvent: Scalars['Boolean']['output'];
-  productionPlanningProvisionProductionOrderHeader: Scalars['Boolean']['output'];
-  productionPlanningUpdateAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningUpdateEquipmentById?: Maybe<ProductionPlanningEquipment>;
-  productionPlanningUpdateEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
-  productionPlanningUpdateEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
-  productionPlanningUpdateIssueTypeById?: Maybe<ProductionPlanningIssueType>;
-  productionPlanningUpdateProcessById?: Maybe<ProductionPlanningProcess>;
-  productionPlanningUpdateProductById?: Maybe<ProductionPlanningProduct>;
-  productionPlanningUpdateProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
-  productionPlanningUpdateProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
-  productionPlanningUpdateProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
-  productionPlanningUpdateProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
-  productionPlanningUpdateRoomById?: Maybe<ProductionPlanningRoom>;
   queueManagerAddJob: QueueManagerJobJson;
   queueManagerCleanQueue: Scalars['Boolean']['output'];
   queueManagerDuplicateJob: QueueManagerJobJson;
@@ -5234,20 +5243,15 @@ export type Mutation = {
   queueManagerUpdateJobData: Scalars['Boolean']['output'];
   reportingCreateReport?: Maybe<ReportingReport>;
   reportingCreateReportCategory?: Maybe<ReportingReportCategory>;
-  reportingCreateReportFavorite?: Maybe<ReportingReportFavorite>;
-  reportingCreateReportsFavorites: Scalars['Boolean']['output'];
   reportingDeleteReportById?: Maybe<ReportingReport>;
   reportingDeleteReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingDeleteReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingDeleteReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingDeleteReports: Array<Maybe<ReportingReport>>;
-  reportingDeleteReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
   reportingExecuteReportReport: ReportingReportResult;
   reportingToggleReportFavoriteReport: Scalars['Boolean']['output'];
   reportingUpdateReportById?: Maybe<ReportingReport>;
   reportingUpdateReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingUpdateReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingUpdateReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingUpdateReports: Array<Maybe<ReportingReport>>;
   sapIntegrationCreateSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationCreateSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
@@ -5281,7 +5285,10 @@ export type Mutation = {
   storageAccountCopyFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFileFileManager?: Maybe<StorageAccountFileManagerFile>;
   storageAccountUploadFilesFileManager: Array<Maybe<StorageAccountFileManagerFile>>;
+  toolsAskAssistantAssistantUsage: ToolsAssistantAnswer;
   toolsCheckScriptProcedure: Scalars['Boolean']['output'];
+  toolsCreateAssistantUsagePolicies: Scalars['Boolean']['output'];
+  toolsCreateAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
   toolsCreateCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsCreateCustomFieldDefinitions: Scalars['Boolean']['output'];
   toolsCreateCustomFieldEntities: Scalars['Boolean']['output'];
@@ -5290,9 +5297,13 @@ export type Mutation = {
   toolsCreateCustomFieldGroups: Scalars['Boolean']['output'];
   toolsCreateCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
   toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
+  toolsCreateFileStorage?: Maybe<ToolsFileStorage>;
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
   toolsCreateMailbox?: Maybe<ToolsMailbox>;
+  toolsCreateOwnTableView: ToolsTableView;
+  toolsDeleteAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsDeleteAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsDeleteCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
@@ -5301,30 +5312,44 @@ export type Mutation = {
   toolsDeleteCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsDeleteCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
   toolsDeleteCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
+  toolsDeleteFileStorageById?: Maybe<ToolsFileStorage>;
+  toolsDeleteFileStorages: Array<Maybe<ToolsFileStorage>>;
   toolsDeleteKeyValueById?: Maybe<ToolsKeyValue>;
   toolsDeleteKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsDeleteMailboxById?: Maybe<ToolsMailbox>;
   toolsDeleteMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsDeleteMigrationById?: Maybe<ToolsMigration>;
   toolsDeleteMigrations: Array<Maybe<ToolsMigration>>;
+  toolsDeleteOwnTableView: Scalars['Boolean']['output'];
   toolsDeleteProcedureById?: Maybe<ToolsProcedure>;
   toolsDeleteProcedures: Array<Maybe<ToolsProcedure>>;
   toolsDownScriptMigration: Scalars['Boolean']['output'];
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
+  toolsRateAssistantAnswerAssistantConversation: Scalars['Boolean']['output'];
+  toolsReportAssistantActionAssistantConversation: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
   toolsRunScriptsProcedure: Scalars['Boolean']['output'];
+  toolsSetActiveTableView: ToolsTableView;
+  toolsTestConnectionFileStorage: ToolsFileStorageConnectionTestResult;
   toolsTestInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsTestOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
+  toolsTestUnsavedConnectionFileStorage: ToolsFileStorageConnectionTestResult;
+  toolsTestUnsavedInboundConnectionMailbox: ToolsMailboxConnectionTestResult;
+  toolsTestUnsavedOutboundConnectionMailbox: ToolsMailboxConnectionTestResult;
   toolsUpScriptMigration: Scalars['Boolean']['output'];
   toolsUpScriptProcedure: Scalars['Boolean']['output'];
+  toolsUpdateAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsUpdateAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsUpdateCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsUpdateCustomFieldEntityById?: Maybe<ToolsCustomFieldEntity>;
   toolsUpdateCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsUpdateCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  toolsUpdateFileStorageById?: Maybe<ToolsFileStorage>;
   toolsUpdateKeyValueById?: Maybe<ToolsKeyValue>;
   toolsUpdateMailboxById?: Maybe<ToolsMailbox>;
   toolsUpdateMigrationById?: Maybe<ToolsMigration>;
   toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
+  toolsUpdateOwnTableView: ToolsTableView;
   toolsUpdateProcedureById?: Maybe<ToolsProcedure>;
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
 };
@@ -5432,6 +5457,10 @@ export type MutationAutomationUpdateStateMachineTransitionRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: AutomationUpdateStateMachineTransitionRolesInput;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationBusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderArgs = {
+  payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput;
 };
 
 export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
@@ -6029,28 +6058,9 @@ export type MutationHubCreateAppArgs = {
   payload: HubCreateAppInput;
 };
 
-export type MutationHubCreateAppAccountArgs = {
-  payload: HubCreateAppAccountInput;
-};
-
-export type MutationHubCreateAppsAccountsArgs = {
-  payload: Array<InputMaybe<HubCreateAppAccountInput>>;
-};
-
-export type MutationHubDeleteAppAccountByIdArgs = {
-  accountId: Scalars['ID']['input'];
-  appId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
 export type MutationHubDeleteAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-export type MutationHubDeleteAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
@@ -6059,11 +6069,6 @@ export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
 
 export type MutationHubToggleFavoriteAppArgs = {
   payload: HubToggleFavoriteAppInput;
-};
-
-export type MutationHubUpdateAppAccountByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: HubUpdateAppAccountByIdInput;
 };
 
 export type MutationHubUpdateAppByIdArgs = {
@@ -6211,10 +6216,6 @@ export type MutationOAuthCreateApplicationArgs = {
   payload: OAuthCreateApplicationInput;
 };
 
-export type MutationOAuthCreateAuthorizationCodeArgs = {
-  payload: OAuthCreateAuthorizationCodeInput;
-};
-
 export type MutationOAuthCreateClientArgs = {
   payload: OAuthCreateClientInput;
 };
@@ -6262,11 +6263,6 @@ export type MutationOAuthUpdateApplicationByIdArgs = {
   payload: OAuthUpdateApplicationByIdInput;
 };
 
-export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: OAuthUpdateAuthorizationCodeByIdInput;
-};
-
 export type MutationOAuthUpdateClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateClientByIdInput;
@@ -6275,215 +6271,6 @@ export type MutationOAuthUpdateClientByIdArgs = {
 export type MutationOAuthUpdateScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateScopeByIdInput;
-};
-
-export type MutationProductionPlanningCloseProductionOrderPositionArgs = {
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningCreateAccountProductionOrderPositionArgs = {
-  payload: ProductionPlanningCreateAccountProductionOrderPositionInput;
-};
-
-export type MutationProductionPlanningCreateAccountsProductionOrderPositionsArgs = {
-  payload: Array<InputMaybe<ProductionPlanningCreateAccountProductionOrderPositionInput>>;
-};
-
-export type MutationProductionPlanningCreateEquipmentArgs = {
-  payload: ProductionPlanningCreateEquipmentInput;
-};
-
-export type MutationProductionPlanningCreateEquipmentFormatArgs = {
-  payload: ProductionPlanningCreateEquipmentFormatInput;
-};
-
-export type MutationProductionPlanningCreateEquipmentProcessArgs = {
-  payload: ProductionPlanningCreateEquipmentProcessInput;
-};
-
-export type MutationProductionPlanningCreateEquipmentsProcessesArgs = {
-  payload: Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>>;
-};
-
-export type MutationProductionPlanningCreateIssueTypeArgs = {
-  payload: ProductionPlanningCreateIssueTypeInput;
-};
-
-export type MutationProductionPlanningCreateProcessArgs = {
-  payload: ProductionPlanningCreateProcessInput;
-};
-
-export type MutationProductionPlanningCreateProcessesArgs = {
-  payload: Array<InputMaybe<ProductionPlanningCreateProcessInput>>;
-};
-
-export type MutationProductionPlanningCreateProductArgs = {
-  payload: ProductionPlanningCreateProductInput;
-};
-
-export type MutationProductionPlanningCreateProductionCenterArgs = {
-  payload: ProductionPlanningCreateProductionCenterInput;
-};
-
-export type MutationProductionPlanningCreateProductionOrderHeaderArgs = {
-  payload: ProductionPlanningCreateProductionOrderHeaderInput;
-};
-
-export type MutationProductionPlanningCreateProductionOrderPositionArgs = {
-  payload: ProductionPlanningCreateProductionOrderPositionInput;
-};
-
-export type MutationProductionPlanningCreateProductionOrderPositionEventArgs = {
-  payload: ProductionPlanningCreateProductionOrderPositionEventInput;
-};
-
-export type MutationProductionPlanningCreateProductionOrderPositionsArgs = {
-  payload: Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>>;
-};
-
-export type MutationProductionPlanningCreateRoomArgs = {
-  payload: ProductionPlanningCreateRoomInput;
-};
-
-export type MutationProductionPlanningDeleteAccountProductionOrderPositionByIdArgs = {
-  accountId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-  productionOrderPositionId: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteAccountsProductionOrderPositionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationProductionPlanningDeleteEquipmentByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteEquipmentFormatByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteEquipmentProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  equipmentId: Scalars['ID']['input'];
-  processId: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteEquipmentsProcessesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationProductionPlanningDeleteIssueTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProductByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProductionCenterByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProductionOrderHeaderByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProductionOrderPositionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteProductionOrderPositionEventByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningDeleteRoomByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningFinishProductionProductionOrderPositionEventArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
-};
-
-export type MutationProductionPlanningProvisionProductionOrderHeaderArgs = {
-  id: Scalars['ID']['input'];
-};
-
-export type MutationProductionPlanningUpdateAccountProductionOrderPositionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput;
-};
-
-export type MutationProductionPlanningUpdateEquipmentByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateEquipmentByIdInput;
-};
-
-export type MutationProductionPlanningUpdateEquipmentFormatByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
-};
-
-export type MutationProductionPlanningUpdateEquipmentProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
-};
-
-export type MutationProductionPlanningUpdateIssueTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateIssueTypeByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProcessByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProductByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProductionCenterByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductionCenterByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProductionOrderHeaderByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProductionOrderPositionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
-};
-
-export type MutationProductionPlanningUpdateProductionOrderPositionEventByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
-};
-
-export type MutationProductionPlanningUpdateRoomByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ProductionPlanningUpdateRoomByIdInput;
 };
 
 export type MutationQueueManagerAddJobArgs = {
@@ -6555,14 +6342,6 @@ export type MutationReportingCreateReportCategoryArgs = {
   payload: ReportingCreateReportCategoryInput;
 };
 
-export type MutationReportingCreateReportFavoriteArgs = {
-  payload: ReportingCreateReportFavoriteInput;
-};
-
-export type MutationReportingCreateReportsFavoritesArgs = {
-  payload: Array<InputMaybe<ReportingCreateReportFavoriteInput>>;
-};
-
 export type MutationReportingDeleteReportByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6578,17 +6357,7 @@ export type MutationReportingDeleteReportCategoryByIdArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type MutationReportingDeleteReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  reportId: Scalars['ID']['input'];
-};
-
 export type MutationReportingDeleteReportsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type MutationReportingDeleteReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6616,11 +6385,6 @@ export type MutationReportingUpdateReportCategoriesArgs = {
 export type MutationReportingUpdateReportCategoryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportCategoryByIdInput;
-};
-
-export type MutationReportingUpdateReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ReportingUpdateReportFavoriteByIdInput;
 };
 
 export type MutationReportingUpdateReportsArgs = {
@@ -6781,9 +6545,21 @@ export type MutationStorageAccountUploadFilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileUploadedInput>;
 };
 
+export type MutationToolsAskAssistantAssistantUsageArgs = {
+  payload: ToolsAskAssistantInput;
+};
+
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsCreateAssistantUsagePoliciesArgs = {
+  payload: Array<InputMaybe<ToolsCreateAssistantUsagePolicyInput>>;
+};
+
+export type MutationToolsCreateAssistantUsagePolicyArgs = {
+  payload: ToolsCreateAssistantUsagePolicyInput;
 };
 
 export type MutationToolsCreateCustomFieldDefinitionArgs = {
@@ -6818,6 +6594,10 @@ export type MutationToolsCreateCustomFieldOptionsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>;
 };
 
+export type MutationToolsCreateFileStorageArgs = {
+  payload: ToolsCreateFileStorageInput;
+};
+
 export type MutationToolsCreateKeyValueArgs = {
   payload: ToolsCreateKeyValueInput;
 };
@@ -6828,6 +6608,20 @@ export type MutationToolsCreateKeyValuesArgs = {
 
 export type MutationToolsCreateMailboxArgs = {
   payload: ToolsCreateMailboxInput;
+};
+
+export type MutationToolsCreateOwnTableViewArgs = {
+  payload: ToolsCreateOwnTableViewInput;
+};
+
+export type MutationToolsDeleteAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsDeleteAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
@@ -6870,6 +6664,16 @@ export type MutationToolsDeleteCustomFieldOptionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type MutationToolsDeleteFileStorageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationToolsDeleteFileStoragesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type MutationToolsDeleteKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6900,6 +6704,10 @@ export type MutationToolsDeleteMigrationsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type MutationToolsDeleteOwnTableViewArgs = {
+  id: Scalars['ID']['input'];
+};
+
 export type MutationToolsDeleteProcedureByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -6920,6 +6728,14 @@ export type MutationToolsDownScriptProcedureArgs = {
   payload: ToolsUpdateProcedureByIdInput;
 };
 
+export type MutationToolsRateAssistantAnswerAssistantConversationArgs = {
+  payload: ToolsRateAssistantAnswerInput;
+};
+
+export type MutationToolsReportAssistantActionAssistantConversationArgs = {
+  payload: ToolsReportAssistantActionInput;
+};
+
 export type MutationToolsRunScriptsMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
@@ -6928,6 +6744,15 @@ export type MutationToolsRunScriptsMigrationArgs = {
 export type MutationToolsRunScriptsProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsSetActiveTableViewArgs = {
+  payload: ToolsSetActiveTableViewInput;
+};
+
+export type MutationToolsTestConnectionFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestConnectionFileStorageInput;
 };
 
 export type MutationToolsTestInboundConnectionMailboxArgs = {
@@ -6940,6 +6765,21 @@ export type MutationToolsTestOutboundConnectionMailboxArgs = {
   payload: ToolsTestOutboundConnectionMailboxInput;
 };
 
+export type MutationToolsTestUnsavedConnectionFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedConnectionFileStorageInput;
+};
+
+export type MutationToolsTestUnsavedInboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedInboundConnectionMailboxInput;
+};
+
+export type MutationToolsTestUnsavedOutboundConnectionMailboxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsTestUnsavedOutboundConnectionMailboxInput;
+};
+
 export type MutationToolsUpScriptMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
@@ -6948,6 +6788,17 @@ export type MutationToolsUpScriptMigrationArgs = {
 export type MutationToolsUpScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
+};
+
+export type MutationToolsUpdateAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAssistantUsagePoliciesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsUpdateAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateAssistantUsagePolicyByIdInput;
 };
 
 export type MutationToolsUpdateCustomFieldDefinitionByIdArgs = {
@@ -6970,6 +6821,11 @@ export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
   payload: ToolsUpdateCustomFieldOptionByIdInput;
 };
 
+export type MutationToolsUpdateFileStorageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: ToolsUpdateFileStorageByIdInput;
+};
+
 export type MutationToolsUpdateKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateKeyValueByIdInput;
@@ -6989,6 +6845,10 @@ export type MutationToolsUpdateMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationsInput;
   query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationToolsUpdateOwnTableViewArgs = {
+  payload: ToolsUpdateOwnTableViewInput;
 };
 
 export type MutationToolsUpdateProcedureByIdArgs = {
@@ -7037,8 +6897,6 @@ export type OAuthApplication = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the application. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions. */
-  isMaster: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name for the application. Displayed in authorization prompts and admin interfaces. */
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
@@ -7157,7 +7015,6 @@ export type OAuthCreateApplicationInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
-  isMaster: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
@@ -7363,7 +7220,6 @@ export type OAuthUpdateApplicationByIdInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
@@ -7383,7 +7239,6 @@ export type OAuthUpdateApplicationsInput = {
   clientIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
   tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
@@ -7519,621 +7374,6 @@ export type Pagination = {
   rows: Array<Maybe<Scalars['JSON']['output']>>;
   /** Total possible objects displayed */
   total: Scalars['GraphQLInt']['output'];
-};
-
-export type ProductionPlanningAccountProductionOrderPosition = {
-  __typename?: 'ProductionPlanningAccountProductionOrderPosition';
-  account?: Maybe<IamAccount>;
-  /** Reference to the IAM account representing the operator assigned to the production order position. */
-  accountId: Scalars['ID']['output'];
-  productionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
-  /** Reference to the production order position this operator is assigned to. */
-  productionOrderPositionId: Scalars['ID']['output'];
-};
-
-export type ProductionPlanningCreateAccountProductionOrderPositionInput = {
-  accountId: Scalars['ID']['input'];
-  productionOrderPositionId: Scalars['ID']['input'];
-};
-
-export type ProductionPlanningCreateEquipmentFormatInput = {
-  equipmentId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type ProductionPlanningCreateEquipmentInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-  processIds: Array<Scalars['ID']['input']>;
-  productionCenterId: Scalars['ID']['input'];
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  type: ProductionPlanningEquipmentTypeEnum;
-};
-
-export type ProductionPlanningCreateEquipmentProcessInput = {
-  equipmentId: Scalars['ID']['input'];
-  processId: Scalars['ID']['input'];
-};
-
-export type ProductionPlanningCreateIssueTypeInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type ProductionPlanningCreateProcessInput = {
-  id: Scalars['ID']['input'];
-  isEquipmentRequired: Scalars['GraphQLBoolean']['input'];
-  isWeightRequired: Scalars['GraphQLBoolean']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type ProductionPlanningCreateProductInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-  reference: Scalars['GraphQLString']['input'];
-};
-
-export type ProductionPlanningCreateProductionCenterInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
-export type ProductionPlanningCreateProductionOrderHeaderInput = {
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id: Scalars['ID']['input'];
-  productId: Scalars['ID']['input'];
-  productionCenterId: Scalars['ID']['input'];
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningCreateProductionOrderPositionEventInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
-  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processId: Scalars['ID']['input'];
-  productionOrderPositionId: Scalars['ID']['input'];
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-};
-
-export type ProductionPlanningCreateProductionOrderPositionInput = {
-  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipments?: InputMaybe<Scalars['JSON']['input']>;
-  id: Scalars['ID']['input'];
-  productionOrderHeaderId: Scalars['ID']['input'];
-  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningCreateRoomInput = {
-  id: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-  productionCenterId: Scalars['ID']['input'];
-};
-
-export type ProductionPlanningEquipment = {
-  __typename?: 'ProductionPlanningEquipment';
-  /** Timestamp when the equipment was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production. */
-  equipmentFormats?: Maybe<Array<Maybe<ProductionPlanningEquipmentFormat>>>;
-  /** UUID for equipment */
-  id: Scalars['ID']['output'];
-  /** Equipment name */
-  name: Scalars['GraphQLString']['output'];
-  /** Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design). */
-  processes?: Maybe<Array<Maybe<ProductionPlanningProcess>>>;
-  /** Production center object relationship to equipment */
-  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
-  /** UUID for production center that the equipment belongs to */
-  productionCenterId: Scalars['ID']['output'];
-  /** Room relationship to equipment */
-  room?: Maybe<ProductionPlanningRoom>;
-  /** UUID for room that the equipment belongs to */
-  roomId?: Maybe<Scalars['ID']['output']>;
-  /** Sequential numeric identifier for the equipment. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Type of equipment, can be mobile or stationary */
-  type: ProductionPlanningEquipmentTypeEnum;
-  /** Timestamp when the equipment was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningEquipmentFormat = {
-  __typename?: 'ProductionPlanningEquipmentFormat';
-  /** Timestamp when the equipment format was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Equipment that owns this format accessory */
-  equipment?: Maybe<ProductionPlanningEquipment>;
-  /** UUID for equipment that this format belongs to */
-  equipmentId: Scalars['ID']['output'];
-  /** UUID for equipment format */
-  id: Scalars['ID']['output'];
-  /** Equipment format name. Identifies the accessory or configuration variant, such as mesh size for a sieve or die specification for a press. */
-  name: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the equipment format. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the equipment format was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningEquipmentProcess = {
-  __typename?: 'ProductionPlanningEquipmentProcess';
-  equipment?: Maybe<ProductionPlanningEquipment>;
-  equipmentId: Scalars['ID']['output'];
-  process?: Maybe<ProductionPlanningProcess>;
-  processId: Scalars['ID']['output'];
-};
-
-export enum ProductionPlanningEquipmentTypeEnum {
-  MOBILE = 'MOBILE',
-  STATIONARY = 'STATIONARY',
-}
-
-export type ProductionPlanningIssueType = {
-  __typename?: 'ProductionPlanningIssueType';
-  /** Timestamp when the issue type was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the issue type was deleted */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** UUID for issue type */
-  id: Scalars['ID']['output'];
-  /** Issue type name */
-  name: Scalars['GraphQLString']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the issue type was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-/**
- * Minimal iam account projection returned by the get-operator-accounts additionalApi — the
- * operators holding the runtime-configured "operator" role (tools key-value port), NOT the full
- * IamAccount graphql model. See @bridges/production-planning/operator-account/ports.
- */
-export type ProductionPlanningOperatorAccount = {
-  __typename?: 'ProductionPlanningOperatorAccount';
-  email?: Maybe<Scalars['GraphQLString']['output']>;
-  id: Scalars['ID']['output'];
-  name?: Maybe<Scalars['GraphQLString']['output']>;
-  surname?: Maybe<Scalars['GraphQLString']['output']>;
-  username: Scalars['GraphQLString']['output'];
-};
-
-export type ProductionPlanningProcess = {
-  __typename?: 'ProductionPlanningProcess';
-  /** Timestamp when the process was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the process was deleted */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** UUID for process */
-  id: Scalars['ID']['output'];
-  /** Indicates if equipment is required for the process */
-  isEquipmentRequired: Scalars['GraphQLBoolean']['output'];
-  /** Indicates if weight measurement is required for the process */
-  isWeightRequired: Scalars['GraphQLBoolean']['output'];
-  /** Process name */
-  name: Scalars['GraphQLString']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the process was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningProduct = {
-  __typename?: 'ProductionPlanningProduct';
-  /** Timestamp when the product was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** UUID for product */
-  id: Scalars['ID']['output'];
-  /** Product name or title. Human-readable identifier used in production orders and manufacturing records. Should be descriptive enough to distinguish between product variants. */
-  name: Scalars['GraphQLString']['output'];
-  /** Product reference or code. Human-readable identifier used in production orders and manufacturing records. */
-  reference: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the product. Auto-incremented, used for human-readable references and ordering. Complements UUID primary key for database operations. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the product was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningProductionCenter = {
-  __typename?: 'ProductionPlanningProductionCenter';
-  /** Timestamp when the production center was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the production center was deleted */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** UUID for production center */
-  id: Scalars['ID']['output'];
-  /** Product center name */
-  name: Scalars['GraphQLString']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the production center was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningProductionOrderHeader = {
-  __typename?: 'ProductionPlanningProductionOrderHeader';
-  /** Unique alphanumeric code identifying the production order header. Auto-generated by database trigger with format YYYY/NNNN (e.g., 2026/0001). Resets counter each year. */
-  code?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp when the production order header was created. Automatically set by the system on record creation. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Actual date and time when production completed. NULL indicates production is not yet finished. Must be after startDate when both are set. */
-  endDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Estimated date when production is planned to complete. NULL indicates not yet scheduled. Must be after estimatedStartDate when both are set. */
-  estimatedEndDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Estimated date when production is planned to begin. NULL indicates not yet scheduled. Used for capacity planning and resource allocation. */
-  estimatedStartDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the production order header. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** List of positions associated with order header */
-  positions?: Maybe<Array<Maybe<ProductionPlanningProductionOrderPosition>>>;
-  /** Product relationship to order header */
-  product?: Maybe<ProductionPlanningProduct>;
-  /** Reference to the product being manufactured in this production order. Links to ProductionPlanningProduct entity for product specifications. */
-  productId: Scalars['ID']['output'];
-  /** Production center where this order is manufactured */
-  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
-  /** Reference to the production center where this order will be manufactured. Links to ProductionPlanningProductionCenter entity. Each order belongs to exactly one production center. */
-  productionCenterId: Scalars['ID']['output'];
-  /** Sequential numeric identifier for the production order header. Auto-incremented, used for human-readable references and ordering. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Actual date and time when production started. NULL indicates production has not yet begun. Set when production order transitions to in-progress status. */
-  startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current workflow status of the production order. PENDING: Initial state, awaiting approval or provisioning. PROVISIONED: Materials and resources allocated, ready to begin. CANCELLED: Order terminated, no production will occur. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused, awaiting resolution. DONE: Production finished and delivered. Informative lifecycle value: no client sets or modifies it. On create the column default fixes it to PENDING; afterwards only the provision action and backend cascades write it (see BR-PROD-HEADER-008), never a client payload. */
-  status: ProductionPlanningProductionOrderHeaderStatusEnum;
-  /** Total duration of the production process in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endDate and startDate, accumulated from position-level events. Used for performance analysis and future planning. */
-  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Total estimated weight for this production order in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning and logistics preparation. */
-  totalEstimatedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Weight produced during the compacting/granulating processing stage, accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates this processing stage has not yet produced output. Accumulated from position-level events during finish-production, distinct from totalWeight (initial weighing stage). */
-  totalProcessedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Weight registered at the initial weighing stage (`Pesada inicial` process), accumulated across all positions of this order, in the smallest unit (e.g., grams). NULL indicates nothing has been weighed in yet. Accumulated from position-level events during finish-production, distinct from totalProcessedWeight (primary conditioning stage): the gap between the two is the loss of the process. Inherited the legacy name `totalInitialWeight`, which said this out loud. */
-  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Timestamp of the last update to the production order header. Automatically updated by the system on any field modification. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export enum ProductionPlanningProductionOrderHeaderStatusEnum {
-  CANCELLED = 'CANCELLED',
-  DONE = 'DONE',
-  IN_PROGRESS = 'IN_PROGRESS',
-  ON_HOLD = 'ON_HOLD',
-  PENDING = 'PENDING',
-  PROVISIONED = 'PROVISIONED',
-}
-
-export type ProductionPlanningProductionOrderPosition = {
-  __typename?: 'ProductionPlanningProductionOrderPosition';
-  /** Many-to-many relationship with IAM accounts representing operators assigned to this production order position. Each position can have multiple operators working on it, and each operator can be assigned to multiple positions. Used for workforce management, shift tracking, and production responsibility assignment. */
-  accounts?: Maybe<Array<Maybe<IamAccount>>>;
-  /** Batch or lot number assigned to this production position. Used for traceability, quality control, and regulatory compliance. NULL indicates batch not yet assigned. */
-  batch?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique alphanumeric code identifying the production order position. Business-level identifier for tracking individual batches within an order. Example: PO-2026-001234-001 */
-  code?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp when the production order position was created. Automatically set by the system on record creation. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Actual date and time when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
-  endDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Equipments pieces are assigned to this production order position. A position can use multiple equipment items during production (e.g., mixer, dryer, packaging machine). NULL or empty indicates no equipment assigned yet. Used for tracking resource allocation, scheduling, and production capacity planning.Snapshot del momento de asignación: la lista de `equipmentProcesses` se copia desde `equipment.processes` al asignar el equipo al position y NO se sincroniza automáticamente si los procesos del `equipment` cambian después. Para refrescar el snapshot, reasignar el equipo al position.Shape del JSON (TypeScript):```tstype PositionEquipments = Array<{ equipmentId: string; equipmentName: string; equipmentFormatId: string | null; equipmentFormatName: string | null; equipmentProcesses: Array<{ id: string; name: string; rowId: number; isWeightRequired: boolean; isEquipmentRequired: boolean; }>;}>;``` */
-  equipments?: Maybe<Scalars['JSON']['output']>;
-  /** One-to-many relationship with production events. Each position has a chronological log of manufacturing events (weighings, operations, stops) used for traceability and duration/yield tracking. */
-  events?: Maybe<Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>>;
-  /** Unique identifier for the production order position. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Production order header relationship to position */
-  productionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
-  /** Reference to the parent production order header. Links this position to its parent order, enabling hierarchical tracking of production batches. */
-  productionOrderHeaderId: Scalars['ID']['output'];
-  /** Array of rooms are assigned to this production order position. A position can use multiple rooms during production (e.g., mixing in one room, packaging in another). NULL or empty indicates no rooms assigned yet. Used for tracking resource allocation and production flow across facilities. */
-  roomIds?: Maybe<Array<Scalars['ID']['output']>>;
-  /** Sequential numeric identifier for the production order position. Auto-incremented, used for human-readable references and ordering within the production order. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Actual date and time when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
-  startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level. */
-  status: ProductionPlanningProductionOrderPositionStatusEnum;
-  /** Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time, accumulated across events. Used for performance analysis and future batch planning. */
-  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Total estimated weight for this position in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning specific to this batch. */
-  totalEstimatedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Total weight processed for this position in the smallest unit (e.g., grams). NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates. */
-  totalProcessedWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
-  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Timestamp of the last update to the production order position. Automatically updated by the system on any field modification. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningProductionOrderPositionEvent = {
-  __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-  /** Account (operator) relationship to production order position event */
-  account?: Maybe<IamAccount>;
-  /** Reference to the IAM account representing the operator who performed this event. Cross-bounded-context relationship to the iam bounded context, used for operator attribution and traceability of production activity. */
-  accountId?: Maybe<Scalars['ID']['output']>;
-  /** Timestamp when the production order position was created. Automatically set by the system on record creation. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
-  endAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Equipment relationship to production order position event */
-  equipment?: Maybe<ProductionPlanningEquipment>;
-  /** UUID for equipment that the production order position is assigned to. Used for scheduling, resource allocation, and tracking equipment utilization. */
-  equipmentId?: Maybe<Scalars['ID']['output']>;
-  /** Unique identifier for the production order position. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Issue type relationship to production order position event */
-  issueType?: Maybe<ProductionPlanningIssueType>;
-  /** Reference to the type of issue that motivated this event finalization.Only meaningful when typeStop = ISSUE and the operator picked a predefinedissue type; in other branches (or when the operator selected "Otras") itremains null and the qualitative reason lives in observations. Enablesstructured reporting and grouping of stoppages by issue type instead ofrelying on free-form observations text. */
-  issueTypeId?: Maybe<Scalars['ID']['output']>;
-  /** Free-form text field for recording any observations, notes, or comments related to this production order position. Can include details about issues encountered, quality notes, or other relevant information for operators and planners. */
-  observations?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Type of production process performed in this event */
-  process?: Maybe<ProductionPlanningProcess>;
-  /** Reference to the production process type being performed in this event(e.g., initial weighing, compacting, granulating, sieving, mixing,grinding, primary/secondary packaging, cleaning, assembly, maintenance).Determines whether weighing is required before starting and whetherequipment is needed. */
-  processId: Scalars['ID']['output'];
-  /** Production order position relationship to event */
-  productionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
-  /** Reference to the parent production order position. Links this event to its parent position, enabling hierarchical tracking of production batches. Fixed at creation (createOnly): the update handler cascades duration and weight deltas to the event's stored lot, so moving an event to another position would corrupt the totals of both lots and their campaigns. */
-  productionOrderPositionId: Scalars['ID']['output'];
-  /** Room relationship to production order position event */
-  room?: Maybe<ProductionPlanningRoom>;
-  /** UUID for room that the production order position is assigned to. Used for scheduling and resource allocation. */
-  roomId?: Maybe<Scalars['ID']['output']>;
-  /** Sequential numeric identifier for the production order position. Auto-incremented, used for human-readable references and ordering within the production order. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
-  startAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level. */
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-  /** Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time. Used for performance analysis and future batch planning. */
-  totalDuration?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking. */
-  totalWeight?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Types of justification for completion of the production process. WORK_STOP: Production stopped due to end of shift or scheduled downtime. ISSUE: A problem has been identified that requires attention. PROCESS_COMPLETED: Production process completed for this batch. OTHER: Any other status not covered by the above options. Used for reporting and analysis of production performance and issues. */
-  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-  /** Timestamp of the last update to the production order position. Automatically updated by the system on any field modification. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export enum ProductionPlanningProductionOrderPositionEventStatusEnum {
-  DONE = 'DONE',
-  IN_PROGRESS = 'IN_PROGRESS',
-}
-
-export enum ProductionPlanningProductionOrderPositionEventTypeStopEnum {
-  ISSUE = 'ISSUE',
-  OTHER = 'OTHER',
-  PROCESS_COMPLETED = 'PROCESS_COMPLETED',
-  WORK_STOP = 'WORK_STOP',
-}
-
-export enum ProductionPlanningProductionOrderPositionStatusEnum {
-  DONE = 'DONE',
-  IN_PROGRESS = 'IN_PROGRESS',
-  ON_HOLD = 'ON_HOLD',
-  PENDING = 'PENDING',
-}
-
-export type ProductionPlanningRoom = {
-  __typename?: 'ProductionPlanningRoom';
-  /** Timestamp when the room was created */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the room was deleted */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** UUID for room */
-  id: Scalars['ID']['output'];
-  /** Room name */
-  name: Scalars['GraphQLString']['output'];
-  /** Production center object relationship to room */
-  productionCenter?: Maybe<ProductionPlanningProductionCenter>;
-  /** UUID for production center that the room belongs to */
-  productionCenterId: Scalars['ID']['output'];
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp when the room was last updated */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ProductionPlanningUpdateAccountProductionOrderPositionByIdInput = {
-  accountId: Scalars['ID']['input'];
-  productionOrderPositionId: Scalars['ID']['input'];
-};
-
-export type ProductionPlanningUpdateAccountsProductionOrderPositionsInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ProductionPlanningUpdateEquipmentByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
-};
-
-export type ProductionPlanningUpdateEquipmentFormatByIdInput = {
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateEquipmentFormatsInput = {
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateEquipmentProcessByIdInput = {
-  equipmentId: Scalars['ID']['input'];
-  processId: Scalars['ID']['input'];
-};
-
-export type ProductionPlanningUpdateEquipmentsInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  type?: InputMaybe<ProductionPlanningEquipmentTypeEnum>;
-};
-
-export type ProductionPlanningUpdateEquipmentsProcessesInput = {
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  processId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ProductionPlanningUpdateIssueTypeByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateIssueTypesInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProcessByIdInput = {
-  id: Scalars['ID']['input'];
-  isEquipmentRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  isWeightRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProcessesInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isEquipmentRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  isWeightRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProductByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  reference?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionCenterByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionCentersInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionOrderHeaderByIdInput = {
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id: Scalars['ID']['input'];
-  productId?: InputMaybe<Scalars['ID']['input']>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionOrderHeadersInput = {
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedEndDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  estimatedStartDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  productId?: InputMaybe<Scalars['ID']['input']>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionByIdInput = {
-  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipments?: InputMaybe<Scalars['JSON']['input']>;
-  id: Scalars['ID']['input'];
-  productionOrderHeaderId?: InputMaybe<Scalars['ID']['input']>;
-  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionEventByIdInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
-  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processId?: InputMaybe<Scalars['ID']['input']>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionEventsInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  endAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  issueTypeId?: InputMaybe<Scalars['ID']['input']>;
-  observations?: InputMaybe<Scalars['GraphQLString']['input']>;
-  processId?: InputMaybe<Scalars['ID']['input']>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  startAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  typeStop?: InputMaybe<ProductionPlanningProductionOrderPositionEventTypeStopEnum>;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionsInput = {
-  accountIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  batch?: InputMaybe<Scalars['GraphQLString']['input']>;
-  endDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  equipments?: InputMaybe<Scalars['JSON']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  productionOrderHeaderId?: InputMaybe<Scalars['ID']['input']>;
-  roomIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  startDate?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  totalEstimatedWeight?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ProductionPlanningUpdateProductsInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  reference?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ProductionPlanningUpdateRoomByIdInput = {
-  id: Scalars['ID']['input'];
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ProductionPlanningUpdateRoomsInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  productionCenterId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type Query = {
@@ -8374,14 +7614,10 @@ export type Query = {
   fixtureSumCustomFieldParent?: Maybe<Scalars['Float']['output']>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
-  hubFindAppAccount?: Maybe<HubAppAccount>;
-  hubFindAppAccountById?: Maybe<HubAppAccount>;
   hubFindAppById?: Maybe<HubApp>;
   hubGetApps: Array<Maybe<HubApp>>;
-  hubGetAppsAccounts: Array<Maybe<HubAppAccount>>;
   hubMyPreferencesApp: Array<HubAppPreference>;
   hubPaginateApps: Pagination;
-  hubPaginateAppsAccounts: Pagination;
   iamCheckUniqueEmailAccount: Scalars['Boolean']['output'];
   iamCheckUniqueUsernameAccount: Scalars['Boolean']['output'];
   iamCountAccount?: Maybe<Scalars['Int']['output']>;
@@ -8421,7 +7657,10 @@ export type Query = {
   /**
    * Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
    * the sections whose screen permission the caller does not hold. A search with no result is
-   * logged without the caller's identity.
+   * logged without the caller's identity, unless `isFailureLogged` is false (the assistant chat sends
+   * a private question and passes false, so its text never reaches a log). With `route`, the sections
+   * of that screen come first, each group in relevance order; every other match follows and none is
+   * dropped (the assistant chat sends the screen on display).
    */
   manualSearch: Array<ManualSearchResult>;
   oAuthCountAccessToken?: Maybe<Scalars['Int']['output']>;
@@ -8438,69 +7677,6 @@ export type Query = {
   oAuthPaginateClients: Pagination;
   oAuthPaginateRefreshTokens: Pagination;
   oAuthPaginateScopes: Pagination;
-  productionPlanningFindAccountProductionOrderPosition?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningFindAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningFindEquipment?: Maybe<ProductionPlanningEquipment>;
-  productionPlanningFindEquipmentById?: Maybe<ProductionPlanningEquipment>;
-  productionPlanningFindEquipmentFormat?: Maybe<ProductionPlanningEquipmentFormat>;
-  productionPlanningFindEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
-  productionPlanningFindEquipmentProcess?: Maybe<ProductionPlanningEquipmentProcess>;
-  productionPlanningFindEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
-  productionPlanningFindIssueType?: Maybe<ProductionPlanningIssueType>;
-  productionPlanningFindIssueTypeById?: Maybe<ProductionPlanningIssueType>;
-  productionPlanningFindProcess?: Maybe<ProductionPlanningProcess>;
-  productionPlanningFindProcessById?: Maybe<ProductionPlanningProcess>;
-  productionPlanningFindProduct?: Maybe<ProductionPlanningProduct>;
-  productionPlanningFindProductById?: Maybe<ProductionPlanningProduct>;
-  productionPlanningFindProductionCenter?: Maybe<ProductionPlanningProductionCenter>;
-  productionPlanningFindProductionCenterById?: Maybe<ProductionPlanningProductionCenter>;
-  productionPlanningFindProductionOrderHeader?: Maybe<ProductionPlanningProductionOrderHeader>;
-  productionPlanningFindProductionOrderHeaderById?: Maybe<ProductionPlanningProductionOrderHeader>;
-  productionPlanningFindProductionOrderPosition?: Maybe<ProductionPlanningProductionOrderPosition>;
-  productionPlanningFindProductionOrderPositionById?: Maybe<ProductionPlanningProductionOrderPosition>;
-  productionPlanningFindProductionOrderPositionEvent?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
-  productionPlanningFindProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
-  productionPlanningFindRoom?: Maybe<ProductionPlanningRoom>;
-  productionPlanningFindRoomById?: Maybe<ProductionPlanningRoom>;
-  productionPlanningGetAccountsProductionOrderPositions: Array<
-    Maybe<ProductionPlanningAccountProductionOrderPosition>
-  >;
-  productionPlanningGetEquipmentFormats: Array<Maybe<ProductionPlanningEquipmentFormat>>;
-  productionPlanningGetEquipments: Array<Maybe<ProductionPlanningEquipment>>;
-  productionPlanningGetEquipmentsProcesses: Array<Maybe<ProductionPlanningEquipmentProcess>>;
-  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<
-    Maybe<ProductionPlanningProductionOrderPositionEvent>
-  >;
-  productionPlanningGetIssueTypes: Array<Maybe<ProductionPlanningIssueType>>;
-  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<
-    Maybe<ProductionPlanningOperatorAccount>
-  >;
-  productionPlanningGetProcesses: Array<Maybe<ProductionPlanningProcess>>;
-  productionPlanningGetProcessesProductionOrderPosition: Array<Maybe<ProductionPlanningProcess>>;
-  productionPlanningGetProductionCenters: Array<Maybe<ProductionPlanningProductionCenter>>;
-  productionPlanningGetProductionOrderHeaders: Array<
-    Maybe<ProductionPlanningProductionOrderHeader>
-  >;
-  productionPlanningGetProductionOrderPositionEvents: Array<
-    Maybe<ProductionPlanningProductionOrderPositionEvent>
-  >;
-  productionPlanningGetProductionOrderPositions: Array<
-    Maybe<ProductionPlanningProductionOrderPosition>
-  >;
-  productionPlanningGetProducts: Array<Maybe<ProductionPlanningProduct>>;
-  productionPlanningGetRooms: Array<Maybe<ProductionPlanningRoom>>;
-  productionPlanningPaginateAccountsProductionOrderPositions: Pagination;
-  productionPlanningPaginateEquipmentFormats: Pagination;
-  productionPlanningPaginateEquipments: Pagination;
-  productionPlanningPaginateEquipmentsProcesses: Pagination;
-  productionPlanningPaginateIssueTypes: Pagination;
-  productionPlanningPaginateProcesses: Pagination;
-  productionPlanningPaginateProductionCenters: Pagination;
-  productionPlanningPaginateProductionOrderHeaders: Pagination;
-  productionPlanningPaginateProductionOrderPositionEvents: Pagination;
-  productionPlanningPaginateProductionOrderPositions: Pagination;
-  productionPlanningPaginateProducts: Pagination;
-  productionPlanningPaginateRooms: Pagination;
   queueManagerFindJob?: Maybe<QueueManagerJob>;
   queueManagerFindQueue?: Maybe<QueueManagerQueueSummary>;
   queueManagerGetMetrics: QueueManagerMetrics;
@@ -8513,15 +7689,11 @@ export type Query = {
   reportingFindReportById?: Maybe<ReportingReport>;
   reportingFindReportCategory?: Maybe<ReportingReportCategory>;
   reportingFindReportCategoryById?: Maybe<ReportingReportCategory>;
-  reportingFindReportFavorite?: Maybe<ReportingReportFavorite>;
-  reportingFindReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingGetReportCategories: Array<Maybe<ReportingReportCategory>>;
   reportingGetReportingCatalogReport: Array<Maybe<ReportingCatalogReport>>;
   reportingGetReports: Array<Maybe<ReportingReport>>;
-  reportingGetReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
   reportingPaginateReportCategories: Pagination;
   reportingPaginateReports: Pagination;
-  reportingPaginateReportsFavorites: Pagination;
   sapIntegrationFindSapEventLog?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapEventLogById?: Maybe<SapIntegrationSapEventLog>;
   sapIntegrationFindSapPullRecord?: Maybe<SapIntegrationSapPullRecord>;
@@ -8544,6 +7716,15 @@ export type Query = {
   sapIntegrationPaginateSapSyncStates: Pagination;
   storageAccountGetBase64FileFileManager?: Maybe<StorageAccountFileManagerBase64>;
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
+  toolsCountAssistantConversation?: Maybe<Scalars['Int']['output']>;
+  toolsCountAssistantUsage?: Maybe<Scalars['Int']['output']>;
+  toolsCountTableView?: Maybe<Scalars['Int']['output']>;
+  toolsFindAssistantConversation?: Maybe<ToolsAssistantConversation>;
+  toolsFindAssistantConversationById?: Maybe<ToolsAssistantConversation>;
+  toolsFindAssistantUsage?: Maybe<ToolsAssistantUsage>;
+  toolsFindAssistantUsageById?: Maybe<ToolsAssistantUsage>;
+  toolsFindAssistantUsagePolicy?: Maybe<ToolsAssistantUsagePolicy>;
+  toolsFindAssistantUsagePolicyById?: Maybe<ToolsAssistantUsagePolicy>;
   toolsFindCustomFieldDefinition?: Maybe<ToolsCustomFieldDefinition>;
   toolsFindCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsFindCustomFieldEntity?: Maybe<ToolsCustomFieldEntity>;
@@ -8552,6 +7733,8 @@ export type Query = {
   toolsFindCustomFieldGroupById?: Maybe<ToolsCustomFieldGroup>;
   toolsFindCustomFieldOption?: Maybe<ToolsCustomFieldOption>;
   toolsFindCustomFieldOptionById?: Maybe<ToolsCustomFieldOption>;
+  toolsFindFileStorage?: Maybe<ToolsFileStorage>;
+  toolsFindFileStorageById?: Maybe<ToolsFileStorage>;
   toolsFindKeyValue?: Maybe<ToolsKeyValue>;
   toolsFindKeyValueById?: Maybe<ToolsKeyValue>;
   toolsFindMailbox?: Maybe<ToolsMailbox>;
@@ -8560,23 +7743,47 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
+  toolsFindTableView?: Maybe<ToolsTableView>;
+  toolsFindTableViewById?: Maybe<ToolsTableView>;
+  toolsGetAssistantConversations: Array<Maybe<ToolsAssistantConversation>>;
+  toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus;
+  toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
+  toolsGetAssistantUsages: Array<Maybe<ToolsAssistantUsage>>;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
   toolsGetCustomFieldOptions: Array<Maybe<ToolsCustomFieldOption>>;
+  toolsGetFileStorages: Array<Maybe<ToolsFileStorage>>;
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsGetMailboxes: Array<Maybe<ToolsMailbox>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
+  toolsGetSecretTemplateFileStorage: ToolsFileStorageSecretTemplate;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
+  toolsGetTableViews: Array<Maybe<ToolsTableView>>;
+  toolsGetVisibleTableView: Array<Maybe<ToolsTableView>>;
+  toolsMaxAssistantConversation?: Maybe<Scalars['Float']['output']>;
+  toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsMaxTableView?: Maybe<Scalars['Float']['output']>;
+  toolsMinAssistantConversation?: Maybe<Scalars['Float']['output']>;
+  toolsMinAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsMinTableView?: Maybe<Scalars['Float']['output']>;
+  toolsPaginateAssistantConversations: Pagination;
+  toolsPaginateAssistantUsagePolicies: Pagination;
+  toolsPaginateAssistantUsages: Pagination;
   toolsPaginateCustomFieldDefinitions: Pagination;
   toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
   toolsPaginateCustomFieldOptions: Pagination;
+  toolsPaginateFileStorages: Pagination;
   toolsPaginateKeyValues: Pagination;
   toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
+  toolsPaginateTableViews: Pagination;
+  toolsSumAssistantConversation?: Maybe<Scalars['Float']['output']>;
+  toolsSumAssistantUsage?: Maybe<Scalars['Float']['output']>;
+  toolsSumTableView?: Maybe<Scalars['Float']['output']>;
 };
 
 export type QueryAutomationFindRulesEngineActionArgs = {
@@ -9606,17 +8813,6 @@ export type QueryHubFindAppArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryHubFindAppAccountArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryHubFindAppAccountByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  appId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryHubFindAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -9627,17 +8823,7 @@ export type QueryHubGetAppsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryHubGetAppsAccountsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryHubPaginateAppsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryHubPaginateAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9767,8 +8953,10 @@ export type QueryManualIndexArgs = {
 };
 
 export type QueryManualSearchArgs = {
+  isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
+  route?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QueryOAuthCountAccessTokenArgs = {
@@ -9841,257 +9029,6 @@ export type QueryOAuthPaginateScopesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryProductionPlanningFindAccountProductionOrderPositionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindAccountProductionOrderPositionByIdArgs = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-  productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindEquipmentArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindEquipmentByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindEquipmentFormatArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindEquipmentFormatByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindEquipmentProcessArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindEquipmentProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  processId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindIssueTypeArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindIssueTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProcessArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProcessByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProductArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProductByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProductionCenterArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProductionCenterByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProductionOrderHeaderArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProductionOrderHeaderByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProductionOrderPositionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProductionOrderPositionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindProductionOrderPositionEventArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindProductionOrderPositionEventByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningFindRoomArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningFindRoomByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type QueryProductionPlanningGetAccountsProductionOrderPositionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetEquipmentFormatsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetEquipmentsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetEquipmentsProcessesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetEventsByAccountProductionOrderPositionEventArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetIssueTypesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProcessesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProcessesProductionOrderPositionArgs = {
-  productionOrderPositionId: Scalars['ID']['input'];
-};
-
-export type QueryProductionPlanningGetProductionCentersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProductionOrderHeadersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProductionOrderPositionEventsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProductionOrderPositionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetProductsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningGetRoomsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateAccountsProductionOrderPositionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateEquipmentFormatsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateEquipmentsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateEquipmentsProcessesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateIssueTypesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProcessesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProductionCentersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProductionOrderHeadersArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProductionOrderPositionEventsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProductionOrderPositionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateProductsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryProductionPlanningPaginateRoomsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryQueueManagerFindJobArgs = {
   jobId: Scalars['String']['input'];
   queueName: Scalars['String']['input'];
@@ -10139,16 +9076,6 @@ export type QueryReportingFindReportCategoryByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryReportingFindReportFavoriteArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryReportingFindReportFavoriteByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  reportId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type QueryReportingGetReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10164,22 +9091,12 @@ export type QueryReportingGetReportsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryReportingGetReportsFavoritesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryReportingPaginateReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryReportingPaginateReportsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryReportingPaginateReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10292,6 +9209,51 @@ export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileInput>;
 };
 
+export type QueryToolsCountAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsCountAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsCountTableViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantConversationByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantUsageByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindAssistantUsagePolicyArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindAssistantUsagePolicyByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryToolsFindCustomFieldDefinitionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10328,6 +9290,16 @@ export type QueryToolsFindCustomFieldOptionArgs = {
 };
 
 export type QueryToolsFindCustomFieldOptionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsFindFileStorageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindFileStorageByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -10372,6 +9344,31 @@ export type QueryToolsFindProcedureByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryToolsFindTableViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsFindTableViewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryToolsGetAssistantConversationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetAssistantUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsGetCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10388,6 +9385,11 @@ export type QueryToolsGetCustomFieldGroupsArgs = {
 };
 
 export type QueryToolsGetCustomFieldOptionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetFileStoragesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10412,9 +9414,73 @@ export type QueryToolsGetProceduresArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsGetSecretTemplateFileStorageArgs = {
+  provider: Scalars['GraphQLString']['input'];
+};
+
 export type QueryToolsGetSecretTemplateMailboxArgs = {
   direction: ToolsMailboxDirectionEnum;
   provider: Scalars['GraphQLString']['input'];
+};
+
+export type QueryToolsGetTableViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsGetVisibleTableViewArgs = {
+  tableId: Scalars['GraphQLString']['input'];
+};
+
+export type QueryToolsMaxAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMaxAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMaxTableViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMinAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMinAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsMinTableViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantConversationsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantUsagePoliciesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateAssistantUsagesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
@@ -10437,6 +9503,11 @@ export type QueryToolsPaginateCustomFieldOptionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryToolsPaginateFileStoragesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryToolsPaginateKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10454,6 +9525,29 @@ export type QueryToolsPaginateMigrationsArgs = {
 
 export type QueryToolsPaginateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsPaginateTableViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsSumAssistantConversationArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsSumAssistantUsageArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryToolsSumTableViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -11162,21 +10256,17 @@ export type ReportingCreateReportFavoriteInput = {
 };
 
 export type ReportingCreateReportInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId: Scalars['ID']['input'];
   definitionKey: Scalars['GraphQLString']['input'];
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id: Scalars['ID']['input'];
   isSystem: Scalars['GraphQLBoolean']['input'];
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   name: Scalars['GraphQLString']['input'];
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
   selection: Scalars['JSON']['input'];
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility: Scalars['GraphQLString']['input'];
 };
 
 /**
@@ -11204,7 +10294,7 @@ export type ReportingExecuteReportInput = {
 
 export type ReportingReport = {
   __typename?: 'ReportingReport';
-  /** Owning account for non-system (user-created) reports.NULL for system reports (isSystem=true). Used to enforce account-scopedvisibility (visibility='account'). BR-REPORT-FAVORITE: this field is setfrom @CurrentAccount() on creation, never from client payload. */
+  /** Owning account of a user-created report. readOnly: never accepted from theclient payload. No code path sets it today: system reports (isSystem=true) andthe generic admin create both leave it NULL. Read by the visibility rulereportingIsReportVisible (owner match for non-system reports). */
   accountId?: Maybe<Scalars['ID']['output']>;
   category?: Maybe<ReportingReportCategory>;
   /** FK to the report_category row that classifies this report. Drives icon tint + catalog grouping. */
@@ -11223,9 +10313,9 @@ export type ReportingReport = {
   id: Scalars['ID']['output'];
   /** When true, this is a seeded system report visible to all accounts with thereporting-read permission, regardless of accountId. When false, visibilityis controlled by the `visibility` field. */
   isSystem: Scalars['GraphQLBoolean']['output'];
-  /** Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. */
+  /** Cached count of rows returned by the most recent successful execution. Updatedasynchronously alongside lastRunAt. Used for the catalog badge.MUST NOT block the response. Written only by the execution-cache handler. */
   lastRowCount?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. */
+  /** Cached timestamp of the most recent successful execution. Updated asynchronouslyafter each successful executeReport call (fire-and-forget). Used for the catalogbadge. MUST NOT block the response. Written only by the execution-cache handler. */
   lastRunAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Human-readable display name for the report (shown in the catalog card). */
   name: Scalars['GraphQLString']['output'];
@@ -11241,7 +10331,7 @@ export type ReportingReport = {
   updateFrequency?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp of the last modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible. */
+  /** Controls who can see this report in the catalog: 'public' - visible to any account with reporting permission (subject to tenant scope). 'account' - visible only to the owning accountId.System reports (isSystem=true) ignore this field and are always visible.Written only by the system-report loader; no visibility rule reads it today. */
   visibility: Scalars['GraphQLString']['output'];
 };
 
@@ -11382,21 +10472,13 @@ export type ReportingResultMeta = {
 };
 
 export type ReportingUpdateReportByIdInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
-  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id: Scalars['ID']['input'];
-  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  selection?: InputMaybe<Scalars['JSON']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ReportingUpdateReportCategoriesInput = {
@@ -11424,21 +10506,13 @@ export type ReportingUpdateReportsFavoritesInput = {
 };
 
 export type ReportingUpdateReportsInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
   categoryId?: InputMaybe<Scalars['ID']['input']>;
-  definitionKey?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   favoriteIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  isSystem?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  lastRowCount?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  lastRunAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
   owner?: InputMaybe<Scalars['GraphQLString']['input']>;
-  selection?: InputMaybe<Scalars['JSON']['input']>;
   tenantId?: InputMaybe<Scalars['ID']['input']>;
   updateFrequency?: InputMaybe<Scalars['GraphQLString']['input']>;
-  visibility?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type SapIntegrationCreateSapEventLogInput = {
@@ -11878,6 +10952,272 @@ export type StorageAccountFileManagerFileUploadedInput = {
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsAskAssistantInput = {
+  conversationId: Scalars['ID']['input'];
+  form?: InputMaybe<ToolsAssistantFormSnapshotInput>;
+  lang: Scalars['GraphQLString']['input'];
+  question: Scalars['GraphQLString']['input'];
+  route?: InputMaybe<Scalars['GraphQLString']['input']>;
+  screen?: InputMaybe<ToolsAssistantScreenInput>;
+  sectionIds: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantAction = {
+  __typename?: 'ToolsAssistantAction';
+  actionId: Scalars['GraphQLString']['output'];
+  detailMode?: Maybe<Scalars['GraphQLString']['output']>;
+  kind: Scalars['GraphQLString']['output'];
+  label: Scalars['GraphQLString']['output'];
+  prefill: Array<ToolsAssistantFieldValue>;
+  route: Scalars['GraphQLString']['output'];
+  tourId?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type ToolsAssistantAnswer = {
+  __typename?: 'ToolsAssistantAnswer';
+  actions: Array<ToolsAssistantAction>;
+  answer: Scalars['GraphQLString']['output'];
+  citations: Array<ToolsAssistantCitation>;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  focusField?: Maybe<Scalars['GraphQLString']['output']>;
+  formWrites: Array<ToolsAssistantFieldValue>;
+  turnId: Scalars['ID']['output'];
+};
+
+export type ToolsAssistantCitation = {
+  __typename?: 'ToolsAssistantCitation';
+  chapterId: Scalars['GraphQLString']['output'];
+  sectionId: Scalars['GraphQLString']['output'];
+  title: Scalars['GraphQLString']['output'];
+};
+
+export type ToolsAssistantConversation = {
+  __typename?: 'ToolsAssistantConversation';
+  /** Account that asked the question. A plain identifier with no relationship on purpose, like the usage ledger: `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload, and it scopes the turn updates: a turn of another account is treated as not found. The human-readable label lives in accountUsername. */
+  accountId: Scalars['ID']['output'];
+  /** Snapshot of the username of the token's account, frozen when the turn is stored: a later rename does not change old turns, so a turn records who asked as they were called then. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Turns stored before this property existed stay empty. Length matches `iam/account.username`. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Text the assistant answered. Same handling as the question: never logged, deleted with the turn. */
+  answer: Scalars['GraphQLString']['output'];
+  /** Ids of the sent sections the answer cites, always a subset of sentSectionIds. Value array without identity; a frozen record, not auto-synced with the manual. */
+  citedSectionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Groups the turns of the same chat conversation. Generated by the assistant flow, not a reference to any table, so it has no relationship. */
+  conversationId: Scalars['ID']['output'];
+  /** How well the manual covered the question, as declared by the provider. `ANSWERED`: fully covered; `PARTIAL`: covered in part; `NOT_FOUND`: the manual does not say. The main signal to find content gaps. */
+  coverage: ToolsAssistantConversationCoverageEnum;
+  /** Timestamp when the turn was stored. Set automatically on creation; the retention job measures the age of a turn from it. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: turns are really deleted by the retention job. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Estimated cost of the turn: input tokens × input price + output tokens × output price, both per million tokens, from the `tools.assistant.models` table, in the currency of that table. An estimate, not an invoice: no provider returns the price. 0 for a listed model priced at 0 (a local one); null, never 0, when the model is not in the table or the turn predates this property. Eight decimals keep the cost of one small turn from rounding to zero. */
+  estimatedCost?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** The user's rating of the answer. Null until the user rates it. */
+  feedback?: Maybe<ToolsAssistantConversationFeedbackEnum>;
+  /** Why the answer was not useful. Required when feedback is `NOT_USEFUL` and meaningless otherwise; enforced by the rate operation. */
+  feedbackReason?: Maybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  /** Unique identifier of the turn. UUID v4 format, generated automatically on creation. The chat sends it back to rate the answer or report the opened action, and errors identify a turn by it instead of by its text. */
+  id: Scalars['ID']['output'];
+  /** Tokens sent to the provider (prompt side) for this turn. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Whether the user completed the guided tour of the opened action, reported by the chat. False until reported. */
+  isTourCompleted: Scalars['GraphQLBoolean']['output'];
+  /** Language code of the manual the question was answered against (for example `es`). Lets reviewers separate coverage gaps by language. */
+  lang: Scalars['GraphQLString']['output'];
+  /** Id of the model that answered, as the provider returned it in the response, which can differ from the model the assistant asked for (a local server may serve another loaded model). Lets reviewers compare feedback and tokens per model, since the configured model changes without a deploy. Null for turns stored before this property existed. */
+  model?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Where the model that answered runs: `HOSTED`: a third-party service billed per token; `SELF_HOSTED`: a server the owners run. Read only from the `tools.assistant.models` key-value table by model id, never inferred from the adapter. Null when the model is not in the table, and for turns stored before this property existed. */
+  modelHosting?: Maybe<ToolsAssistantConversationModelHostingEnum>;
+  /** Ids of the guided actions the answer offered to the user. Value array without identity (action ids are manual declarations, not aggregates); a frozen record, not auto-synced with the manual. */
+  offeredActionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Id of the offered action the user opened, reported by the chat. Null while no action was opened. */
+  openedActionId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Tokens received from the provider (completion side) for this turn. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Text the user asked. Personal or business data may appear in it, so it is never written to application logs and is deleted with the turn after the retention period. */
+  question: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all turns. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Ids of the manual sections sent to the provider as context. Value array without identity (the ids are manual section keys, not aggregates): a frozen record of what was sent, not auto-synced with the manual. */
+  sentSectionIds: Array<Scalars['GraphQLString']['output']>;
+  /** Timestamp of the last turn update (rating or action report). Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum ToolsAssistantConversationCoverageEnum {
+  ANSWERED = 'ANSWERED',
+  NOT_FOUND = 'NOT_FOUND',
+  PARTIAL = 'PARTIAL',
+}
+
+export enum ToolsAssistantConversationFeedbackEnum {
+  NOT_USEFUL = 'NOT_USEFUL',
+  USEFUL = 'USEFUL',
+}
+
+export enum ToolsAssistantConversationFeedbackReasonEnum {
+  INCORRECT = 'INCORRECT',
+  MISSING_INFO = 'MISSING_INFO',
+  UNCLEAR = 'UNCLEAR',
+}
+
+export enum ToolsAssistantConversationModelHostingEnum {
+  HOSTED = 'HOSTED',
+  SELF_HOSTED = 'SELF_HOSTED',
+}
+
+export type ToolsAssistantFieldValue = {
+  __typename?: 'ToolsAssistantFieldValue';
+  field: Scalars['GraphQLString']['output'];
+  value: Scalars['GraphQLString']['output'];
+};
+
+export type ToolsAssistantFormFieldInput = {
+  errors: Array<Scalars['GraphQLString']['input']>;
+  isDisabled: Scalars['Boolean']['input'];
+  isEmpty: Scalars['Boolean']['input'];
+  isMasked: Scalars['Boolean']['input'];
+  isRequired: Scalars['Boolean']['input'];
+  kind: Scalars['GraphQLString']['input'];
+  label: Scalars['GraphQLString']['input'];
+  name: Scalars['GraphQLString']['input'];
+  options: Array<ToolsAssistantFormOptionInput>;
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type ToolsAssistantFormOptionInput = {
+  label: Scalars['GraphQLString']['input'];
+  value: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantFormSnapshotInput = {
+  fields: Array<ToolsAssistantFormFieldInput>;
+  formId: Scalars['GraphQLString']['input'];
+  mode: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenActionInput = {
+  available: Scalars['Boolean']['input'];
+  label: Scalars['GraphQLString']['input'];
+  missingConditions: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantScreenFactInput = {
+  label: Scalars['GraphQLString']['input'];
+  value: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenInput = {
+  actions?: InputMaybe<Array<ToolsAssistantScreenActionInput>>;
+  facts?: InputMaybe<Array<ToolsAssistantScreenFactInput>>;
+  issues?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  rows?: InputMaybe<Array<ToolsAssistantScreenTableInput>>;
+  screenId: Scalars['GraphQLString']['input'];
+  status?: InputMaybe<ToolsAssistantScreenStatusInput>;
+};
+
+export type ToolsAssistantScreenRowInput = {
+  label: Scalars['GraphQLString']['input'];
+  warnings: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsAssistantScreenStatusInput = {
+  label: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsAssistantScreenTableInput = {
+  count: Scalars['GraphQLInt']['input'];
+  label: Scalars['GraphQLString']['input'];
+  rows: Array<ToolsAssistantScreenRowInput>;
+};
+
+export type ToolsAssistantStatus = {
+  __typename?: 'ToolsAssistantStatus';
+  isAvailable: Scalars['Boolean']['output'];
+  isHandsFreeEnabled: Scalars['Boolean']['output'];
+  isPushToTalkEnabled: Scalars['Boolean']['output'];
+};
+
+export type ToolsAssistantUsage = {
+  __typename?: 'ToolsAssistantUsage';
+  /** Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername. */
+  accountId: Scalars['ID']['output'];
+  /** Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`. */
+  accountUsername?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the first usage of the period was recorded. Set automatically on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: usage rows are never deleted through the API. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the usage row. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Tokens sent to the provider (prompt side) by the account during the period. Only ever incremented by the assistant flow. */
+  inputTokens: Scalars['GraphQLInt']['output'];
+  /** Tokens received from the provider (completion side) by the account during the period. Only ever incremented by the assistant flow. */
+  outputTokens: Scalars['GraphQLInt']['output'];
+  /** Calendar month of the usage in `YYYY-MM` format, computed in UTC (for example `2026-10`). Combined with accountId, forms the unique constraint of the ledger; a new month starts a new row, so the counters never need resetting. */
+  period: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage rows. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last recorded usage of the period. Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsAssistantUsagePolicy = {
+  __typename?: 'ToolsAssistantUsagePolicy';
+  /** Timestamp when the policy was created. Set automatically on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: deleting a policy removes the row. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the usage policy. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Maximum number of tokens (input plus output) that one account holding the role may spend on the assistant in a calendar month (UTC). A non-negative integer: 0 means accounts that hold only this role cannot use the assistant. Accounts holding several roles with policies get the highest limit among them. */
+  monthlyTokenLimit: Scalars['GraphQLInt']['output'];
+  role?: Maybe<IamRole>;
+  /** Role this policy applies to. Unique: a role has at most one policy, so the limit that applies to it is never ambiguous. Real foreign key with ON DELETE CASCADE: deleting the role deletes its policy. Possible only because `iam` is always installed together with `tools`. */
+  roleId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage policy records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification of the policy. Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsCreateAssistantConversationInput = {
+  accountId: Scalars['ID']['input'];
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  answer: Scalars['GraphQLString']['input'];
+  citedSectionIds: Array<Scalars['GraphQLString']['input']>;
+  conversationId: Scalars['ID']['input'];
+  coverage: ToolsAssistantConversationCoverageEnum;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+  inputTokens: Scalars['GraphQLInt']['input'];
+  isTourCompleted: Scalars['GraphQLBoolean']['input'];
+  lang: Scalars['GraphQLString']['input'];
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
+  offeredActionIds: Array<Scalars['GraphQLString']['input']>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens: Scalars['GraphQLInt']['input'];
+  question: Scalars['GraphQLString']['input'];
+  sentSectionIds: Array<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsCreateAssistantUsageInput = {
+  accountId: Scalars['ID']['input'];
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens: Scalars['GraphQLInt']['input'];
+  outputTokens: Scalars['GraphQLInt']['input'];
+  period: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsCreateAssistantUsagePolicyInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit: Scalars['GraphQLInt']['input'];
+  roleId: Scalars['ID']['input'];
+};
+
 export type ToolsCreateCustomFieldDefinitionInput = {
   classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable: Scalars['GraphQLBoolean']['input'];
@@ -11917,6 +11257,13 @@ export type ToolsCreateCustomFieldOptionInput = {
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type ToolsCreateFileStorageInput = {
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  provider: ToolsFileStorageProviderEnum;
+  secret: Scalars['GraphQLString']['input'];
+};
+
 export type ToolsCreateKeyValueInput = {
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
@@ -11947,6 +11294,14 @@ export type ToolsCreateMigrationInput = {
   name: Scalars['GraphQLString']['input'];
 };
 
+export type ToolsCreateOwnTableViewInput = {
+  isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name: Scalars['GraphQLString']['input'];
+  state: Scalars['JSON']['input'];
+  tableId: Scalars['GraphQLString']['input'];
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type ToolsCreateProcedureInput = {
   checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -11959,6 +11314,18 @@ export type ToolsCreateProcedureInput = {
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type: ToolsProcedureTypeEnum;
   version: Scalars['GraphQLInt']['input'];
+};
+
+export type ToolsCreateTableViewInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isDefault: Scalars['GraphQLBoolean']['input'];
+  isShared: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+  ownerAccountId?: InputMaybe<Scalars['ID']['input']>;
+  state: Scalars['JSON']['input'];
+  tableId: Scalars['GraphQLString']['input'];
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ToolsCustomFieldDefinition = {
@@ -12077,6 +11444,52 @@ export type ToolsCustomFieldOption = {
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
+
+export type ToolsFileStorage = {
+  __typename?: 'ToolsFileStorage';
+  /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy audit column kept for schema uniformity; the catalog performs real deletes and never sets it. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the file storage. UUID v4 format, generated automatically on creation. It is the reference other bounded contexts store to write to the file storage. */
+  id: Scalars['ID']['output'];
+  /** Human-readable name that tells administrators what the file storage is for (e.g. "Purchase invoice archive"). Shown in selectors and listings. */
+  name: Scalars['GraphQLString']['output'];
+  /** Provider the platform writes through. It selects the adapter and therefore the format of secret. Only providers with an implemented adapter are listed. Changing it requires a new secret in the same request. */
+  provider: ToolsFileStorageProviderEnum;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** JSON secret the platform presents to the provider; its fields depend on provider (see the secret template served by get-secret-template). Validated with the adapter's own parser on save, encrypted at rest, never returned by any read, decrypted only server-side and never handed to another bounded context. An update that omits the secret leaves the stored secret untouched; an empty string is rejected. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  secret?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Server-maintained state of the file storage. CONFIGURED: a valid secret was saved and not yet tested. VERIFIED: the last connection test succeeded. CONNECTION_ERROR: the last connection test failed. A failed write does not change it. Never written by the client. */
+  status: ToolsFileStorageStatusEnum;
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsFileStorageConnectionTestResult = {
+  __typename?: 'ToolsFileStorageConnectionTestResult';
+  /** Why the test failed. One of the file storage port error codes (INVALID_SECRET, INVALID_CREDENTIALS, HOST_KEY_MISMATCH, CONNECTION_FAILED, WRITE_FAILED). NULL on success. Never carries secret, host key or provider text. */
+  errorCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** True when the probe file was written through the same path a real write uses. */
+  success: Scalars['GraphQLBoolean']['output'];
+};
+
+export enum ToolsFileStorageProviderEnum {
+  SFTP = 'SFTP',
+}
+
+export type ToolsFileStorageSecretTemplate = {
+  __typename?: 'ToolsFileStorageSecretTemplate';
+  /** JSON template of the provider's secret: every field its parser requires, with placeholders that do not pass the parser, so an unedited template is never stored. */
+  template: Scalars['GraphQLString']['output'];
+};
+
+export enum ToolsFileStorageStatusEnum {
+  CONFIGURED = 'CONFIGURED',
+  CONNECTION_ERROR = 'CONNECTION_ERROR',
+  VERIFIED = 'VERIFIED',
+}
 
 export type ToolsKeyValue = {
   __typename?: 'ToolsKeyValue';
@@ -12263,6 +11676,58 @@ export enum ToolsProcedureTypeEnum {
   TRIGGER = 'TRIGGER',
 }
 
+export type ToolsRateAssistantAnswerInput = {
+  feedback: ToolsAssistantConversationFeedbackEnum;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+};
+
+export type ToolsReportAssistantActionInput = {
+  id: Scalars['ID']['input'];
+  isTourCompleted?: InputMaybe<Scalars['Boolean']['input']>;
+  openedActionId: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsSetActiveTableViewInput = {
+  tableId: Scalars['GraphQLString']['input'];
+  viewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsTableView = {
+  __typename?: 'ToolsTableView';
+  /** Only meaningful on the default view: the id of the view the account last chose for this tableId, so a new session starts from it. A plain id with no relationship on purpose: a view can stop being visible without being deleted (unshared, moved), so the client resolves the pointer against the visible views and falls back to the default view; a foreign key would cover only one of those cases. Null means «Vista predeterminada». */
+  activeViewId?: Maybe<Scalars['ID']['output']>;
+  /** Timestamp when the view was created. Set automatically on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy deletion timestamp required by the module contract. Not used: views are really deleted. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row. */
+  id: Scalars['ID']['output'];
+  /** Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it. */
+  isDefault: Scalars['GraphQLBoolean']['output'];
+  /** Whether the view is shared with a tenant. A shared view requires the `tools.tableView.share` permission of its owner and a tenantId; a personal view carries no tenant. The default view is never shared. */
+  isShared: Scalars['GraphQLBoolean']['output'];
+  /** Label of the view shown in the view manager. The automatic default view is named `default`. */
+  name: Scalars['GraphQLString']['output'];
+  /** Account that owns the view. A plain identifier with no relationship on purpose: a foreign key could not tell a personal row (deleted with its owner) from a shared one (kept without owner), and `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload. Null only for a shared view whose owner account was deleted; such a view stays visible and only `iam.sudo` edits or deletes it. */
+  ownerAccountId?: Maybe<Scalars['ID']['output']>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all views. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** The view's working state in the URL form of the list: `filter` (the base64url filter tree, at most 2000 characters), `sort` (`col` or `-col`, at most 255 characters) and `columns` (visibility, order and pinning of the column toggle). Never search, page or page size: a state with any other key is rejected. Frozen record, not auto-synced with the list: the server does not know the list's columns, so the frontend passes a saved filter and sort through the working-state parser before using them. */
+  state: Scalars['JSON']['output'];
+  /** Stable identity of the list the view belongs to, in the form `<bc>.<module>.<variant>[.<dataKey>]` (camelCase segments, for example `iam.tag.list`). The first two segments give the read permission `<bc>.<module>.get` that every operation checks at runtime; the client never sends the permission. */
+  tableId: Scalars['GraphQLString']['output'];
+  /** Tenant the view is shared in, set if and only if isShared is true. It is one of the owner's direct tenants, never a descendant. A plain identifier with no relationship on purpose: the rule does not need referential integrity and `tools` imports no `iam` table. Not the generated tenant scope: visibility is direct tenants plus their ancestors, written by hand. */
+  tenantId?: Maybe<Scalars['ID']['output']>;
+  /** Timestamp of the last update of the view. Set automatically on every update. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type ToolsTestConnectionFileStorageInput = {
+  /** Identifier of the file storage to test. */
+  id: Scalars['ID']['input'];
+};
+
 export type ToolsTestInboundConnectionMailboxInput = {
   /** Identifier of the mailbox whose inbound direction is tested. */
   id: Scalars['ID']['input'];
@@ -12273,6 +11738,109 @@ export type ToolsTestOutboundConnectionMailboxInput = {
   id: Scalars['ID']['input'];
   /** The single e-mail address the test message is sent to. */
   recipient: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedConnectionFileStorageInput = {
+  /** Provider whose adapter parses and tests the secret. */
+  provider: ToolsFileStorageProviderEnum;
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedInboundConnectionMailboxInput = {
+  /** The single e-mail address the inbound connection is tested for. */
+  address: Scalars['GraphQLString']['input'];
+  /** Inbound provider whose adapter parses and tests the secret. */
+  provider: ToolsMailboxInboundProviderEnum;
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsTestUnsavedOutboundConnectionMailboxInput = {
+  /** The single e-mail address the test message is sent from. */
+  address: Scalars['GraphQLString']['input'];
+  /** Outbound provider whose adapter parses the secret and builds the one-shot transport. */
+  provider: ToolsMailboxOutboundProviderEnum;
+  /** The single e-mail address the test message is sent to. */
+  recipient: Scalars['GraphQLString']['input'];
+  /** PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed. */
+  secret: Scalars['GraphQLString']['input'];
+};
+
+export type ToolsUpdateAssistantConversationByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  answer?: InputMaybe<Scalars['GraphQLString']['input']>;
+  citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  conversationId?: InputMaybe<Scalars['ID']['input']>;
+  coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
+  offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  question?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sentSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type ToolsUpdateAssistantConversationsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  answer?: InputMaybe<Scalars['GraphQLString']['input']>;
+  citedSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  conversationId?: InputMaybe<Scalars['ID']['input']>;
+  coverage?: InputMaybe<ToolsAssistantConversationCoverageEnum>;
+  estimatedCost?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  feedback?: InputMaybe<ToolsAssistantConversationFeedbackEnum>;
+  feedbackReason?: InputMaybe<ToolsAssistantConversationFeedbackReasonEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  isTourCompleted?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  lang?: InputMaybe<Scalars['GraphQLString']['input']>;
+  model?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelHosting?: InputMaybe<ToolsAssistantConversationModelHostingEnum>;
+  offeredActionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  openedActionId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  question?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sentSectionIds?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type ToolsUpdateAssistantUsageByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  period?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagePoliciesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagePolicyByIdInput = {
+  id: Scalars['ID']['input'];
+  monthlyTokenLimit?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateAssistantUsagesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  accountUsername?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  inputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  outputTokens?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  period?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
@@ -12351,6 +11919,20 @@ export type ToolsUpdateCustomFieldOptionsInput = {
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type ToolsUpdateFileStorageByIdInput = {
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<ToolsFileStorageProviderEnum>;
+  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type ToolsUpdateFileStoragesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  provider?: InputMaybe<ToolsFileStorageProviderEnum>;
+  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type ToolsUpdateKeyValueByIdInput = {
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
@@ -12411,6 +11993,14 @@ export type ToolsUpdateMigrationsInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type ToolsUpdateOwnTableViewInput = {
+  id: Scalars['ID']['input'];
+  isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  state?: InputMaybe<Scalars['JSON']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type ToolsUpdateProcedureByIdInput = {
   checkedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   executedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -12437,6 +12027,30 @@ export type ToolsUpdateProceduresInput = {
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type?: InputMaybe<ToolsProcedureTypeEnum>;
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type ToolsUpdateTableViewByIdInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isDefault?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ownerAccountId?: InputMaybe<Scalars['ID']['input']>;
+  state?: InputMaybe<Scalars['JSON']['input']>;
+  tableId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ToolsUpdateTableViewsInput = {
+  activeViewId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isDefault?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  isShared?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  ownerAccountId?: InputMaybe<Scalars['ID']['input']>;
+  state?: InputMaybe<Scalars['JSON']['input']>;
+  tableId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type OAuthCreateImpersonateTokenMutationVariables = Exact<{
@@ -12483,6 +12097,15 @@ export type ManualIndexQuery = {
     id: string;
     title: string;
     route?: string | null;
+    actions: Array<{
+      __typename?: 'ManualIndexAction';
+      id: string;
+      route: string;
+      kind: string;
+      label: string;
+      tourId?: string | null;
+      detailMode?: string | null;
+    }>;
     tour?: {
       __typename?: 'ManualTour';
       id: string;
@@ -12496,6 +12119,8 @@ export type ManualIndexQuery = {
 export type ManualSearchQueryVariables = Exact<{
   lang: Scalars['String']['input'];
   query: Scalars['String']['input'];
+  isFailureLogged?: InputMaybe<Scalars['Boolean']['input']>;
+  route?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type ManualSearchQuery = {
@@ -12675,6 +12300,7 @@ export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
   id: string;
   entityId: string;
   name: string;
+  description?: string | null;
   sort: number;
   columns?: Array<{
     __typename?: 'AutomationRulesEngineDefinitionColumn';
@@ -12715,6 +12341,7 @@ export type AutomationGetRulesEngineDefinitionsForPanelQuery = {
     id: string;
     entityId: string;
     name: string;
+    description?: string | null;
     sort: number;
     columns?: Array<{
       __typename?: 'AutomationRulesEngineDefinitionColumn';
@@ -12755,6 +12382,7 @@ export type AutomationSaveRulesEngineDefinitionMutation = {
     id: string;
     entityId: string;
     name: string;
+    description?: string | null;
     sort: number;
     columns?: Array<{
       __typename?: 'AutomationRulesEngineDefinitionColumn';
@@ -13315,7 +12943,8 @@ export type AutomationStateMachineHistoryFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -13326,7 +12955,8 @@ export type AutomationStateMachineHistoryFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -13375,7 +13005,8 @@ export type AutomationGetStateMachineHistoriesQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13386,7 +13017,8 @@ export type AutomationGetStateMachineHistoriesQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13426,7 +13058,8 @@ export type AutomationFindStateMachineHistoryByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13437,7 +13070,8 @@ export type AutomationFindStateMachineHistoryByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13477,7 +13111,8 @@ export type AutomationFindStateMachineHistoryQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13488,7 +13123,8 @@ export type AutomationFindStateMachineHistoryQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -13501,6 +13137,7 @@ export type AutomationStateMachineMachineFieldsFragment = {
   __typename?: 'AutomationStateMachineMachine';
   rowId: number;
   entityType: string;
+  field: string;
   label: string;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -13528,6 +13165,7 @@ export type AutomationGetStateMachineMachinesQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -13546,6 +13184,7 @@ export type AutomationFindStateMachineMachineByIdQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -13564,6 +13203,7 @@ export type AutomationFindStateMachineMachineQuery = {
     id: string;
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -13581,6 +13221,7 @@ export type AutomationUpdateStateMachineMachineByIdMutation = {
     __typename?: 'AutomationStateMachineMachine';
     rowId: number;
     entityType: string;
+    field: string;
     label: string;
     createdAt?: string | null;
     updatedAt?: string | null;
@@ -13593,13 +13234,14 @@ export type AutomationStateMachineStateFieldsFragment = {
   machineId: string;
   categoryId: string;
   code: string;
-  name: string;
+  nameI18n: any;
   color?: string | null;
   isInitial: boolean;
   isMinimum: boolean;
   sort?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
   machine?: {
     __typename?: 'AutomationStateMachineMachine';
     id: string;
@@ -13641,13 +13283,14 @@ export type AutomationGetStateMachineStatesQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -13680,13 +13323,14 @@ export type AutomationFindStateMachineStateByIdQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -13719,13 +13363,14 @@ export type AutomationFindStateMachineStateQuery = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -13756,13 +13401,14 @@ export type AutomationCreateStateMachineStateMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -13794,13 +13440,14 @@ export type AutomationUpdateStateMachineStateByIdMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -13832,13 +13479,14 @@ export type AutomationDeleteStateMachineStateByIdMutation = {
     machineId: string;
     categoryId: string;
     code: string;
-    name: string;
+    nameI18n: any;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
     sort?: number | null;
     createdAt?: string | null;
     updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
     machine?: {
       __typename?: 'AutomationStateMachineMachine';
       id: string;
@@ -14151,7 +13799,8 @@ export type AutomationStateMachineTransitionFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -14162,7 +13811,8 @@ export type AutomationStateMachineTransitionFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -14219,7 +13869,8 @@ export type AutomationGetStateMachineTransitionsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14230,7 +13881,8 @@ export type AutomationGetStateMachineTransitionsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14278,7 +13930,8 @@ export type AutomationFindStateMachineTransitionByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14289,7 +13942,8 @@ export type AutomationFindStateMachineTransitionByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14337,7 +13991,8 @@ export type AutomationFindStateMachineTransitionQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14348,7 +14003,8 @@ export type AutomationFindStateMachineTransitionQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14394,7 +14050,8 @@ export type AutomationCreateStateMachineTransitionMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14405,7 +14062,8 @@ export type AutomationCreateStateMachineTransitionMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14452,7 +14110,8 @@ export type AutomationUpdateStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14463,7 +14122,8 @@ export type AutomationUpdateStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14510,7 +14170,8 @@ export type AutomationDeleteStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14521,7 +14182,8 @@ export type AutomationDeleteStateMachineTransitionByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -14572,6 +14234,7 @@ export type BusinessPartnerPortalBusinessPartnerLegalEntityFieldsFragment = {
     city?: string | null;
     postalCode?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -14630,6 +14293,7 @@ export type BusinessPartnerPortalGetBusinessPartnersLegalEntitiesQuery = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14680,6 +14344,7 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityByIdQuery = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14729,6 +14394,7 @@ export type BusinessPartnerPortalFindBusinessPartnerLegalEntityQuery = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14775,6 +14441,7 @@ export type BusinessPartnerPortalCreateBusinessPartnerLegalEntityMutation = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14833,6 +14500,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnerLegalEntityByIdMutation = 
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14881,6 +14549,7 @@ export type BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesMutation = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14929,6 +14598,7 @@ export type BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdMutation = 
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -14976,6 +14646,7 @@ export type BusinessPartnerPortalDeleteBusinessPartnersLegalEntitiesMutation = {
       city?: string | null;
       postalCode?: string | null;
       sendWithUnmatchedTaxes: boolean;
+      sendWithAmbiguousTaxes: boolean;
       rowAmountTolerance: number;
       totalAmountTolerance: number;
       isActive: boolean;
@@ -16618,7 +16289,9 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
   administrativeAreaLevel2Id?: string | null;
   administrativeAreaLevel3Id?: string | null;
   mailboxId?: string | null;
+  archiveFileStorageId?: string | null;
   sendWithUnmatchedTaxes: boolean;
+  sendWithAmbiguousTaxes: boolean;
   rowAmountTolerance: number;
   totalAmountTolerance: number;
   isActive: boolean;
@@ -16697,6 +16370,14 @@ export type BusinessPartnerPortalLegalEntityFieldsFragment = {
     outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
     outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
   } | null;
+  archiveFileStorage?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+  } | null;
   businessPartners?: Array<{
     __typename?: 'BusinessPartnerPortalBusinessPartner';
     id: string;
@@ -16760,7 +16441,9 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -16838,6 +16521,14 @@ export type BusinessPartnerPortalGetLegalEntitiesQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -16893,7 +16584,9 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -16971,6 +16664,14 @@ export type BusinessPartnerPortalFindLegalEntityByIdQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17026,7 +16727,9 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -17104,6 +16807,14 @@ export type BusinessPartnerPortalFindLegalEntityQuery = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17157,7 +16868,9 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -17235,6 +16948,14 @@ export type BusinessPartnerPortalCreateLegalEntityMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17289,7 +17010,9 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -17367,6 +17090,14 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -17421,7 +17152,9 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
     administrativeAreaLevel2Id?: string | null;
     administrativeAreaLevel3Id?: string | null;
     mailboxId?: string | null;
+    archiveFileStorageId?: string | null;
     sendWithUnmatchedTaxes: boolean;
+    sendWithAmbiguousTaxes: boolean;
     rowAmountTolerance: number;
     totalAmountTolerance: number;
     isActive: boolean;
@@ -17499,6 +17232,14 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = {
       inboundStatus?: ToolsMailboxInboundStatusEnum | null;
       outboundProvider?: ToolsMailboxOutboundProviderEnum | null;
       outboundStatus?: ToolsMailboxOutboundStatusEnum | null;
+    } | null;
+    archiveFileStorage?: {
+      __typename?: 'ToolsFileStorage';
+      id: string;
+      rowId: number;
+      name: string;
+      provider: ToolsFileStorageProviderEnum;
+      status: ToolsFileStorageStatusEnum;
     } | null;
     businessPartners?: Array<{
       __typename?: 'BusinessPartnerPortalBusinessPartner';
@@ -19635,12 +19376,8 @@ export type BusinessPartnerPortalPartnerPaymentMethodFieldsFragment = {
   businessPartnerId: string;
   paymentMethodId: string;
   label?: string | null;
-  accountNumber?: string | null;
   accountHolderName?: string | null;
   bankName?: string | null;
-  routingNumber?: string | null;
-  iban?: string | null;
-  swiftCode?: string | null;
   currencyCode?: string | null;
   expirationDate?: string | null;
   isPrimary: boolean;
@@ -19706,12 +19443,8 @@ export type BusinessPartnerPortalGetPartnerPaymentMethodsQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -19768,12 +19501,8 @@ export type BusinessPartnerPortalFindPartnerPaymentMethodByIdQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -19830,12 +19559,8 @@ export type BusinessPartnerPortalFindPartnerPaymentMethodQuery = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -19890,12 +19615,8 @@ export type BusinessPartnerPortalCreatePartnerPaymentMethodMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -19951,12 +19672,8 @@ export type BusinessPartnerPortalUpdatePartnerPaymentMethodByIdMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20012,12 +19729,8 @@ export type BusinessPartnerPortalDeletePartnerPaymentMethodByIdMutation = {
     businessPartnerId: string;
     paymentMethodId: string;
     label?: string | null;
-    accountNumber?: string | null;
     accountHolderName?: string | null;
     bankName?: string | null;
-    routingNumber?: string | null;
-    iban?: string | null;
-    swiftCode?: string | null;
     currencyCode?: string | null;
     expirationDate?: string | null;
     isPrimary: boolean;
@@ -20278,12 +19991,13 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
   receivedDate?: string | null;
   dueDate?: string | null;
   stateId: string;
+  erpStatusId?: string | null;
   issues: Array<string>;
   stepTwoDiscrepancies: any;
   subtotal: number;
   taxAmount: number;
   hasManualTaxAmounts: boolean;
-  discountAmount: number;
+  isDoubtResolved: boolean;
   totalAmount: number;
   paidAmount: number;
   currencyCode?: string | null;
@@ -20344,7 +20058,8 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -20355,6 +20070,18 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
       code: string;
       label: string;
     } | null;
+  } | null;
+  erpStatus?: {
+    __typename?: 'AutomationStateMachineState';
+    id: string;
+    rowId: number;
+    code: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
+    color?: string | null;
+    isInitial: boolean;
+    isMinimum: boolean;
+    sort?: number | null;
   } | null;
   paymentMethod?: {
     __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -20390,7 +20117,6 @@ export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
     externalDocumentId?: string | null;
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -20460,12 +20186,13 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -20526,7 +20253,8 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -20537,6 +20265,18 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -20572,7 +20312,6 @@ export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -20633,12 +20372,13 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -20682,14 +20422,16 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       fromState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
-        name: string;
+        nameI18n: any;
+        translatedLocales?: Array<string> | null;
         color?: string | null;
       } | null;
       toState?: {
         __typename?: 'AutomationStateMachineState';
         id: string;
         code: string;
-        name: string;
+        nameI18n: any;
+        translatedLocales?: Array<string> | null;
         color?: string | null;
       } | null;
     } | null> | null;
@@ -20717,6 +20459,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       productCode?: string | null;
       quantity: number;
       unitPrice: number;
+      discountPercent: number;
+      discountAmount: number;
       positionTotal: number;
       taxes?: Array<{
         __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionTax';
@@ -20781,7 +20525,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -20792,6 +20537,18 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -20827,7 +20584,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -20888,12 +20644,13 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -20954,7 +20711,8 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -20965,6 +20723,18 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21000,7 +20770,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21060,12 +20829,13 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21126,7 +20896,8 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21137,6 +20908,18 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21172,7 +20955,6 @@ export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21232,12 +21014,13 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21298,7 +21081,8 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21309,6 +21093,18 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21344,7 +21140,6 @@ export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21403,12 +21198,13 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21469,7 +21265,8 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21480,6 +21277,18 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21515,7 +21324,6 @@ export type BusinessPartnerPortalTransitionPurchaseInvoiceHeaderMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21574,12 +21382,13 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21640,7 +21449,8 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21651,6 +21461,18 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21686,7 +21508,6 @@ export type BusinessPartnerPortalReprocessPurchaseInvoiceHeaderMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21745,12 +21566,13 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21811,7 +21633,8 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21822,6 +21645,18 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -21857,7 +21692,190 @@ export type BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables = Exact<{
+  payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput;
+}>;
+
+export type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalAcceptReviewPurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    originalSupplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    businessPartnerId?: string | null;
+    legalEntityId?: string | null;
+    fiscalPositionId?: string | null;
+    supplierLegalName?: string | null;
+    supplierTin?: string | null;
+    supplierAddressLine1?: string | null;
+    supplierAddressLine2?: string | null;
+    supplierCity?: string | null;
+    supplierPostalCode?: string | null;
+    supplierProvince?: string | null;
+    supplierCountryCode?: string | null;
+    legalEntityLegalName?: string | null;
+    legalEntityTin?: string | null;
+    invoiceDate?: string | null;
+    registrationDate?: string | null;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    stateId: string;
+    erpStatusId?: string | null;
+    issues: Array<string>;
+    stepTwoDiscrepancies: any;
+    subtotal: number;
+    taxAmount: number;
+    hasManualTaxAmounts: boolean;
+    isDoubtResolved: boolean;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode?: string | null;
+    paymentMethodLabel?: string | null;
+    paymentMethodId?: string | null;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    extractedData?: any | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    legalEntity?: {
+      __typename?: 'BusinessPartnerPortalLegalEntity';
+      id: string;
+      rowId: number;
+      code: string;
+      externalId?: string | null;
+      name: string;
+      legalName?: string | null;
+      tin: string;
+      registrationNumber?: string | null;
+      addressLine1?: string | null;
+      addressLine2?: string | null;
+      city?: string | null;
+      postalCode?: string | null;
+      sendWithUnmatchedTaxes: boolean;
+      rowAmountTolerance: number;
+      totalAmountTolerance: number;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    fiscalPosition?: {
+      __typename?: 'FiscalPosition';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      description?: string | null;
+      isActive: boolean;
+    } | null;
+    state?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+      category?: {
+        __typename?: 'AutomationStateMachineCategory';
+        id: string;
+        code: string;
+        label: string;
+      } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
+    } | null;
+    paymentMethod?: {
+      __typename?: 'BusinessPartnerPortalPaymentMethod';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentMethodTypeEnum;
+      direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -21916,12 +21934,13 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -21982,7 +22001,8 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -21993,6 +22013,18 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22028,7 +22060,6 @@ export type BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -22070,6 +22101,9 @@ export type BusinessPartnerPortalPreviewPurchaseInvoiceHeaderQuery = {
     positions: Array<{
       __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPosition';
       id: string;
+      positionTotal: number;
+      discountPercent: number;
+      discountAmount: number;
       taxes: Array<{
         __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeaderPreviewPositionTax';
         id: string;
@@ -22149,12 +22183,13 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
     receivedDate?: string | null;
     dueDate?: string | null;
     stateId: string;
+    erpStatusId?: string | null;
     issues: Array<string>;
     stepTwoDiscrepancies: any;
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
+    isDoubtResolved: boolean;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -22176,6 +22211,8 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
       productCode?: string | null;
       quantity: number;
       unitPrice: number;
+      discountPercent: number;
+      discountAmount: number;
       positionTotal: number;
       taxes?: Array<{
         __typename?: 'BusinessPartnerPortalPurchaseInvoicePositionTax';
@@ -22254,7 +22291,8 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -22265,6 +22303,18 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
         code: string;
         label: string;
       } | null;
+    } | null;
+    erpStatus?: {
+      __typename?: 'AutomationStateMachineState';
+      id: string;
+      rowId: number;
+      code: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
+      color?: string | null;
+      isInitial: boolean;
+      isMinimum: boolean;
+      sort?: number | null;
     } | null;
     paymentMethod?: {
       __typename?: 'BusinessPartnerPortalPaymentMethod';
@@ -22300,7 +22350,6 @@ export type BusinessPartnerPortalSavePurchaseInvoiceHeaderMutation = {
       externalDocumentId?: string | null;
       externalCompanyCode?: string | null;
       externalProcessingStatus?: string | null;
-      ocrConfidenceScore?: number | null;
       ocrData?: any | null;
       sentForProcessingAt?: string | null;
       processedAt?: string | null;
@@ -22348,7 +22397,6 @@ export type BusinessPartnerPortalPurchaseInvoicePositionTaxFieldsFragment = {
     quantity: number;
     unitPrice: number;
     discountPercent: number;
-    discountAmount: number;
     subtotal: number;
     positionTotal: number;
     expenseCategory?: string | null;
@@ -22407,7 +22455,6 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionTaxesQuery = {
       quantity: number;
       unitPrice: number;
       discountPercent: number;
-      discountAmount: number;
       subtotal: number;
       positionTotal: number;
       expenseCategory?: string | null;
@@ -22457,7 +22504,6 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionTaxByIdQuery = {
       quantity: number;
       unitPrice: number;
       discountPercent: number;
-      discountAmount: number;
       subtotal: number;
       positionTotal: number;
       expenseCategory?: string | null;
@@ -22507,7 +22553,6 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionTaxQuery = {
       quantity: number;
       unitPrice: number;
       discountPercent: number;
-      discountAmount: number;
       subtotal: number;
       positionTotal: number;
       expenseCategory?: string | null;
@@ -22572,7 +22617,6 @@ export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -22657,7 +22701,6 @@ export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -22733,7 +22776,6 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -22809,7 +22851,6 @@ export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -22870,7 +22911,6 @@ export type BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldsFragment = {
     subtotal: number;
     taxAmount: number;
     hasManualTaxAmounts: boolean;
-    discountAmount: number;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -22949,7 +22989,6 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23019,7 +23058,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownByIdQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23089,7 +23127,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTaxBreakdownQuery = {
       subtotal: number;
       taxAmount: number;
       hasManualTaxAmounts: boolean;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23147,7 +23184,6 @@ export type BusinessPartnerPortalPurchaseInvoiceTraceFieldsFragment = {
     dueDate?: string | null;
     subtotal: number;
     taxAmount: number;
-    discountAmount: number;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -23209,7 +23245,6 @@ export type BusinessPartnerPortalGetPurchaseInvoiceTracesQuery = {
       dueDate?: string | null;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23262,7 +23297,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceByIdQuery = {
       dueDate?: string | null;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23315,7 +23349,6 @@ export type BusinessPartnerPortalFindPurchaseInvoiceTraceQuery = {
       dueDate?: string | null;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23349,7 +23382,6 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
   externalCompanyCode?: string | null;
   externalProcessingStatus?: string | null;
   purchaseInvoiceHeaderId?: string | null;
-  ocrConfidenceScore?: number | null;
   ocrData?: any | null;
   sentForProcessingAt?: string | null;
   processedAt?: string | null;
@@ -23429,7 +23461,6 @@ export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
     stateId: string;
     subtotal: number;
     taxAmount: number;
-    discountAmount: number;
     totalAmount: number;
     paidAmount: number;
     currencyCode?: string | null;
@@ -23480,7 +23511,6 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -23560,7 +23590,6 @@ export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23602,7 +23631,6 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -23682,7 +23710,6 @@ export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -23724,7 +23751,6 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -23804,248 +23830,6 @@ export type BusinessPartnerPortalFindSupplierDocumentQuery = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
-      totalAmount: number;
-      paidAmount: number;
-      currencyCode?: string | null;
-      paymentMethodLabel?: string | null;
-      paymentTermDays?: number | null;
-      notes?: string | null;
-      approvalNotes?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type BusinessPartnerPortalCreateSupplierDocumentMutationVariables = Exact<{
-  payload: BusinessPartnerPortalCreateSupplierDocumentInput;
-}>;
-
-export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalCreateSupplierDocument?: {
-    __typename?: 'BusinessPartnerPortalSupplierDocument';
-    rowId: number;
-    tenantId?: string | null;
-    businessPartnerId?: string | null;
-    legalEntityId?: string | null;
-    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
-    documentNumber?: string | null;
-    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
-    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
-    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
-    file?: any | null;
-    fileHash?: string | null;
-    supplierInvoiceNumber?: string | null;
-    supplierInvoiceDate?: string | null;
-    supplierInvoiceAmount?: number | null;
-    currencyCode?: string | null;
-    externalDocumentId?: string | null;
-    externalCompanyCode?: string | null;
-    externalProcessingStatus?: string | null;
-    purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
-    ocrData?: any | null;
-    sentForProcessingAt?: string | null;
-    processedAt?: string | null;
-    linkedAt?: string | null;
-    errorCode?: string | null;
-    errorMessage?: string | null;
-    retryCount: number;
-    lastRetryAt?: string | null;
-    notes?: string | null;
-    supplierNotes?: string | null;
-    rejectionNotes?: string | null;
-    isArchived: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    legalEntity?: {
-      __typename?: 'BusinessPartnerPortalLegalEntity';
-      id: string;
-      rowId: number;
-      code: string;
-      externalId?: string | null;
-      name: string;
-      legalName?: string | null;
-      tin: string;
-      registrationNumber?: string | null;
-      addressLine1?: string | null;
-      addressLine2?: string | null;
-      city?: string | null;
-      postalCode?: string | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    purchaseInvoiceHeader?: {
-      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
-      id: string;
-      rowId: number;
-      invoiceNumber: string;
-      supplierInvoiceNumber?: string | null;
-      externalId?: string | null;
-      supplierLegalName?: string | null;
-      supplierTin?: string | null;
-      supplierAddressLine1?: string | null;
-      supplierAddressLine2?: string | null;
-      supplierCity?: string | null;
-      supplierPostalCode?: string | null;
-      supplierProvince?: string | null;
-      supplierCountryCode?: string | null;
-      legalEntityLegalName?: string | null;
-      legalEntityTin?: string | null;
-      invoiceDate?: string | null;
-      registrationDate?: string | null;
-      receivedDate?: string | null;
-      dueDate?: string | null;
-      stateId: string;
-      subtotal: number;
-      taxAmount: number;
-      discountAmount: number;
-      totalAmount: number;
-      paidAmount: number;
-      currencyCode?: string | null;
-      paymentMethodLabel?: string | null;
-      paymentTermDays?: number | null;
-      notes?: string | null;
-      approvalNotes?: string | null;
-      meta?: any | null;
-    } | null;
-  } | null;
-};
-
-export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
-  __typename?: 'Mutation';
-  businessPartnerPortalUpdateSupplierDocumentById?: {
-    __typename?: 'BusinessPartnerPortalSupplierDocument';
-    rowId: number;
-    tenantId?: string | null;
-    businessPartnerId?: string | null;
-    legalEntityId?: string | null;
-    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
-    documentNumber?: string | null;
-    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
-    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
-    classification?: BusinessPartnerPortalSupplierDocumentClassificationEnum | null;
-    file?: any | null;
-    fileHash?: string | null;
-    supplierInvoiceNumber?: string | null;
-    supplierInvoiceDate?: string | null;
-    supplierInvoiceAmount?: number | null;
-    currencyCode?: string | null;
-    externalDocumentId?: string | null;
-    externalCompanyCode?: string | null;
-    externalProcessingStatus?: string | null;
-    purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
-    ocrData?: any | null;
-    sentForProcessingAt?: string | null;
-    processedAt?: string | null;
-    linkedAt?: string | null;
-    errorCode?: string | null;
-    errorMessage?: string | null;
-    retryCount: number;
-    lastRetryAt?: string | null;
-    notes?: string | null;
-    supplierNotes?: string | null;
-    rejectionNotes?: string | null;
-    isArchived: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    tenant?: {
-      __typename?: 'IamTenant';
-      id: string;
-      rowId: number;
-      name: string;
-      code?: string | null;
-      logo?: any | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    businessPartner?: {
-      __typename?: 'BusinessPartnerPortalBusinessPartner';
-      id: string;
-      rowId: number;
-      externalId?: string | null;
-      type: Array<string>;
-      tin?: string | null;
-      email?: string | null;
-      website?: string | null;
-      phone?: string | null;
-      phoneCountryPrefix?: string | null;
-      phoneSanitized?: string | null;
-      meta?: any | null;
-    } | null;
-    legalEntity?: {
-      __typename?: 'BusinessPartnerPortalLegalEntity';
-      id: string;
-      rowId: number;
-      code: string;
-      externalId?: string | null;
-      name: string;
-      legalName?: string | null;
-      tin: string;
-      registrationNumber?: string | null;
-      addressLine1?: string | null;
-      addressLine2?: string | null;
-      city?: string | null;
-      postalCode?: string | null;
-      isActive: boolean;
-      meta?: any | null;
-    } | null;
-    purchaseInvoiceHeader?: {
-      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
-      id: string;
-      rowId: number;
-      invoiceNumber: string;
-      supplierInvoiceNumber?: string | null;
-      externalId?: string | null;
-      supplierLegalName?: string | null;
-      supplierTin?: string | null;
-      supplierAddressLine1?: string | null;
-      supplierAddressLine2?: string | null;
-      supplierCity?: string | null;
-      supplierPostalCode?: string | null;
-      supplierProvince?: string | null;
-      supplierCountryCode?: string | null;
-      legalEntityLegalName?: string | null;
-      legalEntityTin?: string | null;
-      invoiceDate?: string | null;
-      registrationDate?: string | null;
-      receivedDate?: string | null;
-      dueDate?: string | null;
-      stateId: string;
-      subtotal: number;
-      taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -24086,7 +23870,6 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -24166,7 +23949,6 @@ export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -24222,7 +24004,6 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -24302,7 +24083,6 @@ export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -24342,7 +24122,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -24422,7 +24201,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -24462,7 +24240,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
     externalCompanyCode?: string | null;
     externalProcessingStatus?: string | null;
     purchaseInvoiceHeaderId?: string | null;
-    ocrConfidenceScore?: number | null;
     ocrData?: any | null;
     sentForProcessingAt?: string | null;
     processedAt?: string | null;
@@ -24542,7 +24319,6 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
       stateId: string;
       subtotal: number;
       taxAmount: number;
-      discountAmount: number;
       totalAmount: number;
       paidAmount: number;
       currencyCode?: string | null;
@@ -28398,7 +28174,8 @@ export type FixtureStatefulItemFieldsFragment = {
     id: string;
     rowId: number;
     code: string;
-    name: string;
+    nameI18n: any;
+    translatedLocales?: Array<string> | null;
     color?: string | null;
     isInitial: boolean;
     isMinimum: boolean;
@@ -28437,7 +28214,8 @@ export type FixtureGetStatefulItemsQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28467,7 +28245,8 @@ export type FixtureFindStatefulItemByIdQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28497,7 +28276,8 @@ export type FixtureFindStatefulItemQuery = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28525,7 +28305,8 @@ export type FixtureCreateStatefulItemMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28554,7 +28335,8 @@ export type FixtureUpdateStatefulItemByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28583,7 +28365,8 @@ export type FixtureDeleteStatefulItemByIdMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28611,7 +28394,8 @@ export type FixtureTransitionStatefulItemMutation = {
       id: string;
       rowId: number;
       code: string;
-      name: string;
+      nameI18n: any;
+      translatedLocales?: Array<string> | null;
       color?: string | null;
       isInitial: boolean;
       isMinimum: boolean;
@@ -28848,6 +28632,7 @@ export type IamAccountFieldsFragment = {
   dApplicationCodes: Array<string>;
   dPermissions: any;
   dTenants: Array<string>;
+  dAncestorTenants: Array<string>;
   hasAddChildTenants: boolean;
   meta?: any | null;
   managedBy?: string | null;
@@ -28937,6 +28722,7 @@ export type IamGetAccountsQuery = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29017,6 +28803,7 @@ export type IamFindAccountByIdQuery = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29095,6 +28882,7 @@ export type IamCreateAccountMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29174,6 +28962,7 @@ export type IamUpdateAccountByIdMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29253,6 +29042,7 @@ export type IamDeleteAccountByIdMutation = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -29322,6 +29112,7 @@ export type IamMeAccountQuery = {
     email?: string | null;
     username: string;
     dPermissions: any;
+    tenants?: Array<{ __typename?: 'IamTenant'; id: string; name: string } | null> | null;
     user?: {
       __typename?: 'IamUser';
       id: string;
@@ -29873,6 +29664,7 @@ export type IamRoleAccountFieldsFragment = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -30205,6 +29997,7 @@ export type IamTenantAccountFieldsFragment = {
     dApplicationCodes: Array<string>;
     dPermissions: any;
     dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
     hasAddChildTenants: boolean;
     meta?: any | null;
     managedBy?: string | null;
@@ -30794,7 +30587,6 @@ export type OAuthApplicationFieldsFragment = {
   code: string;
   name: string;
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-  isMaster: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
   clients?: Array<{
@@ -30837,7 +30629,6 @@ export type OAuthGetApplicationsQuery = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -30871,7 +30662,6 @@ export type OAuthFindApplicationByIdQuery = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -30903,7 +30693,6 @@ export type OAuthCreateApplicationMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -30936,7 +30725,6 @@ export type OAuthUpdateApplicationByIdMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -30969,7 +30757,6 @@ export type OAuthDeleteApplicationByIdMutation = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
     clients?: Array<{
@@ -31068,81 +30855,6 @@ export type OAuthFindAuthorizationCodeByIdQuery = {
   } | null;
 };
 
-export type OAuthCreateAuthorizationCodeMutationVariables = Exact<{
-  payload: OAuthCreateAuthorizationCodeInput;
-}>;
-
-export type OAuthCreateAuthorizationCodeMutation = {
-  __typename?: 'Mutation';
-  oAuthCreateAuthorizationCode?: {
-    __typename?: 'OAuthAuthorizationCode';
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null;
-};
-
-export type OAuthUpdateAuthorizationCodeByIdMutationVariables = Exact<{
-  payload: OAuthUpdateAuthorizationCodeByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type OAuthUpdateAuthorizationCodeByIdMutation = {
-  __typename?: 'Mutation';
-  oAuthUpdateAuthorizationCodeById?: {
-    __typename?: 'OAuthAuthorizationCode';
-    rowId: number;
-    code: string;
-    clientId: string;
-    accountId: string;
-    redirectUri: string;
-    scopes?: any | null;
-    codeChallenge?: string | null;
-    codeChallengeMethod?: string | null;
-    expiresAt: string;
-    isUsed: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    client?: {
-      __typename?: 'OAuthClient';
-      id: string;
-      rowId: number;
-      grantType: OAuthClientGrantTypeEnum;
-      scopeOptions?: Array<string> | null;
-      name: string;
-      isMaster: boolean;
-      authUrl?: string | null;
-      redirect?: string | null;
-      accessTokenLifetimeSeconds?: number | null;
-      refreshTokenLifetimeSeconds?: number | null;
-      isActive: boolean;
-    } | null;
-  } | null;
-};
-
 export type OAuthDeleteAuthorizationCodeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
@@ -31202,7 +30914,6 @@ export type OAuthClientFieldsFragment = {
     code: string;
     name: string;
     tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-    isMaster: boolean;
   } | null> | null;
 };
 
@@ -31245,7 +30956,6 @@ export type OAuthGetClientsQuery = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null>;
 };
@@ -31279,7 +30989,6 @@ export type OAuthFindClientByIdQuery = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -31311,7 +31020,6 @@ export type OAuthCreateClientMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -31344,7 +31052,6 @@ export type OAuthUpdateClientByIdMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -31377,7 +31084,6 @@ export type OAuthDeleteClientByIdMutation = {
       code: string;
       name: string;
       tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
-      isMaster: boolean;
     } | null> | null;
   } | null;
 };
@@ -31568,2972 +31274,6 @@ export type OAuthGetRecentAccessTokensQuery = {
     expiresAt?: string | null;
     createdAt?: string | null;
   } | null>;
-};
-
-export type ProductionPlanningEquipmentFormatFieldsFragment = {
-  __typename?: 'ProductionPlanningEquipmentFormat';
-  rowId: number;
-  name: string;
-  equipmentId: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  equipment?: {
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-  } | null;
-};
-
-export type ProductionPlanningPaginateEquipmentFormatsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateEquipmentFormatsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetEquipmentFormatsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetEquipmentFormatsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    id: string;
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindEquipmentFormatByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentFormatByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    id: string;
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningFindEquipmentFormatQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentFormatQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    id: string;
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateEquipmentFormatMutationVariables = Exact<{
-  payload: ProductionPlanningCreateEquipmentFormatInput;
-}>;
-
-export type ProductionPlanningCreateEquipmentFormatMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateEquipmentFormat?: {
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateEquipmentFormatByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateEquipmentFormatByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateEquipmentFormatById?: {
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteEquipmentFormatByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteEquipmentFormatByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteEquipmentFormatById?: {
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    rowId: number;
-    name: string;
-    equipmentId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningEquipmentProcessFieldsFragment = {
-  __typename?: 'ProductionPlanningEquipmentProcess';
-  equipment?: {
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-  } | null;
-  process?: {
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-  } | null;
-};
-
-export type ProductionPlanningPaginateEquipmentsProcessesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateEquipmentsProcessesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetEquipmentsProcessesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetEquipmentsProcessesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipmentId: string;
-    processId: string;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindEquipmentProcessByIdQueryVariables = Exact<{
-  equipmentId?: InputMaybe<Scalars['ID']['input']>;
-  processId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentProcessByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipmentId: string;
-    processId: string;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningFindEquipmentProcessQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentProcessQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipmentId: string;
-    processId: string;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateEquipmentProcessMutationVariables = Exact<{
-  payload: ProductionPlanningCreateEquipmentProcessInput;
-}>;
-
-export type ProductionPlanningCreateEquipmentProcessMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateEquipmentProcess?: {
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateEquipmentsProcessesMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>>
-    | InputMaybe<ProductionPlanningCreateEquipmentProcessInput>;
-}>;
-
-export type ProductionPlanningCreateEquipmentsProcessesMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateEquipmentsProcesses: boolean;
-};
-
-export type ProductionPlanningUpdateEquipmentProcessByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateEquipmentProcessByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateEquipmentProcessById?: {
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteEquipmentProcessByIdMutationVariables = Exact<{
-  equipmentId: Scalars['ID']['input'];
-  processId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteEquipmentProcessByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteEquipmentProcessById?: {
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteEquipmentsProcessesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteEquipmentsProcessesMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteEquipmentsProcesses: Array<{
-    __typename?: 'ProductionPlanningEquipmentProcess';
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningEquipmentFieldsFragment = {
-  __typename?: 'ProductionPlanningEquipment';
-  rowId: number;
-  name: string;
-  type: ProductionPlanningEquipmentTypeEnum;
-  productionCenterId: string;
-  roomId?: string | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  processes?: Array<{
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-  } | null> | null;
-  productionCenter?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-  } | null;
-  room?: { __typename?: 'ProductionPlanningRoom'; id: string; rowId: number; name: string } | null;
-  equipmentFormats?: Array<{
-    __typename?: 'ProductionPlanningEquipmentFormat';
-    id: string;
-    rowId: number;
-    name: string;
-  } | null> | null;
-};
-
-export type ProductionPlanningPaginateEquipmentsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateEquipmentsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetEquipmentsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetEquipmentsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindEquipmentByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningFindEquipmentQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindEquipmentQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateEquipmentMutationVariables = Exact<{
-  payload: ProductionPlanningCreateEquipmentInput;
-}>;
-
-export type ProductionPlanningCreateEquipmentMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateEquipment?: {
-    __typename?: 'ProductionPlanningEquipment';
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateEquipmentByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateEquipmentByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateEquipmentByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateEquipmentById?: {
-    __typename?: 'ProductionPlanningEquipment';
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteEquipmentByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteEquipmentByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteEquipmentById?: {
-    __typename?: 'ProductionPlanningEquipment';
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-    productionCenterId: string;
-    roomId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    processes?: Array<{
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null> | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipmentFormats?: Array<{
-      __typename?: 'ProductionPlanningEquipmentFormat';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningIssueTypeFieldsFragment = {
-  __typename?: 'ProductionPlanningIssueType';
-  rowId: number;
-  name: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-};
-
-export type ProductionPlanningPaginateIssueTypesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateIssueTypesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetIssueTypesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetIssueTypesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningIssueType';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindIssueTypeByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindIssueTypeByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningIssueType';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningFindIssueTypeQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindIssueTypeQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningIssueType';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateIssueTypeMutationVariables = Exact<{
-  payload: ProductionPlanningCreateIssueTypeInput;
-}>;
-
-export type ProductionPlanningCreateIssueTypeMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateIssueType?: {
-    __typename?: 'ProductionPlanningIssueType';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateIssueTypeByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateIssueTypeByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateIssueTypeByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateIssueTypeById?: {
-    __typename?: 'ProductionPlanningIssueType';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteIssueTypeByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteIssueTypeByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteIssueTypeById?: {
-    __typename?: 'ProductionPlanningIssueType';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningGetPositionsForPlannerQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetPositionsForPlannerQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    id: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    batch?: string | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    productionOrderHeaderId: string;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      username: string;
-      email?: string | null;
-      user?: { __typename?: 'IamUser'; name: string; surname?: string | null } | null;
-    } | null> | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      productionCenterId: string;
-      totalEstimatedWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      estimatedEndDate?: string | null;
-      productionCenter?: {
-        __typename?: 'ProductionPlanningProductionCenter';
-        id: string;
-        name: string;
-      } | null;
-      product?: {
-        __typename?: 'ProductionPlanningProduct';
-        id: string;
-        name: string;
-        reference: string;
-      } | null;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type ProductionPlanningGetOperatorAccountsForPlannerQuery = {
-  __typename?: 'Query';
-  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{
-    __typename?: 'ProductionPlanningOperatorAccount';
-    id: string;
-    username: string;
-    email?: string | null;
-    name?: string | null;
-    surname?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningProcessFieldsFragment = {
-  __typename?: 'ProductionPlanningProcess';
-  rowId: number;
-  name: string;
-  isWeightRequired: boolean;
-  isEquipmentRequired: boolean;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-};
-
-export type ProductionPlanningPaginateProcessesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProcessesQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProcessesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProcessesQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProcessByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProcessByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProcessQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProcessQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProcessMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProcessInput;
-}>;
-
-export type ProductionPlanningCreateProcessMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProcess?: {
-    __typename?: 'ProductionPlanningProcess';
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProcessesMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<ProductionPlanningCreateProcessInput>>
-    | InputMaybe<ProductionPlanningCreateProcessInput>;
-}>;
-
-export type ProductionPlanningCreateProcessesMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProcesses: boolean;
-};
-
-export type ProductionPlanningUpdateProcessByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProcessByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProcessByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProcessById?: {
-    __typename?: 'ProductionPlanningProcess';
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProcessByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProcessByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProcessById?: {
-    __typename?: 'ProductionPlanningProcess';
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningProductFieldsFragment = {
-  __typename?: 'ProductionPlanningProduct';
-  rowId: number;
-  name: string;
-  reference: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-};
-
-export type ProductionPlanningPaginateProductsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProductsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProductsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProductsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProduct';
-    id: string;
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProductByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProduct';
-    id: string;
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProductQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProduct';
-    id: string;
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProductInput;
-}>;
-
-export type ProductionPlanningCreateProductMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProduct?: {
-    __typename?: 'ProductionPlanningProduct';
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateProductByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProductByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProductById?: {
-    __typename?: 'ProductionPlanningProduct';
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProductByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProductByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProductById?: {
-    __typename?: 'ProductionPlanningProduct';
-    rowId: number;
-    name: string;
-    reference: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningProductionCenterFieldsFragment = {
-  __typename?: 'ProductionPlanningProductionCenter';
-  rowId: number;
-  name: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-};
-
-export type ProductionPlanningPaginateProductionCentersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProductionCentersQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProductionCentersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProductionCentersQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProductionCenterByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionCenterByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProductionCenterQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionCenterQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductionCenterMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProductionCenterInput;
-}>;
-
-export type ProductionPlanningCreateProductionCenterMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProductionCenter?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateProductionCenterByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductionCenterByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProductionCenterByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProductionCenterById?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProductionCenterByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProductionCenterByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProductionCenterById?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    rowId: number;
-    name: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ProductionPlanningProductionOrderHeaderFieldsFragment = {
-  __typename?: 'ProductionPlanningProductionOrderHeader';
-  rowId: number;
-  productionCenterId: string;
-  code?: string | null;
-  status: ProductionPlanningProductionOrderHeaderStatusEnum;
-  productId: string;
-  estimatedStartDate?: string | null;
-  estimatedEndDate?: string | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  totalEstimatedWeight?: number | null;
-  totalWeight?: number | null;
-  totalProcessedWeight?: number | null;
-  totalDuration?: number | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  productionCenter?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-  } | null;
-  product?: {
-    __typename?: 'ProductionPlanningProduct';
-    id: string;
-    rowId: number;
-    name: string;
-    reference: string;
-  } | null;
-};
-
-export type ProductionPlanningPaginateProductionOrderHeadersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProductionOrderHeadersQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProductionOrderHeadersQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProductionOrderHeadersQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    id: string;
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProductionOrderHeaderByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderHeaderByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    id: string;
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProductionOrderHeaderQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderHeaderQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    id: string;
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductionOrderHeaderMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProductionOrderHeaderInput;
-}>;
-
-export type ProductionPlanningCreateProductionOrderHeaderMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProductionOrderHeader?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProductionOrderHeaderByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProductionOrderHeaderById?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProductionOrderHeaderByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProductionOrderHeaderByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProductionOrderHeaderById?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    rowId: number;
-    productionCenterId: string;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    productId: string;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    product?: {
-      __typename?: 'ProductionPlanningProduct';
-      id: string;
-      rowId: number;
-      name: string;
-      reference: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningProvisionProductionOrderHeaderMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-export type ProductionPlanningProvisionProductionOrderHeaderMutation = {
-  __typename?: 'Mutation';
-  productionPlanningProvisionProductionOrderHeader: boolean;
-};
-
-export type ProductionPlanningProductionOrderPositionEventFieldsFragment = {
-  __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-  rowId: number;
-  productionOrderPositionId: string;
-  accountId?: string | null;
-  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-  processId: string;
-  roomId?: string | null;
-  equipmentId?: string | null;
-  startAt?: string | null;
-  endAt?: string | null;
-  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-  issueTypeId?: string | null;
-  totalDuration?: number | null;
-  observations?: string | null;
-  totalWeight?: number | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  productionOrderPosition?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    id: string;
-    rowId: number;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    productionOrderHeaderId: string;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-    } | null;
-  } | null;
-  account?: {
-    __typename?: 'IamAccount';
-    id: string;
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    meta?: any | null;
-  } | null;
-  process?: {
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    rowId: number;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-  } | null;
-  room?: { __typename?: 'ProductionPlanningRoom'; id: string; rowId: number; name: string } | null;
-  equipment?: {
-    __typename?: 'ProductionPlanningEquipment';
-    id: string;
-    rowId: number;
-    name: string;
-    type: ProductionPlanningEquipmentTypeEnum;
-  } | null;
-  issueType?: {
-    __typename?: 'ProductionPlanningIssueType';
-    id: string;
-    rowId: number;
-    name: string;
-  } | null;
-};
-
-export type ProductionPlanningPaginateProductionOrderPositionEventsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProductionOrderPositionEventsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProductionOrderPositionEventsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProductionOrderPositionEventsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    id: string;
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProductionOrderPositionEventByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderPositionEventByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    id: string;
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProductionOrderPositionEventQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderPositionEventQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    id: string;
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductionOrderPositionEventMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProductionOrderPositionEventInput;
-}>;
-
-export type ProductionPlanningCreateProductionOrderPositionEventMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProductionOrderPositionEvent?: {
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProductionOrderPositionEventById?: {
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProductionOrderPositionEventById?: {
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery = {
-  __typename?: 'Query';
-  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<{
-    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
-    rowId: number;
-    productionOrderPositionId: string;
-    accountId?: string | null;
-    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
-    processId: string;
-    roomId?: string | null;
-    equipmentId?: string | null;
-    startAt?: string | null;
-    endAt?: string | null;
-    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
-    issueTypeId?: string | null;
-    totalDuration?: number | null;
-    observations?: string | null;
-    totalWeight?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderPosition?: {
-      __typename?: 'ProductionPlanningProductionOrderPosition';
-      id: string;
-      rowId: number;
-      status: ProductionPlanningProductionOrderPositionStatusEnum;
-      code?: string | null;
-      batch?: string | null;
-      roomIds?: Array<string> | null;
-      equipments?: any | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionOrderHeaderId: string;
-      productionOrderHeader?: {
-        __typename?: 'ProductionPlanningProductionOrderHeader';
-        id: string;
-        product?: { __typename?: 'ProductionPlanningProduct'; id: string; name: string } | null;
-      } | null;
-    } | null;
-    account?: {
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      meta?: any | null;
-    } | null;
-    process?: {
-      __typename?: 'ProductionPlanningProcess';
-      id: string;
-      rowId: number;
-      name: string;
-      isWeightRequired: boolean;
-      isEquipmentRequired: boolean;
-    } | null;
-    room?: {
-      __typename?: 'ProductionPlanningRoom';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-    equipment?: {
-      __typename?: 'ProductionPlanningEquipment';
-      id: string;
-      rowId: number;
-      name: string;
-      type: ProductionPlanningEquipmentTypeEnum;
-    } | null;
-    issueType?: {
-      __typename?: 'ProductionPlanningIssueType';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables =
-  Exact<{
-    payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
-    constraint?: InputMaybe<QueryStatementInput>;
-  }>;
-
-export type ProductionPlanningFinishProductionProductionOrderPositionEventMutation = {
-  __typename?: 'Mutation';
-  productionPlanningFinishProductionProductionOrderPositionEvent: boolean;
-};
-
-export type ProductionPlanningProductionOrderPositionFieldsFragment = {
-  __typename?: 'ProductionPlanningProductionOrderPosition';
-  rowId: number;
-  productionOrderHeaderId: string;
-  status: ProductionPlanningProductionOrderPositionStatusEnum;
-  code?: string | null;
-  batch?: string | null;
-  roomIds?: Array<string> | null;
-  equipments?: any | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  totalEstimatedWeight?: number | null;
-  totalWeight?: number | null;
-  totalProcessedWeight?: number | null;
-  totalDuration?: number | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  productionOrderHeader?: {
-    __typename?: 'ProductionPlanningProductionOrderHeader';
-    id: string;
-    rowId: number;
-    code?: string | null;
-    status: ProductionPlanningProductionOrderHeaderStatusEnum;
-    estimatedStartDate?: string | null;
-    estimatedEndDate?: string | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    productionCenterId: string;
-  } | null;
-  accounts?: Array<{
-    __typename?: 'IamAccount';
-    id: string;
-    rowId: number;
-    type: IamAccountTypeEnum;
-    code?: string | null;
-    email?: string | null;
-    username: string;
-    isActive: boolean;
-    tags?: Array<string> | null;
-    scopes?: Array<string> | null;
-    dApplicationCodes: Array<string>;
-    dPermissions: any;
-    dTenants: Array<string>;
-    hasAddChildTenants: boolean;
-    meta?: any | null;
-  } | null> | null;
-};
-
-export type ProductionPlanningPaginateProductionOrderPositionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateProductionOrderPositionsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetProductionOrderPositionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetProductionOrderPositionsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    id: string;
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindProductionOrderPositionByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderPositionByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    id: string;
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningFindProductionOrderPositionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindProductionOrderPositionQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    id: string;
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductionOrderPositionMutationVariables = Exact<{
-  payload: ProductionPlanningCreateProductionOrderPositionInput;
-}>;
-
-export type ProductionPlanningCreateProductionOrderPositionMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProductionOrderPosition?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateProductionOrderPositionsMutationVariables = Exact<{
-  payload:
-    | Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>>
-    | InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>;
-}>;
-
-export type ProductionPlanningCreateProductionOrderPositionsMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateProductionOrderPositions: boolean;
-};
-
-export type ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateProductionOrderPositionByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateProductionOrderPositionById?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteProductionOrderPositionByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteProductionOrderPositionByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteProductionOrderPositionById?: {
-    __typename?: 'ProductionPlanningProductionOrderPosition';
-    rowId: number;
-    productionOrderHeaderId: string;
-    status: ProductionPlanningProductionOrderPositionStatusEnum;
-    code?: string | null;
-    batch?: string | null;
-    roomIds?: Array<string> | null;
-    equipments?: any | null;
-    startDate?: string | null;
-    endDate?: string | null;
-    totalEstimatedWeight?: number | null;
-    totalWeight?: number | null;
-    totalProcessedWeight?: number | null;
-    totalDuration?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionOrderHeader?: {
-      __typename?: 'ProductionPlanningProductionOrderHeader';
-      id: string;
-      rowId: number;
-      code?: string | null;
-      status: ProductionPlanningProductionOrderHeaderStatusEnum;
-      estimatedStartDate?: string | null;
-      estimatedEndDate?: string | null;
-      startDate?: string | null;
-      endDate?: string | null;
-      totalEstimatedWeight?: number | null;
-      totalWeight?: number | null;
-      totalProcessedWeight?: number | null;
-      totalDuration?: number | null;
-      productionCenterId: string;
-    } | null;
-    accounts?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ProductionPlanningGetProcessesProductionOrderPositionQueryVariables = Exact<{
-  productionOrderPositionId: Scalars['ID']['input'];
-}>;
-
-export type ProductionPlanningGetProcessesProductionOrderPositionQuery = {
-  __typename?: 'Query';
-  productionPlanningGetProcessesProductionOrderPosition: Array<{
-    __typename?: 'ProductionPlanningProcess';
-    id: string;
-    name: string;
-    isWeightRequired: boolean;
-    isEquipmentRequired: boolean;
-  } | null>;
-};
-
-export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQueryVariables = Exact<{
-  [key: string]: never;
-}>;
-
-export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery = {
-  __typename?: 'Query';
-  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{
-    __typename?: 'ProductionPlanningOperatorAccount';
-    id: string;
-    username: string;
-    email?: string | null;
-    name?: string | null;
-    surname?: string | null;
-  } | null>;
-};
-
-export type ProductionPlanningCloseProductionOrderPositionMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-export type ProductionPlanningCloseProductionOrderPositionMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCloseProductionOrderPosition: boolean;
-};
-
-export type ProductionPlanningRoomFieldsFragment = {
-  __typename?: 'ProductionPlanningRoom';
-  rowId: number;
-  name: string;
-  productionCenterId: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  productionCenter?: {
-    __typename?: 'ProductionPlanningProductionCenter';
-    id: string;
-    rowId: number;
-    name: string;
-  } | null;
-};
-
-export type ProductionPlanningPaginateRoomsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningPaginateRoomsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ProductionPlanningGetRoomsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningGetRoomsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ProductionPlanningRoom';
-    id: string;
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null>;
-};
-
-export type ProductionPlanningFindRoomByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindRoomByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningRoom';
-    id: string;
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningFindRoomQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningFindRoomQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ProductionPlanningRoom';
-    id: string;
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningCreateRoomMutationVariables = Exact<{
-  payload: ProductionPlanningCreateRoomInput;
-}>;
-
-export type ProductionPlanningCreateRoomMutation = {
-  __typename?: 'Mutation';
-  productionPlanningCreateRoom?: {
-    __typename?: 'ProductionPlanningRoom';
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningUpdateRoomByIdMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateRoomByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningUpdateRoomByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningUpdateRoomById?: {
-    __typename?: 'ProductionPlanningRoom';
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
-};
-
-export type ProductionPlanningDeleteRoomByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ProductionPlanningDeleteRoomByIdMutation = {
-  __typename?: 'Mutation';
-  productionPlanningDeleteRoomById?: {
-    __typename?: 'ProductionPlanningRoom';
-    rowId: number;
-    name: string;
-    productionCenterId: string;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    productionCenter?: {
-      __typename?: 'ProductionPlanningProductionCenter';
-      id: string;
-      rowId: number;
-      name: string;
-    } | null;
-  } | null;
 };
 
 export type QueueManagerGetQueueLoadQueryVariables = Exact<{ [key: string]: never }>;
@@ -34982,57 +31722,6 @@ export type ReportingFindReportQuery = {
   object?: {
     __typename?: 'ReportingReport';
     id: string;
-    rowId: number;
-    definitionKey: string;
-    name: string;
-    description?: string | null;
-    categoryId: string;
-    owner?: string | null;
-    updateFrequency?: string | null;
-    selection: any;
-    isSystem: boolean;
-    accountId?: string | null;
-    visibility: string;
-    tenantId?: string | null;
-    lastRunAt?: string | null;
-    lastRowCount?: number | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-    category?: {
-      __typename?: 'ReportingReportCategory';
-      id: string;
-      rowId: number;
-      name: string;
-      color: string;
-    } | null;
-    favorites?: Array<{
-      __typename?: 'IamAccount';
-      id: string;
-      rowId: number;
-      type: IamAccountTypeEnum;
-      code?: string | null;
-      email?: string | null;
-      username: string;
-      isActive: boolean;
-      tags?: Array<string> | null;
-      scopes?: Array<string> | null;
-      dApplicationCodes: Array<string>;
-      dPermissions: any;
-      dTenants: Array<string>;
-      hasAddChildTenants: boolean;
-      meta?: any | null;
-    } | null> | null;
-  } | null;
-};
-
-export type ReportingCreateReportMutationVariables = Exact<{
-  payload: ReportingCreateReportInput;
-}>;
-
-export type ReportingCreateReportMutation = {
-  __typename?: 'Mutation';
-  reportingCreateReport?: {
-    __typename?: 'ReportingReport';
     rowId: number;
     definitionKey: string;
     name: string;
@@ -36349,6 +33038,553 @@ export type SapIntegrationDeleteSapSyncStatesMutation = {
   } | null>;
 };
 
+export type ToolsAssistantConversationFieldsFragment = {
+  __typename?: 'ToolsAssistantConversation';
+  rowId: number;
+  accountId: string;
+  accountUsername?: string | null;
+  conversationId: string;
+  lang: string;
+  question: string;
+  answer: string;
+  coverage: ToolsAssistantConversationCoverageEnum;
+  sentSectionIds: Array<string>;
+  citedSectionIds: Array<string>;
+  inputTokens: number;
+  outputTokens: number;
+  model?: string | null;
+  modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+  estimatedCost?: number | null;
+  offeredActionIds: Array<string>;
+  openedActionId?: string | null;
+  isTourCompleted: boolean;
+  feedback?: ToolsAssistantConversationFeedbackEnum | null;
+  feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateAssistantConversationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantConversationsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantConversationsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantConversationsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantConversationByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantConversationByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindAssistantConversationQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantConversationQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantConversation';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    conversationId: string;
+    lang: string;
+    question: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    sentSectionIds: Array<string>;
+    citedSectionIds: Array<string>;
+    inputTokens: number;
+    outputTokens: number;
+    model?: string | null;
+    modelHosting?: ToolsAssistantConversationModelHostingEnum | null;
+    estimatedCost?: number | null;
+    offeredActionIds: Array<string>;
+    openedActionId?: string | null;
+    isTourCompleted: boolean;
+    feedback?: ToolsAssistantConversationFeedbackEnum | null;
+    feedbackReason?: ToolsAssistantConversationFeedbackReasonEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsRateAssistantAnswerAssistantConversationMutationVariables = Exact<{
+  payload: ToolsRateAssistantAnswerInput;
+}>;
+
+export type ToolsRateAssistantAnswerAssistantConversationMutation = {
+  __typename?: 'Mutation';
+  toolsRateAssistantAnswerAssistantConversation: boolean;
+};
+
+export type ToolsReportAssistantActionAssistantConversationMutationVariables = Exact<{
+  payload: ToolsReportAssistantActionInput;
+}>;
+
+export type ToolsReportAssistantActionAssistantConversationMutation = {
+  __typename?: 'Mutation';
+  toolsReportAssistantActionAssistantConversation: boolean;
+};
+
+export type ToolsAssistantUsagePolicyFieldsFragment = {
+  __typename?: 'ToolsAssistantUsagePolicy';
+  rowId: number;
+  roleId: string;
+  monthlyTokenLimit: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  role?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null;
+};
+
+export type ToolsPaginateAssistantUsagePoliciesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantUsagePoliciesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantUsagePoliciesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantUsagePoliciesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantUsagePolicyByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsagePolicyByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsFindAssistantUsagePolicyQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsagePolicyQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    id: string;
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsCreateAssistantUsagePolicyMutationVariables = Exact<{
+  payload: ToolsCreateAssistantUsagePolicyInput;
+}>;
+
+export type ToolsCreateAssistantUsagePolicyMutation = {
+  __typename?: 'Mutation';
+  toolsCreateAssistantUsagePolicy?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsCreateAssistantUsagePoliciesMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<ToolsCreateAssistantUsagePolicyInput>>
+    | InputMaybe<ToolsCreateAssistantUsagePolicyInput>;
+}>;
+
+export type ToolsCreateAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsCreateAssistantUsagePolicies: boolean;
+};
+
+export type ToolsUpdateAssistantUsagePolicyByIdMutationVariables = Exact<{
+  payload: ToolsUpdateAssistantUsagePolicyByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateAssistantUsagePolicyByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateAssistantUsagePolicyById?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsUpdateAssistantUsagePoliciesMutationVariables = Exact<{
+  payload: ToolsUpdateAssistantUsagePoliciesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateAssistantUsagePolicies: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsDeleteAssistantUsagePolicyByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteAssistantUsagePolicyByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteAssistantUsagePolicyById?: {
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
+
+export type ToolsDeleteAssistantUsagePoliciesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteAssistantUsagePoliciesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteAssistantUsagePolicies: Array<{
+    __typename?: 'ToolsAssistantUsagePolicy';
+    rowId: number;
+    roleId: string;
+    monthlyTokenLimit: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
+
+export type ToolsAssistantUsageFieldsFragment = {
+  __typename?: 'ToolsAssistantUsage';
+  rowId: number;
+  accountId: string;
+  accountUsername?: string | null;
+  period: string;
+  inputTokens: number;
+  outputTokens: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateAssistantUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateAssistantUsagesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetAssistantUsagesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetAssistantUsagesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindAssistantUsageByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsageByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindAssistantUsageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindAssistantUsageQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsAssistantUsage';
+    id: string;
+    rowId: number;
+    accountId: string;
+    accountUsername?: string | null;
+    period: string;
+    inputTokens: number;
+    outputTokens: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsGetAssistantStatusAssistantUsageQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ToolsGetAssistantStatusAssistantUsageQuery = {
+  __typename?: 'Query';
+  toolsGetAssistantStatusAssistantUsage: {
+    __typename?: 'ToolsAssistantStatus';
+    isAvailable: boolean;
+    isPushToTalkEnabled: boolean;
+    isHandsFreeEnabled: boolean;
+  };
+};
+
+export type ToolsAskAssistantAssistantUsageMutationVariables = Exact<{
+  payload: ToolsAskAssistantInput;
+}>;
+
+export type ToolsAskAssistantAssistantUsageMutation = {
+  __typename?: 'Mutation';
+  toolsAskAssistantAssistantUsage: {
+    __typename?: 'ToolsAssistantAnswer';
+    turnId: string;
+    answer: string;
+    coverage: ToolsAssistantConversationCoverageEnum;
+    focusField?: string | null;
+    citations: Array<{
+      __typename?: 'ToolsAssistantCitation';
+      sectionId: string;
+      chapterId: string;
+      title: string;
+    }>;
+    actions: Array<{
+      __typename?: 'ToolsAssistantAction';
+      actionId: string;
+      label: string;
+      route: string;
+      kind: string;
+      tourId?: string | null;
+      detailMode?: string | null;
+      prefill: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
+    }>;
+    formWrites: Array<{ __typename?: 'ToolsAssistantFieldValue'; field: string; value: string }>;
+  };
+};
+
 export type ToolsCustomFieldDefinitionFieldsFragment = {
   __typename?: 'ToolsCustomFieldDefinition';
   rowId: number;
@@ -37305,6 +34541,194 @@ export type ToolsDeleteCustomFieldOptionsMutation = {
   } | null>;
 };
 
+export type ToolsFileStorageFieldsFragment = {
+  __typename?: 'ToolsFileStorage';
+  rowId: number;
+  name: string;
+  provider: ToolsFileStorageProviderEnum;
+  status: ToolsFileStorageStatusEnum;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateFileStoragesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateFileStoragesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetFileStoragesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetFileStoragesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindFileStorageByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindFileStorageByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindFileStorageQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindFileStorageQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsFileStorage';
+    id: string;
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsCreateFileStorageMutationVariables = Exact<{
+  payload: ToolsCreateFileStorageInput;
+}>;
+
+export type ToolsCreateFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsCreateFileStorage?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsUpdateFileStorageByIdMutationVariables = Exact<{
+  payload: ToolsUpdateFileStorageByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsUpdateFileStorageByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateFileStorageById?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteFileStorageByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteFileStorageByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteFileStorageById?: {
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsDeleteFileStoragesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsDeleteFileStoragesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteFileStorages: Array<{
+    __typename?: 'ToolsFileStorage';
+    rowId: number;
+    name: string;
+    provider: ToolsFileStorageProviderEnum;
+    status: ToolsFileStorageStatusEnum;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsGetSecretTemplateFileStorageQueryVariables = Exact<{
+  provider: Scalars['GraphQLString']['input'];
+}>;
+
+export type ToolsGetSecretTemplateFileStorageQuery = {
+  __typename?: 'Query';
+  toolsGetSecretTemplateFileStorage: {
+    __typename?: 'ToolsFileStorageSecretTemplate';
+    template: string;
+  };
+};
+
+export type ToolsTestConnectionFileStorageMutationVariables = Exact<{
+  payload: ToolsTestConnectionFileStorageInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestConnectionFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsTestConnectionFileStorage: {
+    __typename?: 'ToolsFileStorageConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestUnsavedConnectionFileStorageMutationVariables = Exact<{
+  payload: ToolsTestUnsavedConnectionFileStorageInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedConnectionFileStorageMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedConnectionFileStorage: {
+    __typename?: 'ToolsFileStorageConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
 export type ToolsKeyValueFieldsFragment = {
   __typename?: 'ToolsKeyValue';
   rowId: number;
@@ -37698,6 +35122,34 @@ export type ToolsTestOutboundConnectionMailboxMutationVariables = Exact<{
 export type ToolsTestOutboundConnectionMailboxMutation = {
   __typename?: 'Mutation';
   toolsTestOutboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestUnsavedInboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestUnsavedInboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedInboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedInboundConnectionMailbox: {
+    __typename?: 'ToolsMailboxConnectionTestResult';
+    success: boolean;
+    errorCode?: string | null;
+  };
+};
+
+export type ToolsTestUnsavedOutboundConnectionMailboxMutationVariables = Exact<{
+  payload: ToolsTestUnsavedOutboundConnectionMailboxInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsTestUnsavedOutboundConnectionMailboxMutation = {
+  __typename?: 'Mutation';
+  toolsTestUnsavedOutboundConnectionMailbox: {
     __typename?: 'ToolsMailboxConnectionTestResult';
     success: boolean;
     errorCode?: string | null;
@@ -38176,4 +35628,202 @@ export type ToolsRunScriptsProcedureMutationVariables = Exact<{
 export type ToolsRunScriptsProcedureMutation = {
   __typename?: 'Mutation';
   toolsRunScriptsProcedure: boolean;
+};
+
+export type ToolsTableViewFieldsFragment = {
+  __typename?: 'ToolsTableView';
+  rowId: number;
+  tableId: string;
+  name: string;
+  ownerAccountId?: string | null;
+  isShared: boolean;
+  tenantId?: string | null;
+  isDefault: boolean;
+  state: any;
+  activeViewId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type ToolsPaginateTableViewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsPaginateTableViewsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type ToolsGetTableViewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsGetTableViewsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsFindTableViewByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindTableViewByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsFindTableViewQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type ToolsFindTableViewQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type ToolsGetVisibleTableViewQueryVariables = Exact<{
+  tableId: Scalars['GraphQLString']['input'];
+}>;
+
+export type ToolsGetVisibleTableViewQuery = {
+  __typename?: 'Query';
+  toolsGetVisibleTableView: Array<{
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type ToolsCreateOwnTableViewMutationVariables = Exact<{
+  payload: ToolsCreateOwnTableViewInput;
+}>;
+
+export type ToolsCreateOwnTableViewMutation = {
+  __typename?: 'Mutation';
+  toolsCreateOwnTableView: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  };
+};
+
+export type ToolsUpdateOwnTableViewMutationVariables = Exact<{
+  payload: ToolsUpdateOwnTableViewInput;
+}>;
+
+export type ToolsUpdateOwnTableViewMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateOwnTableView: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  };
+};
+
+export type ToolsDeleteOwnTableViewMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+export type ToolsDeleteOwnTableViewMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteOwnTableView: boolean;
+};
+
+export type ToolsSetActiveTableViewMutationVariables = Exact<{
+  payload: ToolsSetActiveTableViewInput;
+}>;
+
+export type ToolsSetActiveTableViewMutation = {
+  __typename?: 'Mutation';
+  toolsSetActiveTableView: {
+    __typename?: 'ToolsTableView';
+    id: string;
+    rowId: number;
+    tableId: string;
+    name: string;
+    ownerAccountId?: string | null;
+    isShared: boolean;
+    tenantId?: string | null;
+    isDefault: boolean;
+    state: any;
+    activeViewId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  };
 };

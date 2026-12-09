@@ -42,8 +42,8 @@ shape the approach:
 ### D1 — Six generated modules in `tools`
 
 Location and module set were decided with the owner in `/opsx:explore`: new modules inside the
-existing `tools` BC, generated from YAML (`cliter/tools/state-machine-*.aurora.yaml`), with admin
-CRUD screens. `cliter/tools/CONTEXT.md` purpose changes to "cross-cutting platform capabilities".
+existing `tools` BC, generated from YAML (`blueprint/tools/state-machine-*.aurora.yaml`), with admin
+CRUD screens. `blueprint/tools/CONTEXT.md` purpose changes to "cross-cutting platform capabilities".
 Rejected in explore: a new BC, `@aurora`, `core-back`; the `auditing` BC for history (it stores
 generic CRUD diffs, no from/to vocabulary).
 
@@ -64,7 +64,7 @@ Module shape (all `hasOAuth: true`, `hasTenant: false`, `hasAuditing: true`, man
 - `isMinimum` is `readOnly`: only the registrar writes it. `code` and `machineId` are `createOnly`
   for every state; the "code/category immutable" rule of minimum states then reduces to a category
   guard.
-- `roles` follows the m2m canon (`permissions` in `cliter/iam/role.aurora.yaml`): relationship +
+- `roles` follows the m2m canon (`permissions` in `blueprint/iam/role.aurora.yaml`): relationship +
   `grid-select-multiple-elements` + pivot. Not a `uuid[]`: nobody validates array elements, and one
   NULL inside a `uuid[]` nulls the whole GraphQL object (known incident). The pivot's `roleId` →
   `iam/role` is a cross-BC declarative relation (E1/E2), the first `tools` → `iam` dependency; it
@@ -187,7 +187,7 @@ free: an automatic `Error → Ready` retry for an invoice a user already sent fi
 
 ### D8 — Fixture proof
 
-`cliter/fixture/stateful-item.aurora.yaml` (`FixtureStatefulItem`: `code`, `stateId`) with one
+`blueprint/fixture/stateful-item.aurora.yaml` (`FixtureStatefulItem`: `code`, `stateId`) with one
 `additionalApis` mutation `fixture/stateful-item/transition`. A boot provider
 `backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts`, registered in the
 generated `fixture.module.ts`, declares categories `ENTRY`, `READY`, `SENT`, `ERROR`, `ARCHIVED`,
@@ -231,7 +231,7 @@ with `--config ./vitest.config.e2e.ts`.
 - [`CROSS_BC_INVENTORY` in `aurora-drizzle-schema.spec.ts` pins the cross-BC count] → Update the
   pinned entries in the same task that regenerates the relation; a red spec is the intended signal.
 - [`tools` gains its first persistence dependency on `iam`] → Declarative only (E1/E2);
-  `cliter/tools/CONTEXT.md` Dependencies records it.
+  `blueprint/tools/CONTEXT.md` Dependencies records it.
 
 ## Migration Plan
 

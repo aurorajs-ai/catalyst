@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import { AutomationStateMachineCategoryFieldSchema } from '@app/automation/state-machine-category/domain/index.js';
 import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineState, derived from cliter/automation/state-machine-state.aurora.yaml.
+ * Field schema for AutomationStateMachineState, derived from blueprint/automation/state-machine-state.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineStateFieldSchema: FieldSchema[] = [
@@ -16,6 +16,12 @@ export const AutomationStateMachineStateFieldSchema: FieldSchema[] = [
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
   },
   {
     name: 'machineId',
@@ -51,11 +57,9 @@ export const AutomationStateMachineStateFieldSchema: FieldSchema[] = [
     createOnly: true,
   },
   {
-    name: 'name',
-    type: 'varchar',
+    name: 'nameI18n',
+    type: 'jsonb',
     nullable: false,
-    maxLength: 128,
-    rules: { minLength: 1 },
   },
   {
     name: 'color',

@@ -48,9 +48,10 @@ describe('FixtureTransitionStatefulItemHandler', () => {
       currentAccount: account,
     } as never);
 
-    const [entityType, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
+    const [entityType, field, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
       transitioner.transition.mock.calls[0];
     expect(entityType).toBe('FixtureStatefulItem');
+    expect(field).toBe('stateId');
     expect(itemId).toBe(ITEM_ID);
     expect(fromStateId).toBe(STORED_STATE_ID);
     expect(toStateId).toBe(TARGET_STATE_ID);
@@ -88,8 +89,8 @@ describe('FixtureTransitionStatefulItemHandler', () => {
     await handler.main({ id: ITEM_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
 
     const call = transitioner.transition.mock.calls[0];
-    expect(call[4]).toBe(true);
-    expect(call[5]).toBeNull();
+    expect(call[5]).toBe(true);
+    expect(call[6]).toBeNull();
   });
 
   it('ignores an isAutomatic smuggled into the payload: the role-checked manual mode runs', async () => {
@@ -101,8 +102,8 @@ describe('FixtureTransitionStatefulItemHandler', () => {
     );
 
     const call = transitioner.transition.mock.calls[0];
-    expect(call[4]).toBe(false);
-    expect(call[5]).toBe(account);
+    expect(call[5]).toBe(false);
+    expect(call[6]).toBe(account);
   });
 
   it('throws NotFoundException when the item does not exist', async () => {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { ToolsMailboxDto } from '@api/tools/mailbox/index.js';
 import { ToolsGetMailboxesHandler } from '@app/tools/mailbox/index.js';

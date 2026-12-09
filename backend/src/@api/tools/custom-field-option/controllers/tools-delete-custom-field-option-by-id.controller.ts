@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-option.aurora.yaml
+ * @source blueprint/tools/custom-field-option.module.yaml
  */
 import { ToolsCustomFieldOptionDto } from '@api/tools/custom-field-option/index.js';
 import { ToolsDeleteCustomFieldOptionByIdHandler } from '@app/tools/custom-field-option/index.js';

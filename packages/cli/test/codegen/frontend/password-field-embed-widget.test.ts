@@ -11,7 +11,7 @@
  * see `password-field-widget.test.ts`. This test mirrors that coverage for
  * the embed variant so the two can never drift again.
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/credential-embed.aurora.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/credential-embed.module.yaml`
  * (`name: varchar` + `password: password` + a many-to-one FK, required for
  * the embed template to render at all).
  *
@@ -119,7 +119,7 @@ describe('frontend codegen — password-field widget on the embed form (T-106)',
 
   it('(AC4) does NOT import HlmInputImports solely for the password field (component encapsulates hlmInput)', () => {
     withFixturesCwd(() => {
-      // credential-embed.aurora.yaml has `name: varchar` too, so HlmInputImports
+      // credential-embed.module.yaml has `name: varchar` too, so HlmInputImports
       // will legitimately appear from that field — assert instead that the
       // partial itself never emits a bare hlmInput directive for password.
       const out = render('partials/fields/password-field.eta', {

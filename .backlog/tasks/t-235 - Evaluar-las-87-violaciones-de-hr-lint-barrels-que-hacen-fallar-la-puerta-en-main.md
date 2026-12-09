@@ -30,7 +30,7 @@ Test command: pnpm test:catalog
 
 Files to touch:
 - scripts/harness-rules/
-- cliter/harness-rules/
+- blueprint/harness-rules/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

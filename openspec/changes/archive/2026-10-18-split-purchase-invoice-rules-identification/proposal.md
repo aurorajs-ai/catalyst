@@ -33,7 +33,7 @@ T-276; T-277 depends on it through T-276. No model is introduced here.
   cells and columns, rule actions). The registrar never deletes catalog rows, so without it the
   orphan action type stays selectable and any stored rule using it fails with
   `ACTION_TYPE_NOT_REGISTERED`.
-- Documentation: `cliter/business-partner-portal/CONTEXT.md` describes the two-table pipeline; the
+- Documentation: `blueprint/business-partner-portal/CONTEXT.md` describes the two-table pipeline; the
   `catalyst-automation` skill documents that a BC may register several entities and only one carries
   `stateMachine`; the skill registry is regenerated.
 - The `automation` engine and the admin panel are NOT modified: the panel lists entities from the
@@ -110,7 +110,7 @@ None.
   pipeline order and the types' comment on the seam.
 - `backend/src/@api/business-partner-portal/business-partner-portal.module.ts`: two new providers.
 - `backend/src/database/migrations/drizzle/`: one `--custom` migration (data only, no schema change).
-- Docs: `cliter/business-partner-portal/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
+- Docs: `blueprint/business-partner-portal/CONTEXT.md`, `backend/.claude/skills/catalyst-automation/SKILL.md`,
   `.claude/skills/REGISTRY.md`.
 - No frontend, API, engine or dependency change. Client labels of the new entity's fields and action
   start from the declaration labels.

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  *
  * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
  * hubFindApp is a hub/app read path, same as hubGetApps — it must uniformly apply

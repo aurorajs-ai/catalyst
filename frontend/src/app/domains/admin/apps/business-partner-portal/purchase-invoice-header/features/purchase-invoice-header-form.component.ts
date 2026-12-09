@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import {
   Component,
@@ -38,9 +38,11 @@ import {
   ValidationMessagePipe,
   type CustomFieldCaptureDefinition,
 } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { ScreenContextService } from '@aurora/modules/screen-context';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideInfo } from '@ng-icons/lucide';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -64,15 +66,25 @@ import {
   timer,
 } from 'rxjs';
 import {
+  REVIEW_SCREEN_ID,
+  reviewScreenFacts,
+  reviewScreenRows,
+} from '../data-access/purchase-invoice-review-context.derive';
+import {
   addPosition,
   buildReviewModel,
+  describeDoubtOperation,
+  fieldLabelKey,
+  formatAmount,
   groupReviewWarnings,
   legalEntityOptionOf,
   mergePreviewIntoView,
   movePosition,
   reconcileBreakdowns,
+  reconcilePositionAmounts,
   removePosition,
   removeUnmatchedTax,
+  selectBillingAddress,
   selectLegalEntity,
   selectSupplier,
   setPositionTaxes,
@@ -91,6 +103,7 @@ import {
 } from '../data-access/purchase-invoice-review.derive';
 import {
   previewPurchaseInvoiceReview,
+  readBillingAddressesOfSupplier,
   readPurchaseTaxCatalog,
   readSuppliersOfLegalEntity,
 } from '../data-access/purchase-invoice-review.fetcher';
@@ -107,6 +120,21 @@ import { PurchaseInvoiceTinVerdict } from '../ui/purchase-invoice-tin-verdict.co
 /** The preview waits for the reviewer to stop typing. */
 const PREVIEW_DEBOUNCE_MS = 300;
 
+/** What a doubt action line shows for a value that is null or empty. */
+const EMPTY_VALUE = '—';
+
+/**
+ * Doubt reasons whose label key takes one of their params as suffix, because each value reads
+ * differently: the `cause` for a rejected value or correction, the reason that stayed unanswered
+ * (only when its notice stands alone: an index that points at no reason).
+ */
+const DOUBT_REASON_KEY_SUFFIX_PARAM: Readonly<Record<string, string>> = {
+  OPERATION_INVALID: 'cause',
+  LINE_TAX_CORRECTION_REJECTED: 'cause',
+  TAX_BREAKDOWN_REMOVAL_REJECTED: 'cause',
+  REASON_UNANSWERED: 'askedReason',
+};
+
 /** The model of a form that has no invoice yet (before the route data arrives). */
 const NO_INVOICE = {
   id: '',
@@ -115,6 +143,24 @@ const NO_INVOICE = {
   taxAmount: 0,
   totalAmount: 0,
 } as BusinessPartnerPortalPurchaseInvoiceHeader;
+
+/** The part of the `extractedData` snapshot the review shows: what the header read. */
+interface ExtractedDataSnapshot {
+  header?: Partial<
+    Record<
+      | 'supplierLegalName'
+      | 'supplierTin'
+      | 'supplierAddressLine1'
+      | 'supplierAddressLine2'
+      | 'supplierPostalCode'
+      | 'supplierCity'
+      | 'supplierProvince'
+      | 'supplierCountryCode'
+      | 'legalEntityTin',
+      string | null
+    >
+  >;
+}
 
 const isPresent = <T>(value: T | null | undefined): value is T => value != null;
 
@@ -134,6 +180,7 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
     RouterLink,
     TranslocoDirective,
     ValidationMessagePipe,
+    HlmAlertImports,
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
@@ -158,6 +205,104 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
           [legalEntityTin]="view().legalEntityTin"
           [supplierTin]="view().supplierTin"
         />
+
+        <!-- The review is informative: it shows what made the document doubtful and each value
+             step 2 changed, and changes nothing by itself. -->
+        @for (reason of doubtReasons(); track $index) {
+          <div
+            data-testid="doubt-reason"
+            hlmAlert
+          >
+            <p hlmAlertDescription>
+              {{
+                t(
+                  'business-partner-portal.purchase-invoice-header.DoubtReason.' + reason.code,
+                  reason.params
+                )
+              }}
+            </p>
+            @if (reason.unanswered) {
+              <p
+                data-testid="doubt-reason-unanswered"
+                hlmAlertDescription
+              >
+                {{ t('business-partner-portal.purchase-invoice-header.DoubtReasonUnanswered') }}
+              </p>
+            }
+          </div>
+        }
+        @for (action of doubtActions(); track $index) {
+          @let label = t(action.labelKey);
+          <div
+            data-testid="doubt-action"
+            hlmAlert
+          >
+            <p hlmAlertDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.DoubtAction', {
+                  field: label === action.labelKey ? action.field : label,
+                  from: action.from,
+                  to: action.to,
+                })
+              }}
+            </p>
+          </div>
+        }
+
+        <!-- Keyed on the STORED invoice: picking a supplier in the selector must not hide what the
+             reviewer is comparing it against. -->
+        @if (!initial()?.businessPartnerId) {
+          <section
+            class="gap-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <div class="flex items-center gap-1">
+                <h3 hlmCardTitle>
+                  {{ t('business-partner-portal.purchase-invoice-header.DetectedData') }}
+                </h3>
+                <ng-template #detectedDataHelp>
+                  {{ t('business-partner-portal.purchase-invoice-header.DetectedDataDescription') }}
+                </ng-template>
+                <span
+                  data-testid="detected-data-help"
+                  tabindex="0"
+                  role="button"
+                  class="text-muted-foreground inline-flex cursor-help"
+                  [attr.aria-label]="
+                    t('business-partner-portal.purchase-invoice-header.DetectedDataDescription')
+                  "
+                  [hlmTooltip]="detectedDataHelp"
+                >
+                  <ng-icon
+                    name="lucideInfo"
+                    class="text-[length:--spacing(3.5)]"
+                  />
+                </span>
+              </div>
+            </div>
+            <div
+              data-testid="detected-data"
+              class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
+              hlmCardContent
+            >
+              <dl class="flex flex-col gap-1 text-sm">
+                <dt class="font-medium">
+                  {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
+                </dt>
+                <dd>{{ detectedData().supplierLegalName }}</dd>
+                <dd class="text-muted-foreground">{{ detectedData().supplierTin }}</dd>
+                <dd class="text-muted-foreground">{{ detectedData().supplierAddress }}</dd>
+              </dl>
+              <dl class="flex flex-col gap-1 text-sm">
+                <dt class="font-medium">
+                  {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+                </dt>
+                <dd class="text-muted-foreground">{{ detectedData().legalEntityTin }}</dd>
+              </dl>
+            </div>
+          </section>
+        }
 
         <!-- The cards keep 20px from the title text to the first text of the content: 16px of gap
              over a field, 6px over a table, whose header row adds 10px of its own. -->
@@ -433,58 +578,6 @@ const hasText = (value: unknown): boolean => typeof value === 'number' && Number
         </section>
 
         <section
-          class="gap-4"
-          hlmCard
-        >
-          <div hlmCardHeader>
-            <div class="flex items-center gap-1">
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopy') }}
-              </h3>
-              <ng-template #fiscalDataHelp>
-                {{ t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription') }}
-              </ng-template>
-              <span
-                data-testid="fiscal-data-help"
-                tabindex="0"
-                role="button"
-                class="text-muted-foreground inline-flex cursor-help"
-                [attr.aria-label]="
-                  t('business-partner-portal.purchase-invoice-header.FiscalDataCopyDescription')
-                "
-                [hlmTooltip]="fiscalDataHelp"
-              >
-                <ng-icon
-                  name="lucideInfo"
-                  class="text-[length:--spacing(3.5)]"
-                />
-              </span>
-            </div>
-          </div>
-          <div
-            data-testid="fiscal-copy"
-            class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
-            hlmCardContent
-          >
-            <dl class="flex flex-col gap-1 text-sm">
-              <dt class="font-medium">
-                {{ t('business-partner-portal.purchase-invoice-header.Supplier') }}
-              </dt>
-              <dd>{{ initial()?.supplierLegalName }}</dd>
-              <dd class="text-muted-foreground">{{ initial()?.supplierTin }}</dd>
-              <dd class="text-muted-foreground">{{ supplierAddress() }}</dd>
-            </dl>
-            <dl class="flex flex-col gap-1 text-sm">
-              <dt class="font-medium">
-                {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
-              </dt>
-              <dd>{{ initial()?.legalEntityLegalName }}</dd>
-              <dd class="text-muted-foreground">{{ initial()?.legalEntityTin }}</dd>
-            </dl>
-          </div>
-        </section>
-
-        <section
           class="gap-1.5"
           hlmCard
         >
@@ -601,6 +694,8 @@ export class PurchaseInvoiceHeaderFormComponent {
   // injections
   private readonly injector = inject(Injector);
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly screenContext = inject(ScreenContextService);
 
   // inputs
   readonly initial = input<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
@@ -671,9 +766,10 @@ export class PurchaseInvoiceHeaderFormComponent {
     applyEach(path.positions, (position) => {
       required(position.description);
       maxLength(position.description, 510);
-      validate(position.positionTotal, ({ value }) =>
-        hasText(value()) ? null : { kind: 'required' },
-      );
+      // The amount is computed by the server; what the person types and must not leave empty is
+      // quantity and unit price. An emptied discount input is simply no discount.
+      validate(position.quantity, ({ value }) => (hasText(value()) ? null : { kind: 'required' }));
+      validate(position.unitPrice, ({ value }) => (hasText(value()) ? null : { kind: 'required' }));
       applyEach(
         position.customFieldValues,
         customFieldCaptureEntrySchema(this.lineDefinitionsById, this.linePersistedIds),
@@ -706,20 +802,84 @@ export class PurchaseInvoiceHeaderFormComponent {
       supplier: this.selectedSupplier()?.label ?? '',
     };
   });
-  protected readonly supplierAddress = computed(() => {
-    const invoice = this.initial();
+  /** What the document read, from the extraction snapshot: never from the columns the review edits. */
+  protected readonly detectedData = computed(() => {
+    const header = (this.initial()?.extractedData as ExtractedDataSnapshot | null | undefined)
+      ?.header;
 
-    return [
-      invoice?.supplierAddressLine1,
-      invoice?.supplierAddressLine2,
-      invoice?.supplierPostalCode,
-      invoice?.supplierCity,
-      invoice?.supplierProvince,
-      invoice?.supplierCountryCode,
-    ]
-      .filter((part) => part)
-      .join(', ');
+    return {
+      supplierLegalName: header?.supplierLegalName ?? '',
+      supplierTin: header?.supplierTin ?? '',
+      supplierAddress: [
+        header?.supplierAddressLine1,
+        header?.supplierAddressLine2,
+        header?.supplierPostalCode,
+        header?.supplierCity,
+        header?.supplierProvince,
+        header?.supplierCountryCode,
+      ]
+        .filter((part) => part)
+        .join(', '),
+      legalEntityTin: header?.legalEntityTin ?? '',
+    };
   });
+  /** Each reason the document is doubtful, from the live preview: the code and its figures. */
+  protected readonly doubtReasons = computed(() =>
+    this.view()
+      .warnings.invoice.filter(({ code }) => code === 'DOUBT_REASON')
+      .map(({ detail }) => {
+        const { reason, operands, unanswered, ...figures } = (detail ?? {}) as Record<
+          string,
+          unknown
+        > & {
+          reason?: string;
+          operands?: string[];
+          unanswered?: boolean;
+        };
+        const listed = operands ?? [];
+        const suffixParam = DOUBT_REASON_KEY_SUFFIX_PARAM[reason ?? ''];
+
+        return {
+          // These reasons read differently by one of their params: its own key per case.
+          code: suffixParam ? `${reason}_${String(figures[suffixParam])}` : (reason ?? ''),
+          unanswered: unanswered === true,
+          params: {
+            ...figures,
+            operands: listed.join(', '),
+            operation:
+              describeDoubtOperation(
+                String(figures['operator'] ?? ''),
+                listed,
+                Number(figures['result']),
+              ) || listed.join(', '),
+            ...(typeof figures['value'] === 'number'
+              ? { value: formatAmount(figures['value']) }
+              : {}),
+          },
+        };
+      }),
+  );
+  /**
+   * Each value step 2 changed, from the live preview: the field, its translation key and both
+   * values (an empty one reads «—»). The backend already left out the actions that change nothing.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-082
+   */
+  protected readonly doubtActions = computed(() =>
+    this.view()
+      .warnings.invoice.filter(({ code }) => code === 'DOUBT_ACTION')
+      .map(({ detail }) => {
+        const action = (detail ?? {}) as Partial<{ field: string; from: string; to: string }>;
+        const field = action.field ?? '';
+
+        return {
+          field,
+          labelKey: fieldLabelKey(field),
+          from: action.from || EMPTY_VALUE,
+          to: action.to || EMPTY_VALUE,
+        };
+      }),
+  );
 
   // suppliers: only the ones assigned to the legal entity, plus the current one wherever it is
   private readonly storedSupplier = computed<ReviewSelectOption | null>(() => {
@@ -758,11 +918,22 @@ export class PurchaseInvoiceHeaderFormComponent {
     return options.filter(isPresent).filter(({ value }) => !seen.has(value) && !!seen.add(value));
   });
 
-  // taxes: the purchase catalog of the country of the legal entity
+  // taxes: the purchase catalog of the country of the billing address of the selected supplier
+  // (the same address the backend matches the invoice taxes against); none without a supplier.
+  private readonly supplierBillingAddresses = toSignal(
+    toObservable(computed(() => this.model().businessPartnerId)).pipe(
+      switchMap((supplierId) =>
+        supplierId
+          ? runInInjectionContext(this.injector, () =>
+              readBillingAddressesOfSupplier(supplierId),
+            ).pipe(catchError(() => of([])))
+          : of([]),
+      ),
+    ),
+    { initialValue: [] },
+  );
   private readonly countryId = computed(
-    () =>
-      this.legalEntityOptions().find(({ id }) => id === this.model().legalEntityId)?.countryId ??
-      null,
+    () => selectBillingAddress(this.supplierBillingAddresses())?.countryId ?? null,
   );
   private readonly taxCatalog = toSignal(
     toObservable(this.countryId).pipe(
@@ -856,10 +1027,36 @@ export class PurchaseInvoiceHeaderFormComponent {
         });
         if (this.isEditing()) {
           this.model.update((current) =>
-            reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+            reconcilePositionAmounts(
+              reconcileBreakdowns(current, preview, this.passThroughTaxIds()),
+              preview,
+            ),
           );
         }
       });
+
+    // The detail contributes status, issues and actions: the invoice and the mode live there.
+    const translate = (key: string, params?: Record<string, unknown>) =>
+      this.transloco.translate(key, params);
+    this.screenContext.contribute(REVIEW_SCREEN_ID, {
+      facts: () =>
+        reviewScreenFacts(
+          {
+            invoice: this.initial(),
+            model: this.model(),
+            labels: this.labels(),
+            view: this.view(),
+            doubtReasons: this.doubtReasons(),
+          },
+          this.transloco.getActiveLang(),
+          translate,
+        ),
+      rows: () =>
+        reviewScreenRows(
+          { positions: this.model().positions, view: this.view(), taxNames: this.taxNames() },
+          translate,
+        ),
+    });
   }
 
   // #region customizations

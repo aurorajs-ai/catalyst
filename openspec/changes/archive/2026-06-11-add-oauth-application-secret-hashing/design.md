@@ -37,7 +37,7 @@ The platform already solves this exact problem for `IamUser.password` via the `t
 
 ### D1 — `secret` becomes `type: password` in the YAML; regenerate the module
 
-Edit `cliter/o-auth/application.aurora.yaml`: `secret` from `type: varchar` to `type: password`. Per `catalyst-field-schema` Step 0, a type change is a YAML-first edit, not a hand-edit of the field-schema. Regenerate with `catalyst load back module --name=o-auth/application --force` and reconcile any `.origin`.
+Edit `blueprint/o-auth/application.aurora.yaml`: `secret` from `type: varchar` to `type: password`. Per `catalyst-field-schema` Step 0, a type change is a YAML-first edit, not a hand-edit of the field-schema. Regenerate with `catalyst load back module --name=o-auth/application --force` and reconcile any `.origin`.
 
 The generated `o-auth-application.field-schema.ts` entry becomes `{ name: 'secret', type: 'password', nullable: false, maxLength: 255, rules: { minLength: 1 } }`. **Decision: bump `maxLength` to 255** (matching `IamUser.password`) because a bcrypt hash is 60 chars and the field must store the hash, not the plaintext. The current `maxLength: 128` is ample for a 60-char hash but 255 matches the platform convention and leaves headroom. The `rules.minLength` for the password handler governs the PLAINTEXT minimum on write; the satellite plaintext is 64 chars and the bootstrap plaintext must be ≥ the handler default (8) — see D5.
 

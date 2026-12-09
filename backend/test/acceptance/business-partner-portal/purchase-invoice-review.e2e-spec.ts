@@ -49,6 +49,12 @@ const TENANT_ID = randomUUID();
 const SUPPLIER_ID = randomUUID();
 const SUPPLIER_TIN = `ES-E2E-${RUN_KEY}`;
 const SUPPLIER_NAME = `E2E Supplier ${RUN_KEY}`;
+const SUPPLIER_WITHOUT_ADDRESS_ID = randomUUID(); // only an inactive BILLING address
+const ADDRESS_COUNTRY_ID = randomUUID(); // a real row: the copy reads its ISO alpha-2 code
+const ADDRESS_AREA_1_ID = randomUUID();
+const ADDRESS_AREA_2_ID = randomUUID();
+const PRIMARY_ADDRESS_ID = randomUUID();
+const OTHER_ADDRESS_IDS = [randomUUID(), randomUUID(), randomUUID()]; // non-primary, inactive, SHIPPING
 const COUNTRY_ID = randomUUID(); // no FK on country_id: a bare id is enough
 const TAX_GROUP_ID = randomUUID(); // no FK on tax_group_id
 const LEGAL_ENTITY_ID = randomUUID();
@@ -163,7 +169,6 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         subtotal: 100,
         taxAmount: 21,
         hasManualTaxAmounts: false,
-        discountAmount: 0,
         totalAmount: 121,
         paidAmount: 0,
         currencyCode: 'EUR',
@@ -198,14 +203,19 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     overrides: Partial<{
       id: string;
       description: string;
-      positionTotal: number;
+      quantity: number;
+      unitPrice: number;
+      discountPercent: number | null;
+      discountAmount: number | null;
       taxes: { id: string; taxId: string }[];
       customFieldValues: { definitionId: string; value: unknown }[];
     }> = {},
   ) => ({
     id: randomUUID(),
     description: 'E2E line',
-    positionTotal: 100,
+    quantity: 1,
+    unitPrice: 100,
+    discountPercent: 0,
     taxes: [{ id: randomUUID(), taxId: VAT21_ID }],
     ...overrides,
   });
@@ -242,7 +252,8 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         sql.raw(
           `SELECT subtotal, tax_amount, total_amount, notes, supplier_invoice_number,
                   has_manual_tax_amounts, extracted_data, supplier_tin, supplier_legal_name,
-                  business_partner_id
+                  business_partner_id, supplier_address_line_1, supplier_address_line_2, supplier_city,
+                  supplier_postal_code, supplier_province, supplier_country_code
            FROM ${HEADER_TABLE} WHERE id = '${invoiceId}'`,
         ),
       )
@@ -303,6 +314,32 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       VALUES (${TENANT_ID}, ${SUPPLIER_NAME}, true)`);
     await db.execute(sql`INSERT INTO business_partner_portal_business_partner (id, tenant_id, tin, created_at)
       VALUES (${SUPPLIER_ID}, ${TENANT_ID}, ${SUPPLIER_TIN}, NOW())`);
+    await db.execute(sql`INSERT INTO business_partner_portal_business_partner (id, tenant_id, tin, created_at)
+      VALUES (${SUPPLIER_WITHOUT_ADDRESS_ID}, ${TENANT_ID}, ${`ES-E2E-NOADDR-${RUN_KEY}`}, NOW())`);
+    await db.execute(sql`INSERT INTO common_country (id, iso_3166_alpha_2, iso_3166_alpha_3, iso_3166_numeric)
+      VALUES (${ADDRESS_COUNTRY_ID}, 'ZZ', 'ZZZ', '999')`);
+    await db.execute(sql`INSERT INTO common_administrative_area_level_1 (id, country_id, code, name, slug)
+      VALUES (${ADDRESS_AREA_1_ID}, ${ADDRESS_COUNTRY_ID}, ${`A1${RUN_KEY.slice(0, 6)}`}, 'E2E Region', ${`e2e-region-${RUN_KEY}`})`);
+    await db.execute(sql`INSERT INTO common_administrative_area_level_2
+        (id, country_id, administrative_area_level_1_id, code, name, slug)
+      VALUES (${ADDRESS_AREA_2_ID}, ${ADDRESS_COUNTRY_ID}, ${ADDRESS_AREA_1_ID}, ${`A2${RUN_KEY.slice(0, 6)}`},
+        'E2E Province', ${`e2e-province-${RUN_KEY}`})`);
+    // The primary BILLING address is the only one the copy must take; the others are decoys. The
+    // non-primary active one is inserted FIRST so it has the lower rowId: ignoring `isPrimary` would
+    // pick it and fail the test.
+    for (const [id, partnerId, type, isPrimary, isActive, line1] of [
+      [OTHER_ADDRESS_IDS[0], SUPPLIER_ID, 'BILLING', false, true, 'Non-primary Billing 2'],
+      [PRIMARY_ADDRESS_ID, SUPPLIER_ID, 'BILLING', true, true, 'Primary Billing 1'],
+      [OTHER_ADDRESS_IDS[1], SUPPLIER_ID, 'BILLING', true, false, 'Inactive Billing 3'],
+      [OTHER_ADDRESS_IDS[2], SUPPLIER_ID, 'SHIPPING', true, true, 'Shipping 4'],
+      [randomUUID(), SUPPLIER_WITHOUT_ADDRESS_ID, 'BILLING', true, false, 'Inactive Billing 5'],
+    ] as const) {
+      await db.execute(sql`INSERT INTO business_partner_portal_partner_address
+          (id, tenant_id, business_partner_id, type, address_line_1, address_line_2, city, postal_code,
+           country_id, administrative_area_level_1_id, administrative_area_level_2_id, is_primary, is_active)
+        VALUES (${id}, ${TENANT_ID}, ${partnerId}, ${type}, ${line1}, NULL, 'E2E City', '12345',
+          ${ADDRESS_COUNTRY_ID}, ${ADDRESS_AREA_1_ID}, ${ADDRESS_AREA_2_ID}, ${isPrimary}, ${isActive})`);
+    }
     await db.execute(sql`INSERT INTO business_partner_portal_legal_entity
         (id, code, name, tin, country_id, is_active, created_at)
       VALUES (${LEGAL_ENTITY_ID}, ${`E2E-REVIEW-${RUN_KEY}`}, 'E2E Review Legal Entity',
@@ -373,7 +410,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
     machineId = (
       await rows(
-        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${HEADER_ENTITY_TYPE}`,
+        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${HEADER_ENTITY_TYPE} AND field = 'stateId'`,
       )
     )[0].id as string;
     for (const state of await rows(
@@ -407,7 +444,11 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         sql`DELETE FROM business_partner_portal_payment_method WHERE id IN (${OUTGOING_METHOD_ID}, ${INCOMING_METHOD_ID})`,
         sql`DELETE FROM fiscal_tax WHERE id IN (${VAT21_ID}, ${VAT10_ID})`,
         sql`DELETE FROM business_partner_portal_legal_entity WHERE id = ${LEGAL_ENTITY_ID}`,
-        sql`DELETE FROM business_partner_portal_business_partner WHERE id = ${SUPPLIER_ID}`,
+        sql`DELETE FROM business_partner_portal_partner_address WHERE business_partner_id IN (${SUPPLIER_ID}, ${SUPPLIER_WITHOUT_ADDRESS_ID})`,
+        sql`DELETE FROM business_partner_portal_business_partner WHERE id IN (${SUPPLIER_ID}, ${SUPPLIER_WITHOUT_ADDRESS_ID})`,
+        sql`DELETE FROM common_administrative_area_level_2 WHERE id = ${ADDRESS_AREA_2_ID}`,
+        sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${ADDRESS_AREA_1_ID}`,
+        sql`DELETE FROM common_country WHERE id = ${ADDRESS_COUNTRY_ID}`,
         sql`DELETE FROM iam_tenant WHERE id = ${TENANT_ID}`,
         sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`,
       );
@@ -440,8 +481,20 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       id,
       hasManualTaxAmounts: false,
       positions: [
-        { id: randomUUID(), positionTotal: 100, taxes: [{ id: randomUUID(), taxId: VAT21_ID }] },
-        { id: randomUUID(), positionTotal: 50, taxes: [{ id: randomUUID(), taxId: VAT10_ID }] },
+        {
+          id: randomUUID(),
+          quantity: 1,
+          unitPrice: 100,
+          discountPercent: 0,
+          taxes: [{ id: randomUUID(), taxId: VAT21_ID }],
+        },
+        {
+          id: randomUUID(),
+          quantity: 1,
+          unitPrice: 50,
+          discountPercent: 0,
+          taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
+        },
       ],
       taxBreakdownAmounts: [],
     });
@@ -484,6 +537,60 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       expect(
         (preview.warnings as Row[]).find(({ code }) => code === 'TOTAL_AMOUNT_MISMATCH')?.detail,
       ).toMatchObject({ expectedAmount: 176, readAmount: 121 });
+    });
+
+    it('warns with one DOUBT_REASON per reason and one DOUBT_ACTION per action stored in the snapshot, never from the trace', async () => {
+      const id = await createInvoice();
+      const doubt = {
+        reasons: [
+          { code: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+          { code: 'NOT_RECONCILED', humanReviewReason: 'Missing the advance' },
+        ],
+        review: {
+          reconciled: false,
+          humanReviewReason: 'Missing the advance',
+          actions: [
+            {
+              field: 'subtotal',
+              kind: 'correct',
+              from: '300',
+              to: '261',
+              evidence: ['Total 290.00'],
+              explanation: 'Commission deducted',
+              operation: { operands: [290, 29], operator: 'subtract', result: 261 },
+            },
+          ],
+        },
+      };
+      await db.execute(
+        sql.raw(
+          `UPDATE ${HEADER_TABLE} SET extracted_data = '${JSON.stringify({
+            header: { totalAmount: 176 },
+            positions: [],
+            taxBreakdowns: [],
+            doubt,
+          })}'::jsonb WHERE id = '${id}'`,
+        ),
+      );
+
+      const res = await graphql(PREVIEW, { payload: previewPayload(id) });
+
+      expect(res.body.errors).toBeUndefined();
+      const warnings = res.body.data.businessPartnerPortalPreviewPurchaseInvoiceHeader
+        .warnings as Row[];
+      expect(
+        warnings.filter(({ code }) => code === 'DOUBT_REASON').map(({ detail }) => detail),
+      ).toEqual([
+        { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
+        { reason: 'NOT_RECONCILED', humanReviewReason: 'Missing the advance' },
+      ]);
+      expect(warnings.find(({ code }) => code === 'DOUBT_ACTION')?.detail).toMatchObject({
+        field: 'subtotal',
+        kind: 'correct',
+        evidence: ['Total 290.00'],
+        operator: 'subtract',
+      });
+      expect(warnings.map(({ code }) => code)).not.toContain('DOUBTFUL_FIELD');
     });
 
     it('derives amounts, breakdown and warnings over GraphQL and writes nothing', async () => {
@@ -554,7 +661,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       });
       const second = line({
         description: 'Second line',
-        positionTotal: 50,
+        unitPrice: 50,
         taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
       });
       const spy = evaluationSpy();
@@ -627,7 +734,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       const kept = line({ description: 'Kept line' });
       const dropped = line({
         description: 'Dropped line',
-        positionTotal: 50,
+        unitPrice: 50,
         taxes: [{ id: randomUUID(), taxId: VAT10_ID }],
         customFieldValues: [{ definitionId: LINE_DEF_ID, value: 'to be dropped' }],
       });
@@ -639,7 +746,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
       const res = await graphql(SAVE, {
         payload: savePayload(id, {
-          positions: [{ ...kept, description: 'Kept line, edited', positionTotal: 200 }],
+          positions: [{ ...kept, description: 'Kept line, edited', unitPrice: 200 }],
         }),
       });
 
@@ -856,6 +963,73 @@ describe('business-partner-portal — purchase invoice review: preview and save 
           detail: { origin: 'MANUAL_ASSIGNMENT', businessPartnerId: SUPPLIER_ID },
         });
         expect((await headerOf(id)).supplier_tin).toBe(SUPPLIER_TIN);
+      });
+
+      it('copies the primary active BILLING address entirely and traces the address the invoice had', async () => {
+        const id = await createInvoice();
+        await db.execute(
+          sql.raw(
+            `UPDATE ${HEADER_TABLE} SET supplier_address_line_1 = 'OCR Street 9',
+               supplier_address_line_2 = 'OCR floor', supplier_city = 'OCR City',
+               supplier_postal_code = '00000', supplier_province = 'OCR Province',
+               supplier_country_code = 'PT' WHERE id = '${id}'`,
+          ),
+        );
+
+        const res = await graphql(SAVE, {
+          payload: savePayload(id, { businessPartnerId: SUPPLIER_ID }),
+        });
+
+        expect(res.body.errors).toBeUndefined();
+        // The master has no address line 2: the copy empties the invoice field instead of keeping it.
+        expect(await headerOf(id)).toMatchObject({
+          supplier_address_line_1: 'Primary Billing 1',
+          supplier_address_line_2: null,
+          supplier_city: 'E2E City',
+          supplier_postal_code: '12345',
+          supplier_province: 'E2E Province',
+          supplier_country_code: 'ZZ',
+        });
+        const [trace] = await tracesOf(id, 'SUPPLIER_DATA_COPIED');
+        expect((trace.detail as { fields: unknown[] }).fields).toEqual(
+          expect.arrayContaining([
+            { name: 'supplierAddressLine1', previous: 'OCR Street 9', next: 'Primary Billing 1' },
+            { name: 'supplierAddressLine2', previous: 'OCR floor', next: null },
+            { name: 'supplierCity', previous: 'OCR City', next: 'E2E City' },
+            { name: 'supplierPostalCode', previous: '00000', next: '12345' },
+            { name: 'supplierProvince', previous: 'OCR Province', next: 'E2E Province' },
+            { name: 'supplierCountryCode', previous: 'PT', next: 'ZZ' },
+          ]),
+        );
+      });
+
+      it('keeps the address the invoice had when the supplier has no active BILLING address', async () => {
+        const id = await createInvoice();
+        await db.execute(
+          sql.raw(
+            `UPDATE ${HEADER_TABLE} SET supplier_address_line_1 = 'OCR Street 9',
+               supplier_city = 'OCR City', supplier_country_code = 'PT' WHERE id = '${id}'`,
+          ),
+        );
+
+        const res = await graphql(SAVE, {
+          payload: savePayload(id, { businessPartnerId: SUPPLIER_WITHOUT_ADDRESS_ID }),
+        });
+
+        expect(res.body.errors).toBeUndefined();
+        expect(await headerOf(id)).toMatchObject({
+          business_partner_id: SUPPLIER_WITHOUT_ADDRESS_ID,
+          supplier_address_line_1: 'OCR Street 9',
+          supplier_city: 'OCR City',
+          supplier_country_code: 'PT',
+        });
+        const [trace] = await tracesOf(id, 'SUPPLIER_DATA_COPIED');
+        const names = (trace.detail as { fields: { name: string }[] }).fields.map(
+          (field) => field.name,
+        );
+        expect(
+          names.filter((name: string) => /Address|City|Postal|Province|Country/.test(name)),
+        ).toEqual([]);
       });
     });
   });

@@ -1,5 +1,13 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/packages
+ *
+ * Composed from the installed package manifests on every render. Register project entries in
+ * project.composition.ts instead of editing this file.
+ */
 import { Routes } from '@angular/router';
 import { authenticationGuard } from '@aurora';
+import { projectRoutes } from '../../project.composition';
 
 export default [
   {
@@ -8,40 +16,13 @@ export default [
     canActivateChild: [authenticationGuard],
     loadComponent: () => import('./layout/layout.component'),
     children: [
-      // Hub launchpad is the default landing route for authenticated users (H0 decision: D2).
-      // Redirects root to hub/launchpad so that the app launcher is the first thing they see.
+      // The project's routes come first, so one of them can claim '/' (a landing redirect).
+      ...projectRoutes,
+      // The scaffold ships a placeholder home page at '/'. Replace it by generating
+      // your first bounded context with the Aurora Catalyst CLI.
       {
         path: '',
-        redirectTo: 'hub/launchpad',
-        pathMatch: 'full',
-      },
-      {
-        path: 'hub',
-        loadChildren: () => import('./apps/hub/hub.routes').then((m) => m.hubRoutes),
-      },
-      {
-        path: 'dashboard',
-        loadChildren: () =>
-          import('./apps/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
-      },
-      {
-        path: 'iam',
-        loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes),
-      },
-      {
-        path: 'o-auth',
-        loadChildren: () => import('./apps/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
-      },
-      {
-        path: 'northwind',
-        loadChildren: () => import('./apps/northwind/northwind.routes').then((m) => m.northwindRoutes),
-      },
-      {
-        path: 'sap-integration',
-        loadChildren: () =>
-          import('./apps/sap-integration/sap-integration.routes').then(
-            (m) => m.sapIntegrationRoutes,
-          ),
+        loadComponent: () => import('./home/home.component'),
       },
       {
         path: 'queue-manager',
@@ -53,9 +34,46 @@ export default [
         loadChildren: () => import('./apps/tools/tools.routes').then((m) => m.toolsRoutes),
       },
       {
+        path: 'iam',
+        loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes),
+      },
+      {
+        path: 'o-auth',
+        loadChildren: () => import('./apps/o-auth/o-auth.routes').then((m) => m.oAuthRoutes),
+      },
+      {
+        path: 'automation',
+        loadChildren: () =>
+          import('./apps/automation/automation.routes').then((m) => m.automationRoutes),
+      },
+      {
+        path: 'common',
+        loadChildren: () => import('./apps/common/common.routes').then((m) => m.commonRoutes),
+      },
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./apps/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+      },
+      {
+        path: 'fiscal',
+        loadChildren: () => import('./apps/fiscal/fiscal.routes').then((m) => m.fiscalRoutes),
+      },
+      {
+        path: 'hub',
+        loadChildren: () => import('./apps/hub/hub.routes').then((m) => m.hubRoutes),
+      },
+      {
         path: 'reporting',
         loadChildren: () =>
           import('./apps/reporting/reporting.routes').then((m) => m.reportingRoutes),
+      },
+      {
+        path: 'sap-integration',
+        loadChildren: () =>
+          import('./apps/sap-integration/sap-integration.routes').then(
+            (m) => m.sapIntegrationRoutes,
+          ),
       },
       {
         path: 'business-partner-portal',
@@ -63,30 +81,6 @@ export default [
           import('./apps/business-partner-portal/business-partner-portal.routes').then(
             (m) => m.businessPartnerPortalRoutes,
           ),
-      },
-      {
-        path: 'production-planning',
-        loadChildren: () =>
-          import('./apps/production-planning/production-planning.routes').then(
-            (m) => m.productionPlanningRoutes,
-          ),
-      },
-      {
-        path: 'common',
-        loadChildren: () => import('./apps/common/common.routes').then((m) => m.commonRoutes),
-      },
-      {
-        path: 'fixture',
-        loadChildren: () => import('./apps/fixture/fixture.routes').then((m) => m.fixtureRoutes),
-      },
-      {
-        path: 'fiscal',
-        loadChildren: () => import('./apps/fiscal/fiscal.routes').then((m) => m.fiscalRoutes),
-      },
-      {
-        path: 'automation',
-        loadChildren: () =>
-          import('./apps/automation/automation.routes').then((m) => m.automationRoutes),
       },
       {
         path: 'manual',

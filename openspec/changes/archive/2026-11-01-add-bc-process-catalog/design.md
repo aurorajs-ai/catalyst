@@ -4,21 +4,21 @@ See proposal.md (Why) for the gap. The facts that shape the approach, measured o
 
 - **Business rules are the path-scoped safety layer.** `.claude/hooks/business-rules-injector.ts`
   (PreToolUse on Write/Edit) injects the rules whose `paths` globs match the edited file, from the
-  `byPath` index of `cliter/business-rules-index.json` (286 patterns), at most three, `blocking`
+  `byPath` index of `blueprint/business-rules-index.json` (286 patterns), at most three, `blocking`
   first; `inject-prompt-context.ts` adds rules matched by prompt text. A rule states a law that limits
   one or more processes; it never describes the user's path through screens.
-- **`CONTEXT.md` has no runtime.** Only the root `CLAUDE.md` instruction («check `cliter/<bc>/CONTEXT.md`
+- **`CONTEXT.md` has no runtime.** Only the root `CLAUDE.md` instruction («check `blueprint/<bc>/CONTEXT.md`
   if it exists») reaches it; no hook injects it and no script validates it. The CLI does not generate
   it (`packages/cli/src/ai/domain/reader.ts` reads a different `.ai/CONTEXT.md`).
 - **Two of its sections duplicate or blur other owners.** `tools` «Key Business Rules» restates the
-  mailbox rules of `cliter/tools/business-rules/mailbox.md`; `iam` «Main Flows» mixes a law
+  mailbox rules of `blueprint/tools/business-rules/mailbox.md`; `iam` «Main Flows» mixes a law
   (no privilege escalation, `BR-IAM-ROLE-004`), handler orchestration and user-visible steps.
 - **The manual is the only source of the help-center assistant.** Its design (branch `task/T-338`,
   D5/D15) answers only from permission-filtered manual sections, defers business rules and rejects
   source code. The catalog is therefore an authoring input, never a runtime input.
 - **Precedent for a declarative per-BC file beside the manual:** the assistant design (D12) puts
-  `cliter/<bc>/manual/actions.yaml` next to the chapters, compiled and validated against navigation.
-- **The CLI reads only `*.aurora.yaml` under `cliter/<bc>/`** (`packages/cli/src/sheets/sync/yaml-to-sheet.ts:84`),
+  `blueprint/<bc>/manual/actions.yaml` next to the chapters, compiled and validated against navigation.
+- **The CLI reads only `*.aurora.yaml` under `blueprint/<bc>/`** (`packages/cli/src/sheets/sync/yaml-to-sheet.ts:84`),
   so a sibling `processes.yaml` does not reach the generator.
 - **Gates already in place:** `evaluateAcceptanceGate` (`scripts/backlog/close.ts:1534`) refuses to
   open the pull request of a dispatched attempt while an acceptance criterion is unticked; the root
@@ -47,7 +47,7 @@ See proposal.md (Why) for the gap. The facts that shape the approach, measured o
 
 ### D1. A body-level YAML file per BC, not a frontmatter
 
-`cliter/<bc>/processes.yaml` holds the list as the body of its own file. A frontmatter is metadata
+`blueprint/<bc>/processes.yaml` holds the list as the body of its own file. A frontmatter is metadata
 about a document; the process list is the content, so a Markdown frontmatter would put two documents
 in one file. YAML keeps it declarative (golden rule 1) and machine-checkable.
 
@@ -123,7 +123,7 @@ The model drafts and updates processes with the `processes-guard` skill (format,
 changes a process). No hook writes or judges: a script cannot tell a label change from a flow change.
 The skill is loaded by:
 
-1. a path rule `.claude/rules/route-processes.md` (`paths: cliter/*/processes.yaml`), so anyone who
+1. a path rule `.claude/rules/route-processes.md` (`paths: blueprint/*/processes.yaml`), so anyone who
    opens the file loads the skill — secondary, it covers hand edits outside a task;
 2. an acceptance criterion that `catalyst-backlog` adds to every task labelled `bc:<bc>`:
    «Procesos y reglas de negocio de `<bc>` revisados: procesos con `/processes:check`, reglas con
@@ -140,7 +140,7 @@ The skill is loaded by:
 3. a `## Processes affected` section of SDD proposals (rule in `openspec/config.yaml`), next to
    `## Business rules affected`.
 
-Approval is the pull request: `cliter/*/processes.yaml` joins `HUMAN_REVIEW_PATHS`, so a dispatched
+Approval is the pull request: `blueprint/*/processes.yaml` joins `HUMAN_REVIEW_PATHS`, so a dispatched
 worker proposes without blocking and a person approves by merging. No `proposed` state is needed;
 states are `planned | active | retired`. A PRD's processes enter as `planned` when the PRD is
 decomposed (`catalyst-backlog` PRD planning loop) and become `active` with the piece that ships them.

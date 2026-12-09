@@ -5,8 +5,7 @@
  * fed `dispatch.ts`'s `realGitCommonDir`) and stdio.
  *
  * The ONLY module in the `backlog-dependency-graph` capability that imports `dispatch.js` —
- * `graph.ts` itself stays pure over injected effects so `maintenance.ts` (which already imports it
- * for `decideGraphWrite`) never reaches `dispatch.ts` through it. See `types.ts`'s wiring-direction
+ * `graph.ts` itself stays pure over injected effects so it never reaches `dispatch.ts`. See `types.ts`'s wiring-direction
  * rule ("entry.ts cannot import from dispatch.ts — that is the direction the wiring runs"), which
  * this split keeps intact for the graph code too: graph-cli → dispatch → entry never closes back to
  * graph.

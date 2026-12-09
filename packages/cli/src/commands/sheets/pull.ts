@@ -4,6 +4,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 
 import { loadConfig } from '../../deploy/domain/config.js';
+import { BLUEPRINT_FOLDER } from '../../generator/domain/config.js';
 import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import { pullBoundedContext } from '../../sheets/sync/sheet-to-yaml.js';
 
@@ -96,7 +97,7 @@ export default class Pull extends Command {
         {
           backupsPath: './backups/aurora-schemas',
           boundedContextName: bc,
-          cliterPath: './cliter',
+          blueprintPath: `./${BLUEPRINT_FOLDER}`,
           sheetsApi,
           spreadsheetId: bcConfig.spreadsheetId,
         },

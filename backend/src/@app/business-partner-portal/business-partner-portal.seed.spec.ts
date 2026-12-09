@@ -18,16 +18,31 @@ describe('business-partner-portal seed key-values', () => {
     expect(new Set(keyValues.map((keyValue) => keyValue.key)).size).toBe(keyValues.length);
   });
 
-  describe('step 2 keys', () => {
-    it('seeds the confidence threshold as a NUMBER with no value, which turns the trigger off', () => {
-      expect(entryOf('businessPartnerPortal.extractionStepTwo.confidenceThreshold')).toMatchObject({
-        type: ToolsKeyValueTypeEnum.NUMBER,
-        value: null,
+  describe('step 1 key', () => {
+    it('seeds the model as a STRING with the measured Haiku model', () => {
+      expect(entryOf('businessPartnerPortal.extractionStepOne.model')).toMatchObject({
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'claude-haiku-5-5',
         isActive: true,
-        description: expect.stringContaining('confidence'),
+        description: expect.stringContaining('model'),
       });
+      expect(
+        entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_ONE_MODEL),
+      ).toBeDefined();
     });
+  });
 
+  describe('confidence thresholds are gone (BR-BPP-SUPPLIER-DOCUMENT-026)', () => {
+    it.each([
+      'businessPartnerPortal.documentExtraction.discardThreshold',
+      'businessPartnerPortal.documentExtraction.doubtThreshold',
+      'businessPartnerPortal.extractionStepTwo.confidenceThreshold',
+    ])('does not seed %s', (key) => {
+      expect(entryOf(key)).toBeUndefined();
+    });
+  });
+
+  describe('step 2 keys', () => {
     it('seeds the model as a STRING', () => {
       expect(entryOf('businessPartnerPortal.extractionStepTwo.model')).toMatchObject({
         type: ToolsKeyValueTypeEnum.STRING,
@@ -53,11 +68,20 @@ describe('business-partner-portal seed key-values', () => {
       expect(
         entryOf(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_BATCH_MODE),
       ).toBeDefined();
-      expect(
-        entryOf(
-          BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-        ),
-      ).toBeDefined();
+    });
+  });
+
+  describe('supplier name tie-break keys', () => {
+    it.each([
+      ['businessPartnerPortal.identification.supplierNameMatch.threshold', '0.8'],
+      ['businessPartnerPortal.identification.supplierNameMatch.margin', '0.3'],
+    ])('seeds %s as a cached NUMBER with its default %s', (key, value) => {
+      expect(entryOf(key)).toMatchObject({
+        type: ToolsKeyValueTypeEnum.NUMBER,
+        value,
+        isCached: true,
+        isActive: true,
+      });
     });
   });
 
@@ -97,6 +121,15 @@ describe('business-partner-portal seed permissions', () => {
     ).toEqual([]);
   });
 
+  it('seeds the acceptReview permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) => entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.acceptReview',
+    );
+
+    expect(permission).toBeDefined();
+    expect(permission?.roleIds).toEqual([]);
+  });
+
   it('seeds the downloadSupplierDocument permission of the purchase invoice with no role', () => {
     const permission = permissions.find(
       (entry) =>
@@ -104,6 +137,15 @@ describe('business-partner-portal seed permissions', () => {
     );
 
     expect(permission?.id).toBe('10ece714-ddae-5be7-8ae4-a1882067b9ce');
+    expect(permission?.roleIds).toEqual([]);
+  });
+
+  it('seeds the reportErpStatus permission of the purchase invoice with no role', () => {
+    const permission = permissions.find(
+      (entry) => entry.name === 'businessPartnerPortal.purchaseInvoiceHeader.reportErpStatus',
+    );
+
+    expect(permission?.id).toBe('d4395785-a362-5d07-8f34-bd96e92e1204');
     expect(permission?.roleIds).toEqual([]);
   });
 

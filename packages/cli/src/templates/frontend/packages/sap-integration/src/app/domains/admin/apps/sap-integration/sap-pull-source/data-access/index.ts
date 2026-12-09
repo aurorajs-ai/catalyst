@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-source.aurora.yaml
+ * @source blueprint/sap-integration/sap-pull-source.module.yaml
  */
 export * from './sap-pull-source.detail-config';
 export * from './sap-pull-source.graphql';

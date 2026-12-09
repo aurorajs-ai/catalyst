@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -32,9 +37,11 @@ import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type OAuthAccessToken } from '@src/src/app/aurora.types';
+import { type OAuthAccessToken, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getClientStandaloneColumns } from '../../client/client.columns';
+import { CLIENT_LIST_CONFIG } from '../../client/data-access';
 import { getAccessTokenStandaloneColumns } from '../access-token.columns';
 import { ACCESS_TOKEN_LIST_CONFIG } from '../data-access/access-token.list-config';
 import { AccessTokenListActionsCell } from './access-token-list-actions-cell.component';
@@ -45,6 +52,7 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -59,7 +67,10 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
       *transloco="let t; scope: 'o-auth'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="o-auth.access-token.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideHash"
@@ -71,17 +82,31 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="o-auth.access-token.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -96,8 +121,9 @@ import { AccessTokenListActionsCell } from './access-token-list-actions-cell.com
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('o-auth.access-token.NoAccessTokensFound')"
+        data-tour="o-auth.access-token.table"
       />
 
       <!-- Pagination -->
@@ -145,6 +171,13 @@ export default class AccessTokenListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'oAuth.accessToken.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<OAuthAccessToken> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly accessTokenToDelete = signal<OAuthAccessToken | null>(null);
 
   // columns
@@ -181,6 +214,18 @@ export default class AccessTokenListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly clientFilterSource = useRelationFilterSource<OAuthClient>({
+    listConfig: CLIENT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getClientStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'client.name': this.clientFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.AccessTokens' }]);
   private readonly list = useGraphqlList<OAuthAccessToken>(ACCESS_TOKEN_LIST_CONFIG);
@@ -189,13 +234,23 @@ export default class AccessTokenListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<OAuthAccessToken> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

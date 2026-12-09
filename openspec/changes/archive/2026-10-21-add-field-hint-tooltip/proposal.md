@@ -23,7 +23,7 @@ of them. Backlog task: **T-250**.
   seed; after the first run the JSON owns the translation.
 - A field without `widget.hint` generates byte-identically to today.
 - Migration: the twenty hand-written tooltips of `sap-pull-source` are declared in
-  `cliter/sap-integration/sap-pull-source.aurora.yaml`, the module is regenerated, and its form
+  `blueprint/sap-integration/sap-pull-source.aurora.yaml`, the module is regenerated, and its form
   becomes pure generator output. The shared keys `WatermarkHint` and `CreationWatermarkHint` are
   replaced by per-field keys.
 - Documentation: `widget.hint` in the `catalyst-schema` skill (`front-presentation.md`,
@@ -79,7 +79,7 @@ None.
   `frontend/module/__module_name__/features/{__module_name__-form,__module_name__-form-embed}.component.ts.eta`.
 - `packages/cli/test/**` (new render and translation tests; existing goldens and baselines stay
   unchanged).
-- `cliter/sap-integration/sap-pull-source.aurora.yaml`, the regenerated
+- `blueprint/sap-integration/sap-pull-source.aurora.yaml`, the regenerated
   `frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-form.component.ts`
   and `frontend/public/i18n/sap-integration/{en,es}.json`.
 - `.claude/skills/catalyst-schema/{front-presentation,types-reference}.md` and their mirror under

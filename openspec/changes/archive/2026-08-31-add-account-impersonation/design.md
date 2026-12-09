@@ -347,7 +347,7 @@ the bare `{ statusCode, error }` pattern is safe to copy.
 
 ### D6 — Schema-first: two YAML properties, one migration
 
-`cliter/o-auth/credential.aurora.yaml` is the source of truth, so both changes go there first
+`blueprint/o-auth/credential.aurora.yaml` is the source of truth, so both changes go there first
 (**HR-CODEGEN-001**, schema-first):
 
 - `grantType.enumOptions` gains `IMPERSONATION`, and its description is updated (the current text
@@ -511,7 +511,7 @@ regenerates the whole mirror. Verified propagation for this change:
 | `frontend/src/@aurora/**`, `frontend/src/app/domains/admin/layout/**`, `frontend/public/i18n/navigation/**` | `packages/cli/src/templates/frontend/application/**` |
 | `backend/src/@aurora/**`, `backend/src/database/migrations/**` | `packages/cli/src/templates/backend/application/**` |
 
-`cliter/**.aurora.yaml` is **not** packaged — the scaffold ships the generated `.ts`, not the schema.
+`blueprint/**.aurora.yaml` is **not** packaged — the scaffold ships the generated `.ts`, not the schema.
 The CI job "CLI template drift check" (`.github/workflows/cli-template-drift-check.yml`) re-runs the
 packager on every PR touching `backend/**` or `frontend/**` and fails if the committed mirror differs,
 so the regenerated mirror must be committed in the same PR.

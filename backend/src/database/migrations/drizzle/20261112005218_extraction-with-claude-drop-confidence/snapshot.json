@@ -1,0 +1,91 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a0a86794-0d65-4c21-a2fa-941a34caa501",
+  "prevIds": [
+    "96d7a771-f5fb-4da1-9103-b1d23d8fbf41"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_header",
+        "is_doubt_resolved"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_purchase_invoice_header.is_doubt_resolved",
+        "n|col|public.business_partner_portal_purchase_invoice_header.is_doubt_resolved",
+        "e|col|public.business_partner_portal_purchase_invoice_header.is_doubt_resolved"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_header",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_purchase_invoice_header",
+        "discount_amount"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_purchase_invoice_header.discount_amount",
+        "n|col|public.business_partner_portal_purchase_invoice_header.discount_amount",
+        "e|col|public.business_partner_portal_purchase_invoice_header.discount_amount"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_purchase_invoice_header",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_supplier_document",
+        "ocr_confidence_score"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_supplier_document.ocr_confidence_score",
+        "n|col|public.business_partner_portal_supplier_document.ocr_confidence_score",
+        "e|col|public.business_partner_portal_supplier_document.ocr_confidence_score"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_supplier_document",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business_partner_portal_purchase_invoice_header",
+        "name": "is_doubt_resolved",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_purchase_invoice_header\",\"discount_amount\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"business_partner_portal_supplier_document\",\"ocr_confidence_score\"]"
+    }
+  ]
+}

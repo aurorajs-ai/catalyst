@@ -1,4 +1,19 @@
 import {
+  ToolsAssistantConversationHandlers,
+  ToolsAssistantConversationServices,
+  ToolsDrizzleAssistantConversationRepository,
+} from './assistant-conversation/index.js';
+import {
+  ToolsAssistantUsagePolicyHandlers,
+  ToolsAssistantUsagePolicyServices,
+  ToolsDrizzleAssistantUsagePolicyRepository,
+} from './assistant-usage-policy/index.js';
+import {
+  ToolsAssistantUsageHandlers,
+  ToolsAssistantUsageServices,
+  ToolsDrizzleAssistantUsageRepository,
+} from './assistant-usage/index.js';
+import {
   ToolsCustomFieldDefinitionHandlers,
   ToolsCustomFieldDefinitionServices,
   ToolsDrizzleCustomFieldDefinitionRepository,
@@ -19,6 +34,11 @@ import {
   ToolsDrizzleCustomFieldOptionRepository,
 } from './custom-field-option/index.js';
 import {
+  ToolsDrizzleFileStorageRepository,
+  ToolsFileStorageHandlers,
+  ToolsFileStorageServices,
+} from './file-storage/index.js';
+import {
   ToolsDrizzleKeyValueRepository,
   ToolsKeyValueHandlers,
   ToolsKeyValueServices,
@@ -38,10 +58,15 @@ import {
   ToolsProcedureHandlers,
   ToolsProcedureServices,
 } from './procedure/index.js';
+import {
+  ToolsDrizzleTableViewRepository,
+  ToolsTableViewHandlers,
+  ToolsTableViewServices,
+} from './table-view/index.js';
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 export const ToolsHandlers = [
   ...ToolsKeyValueHandlers,
@@ -52,6 +77,11 @@ export const ToolsHandlers = [
   ...ToolsCustomFieldOptionHandlers,
   ...ToolsCustomFieldEntityHandlers,
   ...ToolsMailboxHandlers,
+  ...ToolsAssistantUsagePolicyHandlers,
+  ...ToolsAssistantUsageHandlers,
+  ...ToolsAssistantConversationHandlers,
+  ...ToolsFileStorageHandlers,
+  ...ToolsTableViewHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -62,6 +92,11 @@ export const ToolsServices = [
   ...ToolsCustomFieldOptionServices,
   ...ToolsCustomFieldEntityServices,
   ...ToolsMailboxServices,
+  ...ToolsAssistantUsagePolicyServices,
+  ...ToolsAssistantUsageServices,
+  ...ToolsAssistantConversationServices,
+  ...ToolsFileStorageServices,
+  ...ToolsTableViewServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -72,4 +107,9 @@ export const ToolsRepositories = [
   ToolsDrizzleCustomFieldOptionRepository,
   ToolsDrizzleCustomFieldEntityRepository,
   ToolsDrizzleMailboxRepository,
+  ToolsDrizzleAssistantUsagePolicyRepository,
+  ToolsDrizzleAssistantUsageRepository,
+  ToolsDrizzleAssistantConversationRepository,
+  ToolsDrizzleFileStorageRepository,
+  ToolsDrizzleTableViewRepository,
 ];

@@ -1,9 +1,17 @@
+import type { BusinessPartnerPortalExtractionStepTwoAskedField } from './business-partner-portal-extraction-step-two-values.types.js';
+
 /**
- * What the step 2 job carries: the invoice id and, once a batch is pending, its reference. The
- * reference is the job's own progress, kept with `job.updateData`; everything else is read from
- * persisted data on every attempt.
+ * What the step 2 job carries: the invoice id and, once a batch is pending, its reference together
+ * with the requests that batch was submitted with. `ref` and `asked` travel together, so a payload
+ * with one and not the other does not type-check. Both are the job's own progress, kept with
+ * `job.updateData`; everything else is read from persisted data on every attempt. `asked` travels
+ * with the ref because the context is rebuilt when the batch is collected, and by then the profile
+ * may have changed: what the run records as read must be what it asked, not what the profile says now.
  */
-export interface BusinessPartnerPortalExtractionStepTwoJobPayload {
-  invoiceId: string;
-  ref?: string;
-}
+export type BusinessPartnerPortalExtractionStepTwoJobPayload =
+  | { invoiceId: string; ref?: undefined; asked?: undefined }
+  | {
+      invoiceId: string;
+      ref: string;
+      asked: BusinessPartnerPortalExtractionStepTwoAskedField[];
+    };

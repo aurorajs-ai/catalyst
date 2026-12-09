@@ -148,6 +148,7 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
         id: 'def-1',
         entityId: 'entity-1',
         name: 'Routing',
+        description: null,
         sort: 0,
         columns: [
           {
@@ -198,25 +199,27 @@ describe('AutomationRulesEngineDefinitionCatalogService', () => {
     });
 
     it('resolves the built-in MOVE_TO_STATE through the state options of the entity machine', async () => {
-      stateCodeOptionsService.main.mockResolvedValue([{ code: 'DONE', label: 'Done' }]);
+      stateCodeOptionsService.main.mockResolvedValue([
+        { code: 'stateId:DONE', label: 'Estado: Done' },
+      ]);
       registry.findEntity.mockReturnValue({
         entityType: 'Fixture',
         fields: [],
         actions: [],
-        stateMachine: {},
+        stateMachines: [{ field: 'stateId' }],
       });
       const catalog = await service.main(desired, null, txMeta);
 
       const found = await catalog.findOptionCodes(
         { type: 'parameter', actionTypeCode: 'MOVE_TO_STATE', parameterCode: 'stateCode' },
-        ['DONE'],
+        ['stateId:DONE'],
       );
 
-      expect(stateCodeOptionsService.main).toHaveBeenCalledWith('Fixture', {
-        codes: ['DONE'],
+      expect(stateCodeOptionsService.main).toHaveBeenCalledWith('Fixture', ['stateId'], {
+        codes: ['stateId:DONE'],
         limit: 50,
       });
-      expect(found).toEqual(['DONE']);
+      expect(found).toEqual(['stateId:DONE']);
     });
 
     it('rejects MOVE_TO_STATE for an entity that did not opt in to the state machine', async () => {

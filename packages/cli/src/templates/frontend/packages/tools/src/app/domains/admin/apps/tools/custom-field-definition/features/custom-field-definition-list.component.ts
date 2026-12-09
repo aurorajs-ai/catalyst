@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-definition.aurora.yaml
+ * @source blueprint/tools/custom-field-definition.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -38,6 +43,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getCustomFieldGroupStandaloneColumns } from '../../custom-field-group/custom-field-group.columns';
+import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access';
 import { getCustomFieldDefinitionStandaloneColumns } from '../custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../data-access/custom-field-definition.list-config';
 import { CustomFieldDefinitionListActionsCell } from './custom-field-definition-list-actions-cell.component';
@@ -50,6 +57,7 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -64,7 +72,10 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
       *transloco="let t; scope: 'tools'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="tools.custom-field-definition.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideListChecks"
@@ -76,15 +87,25 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-definition.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -97,9 +118,14 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="tools.custom-field-definition.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -114,8 +140,9 @@ import { CustomFieldDefinitionListTranslationsCell } from './custom-field-defini
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('tools.custom-field-definition.NoCustomFieldDefinitionsFound')"
+        data-tour="tools.custom-field-definition.table"
       />
 
       <!-- Pagination -->
@@ -164,9 +191,11 @@ export default class CustomFieldDefinitionListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'tools.customFieldDefinition.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<ToolsCustomFieldDefinition>;
+        pagination: DataTableData<ToolsCustomFieldDefinition> | undefined;
+        workingState: ResolvedWorkingState;
         groupOptions: ToolsCustomFieldGroup[];
       }
     | undefined;
@@ -200,15 +229,6 @@ export default class CustomFieldDefinitionListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(CustomFieldDefinitionListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -217,8 +237,29 @@ export default class CustomFieldDefinitionListComponent {
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
     },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldDefinitionListTranslationsCell),
+    },
     ...this.baseColumns,
   ];
+
+  // relation filter sources
+  protected readonly groupFilterSource = useRelationFilterSource<ToolsCustomFieldGroup>({
+    listConfig: CUSTOM_FIELD_GROUP_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCustomFieldGroupStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{code}',
+  });
+  protected readonly relationFilterSources = {
+    'group.code': this.groupFilterSource,
+  };
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([
@@ -232,7 +273,17 @@ export default class CustomFieldDefinitionListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

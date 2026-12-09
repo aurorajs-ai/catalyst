@@ -32,7 +32,7 @@ discover them at boot, so the order of `catalyst add` stops mattering (Backlog T
   any order relative to those two packages.
 - The worker-concurrency drift guard moves from `queue-manager` (where the packager had to drop it) to
   the spec of each bounded context's queue module, beside the declaration it checks.
-- The relevant backend skills and `cliter/queue-manager/CONTEXT.md` describe the declaration instead
+- The relevant backend skills and `blueprint/queue-manager/CONTEXT.md` describe the declaration instead
   of the static registry.
 
 ## Capabilities
@@ -95,7 +95,7 @@ discover them at boot, so the order of `catalyst add` stops mattering (Backlog T
 - Docs and skills: `backend/src/@aurora/modules/queue-declaration/README.md`,
   `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`,
   `backend/.claude/skills/catalyst-project-structure/SKILL.md`, `.claude/skills/REGISTRY.md`,
-  `cliter/queue-manager/CONTEXT.md`, `cliter/business-partner-portal/business-rules/supplier-document.md`
+  `blueprint/queue-manager/CONTEXT.md`, `blueprint/business-partner-portal/business-rules/supplier-document.md`
   (`### Implementa` pointer).
 - Dependencies: the scaffold keeps no BullMQ or Redis dependency; the BullMQ runtime is installed by
   each package that imports it.

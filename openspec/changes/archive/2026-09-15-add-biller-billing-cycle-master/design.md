@@ -8,7 +8,7 @@ See `proposal.md` — Why. The constraints that shape the approach:
   `currentBillingRunId`, and the cancel handler deletes it **by `period`** — which already releases a
   sibling cycle's row the moment more than one exists.
 - Every aggregate in this bounded context is generated from its `*.aurora.yaml` (decision D1 of
-  `cliter/biller/CONTEXT.md`). The schema is the source of truth; the generator produces the module.
+  `blueprint/biller/CONTEXT.md`). The schema is the source of truth; the generator produces the module.
 - Invoice numbering reads a global Postgres sequence (`biller_invoice_number_seq`), and the PRD fixes
   it as a single correlative series. Cycles share it.
 - The delivered dataset has every customer on `C01`, so the data migration has exactly one real code
@@ -56,10 +56,10 @@ the data must not, so one column cannot serve both.
 
 `indexFields` on the reservation property, listing `reservedPeriod` and `billingCycleId`, emits
 `uniqueIndex(...).on(table.reservedPeriod, table.billingCycleId)`. Measured against a live module:
-`cliter/tools/custom-field-option.aurora.yaml:31-37` produces exactly that shape in its generated
+`blueprint/tools/custom-field-option.aurora.yaml:31-37` produces exactly that shape in its generated
 `.schema.ts`.
 
-This **corrects decision D16 of `cliter/biller/CONTEXT.md`**, which states that the YAML grammar
+This **corrects decision D16 of `blueprint/biller/CONTEXT.md`**, which states that the YAML grammar
 indexes one property at a time and that a composite index must therefore be a synthetic concatenated
 column. That was true when `invoice.idempotencyKey` was written; `indexFields` has since made it
 false. Correcting D16 is part of this change, so the next reader of that file does not re-derive the
@@ -87,7 +87,7 @@ under a race, exactly as the period index does today.
 
 ### D5 — `billing-period` is removed entirely, not left empty
 
-Its YAML, both module locks (`cliter/biller/.locks/back` and `/front`), its backend module, its six
+Its YAML, both module locks (`blueprint/biller/.locks/back` and `/front`), its backend module, its six
 seeded permissions in `biller.seed.ts`, its entry in `biller.relations.ts` and `index.ts`, its
 frontend module, its navigation entry and its route all go. A generated module left in place with no
 writer is a shadow the next reader has to disprove.

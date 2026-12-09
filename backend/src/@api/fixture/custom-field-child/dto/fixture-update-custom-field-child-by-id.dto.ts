@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 import { FixtureCustomFieldChildCustomFieldValueInputDto } from './fixture-custom-field-child-custom-field-value.dto.js';

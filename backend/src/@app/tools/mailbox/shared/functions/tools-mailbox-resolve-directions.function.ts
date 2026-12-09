@@ -1,13 +1,8 @@
-import {
-  MAILBOX_PROVIDER,
-  MailboxCatalogProviders,
-  MailboxReaderError,
-  type MailboxOutboundProvider,
-  type MailboxProvider,
-} from '@aurora/modules/mailbox/index.js';
+import { MAILBOX_PROVIDER, MailboxCatalogProviders } from '@aurora/modules/mailbox/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
 
 import { toolsMailboxBadRequest as badRequest } from './tools-mailbox-errors.function.js';
+import { toolsMailboxParseSecret } from './tools-mailbox-parse-secret.function.js';
 
 export const TOOLS_MAILBOX_DIRECTION = {
   INBOUND: 'inbound',
@@ -117,34 +112,9 @@ export function toolsMailboxResolveDirections<T extends object>(
 
     // `@ApplySchema` already encrypted the secret; the parser needs the plaintext.
     const plaintext = Crypt.decryptWithAuroraPrivateKey(newSecret);
-    parseWithDescriptor(providers, direction, provider, plaintext ?? '');
+    toolsMailboxParseSecret(providers, direction, provider, plaintext ?? '');
     resolved[columns.status] = 'CONFIGURED';
   }
 
   return resolved as T;
-}
-
-function parseWithDescriptor(
-  providers: MailboxCatalogProviders,
-  direction: ToolsMailboxDirection,
-  provider: string,
-  secret: string,
-): void {
-  const descriptor =
-    direction === TOOLS_MAILBOX_DIRECTION.INBOUND
-      ? providers.inboundDescriptor(provider as MailboxProvider)
-      : providers.outboundDescriptor(provider as MailboxOutboundProvider);
-
-  try {
-    descriptor.parse(secret);
-  } catch (error) {
-    if (error instanceof MailboxReaderError) {
-      throw badRequest(
-        'tools.error.mailboxSecretInvalid',
-        `The ${direction} secret is not valid: ${error.message}`,
-        { direction, detail: error.message },
-      );
-    }
-    throw error;
-  }
 }

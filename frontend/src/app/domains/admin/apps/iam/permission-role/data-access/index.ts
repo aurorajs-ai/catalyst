@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
+ * @source blueprint/iam/permission-role.module.yaml
  */
 export * from './permission-role.detail-config';
 export * from './permission-role.graphql';

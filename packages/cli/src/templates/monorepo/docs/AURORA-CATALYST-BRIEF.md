@@ -32,7 +32,7 @@ regenerable y reconciliable — no una caja negra.
 
 ## Bucket A — Lo que genera el CLI (coste ≈ horas por módulo)
 
-Un módulo se declara en un fichero `*.aurora.yaml` y `catalyst generate` emite backend y frontend
+Un módulo se declara en un fichero `*.module.yaml` y `catalyst generate` emite backend y frontend
 completos. Definir la entidad + generar + ajustar textos es trabajo de horas, no de días.
 
 ### Lo que expresa el esquema YAML

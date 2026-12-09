@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/authorization-code
-last_updated: 2026-10-02
+last_updated: 2026-11-03
 keywords:
   - código de autorización
   - authorization code
@@ -19,12 +19,18 @@ keywords:
   - loopback
   - puerto loopback
   - RFC 8252
+  - superficie de API
+  - API surface
+  - emisión de código
+  - code issuance
 paths:
   - backend/src/@app/o-auth/authorization-code/**
   - backend/src/@app/o-auth/flows/application/authorize/**
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/o-auth/flows/shared/pkce/**
   - backend/src/@api/o-auth/flows/**
+  - backend/src/@api/o-auth/authorization-code/**
+  - backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts
   - backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts
 ---
 
@@ -256,3 +262,40 @@ En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`
 - **BR-OAUTH-AUTHCODE-003** — el binding exacto de `redirect_uri` se reconfirma en el canje, contra el valor presentado y guardado.
 - **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
 - **BR-OAUTH-HUBSESSION-006** — gemela para el destino post-logout: mismo origen, con la misma excepción de puerto.
+
+---
+
+## BR-OAUTH-AUTHCODE-007 — Solo `/authorize` emite un código; la API de administración y la UI no lo crean ni lo modifican
+
+| Campo     | Valor                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                       |
+| Severidad | `blocking`                                                                     |
+| Origen    | T-353 (vía directa)                                                            |
+
+### Enunciado
+
+Un código de autorización se emite únicamente en el flujo `GET /authorize`. La API de administración (GraphQL y REST) y la pantalla de administración no crean ni modifican un código: nadie puede acuñar un código para otra cuenta (`clientId`, `accountId`, `redirectUri` y `codeChallenge` arbitrarios) ni reabrir uno ya usado o expirado (`isUsed` a `false`, `expiresAt` ampliado), lo que anularía BR-OAUTH-AUTHCODE-001. La operación se excluye de la capa `api` (y de `ui`) en el YAML, de modo que el campo no existe en el esquema GraphQL y el rechazo ocurre en la validación, antes de cualquier guard. Los permisos `oAuth.authorizationCode.create` y `oAuth.authorizationCode.update` ya no protegen ninguna operación pública; la lista de denegación de impersonación (prefijo `oAuth.authorizationCode.`) no cambia.
+
+### Casos exhaustivos
+
+| # | Vía | Operación | Resultado |
+| - | --- | --------- | --------- |
+| 1 | `GET /authorize` con petición válida y sesión | Crear código | Se crea mediante el servicio `@app` de creación (único emisor) |
+| 2 | GraphQL | `oAuthCreateAuthorizationCode` | Rechazada: el campo no existe en el esquema, aunque el llamante tenga el permiso `oAuth.authorizationCode.create` |
+| 3 | GraphQL | `oAuthUpdateAuthorizationCodeById` | Rechazada: el campo no existe en el esquema, aunque el llamante tenga el permiso `oAuth.authorizationCode.update` |
+| 4 | REST | crear / actualizar por id | No existe ruta (el agregado no expone controladores REST) |
+| 5 | Pantalla de administración | Crear / editar | No hay botón de alta ni formulario de edición |
+| 6 | GraphQL | `oAuthFindAuthorizationCodeById`, `oAuthPaginateAuthorizationCodes` | Se mantienen (lectura) |
+| 7 | GraphQL | `oAuthDeleteAuthorizationCodeById` | Se mantiene: borrar invalida un código, nunca lo reabre |
+| 8 | Canje en `POST /token` | Consumir código | Lo hace el repositorio (`consumeCode`, BR-OAUTH-AUTHCODE-001); no es una operación de API |
+
+### Tests
+
+- `backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts:'does not offer oAuthCreateAuthorizationCode: no code can be minted for another account'`
+- `backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts:'does not offer oAuthUpdateAuthorizationCodeById: a used code cannot be reopened'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-AUTHCODE-001** — esta regla impide que la API deshaga la garantía de un solo uso reabriendo un código consumido.
+- **BR-OAUTH-AUTHCODE-006** — `/authorize` es el único emisor; su validación de petición es la única puerta de entrada de un código.

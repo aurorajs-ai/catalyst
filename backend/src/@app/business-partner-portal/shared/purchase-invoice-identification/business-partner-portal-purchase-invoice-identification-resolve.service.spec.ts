@@ -2,12 +2,14 @@ import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/busine
 import { BusinessPartnerPortalGetBusinessPartnersService } from '@app/business-partner-portal/business-partner/application/get/business-partner-portal-get-business-partners.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalGetLegalEntitiesService } from '@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.service.js';
+import { BusinessPartnerPortalGetPartnerAddressesService } from '@app/business-partner-portal/partner-address/application/get/business-partner-portal-get-partner-addresses.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalInvoiceOcrService } from '@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService } from './business-partner-portal-purchase-invoice-identification-resolve.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService } from './business-partner-portal-purchase-invoice-master-data-copy.service.js';
@@ -19,11 +21,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
   const findInvoiceService = { main: vi.fn() };
   const findDocumentService = { main: vi.fn() };
   const findPartnerService = { main: vi.fn() };
+  const getAddressesService = { main: vi.fn() };
   const getPartnersService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
   const getLegalEntitiesService = { main: vi.fn() };
   const updateInvoiceService = { main: vi.fn() };
   const createTraceService = { main: vi.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn() };
   const db = { transaction: vi.fn() };
 
   let committed: Array<{ kind: 'update' | 'trace'; payload: any; tx: unknown }>;
@@ -90,6 +94,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     committed = [];
     sequence = [];
 
+    keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+      key === 'businessPartnerPortal.identification.supplierNameMatch.threshold' ? 0.8 : 0.3,
+    );
     findDocumentService.main.mockResolvedValue({ businessPartnerId: null, legalEntityId: 'LE_A' });
     findPartnerService.main.mockImplementation(async (id: string) => partners[id]);
     getPartnersService.main.mockResolvedValue([partners.S1]);
@@ -115,11 +122,14 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       return result;
     });
 
+    getAddressesService.main.mockResolvedValue([]);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService,
         // The real copy: the persisted values below are what it computes from the masters.
         BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService,
+        { provide: BusinessPartnerPortalGetPartnerAddressesService, useValue: getAddressesService },
         {
           provide: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
           useValue: findInvoiceService,
@@ -149,6 +159,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
           provide: BusinessPartnerPortalCreatePurchaseInvoiceTraceService,
           useValue: createTraceService,
         },
+        { provide: TOOLS_KEY_VALUE_CONFIG, useValue: keyValueConfig },
         { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
@@ -167,6 +178,33 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
   });
 
   describe('supplier', () => {
+    it('assigns by tin, copies the billing address of the master and traces the address the invoice had', async () => {
+      invoiceWith({ supplierAddressLine1: 'Calle OCR 1', supplierCity: 'Ocrville' });
+      getPartnersService.main.mockResolvedValue([partners.S1]);
+      getAddressesService.main.mockResolvedValue([
+        {
+          isPrimary: true,
+          addressLine1: 'Calle Mayor 1',
+          city: 'Madrid',
+          country: { iso3166Alpha2: 'ES' },
+        },
+      ]);
+
+      await run();
+
+      expect(updates()[0]).toMatchObject({
+        supplierAddressLine1: 'Calle Mayor 1',
+        supplierCity: 'Madrid',
+        supplierCountryCode: 'ES',
+      });
+      expect(traces()[0].detail.fields).toEqual(
+        expect.arrayContaining([
+          { name: 'supplierAddressLine1', previous: 'Calle OCR 1', next: 'Calle Mayor 1' },
+          { name: 'supplierCity', previous: 'Ocrville', next: 'Madrid' },
+        ]),
+      );
+    });
+
     describe('PORTAL channel', () => {
       beforeEach(() => {
         findDocumentService.main.mockResolvedValue({
@@ -185,6 +223,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
           where: {
             and: [{ tinKeys: { overlap: ['Z99999999'] } }, { type: { contains: ['SUPPLIER'] } }],
           },
+          relations: { tenant: true },
         });
       });
 
@@ -227,7 +266,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
       });
 
       it('keeps the mismatch and reports SEVERAL when several suppliers match the CIF read: none is assigned', async () => {
-        invoiceWith({ supplierTin: 'B70000013' });
+        invoiceWith({ supplierTin: 'B70000013', supplierLegalName: null });
         findDocumentService.main.mockResolvedValue({
           businessPartnerId: 'NOTIN',
           legalEntityId: 'LE_A',
@@ -337,6 +376,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
         where: {
           and: [{ tinKeys: { overlap: ['B70000013'] } }, { type: { contains: ['SUPPLIER'] } }],
         },
+        relations: { tenant: true },
       });
       expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
       expect(updates()[0]).toMatchObject({ businessPartnerId: 'S1', supplierLegalName: 'Acme SL' });
@@ -374,7 +414,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     });
 
     it('assigns none and reports SEVERAL when two candidates share the CIF', async () => {
-      invoiceWith({ businessPartnerId: 'CUSTOMER_ONLY' });
+      invoiceWith({ businessPartnerId: 'CUSTOMER_ONLY', supplierLegalName: null });
       getPartnersService.main.mockResolvedValue([partners.S1, partners.S2]);
 
       const outcome = await run();
@@ -410,6 +450,317 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
 
       expect(outcome.supplier.status).toBe('NOT_FOUND');
       expect(getPartnersService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // The accept-review operation of a doubtful invoice requires an assigned supplier: these are the
+  // three outcomes that leave the invoice without one, so no invoice that reaches review through
+  // them can be accepted.
+  describe('supplier left unassigned', () => {
+    it.each([
+      [
+        'SEVERAL',
+        () => {
+          invoiceWith({ businessPartnerId: 'CUSTOMER_ONLY', supplierLegalName: null });
+          getPartnersService.main.mockResolvedValue([partners.S1, partners.S2]);
+        },
+        [{ id: INVOICE_ID, businessPartnerId: null }],
+      ],
+      [
+        'NOT_FOUND',
+        () => {
+          invoiceWith({ businessPartnerId: 'S1', supplierTin: 'B00000000' });
+          getPartnersService.main.mockResolvedValue([]);
+        },
+        [{ id: INVOICE_ID, businessPartnerId: null }],
+      ],
+      [
+        'TIN_MISMATCH',
+        () => {
+          invoiceWith({ supplierTin: 'Z99999999' });
+          findDocumentService.main.mockResolvedValue({
+            businessPartnerId: 'S1',
+            legalEntityId: 'LE_A',
+          });
+          getPartnersService.main.mockResolvedValue([]);
+        },
+        [],
+      ],
+    ])('%s leaves the invoice without a supplier', async (status, arrange, expectedUpdates) => {
+      arrange();
+
+      const outcome = await run('RE_IDENTIFICATION');
+
+      expect(outcome.supplier.status).toBe(status);
+      expect(updates()).toEqual(expectedUpdates);
+    });
+  });
+
+  describe('supplier name tie-break', () => {
+    const THRESHOLD_KEY = 'businessPartnerPortal.identification.supplierNameMatch.threshold';
+    const MARGIN_KEY = 'businessPartnerPortal.identification.supplierNameMatch.margin';
+    const SHARED_TIN = 'B70000039';
+    const partnerNamed = (id: string, name: string) => ({
+      id,
+      tin: SHARED_TIN,
+      type: ['SUPPLIER'],
+      purchasesFiscalPositionId: null,
+      tenant: { name },
+    });
+    const aparthotel = partnerNamed('APART', 'APARTHOTEL CONVENCION ROBLEDA');
+    const corvela = partnerNamed('NOVO', 'CORVELA MADRID CENTER');
+
+    const withCandidates = (...candidates: any[]) => {
+      for (const candidate of candidates) partners[candidate.id] = candidate;
+      getPartnersService.main.mockResolvedValue(candidates);
+    };
+
+    afterEach(() => {
+      for (const id of Object.keys(partners)) {
+        if (!['S1', 'S2', 'NOTIN', 'CUSTOMER_ONLY'].includes(id)) delete partners[id];
+      }
+    });
+
+    describe('TIN lookup (case 3)', () => {
+      it('assigns the candidate whose name matches the read one and copies its master data', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center' });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
+        expect(updates()[0]).toMatchObject({
+          businessPartnerId: 'NOVO',
+          supplierLegalName: 'CORVELA MADRID CENTER',
+        });
+      });
+
+      it('assigns the right candidate among ten', async () => {
+        invoiceWith({
+          supplierTin: SHARED_TIN,
+          supplierLegalName: 'Hotel Corvela Madrid Center, S.L.',
+        });
+        const others = Array.from({ length: 9 }, (_, index) =>
+          partnerNamed(`OTHER${index}`, `Hotel ${['Alfa', 'Beta', 'Gamma'][index % 3]} ${index}`),
+        );
+        withCandidates(...others.slice(0, 5), corvela, ...others.slice(5));
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('ASSIGNED_BY_TIN');
+        expect(updates()[0]).toMatchObject({ businessPartnerId: 'NOVO' });
+      });
+
+      it('stays SEVERAL when the best score is below the threshold', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'CORVELA BARCELONA' });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('SEVERAL');
+        expect(updates()).toEqual([]);
+      });
+
+      it('stays SEVERAL when two candidates tie', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid' });
+        withCandidates(corvela, partnerNamed('NOVO2', 'CORVELA MADRID NORTE'));
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('SEVERAL');
+        expect(updates()).toEqual([]);
+      });
+
+      it('stays SEVERAL when the lead over the second best is under the margin', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center Hotel' });
+        withCandidates(
+          partnerNamed('A', 'Corvela Madrid Center Hotel'),
+          partnerNamed('B', 'Corvela Madrid Barajas Hotel'),
+        );
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('SEVERAL');
+      });
+
+      it('stays SEVERAL when the invoice has no read name', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: null });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('SEVERAL');
+        expect(updates()).toEqual([]);
+      });
+
+      it('does not read the thresholds when the TIN has a single candidate', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN });
+        withCandidates(corvela);
+
+        await run();
+
+        expect(keyValueConfig.getKeyValue).not.toHaveBeenCalled();
+      });
+
+      it('reads both keys on every identification, so a change applies to the next run', async () => {
+        // Score 0.5 for the Corvela: assigned with a threshold of 0.4, not with one of 0.8.
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Sevilla' });
+        withCandidates(aparthotel, corvela);
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+          key === THRESHOLD_KEY ? 0.4 : 0.3,
+        );
+
+        const first = await run();
+        keyValueConfig.getKeyValue.mockImplementation(async (key: string) =>
+          key === THRESHOLD_KEY ? 0.8 : 0.3,
+        );
+        const second = await run('RE_IDENTIFICATION');
+
+        expect(first.supplier.status).toBe('ASSIGNED_BY_TIN');
+        expect(second.supplier.status).toBe('SEVERAL');
+        expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith(THRESHOLD_KEY);
+        expect(keyValueConfig.getKeyValue).toHaveBeenCalledWith(MARGIN_KEY);
+        expect(keyValueConfig.getKeyValue).toHaveBeenCalledTimes(4);
+      });
+
+      it.each([null, undefined, 'abc', -0.1, 1.1])(
+        'fails loudly when a key holds %s instead of a number between 0 and 1',
+        async (value) => {
+          invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center' });
+          withCandidates(aparthotel, corvela);
+          keyValueConfig.getKeyValue.mockResolvedValue(value);
+
+          await expect(run()).rejects.toThrow(THRESHOLD_KEY);
+        },
+      );
+    });
+
+    describe('trace', () => {
+      const tieBreakTraces = () =>
+        traces().filter((trace) => trace.eventType === 'SUPPLIER_NAME_TIEBREAK');
+
+      it('writes the candidates with their scores and the winner, in the transaction of the other writes', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center' });
+        withCandidates(aparthotel, corvela);
+
+        await run();
+
+        expect(tieBreakTraces()).toEqual([
+          {
+            id: expect.any(String),
+            purchaseInvoiceHeaderId: INVOICE_ID,
+            eventType: 'SUPPLIER_NAME_TIEBREAK',
+            accountId: null,
+            detail: {
+              readName: 'Corvela Madrid Center',
+              candidates: [
+                { id: 'APART', name: 'APARTHOTEL CONVENCION ROBLEDA', score: 0 },
+                { id: 'NOVO', name: 'CORVELA MADRID CENTER', score: 1 },
+              ],
+              winnerId: 'NOVO',
+            },
+          },
+        ]);
+        expect(committed.filter((write) => write.kind === 'trace').every((w) => w.tx === tx)).toBe(
+          true,
+        );
+        expect(sequence).toEqual(['begin', 'update', 'trace', 'trace', 'commit']);
+      });
+
+      it('writes the scores with a null winner when no candidate wins, and nothing else is written', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Hotel Sevilla' });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier.status).toBe('SEVERAL');
+        expect(updates()).toEqual([]);
+        expect(tieBreakTraces()).toHaveLength(1);
+        expect(tieBreakTraces()[0].detail).toEqual({
+          readName: 'Hotel Sevilla',
+          candidates: [
+            { id: 'APART', name: 'APARTHOTEL CONVENCION ROBLEDA', score: 0 },
+            { id: 'NOVO', name: 'CORVELA MADRID CENTER', score: 0 },
+          ],
+          winnerId: null,
+        });
+      });
+
+      it('writes it with a null read name when the invoice has none', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: null });
+        withCandidates(aparthotel, corvela);
+
+        await run();
+
+        expect(tieBreakTraces()[0].detail).toMatchObject({ readName: null, winnerId: null });
+      });
+
+      it('is written in the PORTAL channel path too', async () => {
+        findDocumentService.main.mockResolvedValue({
+          businessPartnerId: 'S1',
+          legalEntityId: 'LE_A',
+        });
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Hotel Sevilla' });
+        withCandidates(aparthotel, corvela);
+
+        await run();
+
+        expect(tieBreakTraces()).toHaveLength(1);
+      });
+
+      it('is not written when the CIF has a single candidate or none', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN });
+        withCandidates(corvela);
+        await run();
+
+        getPartnersService.main.mockResolvedValue([]);
+        await run();
+
+        expect(tieBreakTraces()).toEqual([]);
+      });
+
+      it('never reads the trace to decide: the same inputs give the same decision after a trace exists', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center' });
+        withCandidates(aparthotel, corvela);
+
+        const first = await run();
+        const second = await run('RE_IDENTIFICATION');
+
+        expect(second).toEqual(first);
+        expect(tieBreakTraces()).toHaveLength(2);
+      });
+    });
+
+    describe('PORTAL channel whose supplier contradicts the CIF read (case 1)', () => {
+      beforeEach(() => {
+        findDocumentService.main.mockResolvedValue({
+          businessPartnerId: 'S1',
+          legalEntityId: 'LE_A',
+        });
+      });
+
+      it('assigns the candidate whose name matches and reports no mismatch', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Corvela Madrid Center' });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier).toEqual({ status: 'ASSIGNED_BY_TIN', tinMismatch: null });
+        expect(updates()[0]).toMatchObject({ businessPartnerId: 'NOVO' });
+      });
+
+      it('keeps SEVERAL and the mismatch when there is no clear winner', async () => {
+        invoiceWith({ supplierTin: SHARED_TIN, supplierLegalName: 'Hotel Sevilla' });
+        withCandidates(aparthotel, corvela);
+
+        const outcome = await run();
+
+        expect(outcome.supplier).toEqual({
+          status: 'SEVERAL',
+          tinMismatch: { readTin: SHARED_TIN, supplierTin: 'B70000013' },
+        });
+        expect(updates()).toEqual([]);
+      });
     });
   });
 

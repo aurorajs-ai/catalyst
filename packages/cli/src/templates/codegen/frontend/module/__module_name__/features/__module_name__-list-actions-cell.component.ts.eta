@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ * @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
  */
 <%_
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
@@ -60,7 +60,7 @@ _%>
           <span class="sr-only">{{ t('OpenMenu') }}</span>
         </button>
         <ng-template #menu>
-          <hlm-dropdown-menu class="w-40">
+          <hlm-dropdown-menu class="min-w-40">
 <% if (!updateByIdExcluded) { -%>
             <button
               hlmDropdownMenuItem

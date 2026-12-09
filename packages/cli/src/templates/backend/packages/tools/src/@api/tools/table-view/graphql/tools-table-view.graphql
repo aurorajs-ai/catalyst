@@ -1,0 +1,159 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/table-view.module.yaml
+
+type ToolsTableView {
+  """
+  Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all views.
+  """
+  rowId: GraphQLInt!
+  """
+  Stable identity of the list the view belongs to, in the form `<bc>.<module>.<variant>[.<dataKey>]` (camelCase segments, for example `iam.tag.list`). The first two segments give the read permission `<bc>.<module>.get` that every operation checks at runtime; the client never sends the permission.
+  """
+  tableId: GraphQLString!
+  """
+  Label of the view shown in the view manager. The automatic default view is named `default`.
+  """
+  name: GraphQLString!
+  """
+  Account that owns the view. A plain identifier with no relationship on purpose: a foreign key could not tell a personal row (deleted with its owner) from a shared one (kept without owner), and `tools` takes no coupling to the `iam` account table. It is taken from the token, never from a client payload. Null only for a shared view whose owner account was deleted; such a view stays visible and only `iam.sudo` edits or deletes it.
+  """
+  ownerAccountId: ID
+  """
+  Whether the view is shared with a tenant. A shared view requires the `tools.tableView.share` permission of its owner and a tenantId; a personal view carries no tenant. The default view is never shared.
+  """
+  isShared: GraphQLBoolean!
+  """
+  Tenant the view is shared in, set if and only if isShared is true. It is one of the owner's direct tenants, never a descendant. A plain identifier with no relationship on purpose: the rule does not need referential integrity and `tools` imports no `iam` table. Not the generated tenant scope: visibility is direct tenants plus their ancestors, written by hand.
+  """
+  tenantId: ID
+  """
+  Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it.
+  """
+  isDefault: GraphQLBoolean!
+  """
+  The view's working state in the URL form of the list: `filter` (the base64url filter tree, at most 2000 characters), `sort` (`col` or `-col`, at most 255 characters) and `columns` (visibility, order and pinning of the column toggle). Never search, page or page size: a state with any other key is rejected. Frozen record, not auto-synced with the list: the server does not know the list's columns, so the frontend passes a saved filter and sort through the working-state parser before using them.
+  """
+  state: JSON!
+  """
+  Only meaningful on the default view: the id of the view the account last chose for this tableId, so a new session starts from it. A plain id with no relationship on purpose: a view can stop being visible without being deleted (unshared, moved), so the client resolves the pointer against the visible views and falls back to the default view; a foreign key would cover only one of those cases. Null means «Vista predeterminada».
+  """
+  activeViewId: ID
+  """
+  Timestamp when the view was created. Set automatically on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update of the view. Set automatically on every update.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy deletion timestamp required by the module contract. Not used: views are really deleted.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateTableViewInput {
+  id: ID!
+  tableId: GraphQLString!
+  name: GraphQLString!
+  ownerAccountId: ID
+  isShared: GraphQLBoolean!
+  tenantId: ID
+  isDefault: GraphQLBoolean!
+  state: JSON!
+  activeViewId: ID
+}
+
+input ToolsUpdateTableViewByIdInput {
+  id: ID!
+  tableId: GraphQLString
+  name: GraphQLString
+  ownerAccountId: ID
+  isShared: GraphQLBoolean
+  tenantId: ID
+  isDefault: GraphQLBoolean
+  state: JSON
+  activeViewId: ID
+}
+
+# AI customization: dedicated payloads of the owner operations. They carry no owner, no default flag
+# and no timestamps: the owner is the account of the token and the default view has its own operation (set-active).
+input ToolsCreateOwnTableViewInput {
+  tableId: GraphQLString!
+  name: GraphQLString!
+  isShared: GraphQLBoolean
+  tenantId: ID
+  state: JSON!
+}
+
+input ToolsUpdateOwnTableViewInput {
+  id: ID!
+  name: GraphQLString
+  isShared: GraphQLBoolean
+  tenantId: ID
+  state: JSON
+}
+
+input ToolsSetActiveTableViewInput {
+  tableId: GraphQLString!
+  viewId: ID
+}
+
+input ToolsUpdateTableViewsInput {
+  id: ID
+  tableId: GraphQLString
+  name: GraphQLString
+  ownerAccountId: ID
+  isShared: GraphQLBoolean
+  tenantId: ID
+  isDefault: GraphQLBoolean
+  state: JSON
+  activeViewId: ID
+}
+type Query {
+  toolsFindTableView(query: QueryStatementInput, constraint: QueryStatementInput): ToolsTableView
+
+  toolsFindTableViewById(id: ID, constraint: QueryStatementInput): ToolsTableView
+
+  toolsGetTableViews(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsTableView]!
+
+  toolsPaginateTableViews(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+
+  toolsCountTableView(query: QueryStatementInput, constraint: QueryStatementInput): Int
+
+  toolsSumTableView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  toolsMaxTableView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  toolsMinTableView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  # additionalApis
+  toolsGetVisibleTableView(tableId: GraphQLString!): [ToolsTableView]!
+}
+
+type Mutation {
+  # additionalApis
+  toolsCreateOwnTableView(payload: ToolsCreateOwnTableViewInput!): ToolsTableView!
+
+  toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput!): ToolsTableView!
+
+  toolsDeleteOwnTableView(id: ID!): Boolean!
+
+  toolsSetActiveTableView(payload: ToolsSetActiveTableViewInput!): ToolsTableView!
+}

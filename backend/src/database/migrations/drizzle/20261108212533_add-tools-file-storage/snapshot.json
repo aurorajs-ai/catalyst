@@ -1,0 +1,328 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "139d5efb-15d6-45bc-aa03-c840efd4ebd7",
+  "prevIds": [
+    "3a06281d-578a-478c-880e-f4ba05fca1db"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tools_file_storage"
+      ],
+      "writes": [
+        "s|tbl|public.tools_file_storage",
+        "n|tbl|public.tools_file_storage",
+        "e|tbl|public.tools_file_storage",
+        "n|rel|public.tools_file_storage",
+        "n|type|public.tools_file_storage",
+        "n|rel|public.tools_file_storage_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "business_partner_portal_legal_entity",
+        "archive_file_storage_id"
+      ],
+      "writes": [
+        "s|col|public.business_partner_portal_legal_entity.archive_file_storage_id",
+        "n|col|public.business_partner_portal_legal_entity.archive_file_storage_id",
+        "e|col|public.business_partner_portal_legal_entity.archive_file_storage_id"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_legal_entity",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tools_file_storage",
+        "tools_file_storage_row_id"
+      ],
+      "writes": [
+        "s|idx|public.tools_file_storage_row_id",
+        "n|idx|public.tools_file_storage_row_id",
+        "e|idx|public.tools_file_storage_row_id",
+        "n|rel|public.tools_file_storage_row_id"
+      ],
+      "reads": [
+        "n|tbl|public.tools_file_storage",
+        "n|sch|public",
+        "n|col|public.tools_file_storage.row_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "business_partner_portal_legal_entity"
+      ],
+      "writes": [
+        "s|fk|public.business_partner_portal_legal_entity.business_partner_portal_legal_entity_21iza0qwTBfv_fkey",
+        "n|fk|public.business_partner_portal_legal_entity.business_partner_portal_legal_entity_21iza0qwTBfv_fkey",
+        "e|fk|public.business_partner_portal_legal_entity.business_partner_portal_legal_entity_21iza0qwTBfv_fkey",
+        "n|con|public.business_partner_portal_legal_entity.business_partner_portal_legal_entity_21iza0qwTBfv_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.business_partner_portal_legal_entity",
+        "n|sch|public",
+        "n|tbl|public.tools_file_storage",
+        "n|sch|public",
+        "n|col|public.business_partner_portal_legal_entity.archive_file_storage_id",
+        "n|col|public.tools_file_storage.id",
+        "e|uniqueness|public.tools_file_storage.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tools_file_storage",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business_partner_portal_legal_entity",
+        "name": "archive_file_storage_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "row_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "tools_file_storage_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "name",
+        "type": "varchar(128)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "provider",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "secret",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "status",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "tools_file_storage_row_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "row_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "business_partner_portal_legal_entity",
+        "name": "business_partner_portal_legal_entity_21iza0qwTBfv_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "archive_file_storage_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tools_file_storage",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tools_file_storage",
+        "name": "tools_file_storage_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

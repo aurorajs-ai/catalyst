@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  */
 import { AutomationRulesEngineDefinitionColumnDto } from '@api/automation/rules-engine-definition-column/index.js';
 import { AutomationRulesEngineDefinitionRowDto } from '@api/automation/rules-engine-definition-row/index.js';
@@ -43,6 +43,13 @@ export class AutomationRulesEngineDefinitionDto {
       'Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.',
   })
   name: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules.',
+  })
+  description?: string;
 
   @ApiProperty({
     type: Number,

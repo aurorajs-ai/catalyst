@@ -60,8 +60,8 @@ adapters (`StorageAccountFileManagerAdapter`, `StorageAccountSignedUrlAdapter`) 
 
 ## Business rules affected
 
-None. The `storage-account` BC has no business-rules catalog (`cliter/storage-account/business-rules/`
-does not exist) and `cliter/business-rules-index.json` contains zero rules whose `bounded_contexts`
+None. The `storage-account` BC has no business-rules catalog (`blueprint/storage-account/business-rules/`
+does not exist) and `blueprint/business-rules-index.json` contains zero rules whose `bounded_contexts`
 include `storage-account`.
 
 ## Harness rules applicable

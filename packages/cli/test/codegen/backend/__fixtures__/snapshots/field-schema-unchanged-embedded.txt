@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source blueprint/common/country.module.yaml
+*/
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for CommonCountry, derived from blueprint/common/country.module.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const CommonCountryFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+  },
+  {
+    name: 'nameI18n',
+    type: 'jsonb',
+    nullable: false,
+  },
+  {
+    name: 'slugI18n',
+    type: 'jsonb',
+    nullable: true,
+  },
+  {
+    name: 'iso2',
+    type: 'char',
+    nullable: false,
+    maxLength: 2,
+    rules: { minLength: 1 },
+  },
+];

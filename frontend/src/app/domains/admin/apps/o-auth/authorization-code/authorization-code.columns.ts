@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.authorization-code.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -45,6 +47,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'clientId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -57,6 +60,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -68,7 +72,6 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.authorization-code.Scopes') ?? 'Scopes',
       sortable: true,
       searchable: true,
-      filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -82,6 +85,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -96,6 +100,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -106,6 +111,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.authorization-code.ExpiresAt') ?? 'ExpiresAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
@@ -116,6 +122,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.authorization-code.IsUsed') ?? 'IsUsed',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },

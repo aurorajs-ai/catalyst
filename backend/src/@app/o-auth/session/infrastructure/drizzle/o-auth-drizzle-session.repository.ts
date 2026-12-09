@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/session.aurora.yaml
+ * @source blueprint/o-auth/session.module.yaml
  */
 import {
   OAuthCreateSessionInput,

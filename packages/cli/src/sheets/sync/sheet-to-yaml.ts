@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import { validatePropertyFlags } from '../../generator/domain/schema-loader.js';
 import { sheetControlledHeaders } from '../domain/types.js';
 import {
@@ -37,7 +38,7 @@ export interface PullResult {
 export interface PullContext {
   backupsPath: string;
   boundedContextName: string;
-  cliterPath: string;
+  blueprintPath: string;
   sheetsApi: sheets_v4.Sheets;
   spreadsheetId: string;
 }
@@ -55,12 +56,12 @@ export async function pullBoundedContext(
   };
 
   try {
-    const bcPath = join(context.cliterPath, context.boundedContextName);
+    const bcPath = join(context.blueprintPath, context.boundedContextName);
 
     if (options.backup !== false) {
       const backupPath = createBackup(
         context.backupsPath,
-        context.cliterPath,
+        context.blueprintPath,
         context.boundedContextName,
       );
       if (backupPath) {
@@ -97,7 +98,7 @@ export async function pullBoundedContext(
 
       try {
         // Try to read existing YAML to preserve metadata and fields not in spreadsheet
-        const existingFilePath = join(bcPath, `${sheetName}.aurora.yaml`);
+        const existingFilePath = join(bcPath, `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`);
         let existingSchema: AuroraSchema | undefined;
         let existingYamlContent: string | undefined;
 
@@ -127,7 +128,7 @@ export async function pullBoundedContext(
           continue;
         }
 
-        const filePath = join(bcPath, `${sheetName}.aurora.yaml`);
+        const filePath = join(bcPath, `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`);
 
         // Ensure descriptions end with newline for proper YAML folded style
         normalizeDescriptions(schema);
@@ -137,7 +138,6 @@ export async function pullBoundedContext(
           lineWidth: 500,
           noRefs: true,
           quoteStyle: 'double',
-          sortKeys: false,
         });
 
         yamlContent = convertArraysToInlineFormat(yamlContent);
@@ -349,7 +349,7 @@ export async function readModuleSheet(
       schema.boundedContextName,
       schema.moduleName,
       excludedOperationsForValidation,
-      `${sheetName}.aurora.yaml`,
+      `${sheetName}${SCHEMA_DEFINITION_EXTENSION}`,
     );
   } catch (error) {
     const err = error as Error;
@@ -720,14 +720,30 @@ function normalizeText(text: string | undefined): string {
   return text.replaceAll(/\s+/g, ' ').trim();
 }
 
-function normalizeYamlForComparison(content: string): string {
+function mappingKeyText(key: { kind: string; value?: unknown }): string {
+  return key.kind === 'scalar' ? String(key.value) : '';
+}
+
+export function normalizeYamlForComparison(content: string): string {
   try {
     const parsed = jsYaml.load(content);
     return jsYaml.dump(parsed, {
       indent: 2,
       lineWidth: -1,
       noRefs: true,
-      sortKeys: true,
+      // Same order as the deprecated `sortKeys: true`: code-unit comparison of
+      // the stringified key, non-scalar keys sorting as ''. NOT `localeCompare`.
+      transform(documents) {
+        jsYaml.visit(documents, (node) => {
+          if (node.kind !== 'mapping') return;
+          node.items.sort((a, b) => {
+            const x = mappingKeyText(a.key);
+            const y = mappingKeyText(b.key);
+            if (x < y) return -1;
+            return x > y ? 1 : 0;
+          });
+        });
+      },
     });
   } catch {
     return content;
@@ -996,12 +1012,12 @@ function mergePivotsIntoProperties(
 
 function createBackup(
   backupsPath: string,
-  cliterPath: string,
+  blueprintPath: string,
   boundedContextName: string,
 ): null | string {
   const timestamp = new Date().toISOString().replaceAll(/[:.]/g, '-');
   const backupDir = join(backupsPath, boundedContextName, timestamp);
-  const sourcePath = join(cliterPath, boundedContextName);
+  const sourcePath = join(blueprintPath, boundedContextName);
 
   if (existsSync(sourcePath)) {
     mkdirSync(backupDir, { recursive: true });

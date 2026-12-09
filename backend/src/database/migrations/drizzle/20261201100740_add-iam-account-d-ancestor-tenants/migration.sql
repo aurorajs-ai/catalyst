@@ -1,0 +1,1 @@
+ALTER TABLE "iam_account" ADD COLUMN "d_ancestor_tenants" uuid[] DEFAULT '{}'::uuid[] NOT NULL;

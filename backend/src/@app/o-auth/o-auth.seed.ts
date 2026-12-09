@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth
+ * @source blueprint/o-auth
  */
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { IMPERSONATION_PRIVILEGE_DENYLIST_KEY } from './flows/domain/impersonation-privilege-denylist.js';

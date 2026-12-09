@@ -35,7 +35,7 @@ paths:
   - frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts
   - frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts
   - frontend/src/app/domains/auth/sign-in/login-form.ts
-  - cliter/iam/role.aurora.yaml
+  - blueprint/iam/role.module.yaml
   - backend/src/@app/iam/role/application/create/iam-create-role.handler.ts
   - backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts
   - backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts

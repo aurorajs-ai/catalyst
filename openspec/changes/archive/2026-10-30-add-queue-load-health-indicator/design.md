@@ -84,7 +84,7 @@ Current state that shapes the approach (measured):
   arithmetically correct because capacity uses the row's real duration (`capacityMs`). Trade-off in
   Risks.
 
-### D2. Snapshot fields (YAML `cliter/queue-manager/queue-load-snapshot.aurora.yaml`)
+### D2. Snapshot fields (YAML `blueprint/queue-manager/queue-load-snapshot.aurora.yaml`)
 
 Filters applied to every candidate: (a) BullMQ gives it cheaply in the sweep, (b) it aggregates by
 sum, max, min or count.
@@ -150,7 +150,7 @@ trimmed before the sweep read them. It flags; it does not correct.
 | updatedAt | dateTime | yes | Kept because the generated create path stamps it; never changes (insert-only). |
 
 `deletedAt` is omitted: deletes are physical in this codebase and the precedent
-`cliter/o-auth/session.aurora.yaml` omits it. Module: `hasTenant: false`, `hasOAuth: true`,
+`blueprint/o-auth/session.aurora.yaml` omits it. Module: `hasTenant: false`, `hasOAuth: true`,
 `hasAuditing: false`.
 
 ### D3. Denominator: one concurrency declaration per queue
@@ -233,7 +233,7 @@ permission exists either.
 ### D7. Generation and the stale YAMLs
 
 - YAML: as D2, plus `excludedOperations` that keep only `create`, `find` and `get` in the app layer
-  and remove every operation from the api layer, following `cliter/o-auth/session.aurora.yaml:46-77`.
+  and remove every operation from the api layer, following `blueprint/o-auth/session.aurora.yaml:46-77`.
   `excludedFiles: ['src/@api/**']` is rejected: it skips ALL `@api` emission
   (`packages/cli/src/generator/handlers/back.handler.ts:719`), including the module `.graphql` that
   produces the `@api/graphql` types the generated repository imports.
@@ -254,7 +254,7 @@ permission exists either.
   - New `@app/queue-manager/index.ts` and `queue-manager.relations.ts`, and registration in
     `@config/drizzle/aurora-drizzle-schema.ts`. Keep them, fix its line-17 comment, and update
     `perBcSchemas` in `aurora-drizzle-schema.spec.ts` by hand (first aggregate of a BC).
-- `cliter/queue-manager/CONTEXT.md`: rewrite to the current state. It is a stateless inspector over
+- `blueprint/queue-manager/CONTEXT.md`: rewrite to the current state. It is a stateless inspector over
   BullMQ plus one persisted aggregate, `queue-load-snapshot`, with the sweep and the load states. Mark
   `queue` and `job-registry` as declared but never generated.
 

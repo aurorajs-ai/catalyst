@@ -4,9 +4,9 @@
 
 ## 2. Schema (YAML first) — CLI-generated output is exempt from TDD
 
-- [x] 2.1 In `cliter/business-partner-portal/extraction-field.aurora.yaml` change `front.displayField` to `'{code} ({scope}, {origin})'` (design D3); verify with `grep -rn "displayField" frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/` whether the dictionary's own generated files consume it, and note the answer for 3.1
+- [x] 2.1 In `blueprint/business-partner-portal/extraction-field.aurora.yaml` change `front.displayField` to `'{code} ({scope}, {origin})'` (design D3); verify with `grep -rn "displayField" frontend/src/app/domains/admin/apps/business-partner-portal/extraction-field/` whether the dictionary's own generated files consume it, and note the answer for 3.1
 - [x] 2.2 Create `extraction-template-field.aurora.yaml`, `legal-entity-extraction-field.aurora.yaml` and `partner-extraction-field.aurora.yaml` per design D1 (module description before `aggregateProperties`, a WHY description on every field, `hasTenant: false` declared, `id`/`rowId` first and timestamps last, `extractionFieldId` and owner FK `createOnly` with `avoidConstraint: true`, composite unique `indexFields` on the owner FK, `admittedValues` as `array` of `varchar(128)` with `widget.type: dialog-string-list` and its category-1 justification in the description, `excludedOperations` with `delete` excluded in `api` and `ui` only); verify every `indexName` is ≤ 63 characters and each file validates against the Aurora schema (`catalyst-schema` skill)
-- [x] 2.3 Add the `extractionFields` one-to-many `grid-elements-manager` property to `legal-entity.aurora.yaml` and `business-partner.aurora.yaml` (design D2, same shape as their `contacts`); verify `git diff cliter/` shows only these additions and the D3 edit
+- [x] 2.3 Add the `extractionFields` one-to-many `grid-elements-manager` property to `legal-entity.aurora.yaml` and `business-partner.aurora.yaml` (design D2, same shape as their `contacts`); verify `git diff blueprint/` shows only these additions and the D3 edit
 
 ## 3. Generation, reconciliation and migration — CLI-generated output is exempt from TDD
 
@@ -49,13 +49,13 @@
 
 ## 9. Documentation and business rules
 
-- [x] 9.1 Update `cliter/business-partner-portal/CONTEXT.md` (Spanish prose): rows in the Modules table and a section "Perfiles de extracción" (three levels, uniqueness, effective profile with the most concrete row winning whole and the dictionary context apart, prefill as a guide, deletion by the reconciliation, NULL supplier or legal entity); add the cascade to the "Extraction Field Dictionary" reconciliation paragraph; verify with `git diff` that no other section changed
+- [x] 9.1 Update `blueprint/business-partner-portal/CONTEXT.md` (Spanish prose): rows in the Modules table and a section "Perfiles de extracción" (three levels, uniqueness, effective profile with the most concrete row winning whole and the dictionary context apart, prefill as a guide, deletion by the reconciliation, NULL supplier or legal entity); add the cascade to the "Extraction Field Dictionary" reconciliation paragraph; verify with `git diff` that no other section changed
 - [x] 9.2 Check that every implementation task that touched code of an active rule carries its `@rule` JSDoc (6.2 keeps `BR-BPP-EXTRACTION-FIELD-002`; the new rules are cited in 11.1 after promote assigns ids); verify with `grep -rn "@rule" backend/src/@app/business-partner-portal/extraction-field/ backend/src/@app/business-partner-portal/shared/services/business-partner-portal-extraction-profile*`
 
 ## 10. Verification
 
 - [x] 10.1 Run `pnpm --filter aurora-back test src/@app/business-partner-portal/` and the frontend specs of 8.1 and 8.3; verify all pass
-- [x] 10.2 Run Prettier on the hand-written files of the diff only (not `cliter/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
+- [x] 10.2 Run Prettier on the hand-written files of the diff only (not `blueprint/` or `scripts/`) and `pnpm hr:lint-barrels`; verify both exit 0
 - [x] 10.3 Run `pnpm --filter aurora-back build` and `npx ng build` from `frontend/`; verify both succeed
 - [x] 10.4 Run `pnpm db:check` and `pnpm br:validate`; verify exit 0 (no drift, no warnings)
 - [x] 10.5 SPEC CONFORMITY: in FRESH context, not the implementer, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests) walks every requirement and scenario of `specs/business-partner-portal-extraction-profiles/spec.md` and `specs/business-partner-portal-extraction-field-dictionary/spec.md`, classifies each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; send any partial or missing item back to implementation before 10.6

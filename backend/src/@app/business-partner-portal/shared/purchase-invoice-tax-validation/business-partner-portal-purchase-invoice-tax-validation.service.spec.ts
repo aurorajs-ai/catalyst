@@ -10,16 +10,20 @@ import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER } from '@bridges/business-partner-portal/purchase-tax/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from './business-partner-portal-purchase-invoice-tax-validation.service.js';
+import { BusinessPartnerPortalSupplierFiscalLocationService } from './business-partner-portal-supplier-fiscal-location.service.js';
 
 describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
   const INVOICE_ID = '11111111-1111-4111-8111-111111111111';
   const LEGAL_ENTITY_ID = '33333333-3333-4333-8333-333333333333';
   const COUNTRY_ID = '44444444-4444-4444-8444-444444444444';
+  const SUPPLIER_ID = '77777777-7777-4777-8777-777777777777';
+  const SUPPLIER_COUNTRY_ID = '88888888-8888-4888-8888-888888888888';
 
   // Drizzle returns numeric columns as strings: the service must cope with that.
   const invoice = {
     id: INVOICE_ID,
     legalEntityId: LEGAL_ENTITY_ID,
+    businessPartnerId: SUPPLIER_ID,
     fiscalPositionId: null,
     subtotal: '100.00',
     totalAmount: '121.00',
@@ -28,8 +32,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
   const legalEntity = {
     id: LEGAL_ENTITY_ID,
     countryId: COUNTRY_ID,
-    administrativeAreaLevel1Id: null,
     sendWithUnmatchedTaxes: false,
+    sendWithAmbiguousTaxes: false,
     rowAmountTolerance: '0.02',
     totalAmountTolerance: '0.10',
   };
@@ -44,6 +48,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
 
   const findInvoiceService = { main: vi.fn() };
   const findLegalEntityService = { main: vi.fn() };
+  const fiscalLocationService = { main: vi.fn() };
   const getPositionsService = { main: vi.fn() };
   const getPositionTaxesService = { main: vi.fn() };
   const getBreakdownsService = { main: vi.fn() };
@@ -78,6 +83,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     sequence.length = 0;
     findInvoiceService.main.mockResolvedValue(invoice);
     findLegalEntityService.main.mockResolvedValue(legalEntity);
+    fiscalLocationService.main.mockResolvedValue({
+      countryId: SUPPLIER_COUNTRY_ID,
+      administrativeAreaLevel1Id: null,
+    });
     getPositionsService.main.mockResolvedValue([
       { id: 'pos-1', positionTotal: '100.00', purchaseInvoiceHeaderId: INVOICE_ID },
     ]);
@@ -105,6 +114,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
         {
           provide: BusinessPartnerPortalFindLegalEntityByIdService,
           useValue: findLegalEntityService,
+        },
+        {
+          provide: BusinessPartnerPortalSupplierFiscalLocationService,
+          useValue: fiscalLocationService,
         },
         {
           provide: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
@@ -154,11 +167,72 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
     expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
   });
 
-  it('looks the catalog up by the country of the legal entity, not by anything of the supplier', async () => {
+  it('looks the catalog up by the country of the supplier, not by the one of the legal entity', async () => {
     await service.main(INVOICE_ID);
 
-    expect(findLegalEntityService.main).toHaveBeenCalledWith(LEGAL_ENTITY_ID);
-    expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith(COUNTRY_ID);
+    expect(fiscalLocationService.main).toHaveBeenCalledWith(SUPPLIER_ID);
+    expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledTimes(1);
+    expect(taxReader.findActivePurchaseTaxesByCountry).toHaveBeenCalledWith(SUPPLIER_COUNTRY_ID);
+    expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalledWith(COUNTRY_ID);
+  });
+
+  it('matches an Italian supplier 10 % against the Italian tax, whatever the legal entity country', async () => {
+    const italianVat10 = { ...vat21, id: 'it-vat-10', code: 'IT10', percentage: 10 };
+    taxReader.findActivePurchaseTaxesByCountry.mockImplementation(async (countryId: string) =>
+      countryId === SUPPLIER_COUNTRY_ID
+        ? [italianVat10]
+        : [{ ...vat21, id: 'es-vat-10', percentage: 10 }],
+    );
+    getBreakdownsService.main.mockResolvedValue([
+      breakdown({ percentage: '10.00', amount: '10.00' }),
+    ]);
+    findInvoiceService.main.mockResolvedValue({ ...invoice, totalAmount: '110.00' });
+
+    await service.main(INVOICE_ID);
+
+    expect(updateBreakdownService.main).toHaveBeenCalledWith(
+      { id: 'brk-1', taxId: 'it-vat-10' },
+      undefined,
+      { repositoryOptions: { transaction: tx } },
+    );
+  });
+
+  it('does not run without a supplier: it clears TAX_ERROR and reads and writes nothing', async () => {
+    findInvoiceService.main.mockResolvedValue({ ...invoice, businessPartnerId: null });
+
+    expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
+
+    expect(fiscalLocationService.main).not.toHaveBeenCalled();
+    expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(updateBreakdownService.main).not.toHaveBeenCalled();
+    expect(createTraceService.main).not.toHaveBeenCalled();
+  });
+
+  describe('supplier without billing address', () => {
+    beforeEach(() => {
+      fiscalLocationService.main.mockResolvedValue(null);
+    });
+
+    it('leaves every row TAX_UNMATCHED against an empty catalog and sets TAX_ERROR', async () => {
+      expect(await service.main(INVOICE_ID)).toEqual({ set: ['TAX_ERROR'], clear: [] });
+
+      expect(taxReader.findActivePurchaseTaxesByCountry).not.toHaveBeenCalled();
+      expect(createTraceService.main).toHaveBeenCalledTimes(1);
+      expect(createTraceService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ eventType: 'TAX_UNMATCHED' }),
+        { repositoryOptions: { transaction: tx } },
+      );
+    });
+
+    it('lets sendWithUnmatchedTaxes decide: with the flag TAX_ERROR is cleared', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        ...legalEntity,
+        sendWithUnmatchedTaxes: true,
+      });
+
+      expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
+    });
   });
 
   it('stores the taxId of a matched row inside a transaction and clears TAX_ERROR', async () => {
@@ -289,6 +363,43 @@ describe('BusinessPartnerPortalPurchaseInvoiceTaxValidationService', () => {
       }),
       { repositoryOptions: { transaction: tx } },
     );
+  });
+
+  describe('ambiguous tax (two candidates at 21 %)', () => {
+    const vat21Twin = { ...vat21, id: 'vat-21-b', code: 'S2' };
+
+    beforeEach(() => {
+      taxReader.findActivePurchaseTaxesByCountry.mockResolvedValue([vat21, vat21Twin]);
+    });
+
+    it('sets TAX_ERROR and traces sent false when the legal entity does not send ambiguous taxes', async () => {
+      expect(await service.main(INVOICE_ID)).toEqual({ set: ['TAX_ERROR'], clear: [] });
+
+      expect(createTraceService.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'TAX_AMBIGUOUS',
+          detail: expect.objectContaining({ candidateCodes: ['S1', 'S2'], sent: false }),
+        }),
+        { repositoryOptions: { transaction: tx } },
+      );
+    });
+
+    it('sets no TAX_ERROR and traces sent true when the legal entity sends ambiguous taxes', async () => {
+      findLegalEntityService.main.mockResolvedValue({
+        ...legalEntity,
+        sendWithAmbiguousTaxes: true,
+      });
+
+      expect(await service.main(INVOICE_ID)).toEqual({ set: [], clear: ['TAX_ERROR'] });
+
+      expect(createTraceService.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'TAX_AMBIGUOUS',
+          detail: expect.objectContaining({ sent: true }),
+        }),
+        { repositoryOptions: { transaction: tx } },
+      );
+    });
   });
 
   it('reports no issue change when the transaction fails: the error reaches the caller', async () => {

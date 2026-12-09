@@ -20,6 +20,7 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
   nx: true
+  protobufjs: false
   sharp: true
   ssh2: false
   unrs-resolver: true

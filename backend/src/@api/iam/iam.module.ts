@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam
+ * @source blueprint/iam
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - ReportEngineModule.forFeature([accountsByRoleCube]): contributes iam's report cube to
@@ -11,9 +11,8 @@
  *     import is ever removed, `accounts-by-role`'s report rows are deleted as orphans at the
  *     next boot (see `ReportingSystemReportLoaderService`).
  *   - IamSeeder: seeds the `iam.twoFactor.required` key-value (forced two-factor policy).
- *   - IamGetAccountsService export: a curated export (HR-BRIDGES-003, E3) injected by
- *     `IamOperatorAccountReaderAdapter`, which the production-planning package registers in
- *     BridgesModule. Without it that adapter fails to resolve at boot.
+ *   - IamGetAccountsService export: a curated export injected by `IamAccountLoaderAdapter`,
+ *     which BridgesModule registers. Without it that adapter fails to resolve at boot.
  */
 import {
   IamAccountUpdatedCacheInvalidatorSubscriber,

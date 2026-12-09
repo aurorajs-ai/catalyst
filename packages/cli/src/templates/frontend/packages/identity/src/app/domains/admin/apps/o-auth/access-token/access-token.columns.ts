@@ -1,0 +1,78 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/o-auth/access-token.module.yaml
+ */
+import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type OAuthAccessToken } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+
+export const getAccessTokenStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<OAuthAccessToken>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () => translator?.translate('o-auth.access-token.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'number' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.client?.name ?? '',
+      id: 'client.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'client' },
+      label: () => translator?.translate('o-auth.access-token.Client') ?? 'Client',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      filter: { type: 'relation', field: 'clientId' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'isRevoked',
+      id: 'isRevoked',
+      size: 100,
+      label: () => translator?.translate('o-auth.access-token.IsRevoked') ?? 'IsRevoked',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'boolean' },
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'expiresAt',
+      id: 'expiresAt',
+      size: 165,
+      label: () => translator?.translate('o-auth.access-token.ExpiresAt') ?? 'ExpiresAt',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'dateTime' },
+      exportable: true,
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+    },
+    {
+      accessorFn: (row) => row.refreshToken?.id ?? '',
+      id: 'refreshToken.id',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'refreshToken' },
+      label: () => translator?.translate('o-auth.access-token.RefreshToken') ?? 'RefreshToken',
+      sortable: true,
+      // NOT searchable/filterable: the search box and the filter UI default to `iLike`
+      // (`contains`), and this column's accessor is `refreshToken.id`, a `uuid` column —
+      // Postgres has no `uuid ~~* text` operator, so either would abort the paginate query.
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
+};

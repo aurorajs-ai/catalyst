@@ -125,7 +125,7 @@ entity's labels start from the declaration labels until the client edits them.
 
 A header comment in the new registration file (identification only, no state machine, evaluated
 right after resolve and before the business table); the pipeline section of
-`cliter/business-partner-portal/CONTEXT.md` (both the identification section and the review `save`
+`blueprint/business-partner-portal/CONTEXT.md` (both the identification section and the review `save`
 paragraph, which today says "only the rules engine"); a note in
 `backend/.claude/skills/catalyst-automation/SKILL.md` that a BC may register several entities, each
 with its own entity type, and only one of them carries `stateMachine` (the example comment "same

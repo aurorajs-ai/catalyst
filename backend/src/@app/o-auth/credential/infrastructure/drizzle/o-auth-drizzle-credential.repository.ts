@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/credential.aurora.yaml
+ * @source blueprint/o-auth/credential.module.yaml
  */
 // Manually maintained — credential exposes NO update input at the API surface (rows are
 // write-once audit log; there is no update flow), so the UpdateByIdInput/UpdateInput generics

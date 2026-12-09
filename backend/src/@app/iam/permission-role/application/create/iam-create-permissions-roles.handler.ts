@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
+ * @source blueprint/iam/permission-role.module.yaml
  */
 import { IamAccount, IamCreatePermissionRoleInput } from '@api/graphql.js';
 import { IamCreatePermissionsRolesService } from '@app/iam/permission-role/application/create/iam-create-permissions-roles.service.js';

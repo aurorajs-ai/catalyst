@@ -29,7 +29,7 @@
  * activate it.
  *
  * Required CLI: `openspec` (`@fission-ai/openspec`, global install) — backs the
- * /opsx:* commands. Like the plugins, it is per-user and cannot travel with the
+ * /openspec-* skills. Like the plugins, it is per-user and cannot travel with the
  * repo.
  *
  * NON-BLOCKING by design. It NEVER stops the session:
@@ -69,12 +69,12 @@ export const REQUIRED: RequiredPlugin[] = [
 export const REQUIRED_OUTPUT_STYLE = 'ste100:ASD-STE100';
 
 /**
- * The `openspec` CLI backs the /opsx:* workflow. Same defect shape as the plugins:
+ * The `openspec` CLI backs the /openspec-* workflow. Same defect shape as the plugins:
  * it is a global per-user install, so the repo cannot carry it.
  */
 export const REQUIRED_CLI = {
   command: 'openspec',
-  why: 'workflow SDD (/opsx:*)',
+  why: 'workflow SDD (/openspec-*)',
   install: 'pnpm add -g @fission-ai/openspec',
 } as const;
 
@@ -178,7 +178,7 @@ export function buildReport(
     );
     modelParts.push(
       `REQUIRED CLI MISSING: the \`${REQUIRED_CLI.command}\` CLI (${REQUIRED_CLI.why}) is not on PATH. ` +
-        `Tell the user (in their language) that this project's /opsx:* commands need it, ` +
+        `Tell the user (in their language) that this project's /openspec-* skills need it, ` +
         `and give the install command: ${REQUIRED_CLI.install}.`,
     );
   }

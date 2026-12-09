@@ -1,11 +1,11 @@
 import {
-  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
-  Injector,
-  signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,7 +17,12 @@ import { map } from 'rxjs';
 import { listContainerClass } from '../../lib/list-container-class';
 import { ManualChapterContent, type ManualChapterLink } from './manual-chapter-content.component';
 import { injectManualChapter } from './manual-chapter.resource';
-import { isIntroSection } from './manual.graphql';
+import type { ManualLocation } from './manual-help.service';
+import { ManualSearchBox } from './manual-search-box.component';
+import { ManualSearchResults } from './manual-search-results.component';
+import { ManualSearchService } from './manual-search.service';
+import { injectSectionScroll } from './manual-section-scroll';
+import { isIntroSection, type ManualSearchResult } from './manual.graphql';
 import { ManualService } from './manual.service';
 
 /**
@@ -27,8 +32,21 @@ import { ManualService } from './manual.service';
  */
 @Component({
   selector: 'au-manual-page',
-  imports: [TranslocoDirective, NgIcon, RouterLink, HlmButtonImports, ManualChapterContent],
-  providers: [provideTranslocoScope('manual'), provideIcons({ lucideBookOpen })],
+  imports: [
+    TranslocoDirective,
+    NgIcon,
+    RouterLink,
+    HlmButtonImports,
+    ManualChapterContent,
+    ManualSearchBox,
+    ManualSearchResults,
+  ],
+  providers: [
+    provideTranslocoScope('manual'),
+    provideIcons({ lucideBookOpen }),
+    // Per host: a search typed here never shows in the help panel.
+    ManualSearchService,
+  ],
   host: { class: 'block' },
   template: `
     <div
@@ -48,10 +66,14 @@ import { ManualService } from './manual.service';
         </div>
       </div>
 
+      <au-manual-search-box class="mb-4 block max-w-xl" />
+
       <div class="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
+        <!-- The index scrolls on its own; the chapter keeps the document scroll, which the browser
+             restores on back/forward and which scrollIntoView and #fragments address. -->
         <nav
           data-testid="manual-index"
-          class="flex flex-col gap-1"
+          class="flex flex-col gap-1 md:sticky md:top-4 md:max-h-[calc(100svh-2rem)] md:self-start md:overflow-y-auto"
           [attr.aria-label]="t('manual.page.IndexLabel')"
         >
           @for (item of index(); track item.id) {
@@ -68,49 +90,60 @@ import { ManualService } from './manual.service';
           }
         </nav>
 
-        <div class="min-w-0 space-y-4">
-          @if (chapter.value(); as current) {
-            <h2
-              data-testid="manual-chapter-title"
-              class="text-xl font-semibold tracking-tight"
-            >
-              {{ current.title }}
-            </h2>
-            @if (tocSections().length > 0) {
-              <nav
-                aria-labelledby="manual-toc-label"
-                class="bg-muted/40 w-fit min-w-64 rounded-lg border p-4"
+        <div
+          #chapterColumn
+          class="min-w-0 space-y-4"
+        >
+          @if (search.searching() || search.results()) {
+            <au-manual-search-results
+              [searching]="search.searching()"
+              [results]="search.results()"
+              (resultOpen)="openResult($event)"
+            />
+          } @else {
+            @if (chapter.value(); as current) {
+              <h2
+                data-testid="manual-chapter-title"
+                class="text-xl font-semibold tracking-tight"
               >
-                <p
-                  id="manual-toc-label"
-                  class="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase"
+                {{ current.title }}
+              </h2>
+              @if (tocSections().length > 0) {
+                <nav
+                  aria-labelledby="manual-toc-label"
+                  class="bg-muted/40 w-fit min-w-64 rounded-lg border p-4"
                 >
-                  {{ t('manual.page.TocLabel') }}
-                </p>
-                <ol
-                  data-testid="manual-toc"
-                  class="flex flex-col gap-0.5 border-l"
-                >
-                  @for (section of tocSections(); track section.id) {
-                    <li>
-                      <a
-                        class="text-muted-foreground hover:text-foreground hover:border-primary -ml-px block border-l-2 border-transparent py-1 pl-3 text-sm transition-colors"
-                        [attr.href]="'#' + section.id"
-                        (click)="scrollTo(section.id, $event)"
-                      >
-                        {{ section.title }}
-                      </a>
-                    </li>
-                  }
-                </ol>
-              </nav>
+                  <p
+                    id="manual-toc-label"
+                    class="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase"
+                  >
+                    {{ t('manual.page.TocLabel') }}
+                  </p>
+                  <ol
+                    data-testid="manual-toc"
+                    class="flex flex-col gap-0.5 border-l"
+                  >
+                    @for (section of tocSections(); track section.id) {
+                      <li>
+                        <a
+                          class="text-muted-foreground hover:text-foreground hover:border-primary -ml-px block border-l-2 border-transparent py-1 pl-3 text-sm transition-colors"
+                          [attr.href]="'#' + section.id"
+                          (click)="scrollTo(section.id, $event)"
+                        >
+                          {{ section.title }}
+                        </a>
+                      </li>
+                    }
+                  </ol>
+                </nav>
+              }
             }
+            <au-manual-chapter-content
+              [chapter]="chapter.value()"
+              [loading]="!indexLoaded() || chapter.isLoading()"
+              (chapterLink)="openLink($event)"
+            />
           }
-          <au-manual-chapter-content
-            [chapter]="chapter.value()"
-            [loading]="!indexLoaded() || chapter.isLoading()"
-            (chapterLink)="openLink($event)"
-          />
         </div>
       </div>
     </div>
@@ -120,7 +153,7 @@ export default class ManualPage {
   private readonly manual = inject(ManualService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
+  protected readonly search = inject(ManualSearchService);
 
   protected readonly containerClass = listContainerClass('standalone');
   protected readonly index = this.manual.index;
@@ -138,38 +171,55 @@ export default class ManualPage {
     return current?.sections.filter((section) => !isIntroSection(current, section)) ?? [];
   });
 
-  /**
-   * Section of a followed link, scrolled to once ITS chapter has rendered. The chapter id travels
-   * with it because the router navigation is async: until it lands, the rendered chapter is still
-   * the previous one and the target section does not exist yet.
-   */
-  private readonly pendingSection = signal<{ chapterId: string; sectionId: string } | null>(null);
+  /** Scrolls to the section of a followed link once ITS chapter is the rendered one. */
+  private readonly chapterColumn = viewChild<ElementRef<HTMLElement>>('chapterColumn');
+  private readonly searchBox = viewChild(ManualSearchBox);
+  private readonly fragment = toSignal(this.route.fragment, {
+    initialValue: this.route.snapshot.fragment,
+  });
+  private readonly sectionScroll = injectSectionScroll(
+    () => (this.selectedId() === this.chapter.value()?.id ? this.selectedId() : null),
+    () => this.chapterColumn()?.nativeElement ?? null,
+  );
 
   constructor() {
+    // The address drives the section scroll, so a reload, a back or a forward to
+    // `/manual/<id>#<section>` lands on the section once its chapter has rendered.
     effect(() => {
-      const pending = this.pendingSection();
-      if (
-        !pending ||
-        this.selectedId() !== pending.chapterId ||
-        this.chapter.value()?.id !== pending.chapterId
-      ) {
-        return;
-      }
-      afterNextRender(
-        () => {
-          document.getElementById(pending.sectionId)?.scrollIntoView({ behavior: 'smooth' });
-          this.pendingSection.set(null);
-        },
-        { injector: this.injector },
-      );
+      const chapterId = this.selectedId();
+      if (chapterId) this.sectionScroll.scrollTo({ chapterId, sectionId: this.fragment() });
+    });
+
+    // Another chapter (an index entry, back, forward) must show, not stay under old results.
+    effect(() => {
+      this.selectedId();
+      untracked(() => {
+        this.searchBox()?.reset();
+        this.search.reset();
+      });
     });
   }
 
+  /** A result is a navigation: the address carries its section, so back and forward return to it. */
+  protected openResult(result: ManualSearchResult): void {
+    this.go(this.search.open(result));
+  }
+
   protected openLink(link: ManualChapterLink): void {
-    this.pendingSection.set(
-      link.sectionId ? { chapterId: link.chapterId, sectionId: link.sectionId } : null,
-    );
-    void this.router.navigate(['/manual', link.chapterId]);
+    this.go(link);
+  }
+
+  /**
+   * The router ignores a navigation to the current address, so a target equal to it (a stale
+   * fragment after a table-of-contents jump) never reaches the route effect: scroll that one here.
+   */
+  private go(location: ManualLocation): void {
+    const current =
+      location.chapterId === this.selectedId() && (location.sectionId ?? null) === this.fragment();
+    if (current) this.sectionScroll.scrollTo(location);
+    void this.router.navigate(['/manual', location.chapterId], {
+      fragment: location.sectionId ?? undefined,
+    });
   }
 
   protected scrollTo(sectionId: string, event: Event): void {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 export { default as PurchaseInvoiceHeaderDetailComponent } from './purchase-invoice-header-detail.component';
 export * from './purchase-invoice-header-form.component';

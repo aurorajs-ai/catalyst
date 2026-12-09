@@ -1,6 +1,6 @@
 /**
  * E2E acceptance test — the configurable rules engine, proven end to end on the fixture bounded
- * context (`cliter/fixture/stateful-item`), per `openspec/changes/add-rules-engine-decision-tables`
+ * context (`blueprint/fixture/stateful-item`), per `openspec/changes/add-rules-engine-decision-tables`
  * and the specs `rules-engine`, `rules-engine-consumer` and `rules-engine-decision-tables`.
  *
  * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it the way a consumer and
@@ -1345,7 +1345,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       expect(res.body.errors).toBeUndefined();
       expect(
         res.body.data!.automationGetOptionsRulesEngineEntity.map((option: Row) => option.code),
-      ).toEqual(expect.arrayContaining(['RECEIVED', 'READY']));
+      ).toEqual(expect.arrayContaining(['stateId:RECEIVED', 'stateId:READY']));
     });
 
     it('answers over REST with the same options', async () => {
@@ -1831,7 +1831,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       [
         'an unknown state code',
         'MOVE_TO_STATE',
-        { stateCode: 'NOT_A_STATE' },
+        { stateCode: 'stateId:NOT_A_STATE' },
         'ParameterUnknownOption',
       ],
     ])('rejects %s in an action cell', async (_name, type, parameters, key) => {
@@ -2502,7 +2502,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         actions: [
           { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
           { type: 'FAIL', sort: 2 },
-          { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 3 },
+          { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 3 },
         ],
       });
 
@@ -2690,7 +2690,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           actions: [
             { type: 'FAIL', sort: 2 },
             { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 2 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 2 },
           ],
         });
 
@@ -2709,7 +2709,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'a-moves',
           priority: 1,
           conditions: [{ field: 'STATE', operator: 'EQUALS', value: 'RECEIVED' }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         await authorRule({
           name: 'b-sees-ready',
@@ -2737,7 +2737,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await authorRule({
           name: 'a-moves-later',
           priority: 2,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2763,7 +2763,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'after-stop',
           priority: 20,
           conditions: matches,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2791,7 +2791,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'second-definition',
           priority: 20,
           conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2832,7 +2832,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'inactive',
           priority: 2,
           isActive: false,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
 
         const result = await evaluate(item);
@@ -2932,7 +2932,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await authorRule({
           name: 'in-consumer-transaction',
           priority: 1,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         const sentinel = new Error('consumer rolls back');
         let result: AutomationRulesEngineEvaluationResult | undefined;
@@ -3041,7 +3041,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'dropped-field',
           priority: 1,
           conditions: [{ field: 'LEGACY', operator: 'EXISTS' }],
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' } }],
         });
         await authorRule({ name: 'other', priority: 2 });
 
@@ -3092,7 +3092,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         authorRule({
           name,
           priority: 1,
-          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode } }],
+          actions: [{ type: 'MOVE_TO_STATE', parameters: { stateCode: `stateId:${stateCode}` } }],
         });
 
       it('moves the item as an automatic transition and writes one history row', async () => {
@@ -3150,7 +3150,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         await move('READY', 'move-NOT_A_STATE');
         // The save rejects an unknown state code, so the code is withdrawn from the stored action
         // afterwards: the way a state removed from the machine would leave a saved rule behind.
-        await db.execute(sql`UPDATE automation_rules_engine_action SET parameters = '{"stateCode":"NOT_A_STATE"}'::jsonb
+        await db.execute(sql`UPDATE automation_rules_engine_action SET parameters = '{"stateCode":"stateId:NOT_A_STATE"}'::jsonb
           WHERE rule_id IN (SELECT id FROM automation_rules_engine_rule WHERE name = ${ruleName('move-NOT_A_STATE')})`);
 
         const rule = ruleOf(await evaluate(item), 'move-NOT_A_STATE');
@@ -3165,8 +3165,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           name: 'two-moves',
           priority: 1,
           actions: [
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'READY' }, sort: 1 },
-            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'SENT' }, sort: 2 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:READY' }, sort: 1 },
+            { type: 'MOVE_TO_STATE', parameters: { stateCode: 'stateId:SENT' }, sort: 2 },
           ],
         });
 

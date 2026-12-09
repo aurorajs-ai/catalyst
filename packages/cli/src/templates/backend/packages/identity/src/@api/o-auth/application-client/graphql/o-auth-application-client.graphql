@@ -1,0 +1,24 @@
+# @aurora-catalyst-generated
+# @source blueprint/o-auth/application-client.module.yaml
+
+type OAuthApplicationClient {
+  applicationId: ID!
+  application: OAuthApplication
+  clientId: ID!
+  client: OAuthClient
+}
+
+input OAuthCreateApplicationClientInput {
+  applicationId: ID!
+  clientId: ID!
+}
+
+input OAuthUpdateApplicationClientByIdInput {
+  applicationId: ID!
+  clientId: ID!
+}
+
+input OAuthUpdateApplicationsClientsInput {
+  applicationId: ID
+  clientId: ID
+}

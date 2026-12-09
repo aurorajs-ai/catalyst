@@ -286,7 +286,7 @@ Decorator-fires-in-TestingModule gotcha: `@EmitEvent('hub.app.deleted')` + `@For
 4. Frontend: add warning copy (i18n es+en) to the existing delete confirmation dialog.
 5. e2e: add `backend/test/hub-app-deprovisioning.e2e-spec.ts` (atomic deprovision, rollback intact,
    refresh gone, access untouched, code reusable).
-6. Update `cliter/hub/CONTEXT.md` "Soft delete" bullet (deprovision-on-delete now built).
+6. Update `blueprint/hub/CONTEXT.md` "Soft delete" bullet (deprovision-on-delete now built).
 7. Gates: **security-review** (destructive auth surface) → **code-review** (Medium) in fresh context.
    If the destructive surface proves to need dual scrutiny, escalate to **judgment-day**.
 8. Commit → `/opsx:archive` → `/business-rules:promote` (derogate BR-HUB-APP-002, crystallize the 3

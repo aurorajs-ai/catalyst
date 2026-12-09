@@ -57,7 +57,7 @@ Ningún VIOLATE de regla `blocking` → la generación de la propuesta no se det
   - `@app/partner/` — agregado réplica columnar de `BusinessPartner`.
   - `@aurora/...` — primitivo genérico de dispatch (`@Handler` + `KeyedHandlerRegistry`, discovery-based, fan-out), consumido por el flujo de ingesta. Consecuencia de ubicarlo en `@aurora`: pasa a ser **baseline de framework** que los proyectos destino deben tener (aceptado al elegir esta opción frente a alojarlo dentro del BC).
 - **Código nuevo (frontend):** módulo `sap-integration` — dashboard mínimo de monitorización (EventLog + SyncState) y CRUD de configuración de conexiones.
-- **Schema:** nuevos `cliter/sap-integration/*.aurora.yaml` (fuente de los agregados generados).
+- **Schema:** nuevos `blueprint/sap-integration/*.aurora.yaml` (fuente de los agregados generados).
 - **Dependencias nuevas:** **BullMQ + Redis**. Verificado que **no están** hoy en `aurora-catalyst` backend (sí existían en el proyecto *legacy* `aurora/`, que es distinto). La disponibilidad de Redis en la infra se confirma en `design.md`.
 - **Precondiciones externas (SAP-side, configuración, sin ABAP):** SAP Event Mesh provisionado con una cola suscrita por tipo + un service key para Aurora; acceso OData a S/4 vía OAuth2 Client Credentials (Communication Arrangement). El secret es outbound → cifrado en SOPS.
 - **Prior art no modificado:** la integración bespoke de Northwind (`@app/northwind/...`, SAP Datasphere) — este BC generaliza su patrón; sus reglas no se tocan.

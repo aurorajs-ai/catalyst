@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import {
   AutomationStateMachineState,
@@ -14,6 +14,7 @@ import { AutomationUpdateStateMachineStateByIdService } from '@app/automation/st
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import {
   ApplySchema,
+  CoreI18nEmbeddedService,
   DRIZZLE_CONNECTION,
   EmitEvent,
   HandlerMeta,
@@ -30,6 +31,7 @@ export class AutomationUpdateStateMachineStateByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: AutomationUpdateStateMachineStateByIdService,
     private readonly findByIdService: AutomationFindStateMachineStateByIdService,
+    private readonly i18nService: CoreI18nEmbeddedService,
     // #region customizations
     private readonly getService: AutomationGetStateMachineStatesService,
     private readonly categoryFindByIdService: AutomationFindStateMachineCategoryByIdService,
@@ -91,8 +93,23 @@ export class AutomationUpdateStateMachineStateByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, stateMachineState);
+    if (payload.nameI18n !== undefined) {
+      await this.i18nService.assertActiveLocales(payload.nameI18n, 'nameI18n');
+    }
+    const i18nRecompute = {
+      ...(payload.nameI18n !== undefined
+        ? { nameI18nSearchText: this.i18nService.computeSearchText(payload.nameI18n) }
+        : {}),
+      ...(payload.nameI18n !== undefined
+        ? {
+            translatedLocales: [
+              ...new Set(this.i18nService.computeTranslatedLocales(payload.nameI18n)),
+            ],
+          }
+        : {}),
+    };
 
     // #region customizations
     if (flagsAsInitial) {
@@ -117,7 +134,7 @@ export class AutomationUpdateStateMachineStateByIdHandler {
         }
 
         await this.updateByIdService.main(
-          { ...dataToUpdate, id: payload.id },
+          { ...dataToUpdate, ...i18nRecompute, id: payload.id },
           constraint,
           txHandlerMeta,
         );
@@ -130,6 +147,7 @@ export class AutomationUpdateStateMachineStateByIdHandler {
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
+        ...i18nRecompute,
         id: payload.id,
       },
       constraint,

@@ -70,6 +70,21 @@ export const isSecretProperty = (p: Property): boolean => p.type === 'secret';
 export const isMaskedReadProperty = (p: Property): boolean =>
   p.type === 'secret' || p.type === 'password' || p.type === 'encrypted';
 
+/**
+ * How the assisted-form registry treats a property of a module that declares `hasAssistant: true`:
+ * `enum` and `boolean` are the fixed-option selectors it may write, `text` and `relation` are only
+ * focused, `other` is any other control (including an array of enum values).
+ */
+export type AssistedFieldKind = 'boolean' | 'enum' | 'other' | 'relation' | 'text';
+
+export const getAssistedFieldKind = (p: Property): AssistedFieldKind => {
+  if (p.relationship) return 'relation';
+  if (p.type === 'enum') return 'enum';
+  if (p.type === 'boolean') return 'boolean';
+  if (p.type === 'varchar' || p.type === 'char' || p.type === 'text') return 'text';
+  return 'other';
+};
+
 export const isTimezone = (p: Property): boolean => {
   if (p.applyTimezone === false) return false;
   return p.type === 'dateTime';

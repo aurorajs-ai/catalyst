@@ -1,0 +1,10 @@
+- id: create-state-transition
+  route: /automation/state-machine-transition
+  kind: create
+  tourId: general.form
+  label: { es: Crear una transición, en: Create a transition }
+
+- id: open-rules
+  route: /automation/rules-engine-definition
+  kind: open
+  label: { es: Abrir las reglas, en: Open the rules }

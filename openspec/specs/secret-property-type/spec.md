@@ -12,7 +12,7 @@ The generator SHALL recognize `secret` as a member of the `PropertyType` union a
 
 #### Scenario: secret field resolves all mappings
 
-- **WHEN** a `*.aurora.yaml` declares a property with `type: secret`
+- **WHEN** a `*.module.yaml` declares a property with `type: secret`
 - **THEN** the generator SHALL resolve a TypeScript type, a GraphQL scalar, a Swagger type, a DTO type, a Drizzle column, a dashboard column type, a quotation flag, an unaccent flag, a width classification, and a pick-model default for it
 - **AND** no facet SHALL be left undefined or routed through an unknown-type default
 
@@ -148,7 +148,7 @@ For every other aggregate the `getRaw` handler template SHALL emit `@Format(<Agg
 
 Generation SHALL abort — before any file is written, naming the `<bc>/<module>`, the offending property and the remedy — when an aggregate declares a `secret` or `password` property with `isI18n: true` and the module's `i18nStrategy` is `'embedded'` (the default when unset). The embedded i18n strategy re-types the field-schema entry to `jsonb` for the per-locale map, discarding the declared masked type before it ever reaches the `FieldSchema` the masking check reads — the property is then registered and emitted completely unmasked, in every locale. This is the same guarantee as the `getRaw` requirement above, closed for a different combinator: what a module declares masked, it must type and register as masked, regardless of which other declared capability (`getRaw`, `isI18n`) would otherwise erase that type.
 
-`i18nStrategy: 'table'` is unaffected: there the field stays a plain scalar column, validated against its declared type, exactly like a non-i18n masked property, so no refusal applies. The same check SHALL run over every many-to-many pivot's own properties, since a pivot emits a full module with its own `aggregateProperties`. Measured, the refusal breaks nothing in this repository: a sweep of all 77 `cliter/**/*.aurora.yaml` module documents (own properties and every pivot's properties) found zero properties declaring both `isI18n: true` and a masked type. It IS breaking for an external schema in that state and SHALL be flagged as such in the CLI changelog.
+`i18nStrategy: 'table'` is unaffected: there the field stays a plain scalar column, validated against its declared type, exactly like a non-i18n masked property, so no refusal applies. The same check SHALL run over every many-to-many pivot's own properties, since a pivot emits a full module with its own `aggregateProperties`. Measured, the refusal breaks nothing in this repository: a sweep of all 77 `blueprint/**/*.module.yaml` module documents (own properties and every pivot's properties) found zero properties declaring both `isI18n: true` and a masked type. It IS breaking for an external schema in that state and SHALL be flagged as such in the CLI changelog.
 
 #### Scenario: A masked property under the embedded i18n strategy fails generation
 

@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:b8b931eda7180c445cdb6acb457d050031add8d5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:100bc200e8e7d0483a6fbcb182b579e093e3489a",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/refresh-token.columns.ts"
+    },
+    {
+      "integrity": "sha1:93ffbcfe240264b3af44c950833e724c19264b02",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:d13e04f3b2ad37f7686c621561196bcf74e46a18",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.graphql.ts"
+    },
+    {
+      "integrity": "sha1:633fb1dacced8a30bc6b653b60ff2149f8c86278",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.list-config.ts"
+    },
+    {
+      "integrity": "sha1:9e1391729ed7ec2741e5409f36cd7f6dc64a2ef9",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/refresh-token.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:5eb62615f95a70848e748b808b0e424ac2b2fd74",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:819f87b54ef0de8ce94f3bd310586dfb0250e202",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:83d382e52b268c6937760341e01c4cf3fa6ce0d5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/refresh-token-list.component.ts"
+    },
+    {
+      "integrity": "sha1:513785af130678fdf6b8d76404d419f6c4a78435",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/features/index.ts"
+    },
+    {
+      "integrity": "sha1:68c5fc2f5007c8b484897a5a6fe7c79a7bc4a2ce",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/refresh-token/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

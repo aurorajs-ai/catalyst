@@ -69,7 +69,7 @@ project is therefore born carrying it — verified present at
   `openspec/config.yaml:53`. Note the measured asymmetry that this change also closes:
   `openspec/config.yaml` names the BR README but has no HR equivalent.
 - **A guard against re-duplication is added**: one new content-blocked Harness Rule
-  (`HR-DOCS-001`, in a new topic file `cliter/harness-rules/docs-location.md`) whose `detect` pattern
+  (`HR-DOCS-001`, in a new topic file `blueprint/harness-rules/docs-location.md`) whose `detect` pattern
   blocks rule-format content from being written back into either `docs/<x>-rules/README.md`. This is
   a catalog edit — the `PreToolUse` hook `.claude/hooks/harness-rules-content-guard.ts` is
   catalog-driven and picks it up from the index after `pnpm hr:generate`.
@@ -106,16 +106,16 @@ None. The contract this change establishes extends an existing capability.
 
 None.
 
-Measured, not assumed: `rulesByPath` over `cliter/business-rules-index.json` (110 rules) returns
+Measured, not assumed: `rulesByPath` over `blueprint/business-rules-index.json` (110 rules) returns
 zero governing rules for every path this change touches — `docs/**`, `.claude/skills/**`,
-`cliter/harness-rules/**`, `CLAUDE.md`, `README.md`, `openspec/config.yaml`, `.backlog/**`, and the
+`blueprint/harness-rules/**`, `CLAUDE.md`, `README.md`, `openspec/config.yaml`, `.backlog/**`, and the
 three `frontend/src/app/domains/admin/apps/biller/billing-run/**` files whose comments cite the moved
 PRD. The change alters no domain behavior, so no rule is extended, derogated, or created.
 
 ## Harness rules applicable
 
 The only production paths this change touches are three frontend files where a comment cites the
-moved PRD path. Resolved via `rulesByPath` over `cliter/harness-rules-index.json`:
+moved PRD path. Resolved via `rulesByPath` over `blueprint/harness-rules-index.json`:
 
 - **HR-CODEGEN-001** (`blocking`) — **COMPLY**. The three billing-run files are generated-editable;
   the change edits them in place (a comment's path reference), creating no shadow copy and no
@@ -147,12 +147,12 @@ closes; adding it is a catalog edit under the existing HR conventions, not a der
 
 - `CLAUDE.md:254`, `README.md:61`, `README.md:63`, `openspec/config.yaml:53`,
   `.claude/commands/business-rules/document.md:58`, `scripts/business-rules/document.ts:127`,
-  `scripts/business-rules/parse-catalog.ts:8`, `cliter/production-planning/CONTEXT.md:71`.
+  `scripts/business-rules/parse-catalog.ts:8`, `blueprint/production-planning/CONTEXT.md:71`.
 
 **Catalog**
 
-- New `cliter/harness-rules/docs-location.md` (`HR-DOCS-001`), plus the regenerated
-  `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md`.
+- New `blueprint/harness-rules/docs-location.md` (`HR-DOCS-001`), plus the regenerated
+  `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md`.
 
 **Moved document and its citations**
 

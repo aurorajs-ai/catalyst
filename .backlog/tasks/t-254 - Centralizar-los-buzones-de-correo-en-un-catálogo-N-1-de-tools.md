@@ -38,8 +38,8 @@ Artefactos nuevos permitidos: ninguno sin pasar la Architectural Artifact Gate e
 Test command: pnpm --filter aurora-back test src/@app/tools/
 
 Files to touch:
-- cliter/tools/
-- cliter/business-partner-portal/legal-entity.aurora.yaml
+- blueprint/tools/
+- blueprint/business-partner-portal/legal-entity.aurora.yaml
 - backend/src/@app/tools/
 - backend/src/@config/mailbox/
 - backend/src/@app/business-partner-portal/legal-entity/
@@ -65,9 +65,9 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios de aceptación (2026-10-28, cambio OpenSpec add-tools-mailbox-catalog):
-- AC #1: cliter/tools/mailbox.aurora.yaml:44-51 (inboundProvider: GOOGLE, IMAP, MICROSOFT_365), :75-82 (outboundProvider: GOOGLE, MICROSOFT_365, SMTP), :55-56 y :86-87 (inboundSecret y outboundSecret de tipo encrypted; ninguna lectura los devuelve). Migración 20261027151534_add-tools-mailbox aplicada en la copia aurora-catalyst-dev_e2e.
+- AC #1: blueprint/tools/mailbox.aurora.yaml:44-51 (inboundProvider: GOOGLE, IMAP, MICROSOFT_365), :75-82 (outboundProvider: GOOGLE, MICROSOFT_365, SMTP), :55-56 y :86-87 (inboundSecret y outboundSecret de tipo encrypted; ninguna lectura los devuelve). Migración 20261027151534_add-tools-mailbox aplicada en la copia aurora-catalyst-dev_e2e.
 - AC #2: handlers backend/src/@app/tools/mailbox/application/test-inbound-connection/ y test-outbound-connection/; pantalla frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-detail.component.ts:206-211 y mailbox-list.component.ts:244-255. La prueba de salida envía un correo real y marca VERIFIED.
-- AC #3: cliter/business-partner-portal/legal-entity.aurora.yaml:188-200 (mailboxId many-to-one -> tools/mailbox, index unique, onDelete restrict); las columnas mailboxProvider, mailboxAddress, mailboxCredentials e isConfigurationComplete desaparecen. Medido en la copia _e2e: borrar un buzón vinculado da 23503 y 409 tools.error.mailboxInUse; compartir un buzón da 23505 y 409 Errors.UniqueConstraint (field mailbox_id). Suite backend/test/acceptance/tools/mailbox-catalog.e2e-spec.ts: 14/14.
+- AC #3: blueprint/business-partner-portal/legal-entity.aurora.yaml:188-200 (mailboxId many-to-one -> tools/mailbox, index unique, onDelete restrict); las columnas mailboxProvider, mailboxAddress, mailboxCredentials e isConfigurationComplete desaparecen. Medido en la copia _e2e: borrar un buzón vinculado da 23503 y 409 tools.error.mailboxInUse; compartir un buzón da 23505 y 409 Errors.UniqueConstraint (field mailbox_id). Suite backend/test/acceptance/tools/mailbox-catalog.e2e-spec.ts: 14/14.
 - AC #4: /security-review en contexto fresco (tarea 12.3): 0 hallazgos. judgment-day (12.4): APPROVED tras corregir un BLOCKER (envío sin html), un CRITICAL (buzón compartido entre sociedades) y avisos; /code-review high: 10 hallazgos, 2 corregidos en el generador y el resto INFO.
 - DoD #1: pnpm --filter aurora-back test src/@app/tools/ -> 42 ficheros, 325 tests en verde.
 - DoD #2: Prettier en verde sobre el diff (las snapshot.json de drizzle-kit quedan sin formatear, igual que en main). hr:lint-barrels: los 7 hallazgos manuales están fuera del diff; el diff solo añade un hallazgo informativo de fichero generado (import E4 del schema de tools/mailbox), que no cuenta para el código de salida.

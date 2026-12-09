@@ -175,8 +175,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
    */
   const insertSuiteOAuthClient = async () => {
     await db.execute(sql`
-      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, is_master, created_at)
-      VALUES (${SUITE_APP_ID}, ${SUITE_APP_CODE}, 'E2E Masked Guard', 'NONE', false, NOW())
+      INSERT INTO o_auth_application (id, code, name, token_endpoint_auth_method, created_at)
+      VALUES (${SUITE_APP_ID}, ${SUITE_APP_CODE}, 'E2E Masked Guard', 'NONE', NOW())
     `);
     await db.execute(sql`
       INSERT INTO o_auth_client (id, grant_type, name, is_master, is_active, redirect, created_at)
@@ -585,7 +585,8 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
     });
 
     it('a null relation node reaches the validator, annotated with $.relations', async () => {
-      const res = await postMalformed({ relations: { client: null } });
+      // A declared relation: an undeclared name is rejected earlier by the declared-relation check.
+      const res = await postMalformed({ relations: { clients: null } });
 
       expect(res.body.errors?.[0]?.message).toContain('$.relations');
     });

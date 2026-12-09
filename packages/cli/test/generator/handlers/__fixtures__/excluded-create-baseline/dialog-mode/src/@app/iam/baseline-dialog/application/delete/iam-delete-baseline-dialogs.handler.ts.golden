@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 import { IamBaselineSample } from '@api/graphql.js';
 import { IamDeleteBaselineDialogsService } from '@app/iam/baseline-dialog/application/delete/iam-delete-baseline-dialogs.service.js';

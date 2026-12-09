@@ -1,9 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
+  type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation,
+  type BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation,
   type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables,
   type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery,
@@ -104,7 +106,8 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum
@@ -118,12 +121,24 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       }
       # #endregion customizations
     }
+    erpStatusId
+    erpStatus {
+      id
+      rowId
+      code
+      nameI18n
+      translatedLocales
+      color
+      isInitial
+      isMinimum
+      sort
+    }
     issues
     stepTwoDiscrepancies
     subtotal
     taxAmount
     hasManualTaxAmounts
-    discountAmount
+    isDoubtResolved
     totalAmount
     paidAmount
     currencyCode
@@ -164,7 +179,6 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       externalDocumentId
       externalCompanyCode
       externalProcessingStatus
-      ocrConfidenceScore
       ocrData
       sentForProcessingAt
       processedAt
@@ -272,13 +286,15 @@ export const findByIdQuery: TypedDocumentNode<
         createdAt
         fromState {
           id
-          name
+          nameI18n
+          translatedLocales
           color
         }
         toState {
           id
           code
-          name
+          nameI18n
+          translatedLocales
           color
         }
       }
@@ -308,6 +324,8 @@ export const findByIdQuery: TypedDocumentNode<
         productCode
         quantity
         unitPrice
+        discountPercent
+        discountAmount
         positionTotal
         taxes {
           id
@@ -440,6 +458,20 @@ export const forceDuplicatePurchaseInvoiceHeaderMutation: TypedDocumentNode<
   ${businessPartnerPortalPurchaseInvoiceHeaderFields}
 `;
 
+export const acceptReviewPurchaseInvoiceHeaderMutation: TypedDocumentNode<
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutation,
+  BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeader(
+    $payload: BusinessPartnerPortalAcceptReviewPurchaseInvoiceHeaderInput!
+  ) {
+    businessPartnerPortalAcceptReviewPurchaseInvoiceHeader(payload: $payload) {
+      ...BusinessPartnerPortalPurchaseInvoiceHeaderFields
+    }
+  }
+  ${businessPartnerPortalPurchaseInvoiceHeaderFields}
+`;
+
 export const releaseHoldPurchaseInvoiceHeaderMutation: TypedDocumentNode<
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutation,
   BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderMutationVariables
@@ -468,6 +500,9 @@ export const previewPurchaseInvoiceHeaderQuery: TypedDocumentNode<
     businessPartnerPortalPreviewPurchaseInvoiceHeader(payload: $payload) {
       positions {
         id
+        positionTotal
+        discountPercent
+        discountAmount
         taxes {
           id
           taxId
@@ -535,6 +570,8 @@ export const savePurchaseInvoiceHeaderMutation: TypedDocumentNode<
         productCode
         quantity
         unitPrice
+        discountPercent
+        discountAmount
         positionTotal
         taxes {
           id

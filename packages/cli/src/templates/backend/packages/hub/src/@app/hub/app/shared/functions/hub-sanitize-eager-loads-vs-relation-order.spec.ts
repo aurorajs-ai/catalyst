@@ -48,7 +48,7 @@
  *      relation hops and REJECTS a dot-path resolving to a masked property —
  *      `OAuthApplication.secret` is `type: password`, hence masked — so the
  *      aggregation path cannot reach the one-shot secret either;
- *   3. `cliter/hub/app.aurora.yaml` excludes `count`/`max`/`min`/`sum`, so
+ *   3. `blueprint/hub/app.module.yaml` excludes `count`/`max`/`min`/`sum`, so
  *      HUB emits no aggregation endpoint at all.
  * There is no hole in BR-HUB-APP-003 or in `hubSanitizeEagerLoads()`; the
  * written justification for that verdict was partly wrong and is now right.

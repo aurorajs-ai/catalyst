@@ -40,7 +40,7 @@ See `proposal.md` — Why. The constraints that actually shape the approach, all
   (`production-planning-create-production-order-position-event.handler.ts:62`, `payloadIndex: 1`,
   because `accountId` occupies argument 0).
 - **Zero blast radius on existing data.** ZERO schemas declare `createOnly` today: 0 matches in
-  `cliter/`, 0 in `backend/src`. The capability landed with T-27 and has no consumer yet.
+  `blueprint/`, 0 in `backend/src`. The capability landed with T-27 and has no consumer yet.
 - **`@aurorajs.dev/core-back` is published.** `2.6.0`, not private, `publishConfig.access: public`.
   The owner has stated there are no external consumers and that the package will be republished.
 

@@ -11,7 +11,7 @@
 
 ## 2. CLI del script
 
-- [x] 2.1 Tests EN ROJO para el orquestador: modo lista-de-ficheros vs modo full, severidad/estado leídos de `cliter/harness-rules-index.json` (blocking→exit 1, informational→exit 2, limpio→0, regla no-active→chequeos apagados), sección informativa aparte para ficheros `@aurora-catalyst-generated` que nunca contribuye al exit code
+- [x] 2.1 Tests EN ROJO para el orquestador: modo lista-de-ficheros vs modo full, severidad/estado leídos de `blueprint/harness-rules-index.json` (blocking→exit 1, informational→exit 2, limpio→0, regla no-active→chequeos apagados), sección informativa aparte para ficheros `@aurora-catalyst-generated` que nunca contribuye al exit code
 - [x] 2.2 Implementar `main` + formato de salida accionable (regla, fichero:línea, barrel sugerido) hasta verde; añadir alias `hr:lint-barrels` a `package.json` raíz
 
 ## 3. Barrido backend (gate por task: suite scoped en verde + tsc)
@@ -30,7 +30,7 @@
 - [x] 5.1 Ejecutar `pnpm hr:lint-barrels` (full) y dejar el repo en exit 0 — cualquier violación residual del censo se corrige aquí
 - [x] 5.2 Añadir bloque al `.husky/pre-commit`: lint de los `.ts` staged (mismo estilo que `run_catalog`; exit 1 aborta, exit 2 no bloquea); probar con un commit de fixture en violación
 - [x] 5.3 Crear adaptador `.claude/hooks/lint-barrels.ts` (PostToolUse Write|Edit|MultiEdit en `.claude/settings.json`): `decision:"block"` solo ante violación blocking, `additionalContext` para informational, fail-open ante crash/ficheros fuera de alcance; probar en vivo (pipe-test con payload sintético + edición real con violación, como se hizo con el hook de Prettier)
-- [x] 5.4 Citar el script en `### Implementa` de `cliter/harness-rules/barrels.md` (edición no semántica) y ejecutar `pnpm hr:generate && pnpm hr:validate`
+- [x] 5.4 Citar el script en `### Implementa` de `blueprint/harness-rules/barrels.md` (edición no semántica) y ejecutar `pnpm hr:generate && pnpm hr:validate`
 
 ## 6. Gates de verificación (contexto fresco, NO el implementador)
 

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamAccountTypeEnum } from '@api/graphql.js';
 import { IamRoleDto } from '@api/iam/role/index.js';
@@ -110,6 +110,13 @@ export class IamAccountDto {
       "Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Derived from the account's direct tenant associations, extended with their current descendants when hasAddChildTenants is true. Recalculated on account create, on account update, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty array indicates no tenant access.",
   })
   dTenants: string[];
+
+  @ApiProperty({
+    type: Array,
+    description:
+      "Denormalized array of the ancestor tenant IDs (parent, grandparent, up to the root) of the account's DIRECT tenant associations, deduplicated and excluding the direct tenants themselves. Independent of hasAddChildTenants. Walked in memory over the tenant rows with a visited set, so a parentId cycle or a self-parent ends the walk and a parentId that names no tenant ends that branch. Same lifecycle as dTenants: recalculated on account create, on account update that touches the tenant scope, and on every token issuance (password / authorization_code / refresh_token grants); persist is write-only-if-changed and a recalculation failure at token issuance is fail-soft. It is NOT an authorization boundary: it only decides which shared table views an account sees, never which data it reads. Using it as a data scope would open each account to the data of its parent tenants; tenant-scoped data keeps reading dTenants only. Empty array means no ancestors.",
+  })
+  dAncestorTenants: string[];
 
   @ApiProperty({
     type: Boolean,

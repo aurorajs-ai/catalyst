@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/country.aurora.yaml
+ * @source blueprint/common/country.module.yaml
  */
 import { CommonCreateCountryInput } from '@api/graphql.js';
 import { CommonCreateCountriesService } from '@app/common/country/application/create/common-create-countries.service.js';

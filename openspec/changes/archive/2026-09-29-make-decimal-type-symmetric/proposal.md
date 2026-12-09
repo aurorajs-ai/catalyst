@@ -30,9 +30,9 @@ This closes Backlog task T-212.
   `decimals: [p, s]` whose precision `p` is greater than 15, because the framework cannot honor it.
 - The coordinates are re-declared within that bound: `latitude` `[16, 14]` → `[9, 7]` and
   `longitude` `[17, 14]` → `[10, 7]` (7 decimals is what OpenStreetMap stores, about 1.1 cm; latitude
-  needs 2 integer digits, longitude 3) in `cliter/common/{country,administrative-area-level-1,
+  needs 2 integer digits, longitude 3) in `blueprint/common/{country,administrative-area-level-1,
   administrative-area-level-2,administrative-area-level-3}.aurora.yaml` and
-  `cliter/business-partner-portal/partner-address.aurora.yaml`. Their descriptions, which promise
+  `blueprint/business-partner-portal/partner-address.aurora.yaml`. Their descriptions, which promise
   "14 decimal places", are rewritten to match.
 - The 4 generated `common` modules are regenerated, and one Drizzle migration narrows the 8 live
   columns to `numeric(9,7)` / `numeric(10,7)`. **BREAKING** at the storage level: stored coordinates
@@ -123,7 +123,7 @@ or constrains a coordinate or the wire type of a `decimal`, and no new rule is d
 
 **Schemas and backend**
 
-- 5 YAMLs re-declared (4 in `cliter/common/`, plus `partner-address`, which is not generated).
+- 5 YAMLs re-declared (4 in `blueprint/common/`, plus `partner-address`, which is not generated).
 - `common/{country,administrative-area-level-1,administrative-area-level-2,administrative-area-level-3}`
   regenerated: Drizzle column, field-schema `decimals`, and the description-bearing DTOs and GraphQL
   types.

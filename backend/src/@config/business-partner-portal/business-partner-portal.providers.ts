@@ -1,5 +1,7 @@
-import { BusinessPartnerPortalAnthropicExtractionStepTwoService } from '@app/business-partner-portal/anthropic/index.js';
-import { BusinessPartnerPortalAzureInvoiceOcrService } from '@app/business-partner-portal/azure/index.js';
+import {
+  BusinessPartnerPortalAnthropicExtractionStepTwoService,
+  BusinessPartnerPortalAnthropicInvoiceOcrService,
+} from '@app/business-partner-portal/anthropic/index.js';
 import {
   BusinessPartnerPortalExtractionStepTwoService,
   BusinessPartnerPortalInvoiceOcrService,
@@ -13,31 +15,25 @@ import { Provider } from '@nestjs/common';
 // Composition point: the ONLY file that binds the portal ports to a concrete provider. The
 // choice is a project decision made here in code (no env read, no ternary); the BC core and
 // `BusinessPartnerPortalModule` only spread the array.
-// - OCR (step 1): Azure is the wired provider, so its adapter is constructed at boot and fails
-//   closed when its credentials are missing.
-// - Extraction step 2: Anthropic is the wired provider, so its adapter fails closed at boot without
-//   `ANTHROPIC_API_KEY`. A project without step 2 binds `BusinessPartnerPortalExtractionStepTwoEmptyService`
+// - OCR (step 1) and extraction step 2: Anthropic is the wired provider of both, so their adapters
+//   fail closed at boot without `ANTHROPIC_API_KEY`. A project without step 2 binds `BusinessPartnerPortalExtractionStepTwoEmptyService`
 //   (from `@app/business-partner-portal/shared/extraction-step-two/index.js`) instead and needs no key.
 // - Purchase invoice sending: the product binds the empty adapter (a simulated send, no network, no
-//   variables). An installation that sends to ACME's BTP app removes that entry and spreads
-//   `acmeBtpPurchaseInvoiceSenderBindings` (from `@bridges/acme/purchase-invoice-sending/adapters/index.js`)
-//   into this array: it binds `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the BTP adapter and
-//   fails the boot naming the missing `ACME_BTP_*` variables. The product file never imports `acme`.
+//   variables). An installation that sends to its ERP removes that entry and spreads its own sender
+//   bindings into this array: they bind `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER` to the
+//   installation's adapter, which may fail the boot naming the variables it needs.
 // - Purchase invoice archiving: the product binds the empty adapter, which declares the archive
 //   disabled (no job is enqueued, the invoice stays in the sent state, the legal entity screen offers
-//   no connection test). An installation that archives to the SFTP of each legal entity removes that
-//   entry and spreads `acmeSftpPurchaseInvoiceArchiverBindings` (from
-//   `@bridges/acme/purchase-invoice-archiving/adapters/index.js`) into this array: it binds
-//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the SFTP adapter and seeds the SFTP custom
-//   field group of the legal entity. The product file never imports `acme`.
-// - Purchase invoice custom fields: an ACME installation spreads `acmePurchaseInvoiceCustomFieldBindings`
-//   (from `@bridges/acme/purchase-invoice-custom-fields/adapters/index.js`) into this array to get the
-//   agency code (header) and locator (line) definitions seeded at boot. The product file never imports
-//   `acme`.
+//   no connection test). An installation that archives to the file storage of each legal entity
+//   removes that entry and spreads its own archiver bindings into this array: they bind
+//   `BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER` to the installation's adapter, which can write
+//   through the `tools` file storage the legal entity links.
+// - Purchase invoice custom fields: an installation that needs portal custom-field definitions
+//   spreads its own bindings into this array to get them seeded at boot.
 export const businessPartnerPortalProviderBindings: Provider[] = [
   {
     provide: BusinessPartnerPortalInvoiceOcrService,
-    useClass: BusinessPartnerPortalAzureInvoiceOcrService,
+    useClass: BusinessPartnerPortalAnthropicInvoiceOcrService,
   },
   {
     provide: BusinessPartnerPortalExtractionStepTwoService,

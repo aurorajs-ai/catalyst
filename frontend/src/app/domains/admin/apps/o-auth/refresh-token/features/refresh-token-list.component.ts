@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -22,8 +24,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -31,9 +36,11 @@ import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type OAuthRefreshToken } from '@src/src/app/aurora.types';
+import { type OAuthAccessToken, type OAuthRefreshToken } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getAccessTokenStandaloneColumns } from '../../access-token/access-token.columns';
+import { ACCESS_TOKEN_LIST_CONFIG } from '../../access-token/data-access';
 import { REFRESH_TOKEN_LIST_CONFIG } from '../data-access/refresh-token.list-config';
 import { getRefreshTokenStandaloneColumns } from '../refresh-token.columns';
 import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.component';
@@ -44,6 +51,7 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -58,7 +66,10 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
       *transloco="let t; scope: 'o-auth'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="o-auth.refresh-token.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideHash"
@@ -70,17 +81,31 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="o-auth.refresh-token.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -95,8 +120,9 @@ import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.c
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('o-auth.refresh-token.NoRefreshTokensFound')"
+        data-tour="o-auth.refresh-token.table"
       />
 
       <!-- Pagination -->
@@ -144,6 +170,13 @@ export default class RefreshTokenListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'oAuth.refreshToken.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<OAuthRefreshToken> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly refreshTokenToDelete = signal<OAuthRefreshToken | null>(null);
 
   // columns
@@ -179,6 +212,18 @@ export default class RefreshTokenListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly accessTokenFilterSource = useRelationFilterSource<OAuthAccessToken>({
+    listConfig: ACCESS_TOKEN_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getAccessTokenStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{id}',
+  });
+  protected readonly relationFilterSources = {
+    'accessToken.id': this.accessTokenFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.RefreshTokens' }]);
   private readonly list = useGraphqlList<OAuthRefreshToken>(REFRESH_TOKEN_LIST_CONFIG);
@@ -187,12 +232,22 @@ export default class RefreshTokenListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<OAuthRefreshToken> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

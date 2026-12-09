@@ -35,9 +35,9 @@ Test command: pnpm cli:test
 Files to touch:
 - packages/cli/src/generator/
 - packages/cli/src/templates/
-- cliter/tools/state-machine-machine.aurora.yaml
-- cliter/tools/state-machine-category.aurora.yaml
-- cliter/tools/state-machine-history.aurora.yaml
+- blueprint/tools/state-machine-machine.aurora.yaml
+- blueprint/tools/state-machine-category.aurora.yaml
+- blueprint/tools/state-machine-history.aurora.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -59,7 +59,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Evidencia de los criterios (change add-excluded-operation-layers, rama task/T-221). #1: cliter/tools/state-machine-machine.aurora.yaml declara create con layers [api, ui]; path-allowed.ts suprime solo las rutas de las capas excluidas; test/codegen/backend/excluded-operation-layers.test.ts. #2: code-writer.ts no emite /new con create excluido de ui; create-operation-gate.test.ts, graphql-documents-excluded-operations.test.ts, code-writer-routes.test.ts. #3: los tres módulos regenerados con el CLI local, sin .origin pendientes; el front perdió /new, createMutation y el botón; el backend conserva servicio y handler de alta. #4: excluded-create-emission-baseline.test.ts compara la emisión de un create en texto con goldens capturados antes de tocar el generador (commit dc2f82688). Suite CLI 3549 en verde; builds de backend y frontend en verde; judgment-day (un juez) aprobado sin hallazgos. Esquema aurora-2.1.json en la rama feat/aurora-2.1-excluded-operation-layers de aurora-json-schema, sin publicar.
+Evidencia de los criterios (change add-excluded-operation-layers, rama task/T-221). #1: blueprint/tools/state-machine-machine.aurora.yaml declara create con layers [api, ui]; path-allowed.ts suprime solo las rutas de las capas excluidas; test/codegen/backend/excluded-operation-layers.test.ts. #2: code-writer.ts no emite /new con create excluido de ui; create-operation-gate.test.ts, graphql-documents-excluded-operations.test.ts, code-writer-routes.test.ts. #3: los tres módulos regenerados con el CLI local, sin .origin pendientes; el front perdió /new, createMutation y el botón; el backend conserva servicio y handler de alta. #4: excluded-create-emission-baseline.test.ts compara la emisión de un create en texto con goldens capturados antes de tocar el generador (commit dc2f82688). Suite CLI 3549 en verde; builds de backend y frontend en verde; judgment-day (un juez) aprobado sin hallazgos. Esquema aurora-2.1.json en la rama feat/aurora-2.1-excluded-operation-layers de aurora-json-schema, sin publicar.
 
 ## Registro de ejecución
 

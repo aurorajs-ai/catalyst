@@ -1,22 +1,34 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — five reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — eight reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
   migrations (DDL/DML schema evolution with activation + rollback), custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
-  required-field enforcement and filtering), and mailbox (a catalog of e-mail addresses the platform
-  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports).
+  required-field enforcement and filtering), mailbox (a catalog of e-mail addresses the platform
+  reads and/or sends from, with an encrypted secret per direction, consumed by id through two ports),
+  file-storage (a catalog of external storages the platform WRITES files to, SFTP today, with one
+  encrypted secret per row, consumed by id through one write-only port), and assistant (the usage policies, the monthly token ledger and
+  the quota check of the help-center assistant, plus the manual section reader it consumes), and
+  table-view (server-side saved views of a list: filter, sort and column layout, personal or shared
+  by tenant, plus the automatic default view that stores only the active view of each account).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
   THE DATABASE SCHEMA / run a one-shot data migration, let an ENTITY CAPTURE RUNTIME-DEFINED FIELDS
   without a schema change, READ OR SEND E-MAIL THROUGH A CONFIGURED MAILBOX (Microsoft 365, Google
-  Workspace, IMAP, SMTP) instead of storing a connection on your own aggregate — EVEN IF the user does
+  Workspace, IMAP, SMTP) instead of storing a connection on your own aggregate, WRITE A FILE TO AN EXTERNAL STORAGE (SFTP) configured by an administrator — EVEN IF the user does
   not name the `tools` BC. Also fires when you see `TOOLS_MAILBOX_INBOUND`, `TOOLS_MAILBOX_SENDER`,
   `IToolsMailboxInbound`, `IToolsMailboxSender`, `ToolsMailbox`, `mailboxId`, `MailboxCatalogProviders`,
-  `tools.error.mailbox*`, `tools/mailbox/*` endpoints,
+  `tools.error.mailbox*`, `tools/mailbox/*` endpoints, `TOOLS_FILE_STORAGE_WRITER`, `IToolsFileStorageWriter`,
+  `ToolsFileStorage`, `FileStorageCatalogProviders`, `FileStorageError`, `fileStorageId`,
+  `tools.error.fileStorage*`, `tools/file-storage/*` endpoints,
+  `tools.assistant.access`, `tools.assistant.ask`, `tools.assistant.*` key-values,
+  `ToolsAssistantQuotaService`, `ManualSectionReader`, `ToolsAssistantUsagePolicy`,
+  `ToolsAssistantUsage`, the assistant monthly token quota or cap, `ToolsTableView`,
+  `tools.tableView.share`, `tools/table-view/*` endpoints, `dAncestorTenants`, `DataTableViewsStore`,
+  `DataTableLayoutStore`, saved views of a list,
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
@@ -29,19 +41,22 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.2'
+  version: '1.3'
 ---
 
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides five battle-tested capabilities. Ask yourself, while shaping any feature:
+provides eight capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
 - "Does a BC need to read or send e-mail through an address an administrator configures?" → **mailbox**
+- "Does a BC need to write a file to an external storage (SFTP) an administrator configures?" → **file-storage**
+- "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
+- "Does a list need views the user saves and may share with the tenant (filter, sort, columns)?" → **table-view**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -52,9 +67,12 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
+| Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
+| Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
+| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the views manager (`DataTableViewsStore` adapter) calls its five operations |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
-the set of ports it publishes (key-value, custom-fields, mailbox; see
+the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; see
 [Critical: cross-BC access](#critical-cross-bc-access)).
 
 > A configurable lifecycle (state machine) or client-edited rules (rules engine) belong to the `automation` BC: see `backend/.claude/skills/catalyst-automation/SKILL.md`.
@@ -68,7 +86,7 @@ the set of ports it publishes (key-value, custom-fields, mailbox; see
 
 **What it is.** A typed, application-wide configuration store. Any BC can read or write a value by
 key without coupling to env vars or hardcoded constants. Aggregate: `ToolsKeyValue`
-(`cliter/tools/key-value.aurora.yaml`).
+(`blueprint/tools/key-value.module.yaml`).
 
 **When to choose it.** SMTP settings, feature toggles, third-party API base URLs, integration
 config objects, and — crucially — **secrets** (type `SECRET` is encrypted at rest with the Aurora
@@ -161,6 +179,10 @@ boot → `TOOLS_KEY_VALUE_SEEDER`.**
 **Types.** `ARRAY | BOOLEAN | DATE | NUMBER | OBJECT | SECRET | STRING | TIME | TIMESTAMP`. Values are
 always stored as text; `type` drives parse/serialize. `SECRET` is transparently encrypted/decrypted.
 
+**Quality of the answers.** The on-demand contract suite (real model, real key, spends money, never
+in CI) lives in `backend/test/assistant-contract/`; its `README.md` explains the three failure
+layers and what each signal points at. Run it with `pnpm --filter aurora-back test:assistant-contract`.
+
 ### Gotchas
 
 - **NOT multi-tenant** (`hasTenant: false`). Keys are global per app instance. For per-tenant config
@@ -179,7 +201,7 @@ always stored as text; `type` drives parse/serialize. `SECRET` is transparently 
 
 **What it is.** Lifecycle management for DB-side FUNCTIONs, PROCEDUREs and TRIGGERs: register what is
 installed, detect drift (the live object's hash vs. what you shipped), deploy/rollback idempotently
-and transactionally. Aggregate: `ToolsProcedure` (`cliter/tools/procedure.aurora.yaml`).
+and transactionally. Aggregate: `ToolsProcedure` (`blueprint/tools/procedure.module.yaml`).
 
 **When to choose it.** A heavy calculation better expressed in SQL, an audit trigger on a critical
 table, any procedural object you want **versioned with rollback and drift detection** instead of
@@ -223,7 +245,7 @@ DROP FUNCTION IF EXISTS calculate_order_total(uuid);
 
 **What it is.** In-platform DDL/DML migrations with activation, ordering, idempotency and rollback —
 an alternative to Flyway/Liquibase living inside Aurora. Aggregate: `ToolsMigration`
-(`cliter/tools/migration.aurora.yaml`). Same shape as procedures but simpler: **no hash, no
+(`blueprint/tools/migration.module.yaml`). Same shape as procedures but simpler: **no hash, no
 versioning** (migrations are one-shot; idempotency comes from the `isExecuted` flag).
 
 **When to choose it.** Add/alter a column, create a table, or backfill/transform existing data, with
@@ -282,7 +304,7 @@ cost a satellite table, a validation round-trip and a form section that a static
 
 ### The generated write path
 
-`hasCustomFields: true` on `<bc>/<module>.aurora.yaml` (outside `tools`) makes the generator emit,
+`hasCustomFields: true` on `<bc>/<module>.module.yaml` (outside `tools`) makes the generator emit,
 per module: the satellite table `<bc>_<module>_custom_field_value` (typed columns, `UNIQUE
 (parentId, definitionId)`), a value repository and value service, the `customFieldValues` GraphQL
 relation and `<Bc><Module>CustomFieldValueInput` type, and a boot registration provider. Nothing is
@@ -374,7 +396,7 @@ value - even when the update sends no `customFieldValues` at all.
 **Consequence an operator will hit:** once a new `required: true` definition is associated with an
 entity type, every existing record of that type is blocked from `updateById` until someone submits
 a value for it. This is accepted, not a bug to work around - crystallized in the `tools/custom-field`
-business rule (`cliter/tools/business-rules/custom-field.md`).
+business rule (`blueprint/tools/business-rules/custom-field.md`).
 
 ### Bulk operations reject values
 
@@ -457,7 +479,7 @@ difference with YAML `widget.span`, which the generator writes literally into th
 
 ### Live example
 
-`cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)
+`blueprint/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)
 exercises the whole capability end to end - write, read, required rejection, a definition added
 after creation blocking updates, filtering, and bulk rejection - in
 `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`. Read it before wiring a real
@@ -483,7 +505,7 @@ consumer; it is the reference implementation the generator produces.
 
 ## mailbox — catalog of e-mail addresses the platform logs into
 
-**What it is.** One `ToolsMailbox` row (`cliter/tools/mailbox.aurora.yaml`, table `tools_mailbox`) is
+**What it is.** One `ToolsMailbox` row (`blueprint/tools/mailbox.module.yaml`, table `tools_mailbox`) is
 ONE e-mail address the platform authenticates against, to read it (inbound), to send from it
 (outbound) or both. Each direction has its own provider, encrypted secret and status. A consumer
 stores only the row's `id` (`mailboxId`) and never a connection of its own.
@@ -604,18 +626,29 @@ carries provider text.
   `toolsTestOutboundConnectionMailbox({ id, recipient })` (mutations). Both tests return
   `ToolsMailboxConnectionTestResult { success, errorCode }`: a refused credential is the ANSWER
   (`success: false`) and updates the status, not an exception.
+- GraphQL, unsaved tests (stateless, for a form that has not been saved):
+  `toolsTestUnsavedInboundConnectionMailbox({ payload: { provider, secret, address } })` and
+  `toolsTestUnsavedOutboundConnectionMailbox({ payload: { provider, secret, address, recipient } })`.
+  `secret` is the PLAINTEXT JSON. They return the same `ToolsMailboxConnectionTestResult`, read and
+  write NO record (no row, no status update), and parse the secret with the provider's own `parse`
+  BEFORE any connection is opened, so a malformed secret is rejected as a save would. The outbound
+  test sends through a one-shot transporter (`MailerService.addTransporter`, removed in `finally`;
+  `sendUnsaved` in `ToolsMailboxSenderService`), never the per-mailbox `tools-mailbox-<id>` one.
 - REST: `POST tools/mailbox/test-inbound-connection`, `POST tools/mailbox/test-outbound-connection`,
+  `POST tools/mailbox/test-unsaved-inbound-connection`,
+  `POST tools/mailbox/test-unsaved-outbound-connection`,
   `GET tools/mailbox/get-secret-template`, plus the CRUD routes (`tools/mailbox/create`, `/update`,
   `/delete/:id`, `/find/:id`, `tools/mailboxes/paginate`).
-- Permissions `tools.mailbox.get | create | update | delete`; the two tests need `update`. Assigning
-  them to roles is manual (seeds ship `roleIds: []`).
+- Permissions `tools.mailbox.get | create | update | delete`; the two id-based tests need `update`,
+  the two unsaved tests need `create` OR `update`. Assigning them to roles is manual (seeds ship
+  `roleIds: []`).
 
 ### Referencing a mailbox: a real foreign key
 
 A consumer declares `mailboxId` as `relationship: many-to-one` to `ToolsMailbox` with
 `avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity is the
 reference). The generated Drizzle schema imports `toolsMailboxTable`, which is exception E4 of
-HR-BRIDGES-003 (`cliter/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
+HR-BRIDGES-004 (`blueprint/harness-rules/bridges.md`): only for a YAML-declared real FK to a supplier
 always installed with the consumer. Deleting an in-use mailbox makes Postgres raise `23503`;
 `toolsMailboxTranslateDeleteError` turns it into `409` `tools.error.mailboxInUse` (unlink first).
 `tools` never names the consumers.
@@ -633,6 +666,314 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 
 ---
 
+## file-storage — catalog of external storages the platform writes files to
+
+**What it is.** One `ToolsFileStorage` row (`blueprint/tools/file-storage.module.yaml`, table
+`tools_file_storage`) is ONE remote place the platform writes files to, with a provider (`SFTP` is the
+only one), an encrypted secret and a status. A consumer stores only the row's `id` and never a
+connection of its own. "File storage" here is a remote endpoint the platform logs into, not a mounted
+network share.
+
+**When to choose it.** A BC must archive or deliver a file to an external server, and an
+administrator, not a developer, decides which server and which credentials.
+
+**What does NOT belong.** The catalog is write-only: no listing, reading, downloading, folder
+operations or deleting of written files. To read or show a file to a user, use `storage-account` and
+its signed URL (`backend/.claude/skills/catalyst-storage-account/SKILL.md`); an SFTP server cannot
+give a browser a URL. Retries belong to the caller's job: the adapter never retries (a stream can be
+read once).
+
+### Providers and statuses
+
+`FILE_STORAGE_PROVIDER` (`@aurora/modules/file-storage`) lists only providers with an implemented
+adapter. `status` is server-maintained (`readOnly`):
+
+- `CONFIGURED` — a valid secret was saved, never tested.
+- `VERIFIED` — the last connection test succeeded.
+- `CONNECTION_ERROR` — the last connection test failed. A failed write does not change the status.
+
+### Secret and template
+
+- One JSON document in `secret` (`encrypted`: masked on every read, decrypted only server-side,
+  never handed to another BC). Validated on save by the provider descriptor's own `parse`, the one
+  `write` runs, so format and validator cannot drift. The error names the failing field only.
+- Each provider exports a `FileStorageDescriptor { template, parse, write, testConnection }`.
+  `template` lists every field with placeholders that do NOT pass `parse`, so an unedited template is
+  never stored. `FileStorageCatalogProviders` (abstract class, DI token; bound in
+  `@config/file-storage`) looks descriptors up; `tools` injects it and imports no adapter.
+- `SFTP` secret: `{ host, port, timeoutSeconds, basePath, hostKeyFingerprint, credential: { type: 'PASSWORD', username, password } }`; `timeoutSeconds` (optional, default 20, 1-3600) is an inactivity window for the handshake and every request, not a total duration.
+  The host key (`SHA256:...`) is verified before authentication. Credentials are always explicit in
+  the secret: no ambient identity and nothing read from the environment files.
+- An empty secret on update is ignored (the stored one stays). Changing the provider requires a new
+  secret in the same request. The template comes from `toolsGetSecretTemplateFileStorage` /
+  `GET tools/file-storage/get-secret-template`.
+
+### Port: `TOOLS_FILE_STORAGE_WRITER` (`IToolsFileStorageWriter`)
+
+Lives in `@bridges/tools/file-storage/` (barrel `@bridges/tools/file-storage/index.js`), registered
+globally through `BridgesModule`, per
+`backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`. Inject the token, never
+`ToolsFileStorage*Service`. The secret never leaves `tools`.
+
+```ts
+write(fileStorageId: string, request: { path: string; content: Readable; onConflict: 'fail' | 'overwrite' }): Promise<{ path: string; providerRef?: string }>;
+testConnection(fileStorageId: string): Promise<{ success: boolean; errorCode?: FileStorageErrorCode }>;
+```
+
+- `path` is relative to the storage root and already validated by the caller. `onConflict` is explicit
+  on every request, no default. A write is complete-or-absent at the target name.
+- Expected failures reject with `FileStorageError` (re-exported by the barrel), whose `code` is one of
+  `INVALID_SECRET`, `INVALID_CREDENTIALS`, `HOST_KEY_MISMATCH`, `CONNECTION_FAILED`, `WRITE_FAILED`,
+  `TARGET_EXISTS` and whose `kind` (`CONFIGURATION` / `TRANSPORT` / `CONFLICT`) follows from the code.
+  Messages never carry secret values, host keys or library text. An unknown id rejects with
+  `tools.error.fileStorageNotFound` (404).
+- `testConnection` writes a probe, records `VERIFIED` / `CONNECTION_ERROR` and answers; a refused
+  credential is the ANSWER (`success: false`), not an exception. The probe is never deleted.
+
+### API
+
+- GraphQL: the generated CRUD operations of `ToolsFileStorage` (`toolsCreateFileStorage`,
+  `toolsUpdateFileStorageById`, `toolsDeleteFileStorageById`, `toolsFindFileStorageById`,
+  `toolsPaginateFileStorages`, ...), plus the secret-template query and the connection-test mutation, and the stateless
+  `toolsTestUnsavedConnectionFileStorage({ payload: { provider, secret } })` for a form that has not
+  been saved: `secret` is the PLAINTEXT JSON, parsed with the provider's own `parse` BEFORE any
+  connection is opened; it returns the same result type, reads and writes NO record (no status
+  update) and never stores, logs or echoes the secret.
+- REST: `POST tools/file-storage/test-connection`, `POST tools/file-storage/test-unsaved-connection`,
+  `GET tools/file-storage/get-secret-template`, plus the CRUD routes.
+- Permissions `tools.fileStorage.get | create | update | delete`; the id-based test needs `update`,
+  the unsaved test needs `create` OR `update`. Assigning them to roles is manual
+  (seeds ship `roleIds: []`); a role that edits a consumer linking a file storage needs `get`.
+
+### Referencing a file storage: a real foreign key
+
+A consumer declares `<name>FileStorageId` as `relationship: many-to-one` to `ToolsFileStorage` with
+`avoidConstraint: false` and `onDelete: restrict` (the business-partner-portal legal entity's
+`archiveFileStorageId` is the reference). The generated Drizzle schema imports
+`toolsFileStorageTable`, which is exception E4 of HR-BRIDGES-004 (`blueprint/harness-rules/bridges.md`):
+only for a YAML-declared real FK to a supplier always installed with the consumer. Deleting an in-use
+file storage makes Postgres raise `23503`; `toolsFileStorageTranslateDeleteError` turns it into `409`
+`tools.error.fileStorageInUse` (unlink first). `tools` never names the consumers.
+
+### Gotchas
+
+- The generated `update` (bulk, without id), `createBatch` and `upsert` are excluded: only `updateById`.
+- A client payload can never set `status` (`readOnly`).
+- Rotating the platform RSA pair makes stored secrets unrecoverable; saving a new secret fixes it.
+- `ssh2-sftp-client` is a direct backend dependency because the SFTP adapter imports it.
+
+---
+
+## assistant — usage policies, token ledger and quota
+
+Present state: the policies, the ledger, the quota check and the manual section reader. The assistant
+operation itself, conversations and guided actions are not implemented yet; the `ask-assistant` and
+`get-assistant-status` APIs of `assistant-usage` are still generated scaffolds.
+
+**What it is.** Two generated modules under the «Assistant» navigation section (`/tools/assistant`):
+
+- `ToolsAssistantUsagePolicy` (`blueprint/tools/assistant-usage-policy.module.yaml`): one row per role,
+  `roleId` (unique, real FK to `iam_role`, `onDelete: cascade`, so deleting the role deletes its
+  policy) and `monthlyTokenLimit` (integer; 0 blocks from the first token). Admin CRUD under
+  `tools.assistantUsagePolicy.*`. The FK is allowed by HR-BRIDGES-004 E4 only because the standalone
+  `Tools` package requires Identity (D11).
+- `ToolsAssistantUsage` (`blueprint/tools/assistant-usage.module.yaml`): the ledger, one row per
+  `(accountId, period)` with `period` as `YYYY-MM` in UTC, `inputTokens`, `outputTokens`. `accountId`
+  is a plain id with no FK, so a deleted account's tokens keep counting toward the month's total.
+  Reads and `sum` are generated; every write operation is excluded, so the ledger is NOT writable
+  through GraphQL or REST.
+
+**Permissions** (`#region tools.assistant` of `tools.seed.ts`, `roleIds: []`, granted through IAM roles
+by hand): `tools.assistant.access` (the «Assistant» menu section) and `tools.assistant.ask` (the ask
+operation, status query and chat; reserved for the operation arriving in group 2).
+
+**Key-value keys** (declared in `tools.seed.ts`, seeded at boot by `ToolsSeeder` through
+`TOOLS_KEY_VALUE_SEEDER` with `value` outside `conflictUpdateFields`, so operator values survive):
+
+| Key                               | Type    | Seeded value | Meaning                                              |
+| --------------------------------- | ------- | ------------ | ---------------------------------------------------- |
+| `tools.assistant.isEnabled`       | BOOLEAN | `null`       | Master switch; anything but `true` is off            |
+| `tools.assistant.monthlyTokenCap` | NUMBER  | `null`       | Global monthly token cap; `null` means no cap        |
+
+**The provider credential is not a key-value.** Each provider adapter reads its own environment
+variable on every question; the Anthropic adapter reads `ANTHROPIC_API_KEY` from `backend/.env`. It is
+not read at boot, so a project that never turns the assistant on boots without it. A missing or blank
+variable fails that question as a provider error, with no provider call and no usage recorded.
+
+**Write the ledger: the atomic `increment`.** `ToolsDrizzleAssistantUsageRepository.increment({
+accountId, accountUsername, period, inputTokens, outputTokens })` is a single `INSERT … ON CONFLICT
+(account_id, period) DO UPDATE` that adds to the counters, so concurrent records are both counted and a
+new period creates its row. `accountUsername` is the token account's username, copied as the label of
+the usage list (no `iam` read): the conflict refreshes it, so only the current period's row follows a
+rename. It is the only writer; never update the row by read-modify-write.
+
+**Check the quota: `ToolsAssistantQuotaService`** (in `assistant-usage`, exported from
+`@app/tools/assistant-usage/index.js` with the module's services). `check({ accountId, roleIds })`
+returns `ALLOWED | DISABLED | GLOBAL_CAP | ACCOUNT_LIMIT` (`ASSISTANT_QUOTA_VERDICT`), in that order of
+evaluation. The effective account limit is the highest among the policies of the account's roles; no
+policy means no account limit and only the cap applies (the framework does not invent a limit). It
+reads its keys through the `tools` BC's own `ToolsKeyValueConfigService`, not the bridge port. The
+check is not a reservation: the overshoot is at most one call per concurrent request. A consumer in
+ANOTHER BC must not inject the service; a port for it belongs with the operation that needs it.
+
+**Read the manual: `ManualSectionReader`** (`@aurora/modules/manual/index.js`, port in
+`domain/manual-section-reader.port.ts`, adapter `ManualCatalogSectionReader`, exported by
+`ManualModule`). `read({ lang, sectionIds, permissions })` returns the sections the principal's
+`dPermissions.all` allows, in the order requested and once each; unknown or forbidden ids are dropped
+silently. The scaffold binds no assistant.
+
+**Composition point.** The three pieces are wired by their own modules: the quota service by the
+`assistant-usage` module's service list, the reader by `ManualModule` (imported by `app.module.ts`
+from its own barrel, never from the `@aurora/modules` root barrel: HR-MODGRAPH-001). The model
+provider port is `TOOLS_ASSISTANT_MODEL`, bound to the Anthropic adapter in `@config/tools-assistant/`.
+
+**Frontend mount.** The admin layout renders the chat through the port `HelpAssistantEntry`
+(`frontend/src/@aurora/modules/manual/`), never by importing `tools`. The `tools` manifest
+(`blueprint/packages/tools.yaml`, `frontend.bindings`) binds it to `ToolsHelpAssistantEntry`; the scaffold
+binds nothing, so its layout shows no assistant. One assistant per app: the last binding wins. The
+port hands over a `loadComponent()` that imports the chat on demand, and the manifest imports the
+adapter's own file, not the `assistant` barrel: the bindings are eager app providers, so either
+mistake puts the chat in the initial bundle (it pushed it past the 2 MB budget error).
+
+### Voice
+
+Present state: the voice channel of the assistant (`backend/src/@app/tools/assistant-voice/`, rules in its
+`README.md`).
+
+- Ports (`domain/`, neutral types, one phrase at a time): `TOOLS_ASSISTANT_STT`
+  (`transcribe({ audio: PCM16 LE mono 16 kHz, lang }) -> { text }`, `''` when nothing was understood) and
+  `TOOLS_ASSISTANT_TTS` (`synthesize({ text, lang })` yields PCM16 LE mono 24 kHz chunks). Every failure,
+  including a missing configuration, is a `ToolsAssistantVoiceError` that never carries provider text or keys.
+- Voice service (`application/`): `transcribe` and `runTurn(input, principal, sink, signal)`, the whole voice turn:
+  speech to text, manual search, `ToolsAskAssistantAssistantUsageHandler.prepare` with the voice channel (same
+  validation and quota as a typed question), `askStream` on `TOOLS_ASSISTANT_MODEL` (yields `answer-delta` pieces,
+  then `complete` with the parsed output), one `TOOLS_ASSISTANT_TTS` call per sentence while the model keeps
+  streaming, and `finish` (usage, filtering, store). The server speaks only the `answer` its own call produced;
+  no text and no turn id come from the client. The `signal` cuts the speech only: the model call finishes and the
+  turn is stored whole. The model gets `channel: 'voice'` (an instruction in the last user message only, so the
+  system prompt stays one cacheable prefix).
+- Adapters (`@app/tools/elevenlabs/`, bound in `@config/tools-assistant/`): speech to text and text to speech.
+  The API key is read from `ELEVENLABS_API_KEY` on every call (never cached), the voice from the key-value
+  `tools.assistant.voiceId`. The provider SDK never leaves that folder.
+- Keys: `tools.assistant.isPushToTalkEnabled` and `tools.assistant.isHandsFreeEnabled` (only `true` enables
+  each mode), `tools.assistant.voiceId`. The assistant status exposes the two modes as
+  `isPushToTalkEnabled` / `isHandsFreeEnabled`. Key-values are cached per backend process.
+- Gateway `@api/tools/assistant-voice` (namespace `/tools-assistant-voice`): the handshake verifies the access token, its liveness, the `tools.assistant.ask` permission
+  and that `tools.assistant.isEnabled` plus at least one mode key are on (refusals `unauthorized`,
+  `forbidden`, `unavailable`); every message re-asserts token, permission and the switches, and a failure emits
+  `voice:session-ended` (`unauthorized` or `unavailable`) and disconnects. One turn in flight per socket. A phrase is bounded to 30 s
+  (960 000 bytes of PCM16 16 kHz).
+  - Client to server: `voice:phrase` (`audio`, `lang`, `conversationId`, `route`, optional `form` and `screen`: the
+    same context a typed question sends) and `voice:cancel-speech` (barge-in: aborts the speech of the turn in
+    flight, takes no lock, does nothing with no turn).
+  - Server to client, in order: `voice:transcript` (`{ text }`; an empty text ends the turn), `voice:audio` (PCM16
+    chunks), `voice:audio-end` (once, after the last sentence; never after a cancel or a model failure),
+    `voice:turn` (the stored turn plus the question, and `isSpeechFailed: true` when the voice failed; always last of a completed turn), `voice:error`
+    (`{ code }`) and `voice:session-ended` (above).
+  - Error codes: `INVALID_PAYLOAD`, `PHRASE_INVALID`, `PHRASE_TOO_LONG`, `BUSY`, `VOICE_FAILED`, plus the ask
+    refusals `ASSISTANT_DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `QUESTION_TOO_LONG`, `INVALID_INPUT`,
+    `INVALID_SCREEN`, `PROVIDER_FAILED`, `TURN_NOT_STORED`. A failed step ends that turn, never the session. If the
+    voice fails mid-turn, the audio end is still sent and the turn is still stored and delivered with
+    `isSpeechFailed: true`; no `voice:error` follows and the chat shows `VOICE_FAILED` next to the answer.
+- Contract battery: `describeSpeechToTextContract` / `describeTextToSpeechContract` from
+  `assistant-voice/domain/testing/`; every adapter spec calls it with its transport faked.
+- The `assistant-voice` barrel is never re-exported by the `tools` core barrels; provider SDKs live in
+  `@app/tools/<provider>/`. Rules and what does not belong: `assistant-voice/README.md`.
+- Local profile (offline): in `@config/tools-assistant/tools-assistant.providers.ts` bind
+  `TOOLS_ASSISTANT_MODEL` to `ToolsOpenAiCompatibleAssistantModelService` (`@app/tools/openai-compatible/`),
+  `TOOLS_ASSISTANT_STT` to `ToolsSherpaSpeechToTextService` and `TOOLS_ASSISTANT_TTS` to
+  `ToolsSherpaTextToSpeechService` (`@app/tools/sherpa/`); each port is bound on its own, so any mix with the
+  cloud adapters is valid. Env vars, read on every use: `TOOLS_ASSISTANT_LOCAL_MODEL_URL`,
+  `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR`, `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR` (a blank one fails the call
+  naming it); the model id is the key-value `tools.assistant.model`. Measured constraints: the model request
+  sends `reasoning_effort: 'none'` and reads `content` only (Qwen 3.x otherwise returns it empty); set the model
+  context length at load in LM Studio; the TTS adapter normalizes Spanish text first (known limit: acronyms are
+  read as words); Whisper needs no `DYLD_LIBRARY_PATH` on darwin-arm64; model files stay outside the repo and
+  out of CI. Never re-export `sherpa/` or `openai-compatible/` from a `tools` barrel (the isolation spec
+  `tools-local-adapter-isolation.spec.ts` guards it).
+
+### Gotchas
+
+- Raise a limit or cap by editing the policy row or the key value; both are read on every check.
+- The `period` is UTC: a request at 00:30 local on the 1st may still belong to the previous month.
+- `monthlyTokenCap` and a policy limit of `0` block from the first token; `null` is "off", not zero.
+
+---
+
+## table-view — saved views of a list
+
+A view is a named, server-side snapshot of how a list looks: its filter, its sort and its column
+layout (visibility, order, pinning). It belongs to one list, identified by a `tableId`
+(`<bc>.<module>.<variant>[.<dataKey>]`, camelCase segments, e.g. `iam.tag.list`). Aggregate
+`ToolsTableView`, module `blueprint/tools/table-view.module.yaml`, code in
+`backend/src/@app/tools/table-view/`.
+
+### Owner operations
+
+The generated writes are excluded; the administration screen only reads (`tools.tableView.get`).
+Every write goes through five `additionalApis`, all `@Auth()` with the account taken from the token
+(`@CurrentAccount()`), never from the payload:
+
+| Operation | Purpose |
+| --- | --- |
+| `get-visible` | The views of one `tableId` the account may see |
+| `create-own` | Create a personal or a shared view |
+| `update-own` | Rename, change the state, share or unshare |
+| `delete-own` | Delete a view |
+| `set-active` | Record the view the account last chose for the `tableId` (`activeViewId` of its default view) |
+
+### Rules
+
+- **State.** `state` holds only `filter`, `sort` and `columns`. Any other key (search, page, size)
+  is rejected with a 400: the working state of the list lives in the URL.
+- **Read permission.** Every operation derives `<bc>.<module>.get` from the first two segments of
+  the `tableId` and answers 403 without it. The client never sends it; `iam.sudo` does not exempt.
+- **Visibility.** `get-visible` returns the account's own personal views plus the shared views whose
+  `tenantId` is one of its DIRECT tenants (`account.tenants`) or one of their ancestors
+  (`account.dAncestorTenants`). Never `dTenants`: a parent does not see its children's views, and
+  siblings do not see each other's. An empty tenant list matches nothing.
+- **Sharing.** Needs the global permission `tools.tableView.share` and a `tenantId` that is a direct
+  tenant of the owner (400 otherwise). A personal view carries no tenant. Permission-to-role
+  assignment is manual (the seed ships `roleIds: []`).
+- **Edit and delete.** Only the owner. `iam.sudo` also edits and deletes SHARED views of others,
+  including ownerless ones, but never moves them (tenant or personal) and never touches another
+  account's personal view. A view the account may not edit answers 404, so its existence does not leak.
+- **Default view.** One personal view per account and `tableId`, flagged `isDefault`, written only by
+  `set-active`: deterministic UUID v5 id (`uuid(seed)` of `core-back`) plus upsert with
+  `conflictUpdateFields` limited to `activeViewId` and `updatedAt`, so concurrent first writes keep
+  one row. It holds ONLY the `activeViewId` pointer (no columns, filter or sort); an old row may
+  still carry an unused `state.columns`, which nothing reads. It is never shared; no other
+  operation creates or converts a default view. The pointer is a plain id, not checked against the
+  visible views: the client resolves it and falls back to «Vista predeterminada» when it is stale.
+  `get-visible` returns the default row with its `activeViewId`. There is no operation that saves
+  column layouts on the server: manual column changes last for the browser tab session.
+- **Account cleanup.** The `iam.account.deleted` listener deletes the account's personal views
+  (default included) and keeps its shared views with `ownerAccountId` null.
+
+### Frontend
+
+`DataTableLayoutStore` (`@aurora/components/data-table/services/data-table-layout-store`) is the
+port `au-column-toggle` uses to keep its layout. `tools` binds nothing to it: every application
+uses the scaffold's `SessionStorageDataTableLayoutStore`, so manual column changes last for the
+browser tab session, like the manual filter, sort and search. Only the active view travels across
+sessions and devices, and a new session applies its filter, sort and columns.
+
+`DataTableViewsStore` is the port of the views manager (`au-data-table-views`). The scaffold binds
+`NoDataTableViewsStore` (no views, manager not rendered); an application that installs `tools` gets
+`TableViewToolsStore`, bound the same way. It lists the visible views without the default row,
+takes `activeViewId` from it, calls the owner operations and `set-active`.
+
+### What does NOT belong
+
+- Search, page or page size in `state`.
+- Using `dAncestorTenants` or the view's `tenantId` as an authorization or data scope: it only
+  decides which shared views an account sees.
+- Generated writes or a `hasTenant: true` scope on this module: the visibility rule is hand-written
+  (direct plus ancestors, not `dTenants`).
+- Validating a saved filter against the list's columns on the server.
+
+---
+
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -640,10 +981,13 @@ always installed with the consumer. Deleting an in-use mailbox makes Postgres ra
 | A runtime config value / flag / secret                   | **key-value**  | n/a (data in DB)                            | Inject port, call get/set              |
 | A Postgres function / procedure / trigger                | **procedures** | `database/procedures/<name>/<N>.sql`        | Boot seed → activate → `run-scripts`   |
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
-| Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
+| Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.module.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
 | Write/read another BC's custom-field values from code    | **custom-fields** | n/a                                         | Inject `TOOLS_CUSTOM_FIELD_VALUE_STORE`, call `saveByKey`/`readByKey` |
-| Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.aurora.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
+| Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.module.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
+| Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
+| Let each account keep named views of a list (filter, sort, columns) and return to the active one | **table-view** | `blueprint/packages/tools.yaml` (`frontend.bindings`) | Installing `tools` binds `TableViewToolsStore` to `DataTableViewsStore`; the column layout itself stays session-scoped |
+| Bound per-account / global monthly tokens of the assistant | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
@@ -655,22 +999,39 @@ POST /tools/procedure/check-script    # recompute live hash, flag drift
 POST /tools/procedure/down-script     # rollback one procedure
 POST /tools/migration/run-scripts     # apply all pending migrations in order (one TX)
 POST /tools/migration/down-script     # rollback one migration
-# Mailbox catalog (auth: tools.mailbox.update for the tests, tools.mailbox.get for the template)
+# Mailbox catalog (auth: tools.mailbox.update for the id tests, create OR update for the unsaved tests, get for the template)
 POST /tools/mailbox/test-inbound-connection   # { id } -> { success, errorCode }
 POST /tools/mailbox/test-outbound-connection  # { id, recipient } -> { success, errorCode }
+POST /tools/mailbox/test-unsaved-inbound-connection   # { provider, secret, address } -> { success, errorCode }, writes nothing
+POST /tools/mailbox/test-unsaved-outbound-connection  # { provider, secret, address, recipient } -> { success, errorCode }, writes nothing
 GET  /tools/mailbox/get-secret-template       # direction=INBOUND|OUTBOUND, provider
+# File storage catalog (auth: tools.fileStorage.update for the id test, create OR update for the unsaved test, get for the template)
+POST /tools/file-storage/test-connection      # { id } -> { success, errorCode }
+POST /tools/file-storage/test-unsaved-connection  # { provider, secret } -> { success, errorCode }, writes nothing
+GET  /tools/file-storage/get-secret-template  # provider
 ```
 
 ## Resources
 
 - **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — the
   port/adapter mechanics behind `TOOLS_KEY_VALUE_CONFIG`.
-- **Domain doc**: `cliter/tools/CONTEXT.md` — business overview of the `tools` BC, including the
+- **Domain doc**: `blueprint/tools/CONTEXT.md` — business overview of the `tools` BC, including the
   custom-field modules and capability.
-- **Schemas**: `cliter/tools/*.aurora.yaml` — source of truth for each aggregate.
+- **Schemas**: `blueprint/tools/*.module.yaml` — source of truth for each aggregate.
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
-- **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
+- **Custom-field live example**: `blueprint/fixture/`, `backend/test/acceptance/fixture/`.
+- **Table views**: `blueprint/tools/table-view.module.yaml`, `backend/src/@app/tools/table-view/`,
+  `backend/test/acceptance/tools/table-view.e2e-spec.ts`, frontend adapter
+  `frontend/src/app/domains/admin/apps/tools/table-view/data-access/`.
+- **Assistant**: `blueprint/tools/assistant-usage*.module.yaml`, `backend/src/@app/tools/assistant-usage/`
+  (quota in `application/quota/`), `backend/src/@aurora/modules/manual/` (section reader), seeds in
+  `backend/src/@app/tools/tools.seed.ts`; specs `openspec/specs/tools-assistant-*/` and
+  `openspec/specs/user-manual-assistant/`.
+- **Assistant voice**: `backend/src/@app/tools/assistant-voice/` (ports, voice service, contract battery, `README.md`), `backend/src/@app/tools/elevenlabs/`, `sherpa/` and `openai-compatible/` (adapters), `backend/src/@api/tools/assistant-voice/` (gateway).
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).
+- **File storage**: port in `backend/src/@bridges/tools/file-storage/ports/`; provider-neutral types,
+  `FileStorageError` and the SFTP descriptor in `backend/src/@aurora/modules/file-storage/`;
+  composition point `backend/src/@config/file-storage/` (see `catalyst-provider-composition`).

@@ -193,7 +193,7 @@ registrado para trabajo en `packages/cli`.
 
 Ninguna `migration.sql` nueva debe contener
 `CREATE TYPE ... AS ENUM` ni `ALTER TYPE ... ADD VALUE`. El conjunto de valores
-admitidos de un campo vive en el `enumOptions` de su `*.aurora.yaml` y en el
+admitidos de un campo vive en el `enumOptions` de su `*.module.yaml` y en el
 `*.field-schema.ts` que de él se genera. El `ALTER TYPE ... ADD VALUE` de
 `20260830220002_add-impersonation-credential` es el último caso admitido: se
 escribió antes de esta regla y ya está aplicado.

@@ -59,7 +59,7 @@
 ## 9. Close the cycle
 
 - [x] 9.1 Commit with Conventional Commits on `feat/role-default-redirection` (no AI attribution, no `Co-Authored-By`) and open the PR to `main` per `superpowers:finishing-a-development-branch`; verify CI is green on the PR (gates run on `pull_request`, not on `main`)
-- [x] 9.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `iam/role` rules declared in `proposal.md` (redirection precedence; sidebar collapsed on entry) — the promote scaffolds them as `proposed` with `[VERIFICAR]` markers in a new `cliter/iam/business-rules/role.md`, and a human writes the body and flips the state to `active`
+- [x] 9.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `iam/role` rules declared in `proposal.md` (redirection precedence; sidebar collapsed on entry) — the promote scaffolds them as `proposed` with `[VERIFICAR]` markers in a new `blueprint/iam/business-rules/role.md`, and a human writes the body and flips the state to `active`
 - [ ] 9.3 Optional: once the identifiers exist, cite them with `@rule BR-IAM-ROLE-<NNN>` in the JSDoc of the landing resolver and of the sidebar-application branch
 
 ## 10. Fix round 1 (post dual-review — spec conformity + security, NOT CONFORMANT verdict)

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ReportingPaginateReportsService } from '@app/reporting/report/application/paginate/reporting-paginate-reports.service.js';

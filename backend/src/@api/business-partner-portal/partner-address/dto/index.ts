@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-address.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
 export { BusinessPartnerPortalCreatePartnerAddressDto } from './business-partner-portal-create-partner-address.dto.js';
 export { BusinessPartnerPortalPartnerAddressDto } from './business-partner-portal-partner-address.dto.js';

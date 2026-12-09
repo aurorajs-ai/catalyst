@@ -237,7 +237,7 @@ and click rows. They replace the tests that read the protected `selectedOptions`
   `pnpm --filter aurora-front test --include=src/app/domains/admin/apps/iam/account/**/*.spec.ts --watch=false`.
 - Generator: `pnpm --dir packages/cli install` once per worktree. Scoped:
   `pnpm --dir packages/cli exec mocha --forbid-only test/codegen/frontend/dialog-m2m-widgets.test.ts`.
-  Full: `pnpm cli:test`. The fixture `test/codegen/frontend/__fixtures__/cliter/iam/dialog-m2m.aurora.yaml`
+  Full: `pnpm cli:test`. The fixture `test/codegen/frontend/__fixtures__/blueprint/iam/dialog-m2m.aurora.yaml`
   gains a third m2m property `roles` (target `iam/role`, fixture present) with
   `widget.type: multiple-search-select`. This finally covers the third widget that the suite's
   header names. The other test that loads this fixture (`select-display-field-template.test.ts:157`)

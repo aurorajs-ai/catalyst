@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/queue-manager/queue-load-snapshot.aurora.yaml
+ * @source blueprint/queue-manager/queue-load-snapshot.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for QueueManagerQueueLoadSnapshot, derived from cliter/queue-manager/queue-load-snapshot.aurora.yaml.
+ * Field schema for QueueManagerQueueLoadSnapshot, derived from blueprint/queue-manager/queue-load-snapshot.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const QueueManagerQueueLoadSnapshotFieldSchema: FieldSchema[] = [

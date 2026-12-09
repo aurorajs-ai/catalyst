@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPartnerPaymentMethod, derived from cliter/business-partner-portal/partner-payment-method.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPartnerPaymentMethod, derived from blueprint/business-partner-portal/partner-payment-method.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPartnerPaymentMethodFieldSchema: FieldSchema[] = [
@@ -49,7 +49,7 @@ export const BusinessPartnerPortalPartnerPaymentMethodFieldSchema: FieldSchema[]
   },
   {
     name: 'accountNumber',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 128,
   },
@@ -67,19 +67,19 @@ export const BusinessPartnerPortalPartnerPaymentMethodFieldSchema: FieldSchema[]
   },
   {
     name: 'routingNumber',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 64,
   },
   {
     name: 'iban',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 34,
   },
   {
     name: 'swiftCode',
-    type: 'varchar',
+    type: 'encrypted',
     nullable: true,
     maxLength: 11,
   },

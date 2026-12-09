@@ -25,15 +25,15 @@ ordinal: 193001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: los correos enviados por un buzón del catálogo salen solo con la dirección (facturas@empresa.com), sin un nombre de remitente visible para el destinatario.
 
-Evidencia: tools-mailbox-sender.service.ts envía con `from: mailbox.address`; el campo `name` del buzón es solo una etiqueta para administradores (cliter/tools/mailbox.aurora.yaml:29). Meter el nombre en el JSON del secreto SMTP se descartó: el secreto no se lee de vuelta y solo cubriría SMTP.
+Evidencia: tools-mailbox-sender.service.ts envía con `from: mailbox.address`; el campo `name` del buzón es solo una etiqueta para administradores (blueprint/tools/mailbox.aurora.yaml:29). Meter el nombre en el JSON del secreto SMTP se descartó: el secreto no se lee de vuelta y solo cubriría SMTP.
 
 Hecho cuando: el buzón tiene una columna opcional `senderName` y, si tiene valor, los correos salen como «senderName <address>» con cualquier proveedor de salida.
 
 Test command: pnpm --filter aurora-back test src/@app/tools/mailbox/
 
 Files to touch:
-- cliter/tools/mailbox.aurora.yaml
-- cliter/tools/business-rules/mailbox.md
+- blueprint/tools/mailbox.aurora.yaml
+- blueprint/tools/business-rules/mailbox.md
 - backend/src/@app/tools/mailbox/
 - backend/src/@api/tools/mailbox/
 - backend/src/@api/graphql.ts
@@ -45,7 +45,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El buzón tiene una columna opcional senderName (varchar) declarada en cliter/tools/mailbox.aurora.yaml, con su migración generada
+- [x] #1 El buzón tiene una columna opcional senderName (varchar) declarada en blueprint/tools/mailbox.aurora.yaml, con su migración generada
 - [x] #2 Si senderName tiene valor, el correo sale con el remitente «senderName <address>»; si está vacío, el remitente es solo la dirección
 - [x] #3 El llamante del puerto TOOLS_MAILBOX_SENDER sigue sin poder elegir el remitente (BR-TOOLS-MAILBOX-003 sigue vigente)
 - [x] #4 El formulario del buzón permite ver y editar el nombre del remitente, con su traducción en en y es
@@ -68,7 +68,7 @@ Ajuste adyacente aprobado por el dueño en sesión: el menú «Mailboxes» se co
 Ajuste adyacente aprobado por el dueño en sesión: en el formulario del buzón (mailbox-form.component.ts) el campo «Nombre» pasa encima de «Dirección».
 
 Evidencia de los criterios:
-- AC1: cliter/tools/mailbox.aurora.yaml (senderName varchar 128 nullable, detailSort 25); migración 20261028080826_add-tools-mailbox-sender-name (ADD COLUMN sender_name varchar(128)).
+- AC1: blueprint/tools/mailbox.aurora.yaml (senderName varchar 128 nullable, detailSort 25); migración 20261028080826_add-tools-mailbox-sender-name (ADD COLUMN sender_name varchar(128)).
 - AC2: tools-mailbox-sender.service.ts:97-100 (from = { name, address } con senderName; si no, address).
 - AC3: el remitente sale solo del buzón guardado; el adaptador copia campo a campo. BR-TOOLS-MAILBOX-003 derogada y sustituida por BR-TOOLS-MAILBOX-004 (incluye el nombre); citas @rule movidas a BR-004.
 - AC4: mailbox-form.component.ts (campo senderName, maxLength 128); i18n tools/en.json Sender name, tools/es.json Nombre del remitente.

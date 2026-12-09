@@ -31,7 +31,7 @@ keywords:
   - tokenEndpointAuthMethod
   - PKCE
 paths:
-  - cliter/o-auth/application.aurora.yaml
+  - blueprint/o-auth/application.module.yaml
   - backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts
   - backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts
   - backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts

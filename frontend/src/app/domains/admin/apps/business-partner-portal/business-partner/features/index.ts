@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  */
 export { default as BusinessPartnerDetailComponent } from './business-partner-detail.component';
 export * from './business-partner-form.component';

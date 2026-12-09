@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { AutomationStateMachineHistoryFieldSchema } from '@app/automation/state-machine-history/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
@@ -15,7 +15,7 @@ import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js'
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoiceHeader, derived from cliter/business-partner-portal/purchase-invoice-header.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceHeader, derived from blueprint/business-partner-portal/purchase-invoice-header.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[] = [
@@ -181,7 +181,26 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     target: () => AutomationStateMachineStateFieldSchema,
   },
   {
+    name: 'erpStatusId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'erpStatus',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => AutomationStateMachineStateFieldSchema,
+  },
+  {
     name: 'isDuplicateForced',
+    type: 'boolean',
+    nullable: false,
+    readOnly: true,
+  },
+  {
+    name: 'isDoubtResolved',
     type: 'boolean',
     nullable: false,
     readOnly: true,
@@ -214,12 +233,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     name: 'hasManualTaxAmounts',
     type: 'boolean',
     nullable: false,
-  },
-  {
-    name: 'discountAmount',
-    type: 'decimal',
-    nullable: false,
-    decimals: [12, 2],
   },
   {
     name: 'totalAmount',

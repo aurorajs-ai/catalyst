@@ -37,7 +37,7 @@ export interface Option<T = string> {
 
 Ubicación: `frontend/src/@aurora/components/types.ts`. Reutilizada por `async-select-search`. Los otros 3 `grid-*` reciben `Entity[]` directo (genéricos) porque el data-table ya tiene su propio modelo de columnas y no necesita esta shape.
 
-**Alternativa descartada:** Shape más rica (`group`, `description`, `icon`). Ninguno de los casos actuales en cliter lo pide; se añade si aparece la necesidad.
+**Alternativa descartada:** Shape más rica (`group`, `description`, `icon`). Ninguno de los casos actuales en blueprint lo pide; se añade si aparece la necesidad.
 
 ### Decisión 2: Debounce interno en `async-select-search`, no controlado
 

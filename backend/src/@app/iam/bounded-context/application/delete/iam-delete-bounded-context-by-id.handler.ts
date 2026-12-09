@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/bounded-context.aurora.yaml
+ * @source blueprint/iam/bounded-context.module.yaml
  */
 import { IamBoundedContext } from '@api/graphql.js';
 import { IamDeleteBoundedContextByIdService } from '@app/iam/bounded-context/application/delete/iam-delete-bounded-context-by-id.service.js';

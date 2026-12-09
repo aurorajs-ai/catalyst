@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-extraction-field.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.partner-extraction-field.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -36,6 +37,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'businessPartnerId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -51,6 +53,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'extractionFieldId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -63,6 +66,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
         'IsRequired',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -77,6 +81,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -90,6 +95,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
         'AdmittedValues',
       sortable: true,
       filterable: true,
+      filter: { type: 'textArray' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

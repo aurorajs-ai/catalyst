@@ -171,6 +171,15 @@ export function parseTaskStatus(taskText: string): TaskStatus {
 
 const PRIORITY_LINE = headerValueLine('Priority');
 const LABELS_LINE = headerValueLine('Labels');
+const ASSIGNEE_LINE = headerValueLine('Assignee');
+
+/**
+ * The single assignee of a task (`@<id>`), or `null` when it has none or more than one. One task has
+ * one developer, so a task with two assignees belongs to nobody until a person fixes it.
+ */
+export function ownerOf(task: { assignees: readonly string[] }): string | null {
+  return task.assignees.length === 1 ? task.assignees[0] : null;
+}
 const CREATED_LINE = headerValueLine('Created');
 /**
  * `Updated:` mirrors `Created:` exactly — same rendering, same shape — because it is the SAME
@@ -485,6 +494,10 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     mode: triageValue('mode:', MODE),
     // `bc:` stays free text on purpose: it names a bounded context, which is an open set.
     bc: labelValue('bc:'),
+    assignees: (ASSIGNEE_LINE.exec(header)?.[1] ?? '')
+      .split(',')
+      .map((assignee) => assignee.trim())
+      .filter(Boolean),
     // The graph-holder marker (`backlog-dependency-graph` capability) is a bare label, not a
     // `prefix:value` pair — presence on the Labels line is the whole signal.
     isGraphHolder: labels.includes(GRAPH_HOLDER_LABEL),

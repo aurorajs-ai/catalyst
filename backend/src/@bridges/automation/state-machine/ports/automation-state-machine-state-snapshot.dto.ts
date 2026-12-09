@@ -2,7 +2,8 @@
 export interface AutomationStateMachineStateSnapshot {
   id: string;
   code: string;
-  name: string;
+  /** Name per locale; resolve the one to show with the caller's language. */
+  nameI18n: Record<string, string>;
   color: string | null;
   /** Code of the state's category, the vocabulary consumer code filters and reasons with. */
   categoryCode: string;

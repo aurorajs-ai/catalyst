@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:b8b931eda7180c445cdb6acb457d050031add8d5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:8ed9cdcc0ba955e4695ea50cafd01442c769f822",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/application.columns.ts"
+    },
+    {
+      "integrity": "sha1:a0686174e8270c26af5ff3eaba7160a6d33aaf80",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/application.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:ad2f2ea41a2ec3903d38101d61acf79610b98a4b",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/application.graphql.ts"
+    },
+    {
+      "integrity": "sha1:38e70ca2e9752d4ed78f2a12ae128366b3595de6",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/application.list-config.ts"
+    },
+    {
+      "integrity": "sha1:0ffd4da7a83abff27729905d76643c003310cf09",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/application.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:2e5440049ecbefc3505099fbfc94f1ec9ceb4dbf",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:04eff12b775d9f05b7690e636d213b740f9ca85c",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-form.component.ts"
+    },
+    {
+      "integrity": "sha1:9dc4923152966f271fdfc90f4e603b6fdc1baa8f",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:ce64b873e89c130ee9ab8e316e499682c0dfeb5d",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list.component.ts"
+    },
+    {
+      "integrity": "sha1:906a4908677c57382064994ec2a3245abac09b9d",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/index.ts"
+    },
+    {
+      "integrity": "sha1:2603aa35fc8db4de52e93e7aa8eded8a733bcbd4",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/application/index.ts"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/o-auth/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/o-auth/es.json"
+    },
+    {
+      "integrity": "sha1:09135231c5cda03a30b1a2d556f9889f2a87972e",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.navigation.ts"
+    },
+    {
+      "integrity": "sha1:5ec7fee5c91922ded63236b608587295e3e87542",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.routes.ts"
+    },
+    {
+      "integrity": "sha1:6a9f8e34a1aba09051ba623df5c0181e22e08bbb",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

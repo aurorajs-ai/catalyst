@@ -7,6 +7,7 @@ import YAML from 'yaml';
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import {
+  BLUEPRINT_FOLDER,
   DETAIL_MODE,
   DIALOG_WIDTH,
   GENDER,
@@ -20,10 +21,17 @@ import {
 } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
+/** Fails when the project has no blueprint folder. */
+export function assertBlueprintFolderExists(cwd: string = process.cwd()): void {
+  if (!fs.existsSync(path.join(cwd, BLUEPRINT_FOLDER))) {
+    throw new Error(`${BLUEPRINT_FOLDER}/ folder not found in ${cwd}`);
+  }
+}
+
 /**
  * Load a module definition schema from a YAML file.
  *
- * Expected path: `{cwd}/cliter/{boundedContext}/{moduleName}.aurora.yaml`
+ * Expected path: `{cwd}/blueprint/{boundedContext}/{moduleName}.module.yaml`
  */
 export function loadSchema(
   boundedContextName: string,
@@ -32,7 +40,7 @@ export function loadSchema(
 ): ModuleDefinitionSchema {
   const yamlPath = path.join(
     cwd,
-    'cliter',
+    BLUEPRINT_FOLDER,
     boundedContextName,
     moduleName + SCHEMA_DEFINITION_EXTENSION,
   );
@@ -53,7 +61,7 @@ export function saveSchema(
   schema: ModuleDefinitionSchema,
   cwd: string = process.cwd(),
 ): void {
-  const dir = path.join(cwd, 'cliter', schema.boundedContextName);
+  const dir = path.join(cwd, BLUEPRINT_FOLDER, schema.boundedContextName);
 
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -126,6 +134,14 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
         `YAML schema error: "${field}" must be a ${expectedType} (got ${typeof obj[field]})`,
       );
     }
+  }
+
+  if (obj.hasAssistant !== undefined && typeof obj.hasAssistant !== 'boolean') {
+    throw new TypeError(
+      `YAML schema error in "${yamlPath}": module "${obj.boundedContextName}/${obj.moduleName}" declares ` +
+        `"hasAssistant" with a non-boolean value (${JSON.stringify(obj.hasAssistant)}). ` +
+        `Remedy: use hasAssistant: true or hasAssistant: false.`,
+    );
   }
 
   validateFrontBlock(obj);
@@ -280,7 +296,7 @@ function validateAndNormalizePropertyFlags(
     // the key from update contracts, `makeScalarEntry` emits the flag on
     // the field-schema entry) — refuse it here, by TYPE, so every gate past
     // this point can trust it received an actual boolean.
-    for (const flagName of ['createOnly', 'readOnly', 'readonly'] as const) {
+    for (const flagName of ['createOnly', 'readOnly', 'readonly', 'hasAssistant'] as const) {
       const value = raw[flagName];
       if (value !== undefined && typeof value !== 'boolean') {
         throw new TypeError(
@@ -581,7 +597,7 @@ function validatePropertyTypes(
  * exists on disk — crossing a bounded context is legitimate (decided in
  * T-4.2), the target YAML simply has to be there. Deliberately kept OUT of
  * `loadSchema`/`validateSchema`, which stays a permissive read primitive:
- * `discoverDeclaredCrossBcRelations` scans every `cliter/` YAML to find
+ * `discoverDeclaredCrossBcRelations` scans every `blueprint/` YAML to find
  * candidates before `isModuleGenerated` decides which ones resolve, and
  * `cross-schema-resolver`/`property-mappers` load a related schema for one
  * specific check without requiring every other relationship on it to
@@ -631,7 +647,7 @@ function walkRelationshipModulePaths(
 
       const targetYamlPath = path.join(
         cwd,
-        'cliter',
+        BLUEPRINT_FOLDER,
         targetBc,
         targetModule + SCHEMA_DEFINITION_EXTENSION,
       );

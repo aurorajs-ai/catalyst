@@ -1,0 +1,81 @@
+version: 0.0.1
+boundedContextName: sap-integration
+moduleName: sap-sync-state
+moduleNames: sap-sync-states
+aggregateName: SapIntegrationSapSyncState
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideRefreshCw
+  solidIcon: lucideRefreshCw
+description: |
+  Estado de sincronización por etiqueta de conexión SAP y tipo de entidad. Registra el progreso y la salud de cada canal de sincronización: cuándo fue la última sincronización exitosa, cuántos registros se han procesado y cuántos han fallado. Permite al dashboard de monitorización calcular el lag de sincronización y detectar canales degradados. La clave conceptual es (connectionId, entityType); ambos campos son escalares (connectionId es una etiqueta varchar, no FK) y se expresan con índices individuales porque el schema YAML no admite índices compuestos declarativos — añadir una restricción UNIQUE compuesta a nivel de migración en una fase posterior.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Identificador único del estado de sincronización. UUID v4 generado automáticamente. Clave primaria del registro.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Identificador secuencial autoincremental. Uso interno. No expuesto en APIs externas.
+  - name: connectionId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    index: index
+    description: |
+      Etiqueta de texto opcional que identifica el sistema SAP al que pertenece este estado de sincronización. No es una FK: es el valor de SAP_CONNECTION_ID tomado del entorno en el momento en que el worker actualiza el estado. NULL si la variable no estaba configurada. Junto con entityType forma la clave conceptual (connectionId, entityType); el UNIQUE compuesto se añadirá como migración manual cuando el schema YAML soporte índices compuestos.
+  - name: entityType
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: index
+    description: |
+      Tipo de entidad SAP que se está sincronizando. Ejemplo: "BusinessPartner", "SalesOrder". Junto con connectionId forma la clave conceptual que identifica de forma única el canal de sincronización. Nota: el UNIQUE compuesto (connectionId, entityType) debe añadirse como migración manual hasta que el schema YAML soporte índices compuestos.
+  - name: lastSyncAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última sincronización completada con éxito para este canal. NULL indica que nunca se ha completado una sincronización. Usado para calcular el lag (now - lastSyncAt) en el dashboard de monitorización.
+  - name: processedCount
+    type: int
+    nullable: false
+    defaultValue: 0
+    description: |
+      Contador acumulado de eventos procesados con éxito para este canal desde el inicio o desde el último reset. Se incrementa en cada proyección exitosa del worker.
+  - name: failedCount
+    type: int
+    nullable: false
+    defaultValue: 0
+    description: |
+      Contador acumulado de eventos que han terminado en dead-letter para este canal. Se incrementa cuando BullMQ agota los reintentos de un job. Usado como indicador de salud del canal de sincronización.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de creación del registro de estado. Generado automáticamente.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de la última modificación. Se actualiza cada vez que el worker actualiza los contadores o el lastSyncAt.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp de borrado lógico. NULL indica registro activo. Permite retirar un canal de sincronización sin perder el historial de contadores.
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement

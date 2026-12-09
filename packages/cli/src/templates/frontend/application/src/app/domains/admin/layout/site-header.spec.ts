@@ -6,8 +6,9 @@
  *   - the header only claims success when the rollback really happened (finding C10).
  */
 import '@angular/compiler';
-import { signal } from '@angular/core';
+import { ChangeDetectorRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import {
   AuthenticationService,
@@ -18,8 +19,11 @@ import {
   ThemePaletteService,
   TokenStore,
 } from '@aurora';
+import { CommandPaletteService } from '@aurora/modules/command-palette';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { of } from 'rxjs';
 import { SiteHeader } from './site-header';
 
@@ -45,6 +49,9 @@ function configureTestBed(
     stopImpersonation?: ReturnType<typeof vi.fn>;
     signOut?: ReturnType<typeof vi.fn>;
     navigate?: ReturnType<typeof vi.fn>;
+    url?: string;
+    chapterForRoute?: (url: string) => string | null;
+    lang?: string;
   } = {},
 ) {
   const stopImpersonation = overrides.stopImpersonation ?? vi.fn().mockReturnValue(of(true));
@@ -57,6 +64,7 @@ function configureTestBed(
       TranslocoTestingModule.forRoot({
         langs: {
           en: {
+            'command-palette': { Trigger: 'Search…' },
             navigation: {
               Impersonation: {
                 Tooltip: 'End impersonation',
@@ -65,7 +73,18 @@ function configureTestBed(
               },
             },
           },
-          es: {},
+          es: {
+            navigation: {
+              Language: 'Idioma',
+              Fullscreen: 'Pantalla completa',
+              ExitFullscreen: 'Salir de pantalla completa',
+              Palette: 'Paleta',
+              Theme: 'Tema',
+              ThemeLight: 'Claro',
+              ThemeDark: 'Oscuro',
+              ThemeSystem: 'Sistema',
+            },
+          },
         },
         translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
       }),
@@ -79,11 +98,18 @@ function configureTestBed(
       },
       { provide: TokenStore, useValue: { isImpersonating: signal(isImpersonating) } },
       { provide: AuthenticationService, useValue: { stopImpersonation, signOut } },
-      { provide: Router, useValue: { navigate } },
-      { provide: ManualService, useValue: { index: signal(overrides.manualIndex ?? []) } },
+      { provide: Router, useValue: { navigate, url: overrides.url ?? '/' } },
+      {
+        provide: ManualService,
+        useValue: {
+          index: signal(overrides.manualIndex ?? []),
+          chapterForRoute: overrides.chapterForRoute ?? (() => null),
+        },
+      },
     ],
   });
 
+  if (overrides.lang) TestBed.inject(TranslocoService).setActiveLang(overrides.lang);
   const fixture = TestBed.createComponent(SiteHeader);
   fixture.detectChanges();
   return { fixture, stopImpersonation, signOut, navigate };
@@ -197,8 +223,29 @@ describe('SiteHeader — global help action', () => {
     expect(helpButton(fixture)).not.toBeNull();
   });
 
-  it('opens the help panel with no chapter when the button is clicked', () => {
-    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+  it('opens the chapter that the manual resolves from the current url', () => {
+    const chapterForRoute = vi.fn((url: string) =>
+      url === '/iam/users/edit/42' ? 'iam.users' : null,
+    );
+    const { fixture } = configureTestBed(false, {
+      manualIndex: [{ id: 'iam.users' }],
+      url: '/iam/users/edit/42',
+      chapterForRoute,
+    });
+    const help = TestBed.inject(ManualHelpService);
+
+    helpButton(fixture)!.click();
+
+    expect(chapterForRoute).toHaveBeenCalledWith('/iam/users/edit/42');
+    expect(help.isOpen()).toBe(true);
+    expect(help.location()).toEqual({ chapterId: 'iam.users', sectionId: null });
+  });
+
+  it('opens the panel with no chapter, for searching, when no chapter documents the screen', () => {
+    const { fixture } = configureTestBed(false, {
+      manualIndex: [{ id: 'iam.users' }],
+      url: '/hr/payroll',
+    });
     const help = TestBed.inject(ManualHelpService);
     expect(help.isOpen()).toBe(false);
 
@@ -206,5 +253,108 @@ describe('SiteHeader — global help action', () => {
 
     expect(help.isOpen()).toBe(true);
     expect(help.chapterId()).toBeNull();
+  });
+
+  it('carries the help tour role so the general tours can point at it', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+
+    expect(helpButton(fixture)!.getAttribute('data-tour')).toBe('layout.help');
+  });
+});
+
+describe('SiteHeader — command palette trigger', () => {
+  const trigger = (fixture: ReturnType<typeof configureTestBed>['fixture']) =>
+    fixture.nativeElement.querySelector(
+      '[data-testid="command-palette-trigger"]',
+    ) as HTMLButtonElement | null;
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is rendered immediately before the help action', () => {
+    const { fixture } = configureTestBed(false, { manualIndex: [{ id: 'iam.users' }] });
+    const help = fixture.nativeElement.querySelector('[data-testid="site-header-help"]');
+
+    expect(trigger(fixture)).not.toBeNull();
+    expect(trigger(fixture)!.closest('au-command-palette-trigger')!.nextElementSibling).toBe(help);
+  });
+
+  it('shows the shortcut of macOS', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' });
+    const { fixture } = configureTestBed(false);
+
+    expect(trigger(fixture)!.querySelector('kbd')!.textContent!.trim()).toBe('⌘ K');
+    expect(trigger(fixture)!.textContent).toContain('Search…');
+  });
+
+  it('shows Ctrl K on other systems', () => {
+    vi.stubGlobal('navigator', { platform: 'Win32' });
+    const { fixture } = configureTestBed(false);
+
+    expect(trigger(fixture)!.querySelector('kbd')!.textContent!.trim()).toBe('Ctrl K');
+  });
+
+  it('opens the palette', () => {
+    const { fixture } = configureTestBed(false);
+    const palette = TestBed.inject(CommandPaletteService);
+    expect(palette.isOpen()).toBe(false);
+
+    trigger(fixture)!.click();
+
+    expect(palette.isOpen()).toBe(true);
+  });
+});
+
+describe('SiteHeader — translated controls', () => {
+  // Without impersonation and without manual chapters the tooltips are, in template order:
+  // language, fullscreen, palette (only when the environment offers it), theme (always last).
+  const CONTROLS = { language: 0, fullscreen: 1, palette: 2, theme: -1 } as const;
+
+  const control = (
+    fixture: ReturnType<typeof configureTestBed>['fixture'],
+    name: keyof typeof CONTROLS,
+  ) => fixture.debugElement.queryAll(By.directive(HlmTooltip)).at(CONTROLS[name])!;
+  const tooltipOf = (
+    fixture: ReturnType<typeof configureTestBed>['fixture'],
+    name: keyof typeof CONTROLS,
+  ) => control(fixture, name).injector.get(BrnTooltip).brnTooltip();
+
+  it('names the language control in the language of the user', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    expect(tooltipOf(fixture, 'language')).toBe('Idioma');
+  });
+
+  it('names the fullscreen control, and its exit action while in fullscreen', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    expect(tooltipOf(fixture, 'fullscreen')).toBe('Pantalla completa');
+
+    fixture.componentInstance.isFullscreen.set(true);
+    fixture.detectChanges();
+
+    expect(tooltipOf(fixture, 'fullscreen')).toBe('Salir de pantalla completa');
+  });
+
+  it('names the palette and theme controls', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+    // The test build uses the production environment, which hides the palette selector.
+    Object.assign(fixture.componentInstance, { showPaletteSelector: true });
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+
+    expect(tooltipOf(fixture, 'palette')).toBe('Paleta');
+    expect(tooltipOf(fixture, 'theme')).toBe('Tema');
+  });
+
+  it('lists the options of the theme menu translated', () => {
+    const { fixture } = configureTestBed(false, { lang: 'es' });
+
+    control(fixture, 'theme').nativeElement.click();
+    fixture.detectChanges();
+
+    const options = [...document.body.querySelectorAll('[role="menuitemcheckbox"]')].map((option) =>
+      option.textContent!.trim(),
+    );
+    expect(options).toEqual(['Claro', 'Oscuro', 'Sistema']);
   });
 });

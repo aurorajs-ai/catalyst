@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FiscalPosition, derived from cliter/fiscal/position.aurora.yaml.
+ * Field schema for FiscalPosition, derived from blueprint/fiscal/position.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FiscalPositionFieldSchema: FieldSchema[] = [
