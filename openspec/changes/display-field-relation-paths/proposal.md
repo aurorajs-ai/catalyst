@@ -24,9 +24,10 @@ express or load such a field, on any page: resolver seed, search, or load more.
   TARGET module's `front.displayField` IS the declaration of the relation the selector loads
   (decision recorded with the owner; see design.md D1). Flat placeholders behave exactly as today.
 - The generator derives the query-DSL `relations` block from the dotted paths of that template and
-  sends it on every option load: the resolver option seed (sync `get` and async first page), the
-  detail seed of the record's linked value, every async search and every load-more page, and the
-  list's relation-filter data source.
+  sends it on every option load: the resolver option seed (sync `get` and async first page), every
+  async search and every load-more page, and the list's relation-filter data source. A selector that
+  labels its selected value from the record gets that value reloaded from the target by id with the
+  same relations (design.md D6).
 - `catalyst generate` validates each relation path at load time and fails, before writing any file,
   when the relation does not exist on the target, is not a to-one relation, crosses more than one
   hop, crosses a relation a `hasTenant: true` target does not declare

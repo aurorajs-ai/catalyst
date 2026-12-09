@@ -146,24 +146,46 @@ For an `async-search-select` or `async-multiple-search-select` property whose ta
 - **WHEN** the target's display field holds only flat placeholders
 - **THEN** the async search list is created exactly as before, with no `relations`
 
-### Requirement: The record's linked value is loaded with the relations its label needs
+### Requirement: The record's linked values are reloaded from the target with the relations their label needs
 
-When an async relational property's target display field holds relation path placeholders, the generated detail resolver SHALL request that property's relation with a nested `relations` node for those paths, so the linked value seeded into the selector and the `[selected]` labels of many-to-many variants render the full label.
+When a property's target display field holds relation path placeholders and its widget labels a selected value from the record (`async-search-select`, or a many-to-many `multiple-search-select` / `async-multiple-search-select`), every generated record read that seeds a form SHALL reload those linked values from the TARGET by id (`where: { id: { in: <ids> } }`) with the derived `relations`, and merge the rows back into the record. The detail constraint SHALL carry no nested `relations` node.
 
-#### Scenario: Many-to-one linked value carries the nested relation
+#### Scenario: Async many-to-one linked value is reloaded by id
 
-- **WHEN** the codegen emits the detail resolver for a module whose `async-search-select` property `businessPartnerId` (relation `businessPartner`) targets an aggregate with display field `'{tenant.name} ({tin})'`
-- **THEN** the detail query's `constraint.relations` contains `businessPartner: { relations: { tenant: true } }`
+- **WHEN** the codegen emits the resolvers of a module whose `async-search-select` property `targetId` (relation `target`) targets an aggregate with display field `'{tenant.name} ({code})'`, and the record links target `t1`
+- **THEN** the record read by the detail resolver triggers a target query with `where: { id: { in: ['t1'] } }`, `relations: { tenant: true }` and `limit: 1`
+- **AND** the record's `target` is replaced by the returned row, so its label reads `Acme SL (B123)`
 
-#### Scenario: Many-to-many linked values carry the nested relation
+#### Scenario: Many-to-many linked values are reloaded by id
 
-- **WHEN** an `async-multiple-search-select` many-to-many property `partners` targets the same aggregate
-- **THEN** the detail query's `constraint.relations` contains `partners: { relations: { tenant: true } }` instead of `partners: true`
+- **WHEN** a many-to-many property `partners` with widget `multiple-search-select` or `async-multiple-search-select` targets the same aggregate and the record links `t1` and `t2`
+- **THEN** one target query is sent with `where: { id: { in: ['t1', 't2'] } }` and `relations: { tenant: true }`
+- **AND** the `[selected]` labels of `partners` read `Acme SL (B123)` and `Beta SA (C456)`
 
-#### Scenario: Linked values without relation paths are unchanged
+#### Scenario: Dialog-mode edit reloads the linked values
 
-- **WHEN** no async relational property of the module targets an aggregate with relation path placeholders
-- **THEN** the detail resolver's `constraint.relations` is byte-identical to the pre-change output
+- **WHEN** a module with `front.detailMode: dialog` has such a property and the user opens a record for edit from the list
+- **THEN** the fetched record goes through the same reload before it seeds the dialog form
+
+#### Scenario: Empty link sends no query
+
+- **WHEN** the record links no value for such a property
+- **THEN** no target query is sent for it, and the link stays empty
+
+#### Scenario: Widgets labelled from their option list are not reloaded
+
+- **WHEN** the property's widget is `select`, `search-select`, or `multiple-select`, or its target's display field holds only flat placeholders
+- **THEN** no reload is emitted for it
+
+#### Scenario: Tenant-scoped consumer reads its record without a nested relation node
+
+- **WHEN** the consumer module declares `hasTenant: true` and has such a property
+- **THEN** the detail resolver's `constraint.relations` holds no nested `relations` key, and the label relation travels only in the one-hop query to the target
+
+#### Scenario: Module without such a property is unchanged
+
+- **WHEN** no relational property of the module qualifies
+- **THEN** the resolvers file and the list component are byte-identical to the pre-change output
 
 ### Requirement: Select and multiple-select render relation paths null-safely
 
