@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-2.aurora.yaml
+ * @source blueprint/common/administrative-area-level-2.module.yaml
  */
 import { CommonAdministrativeAreaLevel2MapTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';

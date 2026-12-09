@@ -1,12 +1,15 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildSortOrder,
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -22,9 +25,13 @@ import {
   TableSearch,
   useAggregateShell,
   useBreadcrumbs,
+  useGraphqlGet,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -35,11 +42,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalLegalEntityContact,
   type CommonLang,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { LANG_LIST_CONFIG } from '../../../common/lang/data-access';
+import { getLangStandaloneColumns } from '../../../common/lang/lang.columns';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
+import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from '../data-access/legal-entity-contact.list-config';
 import {
@@ -57,6 +69,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -79,7 +92,10 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="business-partner-portal.legal-entity-contact.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideContact"
@@ -92,15 +108,27 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.legal-entity-contact.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -114,9 +142,14 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.legal-entity-contact.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -131,11 +164,12 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.legal-entity-contact.NoLegalEntityContactsFound')
         "
         [surface]="surface()"
+        data-tour="business-partner-portal.legal-entity-contact.table"
       />
 
       <!-- Pagination -->
@@ -145,6 +179,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -170,6 +205,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
               [parentValue]="parentFilter()?.value ?? ''"
+              [langOptions]="langOptions()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -187,6 +223,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.legal-entity-contact.save"
                 form="legal-entity-contact-form-embed"
                 hlmBtn
               >
@@ -219,6 +256,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="business-partner-portal.legal-entity-contact.save"
                 form="legal-entity-contact-form"
                 hlmBtn
               >
@@ -280,13 +318,22 @@ export default class LegalEntityContactListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed'
+      ? 'businessPartnerPortal.legalEntityContact.embed'
+      : 'businessPartnerPortal.legalEntityContact.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<BusinessPartnerPortalLegalEntityContact>;
-          langOptions: CommonLang[];
-        });
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<BusinessPartnerPortalLegalEntityContact> | undefined;
+              workingState: ResolvedWorkingState;
+              langOptions: CommonLang[];
+            }
+          | undefined);
   readonly legalEntityContactToDelete = signal<BusinessPartnerPortalLegalEntityContact | null>(
     null,
   );
@@ -294,6 +341,14 @@ export default class LegalEntityContactListComponent implements OnInit {
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<BusinessPartnerPortalLegalEntityContact | null>(null);
   readonly langOptions = signal<CommonLang[]>(this.dataResolved?.langOptions ?? []);
+
+  // #region AI customizations — embed option fetch
+  // An embedded list has no route resolver, so it loads the language catalog itself.
+  private readonly langFetch = useGraphqlGet<CommonLang>(
+    LANG_LIST_CONFIG.queryGet,
+    LANG_LIST_CONFIG.getKey,
+  );
+  // #endregion AI customizations
 
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.
@@ -336,6 +391,25 @@ export default class LegalEntityContactListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly legalEntityFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalLegalEntity>({
+      listConfig: LEGAL_ENTITY_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getLegalEntityStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly langFilterSource = useRelationFilterSource<CommonLang>({
+    listConfig: LANG_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(getLangStandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'legalEntity.name': this.legalEntityFilterSource,
+    'lang.name': this.langFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityContact>({
@@ -347,6 +421,7 @@ export default class LegalEntityContactListComponent implements OnInit {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     constraint: () => {
       const pf = this.parentFilter();
       // Bare scalar equality is not valid DSL: the whitelist validator requires
@@ -354,6 +429,17 @@ export default class LegalEntityContactListComponent implements OnInit {
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
     relations: () => this.relations,
+  });
+
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: 'businessPartnerPortal.legalEntityContact.list',
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
   });
 
   constructor() {
@@ -368,6 +454,11 @@ export default class LegalEntityContactListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+      // #region AI customizations — embed option fetch
+      this.langFetch
+        .get({ query: { order: buildSortOrder([]) } })
+        .subscribe((rows) => this.langOptions.set(rows));
+      // #endregion AI customizations
     }
   }
 

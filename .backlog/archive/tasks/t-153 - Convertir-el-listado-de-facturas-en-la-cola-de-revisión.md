@@ -32,7 +32,7 @@ Hecho cuando: un revisor filtra por estado, categoría, sociedad, proveedor, fec
 Test command: pnpm --filter aurora-front test
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/
 <!-- SECTION:DESCRIPTION:END -->
 

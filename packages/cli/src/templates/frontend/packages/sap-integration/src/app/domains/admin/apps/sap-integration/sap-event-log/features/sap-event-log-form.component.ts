@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-event-log.aurora.yaml
+ * @source blueprint/sap-integration/sap-event-log.module.yaml
  *
  * MANUALLY MAINTAINED — vista de solo lectura.
  * SapEventLog es log inmutable (notification-only desde SAP). Sin form(), validadores ni submit.

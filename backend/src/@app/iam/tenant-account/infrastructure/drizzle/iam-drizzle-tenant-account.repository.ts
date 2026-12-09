@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant-account.aurora.yaml
+ * @source blueprint/iam/tenant-account.module.yaml
  */
 import {
   IamCreateTenantAccountInput,

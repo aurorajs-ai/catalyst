@@ -1,0 +1,29 @@
+- id: create-administrative-area-level-1
+  route: /common/administrative-area-level-1
+  kind: create
+  tourId: general.form
+  label: { es: Crear un área administrativa de nivel 1, en: Create an administrative area level 1 }
+
+- id: create-administrative-area-level-2
+  route: /common/administrative-area-level-2
+  kind: create
+  tourId: general.form
+  label: { es: Crear un área administrativa de nivel 2, en: Create an administrative area level 2 }
+
+- id: create-administrative-area-level-3
+  route: /common/administrative-area-level-3
+  kind: create
+  tourId: general.form
+  label: { es: Crear un área administrativa de nivel 3, en: Create an administrative area level 3 }
+
+- id: create-country
+  route: /common/country
+  kind: create
+  tourId: general.form
+  label: { es: Crear un país, en: Create a country }
+
+- id: create-lang
+  route: /common/lang
+  kind: create
+  tourId: general.form
+  label: { es: Crear un idioma, en: Create a language }

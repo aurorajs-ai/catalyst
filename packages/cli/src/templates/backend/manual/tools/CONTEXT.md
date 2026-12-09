@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, and a catalog of mailboxes the platform reads and sends from. Central hub for cross-cutting technical concerns.
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, a catalog of mailboxes the platform reads and sends from, a catalog of file storages the platform writes files to, and server-side saved views of a list. Central hub for cross-cutting technical concerns.
 
 ## Modules
 
@@ -14,6 +14,8 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 | webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
 | mailbox | Catalog of e-mail addresses the platform logs into: one row per address, usable by any bounded context by id. Each direction (inbound = read, outbound = send) has its own provider (inbound `GOOGLE`/`IMAP`/`MICROSOFT_365`, outbound `GOOGLE`/`MICROSOFT_365`/`SMTP`), JSON secret (BR-TOOLS-MAILBOX-001) and status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`, BR-TOOLS-MAILBOX-002). Not the supplier-portal PRD's "Buzones/Códigos" (destination addresses). |
+| file-storage | Catalog of external storages the platform writes files to (write-only), usable by any bounded context by id. One row per storage with a provider (`SFTP`), an encrypted JSON secret validated on save by the provider's own parser, and a server-maintained status (`CONFIGURED`/`VERIFIED`/`CONNECTION_ERROR`). Consumers write through the port `TOOLS_FILE_STORAGE_WRITER` (`write`, `testConnection`) and reference the row by a real foreign key; the secret never leaves `tools`. Reading or serving files is `storage-account`, not this module. |
+| table-view | Saved views of a list, identified by its `tableId` (`<bc>.<module>.<variant>[.<dataKey>]`). A view stores a name, an owner, `isShared`, a `tenantId`, `isDefault` and a `state` holding only filter, sort and column layout. Written only through five owner operations (`get-visible`, `create-own`, `update-own`, `delete-own`, `set-active`); the generated administration screen is read-only. |
 | custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array of aggregateName strings (BR-TOOLS-CUSTOM-FIELD-004). `sort` orders it among sibling groups (BR-TOOLS-CUSTOM-FIELD-009). `isTab` renders it as its own runtime tab (BR-TOOLS-CUSTOM-FIELD-010). `icon` is an image URL (not a Lucide name) rendered as an `<img>` beside the label/tab trigger. `headerClasses` merges Tailwind utility classes over the default section-header style. |
 | custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to one group (BR-TOOLS-CUSTOM-FIELD-001). Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is `createOnly` (BR-TOOLS-CUSTOM-FIELD-008). An ENCRYPTED value lives in `value_encrypted` (BR-TOOLS-CUSTOM-FIELD-007). `sort` orders it among sibling definitions within its group (BR-TOOLS-CUSTOM-FIELD-009). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries a machine `code` (BR-TOOLS-CUSTOM-FIELD-005) plus a translatable label. |
@@ -56,7 +58,7 @@ seeder.
   The concrete adapter lives in the `tools` domain and is bound in `app/aurora.provider.ts`; an
   application that installs `tools` must add that binding, because the packager strips it from the
   scaffold.
-- **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
+- **Live example.** `blueprint/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
   `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
   `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
 - **Layout (add-custom-field-layout).** Order and tab placement: BR-TOOLS-CUSTOM-FIELD-009,
@@ -89,6 +91,27 @@ seeder.
 - **Out of scope.** System mail (password reset, notices) stays in `@config/mailer`.
 - Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § mailbox.
 
+## Table views capability
+
+- **Owner operations.** The account always comes from the token, never from the payload. Every
+  operation requires the list's read permission `<bc>.<module>.get`, derived from the `tableId`;
+  `iam.sudo` does not exempt.
+- **Visibility.** An account sees its own personal views and the shared views of its direct tenants
+  and of their ancestors (`dAncestorTenants` of the principal). It never sees the shared views of
+  its children or siblings.
+- **Sharing.** Needs `tools.tableView.share` (seeded with `roleIds: []`, assigned manually) and one
+  direct tenant of the owner. Only the owner edits or deletes a view; `iam.sudo` also edits and
+  deletes shared views of others, never their personal views.
+- **State.** Filter, sort and column layout only. Search, page and page size are rejected: they live
+  in the URL.
+- **Default view.** One personal view per account and `tableId`, never shared, with a deterministic
+  UUID v5 id, written only by `set-active`. It holds only the `activeViewId` pointer (the view the
+  account last chose, so a new session starts from it); the installed `DataTableViewsStore` adapter
+  reads it and never lists it as a view. Column changes made by hand are not stored on the server.
+- **Account deletion.** The `iam.account.deleted` listener deletes the account's personal views and
+  keeps its shared views with no owner.
+- Detail: `backend/.claude/skills/catalyst-tools/SKILL.md` § table-view.
+
 ## Dependencies
 
 - **Used by**: All bounded contexts (configuration), external systems (webhooks); `business-partner-portal` (legal entity references a mailbox by id)
@@ -105,3 +128,8 @@ seeder.
 - **Webhook and webhook-log are declared only.** Their YAMLs exist but no backend module or screen is generated yet. The YAML intent: a POST to every webhook whose `events` match, signed with HMAC-SHA from its `secret` so the receiver can verify it; `webhook-log` excludes `update` (append-only audit trail).
 - **Execution Order**: migration.executionOrder and procedure.sort control execution sequence within same version.
 - **Webhook Digest**: digest API generates HMAC signatures for manual testing.
+- **Assistant screen context**: the ask operation carries `form` and an optional `screen` (the closed vocabulary `status`, `issues`, `actions`, `facts`, `rows`). The handler validates `screen` with `toolsAssistantReadScreen` right after reading the form and before the quota check; a value over `TOOLS_ASSISTANT_SCREEN_LIMITS` is rejected with `tools.error.assistantInvalidScreen`, never truncated. Only `screenText` (beside `formText` in `tools-anthropic-build-assistant-request.function.ts`) turns it into text for the model, and the screen is never stored in a turn or logged. The vocabulary and what a screen may publish are in `frontend/src/@aurora/modules/screen-context/README.md`.
+- **Assistant model, hosting and cost**: each stored turn records `model` (the id the provider RETURNED in its response, not `tools.assistant.model`: a local server can answer with another loaded model), `modelHosting` (`HOSTED` or `SELF_HOSTED`) and `estimatedCost`. Hosting and prices come only from the key-value `tools.assistant.models` (type OBJECT), a map by model id: `{"<model id>": {"hosting": "HOSTED" | "SELF_HOSTED", "inputPricePerMTok": n, "outputPricePerMTok": n}}` (price per million tokens). `ToolsSeeder` creates the key at boot with Haiku 5.5 (0.10 / 0.50) and the local models compared in T-433.2 at 0, and never overwrites a value edited by hand. `toolsAssistantEstimateModelCost` computes `inputTokens × inputPricePerMTok / 1e6 + outputTokens × outputPricePerMTok / 1e6`. A model absent from the table (or a malformed entry) leaves `modelHosting` and `estimatedCost` null, never 0; the table is read before the model is called, so an unreadable key fails the question before any spend; a listed model priced at 0 gives cost 0. Hosting is never inferred from the adapter. Turns stored before this existed keep the three columns null.
+- **Assistant voice**: two ports, `TOOLS_ASSISTANT_STT` (one PCM16 phrase in, final transcript out) and `TOOLS_ASSISTANT_TTS` (text in, PCM16 chunks out), bound to ElevenLabs adapters in `@config/tools-assistant/`; the server runs the whole voice turn (`ToolsAssistantVoiceService.runTurn`): speech to text, manual search, the shared ask steps (`prepare`, then `finish` to validate, record the quota and store), the model in streaming mode (`askStream`) and one TTS call per answer sentence, so the first audio starts before the answer ends. The voice channel asks the model with `channel: 'voice'`, which adds an instruction to answer for the ear to the last user message only. The server speaks only the `answer` its own model call produced; an interrupted turn (barge-in) is still stored whole, and a TTS failure mid-turn still delivers the turn, flagged `isSpeechFailed`, and the chat shows `VOICE_FAILED` with the answer. The key-values `tools.assistant.isPushToTalkEnabled` and `tools.assistant.isHandsFreeEnabled` (only `true` enables each mode) and `tools.assistant.voiceId` configure the channel, and the provider key is the env `ELEVENLABS_API_KEY`. The gateway `/tools-assistant-voice` checks the token, the `tools.assistant.ask` permission and the channel keys at the handshake and re-asserts token, permission and the channel keys on every message. Privacy: ElevenLabs retains audio by default and zero retention is enterprise-only, so a GDPR validation is pending before a pilot.
+
+  Local profile (offline): the same composition file with other `useClass` values per port — `ToolsOpenAiCompatibleAssistantModelService` (`@app/tools/openai-compatible/`) for the model, `ToolsSherpaSpeechToTextService` and `ToolsSherpaTextToSpeechService` (`@app/tools/sherpa/`) for speech. Each piece is bound independently, so mixing with ElevenLabs or Anthropic is a change of bindings only, and an unbound provider's SDK or native binding is never loaded. Env vars, all read on use and never at boot: `TOOLS_ASSISTANT_LOCAL_MODEL_URL` (OpenAI-compatible server, e.g. LM Studio's `http://localhost:1234/v1`; a blank value fails the call naming it), `TOOLS_ASSISTANT_LOCAL_STT_MODEL_DIR` (Whisper `large-v3-turbo` int8) and `TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR` (`vits-coqui-es-css10`). The model id still comes from the key-value `tools.assistant.model`. Constraints: the model adapter sends `reasoning_effort: 'none'` because Qwen 3.x otherwise leaves `content` empty and writes the JSON in `reasoning_content`; the context length is set explicitly when the model is loaded in LM Studio (its default varies between loads); the TTS adapter spells out numbers, `%`, `€` and clock times in Spanish and drops characters outside the voice's tokens, and an acronym is still read as a word ("IVA" came back as "BAH"); Whisper via `sherpa-onnx-node` needs no `DYLD_LIBRARY_PATH` on darwin-arm64 (Linux not measured); the model files live outside the repository and never run in CI (specs fake the native binding and the SDK). LM Studio's desktop terms limit use to personal or internal business purposes, so check them before a customer-hosted deployment.

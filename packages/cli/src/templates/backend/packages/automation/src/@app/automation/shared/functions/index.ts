@@ -7,5 +7,6 @@ export * from './automation-rules-engine-persisted-state.function.js';
 export * from './automation-rules-engine-priorities.function.js';
 export * from './automation-rules-engine-reorder-list.function.js';
 export * from './automation-rules-engine-run.function.js';
+export * from './automation-rules-engine-state-code.function.js';
 export * from './automation-rules-engine-write-plan.function.js';
 export * from './automation-state-machine-bad-request.function.js';

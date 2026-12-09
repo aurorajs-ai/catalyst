@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout.aurora.yaml
+ * @source blueprint/dashboard/layout.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - @Auth('dashboard.layout.get') — scoped to the authenticated account.

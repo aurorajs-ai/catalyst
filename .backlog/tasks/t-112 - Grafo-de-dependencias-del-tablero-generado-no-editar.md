@@ -3,8 +3,8 @@ id: T-112
 title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
-created_date: 2026-09-17 10:53
-updated_date: '2026-11-02T08:21:00Z'
+created_date: '2026-09-17T10:53:00Z'
+updated_date: '2026-12-09T18:15:38Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -31,11 +31,24 @@ LISTAS — sin dependencias abiertas
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-255 [To Do] - Filtrar los listados por tipo de dato y desde parámetros de URL
-  T-266 [To Do] - Pulir la pantalla de edición de documentos de proveedor para los campos que gestiona el sistema
-  T-338.4 [In Progress] - Adaptar el asistente a la estructura nueva del manual (común, por pantalla y procesos)
-  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure
-  T-349 [In Progress] - Estandarizar el empaquetado y la instalación de BCs con un manifest único y actualización por merge
+  T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
+  T-351 [Blocked] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
+  T-360 [In Progress] - Los selectores de relación muestran campos de una relación cargada en todas sus páginas
+  T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
+  T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
+  T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
+  T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
+  T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
+  T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
+  T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
+  T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
+  T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
+  T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
+  T-480 [To Do] - El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado en el servidor
 EN ESPERA
-  T-338 [In Progress] - Asistente de la herramienta en tools: políticas de uso, conversaciones y acciones guiadas (fase A)  espera a: T-338.4
+  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
+  T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable  espera a: T-458
+  T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
+  T-481 [To Do] - El selector de partner de la forma de pago carga los partners por páginas y no bloquea el formulario  espera a: T-360
 <!-- SECTION:DESCRIPTION:END -->

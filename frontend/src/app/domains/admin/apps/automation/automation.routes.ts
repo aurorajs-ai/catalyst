@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation
+ * @source blueprint/automation
  */
 import type { Routes } from '@angular/router';
 import {
@@ -181,5 +181,19 @@ export const automationRoutes: Routes = [
       import('./rules-engine-action-type/features/rules-engine-action-type-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: rulesEngineActionTypeDetailResolver },
+  },
+  {
+    path: 'state-machine-state/new/:id/:langId',
+    loadComponent: () =>
+      import('./state-machine-state/features/state-machine-state-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: stateMachineStateNewResolver },
+  },
+  {
+    path: 'state-machine-state/edit/:id/:langId',
+    loadComponent: () =>
+      import('./state-machine-state/features/state-machine-state-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: stateMachineStateDetailResolver },
   },
 ];

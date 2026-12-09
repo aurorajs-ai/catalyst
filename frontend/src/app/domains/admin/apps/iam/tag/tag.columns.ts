@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -19,6 +19,7 @@ export const getTagStandaloneColumns = (properties?: {
       label: () => translator?.translate('iam.tag.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -31,6 +32,7 @@ export const getTagStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

@@ -1,0 +1,225 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/assistant-usage.module.yaml
+
+type ToolsAssistantUsage {
+  """
+  Unique identifier of the usage row. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all usage rows.
+  """
+  rowId: GraphQLInt!
+  """
+  Account that spent the tokens. A plain identifier with no relationship on purpose: when an account is deleted its tokens keep counting toward the month's global total, and `tools` takes no coupling to the `iam` account table. Combined with period, forms the unique constraint that keeps one row per account and month, which the atomic increment relies on. The human-readable label lives in accountUsername.
+  """
+  accountId: ID!
+  """
+  Snapshot of the account's username, taken from the authenticated token and refreshed on every increment of the row, so the label follows a rename on the account's next question. Username is the one human-readable value of an account that is never null (a SERVICE account has no email and no user). It is a copy, not a relationship, so `tools` reads nothing from `iam` and the label survives the deletion of the account. Rows recorded before this property existed stay empty until the account asks again. Length matches `iam/account.username`.
+  """
+  accountUsername: GraphQLString
+  """
+  Calendar month of the usage in `YYYY-MM` format, computed in UTC (for example `2026-10`). Combined with accountId, forms the unique constraint of the ledger; a new month starts a new row, so the counters never need resetting.
+  """
+  period: GraphQLString!
+  """
+  Tokens sent to the provider (prompt side) by the account during the period. Only ever incremented by the assistant flow.
+  """
+  inputTokens: GraphQLInt!
+  """
+  Tokens received from the provider (completion side) by the account during the period. Only ever incremented by the assistant flow.
+  """
+  outputTokens: GraphQLInt!
+  """
+  Timestamp when the first usage of the period was recorded. Set automatically on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last recorded usage of the period. Set automatically on every update.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy deletion timestamp required by the module contract. Not used: usage rows are never deleted through the API.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAssistantUsageInput {
+  id: ID!
+  accountId: ID!
+  accountUsername: GraphQLString
+  period: GraphQLString!
+  inputTokens: GraphQLInt!
+  outputTokens: GraphQLInt!
+}
+
+input ToolsUpdateAssistantUsageByIdInput {
+  id: ID!
+  accountId: ID
+  accountUsername: GraphQLString
+  period: GraphQLString
+  inputTokens: GraphQLInt
+  outputTokens: GraphQLInt
+}
+
+input ToolsUpdateAssistantUsagesInput {
+  id: ID
+  accountId: ID
+  accountUsername: GraphQLString
+  period: GraphQLString
+  inputTokens: GraphQLInt
+  outputTokens: GraphQLInt
+}
+# AI customization: dedicated input and output of the assistant operations
+input ToolsAssistantFormOptionInput {
+  value: GraphQLString!
+  label: GraphQLString!
+}
+
+input ToolsAssistantFormFieldInput {
+  name: GraphQLString!
+  label: GraphQLString!
+  kind: GraphQLString!
+  options: [ToolsAssistantFormOptionInput!]!
+  value: JSON
+  isMasked: Boolean!
+  isDisabled: Boolean!
+  isRequired: Boolean!
+  isEmpty: Boolean!
+  errors: [GraphQLString!]!
+}
+
+input ToolsAssistantFormSnapshotInput {
+  formId: GraphQLString!
+  mode: GraphQLString!
+  fields: [ToolsAssistantFormFieldInput!]!
+}
+
+input ToolsAssistantScreenStatusInput {
+  label: GraphQLString!
+}
+
+input ToolsAssistantScreenActionInput {
+  label: GraphQLString!
+  available: Boolean!
+  missingConditions: [GraphQLString!]!
+}
+
+input ToolsAssistantScreenFactInput {
+  label: GraphQLString!
+  value: GraphQLString!
+}
+
+input ToolsAssistantScreenRowInput {
+  label: GraphQLString!
+  warnings: [GraphQLString!]!
+}
+
+input ToolsAssistantScreenTableInput {
+  label: GraphQLString!
+  count: GraphQLInt!
+  rows: [ToolsAssistantScreenRowInput!]!
+}
+
+input ToolsAssistantScreenInput {
+  screenId: GraphQLString!
+  status: ToolsAssistantScreenStatusInput
+  issues: [GraphQLString!]
+  actions: [ToolsAssistantScreenActionInput!]
+  facts: [ToolsAssistantScreenFactInput!]
+  rows: [ToolsAssistantScreenTableInput!]
+}
+
+input ToolsAskAssistantInput {
+  lang: GraphQLString!
+  conversationId: ID!
+  question: GraphQLString!
+  sectionIds: [GraphQLString!]!
+  form: ToolsAssistantFormSnapshotInput
+  screen: ToolsAssistantScreenInput
+  route: GraphQLString
+}
+
+type ToolsAssistantFieldValue {
+  field: GraphQLString!
+  value: GraphQLString!
+}
+
+type ToolsAssistantCitation {
+  sectionId: GraphQLString!
+  chapterId: GraphQLString!
+  title: GraphQLString!
+}
+
+type ToolsAssistantAction {
+  actionId: GraphQLString!
+  label: GraphQLString!
+  route: GraphQLString!
+  kind: GraphQLString!
+  tourId: GraphQLString
+  detailMode: GraphQLString
+  prefill: [ToolsAssistantFieldValue!]!
+}
+
+type ToolsAssistantAnswer {
+  turnId: ID!
+  answer: GraphQLString!
+  coverage: ToolsAssistantConversationCoverageEnum!
+  citations: [ToolsAssistantCitation!]!
+  actions: [ToolsAssistantAction!]!
+  formWrites: [ToolsAssistantFieldValue!]!
+  focusField: GraphQLString
+}
+
+type ToolsAssistantStatus {
+  isAvailable: Boolean!
+  isPushToTalkEnabled: Boolean!
+  isHandsFreeEnabled: Boolean!
+}
+
+type Query {
+  toolsFindAssistantUsage(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAssistantUsage
+
+  toolsFindAssistantUsageById(id: ID, constraint: QueryStatementInput): ToolsAssistantUsage
+
+  toolsGetAssistantUsages(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAssistantUsage]!
+
+  toolsPaginateAssistantUsages(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  toolsCountAssistantUsage(query: QueryStatementInput, constraint: QueryStatementInput): Int
+
+  toolsSumAssistantUsage(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  toolsMaxAssistantUsage(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  toolsMinAssistantUsage(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  # additionalApis
+  toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus!
+}
+
+type Mutation {
+  # additionalApis
+  toolsAskAssistantAssistantUsage(payload: ToolsAskAssistantInput!): ToolsAssistantAnswer!
+}

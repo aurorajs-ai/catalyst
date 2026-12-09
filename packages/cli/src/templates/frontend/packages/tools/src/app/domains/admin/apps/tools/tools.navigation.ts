@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools
+ * @source blueprint/tools
  */
 import type { NavItem } from '../../layout/sidebar/types';
 
@@ -41,6 +41,13 @@ export const toolsNavigation: NavItem[] = [
         permission: 'tools.mailbox.access',
       },
       {
+        title: 'FileStorages',
+        translation: 'navigation.FileStorages',
+        url: '/tools/file-storage',
+        icon: 'lucideFolderOutput',
+        permission: 'tools.fileStorage.access',
+      },
+      {
         title: 'CustomFields',
         translation: 'navigation.CustomFields',
         url: '/tools/custom-field',
@@ -74,6 +81,36 @@ export const toolsNavigation: NavItem[] = [
             url: '/tools/custom-field-entity',
             icon: 'lucideDatabase',
             permission: 'tools.customFieldEntity.access',
+          },
+        ],
+      },
+      {
+        title: 'Assistant',
+        translation: 'navigation.Assistant',
+        url: '/tools/assistant',
+        icon: 'lucideBot',
+        permission: 'tools.assistant.access',
+        items: [
+          {
+            title: 'AssistantUsagePolicies',
+            translation: 'navigation.AssistantUsagePolicies',
+            url: '/tools/assistant-usage-policy',
+            icon: 'lucideGauge',
+            permission: 'tools.assistantUsagePolicy.access',
+          },
+          {
+            title: 'AssistantUsages',
+            translation: 'navigation.AssistantUsages',
+            url: '/tools/assistant-usage',
+            icon: 'lucideActivity',
+            permission: 'tools.assistantUsage.access',
+          },
+          {
+            title: 'AssistantConversations',
+            translation: 'navigation.AssistantConversations',
+            url: '/tools/assistant-conversation',
+            icon: 'lucideMessagesSquare',
+            permission: 'tools.assistantConversation.access',
           },
         ],
       },

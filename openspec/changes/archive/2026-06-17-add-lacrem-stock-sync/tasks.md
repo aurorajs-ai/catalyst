@@ -1,6 +1,6 @@
 ## 1. Esquema y generación del agregado Shipment (código generado — sin TDD)
 
-- [x] 1.1 Crear `cliter/lacrem/shipment.aurora.yaml` (BC `lacrem`, agregado `Shipment`): campos `id`, `rowId`, `executedAt` (dateTime, index), `status` (enum SUCCESS/FAIL, index), `attemptNumber` (int, default 1), `payload` (json, nullable), `response` (text, nullable), `createdAt`/`updatedAt`/`deletedAt`. Descripciones por campo.
+- [x] 1.1 Crear `blueprint/lacrem/shipment.aurora.yaml` (BC `lacrem`, agregado `Shipment`): campos `id`, `rowId`, `executedAt` (dateTime, index), `status` (enum SUCCESS/FAIL, index), `attemptNumber` (int, default 1), `payload` (json, nullable), `response` (text, nullable), `createdAt`/`updatedAt`/`deletedAt`. Descripciones por campo.
 - [x] 1.2 Ejecutar `catalyst generate` para el módulo `lacrem/shipment` (backend `@api/@app` + frontend list/detail). Verificar build backend (`pnpm --filter aurora-back build`) y frontend.
 - [x] 1.3 Revisar el listado generado: filtros por `status` y `executedAt` operativos (capability `lacrem-shipment-log`).
 

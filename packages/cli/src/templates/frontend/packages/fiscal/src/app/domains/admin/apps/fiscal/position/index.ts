@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/position.aurora.yaml
+ * @source blueprint/fiscal/position.module.yaml
  */
 export * from './data-access';
 export * from './features';

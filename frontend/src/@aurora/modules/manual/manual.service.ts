@@ -1,4 +1,4 @@
-import { inject, Injector, Service, signal, type Signal } from '@angular/core';
+import { computed, inject, Injector, Service, signal, type Signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
@@ -18,6 +18,7 @@ import {
   manualChapterQuery,
   manualIndexQuery,
   type ManualChapter,
+  type ManualIndexAction,
   type ManualIndexChapter,
   type ManualTour,
 } from './manual.graphql';
@@ -45,6 +46,11 @@ export class ManualService {
 
   /** Chapters of the manual in the active language, in reading order (general ones first). */
   readonly index: Signal<ManualIndexChapter[]> = this._index.asReadonly();
+
+  /** Guided actions of every chapter of the index, in reading order. */
+  readonly actions: Signal<ManualIndexAction[]> = computed(() =>
+    this._index().flatMap((chapter) => chapter.actions),
+  );
 
   /** Whether the index response has arrived at least once (an empty or failed one counts); false while no account is present. */
   readonly indexLoaded: Signal<boolean> = this._indexLoaded.asReadonly();
@@ -92,15 +98,29 @@ export class ManualService {
   }
 
   /**
-   * Id of the chapter that documents the screen at `route`, or `null` when none does (or the
-   * index has not loaded, or the user may not read it). Reads the `index` signal, so it is
-   * reactive inside `computed()` and templates: a screen shows its help action only when this
-   * returns an id.
+   * Id of the chapter that documents the screen at `url`, or `null` when none does (or the index
+   * has not loaded, or the user may not read it). A chapter matches when its route equals the URL
+   * path or the URL continues it with `/`; the longest route wins, so `/iam/account/edit/<id>`
+   * resolves to the `/iam/account` chapter and `/iam/accounting` does not. Query string and
+   * fragment are ignored. Reads the `index` signal, so it is reactive inside `computed()` and
+   * templates.
    *
-   * @param route Screen route exactly as the navigation declares it, e.g. `/iam/users`.
+   * @param url Router URL of the screen, e.g. `/iam/users/edit/42?tab=2`.
    */
-  chapterForRoute(route: string): string | null {
-    return this._index().find((chapter) => chapter.route === route)?.id ?? null;
+  chapterForRoute(url: string): string | null {
+    const path = url.split(/[?#]/)[0];
+    let best: ManualIndexChapter | null = null;
+    for (const chapter of this._index()) {
+      const route = chapter.route;
+      if (!route || !(path === route || path.startsWith(`${route}/`))) continue;
+      if (!best || route.length > (best.route?.length ?? 0)) best = chapter;
+    }
+    return best?.id ?? null;
+  }
+
+  /** Guided actions of one chapter; empty for an unknown id or a chapter that declares none. Reactive. */
+  actionsForChapter(chapterId: string): ManualIndexAction[] {
+    return this._index().find((chapter) => chapter.id === chapterId)?.actions ?? [];
   }
 
   /**
@@ -116,6 +136,15 @@ export class ManualService {
       .map((chapter) => chapter.tour);
     const own = index.find((chapter) => chapter.route === route)?.tour;
     return [...general, own].filter((tour) => tour != null).map(toTour);
+  }
+
+  /**
+   * Tour with that id from any chapter of the index (the assistant's guided action declares a tour
+   * by id, not by route); `null` when none has it or the index has not loaded. Reactive.
+   */
+  tourById(id: string): Tour | null {
+    const tour = this._index().find((chapter) => chapter.tour?.id === id)?.tour;
+    return tour ? toTour(tour) : null;
   }
 
   /**

@@ -28,7 +28,7 @@ None. This narrows the specifier an existing generator capability already emits.
 
 ## Business rules affected
 
-None. No domain invariant is touched: the change moves an import specifier and emits the identical `FieldSchema[]` value. Ten `cliter/*/business-rules/*.md` files cite `*.field-schema.ts` by `file:line` (e.g. `biller/business-rules/customer.md:89` → `biller-customer.field-schema.ts:107-111`); the regeneration replaces text WITHIN existing import lines and adds none, so every citation keeps pointing at the same code. Verifying that is a task, not an assumption.
+None. No domain invariant is touched: the change moves an import specifier and emits the identical `FieldSchema[]` value. Ten `blueprint/*/business-rules/*.md` files cite `*.field-schema.ts` by `file:line` (e.g. `biller/business-rules/customer.md:89` → `biller-customer.field-schema.ts:107-111`); the regeneration replaces text WITHIN existing import lines and adds none, so every citation keeps pointing at the same code. Verifying that is a task, not an assumption.
 
 ## Harness rules applicable
 

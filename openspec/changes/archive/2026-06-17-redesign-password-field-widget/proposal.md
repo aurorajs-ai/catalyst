@@ -58,4 +58,4 @@ La oportunidad: extraer el músculo a un componente compartido `<aurora-password
 
 ## Harness rules applicable
 
-**None.** El catálogo de harness rules (`cliter/harness-rules/`, `cliter/harness-rules-index.json`) NO existe en este repo (`aurora-catalyst-cli`) — vive en el repo consumidor `aurora-catalyst`. Este cambio sólo toca rutas dentro de `aurora-catalyst-cli/` (templates `.eta` del generador) más artefactos en el repo `aurora-catalyst` (componente `@aurora`, i18n, form de cuentas) que tampoco caen bajo un glob HR activo. Ningún `HR-*` activo gobierna las rutas tocadas, por lo que no hay COMPLY / VIOLATE / DEROGATE que declarar.
+**None.** El catálogo de harness rules (`blueprint/harness-rules/`, `blueprint/harness-rules-index.json`) NO existe en este repo (`aurora-catalyst-cli`) — vive en el repo consumidor `aurora-catalyst`. Este cambio sólo toca rutas dentro de `aurora-catalyst-cli/` (templates `.eta` del generador) más artefactos en el repo `aurora-catalyst` (componente `@aurora`, i18n, form de cuentas) que tampoco caen bajo un glob HR activo. Ningún `HR-*` activo gobierna las rutas tocadas, por lo que no hay COMPLY / VIOLATE / DEROGATE que declarar.

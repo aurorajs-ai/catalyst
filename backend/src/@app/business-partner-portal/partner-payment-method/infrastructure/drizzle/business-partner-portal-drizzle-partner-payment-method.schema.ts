@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import {
   bigint,
@@ -24,12 +24,12 @@ export const businessPartnerPortalPartnerPaymentMethodTable = pgTable(
     businessPartnerId: uuid('business_partner_id').notNull(),
     paymentMethodId: uuid('payment_method_id').notNull(),
     label: varchar('label', { length: 128 }),
-    accountNumber: varchar('account_number', { length: 128 }),
+    accountNumber: text('account_number'),
     accountHolderName: varchar('account_holder_name', { length: 128 }),
     bankName: varchar('bank_name', { length: 128 }),
-    routingNumber: varchar('routing_number', { length: 64 }),
-    iban: varchar('iban', { length: 34 }),
-    swiftCode: varchar('swift_code', { length: 11 }),
+    routingNumber: text('routing_number'),
+    iban: text('iban'),
+    swiftCode: text('swift_code'),
     currencyCode: char('currency_code', { length: 3 }),
     expirationDate: date('expiration_date', { mode: 'string' }),
     isPrimary: boolean('is_primary').notNull().default(false),

@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/reporting/report-favorite.aurora.yaml
+# @source blueprint/reporting/report-favorite.module.yaml
 
 type ReportingReportFavorite {
   """
@@ -34,48 +34,4 @@ input ReportingUpdateReportsFavoritesInput {
   reportId: ID
   accountId: ID
   isFavorite: GraphQLBoolean
-}
-type Query {
-  reportingFindReportFavorite(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): ReportingReportFavorite
-
-  reportingFindReportFavoriteById(
-    reportId: ID
-    constraint: QueryStatementInput
-  ): ReportingReportFavorite
-
-  reportingGetReportsFavorites(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [ReportingReportFavorite]!
-
-  reportingPaginateReportsFavorites(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Pagination!
-}
-
-type Mutation {
-  reportingCreateReportFavorite(
-    payload: ReportingCreateReportFavoriteInput!
-  ): ReportingReportFavorite
-
-  reportingCreateReportsFavorites(payload: [ReportingCreateReportFavoriteInput]!): Boolean!
-
-  reportingUpdateReportFavoriteById(
-    payload: ReportingUpdateReportFavoriteByIdInput!
-    constraint: QueryStatementInput
-  ): ReportingReportFavorite
-
-  reportingDeleteReportFavoriteById(
-    reportId: ID!
-    constraint: QueryStatementInput
-  ): ReportingReportFavorite
-
-  reportingDeleteReportsFavorites(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [ReportingReportFavorite]!
 }

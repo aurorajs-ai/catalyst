@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { ToolsPaginateProceduresHandler } from '@app/tools/procedure/index.js';
 import { Auth } from '@aurora/decorators/index.js';

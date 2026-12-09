@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { deleteByIdMutation, paginationQuery } from './permission.graphql';
 

@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoiceTrace, derived from cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoiceTrace, derived from blueprint/business-partner-portal/purchase-invoice-trace.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[] = [
@@ -40,6 +40,7 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
       'LEGAL_ENTITY_DATA_COPIED',
       'SUPPLIER_TIN_MISMATCH',
       'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+      'SUPPLIER_NAME_TIEBREAK',
       'TAX_UNMATCHED',
       'TAX_AMBIGUOUS',
       'TAX_AMOUNT_MISMATCH',

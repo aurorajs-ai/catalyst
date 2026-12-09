@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -47,6 +47,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -57,6 +58,11 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.Type') ?? 'Type',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['FUNCTION', 'PROCEDURE', 'TRIGGER'],
+        i18nPrefix: 'tools.procedure.Type',
+      },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -67,6 +73,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.Version') ?? 'Version',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<number>() ?? ''}`,
     },
@@ -78,6 +85,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.IsActive') ?? 'Active',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: (info) =>
         boolBadge(
@@ -94,6 +102,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.IsExecuted') ?? 'Executed',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: (info) =>
         boolBadge(
@@ -110,6 +119,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.IsUpdated') ?? 'Drift',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: (info) =>
         boolBadge(
@@ -127,6 +137,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.ExecutedAt') ?? 'Executed At',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
@@ -137,6 +148,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.CheckedAt') ?? 'Checked At',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
@@ -147,6 +159,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.procedure.RowId') ?? 'Row ID',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

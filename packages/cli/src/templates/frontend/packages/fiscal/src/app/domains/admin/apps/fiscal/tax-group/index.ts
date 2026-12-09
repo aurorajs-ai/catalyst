@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 export * from './data-access';
 export * from './features';

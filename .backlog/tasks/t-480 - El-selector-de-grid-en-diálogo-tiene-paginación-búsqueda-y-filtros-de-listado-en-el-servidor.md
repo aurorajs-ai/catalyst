@@ -1,0 +1,66 @@
+---
+id: T-480
+title: >-
+  El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado
+  en el servidor
+status: To Do
+assignee: []
+created_date: '2026-12-09T12:08:18Z'
+updated_date: '2026-12-09T12:15:50Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:aurora
+milestone: m-11
+dependencies: []
+priority: medium
+type: enhancement
+ordinal: 353001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: `aurora-grid-select-element` (widget `grid-select-element` del YAML) abre un diálogo con una tabla, columnas `DataTableColumnDef` y búsqueda (`searchChange`), pero no tiene las funciones de un listado: sin paginación, sin filtros por columna y sin estado de tabla. El anfitrión carga `options` a mano. Para elegir un registro viendo varias columnas relacionadas, el usuario necesita un listado navegable dentro del diálogo.
+
+Evidencia: API de `frontend/src/@aurora/components/grid-select-element/grid-select-element.component.ts:172-184` (`value`, `options`, `columns`, `loading`, `searchChange`). El componente de la Aurora anterior (`aurora-old/aurora-front/src/@aurora/components/grid-select-element/`) tenía `columnsConfig`, `gridState`, `selectedRows`, salidas `search`, `stateChange`, `columnFiltersChange` y directivas de plantilla de celda y cabecera. El propietario espera que esta necesidad se repita a menudo.
+
+Hecho cuando: el widget del grid en diálogo pagina, busca y filtra en el servidor con `use-graphql-paginate`, y el YAML lo declara sin código a mano.
+
+Tier provisional `complex` (en caso de duda, el más pesado): se revisa tras medir la diferencia con el componente antiguo. Variantes a revisar con el mismo criterio: `grid-select-multiple-elements`, `grid-pick-dialog`. Una aplicación generada recibe el cambio con `catalyst upgrade` en `frontend/src/@aurora/components/`.
+
+Test command: pnpm --filter aurora-front test --include=src/@aurora/components/grid-select-element/**/*.spec.ts --watch=false
+
+Files to touch:
+- frontend/src/@aurora/components/grid-select-element/
+- frontend/src/@aurora/components/grid-select-multiple-elements/
+- frontend/src/@aurora/components/grid-pick-dialog/
+- packages/cli/src/templates/frontend/application/src/@aurora/components/grid-select-element/
+- packages/cli/src/templates/frontend/application/src/@aurora/components/grid-select-multiple-elements/
+- packages/cli/src/templates/frontend/application/src/@aurora/components/grid-pick-dialog/
+- packages/cli/src/templates/codegen/partials/relationships/grid-select-element.eta
+- packages/cli/src/templates/codegen/partials/relationships/grid-select-multiple-elements.eta
+- .claude/skills/catalyst-schema/front-presentation.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Diferencia medida entre aurora-grid-select-element y el componente antiguo, registrada en el change con lo que se adopta y lo que se descarta
+- [ ] #2 El diálogo pagina en el servidor con use-graphql-paginate, con test que falla si la página siguiente no se pide
+- [ ] #3 La búsqueda y los filtros por columna llegan a la consulta del servidor, con test por cada uno
+- [ ] #4 El widget grid-select-element.eta genera la carga paginada sin código a mano; lo que el YAML declara queda registrado en el change
+- [ ] #5 Las variantes grid-select-multiple-elements y grid-pick-dialog revisadas: adaptadas o descartadas con motivo
+- [ ] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
+- [ ] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

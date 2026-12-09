@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-history.aurora.yaml
+ * @source blueprint/automation/state-machine-history.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, submit } from '@angular/forms/signals';

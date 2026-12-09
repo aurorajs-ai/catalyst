@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 // 1 - export DTOs
 export { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto } from './dto/business-partner-portal-purchase-invoice-tax-breakdown.dto.js';

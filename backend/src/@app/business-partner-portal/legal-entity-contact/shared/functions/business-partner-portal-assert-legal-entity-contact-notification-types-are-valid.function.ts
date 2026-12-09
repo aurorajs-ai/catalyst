@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 
 /**
- * The notice-type catalog closed by PRD F13 (cliter/business-partner-portal/legal-entity-contact
- * .aurora.yaml, notificationTypes.arrayOptions.enumOptions). Kept as its own constant, not read off
+ * The notice-type catalog closed by PRD F13 (blueprint/business-partner-portal/legal-entity-contact
+ * .module.yaml, notificationTypes.arrayOptions.enumOptions). Kept as its own constant, not read off
  * the generated field-schema, because the CLI's array-of-enum mapping does not carry enumOptions
  * into the emitted FieldSchema entry — only a plain `type: enum` property does. Change both places
  * together if the catalog ever grows.

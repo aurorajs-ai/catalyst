@@ -3,14 +3,18 @@ name: catalyst-cli
 description: >
   Aurora Catalyst CLI usage for AI agents. Covers the `catalyst generate` and
   `catalyst origin` workflow, the schema-first principle (always express
-  intent in `*.aurora.yaml` when possible), and the reconciliation of
+  intent in `*.module.yaml` when possible), and the reconciliation of
   `.origin` files. Reconciliation weighs TWO axes, and relevance decides
   first: whether a hunk exists because of the change in progress, and only
   then who wrote it (codegen output vs user customization vs AI session
-  edits). Trigger: When running `catalyst …`, regenerating a module after
-  schema or `aurora.yaml` changes, reconciling `.origin` files left behind
-  by a regen, deciding whether a change belongs in YAML or in code, or
-  inspecting which CLI command applies. Loads alongside `catalyst-schema`
+  edits). Also covers installing and upgrading packages (`catalyst add`,
+  `catalyst upgrade`): the manifest, the project lockfile, the vendor-branch
+  merge and the generated composition files. Trigger: When running
+  `catalyst …`, regenerating a module after schema or `aurora.yaml` changes,
+  reconciling `.origin` files left behind by a regen, adding or upgrading a
+  package, wiring a custom module into a generated composition file,
+  deciding whether a change belongs in YAML or in code, or inspecting which
+  CLI command applies. Loads alongside `catalyst-schema`
   whenever a YAML edit might require regeneration afterwards.
 license: MIT
 metadata:
@@ -27,7 +31,7 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 Load this skill when you are about to:
 
 - Run any `catalyst <command>` in this repo (generate, origin, env, sheets, deploy, provision, …).
-- Regenerate a module after editing its `*.aurora.yaml` schema.
+- Regenerate a module after editing its `*.module.yaml` schema.
 - Edit generated code where a `.origin` file is present or will be produced.
 - Decide whether a customization belongs in `aurora.yaml` (declarative) or in code (imperative).
 - Inspect a divergent file the codegen left in `.origin` form.
@@ -36,7 +40,7 @@ Load this skill when you are about to:
 
 - [`catalyst-schema`](../catalyst-schema/SKILL.md) — for the YAML side of any change. If a feature is expressible in YAML, that is where it must live.
 - [`conventional-commits`](../../skills/conventional-commits/SKILL.md) — when committing the result of a regen.
-- [`business-rules-guard`](../business-rules-guard/SKILL.md) — if the regenerated module has registered business rules.
+- [`catalyst-business-rules-guard`](../catalyst-business-rules-guard/SKILL.md) — if the regenerated module has registered business rules.
 
 ## Detailed References
 
@@ -53,7 +57,7 @@ Aurora's value proposition is that the YAML is the source of truth. The generato
 
 Before editing any generated file, ask:
 
-> Is this change something I could express in `cliter/<bc>/<module>.aurora.yaml`?
+> Is this change something I could express in `blueprint/<bc>/<module>.module.yaml`?
 
 If **yes** → edit the YAML, regenerate, and let the codegen propagate the change to every file that depends on it. If you change the icon by hand in `<bc>.navigation.ts`, the next regen will fight you (an `.origin` file appears, your edit is at risk).
 
@@ -67,6 +71,7 @@ The list of meta-properties that live in YAML is non-trivial; consult [`catalyst
 | Human-readable label of a record | `front.displayField` |
 | Edit screen (full route vs dialog) | `front.detailMode: view | dialog` |
 | Whether the aggregate can be embedded inside another | `front.embedSupport: true` |
+| Keep a module out of the sidebar (managed from its parent) | `front.hideFromNavigation: true` |
 | Relationship rendering (combobox, grid select, async search) | `<property>.widget.type` |
 | Field length, nullability, validators | property attributes |
 | Pivot / many-to-many membership UX | (currently disabled — see CLAUDE.md) |
@@ -163,6 +168,11 @@ catalyst generate back module --name=<bc>/<module> --noGraphQLTypes
 catalyst generate <scope> module --name=<bc>/<module> --verbose
 ```
 
+`generate front module` also appends the module's creation action to the bounded context catalog
+`blueprint/<bc>/actions.yaml` (see `catalyst-user-manual`, "What the CLI generates"). That file has no
+`.origin` and no lock entry: the generator only appends a missing entry and never rewrites, so there is
+nothing to reconcile. Its labels are provisional; polish them by hand.
+
 `generate` is non-interactive. After it finishes, look at its closing line — if any `.origin` files were created, the count is printed and you are pointed at `catalyst origin list` and `catalyst origin review`.
 
 ### `.origin` reconciliation (the AI workflow)
@@ -229,8 +239,9 @@ catalyst backup list|run|restore --env <name>  # Coolify only: list, take or res
 
 catalyst keys                              # Generate RSA private/public key pair
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
-catalyst add <package-name>                # Add an Aurora package
-catalyst pipeline                          # Copy a pipeline set (workflow, Dockerfiles); sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
+catalyst add <package-name>                # Add an Aurora package and its `requires` through the aurora/scaffold vendor branch (see "Packages")
+catalyst upgrade                           # Merge the current scaffold and the locked packages through aurora/scaffold (see "Packages")
+catalyst pipeline                          # Record a pipeline set (workflow, Dockerfiles) in aurora.lock.yaml and merge it via aurora/scaffold, like `add`; sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
 catalyst ai setup                          # Sync AI provider config (CLAUDE.md/AGENTS.md)
 ```
 
@@ -249,7 +260,7 @@ The decision tree the AI should run before touching any file under `backend/src/
                             ▼
               ┌─────────────────────────────────┐
               │ Is the desired change           │
-              │ expressible in <module>.aurora  │
+              │ expressible in <module>.module  │
               │ .yaml (icon, displayField,      │
               │ detailMode, widget, validator,  │
               │ length, relation, …)?           │
@@ -340,13 +351,13 @@ triage in [`references/origin-conciliation.md`](references/origin-conciliation.m
 ## The blind spot: files the regen rewrites with NO `.origin`
 
 The whole `.origin` workflow above rests on the integrity lock, and **the lock is
-per-module** (`cliter/<bc>/.locks/`). Three files do not belong to a module — they belong to
+per-module** (`blueprint/<bc>/.locks/`). Three files do not belong to a module — they belong to
 the **whole bounded context**:
 
 | File | Holds |
 | --- | --- |
 | `backend/src/@app/<bc>/<bc>.seed.ts` | permissions of every module in the BC |
-| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC |
+| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC, except those with `front.hideFromNavigation: true` |
 | `frontend/.../apps/<bc>/<bc>-icons.providers.ts` | icons of every module in the BC |
 
 Regenerating **one** module rewrites all three from a partial view — the generator only knows
@@ -384,6 +395,23 @@ mechanical; deciding whether a revived navigation entry is legitimate stays with
 The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit test
 (`pnpm test:catalyst-regen`); the hook only gathers data.
 
+## Packages: `catalyst add` and `catalyst upgrade`
+
+A package is declared by one manifest, `blueprint/packages/<package>.yaml`. What it may declare, and what it may not (hooks, free text, versions per package, files inside another bounded context), is in `packages/cli/src/generator/domain/README.md`; how the packager publishes it is in `scripts/packager/README.md`.
+
+| Fact | Consequence |
+| --- | --- |
+| `aurora.lock.yaml` at the project root is the only record of the installed packages and of the CLI version that rendered `aurora/scaffold` | `add` and `upgrade` refuse without it. A project without one is adopted by hand once: `packages/cli/README.md`, `# Adopt an installed project` |
+| `add` resolves `requires` and installs every missing package in one render and one `git merge` | It refuses when the running CLI differs from the lockfile version: run `catalyst upgrade` first |
+| `aurora.lock.yaml` may declare `pipeline: <ci-platform>/<hosting-platform>` (for example `github/coolify`), the pipeline set the project installed | `add` and `upgrade` render that set's files with the scaffold and the packages, so a template fix reaches the project through the merge. Without the field no pipeline file is rendered, whatever files the project holds: the CLI never infers a set |
+| Both commands render the scaffold plus the whole package set and merge it | Developer edits survive the three-way merge; overlapping lines are a conflict to resolve, then `git add` and `git commit` |
+| `catalyst add` has no `--force` | Restore a pristine file with `git checkout aurora/scaffold -- <path>`; undo with `git merge --abort` (conflict) or `git reset --hard ORIG_HEAD` (completed merge) |
+| Composition files (`app.module.ts`, bridges, Drizzle aggregators, routes, navigation, widget and port providers) are generated whole and carry `@aurora-catalyst-generated` | Never register your own wiring in them. `catalyst generate` and the developer use `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which no render rewrites |
+| `catalyst generate` reads the owner of each bounded context from `aurora.lock.yaml` and the shipped manifests, and refuses without the lockfile | A project-owned bounded context, its cross-BC relations included, registers in `project.composition.ts`. A package-owned one registers nowhere, except the field schema of an aggregate its manifest does not declare; a cross-BC relation it owns is skipped with a log line naming the package |
+| A manifest declares a `kind`: `framework` ships in the CLI, `framework-solution` ships from its own private repository (`repository`) | A framework solution is installed with `catalyst add <package> --from <url>` and locked as `{ name, source }`; `add` and `upgrade` fetch every `source` at the CLI version (tag = `cliVersion`) with your git credentials, and `generate` reads its manifest offline from `blueprint/packages/<name>.yaml` (render-written, never hand-edited). Kinds and lifecycle: `packages/cli/README.md`, `# Package kinds and solutions` |
+| A lockfile that locks by bare name a package the CLI no longer ships makes `upgrade` and `generate` refuse | Migrate once by hand: `packages/cli/README.md`, `# Leave a package the CLI no longer ships` (make it project-owned) or `# Install a framework solution from its repository` (add its `source`) |
+| Schema migrations are never generated or run by the commands | After a merge, run the `pnpm db:generate --name <package>` the banner names, and set the required `.env` keys it lists |
+
 ## Anti-patterns to call out
 
 - **Editing a file the codegen owns to change an icon, label, or display field.** Refuse and edit the YAML.
@@ -398,5 +426,6 @@ The decision logic lives in `scripts/catalyst/regen-review.ts` with its own unit
 
 - **Templates**: this skill has no `assets/`. The CLI itself owns its emission templates (`packages/cli/src/templates/`).
 - **Documentation**: see [references/](references/) for the conciliation algorithm and schema versioning details.
+- **Package manifest contract**: `packages/cli/src/generator/domain/README.md`; **packager**: `scripts/packager/README.md`.
 - **CLI source of truth**: `packages/cli/` (the source of the published `@aurorajs.dev/catalyst-cli` package). It lives inside this repo but is deliberately **not** a pnpm workspace member — it installs and tests itself independently (`pnpm cli:test` / `pnpm cli:build` from the root, or `cd packages/cli && pnpm test`; `pnpm --filter` does NOT reach it). See `openspec/specs/cli-workspace-package/spec.md` for why.
 - **Schema source of truth**: SchemaStore catalog → `aurora-1.3.json` (or latest) — see `references/schema-versioning.md`.

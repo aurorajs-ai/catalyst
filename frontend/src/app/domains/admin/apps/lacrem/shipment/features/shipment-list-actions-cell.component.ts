@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  *
  * MANUALLY MAINTAINED — acción "Ver" (read-only); Shipment es log write-once.
  */

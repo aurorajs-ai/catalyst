@@ -21,7 +21,7 @@ The project SHALL provide a read-only `/harness-rules:audit` command backed by `
 
 #### Scenario: Drift — bc-bound rule with uninstalled BC
 
-- **WHEN** a `scope: bc-bound` rule names a bounded context whose `cliter/<bc>/` directory does not exist
+- **WHEN** a `scope: bc-bound` rule names a bounded context whose `blueprint/<bc>/` directory does not exist
 - **THEN** the audit reports the rule as governing an uninstalled BC
 
 #### Scenario: Drift — scope/bounded_contexts incoherence
@@ -37,7 +37,7 @@ The project SHALL provide a read-only `/harness-rules:audit` command backed by `
 #### Scenario: Read-only
 
 - **WHEN** the audit runs (with or without `--json`)
-- **THEN** no catalog file, `cliter/harness-rules-index.json`, or any other tracked file is modified
+- **THEN** no catalog file, `blueprint/harness-rules-index.json`, or any other tracked file is modified
 
 #### Scenario: Exit codes
 

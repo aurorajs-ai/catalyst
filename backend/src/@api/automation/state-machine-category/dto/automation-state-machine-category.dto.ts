@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 import { AutomationStateMachineMachineDto } from '@api/automation/state-machine-machine/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

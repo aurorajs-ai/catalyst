@@ -11,7 +11,7 @@
  * a "New" button pointing at a route the code-writer no longer emits, or a
  * mutation the backend never implements, is a dead click).
  *
- * Fixtures: `test/codegen/frontend/__fixtures__/cliter/iam/` (reused from
+ * Fixtures: `test/codegen/frontend/__fixtures__/blueprint/iam/` (reused from
  * delete-operation-gate.test.ts — `account-delete-excluded` / `-dialog-` /
  * plain `account`; the fixture name is a placeholder, `excludedOperations`
  * is always overridden in-memory at the call site).

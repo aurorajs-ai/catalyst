@@ -68,7 +68,8 @@ describe('frontend codegen — resolvers.ts emission gates', () => {
       const out = render(TEMPLATE_RESOLVERS, buildTemplateData(schemaWithForeignKey([])));
 
       expect(out).to.include("from '../user.columns'");
-      expect(out).to.include('getRelationsNode(getUserStandaloneColumns())');
+      expect(out).to.include('const columns = getUserStandaloneColumns();');
+      expect(out).to.include('getRelationsNode(columns)');
     });
 
     it('user.columns.ts excluded: no columns import, no dangling identifier', () => {

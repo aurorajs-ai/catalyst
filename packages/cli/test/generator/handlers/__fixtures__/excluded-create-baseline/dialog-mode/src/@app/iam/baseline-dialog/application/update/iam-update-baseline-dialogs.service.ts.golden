@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 import { IamUpdateBaselineDialogsInput } from '@api/graphql.js';
 import { IamDrizzleBaselineDialogRepository } from '@app/iam/baseline-dialog/infrastructure/drizzle/iam-drizzle-baseline-dialog.repository.js';

@@ -2,7 +2,7 @@
  * Backend codegen — custom-field-value satellite Drizzle schema template
  * (add-custom-fields change, group 1, tasks 1.1/1.2/1.7).
  *
- * `hasCustomFields: true` on a module's `.aurora.yaml` emits a dedicated
+ * `hasCustomFields: true` on a module's `.module.yaml` emits a dedicated
  * value table sibling to the parent module's own Drizzle schema:
  * `<bc>-drizzle-<module>-custom-field-value.schema.ts`. Renders that
  * template against the `iam/tag` fixture — which mirrors the only real

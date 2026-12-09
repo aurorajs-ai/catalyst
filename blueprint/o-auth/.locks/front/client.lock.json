@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:b8b931eda7180c445cdb6acb457d050031add8d5",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
+    },
+    {
+      "integrity": "sha1:bb36d9d9519480db6c100d7031103583b857dbcf",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/client.columns.ts"
+    },
+    {
+      "integrity": "sha1:5613643e2446019897f9c88d0a95950de882e92a",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:f3b1c6e2e2b089d62e4d0a0c4d9684b6d060bc6d",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.graphql.ts"
+    },
+    {
+      "integrity": "sha1:66b710cecb15f74fd5b1e2389c27e9cd171ca01c",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.list-config.ts"
+    },
+    {
+      "integrity": "sha1:3862c51b9248f978e896719a0850875cbb5caccd",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/client.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:6d446093972fc00f1cf1f9c260f6b5ae6b23cd3c",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:43173b0c22b762a37c95a75ab46a74c0b83d131d",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-form.component.ts"
+    },
+    {
+      "integrity": "sha1:6f86900e1817bb95ea6be9dbc1fd9c2948b67b15",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:34283f811b86069c3d69b0890e39f4c6e487b400",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1e2657dbdd5a02bd624d98a281e100fe9ab9b126",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/index.ts"
+    },
+    {
+      "integrity": "sha1:959a0b9fff118f00f0184a1d7e07a0226d27a961",
+      "path": "frontend/src/app/domains/admin/apps/o-auth/client/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

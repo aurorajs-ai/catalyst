@@ -4,7 +4,7 @@
 > **cómo se relacionan entre sí**. Para el mapa de orientación del catálogo (qué
 > es, dónde vive cada pieza, tabla de comandos), ver el
 > [`README.md`](./README.md); para el procedimiento de añadir, derogar o
-> modificar reglas, [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
+> modificar reglas, [`.claude/skills/catalyst-business-rules-guard/references/workflow.md`](../../.claude/skills/catalyst-business-rules-guard/references/workflow.md).
 > Para migración a otros repos, ver [`MIGRATION.md`](./MIGRATION.md).
 
 ---
@@ -17,7 +17,7 @@
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  Developer/IA edita .md  ─┐                                                 │
-│  /opsx:propose            ├──►  Catálogo (cliter/<bc>/business-rules/)      │
+│  /openspec-propose        ├──►  Catálogo (blueprint/<bc>/business-rules/)      │
 │  /business-rules:document ─┘                                                │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -61,10 +61,10 @@
 
 ### 1. Catálogo (los `.md`)
 
-**Ubicación**: `cliter/<bounded-context>/business-rules/<aggregate>.md`.
+**Ubicación**: `blueprint/<bounded-context>/business-rules/<aggregate>.md`.
 
-**Por qué ahí**: cohesión con `cliter/<bc>/CONTEXT.md` y los `*.aurora.yaml`.
-Toda la "fuente de verdad del dominio" vive en `cliter/`; las reglas
+**Por qué ahí**: cohesión con `blueprint/<bc>/CONTEXT.md` y los `*.module.yaml`.
+Toda la "fuente de verdad del dominio" vive en `blueprint/`; las reglas
 pertenecen ahí. **Nunca** bajo `openspec/`, `docs/business-rules/<bc>/`, ni
 `backend/`.
 
@@ -74,7 +74,7 @@ hermanas del mismo agregado.
 
 **Contenido**: frontmatter file-level (BC, agregados, paths, keywords) +
 body con secciones `## BR-<ID> — <título>`. Detalle exhaustivo del formato
-en [`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
+en [`.claude/skills/catalyst-business-rules-guard/references/format.md`](../../.claude/skills/catalyst-business-rules-guard/references/format.md).
 
 ---
 
@@ -102,7 +102,7 @@ con secciones; un parser markdown + sets de validación es más natural.
 
 ### 3. Índice consolidado (`business-rules-index.json`)
 
-**Ubicación**: `cliter/business-rules-index.json`.
+**Ubicación**: `blueprint/business-rules-index.json`.
 
 **Generado por**: `scripts/business-rules/generate-index.ts`.
 
@@ -121,9 +121,9 @@ con secciones; un parser markdown + sets de validación es más natural.
     "BR-PROD-HEADER-001": {
       "id": "BR-PROD-HEADER-001",
       "title": "Cascada de IN_PROGRESS al crear el primer evento",
-      "filePath": "cliter/production-planning/business-rules/production-order-header.md",
-      "bounded_contexts": ["production-planning"],
-      "aggregates": ["production-planning/production-order-header", ...],
+      "filePath": "blueprint/hub/business-rules/app.md",
+      "bounded_contexts": ["hub"],
+      "aggregates": ["hub/app", ...],
       "paths": ["backend/src/@app/...", "frontend/src/...", ...],
       "keywords": ["production order header", "cabecera de orden", ...],
       "type": "cascade",
@@ -134,7 +134,7 @@ con secciones; un parser markdown + sets de validación es más natural.
     ...
   },
   "byBoundedContext": {           // ← lookup por BC (incluye cross-BC)
-    "production-planning": ["BR-PROD-HEADER-001", "BR-PROD-HEADER-002", ...]
+    "hub": ["BR-PROD-HEADER-001", "BR-PROD-HEADER-002", ...]
   },
   "byAggregate": { ... },         // ← lookup por agregado
   "byKeyword": { ... },           // ← lookup por keyword (lowercase)
@@ -157,7 +157,7 @@ con secciones; un parser markdown + sets de validación es más natural.
 
 - Manualmente con `pnpm br:generate`.
 - Automáticamente por la pre-commit hook si hay cambios staged en
-  `cliter/<bc>/business-rules/*.md`.
+  `blueprint/<bc>/business-rules/*.md`.
 - Por el workflow GHA `business-rules-check.yml` en cada PR (regenera y
   hace `git diff` para detectar olvidos).
 - Por el slash command `/business-rules:audit`, que invoca `audit.ts` para
@@ -194,7 +194,7 @@ sobrescriben.
 | Script | Responsabilidad | Invocado por |
 |---|---|---|
 | `types.ts` | Interfaces compartidas (`ParsedRule`, `IndexedRule`, `CatalogIndex`, etc.). | Todos los demás. |
-| `parse-catalog.ts` | Walks `cliter/*/business-rules/*.md`, parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
+| `parse-catalog.ts` | Walks `blueprint/*/business-rules/*.md`, parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
 | `generate-index.ts` | Construye `business-rules-index.json` + `INDEX.md` desde el output de parse-catalog. Falla en IDs duplicados o frontmatter inválido. | `pnpm br:generate`, pre-commit, CI. |
 | `validate-catalog.ts` | Valida frontmatter contra `_schema.json` (Ajv), IDs únicos, metadata válida (Estado/Severidad ∈ sets legales), paths de `Implementa` (warnings si no existen). | `pnpm br:validate`, CI. |
 | `validate-citations.ts` | Recorre `backend/src/` y `frontend/src/` con fast-glob buscando `@rule BR-...`, cruza con índice. Reporta huérfanas (cita inexistente) y zombis (regla activa >30d sin citas). | `pnpm br:validate:citations`, audit. |
@@ -273,10 +273,10 @@ scripts pnpm son la ejecución real.
 
 ---
 
-### 8. Skill `business-rules-guard` (`.claude/skills/business-rules-guard/`)
+### 8. Skill `catalyst-business-rules-guard` (`.claude/skills/catalyst-business-rules-guard/`)
 
 ```
-.claude/skills/business-rules-guard/
+.claude/skills/catalyst-business-rules-guard/
 ├── SKILL.md                ← entry point, frontmatter con auto_invoke
 └── references/
     ├── format.md           ← formato exhaustivo
@@ -286,7 +286,7 @@ scripts pnpm son la ejecución real.
 
 **Cómo se invoca**: NO la invocan los slash commands. Claude la auto-carga
 cuando detecta los keywords del frontmatter `auto_invoke` (BR-XXX, business
-rules, /business-rules:*, modificar archivos bajo `cliter/<bc>/business-rules/`,
+rules, /business-rules:*, modificar archivos bajo `blueprint/<bc>/business-rules/`,
 etc.).
 
 **Qué aporta**: contexto continuo sobre el sistema (anti-patterns, decisiones,
@@ -304,7 +304,7 @@ explícitamente.
 #### `SessionStart` — `generate-skills-index.ts`
 
 > Pre-existente en el proyecto. No es del sistema de business rules pero
-> sí lo afecta: cuando creamos la skill `business-rules-guard` y los
+> sí lo afecta: cuando creamos la skill `catalyst-business-rules-guard` y los
 > slash commands, este hook actualiza el índice del CLAUDE.md raíz para
 > que Claude los vea.
 
@@ -318,7 +318,7 @@ explícitamente.
 
 1. Lee el prompt del JSON que Claude Code le pasa por stdin.
 2. Localiza la raíz del repo (busca `package.json` con `name: aurora`).
-3. Carga `cliter/business-rules-index.json`. Si no existe, exit silencioso.
+3. Carga `blueprint/business-rules-index.json`. Si no existe, exit silencioso.
 4. Para cada regla activa o propuesta, calcula un **score de relevancia**:
    - Mención explícita del ID en el prompt: `+50`.
    - Nombre del agregado en el prompt: `+10`.
@@ -347,7 +347,7 @@ inyección automática.
 
 **Ubicación**: `.husky/pre-commit`.
 
-**Qué hace**: detecta cambios staged en `cliter/<bc>/business-rules/*.md`
+**Qué hace**: detecta cambios staged en `blueprint/<bc>/business-rules/*.md`
 y, si hay alguno, ejecuta dos pasos en orden:
 
 1. **`pnpm br:generate`**: regenera el índice (`business-rules-index.json` +
@@ -377,7 +377,7 @@ problemático para corregir antes del commit.
 **Ubicación**: `.github/workflows/business-rules-check.yml`.
 
 **Trigger**: push a main + pull_request con paths que toquen
-`cliter/**/business-rules/**`, `cliter/business-rules-index.json`,
+`blueprint/**/business-rules/**`, `blueprint/business-rules-index.json`,
 `docs/business-rules/**`, `scripts/business-rules/**`, o el propio
 workflow.
 
@@ -387,14 +387,14 @@ workflow.
 2. `pnpm install --frozen-lockfile`.
 3. **Validate catalog**: `pnpm br:validate`. Falla en errores estructurales.
 4. **Verify index in sync**: `pnpm br:generate` + `git diff --quiet`
-   contra `cliter/business-rules-index.json` y `docs/business-rules/INDEX.md`.
+   contra `blueprint/business-rules-index.json` y `docs/business-rules/INDEX.md`.
    Falla si hay drift (alguien editó un .md y no committeó el índice
    regenerado — pero en teoría la pre-commit hook lo previene).
 5. **Validate citations**: `pnpm br:validate:citations || true`. Advisory
    (no bloquea el job).
 
 **Naturaleza**: estructural-only. La detección de contradicciones semánticas
-queda fuera del CI: se hace **preventivamente** en `/opsx:propose` (vía
+queda fuera del CI: se hace **preventivamente** en `/openspec-propose` (vía
 `openspec/config.yaml`) cuando se proponen cambios, y **on-demand** pidiendo
 a Claude Code que razone sobre el catálogo cuando proceda.
 
@@ -406,7 +406,7 @@ El sistema **no incluye un componente automatizado** (cron, routine,
 GHA con SDK) para detección de contradicciones latentes entre reglas.
 La cobertura se hace en dos planos sin infraestructura externa:
 
-1. **Detección preventiva** (en `/opsx:propose` vía `openspec/config.yaml`):
+1. **Detección preventiva** (en `/openspec-propose` vía `openspec/config.yaml`):
    Claude consulta el catálogo y detecta conflictos ANTES de archivar el
    cambio. Es la red principal.
 
@@ -464,11 +464,14 @@ gestionado por OpenSpec CLI y `openspec update` puede regenerarlo.
   halt en conflictos, etc.
 - **`rules.design`** (2): referencias por ID en cambios no triviales.
 - **`rules.specs`** (2): citar IDs cuando spec codifica regla conocida.
-- **`rules.tasks`** (2): incluir `/business-rules:promote` final si hay
-  cambios; la tarea de implementación que toca una regla incluye su cita
-  `@rule` (nunca una tarea aparte).
+- **`rules.tasks`**: la tarea de implementación que toca una regla incluye su cita
+  `@rule` (nunca una tarea aparte). El promote no es una tarea: va en
+  `operations.archive.guidance`.
+- **`operations.archive.guidance`**: tras archivar, ejecutar
+  `/business-rules:promote` si el proposal declara cambios de reglas, y anotar
+  el resultado (ids promovidos o `sin cambios`) en la tarea de Backlog del cambio.
 
-**Cómo se materializa**: cuando Claude ejecuta `/opsx:propose`, llama a
+**Cómo se materializa**: cuando Claude ejecuta `/openspec-propose`, llama a
 `openspec instructions <artifact> --json`. La respuesta incluye nuestro
 `context` y `rules` mezclados con los del schema de OpenSpec. Claude los
 trata como constraints al escribir el artefacto.
@@ -491,7 +494,7 @@ generado por `.claude/scripts/generate-skills-index.ts`.
 - Dónde vive el catálogo y para qué sirve.
 - Que las reglas son **memoria + detector**, no enforcement.
 - Que el código que implementa o cambia una regla la cita con `@rule`.
-- Que tras `/opsx:archive` debe sugerir `/business-rules:promote`.
+- Que tras `/openspec-archive-change` se ejecuta `/business-rules:promote` (lo pide `operations.archive.guidance`, no una tarea de `tasks.md`).
 - Que la mezcla de idiomas es deliberada — **do NOT harmonize**.
 
 **Por qué importa**: CLAUDE.md se carga en cada sesión. Es la primera línea
@@ -504,7 +507,7 @@ de defensa contra que Claude se invente convenciones distintas o
 
 > Esta sección describe **escenarios E2E** del sistema. Los escenarios A y B coinciden con
 > los **Workflows A y B** documentados en
-> [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md) (acciones sobre el catálogo); el
+> [`.claude/skills/catalyst-business-rules-guard/references/workflow.md`](../../.claude/skills/catalyst-business-rules-guard/references/workflow.md) (acciones sobre el catálogo); el
 > escenario D es una manifestación del Workflow C. Los escenarios C y E son casos de uso
 > operativos (consulta, audit) que no se asocian a un workflow de modificación del catálogo.
 
@@ -513,12 +516,12 @@ de defensa contra que Claude se invente convenciones distintas o
 ```
 Developer/IA
    │
-   │  /opsx:propose "soporte puede borrar cualquier evento"
+   │  /openspec-propose "soporte puede borrar cualquier evento"
    ▼
 openspec/config.yaml inyecta context + rules
    │
    │  IA al escribir proposal.md:
-   │   1. Identifica BCs candidatos (production-planning, iam)
+   │   1. Identifica BCs candidatos (hub, iam)
    │   2. Carga reglas relevantes del índice
    │   3. Pregunta a sí misma: ¿hay conflicto?
    │   4. Si hay, halt y pregunta al user (a/b/c)
@@ -526,8 +529,8 @@ openspec/config.yaml inyecta context + rules
    ▼
 proposal.md generado con sección rule actions
    │
-   │  /opsx:apply (implementa código)
-   │  /opsx:archive <name> (mueve a archive/)
+   │  /openspec-apply-change (implementa código)
+   │  /openspec-archive-change <name> (mueve a archive/)
    ▼
 Developer ejecuta /business-rules:promote
    │
@@ -557,12 +560,12 @@ INDEX.md y JSON index al día.
 ```
 Developer
    │
-   │  /business-rules:document production-planning/<aggregate>
+   │  /business-rules:document hub/<aggregate>
    ▼
 document.ts:
-   1. Valida que <aggregate>.aurora.yaml existe
+   1. Valida que <aggregate>.module.yaml existe
    2. Lista archivos de dominio relevantes
-   3. Crea scaffold cliter/<bc>/business-rules/<aggregate>.md
+   3. Crea scaffold blueprint/<bc>/business-rules/<aggregate>.md
    4. Imprime guidance
    │
 IA + dev sesión interactiva:
@@ -603,7 +606,7 @@ Cliente recibe explicación con referencia "según BR-PROD-HEADER-002, ..."
 ```
 Developer detecta que BR-PROD-EVENT-005 ya no refleja la realidad
    │
-   │  Edita cliter/production-planning/business-rules/<agg>.md:
+   │  Edita blueprint/hub/business-rules/<agg>.md:
    │   1. Cambia Estado a `derogated`
    │   2. Añade sección ### Derogación con fecha + razón
    │   3. Crea nueva regla BR-PROD-EVENT-XXX (siguiente seq) con la nueva semántica
@@ -627,7 +630,7 @@ Estructural + Semántico — desde Claude Code (developer):
   /business-rules:audit
     1. npx tsx scripts/business-rules/audit.ts    ← parte estructural (4 secciones)
     2. Claude continúa la sesión:                 ← parte semántica (sección E)
-       - Lee cliter/business-rules-index.json
+       - Lee blueprint/business-rules-index.json
        - Empareja reglas que comparten BC/aggregate/keyword
        - Lee el body de cada par desde filePath
        - Clasifica: contradiction | extension | orthogonal | needs-review
@@ -656,7 +659,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 │       ├── _schema.json                                 ← JSON Schema del frontmatter
 │       └── INDEX.md                                     ← navegación humana (generado)
 │
-├── cliter/
+├── blueprint/
 │   └── business-rules-index.json                        ← índice consolidado (generado)
 │
 ├── scripts/
@@ -682,7 +685,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 │   │       ├── audit.md                                 ← /business-rules:audit
 │   │       └── check.md                                 ← /business-rules:check
 │   └── skills/
-│       └── business-rules-guard/
+│       └── catalyst-business-rules-guard/
 │           ├── SKILL.md                                 ← entry + 10 anti-patterns
 │           └── references/
 │               ├── format.md                            ← formato exhaustivo
@@ -716,7 +719,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 **Archivos artefacto generados** (no editar a mano):
 
-- `cliter/business-rules-index.json`
+- `blueprint/business-rules-index.json`
 - `docs/business-rules/INDEX.md`
 - El bloque entre `<!-- SKILLS-INDEX-START/END -->` en `CLAUDE.md`.
 
@@ -727,7 +730,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 **Día a día**:
 
 - Cualquier cambio que toque dominio sigue el Workflow A (vía OpenSpec; ver
-  `.claude/skills/business-rules-guard/references/workflow.md` o el escenario A
+  `.claude/skills/catalyst-business-rules-guard/references/workflow.md` o el escenario A
   más arriba).
 - La pre-commit hook mantiene el índice sincronizado y valida estructura.
 - El CI estructural valida cada PR.
@@ -748,7 +751,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 **Cuando se añade un BC nuevo al proyecto**:
 
-- Crear `cliter/<bc>/business-rules/<aggregate>.md` cuando aparezca la
+- Crear `blueprint/<bc>/business-rules/<aggregate>.md` cuando aparezca la
   primera regla. No es necesario antes.
 - Actualizar las keywords de las reglas que lo referencien (si aplica).
 
@@ -765,14 +768,14 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 | Decisión | Documento que la registra |
 |---|---|
-| Catálogo en `cliter/<bc>/business-rules/`, no `docs/` | `openspec/changes/add-business-rules-system/design.md` Decision 1 |
+| Catálogo en `blueprint/<bc>/business-rules/`, no `docs/` | `openspec/changes/add-business-rules-system/design.md` Decision 1 |
 | Una regla = un archivo, cross-aggregate via apuntadores | Decision 2 |
 | Frontmatter en plural (`bounded_contexts`, `aggregates`) | spec `business-rules-catalog/spec.md` |
 | IDs en MAYÚSCULAS, frontmatter en kebab-minúsculas | Decision 4 |
 | Mezcla deliberada de idiomas (no harmonize) | Decision 5 |
 | Detección de conflictos por IA semántica, no tests negativos | Decision 6 |
 | Integración OpenSpec via `config.yaml`, no wrappers | Decision 7 |
-| `:promote` separado de `/opsx:archive`, no wrapper | Decision 8 |
+| `:promote` separado de `/openspec-archive-change`, no wrapper | Decision 8 |
 | Reglas POST-implementación, no precondición | Decision 9 |
 | Detección semántica integrada en `/business-rules:audit` (script + LLM continuation), sin componente automatizado | Decision 12 |
 

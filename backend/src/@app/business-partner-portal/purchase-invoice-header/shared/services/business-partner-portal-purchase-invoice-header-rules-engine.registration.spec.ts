@@ -203,7 +203,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       expect(codes).not.toContain('STATE');
     });
 
-    it('declares exactly DELETE, APPROVE, HOLD, REVIEW and FORWARD_PDF and no stateMachine binding, so the engine offers no MOVE_TO_STATE', async () => {
+    it('declares exactly DELETE, APPROVE, HOLD, REVIEW and FORWARD_PDF and no stateMachines binding, so the engine offers no MOVE_TO_STATE', async () => {
       const declaration = await declared();
 
       expect(declaration.actions.map((a) => a.code).sort()).toEqual([
@@ -213,7 +213,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         'HOLD',
         'REVIEW',
       ]);
-      expect(declaration.stateMachine).toBeUndefined();
+      expect(declaration.stateMachines).toBeUndefined();
     });
   });
 
@@ -363,10 +363,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
       expect(stateReader.findStateByCode).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
         'APPROVED',
       );
       expect(transitioner.transition).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
         INVOICE_ID,
         'state-processing',
         'state-approved',
@@ -431,10 +433,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
       expect(stateReader.findStateByCode).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
         'BLOCKED',
       );
       expect(transitioner.transition).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
         INVOICE_ID,
         'state-processing',
         'state-blocked',
@@ -496,6 +500,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
       expect(transitioner.transition).toHaveBeenCalledWith(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
         INVOICE_ID,
         'state-processing',
         'state-in-review',
@@ -544,11 +549,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
 
     beforeEach(() => {
       stateReader.findStateByCode.mockImplementation(
-        async (_type: string, code: string) => states[code],
+        async (_type: string, _field: string, code: string) => states[code],
       );
       // The machine knows only the edges out of PROCESSING; a write moves the persisted state.
       transitioner.transition.mockImplementation(
-        async (_type: string, _id: string, fromStateId: string, toStateId: string) => {
+        async (
+          _type: string,
+          _field: string,
+          _id: string,
+          fromStateId: string,
+          toStateId: string,
+        ) => {
           const from = stored.state as { code: string };
           const to = Object.values(states).find(({ id }) => id === toStateId)!;
           if (fromStateId !== 'state-processing' && !edges.has(`${from.code}>${to.code}`)) {

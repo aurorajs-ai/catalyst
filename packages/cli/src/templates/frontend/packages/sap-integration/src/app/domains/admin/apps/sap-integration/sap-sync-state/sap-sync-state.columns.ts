@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-sync-state.aurora.yaml
+ * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
 import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       label: () => translator?.translate('sap-integration.sap-sync-state.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -33,6 +34,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -46,6 +48,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -58,6 +61,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
         translator?.translate('sap-integration.sap-sync-state.LastSyncAt') ?? 'LastSyncAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
@@ -69,6 +73,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
         translator?.translate('sap-integration.sap-sync-state.ProcessedCount') ?? 'ProcessedCount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -80,6 +85,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
         translator?.translate('sap-integration.sap-sync-state.FailedCount') ?? 'FailedCount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

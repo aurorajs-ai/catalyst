@@ -34,7 +34,7 @@ The archive memo is the canonical, time-bound location for:
 - Rollback hints specific to the change.
 - Pointers to follow-up work that the change deferred.
 
-Archive memos MAY be created at any point during the change's lifecycle (proposal, design, apply) but MUST be finalized before `/opsx:archive` is invoked.
+Archive memos MAY be created at any point during the change's lifecycle (proposal, design, apply) but MUST be finalized before the archive workflow (`/openspec-archive-change`) is invoked.
 
 #### Scenario: A change introduces a regen-triggering template edit
 
@@ -100,7 +100,7 @@ from the other home; it is never copied.
 
 ### Requirement: Rule format documentation has exactly one home
 
-The format of a rule file — frontmatter fields, the canonical section template, the identifier convention, state and severity enums, cross-pointer conventions and cascade sections — SHALL be documented in exactly one file per catalog: `.claude/skills/business-rules-guard/references/format.md` for Business Rules and `.claude/skills/harness-rules-guard/references/format.md` for Harness Rules.
+The format of a rule file — frontmatter fields, the canonical section template, the identifier convention, state and severity enums, cross-pointer conventions and cascade sections — SHALL be documented in exactly one file per catalog: `.claude/skills/catalyst-business-rules-guard/references/format.md` for Business Rules and `.claude/skills/catalyst-harness-rules-guard/references/format.md` for Harness Rules.
 
 Any other document that needs to talk about rule format SHALL link to that file instead of restating
 it. In particular, `docs/<x>-rules/README.md` contains no format content and no procedure content:
@@ -197,7 +197,7 @@ heredoc, is not blocked.
 
 #### Scenario: The rule is added without touching hook logic
 
-- **WHEN** the new rule's `.md` is added under `cliter/harness-rules/` and `pnpm hr:generate` runs
+- **WHEN** the new rule's `.md` is added under `blueprint/harness-rules/` and `pnpm hr:generate` runs
 - **THEN** the content-guard enforces it from the index
 - **AND** no executable line under `.claude/hooks/` changes: the hook hardcodes no rule, so giving a
   rule blocking teeth is a catalog edit. A docstring there may still need correcting when it names

@@ -1,28 +1,56 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/procedure.aurora.yaml
+ * @source blueprint/tools/procedure.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
+import { getProcedureStandaloneColumns } from '../procedure.columns';
 import { PROCEDURE_DETAIL_CONFIG } from './procedure.detail-config';
 import { PROCEDURE_LIST_CONFIG } from './procedure.list-config';
-export const procedureListResolver: ResolveFn<DataTableData<ToolsProcedure>> = () => {
+export const procedureListResolver: ResolveFn<{
+  pagination: DataTableData<ToolsProcedure> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = PROCEDURE_LIST_CONFIG;
-  return queryPaginate<ToolsProcedure>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-    },
+  const columns = getProcedureStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'tools.procedure.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<ToolsProcedure>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const procedureNewResolver: ResolveFn<boolean> = () => {

@@ -27,7 +27,7 @@ ordinal: 209001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: los capítulos del manual declaran vídeos que nadie graba. Grabarlos a mano no escala y se desfasan con cada cambio de pantalla.
-Evidencia: cliter/tools/manual/es/key-value.md:33 solo tiene el marcador <!-- video: crear-una-clave-valor --> y nunca tuvo vídeo.
+Evidencia: blueprint/tools/manual/es/key-value.md:33 solo tiene el marcador <!-- video: crear-una-clave-valor --> y nunca tuvo vídeo.
 Hecho cuando: un script graba cada vídeo desde su fichero de pasos contra una base vacía, el compile sustituye el marcador por el vídeo y /manual:write y /manual:release lo ejecutan.
 
 Cambio OpenSpec: openspec/changes/add-in-app-user-manual (grupo 11 de tasks.md, diseño D12). Consentimiento de artefactos ya dado: dependencia playwright con Chromium, ffmpeg en la máquina que graba, scripts/manual/record.ts y pnpm manual:record, formato del fichero de pasos y cambio de contrato de compile.
@@ -39,7 +39,7 @@ Files to touch:
 - pnpm-lock.yaml
 - .gitignore
 - scripts/manual/
-- cliter/tools/manual/
+- blueprint/tools/manual/
 - .claude/skills/catalyst-user-manual/SKILL.md
 - .claude/commands/manual/
 - .claude/skills/REGISTRY.md
@@ -48,8 +48,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El fichero de pasos cliter/<bc>/manual/<lang>/videos/<slug>.yaml declara route, setup y steps (click, fill, select, expect por rol y etiqueta visible); un tipo de paso desconocido falla y nombra el fichero
-- [x] #2 pnpm manual:record <bc> [<lang>] graba cada vídeo en MP4 H.264 en cliter/<bc>/manual/media/<slug>.mp4, con una base vacía y un backend propio por vídeo y el setup fuera del vídeo
+- [x] #1 El fichero de pasos blueprint/<bc>/manual/<lang>/videos/<slug>.yaml declara route, setup y steps (click, fill, select, expect por rol y etiqueta visible); un tipo de paso desconocido falla y nombra el fichero
+- [x] #2 pnpm manual:record <bc> [<lang>] graba cada vídeo en MP4 H.264 en blueprint/<bc>/manual/media/<slug>.mp4, con una base vacía y un backend propio por vídeo y el setup fuera del vídeo
 - [x] #3 Un paso que falla detiene la grabación y nombra el vídeo y el paso
 - [x] #4 El compile cambia cada marcador por su <video autoplay muted loop playsinline>, copia el MP4 a frontend/public/manual/<bc>/ (en git-ignore) y falla si falta el MP4 o si un fichero de pasos no tiene marcador
 - [x] #5 El vídeo crear-una-clave-valor muestra solo datos de demostración y se reproduce en el panel de ayuda de /tools/key-value
@@ -69,7 +69,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (rama task/T-340, commits 0bf3a6d05, 8a00801a8, 353add969, 8f98e1e9b):
 - #1 scripts/manual/record.ts parseVideoSteps: route, setup y steps; click/fill/select/expect por role+name o label; un tipo o una propiedad desconocida falla y nombra el fichero y steps[i]. record.test.ts (17 tests).
-- #2 pnpm manual:record tools es grabó cliter/tools/manual/media/crear-una-clave-valor.mp4 (H.264, yuv420p, 1280x720, 7,16 s) con una base aurora_manual_* vacía y un backend propio; el setup corre en un contexto sin vídeo. Puerto fijo 9480 reutilizado en serie (el frontend fija el puerto en el build). Redis propio (REDIS_DB=15) desde 353add969; grabación repetida con éxito.
+- #2 pnpm manual:record tools es grabó blueprint/tools/manual/media/crear-una-clave-valor.mp4 (H.264, yuv420p, 1280x720, 7,16 s) con una base aurora_manual_* vacía y un backend propio; el setup corre en un contexto sin vídeo. Puerto fijo 9480 reutilizado en serie (el frontend fija el puerto en el build). Redis propio (REDIS_DB=15) desde 353add969; grabación repetida con éxito.
 - #3 runSteps envuelve cada paso con stepFailureMessage (vídeo + paso); test en record.test.ts.
 - #4 compile.ts: marcador -> <video ... autoplay muted loop playsinline>, copia a frontend/public/manual/<bc>/ (en .gitignore), falla sin MP4 o con fichero de pasos sin marcador. 4 tests en compile.test.ts.
 - #5 Fotogramas revisados: solo el valor inventado demo.mensaje.bienvenida más las filas por defecto que siembra cualquier instalación nueva (aceptado). En el panel de ayuda de /tools/key-value el <video> llega a readyState 4 y currentTime avanza.

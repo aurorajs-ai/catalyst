@@ -174,7 +174,7 @@ export function extractSection(body: string, heading: string): string | null {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-const IMPLEMENTA_PATH = /`(backend|frontend|cliter|scripts|docs)\/[^`]+`/g;
+const IMPLEMENTA_PATH = /`(backend|frontend|blueprint|scripts|docs)\/[^`]+`/g;
 
 export function validateImplementaPaths(parsed: ParsedFile[], repoRoot: string): Issue[] {
   const warnings: Issue[] = [];

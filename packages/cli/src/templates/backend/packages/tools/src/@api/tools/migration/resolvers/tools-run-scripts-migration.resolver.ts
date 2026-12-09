@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 import { ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
 import { ToolsRunScriptsMigrationHandler } from '@app/tools/migration/index.js';

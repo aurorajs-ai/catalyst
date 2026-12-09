@@ -5,7 +5,7 @@
  * `ReportQueryBuilder` and `ReportPreflightService`.
  *
  * Credentials are read from environment variables (documented in
- * `cliter/reporting/CONTEXT.md`):
+ * `blueprint/reporting/CONTEXT.md`):
  *   REPORTS_DATABASE_USER     — read-only PostgreSQL role name
  *   REPORTS_DATABASE_PASSWORD — password for that role (managed via SOPS)
  *   REPORTS_DATABASE_HOST     — database host (falls back to DATABASE_HOST)

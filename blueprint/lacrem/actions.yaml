@@ -1,0 +1,4 @@
+- id: open-shipments
+  route: /lacrem/shipment
+  kind: open
+  label: { es: Abrir los envíos, en: Open the shipments }

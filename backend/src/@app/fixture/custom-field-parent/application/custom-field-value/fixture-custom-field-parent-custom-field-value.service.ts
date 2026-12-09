@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  *
  * Binds this module's entityType ("FixtureCustomFieldParent") to `tools`' custom-field value
  * store. Validation lives in `tools`, behind the port, so the form path and any other bounded

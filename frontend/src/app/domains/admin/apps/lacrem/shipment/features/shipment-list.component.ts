@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  *
  * MANUALLY MAINTAINED — codegen drift fix.
  * Se ha eliminado a mano la UI/handlers de borrado: el template generado usa
  * `shipmentToDelete()?.name`, pero LacremShipment NO tiene campo `name` (rompía el build), y
  * además `delete` está excluido en backend (log write-once). El generador asume que todo
  * agregado tiene `name`. ⚠️ Un `catalyst generate front --force` RE-ROMPE esto.
- * Detalle: `cliter/lacrem/CONTEXT.md` (bullet "Drift de codegen (frontend)").
+ * Detalle: `blueprint/lacrem/CONTEXT.md` (bullet "Drift de codegen (frontend)").
  *
  * MANUALLY MAINTAINED — creación deshabilitada (log write-once). Acción "Ver" en lugar de
  * "Editar". Diálogo de detalle read-only: sin botón Guardar, sin submit.
@@ -15,8 +15,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -32,8 +34,10 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -54,6 +58,7 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -69,7 +74,10 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
       *transloco="let t; scope: 'lacrem'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="lacrem.shipment.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideAlarmCheck"
@@ -81,17 +89,29 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="lacrem.shipment.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -106,7 +126,7 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('lacrem.shipment.NoShipmentsFound')"
       />
 
@@ -117,6 +137,7 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -153,6 +174,13 @@ export default class ShipmentListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'lacrem.shipment.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<LacremShipment> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly dialogOpen = signal(false);
   readonly dialogInitial = signal<LacremShipment | null>(null);
 
@@ -200,12 +228,21 @@ export default class ShipmentListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<LacremShipment> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

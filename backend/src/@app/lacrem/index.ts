@@ -6,7 +6,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem
+ * @source blueprint/lacrem
  */
 export const LacremHandlers = [...LacremShipmentHandlers];
 export const LacremServices = [...LacremShipmentServices];

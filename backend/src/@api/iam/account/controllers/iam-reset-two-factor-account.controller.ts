@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamResetTwoFactorAccountDto } from '@api/iam/account/index.js';
 import { IamResetTwoFactorAccountHandler } from '@app/iam/account/index.js';

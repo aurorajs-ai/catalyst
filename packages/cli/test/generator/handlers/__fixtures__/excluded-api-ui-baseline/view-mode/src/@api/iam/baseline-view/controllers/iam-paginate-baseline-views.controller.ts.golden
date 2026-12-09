@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamPaginateBaselineViewsHandler } from '@app/iam/baseline-view/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';

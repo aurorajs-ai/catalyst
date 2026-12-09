@@ -4,7 +4,7 @@ TDD is ACTIVE for every hand-written change (red → green → refactor): write 
 
 ## 1. Schema: source_registry latency column (schema-first, then regen)
 
-- [x] 1.1 Add `lastLatencyMs` (`type: int`, `nullable: true`, description per design D3) to `cliter/gap-finder/source-registry.aurora.yaml` using the `catalyst-schema` conventions.
+- [x] 1.1 Add `lastLatencyMs` (`type: int`, `nullable: true`, description per design D3) to `blueprint/gap-finder/source-registry.aurora.yaml` using the `catalyst-schema` conventions.
 - [x] 1.2 Regenerate the `source-registry` module (`catalyst generate` for the aggregate) and reconcile `.origin`; confirm the two seeders and any MANUALLY MAINTAINED blocks survive the regen. Regenerate `@api/graphql` types so `lastLatencyMs` is on `GapFinderSourceRegistry`.
 
 ## 2. Real adapter healthchecks (backend, TDD)

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { AutomationStateMachineHistoryDto } from '@api/automation/state-machine-history/index.js';
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
@@ -89,7 +89,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
+      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. When a supplier is assigned and the invoice has none, it takes the purchases fiscal position of the supplier master (when the master has one); a fiscal position already on the invoice is never replaced by the copy. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
     example: '4c621470-d105-5248-9c38-634589aa4ef3',
   })
   fiscalPositionId?: string;
@@ -117,42 +117,42 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'First address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'First address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, the whole address is overwritten with that address of the master (the primary one if several, otherwise the first by creation order), so an empty master field empties this one. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierAddressLine1?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Second address line of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Second address line of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the second line of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierAddressLine2?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'City of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'City of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the city of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierCity?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Postal code of the supplier as printed on the invoice. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Postal code of the supplier. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the postal code of that address of the master (NULL if the master has none), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierPostalCode?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Province, state or region of the supplier as printed on the invoice, as free text. Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'Province, state or region of the supplier, as free text. The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the name of the level 2 administrative area of that address of the master, or the name of its level 1 area when it has no level 2 (NULL if it has neither), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierProvince?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Read by the OCR extraction and never overwritten by the supplier master data copy. NULL when not captured.',
+      'ISO 3166-1 alpha-2 country code of the supplier (e.g., ES, DE, MX). The extraction stores it as printed on the invoice; when a supplier with an active BILLING address is assigned, it is overwritten with the alpha-2 code of the country of that address of the master (NULL if the address has no country), as part of the whole-address copy. A supplier without an active BILLING address leaves the printed value as it is. Copy frozen at that moment, not synchronized with the supplier master afterwards. NULL when not captured.',
   })
   supplierCountryCode?: string;
 
@@ -166,7 +166,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      "Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id. Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
+      "Tax identification number of the receiving company. The extraction stores it as printed on the invoice; when a legal entity is assigned it is overwritten with the master's tax id, unless the master has none (the printed value is then kept). Copy frozen at that moment, not synchronized with the legal entity master afterwards. legalEntityId stays as the reference to the master record. NULL when not captured.",
   })
   legalEntityTin?: string;
 
@@ -213,11 +213,32 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   state?: WrapperType<AutomationStateMachineStateDto>;
 
   @ApiProperty({
+    type: String,
+    description:
+      'Accounting state of the invoice in the ERP (pending, posted, paid or cancelled), the current state of a second state machine of the same entity, declared without a foreign key constraint like stateId. It is a different dimension from stateId: the portal workflow ends at ARCHIVED, and what happens to the invoice afterwards is reported by the ERP. NULL means the ERP has not reported yet. readOnly: no generic create or update can write it, only the report-erp-status operation moves it through the state machine port, inside the transaction that writes the history row.',
+    example: '9ffd10cc-151f-59ca-b1d6-e963a99ddb4f',
+  })
+  erpStatusId?: string;
+
+  @ApiProperty({
+    type: () => AutomationStateMachineStateDto,
+    description: 'AutomationStateMachineState [input here api field description]',
+  })
+  erpStatus?: WrapperType<AutomationStateMachineStateDto>;
+
+  @ApiProperty({
     type: Boolean,
     description:
       'True once a user forced the invoice out of the DUPLICATE state through the force-duplicate operation, confirming that the supplier tax id plus supplier invoice number it shares with another invoice is not a real duplicate. While it is true the duplicate check of the identification pipeline skips the invoice, otherwise forcing it back to EXTRACTED would send it to DUPLICATE again. readOnly: no generic create or update can write it, only the force-duplicate operation sets it. Defaults to false.',
   })
   isDuplicateForced: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True once a person accepted the review of an invoice the extraction found doubtful, closing the doubt for good. While it is false and the source document is classified DOUBTFUL the invoice is doubtful: it always ends in IN_REVIEW with DOUBTFUL_DOCUMENT and is never resolved by the business rules table. With it true, no later return to the flow asks for the doubt review again or puts DOUBTFUL_DOCUMENT back. readOnly: no generic create or update can write it, only the accept-review operation sets it, in the same movement that leaves IN_REVIEW. Defaults to false.',
+  })
+  isDoubtResolved: boolean;
 
   @ApiProperty({
     type: Array,
@@ -236,14 +257,14 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Number,
     description:
-      'Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.',
+      'Taxable base of the invoice, after any discount or commission: the sum of the net amount (positionTotal) of the lines that carry no pass-through tax. A global discount or commission is a line of its own with a negative amount, so it lowers this sum; the header has no discount field. Calculated by the server in the review (the client never sends it) and, on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Base for the tax calculations. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   subtotal: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status.',
+      'Total tax amount on the invoice (VAT, sales tax, etc.). Sum of all taxes from invoice lines. Stored in the invoice currency. Required field, defaults to 0.00. Used for tax recovery/deduction, accounting entries, and financial reporting. Tax treatment depends on applicable regulations and company tax status. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   taxAmount: number;
 
@@ -257,21 +278,14 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Number,
     description:
-      'Total discount amount applied by the supplier. Can include line-level discounts and invoice-level discounts (early payment, volume, promotional). Stored in the invoice currency. Required field, defaults to 0.00. Reduces the total amount owed to supplier. Important for cost analysis and supplier performance evaluation.',
-  })
-  discountAmount: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Final total amount owed to the supplier. Calculated as: subtotal + taxAmount - discountAmount. Stored in the invoice currency. Required field, defaults to 0.00. This is the amount we must pay. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting.',
+      'Total the invoice charges, which is the amount we must pay: subtotal + taxAmount, where taxAmount adds each tax breakdown row with its sign (a credit line contributes negatively and its withholding positively) and a pass-through row adds its base as is. A discount or commission is already a negative line inside subtotal and its tax, so nothing else is subtracted. Calculated by the server in the review; on extraction, read from the document. Stored in the invoice currency. Required field, defaults to 0.00. Used in accounts payable, payment processing, cash flow planning, and expense reporting. Indexed for filtering and sorting. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   totalAmount: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking.',
+      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking. Stored in cents.',
   })
   paidAmount: number;
 
@@ -362,7 +376,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: Object,
     description:
-      "Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[] } in Aurora field names (each position carries its taxes). Each of those rows (the header, every position, every position tax and every tax breakdown) also carries a sibling `confidence` object with one key per value of the row: the OCR confidence (0 to 1) of a value copied from the OCR, or null when the OCR gave none or the value was computed, deduced or set without reading it. `extraFields` lists the extra fields the OCR returned, each as { name (the custom field key), value as read, confidence as given by the provider }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. A value the second extraction step replaces is updated here with a null confidence, since a model answer is not an OCR confidence, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw OCR response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's. NULL for invoices extracted before this column existed or not created by the pipeline.",
+      "Structured snapshot of what the extraction pipeline read from the document, with the shape { header, positions[], taxBreakdowns[], extraFields[], doubt, readings[], stepTwo } in Aurora field names (each position carries its taxes). It carries no confidence of any kind. `extraFields` lists the extra fields the model returned, each as { name (the custom field key), value as read }, an empty list when there were none; it is absent from snapshots written before it existed, which read as having no step 1 value for any custom field. `doubt` is { reasons[], review }: `reasons` are the doubts the extraction found (MODEL_NEEDS_REVIEW, KEY_FIELD_MISSING, TOTALS_MISMATCH and, after step 2, OPERATION_INVALID and NOT_RECONCILED) and `review` is null until step 2 reviews a doubtful invoice, then holds its actions, whether it reconciled and why a person still has to look. `readings` has one entry per model reading { step, model, promptVersion, replacedFields }: the first one is step 1. `stepTwo` is { requested[] }: the profile field requests the successful step 2 runs made, each as { scope, origin, code, dictionaryContext, profileContext, admittedValues }, so a later run asks the model only for a request that is not in the list; it is absent until a run asks a profile field. A value the second extraction step replaces is updated here, and a header custom field it fills gets a new `extraFields` entry. Written only by the pipeline, in the same transaction that creates the invoice and by the later pipeline steps, and never by the human review (readOnly: no generic create or update can write it). It is a deliberate snapshot: it is never synchronized with later edits, so it keeps what was read after the reviewer corrects the invoice. Distinct from supplier-document.ocrData, the write-once raw model response, and from meta, the fallback for non-standard fields. The review screen reads it to compare the tax identification number read with the supplier master's and to show the doubt. NULL for invoices extracted before this column existed or not created by the pipeline.",
   })
   extractedData?: any;
 

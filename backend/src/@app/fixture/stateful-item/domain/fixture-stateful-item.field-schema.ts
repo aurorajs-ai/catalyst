@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FixtureStatefulItem, derived from cliter/fixture/stateful-item.aurora.yaml.
+ * Field schema for FixtureStatefulItem, derived from blueprint/fixture/stateful-item.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FixtureStatefulItemFieldSchema: FieldSchema[] = [

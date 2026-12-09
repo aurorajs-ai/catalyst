@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report-favorite.aurora.yaml
+ * @source blueprint/reporting/report-favorite.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 

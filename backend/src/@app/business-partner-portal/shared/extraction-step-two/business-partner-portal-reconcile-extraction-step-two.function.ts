@@ -15,10 +15,13 @@ import {
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_OUTCOME as OUTCOME,
   type BusinessPartnerPortalExtractionStepTwoDroppedLine,
+  type BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown,
   type BusinessPartnerPortalExtractionStepTwoFieldRead,
   type BusinessPartnerPortalExtractionStepTwoOutcome,
   type BusinessPartnerPortalExtractionStepTwoPositionWrites,
   type BusinessPartnerPortalExtractionStepTwoReconciliation,
+  type BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead,
+  type BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites,
 } from './business-partner-portal-extraction-step-two-reconciliation.types.js';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_VALUE_TYPE as VALUE_TYPE,
@@ -30,6 +33,7 @@ import {
 import type {
   BusinessPartnerPortalExtractionStepTwoAnswer,
   BusinessPartnerPortalExtractionStepTwoAnswerField,
+  BusinessPartnerPortalExtractionStepTwoReviewFields,
 } from './business-partner-portal-extraction-step-two.types.js';
 
 const { HEADER, LINE } = BusinessPartnerPortalExtractionFieldScopeEnum;
@@ -41,10 +45,9 @@ type RawAnswer = string | string[] | null;
 
 interface StepOneValue {
   value: unknown;
-  confidence: number | null;
 }
 
-const NOTHING_EXTRACTED: StepOneValue = { value: null, confidence: null };
+const NOTHING_EXTRACTED: StepOneValue = { value: null };
 
 const UNSUPPORTED_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition = {
   type: VALUE_TYPE.UNSUPPORTED,
@@ -71,26 +74,34 @@ const UNSUPPORTED_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldD
  * MULTISELECT. An unknown type is `UNSUPPORTED` (raw answer traced). An ENCRYPTED one is never
  * written and its trace entry carries no value at all, neither the step 1 nor the step 2 text.
  *
- * It returns the typed writes, a copy of the snapshot with each replaced value and a null
- * confidence (a model answer is not an OCR confidence), the trace entries and the answers for
- * positions the invoice does not have. It never creates a position and mutates nothing it receives.
+ * It returns the typed writes, a copy of the snapshot with each replaced value, the trace
+ * entries and the answers for positions the invoice does not have. It never creates a position and mutates nothing it receives.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-023
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 export function businessPartnerPortalReconcileExtractionStepTwo(input: {
   requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];
   current: BusinessPartnerPortalExtractionStepTwoCurrentValues;
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
   answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+  /**
+   * The values of the doubt review that passed the operation check (header and stored lines). They
+   * are read as fixed fields through the same rules as the profile ones, so a human correction is
+   * kept and a value is replaced only when it still equals what step 1 extracted. A profile
+   * answer for the same field wins. Null or absent when no review was asked.
+   */
+  review?: BusinessPartnerPortalExtractionStepTwoReviewFields | null;
   /** The definition of each custom field, keyed `SCOPE:code`; one not listed is `UNSUPPORTED`; an ENCRYPTED one is `ENCRYPTED`. */
   customFields: Readonly<
     Record<string, BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition>
   >;
 }): BusinessPartnerPortalExtractionStepTwoReconciliation {
-  const { requestedFields, current, answer } = input;
+  const { current } = input;
+  const { requestedFields, answer } = withReview(input);
+  const breakdowns = reconcileTaxBreakdowns(input.review ?? null, current, input.snapshot);
   const snapshot = input.snapshot ? structuredClone(input.snapshot) : null;
   const entries: BusinessPartnerPortalExtractionStepTwoFieldRead[] = [];
   const headerWrites: BusinessPartnerPortalExtractionStepTwoValues = { fixed: {}, custom: {} };
@@ -117,7 +128,6 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
       positionId: target.positionId,
       positionNumber: target.positionNumber,
       stepOneValue: isEncrypted ? null : (stepOne.value ?? null),
-      stepOneConfidence: stepOne.confidence,
       stepTwoValue: decision.stepTwoValue,
       discardedValues: decision.discardedValues,
       outcome: decision.outcome,
@@ -167,12 +177,197 @@ export function businessPartnerPortalReconcileExtractionStepTwo(input: {
     }
   }
 
+  if (snapshot?.taxBreakdowns) {
+    for (const { breakdownNumber, code, snapshotValue } of breakdowns.replaced) {
+      const row = snapshot.taxBreakdowns[breakdownNumber - 1];
+      if (row) {
+        row[code] = snapshotValue;
+      }
+    }
+  }
+
   return {
-    writes: { header: headerWrites, positions: [...positionWrites.values()] },
+    writes: {
+      header: headerWrites,
+      positions: [...positionWrites.values()],
+      taxBreakdowns: breakdowns.writes,
+    },
     snapshot,
     entries,
     droppedLines: droppedLinesOf(requestedFields, current, answer, input.customFields),
+    breakdownEntries: breakdowns.entries,
+    droppedTaxBreakdowns: breakdowns.dropped,
   };
+}
+
+/**
+ * Adds the fields of the review to the requested ones and its values to the answer, only for fixed
+ * fields the invoice has and the profile did not answer with a value: the review sets values, it never adds a
+ * field. Returns the same inputs when there is no review.
+ */
+function withReview(input: {
+  requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];
+  answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+  review?: BusinessPartnerPortalExtractionStepTwoReviewFields | null;
+}): {
+  requestedFields: readonly BusinessPartnerPortalExtractionStepTwoDecisionField[];
+  answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+} {
+  const { review } = input;
+
+  if (!review) {
+    return input;
+  }
+
+  const requestedFields = [...input.requestedFields];
+  const isRequested = (scope: BusinessPartnerPortalExtractionFieldScopeEnum, code: string) =>
+    requestedFields.some(
+      (candidate) =>
+        candidate.scope === scope && candidate.origin === FIXED && candidate.code === code,
+    );
+  const reviewField = (
+    scope: BusinessPartnerPortalExtractionFieldScopeEnum,
+    code: string,
+  ): BusinessPartnerPortalExtractionStepTwoDecisionField => ({
+    scope,
+    origin: FIXED,
+    code,
+    dictionaryContext: null,
+    profileContext: null,
+    admittedValues: [],
+    choices: null,
+    isRequired: false,
+  });
+  // The profile answer wins only when it carries a value: a null one gives way to the review.
+  const hasValue = (
+    fields: readonly BusinessPartnerPortalExtractionStepTwoAnswerField[],
+    code: string,
+  ) =>
+    fields.some(
+      (field) => field.code === code && !businessPartnerPortalIsEmptyExtractionValue(field.value),
+    );
+  let header = [...input.answer.header];
+  const lines = input.answer.lines.map((line) => ({ ...line, fields: [...line.fields] }));
+
+  for (const entry of review.header) {
+    if (
+      !BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES.HEADER[entry.code] ||
+      hasValue(header, entry.code)
+    ) {
+      continue;
+    }
+
+    if (!isRequested(HEADER, entry.code)) {
+      requestedFields.push(reviewField(HEADER, entry.code));
+    }
+    header = [...header.filter((candidate) => candidate.code !== entry.code), entry];
+  }
+
+  for (const line of review.lines) {
+    for (const entry of line.fields) {
+      if (!BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_FIXED_VALUE_TYPES.LINE[entry.code]) {
+        continue;
+      }
+
+      // A line field the profile answered with a value keeps its own answer for that position.
+      const profileLine = lines.find(
+        (candidate) => candidate.positionNumber === line.positionNumber,
+      );
+      if (profileLine && hasValue(profileLine.fields, entry.code)) {
+        continue;
+      }
+      if (profileLine) {
+        profileLine.fields = profileLine.fields.filter(
+          (candidate) => candidate.code !== entry.code,
+        );
+      }
+
+      if (!isRequested(LINE, entry.code)) {
+        requestedFields.push(reviewField(LINE, entry.code));
+      }
+
+      if (profileLine) {
+        profileLine.fields.push(entry);
+      } else {
+        lines.push({ positionNumber: line.positionNumber, fields: [entry] });
+      }
+    }
+  }
+
+  return { requestedFields, answer: { ...input.answer, header, lines } };
+}
+
+const BREAKDOWN_NUMBER_CODES = ['percentage', 'base', 'amount'];
+
+const BREAKDOWN_DEFINITION: BusinessPartnerPortalExtractionStepTwoCustomFieldDefinition = {
+  type: VALUE_TYPE.NUMBER,
+  options: [],
+};
+
+/**
+ * Reads the tax breakdown values of the doubt review with the same rules as any other field: a
+ * value replaces the stored one only while that still equals what step 1 extracted (the snapshot
+ * row of the same number), a human correction is kept, an unreadable answer is `NOT_FOUND`. Only
+ * rows that exist receive a value; an answer for another one is listed, never applied.
+ */
+function reconcileTaxBreakdowns(
+  review: BusinessPartnerPortalExtractionStepTwoReviewFields | null,
+  current: BusinessPartnerPortalExtractionStepTwoCurrentValues,
+  snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
+): {
+  writes: BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites[];
+  entries: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[];
+  dropped: BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown[];
+  replaced: { breakdownNumber: number; code: string; snapshotValue: TypedValue }[];
+} {
+  const writes = new Map<string, BusinessPartnerPortalExtractionStepTwoTaxBreakdownWrites>();
+  const entries: BusinessPartnerPortalExtractionStepTwoTaxBreakdownRead[] = [];
+  const dropped: BusinessPartnerPortalExtractionStepTwoDroppedTaxBreakdown[] = [];
+  const replaced: { breakdownNumber: number; code: string; snapshotValue: TypedValue }[] = [];
+
+  for (const { breakdownNumber, fields } of review?.taxBreakdowns ?? []) {
+    const row = current.taxBreakdowns.find(
+      (candidate) => candidate.breakdownNumber === breakdownNumber,
+    );
+
+    for (const { code, value } of fields) {
+      if (!BREAKDOWN_NUMBER_CODES.includes(code)) {
+        continue;
+      }
+
+      if (!row) {
+        dropped.push({ breakdownNumber, code, value });
+        continue;
+      }
+
+      const rawAnswer = businessPartnerPortalIsEmptyExtractionValue(value) ? null : value;
+      const extracted = snapshot?.taxBreakdowns?.[breakdownNumber - 1]?.[code];
+      const decision = decide(BREAKDOWN_DEFINITION, row.fixed[code], extracted, rawAnswer);
+
+      entries.push({
+        breakdownId: row.id,
+        breakdownNumber,
+        code,
+        stepOneValue: extracted ?? null,
+        stepTwoValue: typeof decision.stepTwoValue === 'number' ? decision.stepTwoValue : null,
+        outcome: decision.outcome,
+        isDiscrepant: decision.isDiscrepant,
+      });
+
+      if (decision.outcome === OUTCOME.REPLACED && typeof decision.newValue === 'number') {
+        const rowWrites = writes.get(row.id) ?? {
+          breakdownId: row.id,
+          breakdownNumber,
+          fixed: {},
+        };
+        rowWrites.fixed[code] = decision.newValue;
+        writes.set(row.id, rowWrites);
+        replaced.push({ breakdownNumber, code, snapshotValue: decision.snapshotValue });
+      }
+    }
+  }
+
+  return { writes: [...writes.values()], entries, dropped, replaced };
 }
 
 interface FieldDecision {
@@ -328,15 +523,10 @@ function headerStepOne(
 
   if (field.origin === CUSTOM) {
     const extraField = snapshot.extraFields?.find((candidate) => candidate.name === field.code);
-    return extraField
-      ? { value: extraField.value, confidence: extraField.confidence }
-      : NOTHING_EXTRACTED;
+    return extraField ? { value: extraField.value } : NOTHING_EXTRACTED;
   }
 
-  return {
-    value: snapshot.header[field.code],
-    confidence: snapshot.header.confidence[field.code] ?? null,
-  };
+  return { value: snapshot.header[field.code] };
 }
 
 function lineStepOne(
@@ -353,15 +543,10 @@ function lineStepOne(
     (candidate) => candidate.position.positionNumber === positionNumber,
   );
 
-  return snapshotPosition
-    ? {
-        value: snapshotPosition.position[field.code],
-        confidence: snapshotPosition.confidence[field.code] ?? null,
-      }
-    : NOTHING_EXTRACTED;
+  return snapshotPosition ? { value: snapshotPosition.position[field.code] } : NOTHING_EXTRACTED;
 }
 
-// The snapshot is the copy this function owns: a replaced value goes in with a null confidence.
+// The snapshot is the copy this function owns: a replaced value goes in.
 function applyToSnapshot(
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null,
   field: BusinessPartnerPortalExtractionStepTwoDecisionField,
@@ -374,7 +559,6 @@ function applyToSnapshot(
 
   if (field.scope === HEADER && field.origin === FIXED) {
     snapshot.header[field.code] = value;
-    snapshot.header.confidence[field.code] = null;
     return;
   }
 
@@ -384,12 +568,8 @@ function applyToSnapshot(
 
     if (entry) {
       entry.value = text;
-      entry.confidence = null;
     } else {
-      snapshot.extraFields = [
-        ...(snapshot.extraFields ?? []),
-        { name: field.code, value: text, confidence: null },
-      ];
+      snapshot.extraFields = [...(snapshot.extraFields ?? []), { name: field.code, value: text }];
     }
     return;
   }
@@ -402,7 +582,6 @@ function applyToSnapshot(
 
     if (snapshotPosition) {
       snapshotPosition.position[field.code] = value;
-      snapshotPosition.confidence[field.code] = null;
     }
   }
 }

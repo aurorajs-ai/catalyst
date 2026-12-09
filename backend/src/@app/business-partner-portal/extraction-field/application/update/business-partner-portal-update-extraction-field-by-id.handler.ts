@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
 import {
   BusinessPartnerPortalExtractionField,
@@ -40,7 +40,7 @@ export class BusinessPartnerPortalUpdateExtractionFieldByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, extractionField);
     await this.updateByIdService.main(
       {

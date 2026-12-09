@@ -1,0 +1,294 @@
+version: 0.0.1
+boundedContextName: reporting
+moduleName: report
+moduleNames: reports
+aggregateName: ReportingReport
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+description: |
+  Report catalog entry. Stores declared metadata for a named, tenant-scoped analytical query
+  backed by a registered ReportCube definition. Each row links to a cube (via definitionKey)
+  and carries the cube instance (selection jsonb), visibility settings, execution-cache badges
+  (lastRunAt / lastRowCount) and ownership information. System reports (isSystem=true) are
+  seeded at boot and are visible to all accounts with the reporting permission; account-scoped
+  reports are visible only to the owning account.
+front:
+  detailMode: dialog
+  solidIcon: lucideBarChart2
+  outlineIcon: lucideBarChart2
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the report row. UUID v4.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier for internal ordering.
+  - name: definitionKey
+    type: varchar
+    maxLength: 128
+    nullable: false
+    createOnly: true
+    index: index
+    description: |
+      Key that matches a registered ReportCube (e.g. "reporting.pilot").
+      The engine looks up the cube by this key at execution time. Must match
+      a cube registered via provideReport() in the module's DI container.
+    widget:
+      span: 12
+  - name: name
+    type: varchar
+    maxLength: 256
+    nullable: false
+    createOnly: true
+    description: |
+      Human-readable display name for the report (shown in the catalog card).
+    widget:
+      span: 12
+  - name: description
+    type: text
+    nullable: true
+    description: |
+      Full description of what the report shows and how to interpret its results.
+      Displayed in the HoverCard detail popover in the catalog.
+    widget:
+      span: 12
+  - name: categoryId
+    type: id
+    nullable: false
+    index: index
+    description: |
+      FK to the report_category row that classifies this report. Drives icon tint + catalog grouping.
+    relationship:
+      type: many-to-one
+      field: category
+      relationshipName: reports
+      aggregateName: ReportingReportCategory
+      modulePath: reporting/report-category
+      key: id
+      avoidConstraint: true
+    widget:
+      span: 6
+  - name: owner
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Team or person responsible for maintaining this report. Informational metadata.
+    widget:
+      span: 6
+  - name: updateFrequency
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Declarative update frequency label (e.g. "daily", "weekly", "on-demand").
+      Informational badge in the catalog; does NOT trigger a scheduler in this phase.
+    widget:
+      span: 6
+  - name: selection
+    type: json
+    nullable: false
+    createOnly: true
+    description: |
+      The cube instance (ReportSelection jsonb): which dimensions, measures, default
+      filters and default sort to apply. Validated against the cube's whitelist at
+      execution time (BR-REPORT / selection-whitelist). Stored as JSONB.
+    widget:
+      span: 12
+  - name: isSystem
+    type: boolean
+    nullable: false
+    createOnly: true
+    defaultValue: false
+    description: |
+      When true, this is a seeded system report visible to all accounts with the
+      reporting-read permission, regardless of accountId. When false, visibility
+      is controlled by the `visibility` field.
+    widget:
+      span: 6
+  - name: accountId
+    type: id
+    nullable: true
+    readOnly: true
+    index: index
+    description: |
+      Owning account of a user-created report. readOnly: never accepted from the
+      client payload. No code path sets it today: system reports (isSystem=true) and
+      the generic admin create both leave it NULL. Read by the visibility rule
+      reportingIsReportVisible (owner match for non-system reports).
+    widget:
+      span: 6
+  - name: visibility
+    type: varchar
+    maxLength: 16
+    nullable: false
+    readOnly: true
+    defaultValue: public
+    description: |
+      Controls who can see this report in the catalog:
+        'public'  - visible to any account with reporting permission (subject to tenant scope).
+        'account' - visible only to the owning accountId.
+      System reports (isSystem=true) ignore this field and are always visible.
+      Written only by the system-report loader; no visibility rule reads it today.
+    widget:
+      span: 6
+  - name: tenantId
+    type: id
+    nullable: true
+    index: index
+    description: |
+      Scoping tenant for this report. The catalog query filters by
+      `tenantId IN account.dTenants`. NULL means not scoped to any specific tenant
+      (would be visible regardless of tenant context — use with care, typically only
+      for isSystem reports that span all tenants).
+    widget:
+      span: 6
+  - name: lastRunAt
+    type: dateTime
+    nullable: true
+    readOnly: true
+    description: |
+      Cached timestamp of the most recent successful execution. Updated asynchronously
+      after each successful executeReport call (fire-and-forget). Used for the catalog
+      badge. MUST NOT block the response. Written only by the execution-cache handler.
+    widget:
+      span: 6
+  - name: lastRowCount
+    type: int
+    nullable: true
+    readOnly: true
+    description: |
+      Cached count of rows returned by the most recent successful execution. Updated
+      asynchronously alongside lastRunAt. Used for the catalog badge.
+      MUST NOT block the response. Written only by the execution-cache handler.
+    widget:
+      span: 6
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the report row was created.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last modification.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft-delete timestamp. NULL = active.
+  - name: favorites
+    type: relationship
+    nullable: true
+    description: |
+      Per-account favorites: the set of IamAccount records that have favorited this report.
+      Pivot aggregate is ReportFavorite. accountId always from JWT, never from payload.
+    relationship:
+      type: many-to-many
+      singularName: favorite
+      aggregateName: IamAccount
+      modulePath: iam/account
+      avoidConstraint: true
+      pivot:
+        boundedContextName: reporting
+        moduleName: report-favorite
+        moduleNames: reports-favorites
+        aggregateName: ReportingReportFavorite
+        hasOAuth: true
+        hasAuditing: false
+        aggregateProperties:
+          - name: reportId
+            type: id
+            primaryKey: true
+            nullable: false
+            description: |
+              Foreign-key reference to the Report row being favorited. Composite PK with accountId.
+            relationship:
+              type: many-to-one
+              aggregateName: ReportingReport
+              modulePath: reporting/report
+              field: report
+              avoidConstraint: true
+          - name: accountId
+            type: id
+            primaryKey: true
+            nullable: false
+            description: |
+              Foreign-key reference to the IamAccount that owns this favorite.
+              ALWAYS resolved from @CurrentAccount() — never accepted from client payload.
+              BR-REPORT-FAVORITE: mirrors BR-HUB-APP-ACCOUNT-001.
+            relationship:
+              type: many-to-one
+              aggregateName: IamAccount
+              modulePath: iam/account
+              field: account
+              avoidConstraint: true
+          - name: isFavorite
+            type: boolean
+            nullable: false
+            defaultValue: true
+            description: |
+              Whether this account has favorited this report. Toggled by the
+              toggle-favorite operation (lazy upsert). Defaults to true on creation
+              since the first interaction is always a "star".
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - update
+          - updateAndIncrement
+          - upsert
+          - createBatch
+          - deleteById
+          - paginate
+          - operation: create
+            layers:
+              - api
+              - ui
+          - operation: delete
+            layers:
+              - api
+              - ui
+          - operation: find
+            layers:
+              - api
+              - ui
+          - operation: findById
+            layers:
+              - api
+              - ui
+          - operation: get
+            layers:
+              - api
+              - ui
+          - updateById
+additionalApis:
+  - path: reporting/report/execute-report
+    resolverType: mutation
+    httpMethod: post
+  - path: reporting/report/get-reporting-catalog
+    resolverType: query
+    httpMethod: post
+  - path: reporting/report/toggle-report-favorite
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - createBatch
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert
+  - operation: create
+    layers:
+      - ui

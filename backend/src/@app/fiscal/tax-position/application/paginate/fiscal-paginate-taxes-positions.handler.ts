@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-position.aurora.yaml
+ * @source blueprint/fiscal/tax-position.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { FiscalPaginateTaxesPositionsService } from '@app/fiscal/tax-position/application/paginate/fiscal-paginate-taxes-positions.service.js';

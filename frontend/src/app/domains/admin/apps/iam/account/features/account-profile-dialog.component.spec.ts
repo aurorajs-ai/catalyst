@@ -14,9 +14,9 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { CurrentAccountService, IMAGE_CROPPER_ENGINE, LangService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BrnAvatarImage } from '@spartan-ng/brain/avatar';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmAvatar } from '@spartan-ng/helm/avatar';
 import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
 import {
@@ -470,9 +470,10 @@ describe('AccountProfileDialog', () => {
 
     it('shows the initials again once the session has no photo', async () => {
       const { fixture, account } = await open({ avatarSrc: PHOTO });
-      // jsdom never fires `load`: mark the image loaded by hand, as the browser would.
-      const avatar = fixture.debugElement.query(By.directive(HlmAvatar)).componentInstance;
-      avatar['_image']()?.['_onLoad']();
+      // jsdom never fires `load`: dispatch it by hand, as the browser would.
+      fixture.debugElement
+        .query(By.directive(BrnAvatarImage))
+        .nativeElement.dispatchEvent(new Event('load'));
       fixture.detectChanges();
 
       account.avatarSrc.set(null);

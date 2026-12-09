@@ -40,7 +40,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La especificación de las reglas genéricas de IAG7 (cliter/iag7/CONTEXT.md, T-311.3) llega a main
+- [ ] #1 La especificación de las reglas genéricas de IAG7 (blueprint/iag7/CONTEXT.md, T-311.3) llega a main
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,7 +54,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-PR #526 abierta de task/T-311 a main: https://github.com/avvale/aurora-catalyst/pull/526. Diff: solo cliter/iag7/CONTEXT.md. El criterio #1 se cumple con su merge.
+PR #526 abierta de task/T-311 a main: https://github.com/avvale/aurora-catalyst/pull/526. Diff: solo blueprint/iag7/CONTEXT.md. El criterio #1 se cumple con su merge.
 
 ## Registro de ejecución
 
@@ -115,12 +115,12 @@ created: 2026-10-22 20:51
 
 created: 2026-10-22 22:11
 ---
-2026-10-23: T-311.4 archivada sin código; el catálogo acordado y los proveedores obligados al código de agencia pasan a T-170 como pasos de instalación. De las cuatro subtareas, solo T-311.3 produjo cambios (cliter/iag7/CONTEXT.md, PR #523 mergeada en task/T-311).
+2026-10-23: T-311.4 archivada sin código; el catálogo acordado y los proveedores obligados al código de agencia pasan a T-170 como pasos de instalación. De las cuatro subtareas, solo T-311.3 produjo cambios (blueprint/iag7/CONTEXT.md, PR #523 mergeada en task/T-311).
 ---
 
 created: 2026-10-22 22:18
 ---
-2026-10-23, por decisión del propietario: el criterio de la factura de prueba de punta a punta sale de esta tarea porque es el mismo que T-170 #4, que depende de T-311. El único entregable de T-311 es cliter/iag7/CONTEXT.md (T-311.3, PR #523 en task/T-311); el nuevo criterio es que llegue a main con la PR de task/T-311.
+2026-10-23, por decisión del propietario: el criterio de la factura de prueba de punta a punta sale de esta tarea porque es el mismo que T-170 #4, que depende de T-311. El único entregable de T-311 es blueprint/iag7/CONTEXT.md (T-311.3, PR #523 en task/T-311); el nuevo criterio es que llegue a main con la PR de task/T-311.
 ---
 
 created: 2026-10-22 22:20

@@ -41,6 +41,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   path: 'direct',
   bc: 'o-auth',
   filesToTouch: ['backend/src/@app/o-auth/session.service.ts'],
+  assignees: [],
   testCommand: 'pnpm --filter aurora-back test',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -170,16 +171,16 @@ describe('matchSkillPaths', () => {
         triggers: ['i18n', 'idiomas', 'CommonLang'],
       },
       {
-        name: 'business-rules-guard',
-        path: '.claude/skills/business-rules-guard/SKILL.md',
-        triggers: ['cliter/business-rules', 'derogar'],
+        name: 'catalyst-business-rules-guard',
+        path: '.claude/skills/catalyst-business-rules-guard/SKILL.md',
+        triggers: ['blueprint/business-rules', 'derogar'],
       },
     ],
   };
 
   it('matches a skill whose trigger appears in a declared file path', () => {
-    const matched = matchSkillPaths(['cliter/business-rules/o-auth.md'], triggersIndex);
-    assert.deepEqual(matched, ['.claude/skills/business-rules-guard/SKILL.md']);
+    const matched = matchSkillPaths(['blueprint/business-rules/o-auth.md'], triggersIndex);
+    assert.deepEqual(matched, ['.claude/skills/catalyst-business-rules-guard/SKILL.md']);
   });
 
   it('returns no matches when no trigger appears in any declared file', () => {
@@ -199,9 +200,9 @@ describe('matchSkillPaths', () => {
   });
 
   it('returns matches sorted alphabetically by path', () => {
-    const matched = matchSkillPaths(['cliter/business-rules/x.md (i18n)'], triggersIndex);
+    const matched = matchSkillPaths(['blueprint/business-rules/x.md (i18n)'], triggersIndex);
     assert.deepEqual(matched, [
-      '.claude/skills/business-rules-guard/SKILL.md',
+      '.claude/skills/catalyst-business-rules-guard/SKILL.md',
       '.claude/skills/catalyst-langs/SKILL.md',
     ]);
   });
@@ -875,7 +876,7 @@ describe('the shipped frontier addendum template', () => {
   it('says the path: label is binding and names both branches', () => {
     const flat = rendered.replace(/\s+/g, ' ');
     assert.match(flat, /`path:`.*binding/i);
-    assert.match(flat, /path:sdd.*opsx:propose.*opsx:apply/i);
+    assert.match(flat, /path:sdd.*openspec-propose.*openspec-apply-change/i);
     assert.match(flat, /path:direct.*direct path/i);
     assert.match(flat, /needs-guidance/);
   });
@@ -902,12 +903,12 @@ describe('the shipped frontier addendum template', () => {
   });
 
   // T-6: the split subtasks of a Complex task's SDD design phase implement an EXISTING OpenSpec
-  // change — a subtask labelled path:sdd must run /opsx:apply on it, never re-propose it.
-  it('says path:sdd on an existing OpenSpec change means /opsx:apply, never a second /opsx:propose', () => {
+  // change — a subtask labelled path:sdd must run /openspec-apply-change on it, never re-propose it.
+  it('says path:sdd on an existing OpenSpec change means /openspec-apply-change, never a second /openspec-propose', () => {
     const flat = rendered.replace(/\s+/g, ' ');
     assert.match(flat, /openspec\/changes\/<name>/);
-    assert.match(flat, /opsx:apply <name>/);
-    assert.match(flat, /never a second `?\/opsx:propose/i);
+    assert.match(flat, /openspec-apply-change <name>/);
+    assert.match(flat, /never a second `?\/openspec-propose/i);
   });
 
   // T-25: `CLAUDE.md`'s generated Backlog block orders EVERY reader to reach the board through the

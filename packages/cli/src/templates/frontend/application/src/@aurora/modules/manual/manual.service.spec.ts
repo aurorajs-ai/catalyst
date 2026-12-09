@@ -34,6 +34,15 @@ const GENERAL_FORM_TOUR = {
   steps: [{ __typename: 'ManualTourStep', target: 'save', title: 'Save', text: 'Stores it' }],
 };
 
+const action = (id: string, route: string, kind: 'open' | 'create', label: string) => ({
+  __typename: 'ManualIndexAction',
+  id,
+  route,
+  kind,
+  label,
+  tourId: null,
+});
+
 const INDEX_BY_LANG: Record<
   string,
   {
@@ -41,18 +50,34 @@ const INDEX_BY_LANG: Record<
     title: string;
     route: string | null;
     tour?: typeof TOUR | typeof GENERAL_LIST_TOUR | null;
+    actions: ReturnType<typeof action>[];
   }[]
 > = {
   en: [
-    { id: 'general.welcome', title: 'Welcome', route: null, tour: null },
-    { id: 'general.lists', title: 'Lists', route: null, tour: GENERAL_LIST_TOUR },
-    { id: 'general.forms', title: 'Forms', route: null, tour: GENERAL_FORM_TOUR },
-    { id: 'iam.users', title: 'Users', route: '/iam/users', tour: TOUR },
-    { id: 'iam.roles', title: 'Roles', route: '/iam/roles', tour: null },
+    { id: 'general.welcome', title: 'Welcome', route: null, tour: null, actions: [] },
+    { id: 'general.lists', title: 'Lists', route: null, tour: GENERAL_LIST_TOUR, actions: [] },
+    { id: 'general.forms', title: 'Forms', route: null, tour: GENERAL_FORM_TOUR, actions: [] },
+    {
+      id: 'iam.users',
+      title: 'Users',
+      route: '/iam/users',
+      tour: TOUR,
+      actions: [
+        action('open-users', '/iam/users', 'open', 'Open users'),
+        action('create-user', '/iam/users', 'create', 'Create a user'),
+      ],
+    },
+    {
+      id: 'iam.roles',
+      title: 'Roles',
+      route: '/iam/roles',
+      tour: null,
+      actions: [action('open-roles', '/iam/roles', 'open', 'Open roles')],
+    },
   ],
   es: [
-    { id: 'general.welcome', title: 'Bienvenida', route: null },
-    { id: 'iam.users', title: 'Usuarios', route: '/iam/users' },
+    { id: 'general.welcome', title: 'Bienvenida', route: null, actions: [] },
+    { id: 'iam.users', title: 'Usuarios', route: '/iam/users', actions: [] },
   ],
 };
 
@@ -97,6 +122,49 @@ describe('ManualService', () => {
       start();
 
       expect(service.chapterForRoute('/iam/users')).toBe('iam.users');
+    });
+
+    it('resolves a form route to the chapter of its list route', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/users/edit/42')).toBe('iam.users');
+    });
+
+    it('does not match a route that only shares the start of a segment', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/usersx')).toBeNull();
+      expect(service.chapterForRoute('/iam/users-archive/1')).toBeNull();
+    });
+
+    it('prefers the longest matching route', () => {
+      const audit = {
+        id: 'iam.users.audit',
+        title: 'Audit',
+        route: '/iam/users/audit',
+        actions: [],
+      };
+      INDEX_BY_LANG['en'].push(audit);
+      try {
+        const { service, start } = setup();
+        start();
+
+        expect(service.chapterForRoute('/iam/users/audit/2026')).toBe('iam.users.audit');
+        expect(service.chapterForRoute('/iam/users/audit')).toBe('iam.users.audit');
+        expect(service.chapterForRoute('/iam/users/edit/1')).toBe('iam.users');
+      } finally {
+        INDEX_BY_LANG['en'].pop();
+      }
+    });
+
+    it('ignores the query string and the fragment', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.chapterForRoute('/iam/users?page=2')).toBe('iam.users');
+      expect(service.chapterForRoute('/iam/users/edit/42#top')).toBe('iam.users');
     });
 
     it('returns null for a route no chapter documents', () => {
@@ -174,6 +242,59 @@ describe('ManualService', () => {
       expect(document).toContain('tour');
       expect(document).toContain('target');
       expect(document).toContain('screen');
+    });
+  });
+
+  describe('actions', () => {
+    it('lists every action of the index in reading order', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.actions().map((item) => item.id)).toEqual([
+        'open-users',
+        'create-user',
+        'open-roles',
+      ]);
+    });
+
+    it('is empty before the index has loaded', () => {
+      const { service } = setup();
+
+      expect(service.actions()).toEqual([]);
+    });
+
+    it('returns the actions of one chapter, and an empty list for an unknown or action-less id', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.actionsForChapter('iam.users').map((item) => item.id)).toEqual([
+        'open-users',
+        'create-user',
+      ]);
+      expect(service.actionsForChapter('general.welcome')).toEqual([]);
+      expect(service.actionsForChapter('hr.payroll')).toEqual([]);
+    });
+  });
+
+  describe('tourById', () => {
+    it('returns the tour with that id, wherever its chapter lives', () => {
+      const { service, start } = setup();
+      start();
+
+      expect(service.tourById('iam.users')).toEqual({
+        id: 'iam.users',
+        title: 'Users',
+        screen: null,
+        steps: [{ target: 'iam.users.table', title: 'Table', text: 'The table' }],
+      });
+    });
+
+    it('returns null for an unknown id and before the index has loaded', () => {
+      const { service, start } = setup();
+      expect(service.tourById('iam.users')).toBeNull();
+
+      start();
+      expect(service.tourById('hr.payroll')).toBeNull();
     });
   });
 

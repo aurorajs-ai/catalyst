@@ -14,13 +14,13 @@ up in the lang list.
   the old name.
 - The column `custom_code` is RENAMED to `external_id` in the five tables, keeping every stored
   value (Drizzle migration generated with `--hints`, rename, never create).
-- The rename starts in `cliter/common/*.aurora.yaml` and reaches the generated code through
+- The rename starts in `blueprint/common/*.aurora.yaml` and reaches the generated code through
   `catalyst generate`; the declaration keeps its shape (`varchar(64)`, nullable, same index kind).
 - Hand-written consumers follow: the `CoreLang` GraphQL type (`core.graphql`), `coreLangs`,
   `CommonLangSeeder`, the lang row mapper, the frontend lang query and the
   `business-partner-portal` legal-entity query.
 - i18n keys `CustomCode` → `ExternalId` in `frontend/public/i18n/common/{es,en}.json`.
-- Documentation that names the field is updated to the new name: `cliter/common/CONTEXT.md`,
+- Documentation that names the field is updated to the new name: `blueprint/common/CONTEXT.md`,
   `.claude/skills/catalyst-langs/SKILL.md`.
 
 ## Capabilities

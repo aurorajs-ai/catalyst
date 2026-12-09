@@ -40,9 +40,9 @@
 ## 5. Governance docs
 
 - [x] 5.1 Update `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — extend the read-vs-write decision tree with the third variant (platform-capability supplier-territory READ port), citing the precedents `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` and `TOOLS_KEY_VALUE_CONFIG`, and `TOOLS_CUSTOM_FIELD_DEFINITION_READER` as the worked example. Then invoke the `catalyst-update-skill-registry` skill (SKILL.md content changed).
-- [x] 5.2 Nuance case 1 of `cliter/harness-rules/bridges.md` (HR-BRIDGES-001) as an ADDITIVE clarification — add the platform-capability read-port variant to case-1 guidance WITHOUT changing the enunciado or any existing `Casos exhaustivos` result (design D6). This is COMPLY, NOT a derogation: do NOT change `state`, do NOT mint a new HR id. If `pnpm hr:validate` or the content-guard flags the edit as a semantic matrix change, STOP and escalate rather than forcing it.
+- [x] 5.2 Nuance case 1 of `blueprint/harness-rules/bridges.md` (HR-BRIDGES-001) as an ADDITIVE clarification — add the platform-capability read-port variant to case-1 guidance WITHOUT changing the enunciado or any existing `Casos exhaustivos` result (design D6). This is COMPLY, NOT a derogation: do NOT change `state`, do NOT mint a new HR id. If `pnpm hr:validate` or the content-guard flags the edit as a semantic matrix change, STOP and escalate rather than forcing it.
 - [x] 5.3 Run `pnpm hr:generate && pnpm hr:validate` — index regenerates and validation passes (exit 0).
-- [x] 5.4 If any CLI-mirrored file changed (`cliter/**`, `docs/**`), run `node scripts/packager/publish.mjs` and commit the result. The pre-commit hook regenerates catalog indexes but does NOT sync the scaffold mirror, and CI's "Check mirror <-> source drift" step fails otherwise (hit on PR #61).
+- [x] 5.4 If any CLI-mirrored file changed (`blueprint/**`, `docs/**`), run `node scripts/packager/publish.mjs` and commit the result. The pre-commit hook regenerates catalog indexes but does NOT sync the scaffold mirror, and CI's "Check mirror <-> source drift" step fails otherwise (hit on PR #61).
 
 ## 6. Verification
 
@@ -58,6 +58,6 @@
 
 ## 7. Post-archive catalog maintenance
 
-- [x] 7.1 After `/opsx:archive`, refresh the `### Implementa` line-pointers in `cliter/tools/business-rules/custom-field.md` for BR-TOOLS-CUSTOM-FIELD-004 if the `implements`/DTO rename shifted the adapter's cited line numbers. The rule BODY is unchanged (declared `mantiene`) — this is a pointer refresh only, NOT a `/business-rules:promote` (no `deroga`/`extiende`/`Nuevas` was declared). Run `pnpm br:generate` if any pointer changes, then task 5.4's mirror sync.
+- [x] 7.1 After `/opsx:archive`, refresh the `### Implementa` line-pointers in `blueprint/tools/business-rules/custom-field.md` for BR-TOOLS-CUSTOM-FIELD-004 if the `implements`/DTO rename shifted the adapter's cited line numbers. The rule BODY is unchanged (declared `mantiene`) — this is a pointer refresh only, NOT a `/business-rules:promote` (no `deroga`/`extiende`/`Nuevas` was declared). Run `pnpm br:generate` if any pointer changes, then task 5.4's mirror sync.
 
   **Done.** The rename shifted all four cited lines by one (the adapter's header comment grew): `resolveDefinition` `82 → 83` with its `deletedAt` guard `89 → 90`, `listRequiredDefinitions` `125 → 126` with its `deletedAt` filter `128 → 129`. The spec pointer (`adapter.spec.ts:143`) was unaffected. Rule body untouched, as declared. Delta spec merged into `openspec/specs/cross-bc-ports/spec.md` as a new requirement placed after the two placement requirements it qualifies (canonical port structure and co-located token), so a reader meets the sanctioned variant right after the rule it varies.

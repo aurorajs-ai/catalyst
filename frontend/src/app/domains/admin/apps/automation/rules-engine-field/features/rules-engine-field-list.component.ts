@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,15 +25,23 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTextCursorInput } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type AutomationRulesEngineField } from '@src/src/app/aurora.types';
+import {
+  type AutomationRulesEngineEntity,
+  type AutomationRulesEngineField,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity/data-access';
+import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { RULES_ENGINE_FIELD_LIST_CONFIG } from '../data-access/rules-engine-field.list-config';
 import { getRulesEngineFieldStandaloneColumns } from '../rules-engine-field.columns';
 import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actions-cell.component';
@@ -42,6 +52,7 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -55,7 +66,10 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
       *transloco="let t; scope: 'automation'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="automation.rules-engine-field.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideTextCursorInput"
@@ -67,17 +81,31 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="automation.rules-engine-field.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -92,8 +120,9 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('automation.rules-engine-field.NoRulesEngineFieldsFound')"
+        data-tour="automation.rules-engine-field.table"
       />
 
       <!-- Pagination -->
@@ -113,6 +142,13 @@ export default class RulesEngineFieldListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'automation.rulesEngineField.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<AutomationRulesEngineField> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
 
   // columns
   private readonly baseColumns = getRulesEngineFieldStandaloneColumns({
@@ -151,6 +187,18 @@ export default class RulesEngineFieldListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly entityFilterSource = useRelationFilterSource<AutomationRulesEngineEntity>({
+    listConfig: RULES_ENGINE_ENTITY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getRulesEngineEntityStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{label}',
+  });
+  protected readonly relationFilterSources = {
+    'entity.label': this.entityFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.RulesEngineFields' }]);
   private readonly list = useGraphqlList<AutomationRulesEngineField>(
@@ -161,13 +209,23 @@ export default class RulesEngineFieldListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<AutomationRulesEngineField> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

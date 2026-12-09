@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  */
 import { AutomationRulesEngineDefinition } from '@api/graphql.js';
 import { AutomationDrizzleRulesEngineDefinitionRepository } from '@app/automation/rules-engine-definition/infrastructure/drizzle/automation-drizzle-rules-engine-definition.repository.js';

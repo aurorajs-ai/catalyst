@@ -350,5 +350,5 @@ the `executeReport` mutation to smoke the actual SQL.
 - Boot validation (throws on empty `systemReports`): `backend/src/@aurora/modules/report-engine/report-cube.validator.ts`
 - Category palette (data): `reportCategories` array in `backend/src/@app/reporting/reporting.seed.ts`
 - System-report loader (seeding + orphan reconciliation): `backend/src/@app/reporting/shared/services/reporting-system-report-loader.service.ts`, invoked from `backend/src/@api/reporting/reporting.seeder.ts`
-- Business rules: `cliter/reporting/business-rules/report.md` (BR-REPORT-001/002/003…)
-- BC architecture and operator notes: `cliter/reporting/CONTEXT.md`
+- Business rules: `blueprint/reporting/business-rules/report.md` (BR-REPORT-001/002/003…)
+- BC architecture and operator notes: `blueprint/reporting/CONTEXT.md`

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { OAuthClientDto } from '@api/o-auth/client/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

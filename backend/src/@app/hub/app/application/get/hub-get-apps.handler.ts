@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  *
  * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
  * Threat: hubGetApps is a public launchpad read gated by hub.launchpad.access.
@@ -24,6 +24,11 @@
  * If currentAccount is absent or dPermissions is missing, the guard FAILS
  * CLOSED and returns an empty list — there is no fallback path that skips
  * the filter.
+ *
+ * MANUALLY MAINTAINED — deactivated apps are omitted (BR-HUB-APP-018): an app with
+ * `isActive === false` never reaches the launchpad, even when the caller holds its permission.
+ *
+ * @rule BR-HUB-APP-016 BR-HUB-APP-018
  */
 import { HubApp, IamAccount } from '@api/graphql.js';
 // Deep service import (NOT the '@app/hub/app' barrel) — see
@@ -77,8 +82,10 @@ export class HubGetAppsHandler {
       ?.all;
     if (!allowedPermissions) return [];
 
-    return apps.filter((app) =>
-      allowedPermissions.includes(hubAppAccessPermissionName(app.code as string)),
+    return apps.filter(
+      (app) =>
+        app.isActive !== false &&
+        allowedPermissions.includes(hubAppAccessPermissionName(app.code as string)),
     );
   }
 }

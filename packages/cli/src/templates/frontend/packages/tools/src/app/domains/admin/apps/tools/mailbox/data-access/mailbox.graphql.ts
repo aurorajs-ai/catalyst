@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -25,6 +25,10 @@ import {
   type ToolsTestInboundConnectionMailboxMutationVariables,
   type ToolsTestOutboundConnectionMailboxMutation,
   type ToolsTestOutboundConnectionMailboxMutationVariables,
+  type ToolsTestUnsavedInboundConnectionMailboxMutation,
+  type ToolsTestUnsavedInboundConnectionMailboxMutationVariables,
+  type ToolsTestUnsavedOutboundConnectionMailboxMutation,
+  type ToolsTestUnsavedOutboundConnectionMailboxMutationVariables,
   type ToolsUpdateMailboxByIdMutation,
   type ToolsUpdateMailboxByIdMutationVariables,
 } from '@src/src/app/aurora.types';
@@ -186,6 +190,35 @@ export const testOutboundConnectionMailboxMutation: TypedDocumentNode<
     $constraint: QueryStatementInput
   ) {
     toolsTestOutboundConnectionMailbox(payload: $payload, constraint: $constraint) {
+      success
+      errorCode
+    }
+  }
+`;
+// Stateless: the unsaved tests read and write no row; see the stored-secret tests above.
+export const testUnsavedInboundConnectionMailboxMutation: TypedDocumentNode<
+  ToolsTestUnsavedInboundConnectionMailboxMutation,
+  ToolsTestUnsavedInboundConnectionMailboxMutationVariables
+> = gql`
+  mutation ToolsTestUnsavedInboundConnectionMailbox(
+    $payload: ToolsTestUnsavedInboundConnectionMailboxInput!
+    $constraint: QueryStatementInput
+  ) {
+    toolsTestUnsavedInboundConnectionMailbox(payload: $payload, constraint: $constraint) {
+      success
+      errorCode
+    }
+  }
+`;
+export const testUnsavedOutboundConnectionMailboxMutation: TypedDocumentNode<
+  ToolsTestUnsavedOutboundConnectionMailboxMutation,
+  ToolsTestUnsavedOutboundConnectionMailboxMutationVariables
+> = gql`
+  mutation ToolsTestUnsavedOutboundConnectionMailbox(
+    $payload: ToolsTestUnsavedOutboundConnectionMailboxInput!
+    $constraint: QueryStatementInput
+  ) {
+    toolsTestUnsavedOutboundConnectionMailbox(payload: $payload, constraint: $constraint) {
       success
       errorCode
     }

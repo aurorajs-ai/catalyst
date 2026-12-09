@@ -1,6 +1,7 @@
 import type { TypedDocumentNode } from '@apollo/client/core';
 import type {
   ManualChapter,
+  ManualIndexAction,
   ManualIndexChapter,
   ManualSearchResult,
   ManualSection,
@@ -8,7 +9,14 @@ import type {
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
-export type { ManualChapter, ManualIndexChapter, ManualSearchResult, ManualSection, ManualTour };
+export type {
+  ManualChapter,
+  ManualIndexAction,
+  ManualIndexChapter,
+  ManualSearchResult,
+  ManualSection,
+  ManualTour,
+};
 
 /**
  * The text before a chapter's first H2. The compile gives it the id `<chapter>.intro` and the
@@ -28,6 +36,14 @@ export const manualIndexQuery: TypedDocumentNode<
       id
       title
       route
+      actions {
+        id
+        route
+        kind
+        label
+        tourId
+        detailMode
+      }
       tour {
         id
         title
@@ -44,10 +60,10 @@ export const manualIndexQuery: TypedDocumentNode<
 
 export const manualSearchQuery: TypedDocumentNode<
   { manualSearch: ManualSearchResult[] },
-  { lang: string; query: string }
+  { lang: string; query: string; isFailureLogged?: boolean; route?: string }
 > = gql`
-  query ManualSearch($lang: String!, $query: String!) {
-    manualSearch(lang: $lang, query: $query) {
+  query ManualSearch($lang: String!, $query: String!, $isFailureLogged: Boolean, $route: String) {
+    manualSearch(lang: $lang, query: $query, isFailureLogged: $isFailureLogged, route: $route) {
       id
       chapterId
       title

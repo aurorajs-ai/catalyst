@@ -71,7 +71,7 @@ realignment are **Change 2** (out of scope here — see Impact).
 
 ## Business rules affected
 
-The Business Rules catalog is currently empty (`cliter/business-rules-index.json`:
+The Business Rules catalog is currently empty (`blueprint/business-rules-index.json`:
 0 rules), so there is nothing to `mantiene`/`deroga`/`extiende`. This change
 introduces domain invariants for the authorization code that should be crystallized
 post-archive via `/business-rules:promote`.
@@ -100,7 +100,7 @@ post-archive via `/business-rules:promote`.
   `application/authorize/` handler, new `create-token/services/o-auth-create-token-authorization-code.service.ts`,
   `domain/flows.types.ts` grant union, new domain errors, flow barrels).
 - **Backend (aggregate)**: `backend/src/@app/o-auth/authorization-code/` +
-  `cliter/o-auth/authorization-code.aurora.yaml` only if a field change is required
+  `blueprint/o-auth/authorization-code.aurora.yaml` only if a field change is required
   for PKCE/single-use (fields already present; likely no schema change).
 - **Frontend (hub)**: `frontend/src/app/domains/auth/sign-in/` (continue-flow
   participation), session/token wiring in the auth domain.

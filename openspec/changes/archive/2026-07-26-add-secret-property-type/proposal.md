@@ -34,7 +34,7 @@ This change delivers the **generator + core-back capability** (phase 1): a new `
 
 ## Business rules affected
 
-- **NEW `BR-IAM-USER-001`** — "Los campos sensibles del usuario (`twoFactorAuthenticationSecret`, `rememberToken`) se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio". Mask-only analogue of `BR-OAUTH-APPLICATION-001` (which is hash-**and**-mask). The rule belongs to the **consumer** catalog (`aurora-catalyst`, `cliter/iam/business-rules/user.md`, which does not exist yet — promote creates it) and is crystallized with `/business-rules:promote` after phase 2 (YAML migration + regen) is archived. Declared here so the intent is traceable from this change.
+- **NEW `BR-IAM-USER-001`** — "Los campos sensibles del usuario (`twoFactorAuthenticationSecret`, `rememberToken`) se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio". Mask-only analogue of `BR-OAUTH-APPLICATION-001` (which is hash-**and**-mask). The rule belongs to the **consumer** catalog (`aurora-catalyst`, `blueprint/iam/business-rules/user.md`, which does not exist yet — promote creates it) and is crystallized with `/business-rules:promote` after phase 2 (YAML migration + regen) is archived. Declared here so the intent is traceable from this change.
 
 ## Out of scope (known adjacent risks, NOT fixed here)
 

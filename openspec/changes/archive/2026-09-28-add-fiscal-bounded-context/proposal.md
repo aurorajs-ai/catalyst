@@ -14,7 +14,7 @@ doing it now costs nothing beyond the new BC wiring.
 
 ## What Changes
 
-- New bounded context `fiscal` (Backlog task T-124), declared in `cliter/fiscal/` and generated with
+- New bounded context `fiscal` (Backlog task T-124), declared in `blueprint/fiscal/` and generated with
   `catalyst generate` (backend + frontend):
   - `fiscal/tax-group` → `FiscalTaxGroup` (`fiscal_tax_group`): master of tax groups (IVA, IVA_RE,
     IGIC, IPSI, IRPF, OTHER…) that sections the invoice-line tax selector.
@@ -39,7 +39,7 @@ doing it now costs nothing beyond the new BC wiring.
   it. Measured 0 rows in the dev database; IAG7 is not deployed.
 - One drizzle migration: DROP `business_partner_portal_operation_type`, CREATE the four `fiscal_*`
   tables.
-- Hand-written docs: new `cliter/fiscal/CONTEXT.md`; `cliter/business-partner-portal/CONTEXT.md` loses
+- Hand-written docs: new `blueprint/fiscal/CONTEXT.md`; `blueprint/business-partner-portal/CONTEXT.md` loses
   the operation-type row and records the planned dependency on `fiscal`.
 - Known deploy note, no cleanup code: the 6 permissions `businessPartnerPortal.operationType.*` stay
   orphaned in databases that already ran the seed (the seeder only upserts by name; permission-to-role
@@ -53,7 +53,7 @@ position on the business partner), T-211 (legal-entity tax validation settings),
 the unguarded `itemLabelOf` on nullable display fields, and any sales-side behavior.
 
 Architectural Artifact Gate: a new bounded context is an architectural artifact. The owner took the
-decision explicitly (T-124 re-plan, after closing PR #339); `cliter/fiscal/CONTEXT.md` documents what
+decision explicitly (T-124 re-plan, after closing PR #339); `blueprint/fiscal/CONTEXT.md` documents what
 belongs in it for future executions.
 
 ## Capabilities
@@ -69,7 +69,7 @@ original 9 aggregates), so retiring that module changes no existing requirement.
 
 ## Business rules affected
 
-Consulted `cliter/business-rules-index.json` for `business-partner-portal`, `common` and `fiscal`
+Consulted `blueprint/business-rules-index.json` for `business-partner-portal`, `common` and `fiscal`
 (BR-BPP-001..005, BR-BPP-LEGAL-ENTITY-001/002, BR-BPP-SUPPLIER-DOCUMENT-001..005,
 BR-COMMON-LANG-001/002). None cites `operation-type`/`operationType`, and no rule governs the new
 catalog. The catalog has no hand-written logic, so no new rule is declared.
@@ -99,7 +99,7 @@ None
 
 ## Impact
 
-- `cliter/fiscal/` (new: 3 YAMLs, locks, CONTEXT.md); `cliter/business-partner-portal/`
+- `blueprint/fiscal/` (new: 3 YAMLs, locks, CONTEXT.md); `blueprint/business-partner-portal/`
   (operation-type YAML/locks removed, CONTEXT.md).
 - Backend: new `@app/fiscal/`, `@api/fiscal/`; `app.module.ts`; `@app/business-partner-portal/`
   and `@api/business-partner-portal/` (operation-type removed); `@config/drizzle/aurora-drizzle-schema.ts`

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation
+ * @source blueprint/automation
  */
 import { automationRulesEngineActionTypeTable } from '@app/automation/rules-engine-action-type/index.js';
 import { automationRulesEngineActionTable } from '@app/automation/rules-engine-action/index.js';

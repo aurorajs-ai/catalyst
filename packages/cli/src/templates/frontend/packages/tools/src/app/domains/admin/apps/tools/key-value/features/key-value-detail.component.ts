@@ -1,18 +1,17 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ManualHelpService, ManualService, useAggregateShell, useBreadcrumbs } from '@aurora';
+import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBraces, lucideCircleHelp } from '@ng-icons/lucide';
+import { lucideBraces } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ToolsKeyValue } from '@src/src/app/aurora.types';
 import { KEY_VALUE_DETAIL_CONFIG } from '../data-access/key-value.detail-config';
 import { KEY_VALUE_LIST_CONFIG } from '../data-access/key-value.list-config';
@@ -23,12 +22,11 @@ import { KeyValueFormComponent } from './key-value-form.component';
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
-    HlmTooltipImports,
     HlmCardImports,
     HlmSpinnerImports,
     KeyValueFormComponent,
   ],
-  providers: [provideIcons({ lucideBraces, lucideCircleHelp }), provideTranslocoScope('tools')],
+  providers: [provideIcons({ lucideBraces }), provideTranslocoScope('tools')],
   template: `
     <ng-container *transloco="let t; scope: 'tools'">
       <div class="space-y-3 px-6 pt-2 pb-6">
@@ -44,23 +42,6 @@ import { KeyValueFormComponent } from './key-value-form.component';
             />
             {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('tools.key-value.KeyValue') }}
           </h1>
-          <div class="flex shrink-0 items-center gap-2">
-            @if (helpChapterId(); as helpId) {
-              <button
-                type="button"
-                [attr.aria-label]="t('Help')"
-                [hlmTooltip]="t('Help')"
-                hlmBtn
-                data-tour="tools.key-value.help"
-                variant="ghost"
-                size="icon-sm"
-                position="bottom"
-                (click)="manualHelp.openHelp(helpId)"
-              >
-                <ng-icon name="lucideCircleHelp" />
-              </button>
-            }
-          </div>
         </div>
 
         <!-- Toolbar -->
@@ -118,11 +99,6 @@ export default class KeyValueDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() =>
-    this.manual.chapterForRoute('/tools/key-value'),
-  );
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);

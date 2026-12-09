@@ -155,7 +155,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineR
     });
 
     it('binds no state machine, so MOVE_TO_STATE is not offered', async () => {
-      expect((await declared()).stateMachine).toBeUndefined();
+      expect((await declared()).stateMachines).toBeUndefined();
     });
 
     it('declares exactly ASSOCIATE_TO_SUPPLIER', async () => {
@@ -234,6 +234,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineR
           origin: 'RULES_ENGINE',
           accountId: null,
           invoice: expect.objectContaining({ id: INVOICE_ID, supplierTin: 'FR12345678901' }),
+          handlerMeta: { repositoryOptions: options },
         }),
       );
       expect(updateInvoiceService.main).toHaveBeenCalledWith(

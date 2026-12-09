@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:dabf6ae368fd509cd99b3c6cb03a2289cfbab6fd",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:34585db33ea547beffd131473b7b1cc1f790af60",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:bb8a93c931e9d8ae641a46482187a22b373c025e",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/assistant-conversation.columns.ts"
+    },
+    {
+      "integrity": "sha1:5ead0efdfe75a5d48d278931f69338db42f5a06f",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:0fa7e95a4057850dab0d3d96c9f57c7e5479ae70",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.graphql.ts"
+    },
+    {
+      "integrity": "sha1:400c1d89e0542792d7c126c3f306808b88d0ae18",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.list-config.ts"
+    },
+    {
+      "integrity": "sha1:f67950dd5a48efbc9c029251a581ee40dec410dd",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/assistant-conversation.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:0ddf7c5fe797e91d77745337c3b6ccd987ea3cff",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:741f0cec51f99008babcd8c6a30c3dd5445eca67",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:3e3f482ca1d97e6d6d4cb3ae744a420815c6cf46",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-form.component.ts"
+    },
+    {
+      "integrity": "sha1:a35472d4c91860a02db5f22fdbbbfc410cccb03c",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/assistant-conversation-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1335812a4a815be6895e2b05d7718347e9d07665",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/features/index.ts"
+    },
+    {
+      "integrity": "sha1:0371210089600172315303bd110e03e28dbbae51",
+      "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/index.ts"
+    },
+    {
+      "integrity": "sha1:70af855a6c2589a4ee7b361e8e24b3ef97f430ae",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

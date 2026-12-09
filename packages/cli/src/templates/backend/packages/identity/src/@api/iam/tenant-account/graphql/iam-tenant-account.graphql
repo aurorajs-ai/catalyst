@@ -1,0 +1,30 @@
+# @aurora-catalyst-generated
+# @source blueprint/iam/tenant-account.module.yaml
+
+type IamTenantAccount {
+  """
+  Reference to the tenant in this account-tenant association
+  """
+  tenantId: ID!
+  tenant: IamTenant
+  """
+  Reference to the account in this account-tenant association
+  """
+  accountId: ID!
+  account: IamAccount
+}
+
+input IamCreateTenantAccountInput {
+  tenantId: ID!
+  accountId: ID!
+}
+
+input IamUpdateTenantAccountByIdInput {
+  tenantId: ID!
+  accountId: ID!
+}
+
+input IamUpdateTenantsAccountsInput {
+  tenantId: ID
+  accountId: ID
+}

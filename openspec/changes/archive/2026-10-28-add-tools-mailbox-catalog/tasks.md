@@ -1,7 +1,7 @@
 ## 1. Setup
 
 - [x] 1.1 Add `nodemailer` (9.0.1, the version the mailer already resolves) and `@types/nodemailer` as direct backend dependencies (design D4); verify `pnpm install --frozen-lockfile` passes after updating the lockfile and `pnpm --filter aurora-back exec tsc --noEmit` still compiles
-- [x] 1.2 Read `backend/CLAUDE.md`, `frontend/CLAUDE.md`, `cliter/tools/CONTEXT.md` and the skills `backend/.claude/skills/catalyst-tools/SKILL.md`, `backend/.claude/skills/catalyst-provider-composition/SKILL.md`, `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` before any code; verify by reporting `skill_resolution: paths-injected` in the implementer's report
+- [x] 1.2 Read `backend/CLAUDE.md`, `frontend/CLAUDE.md`, `blueprint/tools/CONTEXT.md` and the skills `backend/.claude/skills/catalyst-tools/SKILL.md`, `backend/.claude/skills/catalyst-provider-composition/SKILL.md`, `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` before any code; verify by reporting `skill_resolution: paths-injected` in the implementer's report
 
 ## 2. Inbound descriptors and the GOOGLE provider (`@aurora/modules/mailbox`)
 
@@ -29,7 +29,7 @@
 
 ## 5. Catalog module `tools/mailbox` — schema and generation
 
-- [x] 5.1 Write `cliter/tools/mailbox.aurora.yaml` per design D2 following `.claude/skills/catalyst-schema/SKILL.md` (module description with the D1 naming distinction, mandatory fields, every field described, enums, `encrypted` secrets `maxLength: 4096`, readOnly statuses, unique `address`, the three `additionalApis`); verify index names ≤ 63 chars
+- [x] 5.1 Write `blueprint/tools/mailbox.aurora.yaml` per design D2 following `.claude/skills/catalyst-schema/SKILL.md` (module description with the D1 naming distinction, mandatory fields, every field described, enums, `encrypted` secrets `maxLength: 4096`, readOnly statuses, unique `address`, the three `additionalApis`); verify index names ≤ 63 chars
 - [x] 5.2 `pnpm cli:build`, then `catalyst generate back module --name=tools/mailbox` and `catalyst generate front module --name=tools/mailbox` per `.claude/skills/catalyst-cli/SKILL.md`; revert unrelated BC-scope rewrites of `tools.seed.ts` / navigation / icons unless they belong to the new module; reconcile any `.origin` file by file; verify `catalyst origin list` is empty and the backend compiles
 - [x] 5.3 Generate the Drizzle migration per `backend/.claude/skills/catalyst-schema-migrations/SKILL.md` for the new `tools_mailbox` table (legal-entity columns come in 9.2); verify the migration applies on the dev database copy
 
@@ -68,8 +68,8 @@
 
 > Owner decision: `mailboxId` carries a UNIQUE index (`index: unique`, `bpp_legal_entity_mailbox_id`) because one mailbox cannot serve two legal entities; the migration `20261027154013_legal-entity-references-tools-mailbox` creates it as `CREATE UNIQUE INDEX`. See design D9. Tasks 9.1, 9.2 and 9.5 read "index" / "every active legal entity" with that in mind.
 
-- [x] 9.1 Edit `cliter/business-partner-portal/legal-entity.aurora.yaml`: remove `mailboxProvider`, `mailboxAddress`, `mailboxCredentials`, `isConfigurationComplete`; add `mailboxId` (many-to-one → `tools/mailbox`, `avoidConstraint: false`, `onDelete: restrict`, no `onUpdate`, index, async search-select widget) and update the module description; regenerate back and front with `--force`, reconcile `.origin` hunk by hunk keeping existing customizations; verify `catalyst origin list` is empty and no generated file still names a removed field
-- [x] 9.2 Generate the Drizzle migration dropping the four columns and adding `mailbox_id` + index + foreign key to `tools_mailbox(id)` `ON DELETE RESTRICT` (no data step); verify it applies, that deleting a referenced mailbox in SQL fails with `23503`, and that `crossBcRelations` in `aurora-drizzle-schema.ts` holds the `mailbox` relation (HR-BRIDGES-003 E2); add exception E4 to HR-BRIDGES-003 (`cliter/harness-rules/bridges.md`) and its narrow lint policy in `backend/.oxlintrc.json` so the generated Drizzle schema may import `toolsMailboxTable`
+- [x] 9.1 Edit `blueprint/business-partner-portal/legal-entity.aurora.yaml`: remove `mailboxProvider`, `mailboxAddress`, `mailboxCredentials`, `isConfigurationComplete`; add `mailboxId` (many-to-one → `tools/mailbox`, `avoidConstraint: false`, `onDelete: restrict`, no `onUpdate`, index, async search-select widget) and update the module description; regenerate back and front with `--force`, reconcile `.origin` hunk by hunk keeping existing customizations; verify `catalyst origin list` is empty and no generated file still names a removed field
+- [x] 9.2 Generate the Drizzle migration dropping the four columns and adding `mailbox_id` + index + foreign key to `tools_mailbox(id)` `ON DELETE RESTRICT` (no data step); verify it applies, that deleting a referenced mailbox in SQL fails with `23503`, and that `crossBcRelations` in `aurora-drizzle-schema.ts` holds the `mailbox` relation (HR-BRIDGES-003 E2); add exception E4 to HR-BRIDGES-003 (`blueprint/harness-rules/bridges.md`) and its narrow lint policy in `backend/.oxlintrc.json` so the generated Drizzle schema may import `toolsMailboxTable`
 - [x] 9.3 RED: scheduler spec — enqueues only `isActive`, `externalId` not null, `mailboxId` not null; run `pnpm --filter aurora-back test src/@app/business-partner-portal/shared/mailbox-ingestion/` and see it fail
 - [x] 9.4 GREEN: update the scheduler filter; verify 9.3 passes
 - [x] 9.5 RED: ingestion service specs with a fake `TOOLS_MAILBOX_INBOUND` — `READY` reads; `NOT_CONFIGURED`/`CONNECTION_ERROR` skip silently; `UNDECRYPTABLE` and `INVALID_CREDENTIALS` (list or attachment) call `reportCredentialsRejected`; only a `true` answer sends `INCOMPLETE_LEGAL_ENTITY_CONFIGURATION` to the contacts of every active legal entity with that `mailboxId`; transient errors write nothing and fail the job; see them fail
@@ -88,7 +88,7 @@
 
 ## 11. Documentation and skills
 
-- [x] 11.1 Add a "mailbox" section to `backend/.claude/skills/catalyst-tools/SKILL.md` (what a catalog row is, directions and statuses, secret formats and templates, the two ports and when to use each, `MAILER_ENABLED` requirement, Microsoft `Mail.Send` and Google domain-wide delegation prerequisites, the D1 naming distinction, what does NOT belong) and update its trigger description; update `cliter/tools/CONTEXT.md`; verify the section names every token and endpoint introduced
+- [x] 11.1 Add a "mailbox" section to `backend/.claude/skills/catalyst-tools/SKILL.md` (what a catalog row is, directions and statuses, secret formats and templates, the two ports and when to use each, `MAILER_ENABLED` requirement, Microsoft `Mail.Send` and Google domain-wide delegation prerequisites, the D1 naming distinction, what does NOT belong) and update its trigger description; update `blueprint/tools/CONTEXT.md`; verify the section names every token and endpoint introduced
 - [x] 11.2 Update the mailbox section of `backend/.claude/skills/catalyst-provider-composition/SKILL.md`: the descriptor records, the `GOOGLE` provider, the outbound side, and the system-mail swap recipe (a Graph-only company replaces `useClass` in `@config/mailer` with a Graph transport service built on the shared Graph transport — not built in this change); verify it contains no claim about code that does not exist
 - [x] 11.3 Invoke `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`; verify the registry diff lists only the two edited skills
 
@@ -102,4 +102,4 @@
 
 ## 13. After archive
 
-- [x] 13.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-LEGAL-ENTITY-002 and -003 and scaffold the new `tools/mailbox` rules (`cliter/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`) and the new legal-entity rule; fill their bodies, then add the `@rule` citations to the handlers, sender, bridge adapters and ingestion service written in this change; verify `pnpm br:generate && pnpm br:validate` exits 0
+- [x] 13.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-LEGAL-ENTITY-002 and -003 and scaffold the new `tools/mailbox` rules (`blueprint/tools/business-rules/mailbox.md`, prefix `BR-TOOLS-MAILBOX`) and the new legal-entity rule; fill their bodies, then add the `@rule` citations to the handlers, sender, bridge adapters and ingestion service written in this change; verify `pnpm br:generate && pnpm br:validate` exits 0

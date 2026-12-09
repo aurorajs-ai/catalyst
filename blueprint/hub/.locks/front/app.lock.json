@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:62e3d38babf827e9de2927e666d28039045846a6",
+      "path": "frontend/src/app/domains/admin/apps/hub/hub.types.ts"
+    },
+    {
+      "integrity": "sha1:bb536d54569851a890aecd146b9e0aa3004333b9",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/app.columns.ts"
+    },
+    {
+      "integrity": "sha1:ea94afc439f6c8ac34d3545cf817a8eaa9fa4dd4",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:508652e443cc1d9898a760749fa1cbb2ac61a211",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts"
+    },
+    {
+      "integrity": "sha1:9e94ccca616273e670668554802af3b1eb193483",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.list-config.ts"
+    },
+    {
+      "integrity": "sha1:a567c4c6fc6b0dec9a33bdd2c5cb1d6cc41aeaaa",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:80b1edad655c6a7b46ca83179b8b16d08348fe6a",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:37216a46000f601ab4345e98265956c07781cf85",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts"
+    },
+    {
+      "integrity": "sha1:88735c96a57a5a36b2bdb44c8038d3517ba2f0ac",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:fc53bc6ead82fbb09c20c971d60b4bbbd7bf293d",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts"
+    },
+    {
+      "integrity": "sha1:f4542b39a01335ef9875078d38624a9f9848f0af",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/features/index.ts"
+    },
+    {
+      "integrity": "sha1:92650347b9978ba1558a8c73a6008856125a58b3",
+      "path": "frontend/src/app/domains/admin/apps/hub/app/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

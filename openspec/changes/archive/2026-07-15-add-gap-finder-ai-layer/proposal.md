@@ -57,7 +57,7 @@ El piloto es deliberadamente acotado: una llamada `completeJson` corta con contr
 
 ## Business rules affected
 
-Consultado `cliter/gap-finder/business-rules/` vía `cliter/business-rules-index.json`. BCs afectados: **gap-finder** (intra-BC). Próximo ID libre: **BR-GAPFINDER-029**.
+Consultado `blueprint/gap-finder/business-rules/` vía `blueprint/business-rules-index.json`. BCs afectados: **gap-finder** (intra-BC). Próximo ID libre: **BR-GAPFINDER-029**.
 
 - **MANTIENE BR-GAPFINDER-016** (dedupe de estudio) y **BR-GAPFINDER-017** (validación de ticker en vivo): el piloto vive DENTRO del pipeline, después de los dos gates; no los altera.
 - **EXTIENDE BR-GAPFINDER-018** (`study_run` refleja ejecución, no resultado): esta change **activa la cláusula de escape** de la propia regla («PEERS/SENTIMENT/AI_ANALYSIS no se escriben nunca **hasta que sus capas existan**»). El piloto hace que PEERS **tenga capa** → se escribe `currentStep: PEERS`, pero SOLO cuando la curación es realmente resoluble (`ai_task_config` existe para la tarea) — si no hay fila de configuración, la curación es un no-op garantizado y PEERS **no se escribe en absoluto** (honestidad: `study_run` nunca reclama trabajo que no puede ocurrir). SENTIMENT y AI_ANALYSIS **siguen sin escribirse** (su capa no existe). No es contradicción: es la evolución que la regla anticipó — case #4 de su tabla (PEERS) sale del conjunto «nunca escrito» y su bullet de Tests se amplía con el caso "sin `ai_task_config`". La redacción exhaustiva (enunciado + tabla) se completa en `/business-rules:promote`, que aplicará esta extensión sobre BR-GAPFINDER-018 en vez de crear una regla nueva.
@@ -68,10 +68,10 @@ Se **declaran** aquí; se cristalizan POST-archive vía `/business-rules:promote
 
 ## Harness rules applicable
 
-Consultado `cliter/harness-rules-index.json`. Paths tocados: `backend/src/@app/gap-finder/**`, `backend/src/@api/gap-finder/gap-finder.module.ts`, `cliter/gap-finder/*.aurora.yaml`.
+Consultado `blueprint/harness-rules-index.json`. Paths tocados: `backend/src/@app/gap-finder/**`, `backend/src/@api/gap-finder/gap-finder.module.ts`, `blueprint/gap-finder/*.aurora.yaml`.
 
 - **HR-BRIDGES-001 — COMPLY (blocking, `src/@app/**`)**: la submódulo `ai/` es **intra-BC** — implementa/consume los puertos y el dominio del **propio** gap-finder; todos sus imports son same-`bc` (`@app/gap-finder/...`). El único acceso cross-BC es la key-value de `tools`, y va por su **puerto bridge** (`TOOLS_KEY_VALUE_CONFIG` / `TOOLS_KEY_VALUE_SEEDER` de `@bridges/tools/key-value/ports`), que es exactamente el mecanismo permitido. No se crea un `@app/gap-finder-ai/` hermano (eso sí violaría la regla).
-- **HR-CODEGEN-001 — COMPLY (blocking, `src/@app/**` + `cliter/**`)**: `ai/` es NET-NEW hand-authored (sin cabecera `@aurora-catalyst-generated`), no un shadow de un generado. Los CRUD generados de `ai-usage`/`ai-task-config`/`ai-price` **no se tocan**; el middleware los consume por sus handlers generados (`GapFinderCreateAiUsageHandler`, patrón `.main(fields, handlerMeta)`). El campo `curationReason` se añade **en el YAML** y se regenera (schema-first), no se parchea el generado a mano; el `.origin` resultante se reconcilia.
+- **HR-CODEGEN-001 — COMPLY (blocking, `src/@app/**` + `blueprint/**`)**: `ai/` es NET-NEW hand-authored (sin cabecera `@aurora-catalyst-generated`), no un shadow de un generado. Los CRUD generados de `ai-usage`/`ai-task-config`/`ai-price` **no se tocan**; el middleware los consume por sus handlers generados (`GapFinderCreateAiUsageHandler`, patrón `.main(fields, handlerMeta)`). El campo `curationReason` se añade **en el YAML** y se regenera (schema-first), no se parchea el generado a mano; el `.origin` resultante se reconcilia.
 - **HR-MODES-001 — COMPLY (informational)**: Framework-adjacent pero con caso de uso inminente y real — el puerto/middleware NO es generalización especulativa: tiene UN consumidor concreto en esta misma change y la V7 (change B) inminente. No se añade webSearch ni prompt-registry por si acaso (YAGNI).
 - **HR-ACL-001 — COMPLY (blocking, content-guard)**: sin `as unknown as` double cast. Los tipos del SDK se aíslan en su transport; la frontera al dominio se cruza con tipos propios + zod (validación runtime real), no con casts ciegos.
 
@@ -89,7 +89,7 @@ Ninguna otra HR gobierna en sustancia (sin tocar `@aurora/**` backend fuera del 
   - `backend/src/@app/gap-finder/pipeline/application/launch-study.handler.ts` — paso PEERS entre ingesta (l.165) y CALCULATION (l.167) + degradación.
   - `backend/src/@app/gap-finder/ingestion/...` o la nueva service — invocación de curación (ver design.md D8 para el punto exacto).
   - Seeder del BC — sembrar `gapFinder.ai.monthlyBudgetUsd` vía `TOOLS_KEY_VALUE_SEEDER`.
-- **Esquema (YAML + regen)**: `cliter/gap-finder/peer-group.aurora.yaml` — nuevo campo `curationReason` (varchar, nullable) ⇒ `catalyst generate` del módulo peer-group ⇒ reconciliar `.origin` (auditar cada uno; el `.origin` del seed puede ser destructivo — memoria `catalyst generate gotchas`).
+- **Esquema (YAML + regen)**: `blueprint/gap-finder/peer-group.aurora.yaml` — nuevo campo `curationReason` (varchar, nullable) ⇒ `catalyst generate` del módulo peer-group ⇒ reconciliar `.origin` (auditar cada uno; el `.origin` del seed puede ser destructivo — memoria `catalyst generate gotchas`).
 - **Dependencias nuevas**: `@anthropic-ai/sdk`, `openai`, `zod`. **Instalación desde el PRIMARY checkout** (el `node_modules` del worktree es un symlink; ver tasks.md tarea de coordinación del orchestrator).
 - **Secretos/env**: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AI_MONTHLY_BUDGET_USD` (SOPS + `.env` local; patrón inerte).
 - **Sin nuevos advisory locks** (no hay cron nuevo). Lista de locks reservados sin cambios.

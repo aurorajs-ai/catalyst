@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.aurora.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
       label: () => translator?.translate('automation.rules-engine-operator.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -44,6 +46,7 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -55,6 +58,11 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
         translator?.translate('automation.rules-engine-operator.ValueKind') ?? 'ValueKind',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['NONE', 'SINGLE', 'LIST'],
+        i18nPrefix: 'automation.rules-engine-operator.ValueKind',
+      },
       exportable: true,
       cell: () =>
         flexRenderComponent(EnumCell, {
@@ -70,6 +78,11 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
         translator?.translate('automation.rules-engine-operator.ValueTypes') ?? 'Value types',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enumArray',
+        options: ['TEXT', 'NUMBER', 'OPTIONS', 'REFERENCE', 'BOOLEAN'],
+        i18nPrefix: 'automation.rules-engine-operator.ValueTypes',
+      },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

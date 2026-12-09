@@ -90,7 +90,7 @@ T-228 (`OAuthCompleteSignInService`) is the place a second factor was designed t
 - HR-PORTS-001 — COMPLY: the frontend `AuthenticationService` port in `@aurora` grows IAM-free methods
   and types; the shared enrollment component in `@aurora/modules/authentication` is presentational and
   holds no IAM query.
-- HR-CODEGEN-001 — COMPLY: `cliter/iam/user.aurora.yaml` and `cliter/iam/account.aurora.yaml` are
+- HR-CODEGEN-001 — COMPLY: `blueprint/iam/user.aurora.yaml` and `blueprint/iam/account.aurora.yaml` are
   edited first, `catalyst generate --force` regenerates them, and generated files are edited in place
   and reconciled through `.origin`.
 - HR-MODULES-001 — COMPLY: the self-service and reset operations are `additionalApis` of the existing
@@ -106,9 +106,9 @@ T-228 (`OAuthCompleteSignInService`) is the place a second factor was designed t
 
 ## Impact
 
-- **Schema**: `cliter/iam/user.aurora.yaml` (secret → `encrypted` + `readOnly`, flag → `readOnly`, new
+- **Schema**: `blueprint/iam/user.aurora.yaml` (secret → `encrypted` + `readOnly`, flag → `readOnly`, new
   columns for the last accepted step, the 2FA counters, the recovery codes and the sign-in challenge);
-  `cliter/iam/account.aurora.yaml` (new `additionalApis`); one Drizzle migration that also resets every
+  `blueprint/iam/account.aurora.yaml` (new `additionalApis`); one Drizzle migration that also resets every
   existing row to "2FA off".
 - **Backend IAM**: TOTP function, repository transaction, self-service and reset handlers, new
   permission `iam.account.resetTwoFactor`, a new `@api/iam/iam.seeder.ts` seeding the policy key, i18n

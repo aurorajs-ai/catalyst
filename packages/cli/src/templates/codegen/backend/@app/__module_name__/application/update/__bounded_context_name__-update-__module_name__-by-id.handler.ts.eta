@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 */
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
@@ -183,7 +183,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
 <% if (hasCustomFields) { -%>
     // basePayload (customFieldValues already stripped) — the relation is
     // never a column the parent's own diff/update path should ever see.

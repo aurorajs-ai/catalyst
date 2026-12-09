@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration/sap-pull-record.aurora.yaml
+ * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
 // 1 - export domain
 export * from './domain/index.js';

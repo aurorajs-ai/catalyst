@@ -75,7 +75,7 @@ collides with one of them, the rule wins.
 
 1. **The YAML declares; the framework never infers.** The framework gives the
    developer tools, not guardrails. Generated code follows exactly what
-   `*.aurora.yaml` declares, even when two declarations collide. A flag on one
+   `*.module.yaml` declares, even when two declarations collide. A flag on one
    entity implies nothing about another (`hasTenant: true` on a parent does not
    scope its children). If the developer does not declare it, the framework does
    not do it, and that is the developer's responsibility. Do not "protect" the
@@ -137,7 +137,7 @@ You are a COORDINATOR, not an executor. Maintain one thin conversation thread, d
 
 ### Task Gate (ZEROTH gate)
 
-Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: assign it and set it `In Progress` in ONE edit (`backlog task edit T-nn -s "In Progress" -a @<id>`), then go to the Worktree Gate. `<id>` is the line in `.backlog/.dispatch/assignee` of the MAIN checkout (`scripts/backlog/README.md`, "Team roster and machine identity"). No such file, or an id absent from `.backlog/team.yaml`: stop, say how to declare it (`pnpm backlog:daemon install --assignee @<id>`) and change no task state. Task already assigned to another roster developer: report the current assignee and ask before reassigning (a question means stop); change no state until the answer, and reassign only after an explicit yes. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
 
 ### Intent Gate (FIRST gate)
 
@@ -155,16 +155,16 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 | Tier        | Signals                                                                                                                                                                  | Action                                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Minor**   | Localized fix (single field, i18n/copy tweak, isolated bug); 1–2 files; NO catalyst CLI run; NO new custom code; stays inside an existing module                         | Execute directly, NO SDD. Inline only the mechanical actions the Delegation Rules allow; delegate any real work.                  |
-| **Medium**  | Catalyst CLI run (`catalyst generate`) AND/OR custom code on top of the standard module shape (list + detail); several files within the established architecture          | RECOMMEND SDD via `/opsx:explore` and let the user choose. Never silently skip the recommendation; never force it.                |
-| **Complex** | Large volume of custom code; OR outside the standard module shape — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes | SDD MANDATORY via `/opsx:explore`. Bypass only if the user explicitly orders it AFTER the warning — never assume the override.    |
+| **Medium**  | Catalyst CLI run (`catalyst generate`) AND/OR custom code on top of the standard module shape (list + detail); several files within the established architecture          | RECOMMEND SDD via `/openspec-explore` and let the user choose. Never silently skip the recommendation; never force it. Weigh whether the change alters the technical documentation (framework, harness, CLI, core): if it does, recommend SDD — the archived change is the input that documentation is written from. |
+| **Complex** | Large volume of custom code; OR outside the standard module shape — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes | SDD MANDATORY via `/openspec-explore`. Bypass only if the user explicitly orders it AFTER the warning — never assume the override.    |
 
-**Every Medium and Complex request gets a Backlog task**, created by the orchestrator with `.claude/skills/catalyst-backlog/SKILL.md` — at `/opsx:propose` on the SDD path, before the first code change on the direct path. Minor is executed on the spot with no task; create one only if the user defers it.
+**Every Medium and Complex request gets a Backlog task**, created by the orchestrator with `.claude/skills/catalyst-backlog/SKILL.md` — at `/openspec-propose` on the SDD path, before the first code change on the direct path. Minor is executed on the spot with no task; create one only if the user defers it.
 
 **Exception — dispatched Minor:** a Minor executed headlessly on the local lane carries TDD and a reviewer pass anyway. The tier exempts a human writing two lines, not a weak model writing them unattended.
 
 ### Worktree Gate (THIRD gate — after triage, before touching code)
 
-**EVERY change to a tracked file goes through a git worktree with its own branch, and closes with a PR to `main`.** Every tier — Minor included — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct), whatever the size of the diff. This is a mandate, not an offer: create the worktree BEFORE the first change and never ask. There is no size threshold and no exception for a docs-only edit.
+**EVERY change to a tracked file goes through a git worktree with its own branch, and closes with a PR to `main`.** Every tier — Minor included — on ANY execution path (superpowers, OpenSpec `/openspec-*`, or direct), whatever the size of the diff. This is a mandate, not an offer: create the worktree BEFORE the first change and never ask. There is no size threshold and no exception for a docs-only edit.
 
 **Why even a two-line change needs it.** The main checkout is shared with other execution threads: `scripts/backlog/dispatch.ts` commits to whatever branch that checkout has active, and parallel sessions read its working tree to decide what is happening. An edit left there is indistinguishable from their own work, so it corrupts what they measure and what they commit. The isolation protects the OTHER threads, not the quality of your diff — that is why the size of the change is irrelevant and why it is never a question: their protection cannot depend on your answer.
 
@@ -176,7 +176,7 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 - **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install` — both are needed before ANY command that resolves dependencies (tests, build, the app, the packager). A change that runs none of them may skip the install, never the worktree — the mandate is about isolation, not about setup cost. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` and `core-front` are workspace members (`packages/core-back`, `packages/core-front`), so a per-worktree install is consistent with itself, and the worktree location is unconstrained because no external sibling-repo path dependency needs resolving.
 - **Running the app in a worktree:** `pnpm dev` runs the link script itself before starting the three processes, so it is safe from any checkout — the script links nothing and exits 0 when it is already in the main repo. `pnpm dev:wt` adds the `pnpm install` in front, for a worktree whose dependencies are not installed yet. `pnpm dev` also assigns the worktree its own backend+frontend port pair (`scripts/dev-ports.ts`): the main checkout gets 9080/4200, a worktree gets `9080+N`/`4200+N` for a deterministic offset `N` derived from its own path, and prints both URLs on startup. To see a change of the worktree in the browser, start `pnpm dev` from the worktree root yourself and open the frontend URL it prints — never a lone `ng serve`/`front:dev` (it points at the wrong backend and the login fails), never the main checkout's servers, never a request to free `:4200`.
 - **Working on `packages/cli`:** it is deliberately NOT a workspace member (D8), so the root `pnpm install` does not install its dependencies and `pnpm --filter` over it prints "No projects matched the filters" and exits 0 having run nothing. Run `pnpm --dir packages/cli install` once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, `pnpm --dir packages/cli <script>` for any other script, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
-- On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
+- On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual. When the user confirms the PR merged, leave the worktree (`ExitWorktree`), run `pnpm worktree:prune` from the main checkout, show the list, and run it with `--yes` only after the user confirms.
 - **Tick every acceptance criterion, with its evidence, BEFORE opening that PR.** A dispatched attempt cannot skip this — `close.ts`'s `evaluateAcceptanceGate` refuses to open a PR while one is unticked — and no such gate stands on the interactive path, so here the tick is yours to make.
 - Headless: the dispatched slot already satisfies this gate — see **Headless execution** below.
 
@@ -234,7 +234,7 @@ A task dispatched by `scripts/backlog/dispatch.ts` runs with no human present. F
 
 ### Quality Gates by Task Weight
 
-Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to any non-trivial **hand-written** code, inside opsx (`opsx:apply`) AND on the direct path — gated by the change, not by whether a formal opsx flow ran.
+Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment; a script cannot tell a typo from a new function. They apply to any non-trivial **hand-written** code, inside the OpenSpec apply step (`/openspec-apply-change`) AND on the direct path — gated by the change, not by whether a formal OpenSpec flow ran.
 
 | Tier    | TDD | Verification gate (fresh context) |
 | ------- | --- | --------------------------------- |
@@ -242,7 +242,7 @@ Gates live in the ORCHESTRATOR, not in hooks — judging a change needs judgment
 | Medium  | Yes | ONE blind judge (`judgment-day`, single-judge mode) with the request's acceptance criteria as checklist; on the DIRECT path add `/code-review medium` for quality. Two judges if the diff touches an authorization or data boundary |
 | Complex | Yes | `judgment-day` (two blind judges, orchestrator-verified findings, single scoped re-judge). Add `/code-review high` when the diff touches `packages/` |
 
-**TDD forwarding (Medium/Complex — MANDATORY, no opt-out).** When delegating implementation (via `opsx:apply` or a direct writer), inject into the writer's prompt:
+**TDD forwarding (Medium/Complex — MANDATORY, no opt-out).** When delegating implementation (via `/openspec-apply-change` or a direct writer), inject into the writer's prompt:
 
 > "TDD IS ACTIVE for this change. Follow `superpowers:test-driven-development` (red → green → refactor): write the FAILING test first, see it fail, THEN the implementation. Test runner: `<test_command>` — scope it (`--filter <pkg>` / the file under test, not the whole suite). Do NOT write implementation before a failing test."
 
@@ -250,9 +250,9 @@ Resolve `<test_command>` from the touched workspace's `test` script (`pnpm --fil
 
 **Verification gate (after implementation, before commit/PR).** Run the tier's review in FRESH context (independent judgment) and fix verified findings. The review MUST judge TEST QUALITY, not just presence: for each new test, ask "would this test FAIL if I broke the logic it covers?". A tautological test (passes regardless, asserts the mock) is a finding to fix — TDD theater grants false confidence. `/code-review` levels are quality gates: `low` is a single unverified pass (never a gate), `medium` finds quality and data-semantics issues, `high` also finds correctness and spec-conformity issues at roughly five times the judges' cost. Adversarial correctness comes from the judges; use `/code-review` for what the path leaves uncovered.
 
-**Conformity addendum (DIRECT path, Medium only).** On the direct path there is no delta spec, so nobody independent confirms the request was FULLY implemented — the implementer's self-check (`superpowers:verification-before-completion`) proves "what I did works", not "I did everything asked". Close it inside the judge pass: the single `judgment-day` judge for a Medium direct task receives the user's original request as its acceptance checklist and returns a DUAL verdict — defects (as usual) AND conformity: each requested item marked present or absent with evidence (file:line). An absent item goes back to implementation before commit. `/code-review medium` runs alongside for quality (reuse, simplification, efficiency) but does not carry the conformity verdict. Not applicable to Minor (the diff is small enough to eyeball), to Complex (SDD is mandatory there), or to the opsx flow (the SPEC CONFORMITY task from `openspec/config.yaml` already covers it against the delta spec).
+**Conformity addendum (DIRECT path, Medium only).** On the direct path there is no delta spec, so nobody independent confirms the request was FULLY implemented — the implementer's self-check (`superpowers:verification-before-completion`) proves "what I did works", not "I did everything asked". Close it inside the judge pass: the single `judgment-day` judge for a Medium direct task receives the user's original request as its acceptance checklist and returns a DUAL verdict — defects (as usual) AND conformity: each requested item marked present or absent with evidence (file:line). An absent item goes back to implementation before commit. `/code-review medium` runs alongside for quality (reuse, simplification, efficiency) but does not carry the conformity verdict. Not applicable to Minor (the diff is small enough to eyeball), to Complex (SDD is mandatory there), or to the OpenSpec flow (the SPEC CONFORMITY task from `openspec/config.yaml` already covers it against the delta spec).
 
-**Security gate (surface-based, orthogonal to tier).** If the diff touches the security surface — authentication/authorization (`o-auth/`, `iam/`, guards, `@Auth`/permissions wiring), secrets or sensitive config (SOPS, env), new public endpoints, file uploads, raw queries, crypto/token/session handling — run `/security-review` in fresh context and fix confirmed findings BEFORE the tier's verification gate, whatever the tier: a one-line Minor change in a guard outranks a Complex UI module. Also fires from debugging: if the bug turns out to BE a vulnerability, its fix passes `/security-review` even if trivial — where there was one hole there are usually two. If the surface is untouched, the gate does not run (an alarm that always fires alerts nobody). In the opsx flow this gate is materialized as a task by `openspec/config.yaml`.
+**Security gate (surface-based, orthogonal to tier).** If the diff touches the security surface — authentication/authorization (`o-auth/`, `iam/`, guards, `@Auth`/permissions wiring), secrets or sensitive config (SOPS, env), new public endpoints, file uploads, raw queries, crypto/token/session handling — run `/security-review` in fresh context and fix confirmed findings BEFORE the tier's verification gate, whatever the tier: a one-line Minor change in a guard outranks a Complex UI module. Also fires from debugging: if the bug turns out to BE a vulnerability, its fix passes `/security-review` even if trivial — where there was one hole there are usually two. If the surface is untouched, the gate does not run (an alarm that always fires alerts nobody). In the OpenSpec flow this gate is materialized as a task by `openspec/config.yaml`.
 
 ### Delegation Rules
 
@@ -308,13 +308,13 @@ Hard rules (valid even before reading the skill):
 <!-- catalyst-ai:business-rules -->
 ## Business rules
 
-Per-BC catalog at `cliter/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/opsx:propose`. Manage it with the `business-rules-guard` skill and the `/business-rules:*` commands; after `/opsx:archive` of a change that declared rule actions in its proposal, run `/business-rules:promote`. Code that implements or changes behavior covered by an active rule cites it with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in the JSDoc of that function, in the same change — on every path (SDD, direct, dispatched); no lint or gate enforces it, and code nobody touches is not back-filled. Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `cliter/business-rules-index.json`; orientation map: `docs/business-rules/README.md`; rule format: `.claude/skills/business-rules-guard/references/format.md`.
+Per-BC catalog at `blueprint/<bounded-context>/business-rules/<aggregate>.md` — complementary memory, NOT a precondition for code changes (code is the executable truth). Consult it to answer "why does the system behave this way" and to detect contradictions during `/openspec-propose`. Manage it with the `catalyst-business-rules-guard` skill and the `/business-rules:*` commands; after `/openspec-archive-change` of a change that declared rule actions in its proposal, run `/business-rules:promote` — the archive skill reads that step from `operations.archive.guidance` in `openspec/config.yaml` (it is never a `tasks.md` checkbox), and the outcome (promoted rule ids or `sin cambios`) is recorded in the change's Backlog task. Code that implements or changes behavior covered by an active rule cites it with `@rule BR-<BC>-<AGGREGATE>-<NNN>` in the JSDoc of that function, in the same change — on every path (SDD, direct, dispatched); no lint or gate enforces it, and code nobody touches is not back-filled. Rule content is **Spanish**; identifiers, keys, and citations are **English** — the mix is intentional, do NOT "harmonize" it. Index: `blueprint/business-rules-index.json`; orientation map: `docs/business-rules/README.md`; rule format: `.claude/skills/catalyst-business-rules-guard/references/format.md`.
 <!-- /catalyst-ai:business-rules -->
 
 <!-- catalyst-ai:platform-tools -->
 ## Platform tools (`tools` BC)
 
-The `tools` bounded context ships five reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
+The `tools` bounded context ships six reusable capabilities. **When shaping any feature, evaluate whether one of them applies before hand-rolling infrastructure** — this is a design-time checklist, not a precondition:
 
 | Need at design time | Tool | Nature |
 | --- | --- | --- |
@@ -323,6 +323,7 @@ The `tools` bounded context ships five reusable capabilities. **When shaping any
 | Schema change (column/table) or one-shot data migration | **migrations** | declarative `.sql` at boot + `run-scripts` API |
 | Fields an end user defines at runtime on an entity, without a schema change | **custom-fields** | `hasCustomFields: true` in the YAML; seed definitions at boot (`TOOLS_CUSTOM_FIELD_SEEDER`); read definitions or write/read values from another BC (`TOOLS_CUSTOM_FIELD_DEFINITION_READER`, `TOOLS_CUSTOM_FIELD_VALUE_STORE`) |
 | Read or send e-mail from a configured mailbox | **mailbox** | catalog row referenced by id (`mailboxId`); read with `TOOLS_MAILBOX_INBOUND` + `MailboxReaderService`, send with `TOOLS_MAILBOX_SENDER`; never store a connection on your own aggregate |
+| Write a file to an external storage (SFTP today), referenced by id | **file-storage** | catalog row referenced by id (`archiveFileStorageId`-style FK); write with `TOOLS_FILE_STORAGE_WRITER` (`write`, `testConnection`); write-only; never store a connection on your own aggregate |
 
 Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-tools` (`backend/.claude/skills/catalyst-tools/SKILL.md`) — load it when actually wiring one. The **webhook** module is declared but not yet implemented; do not assume it works.
 <!-- /catalyst-ai:platform-tools -->
@@ -330,11 +331,11 @@ Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-too
 <!-- catalyst-ai:sdd -->
 ## SDD Workflow (Spec-Driven Development)
 
-The structured planning layer for substantial changes, driven by the OpenSpec experimental commands: `opsx:explore` (think through) → `opsx:propose` (create change + all artifacts) → `opsx:apply` (implement) → `opsx:archive` (close).
+The structured planning layer for substantial changes, driven by the OpenSpec workflow skills: `/openspec-explore` (think through) → `/openspec-propose` (create change + all artifacts) → `/openspec-apply-change` (implement) → `/openspec-archive-change` (close).
 
-On the FIRST opsx invocation of a session (command or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified.
+On the FIRST OpenSpec skill invocation of a session (skill or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified. The mode only removes the "¿Continuamos?" between phases: in BOTH modes, stop and ask the developer whenever a decision is theirs — a material ambiguity, an unclear task or blocker, a new architectural artifact, a `judgment-day` escalation. Automatic never means answering those yourself.
 
-**Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
+**Explore discipline.** When `/openspec-explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
 <!-- /catalyst-ai:sdd -->
 
 ## Technology Stack
@@ -356,22 +357,30 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 
 When a task spans both backend and frontend (within the SAME environment):
 
-1. Schema changes start in `cliter/*.aurora.yaml` files (present in both projects)
+1. Schema changes start in `blueprint/*.module.yaml` files (present in both projects)
 2. Backend changes typically come first (API), then frontend (UI)
 3. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is not a workspace member (see the Worktree Gate)
 
 ## Aurora YAML Schemas
 
-Files in `cliter/` (in both projects) define entity schemas used for code generation. These are the
+Files in `blueprint/` (in both projects) define entity schemas used for code generation. These are the
 source of truth for the domain model. Use the `catalyst-schema` skill when editing them.
 
 ## Bounded Context Documentation
 
 Before working on any bounded context, check which of these exist and read them:
 
-- `cliter/[bounded-context]/CONTEXT.md` — developer context (purpose, dependencies, technical notes).
-- `cliter/[bounded-context]/processes.yaml` — the business processes of the BC, managed with the
-  [`processes-guard`](.claude/skills/processes-guard/SKILL.md) skill and the `/processes:*` commands.
+- `blueprint/[bounded-context]/CONTEXT.md` — developer context (purpose, dependencies, technical notes).
+- `blueprint/[bounded-context]/processes.yaml` — the business processes of the BC, managed with the
+  [`catalyst-processes-guard`](.claude/skills/catalyst-processes-guard/SKILL.md) skill and the `/processes:*` commands.
+- `blueprint/[bounded-context]/actions.yaml` — the guided actions of the BC's screens (the buttons the
+  assistant and the command palette offer), managed with the
+  [`catalyst-user-manual`](.claude/skills/catalyst-user-manual/SKILL.md) skill.
+
+A bounded context is described by three pieces, each with one role: `<module>.module.yaml` declares the
+data model and the generated screens, `processes.yaml` the business processes, `actions.yaml` what a
+user can be taken to do on a screen. A process is composed of actions, but the link from a process step
+to an action id is not built: neither file references the other.
 
 ## Skill registry sync (MANDATORY)
 
@@ -381,7 +390,7 @@ it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classif
 duplicates, format).
 
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,front-presentation.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/catalyst-user-manual:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,audit.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/processes-guard:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{annotate.md,apply.md,archive.md,audit.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,polish.md,promote.md,propose.md,reconcile-prd.md,release.md,review-module.md,sync.md,task.md,write.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-aurora-yaml.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-processes.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-harness-rules-guard:{SKILL.md,audit.md,enforcement.md,format.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-processes-guard:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,front-presentation.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/catalyst-user-manual:{SKILL.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{annotate.md,audit.md,check.md,create-schema.md,document.md,load-skill.md,polish.md,promote.md,reconcile-prd.md,review-module.md,task.md,write.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-module-yaml.md,route-processes.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->
 
 <!-- BACKLOG.MD MCP GUIDELINES START -->

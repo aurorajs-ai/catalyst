@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
 import { FiscalTaxDto } from '@api/fiscal/tax/index.js';
@@ -67,14 +67,14 @@ export class BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto {
   @ApiProperty({
     type: Number,
     description:
-      'Taxable base printed on the invoice for this tax, in the invoice currency. NULL when the invoice shows no base for the tax or the extraction does not detect it.',
+      'Taxable base printed on the invoice for this tax, in the invoice currency. NULL when the invoice shows no base for the tax or the extraction does not detect it. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   base?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it.',
+      'Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it. Final invoice figure in cents, as the invoice prints it: read from the invoice or derived once from the lines and rounded; no line calculation starts from it.',
   })
   amount?: number;
 

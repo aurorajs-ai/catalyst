@@ -48,7 +48,7 @@ Before editing anything there, check the first three lines:
 ```typescript
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 ```
 
@@ -275,7 +275,7 @@ grows testable logic, extracting it to a `derive.ts` is the established move.
 
 ```
 Adding a new business entity/module?
-  → Prefer `catalyst generate`: declare it in cliter/<bc>/<module>.aurora.yaml first
+  → Prefer `catalyst generate`: declare it in blueprint/<bc>/<module>.module.yaml first
   → It emits features/ + data-access/ + columns.ts + index.ts
 
 Adding a new bounded context?
@@ -298,6 +298,9 @@ A GraphQL operation whose response is not a CRUD entity?
 Something reusable across bounded contexts?
   → src/@aurora/ (the platform layer) — components, composables, pipes, validators
   → A new @aurora/components/ entry also needs its *.stories.ts
+
+A hand-written screen the assistant should read?
+  → Contribute its sections to @aurora/modules/screen-context — see its README
 
 Modifying the sidebar or header?
   → layout/sidebar/ or layout/site-header.ts

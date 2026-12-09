@@ -48,7 +48,7 @@ The frontend `@aurora` root barrel `frontend/src/@aurora/index.ts` is itself an 
 
 ### Requirement: Exit code maps to catalog severity dynamically
 
-The linter MUST read each rule's `state` and `severity` from `cliter/harness-rules-index.json` at startup and derive its exit code from the worst violated rule: any violation of a `blocking` rule yields exit 1, violations of `informational` rules only yield exit 2, and a clean run yields exit 0. Checks belonging to a rule whose state is not `active` SHALL be skipped entirely. Because `HR-BARRELS-001` becomes `derogated` in this change, the deep-path checks MUST be attributed to `HR-BARRELS-003` so they keep running; leaving them attributed to the derogated identifier would silently disable them.
+The linter MUST read each rule's `state` and `severity` from `blueprint/harness-rules-index.json` at startup and derive its exit code from the worst violated rule: any violation of a `blocking` rule yields exit 1, violations of `informational` rules only yield exit 2, and a clean run yields exit 0. Checks belonging to a rule whose state is not `active` SHALL be skipped entirely. Because `HR-BARRELS-001` becomes `derogated` in this change, the deep-path checks MUST be attributed to `HR-BARRELS-003` so they keep running; leaving them attributed to the derogated identifier would silently disable them.
 
 #### Scenario: Informational violations do not break the build
 

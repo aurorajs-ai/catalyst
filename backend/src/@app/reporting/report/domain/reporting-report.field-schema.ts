@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ReportingReport, derived from cliter/reporting/report.aurora.yaml.
+ * Field schema for ReportingReport, derived from blueprint/reporting/report.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ReportingReportFieldSchema: FieldSchema[] = [
@@ -23,6 +23,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 128,
     rules: { minLength: 1 },
+    createOnly: true,
   },
   {
     name: 'name',
@@ -30,6 +31,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 256,
     rules: { minLength: 1 },
+    createOnly: true,
   },
   {
     name: 'description',
@@ -64,17 +66,20 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     name: 'selection',
     type: 'json',
     nullable: false,
+    createOnly: true,
   },
   {
     name: 'isSystem',
     type: 'boolean',
     nullable: false,
+    createOnly: true,
   },
   {
     name: 'accountId',
     type: 'id',
     nullable: true,
     maxLength: 36,
+    readOnly: true,
   },
   {
     name: 'visibility',
@@ -82,6 +87,7 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 16,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
     name: 'tenantId',
@@ -93,11 +99,13 @@ export const ReportingReportFieldSchema: FieldSchema[] = [
     name: 'lastRunAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'lastRowCount',
     type: 'int',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'createdAt',

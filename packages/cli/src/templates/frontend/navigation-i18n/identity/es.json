@@ -1,0 +1,16 @@
+{
+  "AccessTokens": "Access Tokens",
+  "Accounts": "Cuentas",
+  "Applications": "Applications",
+  "AuthorizationCodes": "AuthorizationCodes",
+  "BoundedContexts": "Bounded contexts",
+  "Clients": "Clients",
+  "IAM": "IAM",
+  "OAuth": "OAuth",
+  "Permissions": "Permisos",
+  "RefreshTokens": "Refresh Tokens",
+  "Roles": "Roles",
+  "Scopes": "Scopes",
+  "Tags": "Etiquetas",
+  "Tenants": "Tenants"
+}

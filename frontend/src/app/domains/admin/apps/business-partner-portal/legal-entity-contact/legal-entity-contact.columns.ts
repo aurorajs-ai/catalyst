@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.legal-entity-contact.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -36,6 +37,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'legalEntityId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -49,6 +51,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -62,6 +65,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -76,6 +80,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'langId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -89,6 +94,19 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
         'NotificationTypes',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enumArray',
+        options: [
+          'DUPLICATE_INVOICE',
+          'BLOCKED_WITHOUT_SUPPLIER',
+          'INVOICE_IN_REVIEW',
+          'SAP_SEND_ERROR',
+          'HOLD_RELEASED',
+          'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+          'SUPPLIER_TIN_MISMATCH',
+        ],
+        i18nPrefix: 'business-partner-portal.legal-entity-contact.NotificationTypes',
+      },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -101,6 +119,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
         'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },

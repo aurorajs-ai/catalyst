@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getTaxGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('fiscal.tax-group.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getTaxGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -44,6 +46,7 @@ export const getTaxGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -54,6 +57,7 @@ export const getTaxGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('fiscal.tax-group.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },

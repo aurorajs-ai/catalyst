@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub
+ * @source blueprint/hub
  */
 export * from './hub.navigation';
 export * from './hub.types';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { FixtureStatefulItem, FixtureUpdateStatefulItemByIdInput } from '@api/graphql.js';
 import { FixtureUpdateStatefulItemByIdHandler } from '@app/fixture/stateful-item/index.js';

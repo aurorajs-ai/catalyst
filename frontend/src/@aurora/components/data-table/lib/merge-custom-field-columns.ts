@@ -109,7 +109,10 @@ function toSyntheticColumn<T>(definition: CustomFieldDefinitionInput): DataTable
       pickCustomFieldValue(findCustomFieldValueRow(row, definition.definitionId), definition.type),
     label: definition.label,
     sortable: false,
-    filterable: definition.filterable,
+    // Custom-field columns keep free text; their operators come from `customField`, not from `filter`.
+    ...(definition.filterable
+      ? { filterable: true as const, filter: { type: 'text' as const } }
+      : { filterable: false as const }),
     searchable: definition.searchable && generalSearchEligible,
     // Every synthetic column carries the association so `getRelationsNode`
     // eager-loads `customFieldValues` on every paginate query that includes

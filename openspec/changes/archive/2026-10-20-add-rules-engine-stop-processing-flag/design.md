@@ -55,8 +55,8 @@ See proposal.md (Why) for the motivation. The pieces this design moves:
 ### D1. The flag lives on the row and is copied to the rule, like `isActive`
 
 Declare `isStopsEvaluation` (`type: boolean`, `nullable: false`, `defaultValue: false`, a description
-saying why) in `cliter/automation/rules-engine-definition-row.aurora.yaml` and
-`cliter/automation/rules-engine-rule.aurora.yaml`, next to `isActive`, and name it in each module
+saying why) in `blueprint/automation/rules-engine-definition-row.aurora.yaml` and
+`blueprint/automation/rules-engine-rule.aurora.yaml`, next to `isActive`, and name it in each module
 description. Regenerate the BACKEND of both modules only (`catalyst generate back module … --force`),
 then `back:graphql:types` and `front:graphql:types`; generate one Drizzle migration that adds both
 columns as `boolean NOT NULL DEFAULT false`. The write plan copies the row's flag to the rule on
@@ -168,7 +168,7 @@ write plan's copy and on `rowChanged` (task 8.9).
 
 ### D9. Documentation
 
-`cliter/automation/CONTEXT.md` and `backend/.claude/skills/catalyst-automation/SKILL.md` both state
+`blueprint/automation/CONTEXT.md` and `backend/.claude/skills/catalyst-automation/SKILL.md` both state
 that every definition is evaluated with COLLECT and that the result is `{ entityType, itemId,
 rules[] }`; both are rewritten for the stop and `stoppedAtRuleId`, and the row/rule module rows of
 CONTEXT.md name `isStopsEvaluation`. Editing the skill triggers the registry sync

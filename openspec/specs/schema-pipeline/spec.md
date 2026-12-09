@@ -312,7 +312,7 @@ no declara.
 
 ### Requirement: `float` and `blob` type handlers — complete public vocabulary coverage
 
-El registro `typeHandlers` SHALL exponer una entrada `float` (`FloatTypeHandler`) y cuatro entradas — `blob`, `blob.tiny`, `blob.medium`, `blob.long` — que comparten UNA misma instancia (`BlobTypeHandler`), de modo que el vocabulario público de `type` declarable en `*.aurora.yaml` (aurora-2.0.json) tenga cobertura completa antes de que el fail-fast de tipo no registrado entre en vigor. Sin estos handlers, el guard de tipo-no-registrado convertiría cualquier schema legal que use uno de estos cinco types en un error, pese a ser vocabulario público válido.
+El registro `typeHandlers` SHALL exponer una entrada `float` (`FloatTypeHandler`) y cuatro entradas — `blob`, `blob.tiny`, `blob.medium`, `blob.long` — que comparten UNA misma instancia (`BlobTypeHandler`), de modo que el vocabulario público de `type` declarable en `*.module.yaml` (aurora-2.0.json) tenga cobertura completa antes de que el fail-fast de tipo no registrado entre en vigor. Sin estos handlers, el guard de tipo-no-registrado convertiría cualquier schema legal que use uno de estos cinco types en un error, pese a ser vocabulario público válido.
 
 `FloatTypeHandler.validate` SHALL espejar `DecimalTypeHandler.validate` SIN la comprobación de precisión/escala (`options.decimals`): sólo valida que el valor sea un `number` no-NaN, con passthrough cuando `nullable` y el valor es `null`/`undefined`. NO SHALL definir `sanitize` ni `format`, igual que `int`/`bigint`. `decimal` no entra en esa lista: define `format` (ver el requirement del handler `decimal`).
 

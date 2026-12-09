@@ -14,7 +14,7 @@
  *     blocking-first ordering, statement extraction): called directly.
  *   - Full hook behavior (path matching, session dedupe persistence, the exact
  *     stdout JSON envelope): spawned as a REAL subprocess against an isolated
- *     fixture repo root (its own `cliter/business-rules-index.json` and rule
+ *     fixture repo root (its own `blueprint/business-rules-index.json` and rule
  *     `.md` files — never the real catalog).
  */
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ function makeRule(overrides: Partial<IndexedRule> & { id: string }): IndexedRule
   return {
     id: overrides.id,
     title: overrides.title ?? `Title for ${overrides.id}`,
-    filePath: overrides.filePath ?? 'cliter/fixture-bc/business-rules/fixture-agg.md',
+    filePath: overrides.filePath ?? 'blueprint/fixture-bc/business-rules/fixture-agg.md',
     bounded_contexts: overrides.bounded_contexts ?? ['fixture-bc'],
     aggregates: overrides.aggregates ?? ['fixture-bc/fixture-agg'],
     paths: overrides.paths ?? ['backend/src/@app/fixture-bc/**'],
@@ -123,7 +123,7 @@ describe('full hook subprocess', () => {
   function writeFixtures(): void {
     writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'aurora-catalyst' }), 'utf-8');
 
-    const bcDir = join(root, 'cliter', 'fixture-bc', 'business-rules');
+    const bcDir = join(root, 'blueprint', 'fixture-bc', 'business-rules');
     mkdirSync(bcDir, { recursive: true });
     writeFileSync(
       join(bcDir, 'fixture-agg.md'),
@@ -231,7 +231,7 @@ describe('full hook subprocess', () => {
       'utf-8',
     );
 
-    const filePath = 'cliter/fixture-bc/business-rules/fixture-agg.md';
+    const filePath = 'blueprint/fixture-bc/business-rules/fixture-agg.md';
     const rule = (id: string, severity: 'blocking' | 'informational', paths: string[]) => ({
       id,
       title: `Título ${id}`,
@@ -278,8 +278,8 @@ describe('full hook subprocess', () => {
         },
       ],
     };
-    mkdirSync(join(root, 'cliter'), { recursive: true });
-    writeFileSync(join(root, 'cliter', 'business-rules-index.json'), JSON.stringify(index), 'utf-8');
+    mkdirSync(join(root, 'blueprint'), { recursive: true });
+    writeFileSync(join(root, 'blueprint', 'business-rules-index.json'), JSON.stringify(index), 'utf-8');
   }
 
   function runHook(toolInput: { file_path?: string }, toolName = 'Edit') {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { getQuery, paginationQuery } from './purchase-invoice-trace.graphql';
 

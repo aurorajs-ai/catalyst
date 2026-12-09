@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for AutomationStateMachineMachine, derived from cliter/automation/state-machine-machine.aurora.yaml.
+ * Field schema for AutomationStateMachineMachine, derived from blueprint/automation/state-machine-machine.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const AutomationStateMachineMachineFieldSchema: FieldSchema[] = [
@@ -17,6 +17,14 @@ export const AutomationStateMachineMachineFieldSchema: FieldSchema[] = [
   },
   {
     name: 'entityType',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+    createOnly: true,
+  },
+  {
+    name: 'field',
     type: 'varchar',
     nullable: false,
     maxLength: 128,

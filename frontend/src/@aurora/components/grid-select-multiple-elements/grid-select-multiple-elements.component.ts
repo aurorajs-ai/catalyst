@@ -264,7 +264,7 @@ export class GridSelectMultipleElements<
     this.linkedStateChange.emit({
       sorting: this.binding.sort.state(),
       pagination: this.binding.pagination.state(),
-      columnFilters: [],
+      filter: null,
       search: this.search.debouncedValue(),
     });
   }

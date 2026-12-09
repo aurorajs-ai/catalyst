@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting
+ * @source blueprint/reporting
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - ReportEngineModule.forRoot(): imported ONCE here — owns the single ReportRegistry,

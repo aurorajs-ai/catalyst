@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.js';
 import type { DeployKeyPair } from '../domain/deploy-key.js';
 import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
-import type { OauthKeys } from '../domain/oauth-keys.js';
+import type { OauthSource } from '../domain/oauth-keys.js';
 import type { BackupPort } from '../ports/backup.port.js';
 import type { CiCdPort } from '../ports/cicd.port.js';
 import type { LoggerPort } from '../ports/logger.port.js';
@@ -28,7 +28,7 @@ import { readDestinationSecrets } from '../domain/backup-secrets.js';
 import { POSTGRES_PORT } from '../domain/coolify-desired-state.js';
 import { deployIdentity } from '../domain/deploy-identity.js';
 import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
-import { readOrGenerateOauthKeys } from '../domain/oauth-keys.js';
+import { readOauthSource } from '../domain/oauth-keys.js';
 import { readReportsRoleDeclaration, type ReportsRoleDeclaration } from '../domain/reports-role.js';
 import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
 import { decryptToString, resolveAgeKeyFile } from '../domain/sops.js';
@@ -43,6 +43,7 @@ export function readCoolifySecrets(): CoolifyPlatformSecrets {
 
 export function createCoolifyAdapters(
   secrets: CoolifyPlatformSecrets,
+  createCicd: (logger: LoggerPort) => CiCdPort = createGithubCicd,
 ): ProvisionPorts {
   const logger = new CliLoggerAdapter();
   const remoteShell = new OpenSshRemoteShellAdapter();
@@ -51,7 +52,7 @@ export function createCoolifyAdapters(
     // The read side (the audit): it holds no destination secret.
     backups: new CoolifyBackupAdapter({ logger, remoteShell, secrets: { sudoPassword: secrets.sudoPassword } }),
     logger,
-    platform: new CoolifyPlatformAdapter({ logger, remoteShell, secrets }),
+    platform: new CoolifyPlatformAdapter({ cicd: createCicd(logger), logger, remoteShell, secrets }),
     remoteShell,
   };
 }
@@ -72,7 +73,7 @@ export type CoolifyAppSecrets = {
   deployKeys: Map<string, DeployKeyPair>;
   /** `CATALYST_GHCR_TOKEN`. */
   ghcrToken?: string;
-  oauth: Map<string, OauthKeys>;
+  oauth: Map<string, OauthSource>;
   /** Only the environments that declare the reporting role variables (and a `back.database` to run it in). */
   reportsRole: Map<string, ReportsRoleDeclaration>;
   runtime: Map<string, Record<string, string>>;
@@ -83,7 +84,7 @@ export interface CoolifyInputsIo {
   decrypt(file: string, keyFile: string): string;
   env: NodeJS.ProcessEnv;
   generateDeployKey(environment: string): DeployKeyPair;
-  readOauth(dir: string): OauthKeys;
+  readOauth(dir: string): OauthSource;
   resolveKeyFile(backDir: string): string;
 }
 
@@ -92,7 +93,7 @@ export function defaultCoolifyInputsIo(): CoolifyInputsIo {
     decrypt: (file, keyFile) => decryptToString({ file, keyFile }),
     env: process.env,
     generateDeployKey,
-    readOauth: readOrGenerateOauthKeys,
+    readOauth: readOauthSource,
     resolveKeyFile: (backDir) => resolveAgeKeyFile({ backDir }),
   };
 }
@@ -108,7 +109,7 @@ export function readCoolifyAppSecrets(
 ): CoolifyAppSecrets {
   const runtime = new Map<string, Record<string, string>>();
   const reportsRole = new Map<string, ReportsRoleDeclaration>();
-  const oauth = new Map<string, OauthKeys>();
+  const oauth = new Map<string, OauthSource>();
   const deployKeys = new Map<string, DeployKeyPair>();
 
   for (const server of deployment.servers) {

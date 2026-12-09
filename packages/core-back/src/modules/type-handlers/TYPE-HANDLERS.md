@@ -409,7 +409,7 @@ async main(otherArg, payload, meta?: HandlerMeta) { }
 
 1. Create the file at `@app/<bounded-context>/<module>/domain/<module>.field-schema.ts`
 2. Import `FieldSchema` from `@aurora/services/type-handlers`
-3. Define the array with the fields and their types according to the `*.aurora.yaml`
+3. Define the array with the fields and their types according to the `*.module.yaml`
 4. Use the `@Format`, `@Sanitize`, or `@ApplySchema` decorators in the module's handlers
 
 ## Nested schemas via relation entries
@@ -594,7 +594,7 @@ caught at compile time instead of failing silently at runtime.
 deprecation warning to watch for at this layer.
 
 The YAML loader (`packages/cli`) is a separate surface with a separate contract: it still accepts a
-`readonly:` key in `*.aurora.yaml` and normalizes it to `readOnly` before emitting the
+`readonly:` key in `*.module.yaml` and normalizes it to `readOnly` before emitting the
 `*.field-schema.ts` file, warning once per property. That normalization is a CLI-authoring
 convenience, not a runtime compatibility path — a `*.field-schema.ts` that reaches `sanitizeRecord`
 carrying only the old `readonly` key (hand-authored or vendored — the CLI's YAML loader normalizes

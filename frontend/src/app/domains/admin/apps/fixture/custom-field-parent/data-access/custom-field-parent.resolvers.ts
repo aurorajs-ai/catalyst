@@ -1,32 +1,64 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
+  CUSTOM_FIELD_COLUMN_PREFIX,
   DEFAULT_PAGE_SIZE,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
+import { getCustomFieldParentStandaloneColumns } from '../custom-field-parent.columns';
 import { CUSTOM_FIELD_PARENT_DETAIL_CONFIG } from './custom-field-parent.detail-config';
 import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from './custom-field-parent.list-config';
-export const customFieldParentListResolver: ResolveFn<
-  DataTableData<FixtureCustomFieldParent>
-> = () => {
+export const customFieldParentListResolver: ResolveFn<{
+  pagination: DataTableData<FixtureCustomFieldParent> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = CUSTOM_FIELD_PARENT_LIST_CONFIG;
-  return queryPaginate<FixtureCustomFieldParent>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-    },
-    constraint: { relations: { customFieldValues: true } },
+  const columns = getCustomFieldParentStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'fixture.customFieldParent.list',
+    metadata: buildWorkingStateMetadata(columns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<FixtureCustomFieldParent>(queryPagination, paginationKey, {
+        query,
+        constraint: where
+          ? { where, relations: { customFieldValues: true } }
+          : { relations: { customFieldValues: true } },
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const customFieldParentNewResolver: ResolveFn<FixtureCustomFieldParent | null | boolean> = (

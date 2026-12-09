@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -72,7 +72,7 @@ export class HubUpdateAppsDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad and SSO redirects are blocked. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',
+      'Indicates whether the app is currently active and accessible. When false, the app is hidden from the HUB launchpad, and login and token issuance of its own OAuth clients fail; reactivating it restores both. Access tokens already issued stay valid until they expire. Used to temporarily disable apps for maintenance or decommissioning without removing the registration. Defaults to true.',
   })
   isActive?: boolean;
 }

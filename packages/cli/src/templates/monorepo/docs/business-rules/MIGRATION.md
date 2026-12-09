@@ -9,7 +9,7 @@
 El sistema asume:
 
 - ✅ Monorepo pnpm con `package.json` raíz.
-- ✅ Estructura `cliter/<bounded-context>/` para el dominio (Aurora estándar).
+- ✅ Estructura `blueprint/<bounded-context>/` para el dominio (Aurora estándar).
 - ✅ Husky configurado (`.husky/` existe).
 - ✅ OpenSpec instalado y `openspec/config.yaml` presente (opcional —
   el sistema funciona sin OpenSpec, solo pierdes la integración con propose).
@@ -39,7 +39,7 @@ Si falta cualquiera, el sistema NO aplica tal cual; necesitarías adaptarlo.
 Tiempo estimado: **15-20 minutos**.
 
 > El sistema NO incluye job nocturno automatizado para detección semántica.
-> Esa dimensión se cubre preventivamente en `/opsx:propose` (vía
+> Esa dimensión se cubre preventivamente en `/openspec-propose` (vía
 > `openspec/config.yaml`) e integrada en `/business-rules:audit` siguiendo
 > el patrón **script + LLM continuation** (script estructural + Claude
 > continúa la sesión con análisis pairwise).
@@ -60,7 +60,7 @@ Lo que `ARCHITECTURE.md` no cubre — porque describe ESTE repo, no la migració
 ### Archivos ESPECÍFICOS del repo origen (NO copiar)
 
 ```
-cliter/<bc>/business-rules/<aggregate>.md             ← son las REGLAS del
+blueprint/<bc>/business-rules/<aggregate>.md             ← son las REGLAS del
                                                         catálogo origen, no
                                                         del sistema. El repo
                                                         destino tendrá sus
@@ -84,20 +84,20 @@ Desde el repo origen (este), ejecutar:
 TARGET=/path/to/target/repo
 
 # Crear estructura de directorios
-mkdir -p "$TARGET"/{scripts/business-rules,.claude/{hooks,commands/business-rules,skills/business-rules-guard/references},.github/workflows,docs/business-rules}
+mkdir -p "$TARGET"/{scripts/business-rules,.claude/{hooks,commands/business-rules,skills/catalyst-business-rules-guard/references},.github/workflows,docs/business-rules}
 
 # Copiar archivos
 cp scripts/business-rules/*.ts "$TARGET"/scripts/business-rules/
 cp .claude/hooks/inject-prompt-context.ts "$TARGET"/.claude/hooks/
 cp .claude/commands/business-rules/*.md "$TARGET"/.claude/commands/business-rules/
-cp .claude/skills/business-rules-guard/SKILL.md "$TARGET"/.claude/skills/business-rules-guard/
-cp .claude/skills/business-rules-guard/references/*.md "$TARGET"/.claude/skills/business-rules-guard/references/
+cp .claude/skills/catalyst-business-rules-guard/SKILL.md "$TARGET"/.claude/skills/catalyst-business-rules-guard/
+cp .claude/skills/catalyst-business-rules-guard/references/*.md "$TARGET"/.claude/skills/catalyst-business-rules-guard/references/
 cp .github/workflows/business-rules-check.yml "$TARGET"/.github/workflows/
 cp docs/business-rules/{README,ARCHITECTURE,MIGRATION}.md "$TARGET"/docs/business-rules/
 cp docs/business-rules/_schema.json "$TARGET"/docs/business-rules/
 ```
 
-> **NO copies** los archivos del catálogo (`cliter/<bc>/business-rules/<agg>.md`)
+> **NO copies** los archivos del catálogo (`blueprint/<bc>/business-rules/<agg>.md`)
 > ni el cambio OpenSpec (`openspec/changes/add-business-rules-system/`). Esos
 > son contenido específico del repo origen.
 
@@ -158,11 +158,11 @@ Si NO existe `.husky/pre-commit`, créalo. Si existe, **APPEND** al final:
 
 ```sh
 # Business rules: regenerate the index AND validate the catalog when catalog
-# files change. Generate keeps cliter/business-rules-index.json in sync with the
+# files change. Generate keeps blueprint/business-rules-index.json in sync with the
 # source markdown; validate catches semantic errors (invalid Estado/Severidad,
 # missing Implementa paths, etc.) that generate alone does not catch.
 # If either step fails, the commit is aborted with a clear error.
-catalog_changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^cliter/[^/]+/business-rules/.*\.md$' || true)
+catalog_changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^blueprint/[^/]+/business-rules/.*\.md$' || true)
 
 if [ -n "$catalog_changed" ]; then
   echo "› business-rules: detectados cambios en el catálogo, regenerando índice…"
@@ -171,7 +171,7 @@ if [ -n "$catalog_changed" ]; then
     echo "  Revisa los errores anteriores y corrige el catálogo antes de volver a commitear."
     exit 1
   fi
-  git add cliter/business-rules-index.json docs/business-rules/INDEX.md
+  git add blueprint/business-rules-index.json docs/business-rules/INDEX.md
   echo "✓ business-rules: índice regenerado y añadido al commit."
 
   echo "› business-rules: validando catálogo…"
@@ -235,7 +235,7 @@ del repo origen.
 Añadir fila a la tabla "Skills (Auto-invoke based on context)":
 
 ```
-| Business rules catalog: add/derogate rules, modify domain code with active rules, /business-rules:* | `.claude/skills/business-rules-guard/SKILL.md` |
+| Business rules catalog: add/derogate rules, modify domain code with active rules, /business-rules:* | `.claude/skills/catalyst-business-rules-guard/SKILL.md` |
 ```
 
 El bloque entre `<!-- SKILLS-INDEX-START -->` y `<!-- SKILLS-INDEX-END -->`
@@ -271,7 +271,7 @@ pnpm br:validate
 Si todo verde, el sistema está instalado correctamente.
 
 > **No hay configuración externa adicional**. La detección de tensiones
-> semánticas se hace preventivamente en `/opsx:propose` y a demanda
+> semánticas se hace preventivamente en `/openspec-propose` y a demanda
 > invocando `/business-rules:audit` (script + Claude continúa la sesión
 > dentro de Claude Code).
 
@@ -283,7 +283,7 @@ El sistema NO incluye un job nocturno automatizado para detectar
 contradicciones semánticas entre reglas. La cobertura se hace en dos
 planos sin infraestructura externa:
 
-- **Preventivo (en cada cambio)**: `/opsx:propose` está extendido vía
+- **Preventivo (en cada cambio)**: `/openspec-propose` está extendido vía
   `openspec/config.yaml` para que Claude consulte el catálogo y detecte
   conflictos antes de archivar el cambio. Es la principal red de
   seguridad.
@@ -324,12 +324,12 @@ Esto es lo que tienes ahora **en stage** que pertenece al sistema:
 
 ```
 docs/business-rules/                                  (nuevo dir, 5 archivos)
-cliter/production-planning/business-rules/            (nuevo, 3 archivos — REGLAS, no sistema)
-cliter/business-rules-index.json                      (nuevo, generado)
+blueprint/<bc>/business-rules/                         (nuevo, 3 archivos — REGLAS, no sistema)
+blueprint/business-rules-index.json                      (nuevo, generado)
 scripts/business-rules/                               (nuevo dir, 10 archivos)
 .claude/hooks/inject-prompt-context.ts                 (nuevo)
 .claude/commands/business-rules/                      (nuevo dir, 4 archivos)
-.claude/skills/business-rules-guard/                  (nuevo dir, 4 archivos)
+.claude/skills/catalyst-business-rules-guard/                  (nuevo dir, 4 archivos)
 .github/workflows/business-rules-check.yml            (nuevo)
 openspec/changes/add-business-rules-system/           (nuevo dir, OpenSpec change)
 package.json                                          (modificado: +scripts, +devDeps)
@@ -347,7 +347,7 @@ CLAUDE.md                                             (modificado: +sección, +f
 git add docs/business-rules/ scripts/business-rules/ \
         .claude/hooks/inject-prompt-context.ts \
         .claude/commands/business-rules/ \
-        .claude/skills/business-rules-guard/ \
+        .claude/skills/catalyst-business-rules-guard/ \
         .github/workflows/business-rules-check.yml \
         package.json pnpm-lock.yaml \
         .husky/pre-commit .claude/settings.json \
@@ -355,10 +355,10 @@ git add docs/business-rules/ scripts/business-rules/ \
 git commit -m "feat(business-rules): add catalog system with tooling, hooks, CI and skill"
 
 # Commit 2 — Catálogo piloto (las reglas reales)
-git add cliter/production-planning/business-rules/ \
-        cliter/business-rules-index.json \
+git add blueprint/<bc>/business-rules/ \
+        blueprint/business-rules-index.json \
         docs/business-rules/INDEX.md
-git commit -m "feat(business-rules): bootstrap pilot catalog for production-planning"
+git commit -m "feat(business-rules): bootstrap pilot catalog for <bc>"
 
 # Commit 3 — OpenSpec change (registro del proceso)
 git add openspec/changes/add-business-rules-system/
@@ -397,7 +397,7 @@ Para un repo que NO usa OpenSpec:
 
 - Salta el paso 6 (`openspec/config.yaml`).
 - Pierdes la inyección automática de business rules awareness en
-  `/opsx:propose`.
+  `/openspec-propose`.
 - El resto del sistema funciona igual: `:document`, `:promote` (lee
   `proposal.md` por path explícito o de un sistema equivalente),
   `:audit`, `:check`, hook UserPromptSubmit.
@@ -409,7 +409,7 @@ Para un repo en GitLab CI o equivalente:
 - Adapta `business-rules-check.yml` al CI tool del destino. Es un YAML
   simple (3 pasos: validate, generate+diff, validate-citations).
 - La detección de tensiones semánticas no depende del CI: se hace
-  preventivamente en `/opsx:propose` y on-demand vía Claude Code (ver
+  preventivamente en `/openspec-propose` y on-demand vía Claude Code (ver
   sección "Detección de tensiones semánticas on-demand" arriba).
 
 ---

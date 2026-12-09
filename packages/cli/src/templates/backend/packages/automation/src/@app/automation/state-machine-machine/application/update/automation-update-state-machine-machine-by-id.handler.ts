@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 import {
   AutomationStateMachineMachine,
@@ -44,7 +44,7 @@ export class AutomationUpdateStateMachineMachineByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, stateMachineMachine);
     await this.updateByIdService.main(
       {

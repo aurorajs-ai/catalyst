@@ -1,11 +1,27 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
-import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, required, submit } from '@angular/forms/signals';
-import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import {
+  type Option,
+  resolveI18nValue,
+  SearchSelect,
+  ToOptionsPipe,
+  ValidationMessagePipe,
+} from '@aurora';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
@@ -74,7 +90,7 @@ import {
             aria-required="true"
             [inputId]="'fromStateId'"
             [formField]="signalForm.fromStateId"
-            [options]="fromStateOptionsOfMachine() | toOptions: '{name}'"
+            [options]="fromStateSelectOptions()"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />
@@ -99,7 +115,7 @@ import {
             aria-required="true"
             [inputId]="'toStateId'"
             [formField]="signalForm.toStateId"
-            [options]="toStateOptionsOfMachine() | toOptions: '{name}'"
+            [options]="toStateSelectOptions()"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />
@@ -201,6 +217,31 @@ export class StateMachineTransitionFormComponent {
   protected readonly toStateOptionsOfMachine = computed(() =>
     this.statesOfMachine(this.toStateOptions(), this.model().machineId),
   );
+
+  // The state name is a per-locale map, so the labels are resolved here (`toOptions` only expands
+  // plain placeholders) and follow a language switch.
+  private readonly transloco = inject(TranslocoService);
+  private readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  protected readonly fromStateSelectOptions = computed(() =>
+    this.stateSelectOptions(this.fromStateOptionsOfMachine()),
+  );
+  protected readonly toStateSelectOptions = computed(() =>
+    this.stateSelectOptions(this.toStateOptionsOfMachine()),
+  );
+
+  private stateSelectOptions(states: AutomationStateMachineState[]): Option[] {
+    const lang = this.activeLang();
+    return states.map((state) => ({
+      value: state.id,
+      label: resolveI18nValue(
+        state.nameI18n as Record<string, string> | undefined,
+        lang,
+        state.translatedLocales,
+      ),
+    }));
+  }
 
   protected keepStatesOfMachine(machineId: string | null): void {
     const fromStateIds = new Set(

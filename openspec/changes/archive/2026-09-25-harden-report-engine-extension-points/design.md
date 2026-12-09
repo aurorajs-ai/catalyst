@@ -479,7 +479,7 @@ BC's cube (HR-PORTS-001), and this move is the live proof that cross-BC contribu
 
 Removed: `ExecuteReportParams.params` (never read), the REST `@Body('constraint')` and the handler's
 `_constraint`, `CubeDimension.timeGrains` + `TimeGrain` + `TIME_GRAIN` (barrel exports too),
-`ReportCube.displayName` (no reader; the cube's one use is a comment). `cliter/reporting/CONTEXT.md`
+`ReportCube.displayName` (no reader; the cube's one use is a comment). `blueprint/reporting/CONTEXT.md`
 says "dedicated read-only `pg` pool" (was "Sequelize pool") and describes optional tenant columns.
 
 ### D10 — Migration of `accounts-by-role` and the skill

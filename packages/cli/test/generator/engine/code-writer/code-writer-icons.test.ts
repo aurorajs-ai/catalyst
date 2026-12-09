@@ -51,6 +51,7 @@ function makeCodeWriter(srcDir: string): CodeWriter {
     hasI18n: false,
     moduleName: 'user',
     moduleNames: 'users',
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: path.relative(process.cwd(), srcDir),
   });
 }
@@ -163,127 +164,6 @@ describe("CodeWriter icons", () => {
           path.join(navContainerPath(sandbox.srcDir, 'iam'), 'iam-icons.providers.ts'),
         ),
       ).to.equal(false);
-    });
-  });
-
-  describe('CodeWriter.registerBcAggregatorInNavMain', () => {
-    let sandbox: Sandbox;
-
-    beforeEach(() => {
-      sandbox = makeSandbox();
-    });
-
-    afterEach(() => {
-      sandbox.cleanup();
-    });
-
-    function writeNavMain(body: string): string {
-      const dir = path.join(
-        sandbox.srcDir,
-        'app',
-        'domains',
-        'admin',
-        'layout',
-        'sidebar',
-      );
-      fs.mkdirSync(dir, { recursive: true });
-      const file = path.join(dir, 'nav-main.ts');
-      fs.writeFileSync(file, body, 'utf8');
-      return file;
-    }
-
-    const baseNavMain = `
-  import { Component } from '@angular/core';
-  import { provideIcons } from '@ng-icons/core';
-  import { lucideSquareTerminal } from '@ng-icons/lucide';
-
-  @Component({
-    selector: 'app-nav-main',
-    providers: [
-      provideIcons({
-        lucideSquareTerminal,
-      }),
-    ],
-    template: '',
-  })
-  export class NavMain {}
-  `;
-
-    it('adds the import and spread on first registration', async () => {
-      const file = writeNavMain(baseNavMain);
-
-      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
-
-      const out = fs.readFileSync(file, 'utf8');
-      expect(out).to.contain(
-        "import { iamIcons } from '../../apps/iam/iam-icons.providers'",
-      );
-      expect(out).to.contain('...iamIcons');
-      expect(out).to.contain('lucideSquareTerminal'); // framework icon preserved
-    });
-
-    it('is a no-op on second registration for the same BC', async () => {
-      writeNavMain(baseNavMain);
-      const writer = makeCodeWriter(sandbox.srcDir);
-
-      await writer.registerBcAggregatorInNavMain('src', 'iam');
-      const after1 = fs.readFileSync(
-        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-        'utf8',
-      );
-
-      await writer.registerBcAggregatorInNavMain('src', 'iam');
-      const after2 = fs.readFileSync(
-        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-        'utf8',
-      );
-
-      expect(after2).to.equal(after1);
-    });
-
-    it('appends spreads for multiple BCs in registration order', async () => {
-      writeNavMain(baseNavMain);
-      const writer = makeCodeWriter(sandbox.srcDir);
-
-      await writer.registerBcAggregatorInNavMain('src', 'iam');
-      await writer.registerBcAggregatorInNavMain('src', 'commerce');
-
-      const out = fs.readFileSync(
-        path.join(sandbox.srcDir, 'app/domains/admin/layout/sidebar/nav-main.ts'),
-        'utf8',
-      );
-      const iamPos = out.indexOf('...iamIcons');
-      const commercePos = out.indexOf('...commerceIcons');
-      expect(iamPos).to.be.greaterThan(0);
-      expect(commercePos).to.be.greaterThan(iamPos);
-    });
-
-    it('skips with warning when provideIcons argument is non-canonical', async () => {
-      const customNavMain = `
-  import { Component } from '@angular/core';
-  import { provideIcons } from '@ng-icons/core';
-
-  const allIcons = {};
-
-  @Component({
-    selector: 'app-nav-main',
-    providers: [provideIcons(allIcons)],
-    template: '',
-  })
-  export class NavMain {}
-  `;
-      const file = writeNavMain(customNavMain);
-      const before = fs.readFileSync(file, 'utf8');
-
-      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
-
-      const after = fs.readFileSync(file, 'utf8');
-      expect(after).to.equal(before);
-    });
-
-    it('is a no-op when nav-main.ts does not exist', async () => {
-      await makeCodeWriter(sandbox.srcDir).registerBcAggregatorInNavMain('src', 'iam');
-      // No file to assert; the call returning without throwing is the assertion.
     });
   });
 });

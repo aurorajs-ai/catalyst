@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import { AutomationRulesEngineActionType } from '@api/graphql.js';
 import { AutomationGetRulesEngineActionTypesService } from '@app/automation/rules-engine-action-type/application/get/automation-get-rules-engine-action-types.service.js';

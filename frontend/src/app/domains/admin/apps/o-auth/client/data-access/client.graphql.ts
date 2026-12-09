@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -30,7 +30,6 @@ export const oAuthClientFields: TypedDocumentNode<OAuthClientFieldsFragment, unk
       code
       name
       tokenEndpointAuthMethod
-      isMaster
     }
     scopeOptions
     name

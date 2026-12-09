@@ -36,6 +36,7 @@ export interface AutomationRulesEnginePersistedDefinition {
   id: string;
   entityId: string;
   name: string;
+  description: string | null;
   sort: number;
   columns: AutomationRulesEnginePersistedColumn[];
   rows: AutomationRulesEnginePersistedRow[];

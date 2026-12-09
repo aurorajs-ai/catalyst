@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *  - @Auth('reporting.report.get') — uses the seeded CRUD permission. Custom per-op
- *    permissions (get-reporting-catalog, execute, toggle-favorite) are not emitted by
- *    catalyst generate and would 403 every caller until manually inserted.
+ *  - @Auth('reporting.catalog.access') — the end-user permission of the catalog (the
+ *    precedent is hub.launchpad.access). It is seeded by hand in reporting.seed.ts because
+ *    catalyst generate only emits the CRUD permissions; reporting.report.* stays admin-only.
  *    Must match REPORTING_READ_PERMISSION in the handler.
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
  *    Without this the handler permission gate, tenant filter, and visibility filter
@@ -24,7 +24,7 @@ import {
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('reporting.report.get')
+@Auth('reporting.catalog.access')
 export class ReportingGetReportingCatalogReportResolver {
   constructor(private readonly handler: ReportingGetReportingCatalogReportHandler) {}
 

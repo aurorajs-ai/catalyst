@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 // 1 - export DTOs
 export { FixtureCreateStatefulItemDto } from './dto/fixture-create-stateful-item.dto.js';

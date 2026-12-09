@@ -145,9 +145,11 @@ readonly <relSingularName>Options = input<TargetAggregate[]>([]);
 readonly editLang = input<string>(environment.lang.base);
 ```
 
-The field markup produced by `form-body.eta` SHALL appear directly inside the `<ng-container *transloco>` of the component template, with no `<!-- #region AURORA:FORM-FIELDS-START -->` / `<!-- #endregion AURORA:FORM-FIELDS-END -->` delimiters. `mode` remains `input.required()` so a shell forgetting to pass it is a compile-time error. The public form-component I/O is otherwise unchanged from the pre-change contract, EXCEPT for embedded-i18n modules (below).
+The field markup produced by `form-body.eta` SHALL appear directly inside the `<ng-container *transloco>` of the component template, with no `<!-- #region AURORA:FORM-FIELDS-START -->` / `<!-- #endregion AURORA:FORM-FIELDS-END -->` delimiters. `mode` remains `input.required()` so a shell forgetting to pass it is a compile-time error. The public form-component I/O is otherwise unchanged from the pre-change contract, EXCEPT for embedded-i18n modules (below) and for modules that declare `hasAssistant: true` (below).
 
 For a module with at least one `isI18n: true` field under `i18nStrategy: 'embedded'` (the default), the form SHALL additionally expose `readonly editLang = input<string>(environment.lang.base)` — the locale slice being edited. Embedded stores the full per-locale map (e.g. `labelI18n`) on the aggregate's own row, and the GraphQL contract exposes ONLY that map key, never the raw scalar; the form edits ONE locale at a time. For each `isI18n` field, the Signal Forms model SHALL keep the SCALAR control name (e.g. `label: string`) as the editable field, but SHALL initialize it as `<field>Map[editLang()] ?? <field>Map[environment.lang.base] ?? <default>` — slicing the target locale first, falling back to the BASE-language slice as an editable guide (so creating a translation of an existing row starts with the original text, mirroring the table-strategy guide UX), and only then the field's normal empty default. `submit()` SHALL merge the edited value back into a COPY of the original map, keyed by `editLang()` — removing the locale key entirely when the value is emptied/`null`, so the server-recomputed `translatedLocales` stays truthful. When the shell does not bind `[editLang]`, it defaults to `environment.lang.base`. `i18nStrategy: 'table'` modules and non-i18n modules do NOT get `editLang` — their form is unaffected by this paragraph.
+
+For a module that declares `hasAssistant: true`, the form SHALL register itself with the assisted-form registry when it opens, exposing its Signal Forms model, and SHALL unregister when it closes. The registration SHALL follow what the YAML declares and nothing else: a property that declares `hasAssistant: false`, and every `password` or `encrypted` property, SHALL be registered as excluded from the snapshot values. A module that does not declare `hasAssistant: true` SHALL generate a form with no reference to the registry, byte-for-byte as before this paragraph. The framework SHALL NOT infer the flag for a module from the flag of another.
 
 #### Scenario: Embedded-i18n form exposes editLang and slices/merges the per-locale map
 
@@ -178,6 +180,27 @@ For a module with at least one `isI18n: true` field under `i18nStrategy: 'embedd
 
 - **WHEN** a shell calls the form's public `submit()` method and the form is valid
 - **THEN** the component emits `(save)` with the current model value; it does NOT call any mutation
+
+#### Scenario: A form of a module with the flag registers with the registry
+
+- **WHEN** the generator emits `*-form.component.ts` for a module that declares `hasAssistant: true`
+- **THEN** the form registers with the assisted-form registry when it opens and unregisters when it closes
+
+#### Scenario: Excluded and masked properties are registered as excluded
+
+- **GIVEN** a module with `hasAssistant: true` whose property `internalNote` declares `hasAssistant: false` and which has a `password` property
+- **WHEN** the generator emits its form
+- **THEN** both properties are registered as excluded from the snapshot values
+
+#### Scenario: A module without the flag generates exactly as before
+
+- **WHEN** the generator emits `*-form.component.ts` for a module that does not declare `hasAssistant: true`
+- **THEN** the file has no reference to the assisted-form registry and is identical to what the generator emitted before this change
+
+#### Scenario: The flag of a parent does not reach its children
+
+- **WHEN** a module declares `hasAssistant: true` and a child module it embeds does not
+- **THEN** the form of the child module generates with no reference to the registry
 
 ### Requirement: The form component locks a create-only property in edit mode
 
@@ -445,6 +468,63 @@ declarations.
 - **WHEN** the generator emits a detail component for a module with at least one `widget.tab`
 - **THEN** the detail template includes `view-frame-tabbed.eta` instead of `view-frame.eta`
 
+### Requirement: Relation sections MAY be placed in form tabs through `widget.tab`
+
+A `grid-elements-manager` or `grid-select-multiple-elements` property that declares `widget.tab`
+SHALL render its section card INSIDE that tab of the detail form's tab strip. The tab list SHALL
+come from ONE domain function, `getFormTabs` (`property-filters.ts`), which marks each tab `fields`
+or `relations` (a tab whose every visible property is a relation section is a `relations` tab; a tab
+that mixes both fails generation, see the scenario "Mixed tab fails generation"). Order and label rules are those of field tabs: first appearance
+after the `detailSort` sort, label key `<bc>.<mod>.<TabPascal>`.
+
+The form component SHALL render, for each relation tab, a trigger and a panel only when `mode()` is
+`'edit'`; the panel SHALL hold `<ng-content select="[auFormTab=<tabId>]" />`. The `hlmTabs` element
+SHALL be the outer element, and the `<form>` SHALL wrap ONLY the field panels and the custom-field
+group panels: relation panels SHALL sit after the `<form>`, still inside `hlmTabs`. The shell Save
+button keeps its `form="<mod>-form"` association. A relation tab SHALL NOT emit a `<tab>HasErrors`
+computed, an error badge, or a `findFirstTabWithErrors` entry. The form's initial `activeTab` SHALL
+be the first tab that has fields, and the custom-field capture form (section groups) SHALL be placed
+in that tab.
+
+The detail shell SHALL project each relation card of a relation tab into `<au-<mod>-form>` inside an
+element carrying `auFormTab="<tabId>"`, reusing the same card markup it emits below the form. A
+relation WITHOUT `widget.tab` SHALL render exactly as without
+the feature: a card below the form. `form-embed` SHALL ignore relation tabs entirely. The generator
+SHALL fail generation, before any file is written, when a tab mixes fields and relation sections.
+
+#### Scenario: Relation tab renders a projection slot outside the form, in edit mode only
+
+- **WHEN** the form component is rendered for a module with a `grid-elements-manager` property whose `widget.tab` is `contacts` and a field tab `detail`
+- **THEN** the `detail` panel is inside the `<form>`
+- **AND** the `contacts` trigger and panel are each wrapped in `@if (mode() === 'edit')`, the panel sits after `</form>` and contains `<ng-content select="[auFormTab=contacts]" />`
+- **AND** no `contactsHasErrors` computed exists
+
+#### Scenario: Form opens on the first tab with fields
+
+- **WHEN** the tab order after `detailSort` is `contacts` (relation tab), `detail` (fields tab)
+- **THEN** `activeTab` is initialised to `'detail'`
+
+#### Scenario: Detail shell projects the relation card into its tab
+
+- **WHEN** the detail shell is rendered for a module with a `grid-select-multiple-elements` property whose `widget.tab` is `members`
+- **THEN** the card appears between `<au-<mod>-form ...>` and `</au-<mod>-form>` inside an element with `auFormTab="members"`
+- **AND** no card for it is rendered below the form
+
+#### Scenario: Relation without widget.tab is unchanged
+
+- **WHEN** a relation section declares no `widget.tab`, or declares a tab that also holds fields
+- **THEN** its card renders below the form with the same markup as before this requirement, and the form tag stays self-closing when nothing is projected
+
+#### Scenario: Mixed tab fails generation
+
+- **WHEN** a tab holds both fields and a relation section (and `detailMode` is not `dialog`)
+- **THEN** generation throws a `[widget.tab ERROR]` naming `<bc>/<module>`, the tab id and the relation properties, and tells the developer to give each relation section its own tab id
+
+#### Scenario: form-embed ignores relation tabs
+
+- **WHEN** `form-embed` is rendered for a module with a relation tab
+- **THEN** no trigger, panel, `auFormTab` slot or `<tab>HasErrors` is emitted for it
+
 ### Requirement: `*-detail.component.ts` becomes a thin shell (view mode only)
 
 In `detailMode: 'view'`, the detail component SHALL delegate field rendering
@@ -487,6 +567,10 @@ Spartan convention:
 - `[state]="dialogOpen() ? 'open' : 'closed'"` (string, NOT boolean `[open]`)
 - `(closed)="dialogOpen.set(false)"` (event name is `closed`, NOT `close`)
 
+The generated `<hlm-dialog>` SHALL NOT close on an outside pointer event, so a click outside the
+dialog does not close it nor discard the values typed in its form. It SHALL still close with Cancel,
+the X button and Escape.
+
 The list component SHALL expose state to:
 
 - Track whether the dialog is open (`signal<boolean>`)
@@ -515,6 +599,16 @@ via `routerLink` as they do pre-SPEC-08.
 
 - **WHEN** a module has `detailMode: 'view'` (default)
 - **THEN** the list template does NOT contain `hlm-dialog` or `<bc-...-form />`; the create action is an `<a routerLink="new">` and row edit navigates to `/edit/:id`
+
+#### Scenario: An outside click does not close the generated dialog
+
+- **WHEN** a generated form dialog is open with typed values and the user clicks outside it
+- **THEN** the dialog stays open and the typed values are kept
+
+#### Scenario: The generated dialog still closes by its own controls
+
+- **WHEN** a generated form dialog is open and the user presses Cancel, the X button or Escape
+- **THEN** the dialog closes
 
 ### Requirement: Target route shape per `detailMode` (documentation only — not enforced by SPEC-08)
 
@@ -1187,10 +1281,10 @@ regenerate the target module.
 
 #### Scenario: Parent declares grid-elements-manager pointing to non-embedable target
 
-- **WHEN** `iam/bounded-context.aurora.yaml` declares a property with
+- **WHEN** `iam/bounded-context.module.yaml` declares a property with
   `widget.type: grid-elements-manager` and
   `relationship.modulePath: iam/permission`, but
-  `iam/permission.aurora.yaml` does not declare `front.embedSupport: true`
+  `iam/permission.module.yaml` does not declare `front.embedSupport: true`
 - **THEN** regenerating `iam/bounded-context` fails with an error that
   names the parent module, the property name, the target path, and the
   required action (add `front.embedSupport: true` to permission YAML and
@@ -1995,7 +2089,7 @@ When the aggregate has NO many-to-one relationships, the import, field, and conf
 
 ### Requirement: Search and filter on FK columns work via dot-path translation
 
-The `searchable: true` flag on FK columns combined with the dot-path id (`'<rel>.name'`) SHALL produce Sequelize-compatible nested where clauses via the existing `buildSearchWhere`/`buildFilterWhere` helpers. No additional codegen logic is required — the helpers already translate dot-paths via `toSequelizeWhereKey`.
+The `searchable: true` flag on FK columns combined with the dot-path id (`'<rel>.name'`) SHALL produce nested where clauses via the existing `buildSearchWhere` helper. The filter on a foreign-key column is different: its filter type is `relation` and it filters by the FK field (`<rel>Id`) with `in` or `notIn` over the picked uuids, not by the display text of the dot-path. No additional codegen logic is required for the search.
 
 The list-component template SHALL NOT introduce any custom search-clause logic for FK columns — it relies entirely on the existing `getSearchableColumnIds(this.baseColumns)` + `buildSearchWhere(query, this.searchColumns)` flow.
 
@@ -2004,13 +2098,13 @@ The list-component template SHALL NOT introduce any custom search-clause logic f
 - **WHEN** the user types `'iam'` in the global search input
 - **AND** the list has both a local `name` column (searchable) and a `boundedContext.name` FK column (searchable)
 - **THEN** `getSearchableColumnIds(baseColumns)` returns `['name', 'boundedContext.name']`
-- **AND** `buildSearchWhere('iam', [...])` produces a where clause with `{ [Op.or]: [{ name: { iLike: '%iam%' } }, { '$boundedContext.name$': { iLike: '%iam%' } }] }`
+- **AND** `buildSearchWhere('iam', [...])` produces a where clause with an `or` of `{ name: { iLike: '%iam%' } }` and `{ boundedContext: { name: { iLike: '%iam%' } } }`
 - **AND** the backend returns rows where either column matches
 
 #### Scenario: Per-column filter on FK column
 
-- **WHEN** the user adds a filter `boundedContext.name contains 'iam'` via the table-filters UI
-- **THEN** `buildFilterWhere([{ column: 'boundedContext.name', value: 'iam', operator: 'contains' }])` produces `{ '$boundedContext.name$': { iLike: '%iam%' } }`
+- **WHEN** the user filters the `boundedContext.name` column by picking one bounded context in the relation filter
+- **THEN** the compiled where is `{ boundedContextId: { in: ['<id>'] } }`, with no condition on `boundedContext.name`
 - **AND** the backend returns matching rows
 
 ### Requirement: One-to-one relations projected as GraphQL subfield blocks
@@ -2103,7 +2197,7 @@ The template SHALL add the imports `flexRenderComponent` (from `@tanstack/angula
 
 #### Scenario: Boolean property generates a BooleanCell column
 
-- **WHEN** the codegen processes a property with `type: 'boolean'` (e.g. `isActive` in `iam/tenant.aurora.yaml`)
+- **WHEN** the codegen processes a property with `type: 'boolean'` (e.g. `isActive` in `iam/tenant.module.yaml`)
 - **THEN** `<mod>.columns.ts` includes a column entry with `cell: () => flexRenderComponent(BooleanCell, { inputs: {} })`
 - **AND** the entry has `sortable: true`, `filterable: true`, `exportable: true` and NO `searchable` flag
 - **AND** the file imports `flexRenderComponent` from `@tanstack/angular-table` and `BooleanCell` from `@aurora`
@@ -2283,7 +2377,7 @@ The HTML template SHALL bind `<au-table-search>`, `<au-table-pagination>`, `<au-
 
 ### Requirement: List-component resolver prefetch via `paginated.seed()`
 
-The `<mod>-list.component.ts` template SHALL consume the route resolver's first page by calling `this.paginated.seed(seed)` from the component's `constructor()`, where `seed` is read from `this.route.snapshot.data['pagination']`. The component SHALL NOT initialize a `pagination` signal from the resolver data.
+The `<mod>-list.component.ts` template SHALL consume the route resolver's first page by calling `this.paginated.seed(seed)` from the component's `constructor()`, where `seed` is read from `this.route.snapshot.data['pagination']`. The component SHALL NOT initialize a `pagination` signal from the resolver data. The resolver SHALL fetch that first page with the working state parsed from the URL (search, sort, page, size, filter), or restored from the per-`tableId` stored copy, and SHALL fall back to page 0 with the default sort only when no valid state exists. The component SHALL hydrate `paginated` with the same state so the seeded page and the table state agree.
 
 When the resolver returns a relational shape `{ pagination, <rel>Options }` (modules with relational widgets), only `pagination` SHALL be passed to `seed()`; `<rel>Options` SHALL continue to feed signal-backed inputs as before.
 
@@ -2303,6 +2397,21 @@ When the component runs in `embed` mode (and `supportsEmbed === true`), `paginat
 
 - **WHEN** the aggregate has at least one relational widget and the resolver returns `{ pagination, <rel>Options }`
 - **THEN** the constructor calls `paginated.seed(dataResolved.pagination)` and the `<rel>Options` signals are initialized from `dataResolved.<rel>Options`
+
+#### Scenario: Resolver reads the URL state
+
+- **WHEN** the route is opened as `/iam/tag?page=2&size=20&sort=-name`
+- **THEN** the resolver fetches page 2 with 20 rows ordered by `name` descending and the seeded `paginated` state reports the same page, size and sort
+
+#### Scenario: Resolver without URL state keeps the defaults
+
+- **WHEN** the route is opened with no params and no stored copy for `iam.tag.list`
+- **THEN** the resolver fetches page 0 with the default sort
+
+#### Scenario: Invalid URL state falls back
+
+- **WHEN** the route is opened with `?page=-1`
+- **THEN** the resolver fetches page 0 and the invalid param is handled by the strict parser's drop-and-notify policy
 
 ### Requirement: Direct template bindings without handler methods
 
@@ -3202,15 +3311,22 @@ Rationale: `<au-data-table>` distinguishes rigid (`isRigidColumn`) from elastic 
 
 ### Requirement: Sticky pinning emission for `actions` and `select` runtime columns
 
-The `<mod>-list.component.ts` template SHALL emit `sticky: 'left'` on the runtime-composed `actions` (size 50) and `select` (size 40) column entries inside the `columns` array literal that is passed to `usePaginatedDataTable`. The flag is unconditional — there is no schema attribute that disables it.
+The `<mod>-list.component.ts` template SHALL emit `sticky: 'left'` on the runtime-composed `actions` (size 50) and `select` (size 40) column entries inside the `columns` array literal that is passed to `usePaginatedDataTable`. The `select` column is unconditional. The `actions` column is emitted only when the aggregate has at least one row action: `deleteById` available in the `ui` layer, or `updateById` available together with `findById`. No schema attribute disables the sticky flag itself.
 
 This is the property the consumer-side `<au-data-table>` reads to anchor the column to the left edge under horizontal scroll, with cumulative offsets computed from preceding sticky columns on the same edge.
 
 #### Scenario: actions column is emitted sticky-left
 
-- **WHEN** the codegen emits `<mod>-list.component.ts` for any aggregate
+- **WHEN** the codegen emits `<mod>-list.component.ts` for an aggregate with at least one row action
 - **THEN** the `actions` column entry inside `protected readonly columns` contains `sticky: 'left'`
 - **AND** the entry retains `size: 50`, `enableHiding: false`, `enableSorting: false`
+
+#### Scenario: no actions column when the aggregate has no row action
+
+- **WHEN** `deleteById` is excluded from the `ui` layer and `updateById` is excluded too, or `updateById` is declared but `findById` is excluded
+- **THEN** `<mod>-list.component.ts` has no `actions` column entry and no list-actions-cell import
+- **AND** `<mod>-list-actions-cell.component.ts` is not emitted and the features barrel does not export it
+- **AND** the `select` column is still emitted
 
 #### Scenario: select column is emitted sticky-left
 
@@ -3734,7 +3850,7 @@ The generator SHALL emit `features/index.ts` for every module, in every `detailM
 #### Scenario: features barrel exports the named feature components
 
 - **WHEN** a module with `embedSupport: true` generates its `features/index.ts`
-- **THEN** it `export *`s the form, form-embed, and list-actions-cell components alongside the named-re-exported list (and detail in view mode)
+- **THEN** it `export *`s the form and form-embed components, and the list-actions-cell component when the aggregate has a row action, alongside the named-re-exported list (and detail in view mode)
 
 #### Scenario: lazy route imports and component export style are unaffected
 
@@ -4328,30 +4444,37 @@ The pin for this requirement SHALL assert that the emitted file PARSES, not that
 - **WHEN** the frontend module codegen runs
 - **THEN** every file the run was going to emit after the form component is emitted
 
-### Requirement: A relation column over a non-text target is emitted neither searchable nor filterable
+### Requirement: A foreign-key relation column is always filterable and searchable only over a text target
 
-A relation column SHALL be emitted with `searchable` and `filterable` only when the target aggregate's `displayField` resolves to a text-shaped column — `varchar`, `text`, `char`, `enum` (the Drizzle mapping emits a Postgres `varchar` for it, so `iLike` works exactly as on any other varchar), or a masked-on-read text clone (`secret`, `password`). The search box always builds an `iLike` predicate and the generic column-filter UI defaults to `contains`, and Postgres has no `iLike` operator against a non-text column: issuing the paginate query the search box builds for `access-token.columns.ts`'s `refreshToken.id` column — `where: { refreshToken: { id: { iLike: '%a%' } } }` — raises `operator does not exist: uuid ~~* unknown` (Postgres `42883`) against the real database. That column's target `displayField` is a `uuid` because `mask-oauth-token-columns` moved `refresh-token`'s `front.displayField` off its now-masked `token`, which is the common way a relation ends up labelled by an `id`.
+A relation column SHALL be emitted with `searchable` only when the target aggregate's `displayField` resolves to a text-shaped column — `varchar`, `text`, `char`, `enum` (the Drizzle mapping emits a Postgres `varchar` for it, so `iLike` works exactly as on any other varchar), or a masked-on-read text clone (`secret`, `password`). A foreign-key relation column (many-to-one, or BelongsTo one-to-one, a one-to-one with a `field`) is always emitted `filterable` with the `relation` filter type, whatever its display field is, because it filters by its foreign key and not by the display text. A HasOne (one-to-one without a `field`) or many-to-many column is emitted `filterable` only under the same text-shaped condition. The search box always builds an `iLike` predicate, and Postgres has no `iLike` operator against a non-text column: issuing the paginate query the search box builds for `access-token.columns.ts`'s `refreshToken.id` column — `where: { refreshToken: { id: { iLike: '%a%' } } }` — raises `operator does not exist: uuid ~~* unknown` (Postgres `42883`) against the real database. That column's target `displayField` is a `uuid` because `mask-oauth-token-columns` moved `refresh-token`'s `front.displayField` off its now-masked `token`, which is the common way a relation ends up labelled by an `id`.
 
-The three relation branches — FK owner, HasOne navigation, and many-to-many — emit both flags unconditionally today and SHALL all apply the same rule. Nothing else about the column changes: it SHALL still be emitted, labelled, `exportable`, and `sortable` wherever it is today. The target's declared type is already resolved per relation by the template's display-field lookup, so no new schema vocabulary is required and `aurora-2.0.json` is untouched. The embedded-i18n branch is out of scope: its search column is a derived text column by construction.
+The three relation branches — FK owner, HasOne navigation, and many-to-many — apply the `searchable` rule. Nothing else about the column changes: it SHALL still be emitted, labelled, `exportable`, and `sortable` wherever it is today. The target's declared type is already resolved per relation by the template's display-field lookup, so no new schema vocabulary is required and `aurora-2.0.json` is untouched. The embedded-i18n branch is out of scope: its search column is a derived text column by construction.
 
 #### Scenario: A relation labelled by a uuid drops both flags
 
-- **GIVEN** an aggregate with a relation whose target `displayField` resolves to a `uuid` column
+- **GIVEN** an aggregate with a HasOne or many-to-many relation whose target `displayField` resolves to a `uuid` column
 - **WHEN** the frontend module codegen runs
 - **THEN** that relation's column in `<module>.columns.ts` declares neither `searchable` nor `filterable`
-- **AND** it is still emitted, still labelled, and still `exportable`
+- **AND** it is still emitted, labelled and `exportable`
 
 #### Scenario: A relation labelled by a varchar keeps both flags
 
 - **GIVEN** an aggregate with a relation whose target `displayField` resolves to a `varchar` column
 - **WHEN** the frontend module codegen runs
-- **THEN** that relation's column declares `searchable: true` and `filterable: true`
+- **THEN** that relation's column declares `searchable: true` and `filterable: true`, and a foreign-key relation also declares the `relation` filter type
 
 #### Scenario: The rule applies to every relation branch
 
-- **GIVEN** an aggregate declaring a many-to-one, a HasOne and a many-to-many relation, each labelled by a non-text column
+- **GIVEN** an aggregate declaring a many-to-one, a BelongsTo one-to-one, a HasOne and a many-to-many relation, each labelled by a non-text column
 - **WHEN** the frontend module codegen runs
-- **THEN** none of the three emitted columns declares `searchable` or `filterable`
+- **THEN** the many-to-one and BelongsTo one-to-one columns declare `filterable: true` with the `relation` filter type and no `searchable`
+- **AND** the HasOne and many-to-many columns declare neither `searchable` nor `filterable`
+
+#### Scenario: A foreign-key relation over a non-text target is filterable but not searchable
+
+- **GIVEN** a many-to-one relation whose target `displayField` resolves to a `uuid` column
+- **WHEN** the frontend module codegen runs
+- **THEN** its column declares `filterable: true` with the `relation` filter type and no `searchable`, and is still emitted, labelled, `sortable` and `exportable`
 
 ### Requirement: Form model projects m2m read shape to FormControl write shape on edit
 
@@ -4889,3 +5012,147 @@ classes or the DOM structure. Existing generated files SHALL receive the attribu
 
 - **WHEN** the `iam` account module is generated
 - **THEN** its form contains an element with `data-tour="iam.account.save"`
+
+### Requirement: List-component template emits the `tableId`
+
+The `<mod>-list.component.ts` template SHALL emit a `tableId` with the format `<bc>.<module>.list`, built from the module's bounded context and module name in the YAML (camelCase segments), and SHALL pass it to `au-column-toggle`. A list that supports embedding SHALL use `<bc>.<module>.embed` instead while it runs with `mode() === 'embed'`, because its embedded columns differ from the standalone ones and the persisted layout must not leak between the two. The route-owning list SHALL also bind its working state to the URL; a list in `mode="embed"` SHALL keep its working state in memory.
+
+#### Scenario: Id emitted from the YAML
+
+- **WHEN** the codegen processes module `tag` of bounded context `iam`
+- **THEN** the emitted `tag-list.component.ts` declares `tableId` equal to `iam.tag.list` and binds it to `<au-column-toggle>`
+
+#### Scenario: Multi-word segments keep camelCase
+
+- **WHEN** the codegen processes module `businessPartner` of bounded context `businessPartnerPortal`
+- **THEN** the emitted `tableId` is `businessPartnerPortal.businessPartner.list`
+
+#### Scenario: Embedded instance has its own id
+
+- **WHEN** the emitted list of an embed-capable module runs with `mode() === 'embed'`
+- **THEN** its column toggle receives `<bc>.<module>.embed`, and in standalone mode `<bc>.<module>.list`
+
+#### Scenario: Embed mode does not bind the URL
+
+- **WHEN** the emitted list runs with `mode() === 'embed'`
+- **THEN** the component does not read or write the URL query params and holds its working state in memory
+
+### Requirement: The columns template emits the filter type of each filterable column
+
+For every filterable column, `<mod>.columns.ts` SHALL declare its filter type as plain data, derived from the YAML `type` (the types are listed in `data-table-filters`). Columns of type json, jsonb, blob, password, secret, encrypted, timestamp, id, and arrays whose element type is neither enum nor varchar SHALL NOT be filterable. `columns.ts` MUST NOT import any other module to do this.
+
+#### Scenario: Type per YAML type
+
+- **GIVEN** an aggregate with an `int`, a `decimal`, a `date`, a `dateTime`, a `boolean`, an `enum` and a `varchar` property
+- **WHEN** the frontend module codegen runs
+- **THEN** their columns declare the filter types `number`, `number`, `date`, `dateTime`, `boolean`, `enum` and `text`
+
+#### Scenario: Text-shaped types and relations with a text display field
+
+- **GIVEN** `char` and `text` properties, an embedded-i18n property, and a many-to-many or HasOne relation with a text display field
+- **WHEN** the codegen runs
+- **THEN** each of their columns declares the `text` filter type
+
+#### Scenario: Non-filterable types
+
+- **GIVEN** an aggregate with a `jsonb`, a `password` and an array-of-`id` property
+- **WHEN** the codegen runs
+- **THEN** none of their columns is filterable
+
+#### Scenario: Enum options are emitted
+
+- **GIVEN** an `enum` property and an `array` property whose `arrayOptions.type` is `enum`
+- **WHEN** the codegen runs
+- **THEN** each column declares the options of its enum, so the filter can offer them without a request
+
+#### Scenario: Array element type picks the filter
+
+- **GIVEN** an `array` property with `arrayOptions.type: varchar` and another with `arrayOptions.type: enum`
+- **WHEN** the codegen runs
+- **THEN** the first declares the array-of-varchar filter type and the second the array-of-enum type
+
+#### Scenario: A foreign-key column carries its FK field
+
+- **GIVEN** a many-to-one property `legalEntityId` (a BelongsTo one-to-one with a `field` behaves the same)
+- **WHEN** the codegen runs
+- **THEN** the `legalEntity.name` column declares the `relation` filter type and the FK field name `legalEntityId`, and `columns.ts` imports nothing from the target module
+
+### Requirement: The list component creates one data source per relation filter and mounts the side-panel builder
+
+The `<mod>-list.component.ts` template SHALL, for each column with the `relation` filter type, create one asynchronous search data source over the target aggregate (through `useRelationFilterSource`, one per foreign-key relation) and pass the sources to the filter builder, which it mounts as a side panel. A module with no relation filter creates no data source.
+
+#### Scenario: One data source per foreign-key relation
+
+- **GIVEN** an aggregate with one many-to-one and one BelongsTo one-to-one relation
+- **WHEN** the codegen runs
+- **THEN** the emitted list component creates two data sources, one over each target, and passes both to the filter builder
+
+#### Scenario: No relation, no data source
+
+- **GIVEN** an aggregate with no foreign-key relation
+- **WHEN** the codegen runs
+- **THEN** the emitted list component creates no relation data source
+
+#### Scenario: Builder opens in a side panel
+
+- **WHEN** the codegen emits the list toolbar
+- **THEN** the filter control opens the builder in a side panel and not in a popover
+
+### Requirement: The resolvers template compiles the filter tree
+
+The `<mod>.resolvers.ts` template SHALL build the `where` of the first page from the filter tree parsed from the URL or restored from the stored copy, with the same compiler the list uses. When the tree holds a relation leaf, whose ids cannot be checked without the relation sources of the list component, the resolver SHALL NOT fetch the first page and SHALL leave that fetch to the list component.
+
+#### Scenario: Resolver compiles a typed tree
+
+- **WHEN** the route is opened with a filter tree that holds a date range and an enum `in` leaf
+- **THEN** the list resolver fetches the first page with the where compiled from that tree
+
+#### Scenario: Resolver does not fetch while a relation leaf is pending
+
+- **WHEN** the route is opened with a filter that holds a relation leaf
+- **THEN** the resolver issues no fetch for the first page, and the list component resolves the ids with its relation sources and then runs the one first fetch, filtered if every id exists or unfiltered with a notice if the whole filter is discarded
+
+### Requirement: The list template mounts the views manager in standalone mode
+
+The `<mod>-list.component.ts` template SHALL emit the views manager next to the search box of the toolbar, bound to the list's `tableId`, its working-state binding, its column toggle and its filterable columns. A list that supports embedding SHALL render it only while `mode() === 'standalone'`. The template SHALL NOT decide whether views exist: the manager shows nothing when the application binds no views store.
+
+#### Scenario: Standalone list
+
+- **WHEN** the codegen processes module `tag` of bounded context `iam`
+- **THEN** the emitted `tag-list.component.ts` renders the views manager beside `<au-table-search>`, bound to `iam.tag.list`
+
+#### Scenario: Embed-capable list in embed mode
+
+- **WHEN** the emitted list of an embed-capable module runs with `mode() === 'embed'`
+- **THEN** no views manager is rendered
+
+### Requirement: The list template shows the loading state while the working state is pending
+
+The `<mod>-list.component.ts` template SHALL bind the table's loading state to the paginated table's loading OR the working-state binding's pending flag, for every module, so a first fetch that waits for the active view, a deferred filter or a deferred search shows the loading state instead of an empty table.
+
+#### Scenario: Module without custom fields
+
+- **WHEN** the codegen processes a module with no custom fields
+- **THEN** the emitted `<au-data-table>` receives `[loading]` from both the paginated table and the binding's pending flag
+
+#### Scenario: First fetch waits for the active view
+
+- **WHEN** an emitted list is entered with no params in a new session of an application with `tools`
+- **THEN** the table shows its loading state until the active view is applied and fetched
+
+### Requirement: Generated resolvers import list-configs without closing a barrel cycle
+
+A generated `<module>.resolvers.ts` SHALL import the `<X>_LIST_CONFIG` of a relationship's target module from that module's `data-access` sub-barrel when the target is ANOTHER module (HR-BARRELS-005 case 2), never from its root barrel. When the target is the resolver's OWN module (a self-referential relationship), the resolver SHALL import the list-config through the relative intra-module path `./<module>.list-config` (HR-BARRELS-005 case 6), never through a barrel that re-exports the resolver itself. A list-config symbol SHALL be imported once, whatever the number of relationships or resolvers that use it.
+
+#### Scenario: Relationship to another module uses its data-access sub-barrel
+- **WHEN** the resolver of `iam/account` has a relationship to `iam/tenant`
+- **THEN** it imports `TENANT_LIST_CONFIG` from `'../../tenant/data-access'`
+
+#### Scenario: Self-referential relationship uses the intra-module path
+- **WHEN** the resolver of `iam/tenant` has the relationship `parentId` to `iam/tenant`
+- **THEN** it imports `TENANT_LIST_CONFIG` from `'./tenant.list-config'`
+- **AND** no import specifier of the file resolves to `tenant/data-access/index.ts` or `tenant/index.ts`
+
+#### Scenario: Own list-config imported once
+- **WHEN** the resolver of a self-referential module also emits its list resolver
+- **THEN** the file holds exactly one import of its own `<X>_LIST_CONFIG`

@@ -1,11 +1,9 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type BusinessPartnerPortalCreateSupplierDocumentMutation,
-  type BusinessPartnerPortalCreateSupplierDocumentMutationVariables,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation,
   type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables,
   type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery,
@@ -25,8 +23,6 @@ import {
   type BusinessPartnerPortalRejectSupplierDocumentMutation,
   type BusinessPartnerPortalRejectSupplierDocumentMutationVariables,
   type BusinessPartnerPortalSupplierDocumentFieldsFragment,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables,
   type BusinessPartnerPortalUploadFilesSupplierDocumentMutation,
   type BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables,
   type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation,
@@ -121,7 +117,6 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       stateId
       subtotal
       taxAmount
-      discountAmount
       totalAmount
       paidAmount
       currencyCode
@@ -131,7 +126,6 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       approvalNotes
       meta
     }
-    ocrConfidenceScore
     ocrData
     sentForProcessingAt
     processedAt
@@ -208,35 +202,6 @@ export const findQuery: TypedDocumentNode<
   ) {
     object: businessPartnerPortalFindSupplierDocument(query: $query, constraint: $constraint) {
       id
-      ...BusinessPartnerPortalSupplierDocumentFields
-    }
-  }
-  ${businessPartnerPortalSupplierDocumentFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  BusinessPartnerPortalCreateSupplierDocumentMutation,
-  BusinessPartnerPortalCreateSupplierDocumentMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalCreateSupplierDocument(
-    $payload: BusinessPartnerPortalCreateSupplierDocumentInput!
-  ) {
-    businessPartnerPortalCreateSupplierDocument(payload: $payload) {
-      ...BusinessPartnerPortalSupplierDocumentFields
-    }
-  }
-  ${businessPartnerPortalSupplierDocumentFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  BusinessPartnerPortalUpdateSupplierDocumentByIdMutation,
-  BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables
-> = gql`
-  mutation BusinessPartnerPortalUpdateSupplierDocumentById(
-    $payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    businessPartnerPortalUpdateSupplierDocumentById(payload: $payload, constraint: $constraint) {
       ...BusinessPartnerPortalSupplierDocumentFields
     }
   }

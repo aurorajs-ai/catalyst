@@ -8,7 +8,7 @@ A bounded context is a functional area of the application (for example, access m
 
 ## View the bounded contexts
 
-Open **Bounded contexts** in the **IAM** menu. To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
+To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
 The list shows, for each one, its **RowId**, **Name**, **Root**, **Sort** and whether it is **IsActive**. If there are no results, the message "No bounded contexts found." appears.
 

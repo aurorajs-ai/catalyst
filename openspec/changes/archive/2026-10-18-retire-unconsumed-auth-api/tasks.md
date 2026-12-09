@@ -4,7 +4,7 @@
 
 ## 1. Measure before changing meaning
 
-- [x] 1.1 List every YAML in `cliter/` that excludes `create`, `updateById`, `deleteById`, `find`, `findById`, `get` or `paginate` as a plain string, and for each one record who consumes its `@app` handler and service (`@bridges`, seeders, other handlers); verify by attaching the table to T-287's notes
+- [x] 1.1 List every YAML in `blueprint/` that excludes `create`, `updateById`, `deleteById`, `find`, `findById`, `get` or `paginate` as a plain string, and for each one record who consumes its `@app` handler and service (`@bridges`, seeders, other handlers); verify by attaching the table to T-287's notes
 - [x] 1.2 For each `o-auth` and `iam` operation in design.md's Appendix that is dead on both transports, record whether its `@app` handler or service is used inside the backend, to choose between the plain string and `[rest, graphql, ui]` (design D5); verify by attaching the table to T-287's notes
 
 ## 2. Generator: grammar (test-first)
@@ -24,15 +24,15 @@
 - [x] 3.5 Add a byte-identity test: a fixture YAML with `layers: [api, ui]` and plain strings of unchanged operations generates the same output as before the change; verify with `pnpm cli:test`
 - [x] 3.6 Run the whole CLI suite and the CLI build; verify `pnpm cli:test` and `pnpm cli:build` pass
 
-## 4. Plain-string migration across `cliter/`
+## 4. Plain-string migration across `blueprint/`
 
 - [x] 4.1 Move every YAML from task 1.1 whose `@app` artifact is used to the layer-qualified form that keeps `app`; and resolve the REST DTO coupling the path table now exposes (the upsert controller imports the `updateById` DTO, the createBatch controller the `create` DTO): measured on 2026-10-18, `sap-integration/sap-event-log` and `sap-integration/sap-sync-error` exclude `updateById` while keeping the upsert controller, so each YAML declares either the upsert `rest` exclusion or an `updateById` entry that keeps `rest`; verify by regenerating those modules and checking that no `@app` handler or service in use disappears (backend type check passes)
-- [x] 4.2 Remove the `excludedFiles` entries that only covered the path-table gaps (the 23 YAMLs measured in T-154, among them `cliter/automation/rules-engine-rule.aurora.yaml`); verify the regeneration emits none of those files and leaves no `.origin` unreconciled
+- [x] 4.2 Remove the `excludedFiles` entries that only covered the path-table gaps (the 23 YAMLs measured in T-154, among them `blueprint/automation/rules-engine-rule.aurora.yaml`); verify the regeneration emits none of those files and leaves no `.origin` unreconciled
 
 ## 5. o-auth and iam declarations and regeneration
 
-- [x] 5.1 Declare in the `cliter/o-auth/*.aurora.yaml` files, per design D5, the retirement of every REST CRUD route and every dead GraphQL operation of the Appendix, including the `application-client` pivot inside `application.aurora.yaml`; remove `o-auth-credential.graphql` and the other gap-only entries from `credential.aurora.yaml`'s `excludedFiles`; verify the YAMLs load with the CLI
-- [x] 5.2 Declare the same in the `cliter/iam/*.aurora.yaml` files, including the `role-account` pivot in `role.aurora.yaml` and the `tenant-account` pivot in `tenant.aurora.yaml`, keeping the public `forgot-password` and `reset-password` routes and every self-service operation; verify the YAMLs load with the CLI
+- [x] 5.1 Declare in the `blueprint/o-auth/*.aurora.yaml` files, per design D5, the retirement of every REST CRUD route and every dead GraphQL operation of the Appendix, including the `application-client` pivot inside `application.aurora.yaml`; remove `o-auth-credential.graphql` and the other gap-only entries from `credential.aurora.yaml`'s `excludedFiles`; verify the YAMLs load with the CLI
+- [x] 5.2 Declare the same in the `blueprint/iam/*.aurora.yaml` files, including the `role-account` pivot in `role.aurora.yaml` and the `tenant-account` pivot in `tenant.aurora.yaml`, keeping the public `forgot-password` and `reset-password` routes and every self-service operation; verify the YAMLs load with the CLI
 - [x] 5.3 Regenerate every affected backend module with `--force`; reconcile each `.origin` one file at a time by relevance (catalyst-cli skill); revert the bounded-context seed, navigation and icon files unless the change owns the hunk; verify `catalyst origin list` is empty
 - [x] 5.4 Delete the backend files of each operation and layer that tasks 5.1 and 5.2 newly exclude (controllers, resolvers, DTOs, handlers and services, with their specs), derived from the YAML diff and never from "every file the regeneration does not emit" (design D6, HR-CODEGEN-001); verify no import of a deleted file remains (backend type check passes)
 - [x] 5.5 Delete the hand-written `o-auth-create-impersonate-token.controller.ts` and its spec, and remove the controller from the `flows` barrel's controllers array (HR-FLOWS-001); verify the GraphQL `oAuthCreateImpersonateToken` tests still pass with `pnpm --filter aurora-back test src/@api/o-auth/flows/`

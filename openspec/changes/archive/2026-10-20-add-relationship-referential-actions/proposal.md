@@ -81,7 +81,7 @@ permission, and 1 of 30 rows in `iam_tenant_account` points to a deleted account
   `packages/cli/test/`.
 - **JSON Schema** (`aurora-json-schema`, separate PR): `aurora-2.0.json` `relationshipDefinition`
   plus fixtures.
-- **YAML**: `cliter/iam/{permission,role,account,tenant}.aurora.yaml` (pivot blocks only).
+- **YAML**: `blueprint/iam/{permission,role,account,tenant}.aurora.yaml` (pivot blocks only).
 - **Backend**: regenerated `iam-drizzle-permission-role.schema.ts` and
   `iam-drizzle-tenant-account.schema.ts`; two migrations under
   `backend/src/database/migrations/drizzle/`; comment fixes in the role create/update handlers and
@@ -90,4 +90,4 @@ permission, and 1 of 30 rows in `iam_tenant_account` points to a deleted account
 - **Mirror**: `packages/cli/src/templates/backend/packages/iam/` via `node scripts/packager/publish.mjs`.
 - **Downstream**: a project that installs the `iam` package gets the FKs in its schema and must
   generate its own migration; orphan rows there make that migration fail until purged.
-- **Dependency**: T-296 (In Progress) touches the same IAM mirror and `cliter/iam/business-rules/role.md`.
+- **Dependency**: T-296 (In Progress) touches the same IAM mirror and `blueprint/iam/business-rules/role.md`.

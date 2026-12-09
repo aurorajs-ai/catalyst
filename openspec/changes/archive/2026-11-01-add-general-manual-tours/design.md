@@ -4,7 +4,7 @@ See proposal.md - Why. The current mechanism, measured in the code:
 
 - `scripts/manual/compile.ts` merges two sources into one manual per language: general chapters
   (`docs/manual/<lang>/*.md`, id `general.<baseName>`, no route) and bounded-context chapters
-  (`cliter/<bc>/manual/<lang>/*.md`, id `<bc>.<module>`, a route from the navigation tree). Only a
+  (`blueprint/<bc>/manual/<lang>/*.md`, id `<bc>.<module>`, a route from the navigation tree). Only a
   bounded-context chapter may carry a tour (`tours/<chapter>.yaml`) or a video marker; a general
   chapter is skipped for both.
 - `ManualIndexEntry.tour` holds at most one tour per chapter; its id is the chapter id. The backend
@@ -16,7 +16,7 @@ See proposal.md - Why. The current mechanism, measured in the code:
 - The generated templates mark six roles as `data-tour="<bc>.<module>.<role>"`: `header`, `help`,
   `main-action`, `filter` and `table` on lists; `header`, `help` and `save` on forms (page and dialog
   frames).
-- The packager already mirrors `docs/**` into the monorepo template, and `cliter/<bc>/manual/` into
+- The packager already mirrors `docs/**` into the monorepo template, and `blueprint/<bc>/manual/` into
   the manual sidecar of each package (`scripts/packager/lib/manual-sidecar.mjs`).
 
 ## Goals / Non-Goals

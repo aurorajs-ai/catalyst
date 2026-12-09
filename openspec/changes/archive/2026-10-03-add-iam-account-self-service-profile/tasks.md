@@ -14,12 +14,12 @@
 
 ## 2. Schema first: YAML, regeneration and reconciliation
 
-- [x] 2.1 In `cliter/iam/account.aurora.yaml` add `additionalApis` `iam/account/change-password-me` (mutation, post) and `iam/account/me-avatar` (query, get), and remove `iam/account/check-password-me`; verify the YAML validates against the Aurora schema.
-- [x] 2.2 In `cliter/iam/user.aurora.yaml` change `avatar` to `type: text` (nullable) with a description of the data-URI contract (design D6, D15); verify the YAML validates.
+- [x] 2.1 In `blueprint/iam/account.aurora.yaml` add `additionalApis` `iam/account/change-password-me` (mutation, post) and `iam/account/me-avatar` (query, get), and remove `iam/account/check-password-me`; verify the YAML validates against the Aurora schema.
+- [x] 2.2 In `blueprint/iam/user.aurora.yaml` change `avatar` to `type: text` (nullable) with a description of the data-URI contract (design D6, D15); verify the YAML validates.
 - [x] 2.3 Run `pnpm cli:build`, then `catalyst generate back module --name=iam/user --force` and `catalyst generate back module --name=iam/account --force`; verify the `change-password-me` and `me-avatar` scaffolds exist and the user Drizzle schema declares `text('avatar')`.
 - [x] 2.4 Run `catalyst generate front module --name=iam/user --force` and `catalyst generate front module --name=iam/account --force`; verify the new documents appear in `account.graphql.ts`.
 - [x] 2.5 Reconcile every `.origin` one file at a time (`catalyst origin diff <file>`, relevance first, never a directory accept) and revert `iam.seed.ts`, `iam.navigation.ts` and `iam-icons.providers.ts` unless a hunk belongs to this change; verify `catalyst origin list` is empty and `git status` shows only intended files.
-- [x] 2.6 Delete the `check-password-me` scaffolds the regen leaves behind (handler, resolver, controller, barrel entries, GraphQL operation, `checkPasswordMeAccountQuery`) and their lock entries if the CLI keeps them; verify `rg -n "CheckPasswordMe|checkPasswordMe" backend/src frontend/src cliter` returns nothing and a second `catalyst generate ... --force` does not bring them back.
+- [x] 2.6 Delete the `check-password-me` scaffolds the regen leaves behind (handler, resolver, controller, barrel entries, GraphQL operation, `checkPasswordMeAccountQuery`) and their lock entries if the CLI keeps them; verify `rg -n "CheckPasswordMe|checkPasswordMe" backend/src frontend/src blueprint` returns nothing and a second `catalyst generate ... --force` does not bring them back.
 - [x] 2.7 Remove `avatar` from the `IamUserFields` fragment (`apps/iam/user/data-access/user.graphql.ts`) and from the `user { }` block of `IamAccountFields` (`apps/iam/account/data-access/account.graphql.ts`) (design D9); verify `rg -n "avatar" frontend/src/app/domains/admin/apps/iam/*/data-access/*.graphql.ts` only matches the self-service documents.
 - [x] 2.8 Regenerate the GraphQL types (`pnpm back:graphql:types` and `pnpm --filter aurora-front graphql:types`); verify both type checks pass.
 

@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-tax-breakdown.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,21 +25,28 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePercent } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalPurchaseInvoiceTaxBreakdown,
   type FiscalTax,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { TAX_LIST_CONFIG } from '../../../fiscal/tax/data-access';
+import { getTaxStandaloneColumns } from '../../../fiscal/tax/tax.columns';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header/data-access';
+import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_TAX_BREAKDOWN_LIST_CONFIG } from '../data-access/purchase-invoice-tax-breakdown.list-config';
 import { getPurchaseInvoiceTaxBreakdownStandaloneColumns } from '../purchase-invoice-tax-breakdown.columns';
-import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-tax-breakdown-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -45,6 +54,7 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -58,7 +68,10 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.purchase-invoice-tax-breakdown.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucidePercent"
@@ -70,17 +83,31 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.purchase-invoice-tax-breakdown.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -95,12 +122,13 @@ import { PurchaseInvoiceTaxBreakdownListActionsCell } from './purchase-invoice-t
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t(
             'business-partner-portal.purchase-invoice-tax-breakdown.NoPurchaseInvoiceTaxBreakdownsFound'
           )
         "
+        data-tour="business-partner-portal.purchase-invoice-tax-breakdown.table"
       />
 
       <!-- Pagination -->
@@ -119,9 +147,11 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>;
+        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown> | undefined;
+        workingState: ResolvedWorkingState;
         taxOptions: FiscalTax[];
       }
     | undefined;
@@ -138,18 +168,6 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[] =
     [
       {
-        id: 'actions',
-        sticky: 'left',
-        size: 50,
-        enableHiding: false,
-        enableSorting: false,
-        header: '',
-        cell: () =>
-          flexRenderComponent(PurchaseInvoiceTaxBreakdownListActionsCell, {
-            inputs: {},
-          }),
-      },
-      {
         id: 'select',
         sticky: 'left',
         size: 40,
@@ -160,6 +178,25 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
       },
       ...this.baseColumns,
     ];
+
+  // relation filter sources
+  protected readonly purchaseInvoiceHeaderFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPurchaseInvoiceHeader>({
+      listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPurchaseInvoiceHeaderStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{invoiceNumber}',
+    });
+  protected readonly taxFilterSource = useRelationFilterSource<FiscalTax>({
+    listConfig: TAX_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(getTaxStandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'purchaseInvoiceHeader.invoiceNumber': this.purchaseInvoiceHeaderFilterSource,
+    'tax.name': this.taxFilterSource,
+  };
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([
@@ -174,8 +211,18 @@ export default class PurchaseInvoiceTaxBreakdownListComponent {
       columns: this.columns,
       searchableColumnIds: this.searchColumns,
       defaultPageSize: DEFAULT_PAGE_SIZE,
+      initialState: this.dataResolved?.workingState.state,
       relations: () => this.relations,
     });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
 
   constructor() {
     if (this.dataResolved?.pagination) {

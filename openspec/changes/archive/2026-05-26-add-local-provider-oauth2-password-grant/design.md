@@ -4,9 +4,9 @@ Phase 1 (archivada `2026-05-22-redistribute-authentication-as-aurora-module`) mo
 
 El legacy aurora ya tiene una implementación funcional (`backend/src/@api/o-auth/credential/handlers/o-auth-create-credentials.handler.ts`, ~300 LOC con 3 grant types entrelazados). Ese código sirve como **referencia de comportamiento** pero NO se porta 1:1: catalyst rediseña con el patrón Hexagonal limpio, ports cross-BC explícitos, handlers separados por grant type, y endpoint RFC 6749 estricto en lugar de la variante JSON+camelCase del legacy.
 
-El password storage YA existe en catalyst: `IamUser.password` está declarado como `type: password` en `cliter/iam/user.aurora.yaml`, lo que Aurora interpreta como bcrypt work-factor 10-12 automático. La verificación es `bcrypt.compareSync(input, stored)` JS-side tras cargar el user JOIN account. Esto se encapsula tras `ICredentialVerifier`.
+El password storage YA existe en catalyst: `IamUser.password` está declarado como `type: password` en `blueprint/iam/user.aurora.yaml`, lo que Aurora interpreta como bcrypt work-factor 10-12 automático. La verificación es `bcrypt.compareSync(input, stored)` JS-side tras cargar el user JOIN account. Esto se encapsula tras `ICredentialVerifier`.
 
-Los aggregates `OAuthAccessToken` y `OAuthRefreshToken` ya existen con CRUD generado por Cliter. Falta crear `OAuthCredential` (log transaccional de cada emisión — ver memoria `[[project_oauth_credential_semantics]]`: NO es store de passwords).
+Los aggregates `OAuthAccessToken` y `OAuthRefreshToken` ya existen con CRUD generado por Catalyst. Falta crear `OAuthCredential` (log transaccional de cada emisión — ver memoria `[[project_oauth_credential_semantics]]`: NO es store de passwords).
 
 ## Goals / Non-Goals
 
@@ -139,7 +139,7 @@ Cada uno con su env var (`OAUTH_ACCESS_TOKEN_RETENTION_DAYS=7`, `OAUTH_REFRESH_T
 
 ### Decisión adicional — Multitenant: NO en MVP
 
-Catalyst hoy tiene `IamAccount.hasTenant: false` (verificado en `cliter/iam/account.aurora.yaml`). El payload simplificado B.2 hace este punto irrelevante: ni el JWT ni el endpoint reciben/emiten `tenant_id`. Si en el futuro multitenant entra, será una modificación aditiva al `oauth-token-issuance` spec.
+Catalyst hoy tiene `IamAccount.hasTenant: false` (verificado en `blueprint/iam/account.aurora.yaml`). El payload simplificado B.2 hace este punto irrelevante: ni el JWT ni el endpoint reciben/emiten `tenant_id`. Si en el futuro multitenant entra, será una modificación aditiva al `oauth-token-issuance` spec.
 
 ## Risks / Trade-offs
 
@@ -167,7 +167,7 @@ Catalyst hoy tiene `IamAccount.hasTenant: false` (verificado en `cliter/iam/acco
 
 Pasos en orden estricto (cada paso deja el repo en estado compilable y funcional):
 
-1. **Crear `OAuthCredential` aggregate.** Añadir `cliter/o-auth/credential.aurora.yaml`. Ejecutar `catalyst generate` para producir CRUD scaffold (`backend/src/@app/o-auth/credential/` + `backend/src/@api/o-auth/credential/`). Crear migration Sequelize para la tabla.
+1. **Crear `OAuthCredential` aggregate.** Añadir `blueprint/o-auth/credential.aurora.yaml`. Ejecutar `catalyst generate` para producir CRUD scaffold (`backend/src/@app/o-auth/credential/` + `backend/src/@api/o-auth/credential/`). Crear migration Sequelize para la tabla.
 
 2. **Añadir dependencias npm:** `@nestjs/throttler`, `@nestjs/schedule`, `@nestjs/jwt`. Verificar compatibilidad con NestJS 11.
 

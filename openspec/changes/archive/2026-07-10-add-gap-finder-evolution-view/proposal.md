@@ -57,7 +57,7 @@ El principio rector se mantiene: **honestidad de datos**. Cada serie o marcador 
 
 ## Business rules affected
 
-None. La vista V4 es **read-only** sobre datos ya persistidos; no crea ni modifica ninguna invariante de dominio. Reglas consultadas en `cliter/gap-finder/business-rules/` (índice `cliter/business-rules-index.json`):
+None. La vista V4 es **read-only** sobre datos ya persistidos; no crea ni modifica ninguna invariante de dominio. Reglas consultadas en `blueprint/gap-finder/business-rules/` (índice `blueprint/business-rules-index.json`):
 
 - **`BR-GAPFINDER-004`** (`study.md` — «cada estudio es un snapshot inmutable; **la evolución se lee comparando estudios, no editándolos**») → **la vista la CUMPLE por diseño**: solo LEE estudios y los compara (comparador + markpoints), jamás muta un estudio. Esta change es la materialización de la parte «leer la evolución» de la regla; no la contradice ni la extiende.
 - **`BR-GAPFINDER-006`** (`company.md` — «el histórico cuelga SIEMPRE de `companyId`, nunca del ticker») → **CUMPLE**: todas las series (precios, estudios, decisiones) se filtran por `companyId` (la ruta es `evolution/:companyId`, no `:ticker`).
@@ -68,7 +68,7 @@ Ninguna regla gobierna la capa de presentación. No se declara ninguna BR nueva 
 
 ## Harness rules applicable
 
-Rutas gobernadas (índice `cliter/harness-rules-index.json`, `byPath`): `frontend/src/app/domains/admin/apps/**` → `HR-BARRELS-001`, `HR-BARRELS-002`; `frontend/src/app/**` → `HR-MODES-001`, `HR-CODEGEN-001`.
+Rutas gobernadas (índice `blueprint/harness-rules-index.json`, `byPath`): `frontend/src/app/domains/admin/apps/**` → `HR-BARRELS-001`, `HR-BARRELS-002`; `frontend/src/app/**` → `HR-MODES-001`, `HR-CODEGEN-001`.
 
 - **HR-CODEGEN-001 — COMPLY (`frontend/src/app/**`)**: la vista V4 es UI de analista NET-NEW dentro del subárbol hand-authored `workbench/` (sin cabecera `@aurora-catalyst-generated`, sobrevive a `catalyst generate`). NO es un shadow module ni una copia paralela de un módulo generado. Los CRUD generados (`study/`, `decision/`, `company/`) quedan intactos y alcanzables por URL; se REUTILIZAN sus artefactos (`STUDY_LIST_CONFIG`, `DECISION_LIST_CONFIG`, `COMPANY_LIST_CONFIG`, `COMPANY_DETAIL_CONFIG`, sus `fields`) vía el barrel del módulo, sin duplicarlos. Los únicos ficheros generado-adyacentes tocados son `workbench.routes.ts` / `workbench.navigation.ts` / `workbench-icons.providers.ts` (hand-authored, ya existentes) y `report.page.ts` (hand-authored de change 2, para el wiring del botón). El módulo `historical-price` NO tiene data-access frontend generado; se AUTORA una query narrow local al workbench (ver design.md TC1), no un shadow del CRUD.
 - **HR-MODES-001 — COMPLY**: Solution mode. Los componentes de dominio viven locales a `workbench/ui/` (sin stories ni promoción a `@aurora/`); no se propone ningún cambio de generador ni de `aurora-catalyst-cli`. El `AuroraChart` (`@aurora/components/chart`) se CONSUME tal cual (ya registra `LineChart` + `ScatterChart`); NO se modifica (ver TC5: los markpoints se hacen con scatter, no con `MarkPointComponent`, precisamente para no tocar `@aurora`).

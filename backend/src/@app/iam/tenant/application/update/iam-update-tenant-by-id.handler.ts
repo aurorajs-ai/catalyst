@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql.js';
 import {
@@ -128,7 +128,7 @@ export class IamUpdateTenantByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, tenant);
     await this.updateByIdService.main(
       {

@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-3.aurora.yaml
+ * @source blueprint/common/administrative-area-level-3.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -40,6 +45,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getAdministrativeAreaLevel1StandaloneColumns } from '../../administrative-area-level-1/administrative-area-level-1.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1/data-access';
+import { getAdministrativeAreaLevel2StandaloneColumns } from '../../administrative-area-level-2/administrative-area-level-2.columns';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../administrative-area-level-2/data-access';
+import { getCountryStandaloneColumns } from '../../country/country.columns';
+import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
 import { getAdministrativeAreaLevel3StandaloneColumns } from '../administrative-area-level-3.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../data-access/administrative-area-level-3.list-config';
 import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-level-3-list-actions-cell.component';
@@ -51,6 +62,7 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -65,7 +77,10 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
       *transloco="let t; scope: 'common'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="common.administrative-area-level-3.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideMapPin"
@@ -77,15 +92,25 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="common.administrative-area-level-3.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -99,9 +124,14 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="common.administrative-area-level-3.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -116,8 +146,9 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('common.administrative-area-level-3.NoAdministrativeAreasLevel3Found')"
+        data-tour="common.administrative-area-level-3.table"
       />
 
       <!-- Pagination -->
@@ -167,9 +198,11 @@ export default class AdministrativeAreaLevel3ListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'common.administrativeAreaLevel3.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<CommonAdministrativeAreaLevel3>;
+        pagination: DataTableData<CommonAdministrativeAreaLevel3> | undefined;
+        workingState: ResolvedWorkingState;
         countryOptions: CommonCountry[];
         administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
         administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
@@ -216,6 +249,36 @@ export default class AdministrativeAreaLevel3ListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly administrativeAreaLevel1FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel1>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel1StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly administrativeAreaLevel2FilterSource =
+    useRelationFilterSource<CommonAdministrativeAreaLevel2>({
+      listConfig: ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAdministrativeAreaLevel2StandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{name}',
+    });
+  protected readonly relationFilterSources = {
+    'country.name': this.countryFilterSource,
+    'administrativeAreaLevel1.name': this.administrativeAreaLevel1FilterSource,
+    'administrativeAreaLevel2.name': this.administrativeAreaLevel2FilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.AdministrativeAreasLevel3' },
@@ -228,7 +291,17 @@ export default class AdministrativeAreaLevel3ListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

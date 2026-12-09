@@ -45,7 +45,7 @@ Files to touch:
 - backend/src/@config/bullmq/
 - backend/src/@app/queue-manager/queue-registry.providers.ts
 - backend/src/database/migrations/
-- cliter/business-partner-portal/
+- blueprint/business-partner-portal/
 - openspec/changes/add-portal-async-invoice-extension/
 - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 <!-- SECTION:DESCRIPTION:END -->

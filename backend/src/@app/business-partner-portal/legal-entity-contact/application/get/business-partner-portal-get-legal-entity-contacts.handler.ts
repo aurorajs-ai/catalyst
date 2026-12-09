@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
 import { BusinessPartnerPortalLegalEntityContact } from '@api/graphql.js';
 import { BusinessPartnerPortalGetLegalEntityContactsService } from '@app/business-partner-portal/legal-entity-contact/application/get/business-partner-portal-get-legal-entity-contacts.service.js';

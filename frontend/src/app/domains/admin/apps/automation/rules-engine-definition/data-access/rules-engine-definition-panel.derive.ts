@@ -85,6 +85,8 @@ export interface DefinitionDraft {
   id: string;
   entityId: string;
   name: string;
+  /** The textarea value: an empty text stands for "no description". */
+  description: string;
   columns: DraftColumn[];
   rows: DraftRow[];
 }
@@ -130,6 +132,7 @@ export function draftFromDefinition(definition: RulesEngineDefinitionSource): De
     id: definition.id,
     entityId: definition.entityId,
     name: definition.name,
+    description: definition.description ?? '',
     columns: groupColumns(
       columns.map((column) => ({
         id: column.id,
@@ -160,7 +163,7 @@ export function draftFromDefinition(definition: RulesEngineDefinitionSource): De
 
 /** `id` is the client-generated UUID: the first save creates the definition under it. */
 export function emptyDraft(entityId: string, id: string): DefinitionDraft {
-  return { id, entityId, name: '', columns: [], rows: [] };
+  return { id, entityId, name: '', description: '', columns: [], rows: [] };
 }
 
 function toSaveColumn(column: DraftColumn): SaveColumn {
@@ -187,6 +190,8 @@ export function draftToSavePayload(
     id: draft.id,
     entityId: draft.entityId,
     name: draft.name,
+    // A blank text is no description; inner line breaks are kept as typed.
+    description: draft.description.trim() === '' ? null : draft.description,
     columns: columns.map(toSaveColumn),
     rows: draft.rows.map((row): SaveRow => ({
       id: row.id,
@@ -274,7 +279,7 @@ function isRowChanged(
 
 /**
  * Which permission a save needs, judged the way the server judges it (the permission-parts
- * function of the automation BC): structure is the name and the columns, rows are the rows, their
+ * function of the automation BC): structure is the name, the description and the columns, rows are the rows, their
  * flag and order and their cells in columns that survive. `null` original = a new definition.
  */
 export function definitionDirtyParts(
@@ -291,7 +296,10 @@ export function definitionDirtyParts(
   const survivingColumnIds = sent.columns.map((column) => column.id);
 
   return {
-    structure: stored.name !== sent.name || !isDeepEqual(stored.columns, sent.columns),
+    structure:
+      stored.name !== sent.name ||
+      stored.description !== sent.description ||
+      !isDeepEqual(stored.columns, sent.columns),
     rows:
       !isDeepEqual(
         stored.rows.map((row) => row.id),

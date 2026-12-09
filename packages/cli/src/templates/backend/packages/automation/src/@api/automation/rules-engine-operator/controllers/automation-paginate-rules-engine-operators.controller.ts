@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-operator.aurora.yaml
+ * @source blueprint/automation/rules-engine-operator.module.yaml
  */
 import { AutomationPaginateRulesEngineOperatorsHandler } from '@app/automation/rules-engine-operator/index.js';
 import { Auth } from '@aurora/decorators/index.js';

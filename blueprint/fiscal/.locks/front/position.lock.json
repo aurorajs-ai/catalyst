@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/es.json"
+    },
+    {
+      "integrity": "sha1:5979c081805378b383a09579a819def3acebe2a6",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:1a4de008b31f86f96128b6875b15dc25a5698b73",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c48b3e404474fd6b2e8d47e810ebbfccd518fa9f",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
+    },
+    {
+      "integrity": "sha1:ff68d0a4c761846cd014b28aa9e31d8f90993fba",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/position.columns.ts"
+    },
+    {
+      "integrity": "sha1:2f1eb3da6ff9e2ee3de46853e91dc6eadd0947ab",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3ffba0f37127e6eb26c59f724c53cfeeca2684ab",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.graphql.ts"
+    },
+    {
+      "integrity": "sha1:01c48a9f35cf6f6fd4d8f25b287abdee4d343071",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.list-config.ts"
+    },
+    {
+      "integrity": "sha1:62f033010a797e068f6563b7294efc44bafbd0b3",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/position.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:40ad56fc7cac2d8f8cc730e3e1ba700af29ef859",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:1a06b395c7ef661b48a2936c2d251afa2ef6b793",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:822ed7a90fec9c12341e9f367211736877b5dc34",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-form.component.ts"
+    },
+    {
+      "integrity": "sha1:dd822b87777b2cd3fb8ed71ba9122103e5f3812c",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:769a4e102dbb2c3136481db04f75a6be617addc0",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/position-list.component.ts"
+    },
+    {
+      "integrity": "sha1:4f4766705a097c1f22cf1a7d088ef8c3791c8cc4",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/features/index.ts"
+    },
+    {
+      "integrity": "sha1:1cf2721706600709516931b5248afacc4c828b6e",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/position/index.ts"
+    },
+    {
+      "integrity": "sha1:aa35d41bdaa7ac8fad4dfe15722d35f5cc2bb59d",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

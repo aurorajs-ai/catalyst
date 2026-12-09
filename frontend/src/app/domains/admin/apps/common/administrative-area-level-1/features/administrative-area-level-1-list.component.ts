@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/administrative-area-level-1.aurora.yaml
+ * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -35,6 +40,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getCountryStandaloneColumns } from '../../country/country.columns';
+import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../data-access/administrative-area-level-1.list-config';
 import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-level-1-list-actions-cell.component';
@@ -46,6 +53,7 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -60,7 +68,10 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
       *transloco="let t; scope: 'common'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="common.administrative-area-level-1.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideMapPin"
@@ -72,15 +83,25 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="common.administrative-area-level-1.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -94,9 +115,14 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="common.administrative-area-level-1.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -111,8 +137,9 @@ import { AdministrativeAreaLevel1ListActionsCell } from './administrative-area-l
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('common.administrative-area-level-1.NoAdministrativeAreasLevel1Found')"
+        data-tour="common.administrative-area-level-1.table"
       />
 
       <!-- Pagination -->
@@ -162,9 +189,11 @@ export default class AdministrativeAreaLevel1ListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'common.administrativeAreaLevel1.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<CommonAdministrativeAreaLevel1>;
+        pagination: DataTableData<CommonAdministrativeAreaLevel1> | undefined;
+        workingState: ResolvedWorkingState;
         countryOptions: CommonCountry[];
       }
     | undefined;
@@ -209,6 +238,18 @@ export default class AdministrativeAreaLevel1ListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly countryFilterSource = useRelationFilterSource<CommonCountry>({
+    listConfig: COUNTRY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getCountryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'country.name': this.countryFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.AdministrativeAreasLevel1' },
@@ -221,7 +262,17 @@ export default class AdministrativeAreaLevel1ListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

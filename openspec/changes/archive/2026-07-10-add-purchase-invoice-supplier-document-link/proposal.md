@@ -11,14 +11,14 @@ escaneado). Este change añade la navegación inversa y fuerza la cardinalidad 1
 ## What Changes
 
 - **Esquema — navegación inversa en la factura**: se añade en
-  `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml` un campo
+  `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml` un campo
   `supplierDocument` de `type: relationship` / `relationship.type: one-to-one`
   (navegación pura, SIN FK — la FK sigue viviendo solo en el documento), con
   `key: purchaseInvoiceHeaderId`, `field: purchaseInvoiceHeader`,
   `avoidConstraint: true`. Sigue la regla de Aurora: el lado "uno" solo declara
   navegación, el lado "muchos" mantiene la FK.
 - **Esquema — 1:1 estricto**: en
-  `cliter/business-partner-portal/supplier-document.aurora.yaml` el índice de
+  `blueprint/business-partner-portal/supplier-document.aurora.yaml` el índice de
   `purchaseInvoiceHeaderId` pasa de `index: index` a `index: unique` (impide que
   dos documentos apunten a la misma factura). Antes de aplicar se comprueba que no
   existan duplicados históricos, o el índice único fallaría al crearse.
@@ -96,8 +96,8 @@ Ninguna regla de severidad `blocking` resulta violada → sin halt.
 
 ## Impact
 
-- **Esquema (source of truth)**: `cliter/business-partner-portal/purchase-invoice-header.aurora.yaml`,
-  `cliter/business-partner-portal/supplier-document.aurora.yaml`.
+- **Esquema (source of truth)**: `blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml`,
+  `blueprint/business-partner-portal/supplier-document.aurora.yaml`.
 - **Backend (regenerado)**: `backend/src/@api/business-partner-portal/purchase-invoice-header/**`
   (graphql, resolvers, dto), `backend/src/@app/business-partner-portal/business-partner-portal.relations.ts`
   (nueva relación `supplierDocument`), schema Drizzle de `supplier-document`

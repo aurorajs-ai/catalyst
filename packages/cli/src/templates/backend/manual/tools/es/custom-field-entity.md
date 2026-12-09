@@ -8,7 +8,7 @@ Esta pantalla lista los elementos de la aplicación a los que se pueden asociar 
 
 ## Consultar las entidades registradas
 
-Abre **Entidades** en el menú de **Herramientas**. Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
+Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
 La lista muestra, para cada entidad, su **ID de fila**, su **Tipo de entidad**, su **Etiqueta** y si está **Activo**. Si no hay resultados, aparece el mensaje «No se encontraron entidades de campo.»
 

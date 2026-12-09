@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
@@ -9,7 +9,7 @@ import { FiscalTaxGroupFieldSchema } from '@app/fiscal/tax-group/domain/index.js
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for FiscalTax, derived from cliter/fiscal/tax.aurora.yaml.
+ * Field schema for FiscalTax, derived from blueprint/fiscal/tax.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const FiscalTaxFieldSchema: FieldSchema[] = [

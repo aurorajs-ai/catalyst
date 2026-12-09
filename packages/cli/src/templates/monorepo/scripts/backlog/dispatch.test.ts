@@ -14,6 +14,7 @@
  * The slot lookup and the command runner are injected, so this suite spawns nothing.
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,6 +35,7 @@ import {
   readCliLockfileHash,
   readLockfileHash,
   realBacklog,
+  realBoardSyncGit,
   realGh,
   realGit,
   realMaintenanceFs,
@@ -71,6 +73,7 @@ const task = (overrides: Partial<Task> = {}): Task => ({
   lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: ['scripts/backlog/dispatch.ts'],
+  assignees: [],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -117,6 +120,7 @@ function runnersWithoutSlot(recorded: RunCall[]) {
     requestDrain: () => {},
     tasksById: {},
     boardComplete: true,
+    identity: 'ana',
     slotPathFor: () => null,
     run: (command, args, options) => {
       recorded.push({ command, args, cwd: options.cwd });
@@ -352,6 +356,7 @@ describe('buildCloseRunners — the reviewer failure carries the child stderr', 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       // `git` answers (the diff collection), `claude` throws the way `execFileSync` does: an Error
       // whose `message` is generic and whose `stderr` holds the only useful text.
@@ -400,6 +405,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: () => {
         throw Object.assign(new Error('Command failed: git diff --name-only'), {
@@ -430,6 +436,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command) => {
         if (command === 'git') {
@@ -463,6 +470,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command, args) => {
         if (command === 'git' && args[0] === 'push') {
@@ -524,6 +532,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slot,
       run: (command, args, options) => run(command, args, options.cwd),
       runCapturing: () => ({ status: 0, output: '' }),
@@ -661,6 +670,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -687,6 +697,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -715,6 +726,7 @@ describe('buildCloseRunners — saving work', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         const call = { command, args, cwd: options.cwd };
@@ -815,6 +827,7 @@ describe('buildCloseRunners — leftoverFiles', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -932,6 +945,7 @@ describe('buildCloseRunners — a slot holds the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -964,6 +978,7 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
       requestDrain: () => {},
       tasksById: {},
       boardComplete,
+      identity: 'ana',
       slotPathFor: () => null,
       run: () => '',
       runCapturing: () => ({ status: 0, output: '' }),
@@ -1006,6 +1021,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -1063,6 +1079,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: { 'T-0': task({ id: 'T-0' }) },
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
@@ -1104,6 +1121,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         if (command === 'gh') {
@@ -1148,6 +1166,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       maxAttempts: 3,
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
@@ -1222,6 +1241,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1272,6 +1292,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1316,6 +1337,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1361,6 +1383,7 @@ describe('buildCloseRunners — openPr records the PR URL on the task', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd, env: options.env });
@@ -1417,6 +1440,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       harnessReviewer: options.harnessReviewer,
       slotPathFor: () => slotPath,
       run: (command, args, runOptions) => {
@@ -1760,6 +1784,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
       requestDrain: () => {},
       tasksById: {},
       boardComplete: true,
+      identity: 'ana',
       harnessReviewer: 'octocat',
       slotPathFor: () => slot,
       run: (command, args, options) => {
@@ -2893,8 +2918,8 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
-  // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer — same `ownedWrite`
-  // channel and sentinel every other dispatcher-owned write goes through.
+  // T-113: the graph-holder writer `pnpm backlog:graph --write` binds — same `ownedWrite` channel
+  // and sentinel every other dispatcher-owned write goes through.
   it('passes BACKLOG_DISPATCH_ACTIVE=1 on setDescription too', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
@@ -2913,8 +2938,8 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
   });
 });
 
-// A failed board read must be distinguishable from an empty description — maintenance step 5b and
-// `graph.ts`'s `runGraphCli` both treat a `null` `readDescription` as "genuinely empty, safe to
+// A failed board read must be distinguishable from an empty description —
+// `graph.ts`'s `runGraphCli` treats a `null` `readDescription` as "genuinely empty, safe to
 // overwrite". `view` is injected the same way `run` already is, so the real failure mode (the CLI
 // call throwing) is reachable from a test without a live `backlog` binary.
 describe('realBacklog — readDescription tells a failed read apart from an empty one', () => {
@@ -3283,5 +3308,169 @@ describe('buildHookRunners — the hook subprocess environment', () => {
     const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => '');
 
     assert.equal(runners.runInjectPromptContext('nothing relevant'), '');
+  });
+});
+
+// ── realBoardSyncGit: the real git adapter of board-sync.ts, over throwaway repositories ──────
+//
+// `board-sync.test.ts` proves the order and the retry bound against a fake. What only real git can
+// answer is how each outcome is CLASSIFIED: a conflict (with its paths) versus a refusal, a
+// rejected push versus any other push error. A bare remote and two clones are cheap, so these run
+// real git — no mock stands in for the thing being classified.
+describe('realBoardSyncGit — classification over real repositories', () => {
+  const git = (cwd: string, ...args: string[]): string =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+
+  function setup(): { remote: string; a: string; b: string } {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'board-sync-git-'));
+    const remote = path.join(root, 'remote.git');
+    git(root, 'init', '--bare', '-b', 'main', remote);
+    const clone = (name: string): string => {
+      const dir = path.join(root, name);
+      git(root, 'clone', '-q', remote, dir);
+      git(dir, 'config', 'user.email', `${name}@example.com`);
+      git(dir, 'config', 'user.name', name);
+      git(dir, 'checkout', '-q', '-B', 'main');
+      return dir;
+    };
+    const a = clone('a');
+    fs.mkdirSync(path.join(a, '.backlog', 'tasks'), { recursive: true });
+    fs.writeFileSync(path.join(a, '.backlog', 'tasks', 'T-1.md'), 'status: To Do\n');
+    git(a, 'add', '-A');
+    git(a, 'commit', '-q', '-m', 'seed');
+    git(a, 'push', '-q', 'origin', 'main');
+    const b = clone('b');
+    return { remote, a, b };
+  }
+
+  const commitFile = (dir: string, file: string, content: string): void => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), content);
+    git(dir, 'add', '-A');
+    git(dir, 'commit', '-q', '-m', `edit ${file}`);
+  };
+
+  it('reports the branch the checkout is on', () => {
+    const { a } = setup();
+    assert.equal(realBoardSyncGit(a).currentBranch(), 'main');
+    git(a, 'checkout', '-q', '-b', 'task/T-9');
+    assert.equal(realBoardSyncGit(a).currentBranch(), 'task/T-9');
+  });
+
+  it('rebases local commits over a remote that moved and then pushes them', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    assert.deepEqual(sync.rebase(), { kind: 'ok' });
+    assert.deepEqual(sync.push(), { kind: 'ok' });
+    assert.ok(fs.existsSync(path.join(b, '.backlog', 'tasks', 'T-2.md')));
+  });
+
+  it('classifies a rebase conflict with its paths, and abortRebase leaves no rebase in progress', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-1.md', 'status: Done\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-1.md', 'status: Blocked\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.deepEqual(result, { kind: 'conflict', paths: ['.backlog/tasks/T-1.md'] });
+    sync.abortRebase();
+    assert.equal(git(b, 'status', '--porcelain').trim(), '');
+    assert.equal(fs.readFileSync(path.join(b, '.backlog', 'tasks', 'T-1.md'), 'utf8'), 'status: Blocked\n');
+  });
+
+  it('classifies a rebase refused over a dirty tracked file as an error, not a conflict', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    fs.writeFileSync(path.join(b, '.backlog', 'tasks', 'T-1.md'), 'status: dirty\n');
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.equal(result.kind, 'error');
+  });
+
+  it('aborts a rebase that stopped WITHOUT unmerged paths, so the checkout is not left detached mid-rebase', () => {
+    const { a, b } = setup();
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    commitFile(b, '.backlog/tasks/T-1.md', 'status: Blocked\n');
+    // post-checkout runs after the rebase moved to origin/main and before it replays the second
+    // commit: a tracked file written under the rebase makes that pick stop with no unmerged paths.
+    fs.writeFileSync(
+      path.join(b, '.git', 'hooks', 'post-checkout'),
+      "#!/bin/sh\n[ -n \"$(git status --porcelain)\" ] || echo dirty > .backlog/tasks/T-1.md\n",
+      { mode: 0o755 },
+    );
+    const sync = realBoardSyncGit(b);
+
+    sync.fetch();
+    const result = sync.rebase();
+
+    assert.equal(result.kind, 'error');
+    assert.match((result as { message: string }).message, /rebase was aborted/);
+    assert.equal(git(b, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), 'main');
+    assert.ok(!fs.existsSync(path.join(b, '.git', 'rebase-merge')));
+    assert.ok(!fs.existsSync(path.join(b, '.git', 'rebase-apply')));
+  });
+
+  it('classifies a push that lost the race as rejected', () => {
+    const { a, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    const sync = realBoardSyncGit(b);
+    sync.fetch();
+    // Another clone pushes between our fetch and our push.
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    git(a, 'push', '-q', 'origin', 'main');
+
+    assert.deepEqual(sync.push(), { kind: 'rejected' });
+  });
+
+  it('classifies a push that lost the race AFTER git read the remote refs ("failed to update ref") as rejected', () => {
+    const { a, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    commitFile(a, '.backlog/tasks/T-2.md', 'a\n');
+    // pre-push runs after git read the remote refs and before it sends objects: the other clone's push
+    // lands in that window, so the remote answers "[remote rejected] ... (failed to update ref)".
+    const hook = path.join(b, '.git', 'hooks', 'pre-push');
+    fs.writeFileSync(hook, `#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\ngit -C '${a}' push -q origin main\n`, {
+      mode: 0o755,
+    });
+
+    assert.deepEqual(realBoardSyncGit(b).push(), { kind: 'rejected' });
+  });
+
+  it('keeps any other [remote rejected] reason (a declining pre-receive hook) as a non-retryable error', () => {
+    const { remote, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    fs.writeFileSync(path.join(remote, 'hooks', 'pre-receive'), '#!/bin/sh\necho nope >&2\nexit 1\n', {
+      mode: 0o755,
+    });
+
+    const result = realBoardSyncGit(b).push();
+
+    assert.equal(result.kind, 'error');
+    assert.match(result.kind === 'error' ? result.message : '', /pre-receive hook declined/);
+  });
+
+  it('classifies any other push failure as an error carrying the cause', () => {
+    const { remote, b } = setup();
+    commitFile(b, '.backlog/tasks/T-3.md', 'b\n');
+    fs.rmSync(remote, { recursive: true, force: true });
+
+    const result = realBoardSyncGit(b).push();
+
+    assert.equal(result.kind, 'error');
+    assert.match(result.kind === 'error' ? result.message : '', /\S/);
   });
 });

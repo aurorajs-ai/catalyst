@@ -29,7 +29,7 @@ Hecho cuando: editar un evento recalcula en el backend su duración y aplica las
 Test command: pnpm --filter aurora-back test src/@app/production-planning/
 
 Files to touch:
-- cliter/production-planning/production-order-position-event.aurora.yaml
+- blueprint/production-planning/production-order-position-event.aurora.yaml
 - backend/src/@app/production-planning/production-order-position-event/
 - backend/src/@app/production-planning/production-order-position/infrastructure/
 - backend/src/@app/production-planning/production-order-header/infrastructure/
@@ -70,7 +70,7 @@ Evidencia de los criterios de aceptación (rama task/T-245):
 - #2 `handler.ts:140` usa `db.transaction`, la lectura con bloqueo y los incrementos dentro de `tx`. Los repositorios de position (`:127`) y header (`:51`) hacen `SET col = COALESCE(col, 0) + :delta`. e2e `production-order-accumulator-increment.e2e-spec.ts` (COALESCE, rollback, FOR UPDATE) y spec «runs the locked read… on the transaction», «combines duration and weight deltas in ONE map».
 - #3 `handler.ts:64-76` (cubo por proceso). Spec «moves the weight between buckets when the process changes» y e2e `production-order-position-event-edit-cascade.e2e-spec.ts` «moves duration and weight between buckets on lot and campaign».
 - #4 `handler.ts:92-104`. Spec «touches no accumulator…», «rejects an endAt on an IN_PROGRESS event», «rejects an endAt earlier than startAt…». El e2e da 400 sin cambios en el lote y la campaña.
-- #5 `cliter/production-planning/production-order-position-event.aurora.yaml:70,180` (`readOnly: true`). Además, `productionOrderPositionId` es `createOnly` (`:35`) porque la cascada aplica las diferencias al lote guardado. El e2e confirma que mover un evento de lote da 400 BAD_USER_INPUT.
+- #5 `blueprint/production-planning/production-order-position-event.aurora.yaml:70,180` (`readOnly: true`). Además, `productionOrderPositionId` es `createOnly` (`:35`) porque la cascada aplica las diferencias al lote guardado. El e2e confirma que mover un evento de lote da 400 BAD_USER_INPUT.
 - #6 La pantalla de detalle muestra el `StatusBadge` en la cabecera. El formulario muestra la duración como texto `HH:MM:SS` de solo lectura con la previsualización (`data-testid="total-duration"`) y el peso con `auKilogramsInput` y el sufijo Kg. Aclaración: el ancho del peso es `widget.span: 4` en el YAML, por decisión del propietario. La campaña usa `md:col-span-3`, así que «el ancho de la campaña» no se aplica literalmente. La spec y el diseño ya lo reflejan.
 - #7 El handler de `finish-production` (`:104`) guarda `endAt.toISOString()`. La migración `backend/src/database/migrations/drizzle/20261008065726_repair-production-event-end-at-offset/migration.sql` (regenerada sobre la cadena de snapshots de main tras el merge) está aplicada en dev, y la diferencia entre `end_at - start_at` y `total_duration` es como máximo 1 s en los 6 eventos DONE.
 - #8 `openspec/changes/archive/2026-10-08-event-edit-cascade-recompute/proposal.md:69-73` declara 4 reglas nuevas, promovidas como BR-PROD-HEADER-009, BR-PROD-POSITION-010, BR-PROD-EVENT-003 y BR-PROD-EVENT-004 (activas).

@@ -2,6 +2,7 @@
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalGetPurchaseInvoicePositionsService } from '@app/business-partner-portal/purchase-invoice-position/application/get/business-partner-portal-get-purchase-invoice-positions.service.js';
+import { BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/get/business-partner-portal-get-purchase-invoice-tax-breakdowns.service.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IToolsCustomFieldValueStore,
@@ -17,7 +18,7 @@ import type {
 /**
  * Reads what an invoice holds NOW, the way the step 2 reconciliation and the required-fields check
  * compare it: the header columns and custom values, and every stored position with its own columns
- * and custom values, by code. Reads only. Columns come as the repository returns them (a decimal
+ * and custom values, and every stored tax breakdown row, by code. Reads only. Columns come as the repository returns them (a decimal
  * is a text), and the pure functions normalize both sides before comparing.
  */
 @Injectable()
@@ -25,6 +26,7 @@ export class BusinessPartnerPortalExtractionStepTwoCurrentValuesService {
   constructor(
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly getPositionsService: BusinessPartnerPortalGetPurchaseInvoicePositionsService,
+    private readonly getBreakdownsService: BusinessPartnerPortalGetPurchaseInvoiceTaxBreakdownsService,
     @Inject(TOOLS_CUSTOM_FIELD_VALUE_STORE)
     private readonly customFieldValues: IToolsCustomFieldValueStore,
   ) {}
@@ -61,6 +63,23 @@ export class BusinessPartnerPortalExtractionStepTwoCurrentValuesService {
       });
     }
 
-    return { header: { fixed: { ...invoice }, custom: headerCustom }, positions };
+    const breakdownRows = await this.getBreakdownsService.main(
+      {
+        where: { purchaseInvoiceHeaderId: { eq: invoiceId } },
+        order: [{ field: 'rowId', dir: 'asc' }],
+      },
+      undefined,
+      handlerMeta,
+    );
+
+    return {
+      header: { fixed: { ...invoice }, custom: headerCustom },
+      positions,
+      taxBreakdowns: breakdownRows.map(({ id, percentage, base, amount }, index) => ({
+        id,
+        breakdownNumber: index + 1,
+        fixed: { percentage, base, amount },
+      })),
+    };
   }
 }

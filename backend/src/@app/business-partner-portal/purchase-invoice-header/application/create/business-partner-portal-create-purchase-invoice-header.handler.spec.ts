@@ -40,7 +40,6 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
     invoiceDate: '2026-09-01',
     subtotal: 0,
     taxAmount: 0,
-    discountAmount: 0,
     totalAmount: 0,
     paidAmount: 0,
     currencyCode: 'EUR',
@@ -142,8 +141,9 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
 
       await handler.main(payload as any, { ...handlerMeta, currentAccount } as any);
 
-      const [entityType, itemId, account, options] = transitioner.enter.mock.calls[0];
+      const [entityType, field, itemId, account, options] = transitioner.enter.mock.calls[0];
       expect(entityType).toBe('BusinessPartnerPortalPurchaseInvoiceHeader');
+      expect(field).toBe('stateId');
       expect(itemId).toBe(payload.id);
       expect(account).toBe(currentAccount);
       expect(options.transaction).toBe(tx);

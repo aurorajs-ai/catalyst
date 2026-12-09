@@ -22,7 +22,7 @@ administrator to set a password by hand.
   `THROTTLE_IAM_PASSWORD_RESET_TTL_MS`, default 5 per 60 s). Link lifetime is
   `IAM_PASSWORD_RESET_TOKEN_TTL_MINUTES` (default 60).
 - **New field `IamUser.rememberTokenExpiresAt`** (`dateTime`, nullable, server-written) in
-  `cliter/iam/user.aurora.yaml`, with its drizzle migration. One live link per user: a new request
+  `blueprint/iam/user.aurora.yaml`, with its drizzle migration. One live link per user: a new request
   overwrites the previous hash.
 - **BREAKING (unused surface)**: the generated GraphQL mutations `iamForgotPasswordUser` and
   `iamResetPasswordUser` are removed, together with their resolvers, and the resolvers are listed in
@@ -31,8 +31,8 @@ administrator to set a password by hand.
 - **Frontend**: new screens `/auth/forgot-password` and `/auth/reset-password/:token` beside
   `sign-in`, linked from the login form; `AuthenticationService.forgotPassword` / `resetPassword`
   implemented over REST in the Aurora adapter (the client no longer sends an `origin`).
-- **Docs**: the stale `rememberToken` flow in `cliter/iam/CONTEXT.md` and the field description in
-  `cliter/iam/user.aurora.yaml` are rewritten to the implemented flow; the new environment variables
+- **Docs**: the stale `rememberToken` flow in `blueprint/iam/CONTEXT.md` and the field description in
+  `blueprint/iam/user.aurora.yaml` are rewritten to the implemented flow; the new environment variables
   are documented in `backend/README.md`.
 
 ## Capabilities
@@ -96,7 +96,7 @@ None.
 
 ## Impact
 
-- **Backend** — `cliter/iam/user.aurora.yaml`; regenerated `iam/user` module (field schema, drizzle
+- **Backend** — `blueprint/iam/user.aurora.yaml`; regenerated `iam/user` module (field schema, drizzle
   schema, DTOs, payload types, GraphQL SDL); new migration under
   `backend/src/database/migrations/drizzle/`; `iam-drizzle-user.repository.ts` (two hand-maintained
   methods); the two handlers, two controllers and two new DTOs; `@app/iam/shared/functions/` (token
@@ -111,4 +111,4 @@ None.
   `THROTTLE_IAM_PASSWORD_RESET_LIMIT`, `THROTTLE_IAM_PASSWORD_RESET_TTL_MS`; reuses
   `OAUTH_SIGN_IN_FRONTEND_URL`. Requires the mailer (`MAILER_ENABLED=true`), which every boot already
   needs.
-- **Docs** — `cliter/iam/CONTEXT.md`, `backend/README.md`.
+- **Docs** — `blueprint/iam/CONTEXT.md`, `backend/README.md`.

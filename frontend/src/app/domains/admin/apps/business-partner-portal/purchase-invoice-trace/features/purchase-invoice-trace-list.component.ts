@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,18 +25,25 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFileClock } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type BusinessPartnerPortalPurchaseInvoiceTrace,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header/data-access';
+import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_TRACE_LIST_CONFIG } from '../data-access/purchase-invoice-trace.list-config';
 import { getPurchaseInvoiceTraceStandaloneColumns } from '../purchase-invoice-trace.columns';
-import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -42,6 +51,7 @@ import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-li
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -55,7 +65,10 @@ import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-li
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.purchase-invoice-trace.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideFileClock"
@@ -67,17 +80,31 @@ import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-li
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.purchase-invoice-trace.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -92,10 +119,11 @@ import { PurchaseInvoiceTraceListActionsCell } from './purchase-invoice-trace-li
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.purchase-invoice-trace.NoPurchaseInvoiceTracesFound')
         "
+        data-tour="business-partner-portal.purchase-invoice-trace.table"
       />
 
       <!-- Pagination -->
@@ -114,6 +142,13 @@ export default class PurchaseInvoiceTraceListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.purchaseInvoiceTrace.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceTrace> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
 
   // columns
   private readonly baseColumns = getPurchaseInvoiceTraceStandaloneColumns({
@@ -126,18 +161,6 @@ export default class PurchaseInvoiceTraceListComponent {
   private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalPurchaseInvoiceTrace>[] = [
     {
-      id: 'actions',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () =>
-        flexRenderComponent(PurchaseInvoiceTraceListActionsCell, {
-          inputs: {},
-        }),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -148,6 +171,19 @@ export default class PurchaseInvoiceTraceListComponent {
     },
     ...this.baseColumns,
   ];
+
+  // relation filter sources
+  protected readonly purchaseInvoiceHeaderFilterSource =
+    useRelationFilterSource<BusinessPartnerPortalPurchaseInvoiceHeader>({
+      listConfig: PURCHASE_INVOICE_HEADER_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getPurchaseInvoiceHeaderStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{invoiceNumber}',
+    });
+  protected readonly relationFilterSources = {
+    'purchaseInvoiceHeader.invoiceNumber': this.purchaseInvoiceHeaderFilterSource,
+  };
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([
@@ -161,13 +197,23 @@ export default class PurchaseInvoiceTraceListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<BusinessPartnerPortalPurchaseInvoiceTrace> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

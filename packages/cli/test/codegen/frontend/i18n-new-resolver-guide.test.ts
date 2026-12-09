@@ -99,6 +99,7 @@ describe('frontend codegen — i18n-aware NewResolver (increment 2, point 2)', (
             queryObject: {} as unknown as TypedDocumentNode<{ object: IamLabel | null }, unknown>,
           } as const;
         `,
+        '/label.columns.ts': 'export function getLabelStandaloneColumns(): unknown[] { return []; }',
         '/data-access/label.list-config.ts': `
           export const LABEL_LIST_CONFIG = { paginationKey: 'objects' as const, queryPagination: {} as unknown } as const;
         `,
@@ -134,6 +135,7 @@ describe('frontend codegen — i18n-aware NewResolver (increment 2, point 2)', (
             queryObject: {} as unknown as TypedDocumentNode<{ object: IamLabel | null }, unknown>,
           } as const;
         `,
+        '/label.columns.ts': 'export function getLabelStandaloneColumns(): unknown[] { return []; }',
         '/data-access/label.list-config.ts': `
           export const LABEL_LIST_CONFIG = { paginationKey: 'objects' as const, queryPagination: {} as unknown } as const;
         `,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 import { AutomationStateMachineCategory } from '@api/graphql.js';
 import { AutomationFindStateMachineCategoryByIdService } from '@app/automation/state-machine-category/application/find/automation-find-state-machine-category-by-id.service.js';

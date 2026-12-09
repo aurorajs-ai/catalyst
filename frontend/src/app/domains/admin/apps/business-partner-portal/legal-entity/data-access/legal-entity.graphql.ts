@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -116,7 +116,16 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       outboundProvider
       outboundStatus
     }
+    archiveFileStorageId
+    archiveFileStorage {
+      id
+      rowId
+      name
+      provider
+      status
+    }
     sendWithUnmatchedTaxes
+    sendWithAmbiguousTaxes
     rowAmountTolerance
     totalAmountTolerance
     isActive

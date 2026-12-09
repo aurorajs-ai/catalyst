@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
 export * from './extraction-field-form.component';
 export * from './extraction-field-list-actions-cell.component';

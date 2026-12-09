@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { ReportingReport, ReportingUpdateReportsInput } from '@api/graphql.js';
 import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';

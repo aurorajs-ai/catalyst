@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/client.aurora.yaml
+ * @source blueprint/o-auth/client.module.yaml
  */
 import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getClientStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.client.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -30,6 +31,11 @@ export const getClientStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.client.GrantType') ?? 'GrantType',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enum',
+        options: ['AUTHORIZATION_CODE', 'CLIENT_CREDENTIALS', 'REFRESH_TOKEN'],
+        i18nPrefix: 'o-auth.client.GrantType',
+      },
       exportable: true,
       cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'o-auth.client.GrantType' } }),
     },
@@ -47,6 +53,7 @@ export const getClientStandaloneColumns = (properties?: {
       header: () => translator?.translate('o-auth.client.Applications') ?? 'Applications',
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -58,6 +65,7 @@ export const getClientStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.client.ScopeOptions') ?? 'ScopeOptions',
       sortable: true,
       filterable: true,
+      filter: { type: 'textArray' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -70,6 +78,7 @@ export const getClientStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -80,6 +89,7 @@ export const getClientStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.client.IsMaster') ?? 'IsMaster',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -92,6 +102,7 @@ export const getClientStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -104,6 +115,7 @@ export const getClientStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -116,6 +128,7 @@ export const getClientStandaloneColumns = (properties?: {
         'AccessTokenLifetimeSeconds',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -128,6 +141,7 @@ export const getClientStandaloneColumns = (properties?: {
         'RefreshTokenLifetimeSeconds',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -138,6 +152,7 @@ export const getClientStandaloneColumns = (properties?: {
       label: () => translator?.translate('o-auth.client.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },

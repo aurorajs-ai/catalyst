@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header.service.js';

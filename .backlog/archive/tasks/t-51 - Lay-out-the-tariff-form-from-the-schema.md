@@ -70,7 +70,7 @@ Afterwards audit the exit code, check `git status` for `biller-icons.providers.t
 Test command: pnpm --filter aurora-front test
 
 Files to touch:
-- cliter/biller/tariff.aurora.yaml
+- blueprint/biller/tariff.aurora.yaml
 - frontend/public/i18n/biller/es.json
 - frontend/public/i18n/biller/en.json
 - frontend/src/app/domains/admin/apps/biller/tariff/
@@ -97,13 +97,13 @@ Files to touch:
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Diseño confirmado (no reemplazado): span+detailSort sin group, 3 filas — code/name 3/9, feeAmount/feeMode 6/6, validFrom/validTo/isActive 4/4/4 (suman 12 cada una). form-composer: 7 campos < umbral de 10 para stress visual, grupo de un único campo es over-structure. 1) Editar cliter/biller/tariff.aurora.yaml con widget.span+detailSort por campo. 2) pnpm cli:build && node packages/cli/bin/run.js generate front module --name=biller/tariff --force. 3) Verificar diff: aceptar hunks de span, rechazar el hunk isActive default true->false con comentario. 4) Revisar git status de biller-icons.providers.ts y biller.navigation.ts. 5) catalyst origin list. 6) pnpm --filter aurora-front test. 7) /code-review (tier medium, path direct, checklist de conformidad). 8) PR.
+Diseño confirmado (no reemplazado): span+detailSort sin group, 3 filas — code/name 3/9, feeAmount/feeMode 6/6, validFrom/validTo/isActive 4/4/4 (suman 12 cada una). form-composer: 7 campos < umbral de 10 para stress visual, grupo de un único campo es over-structure. 1) Editar blueprint/biller/tariff.aurora.yaml con widget.span+detailSort por campo. 2) pnpm cli:build && node packages/cli/bin/run.js generate front module --name=biller/tariff --force. 3) Verificar diff: aceptar hunks de span, rechazar el hunk isActive default true->false con comentario. 4) Revisar git status de biller-icons.providers.ts y biller.navigation.ts. 5) catalyst origin list. 6) pnpm --filter aurora-front test. 7) /code-review (tier medium, path direct, checklist de conformidad). 8) PR.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Diseño confirmado sin cambios: span+detailSort, sin group (form-composer: 7 campos < umbral de 10 para stress visual; grupo de un campo es over-structure). cliter/biller/tariff.aurora.yaml: widget.span+detailSort en los 7 campos visibles.
+Diseño confirmado sin cambios: span+detailSort, sin group (form-composer: 7 campos < umbral de 10 para stress visual; grupo de un campo es over-structure). blueprint/biller/tariff.aurora.yaml: widget.span+detailSort en los 7 campos visibles.
 
 AC1: schema declara span+detailSort en cada campo, ningún group (tariff.aurora.yaml líneas 36-86).
 AC2: 3 filas, cada una suma 12 — code(3)+name(9), feeAmount(6)+feeMode(6), validFrom(4)+validTo(4)+isActive(4). Verificado leyendo tariff-form.component.ts emitido: col-span-{3,9,6,6,4,4,4}, applyAutoExpand no amplía nada.

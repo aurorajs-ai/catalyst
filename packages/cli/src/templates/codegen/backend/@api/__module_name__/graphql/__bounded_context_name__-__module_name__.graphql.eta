@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+# @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 <% if (it.filters.hasProperties(it.schema.aggregateProperties)) { -%>
 <% for (const prop of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
 enum <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %><%= it.fmt.toPascalCase(prop.name) %>Enum {

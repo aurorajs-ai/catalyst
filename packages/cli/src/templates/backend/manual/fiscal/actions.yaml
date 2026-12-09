@@ -1,0 +1,17 @@
+- id: create-fiscal-position
+  route: /fiscal/position
+  kind: create
+  tourId: general.form
+  label: { es: Crear una posición fiscal, en: Create a fiscal position }
+
+- id: create-tax-group
+  route: /fiscal/tax-group
+  kind: create
+  tourId: general.form
+  label: { es: Crear un grupo de impuesto, en: Create a tax group }
+
+- id: create-tax
+  route: /fiscal/tax
+  kind: create
+  tourId: general.form
+  label: { es: Crear un impuesto, en: Create a tax }

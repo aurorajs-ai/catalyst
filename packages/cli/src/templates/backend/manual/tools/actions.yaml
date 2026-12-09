@@ -1,0 +1,34 @@
+- id: create-custom-field-definition
+  route: /tools/custom-field-definition
+  kind: create
+  tourId: general.form
+  label: { es: Crear una definición de campo personalizado, en: Create a custom field definition }
+
+- id: create-custom-field-group
+  route: /tools/custom-field-group
+  kind: create
+  tourId: general.form
+  label: { es: Crear un grupo de campos personalizados, en: Create a custom field group }
+
+- id: create-key-value
+  route: /tools/key-value
+  kind: create
+  tourId: general.form
+  label: { es: Crear una clave-valor, en: Create a key-value }
+
+- id: create-mailbox
+  route: /tools/mailbox
+  kind: create
+  tourId: general.form
+  label: { es: Crear un buzón, en: Create a mailbox }
+
+- id: create-assistant-usage-policy
+  route: /tools/assistant-usage-policy
+  kind: create
+  label: { es: Crear una política de uso, en: Create a usage policy }
+
+- id: create-file-storage
+  route: /tools/file-storage
+  kind: create
+  tourId: general.form
+  label: { es: Crear un almacenamiento de ficheros, en: Create a file storage }

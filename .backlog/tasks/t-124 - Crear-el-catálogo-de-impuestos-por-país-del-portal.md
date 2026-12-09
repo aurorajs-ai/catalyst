@@ -25,15 +25,15 @@ ordinal: 2001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD IAG7 (F6) exige un catálogo de impuestos multi-país para casar los impuestos leídos de una factura. Hoy la factura solo guarda un importe de impuesto plano.
-Evidencia: mapa de huecos del 2026-09-18, ningún YAML de cliter/ modela impuestos; purchase-invoice-header solo tiene taxAmount. PRD sección 2, F6.
+Evidencia: mapa de huecos del 2026-09-18, ningún YAML de blueprint/ modela impuestos; purchase-invoice-header solo tiene taxAmount. PRD sección 2, F6.
 Decisión del propietario (2026-09-28): el catálogo vive en un bounded context propio, fiscal, con el modelo de impuestos de FacturaDirecta. El módulo operation-type de business-partner-portal se retira y su tabla se borra (0 filas en desarrollo; IAG7 sin desplegar). Change de OpenSpec: add-fiscal-bounded-context. El intento anterior dentro de business-partner-portal (PR #339, cerrado sin fusionar) está en la etiqueta local backup/T-124-bpp-catalog.
 Hecho cuando: el BC fiscal existe generado desde sus YAML (tax-group, tax, position y el pivote tax-position), operation-type ya no existe, y una sola migración borra la tabla antigua y crea las cuatro nuevas.
 
 Test command: pnpm --filter aurora-back test aurora-drizzle-schema aurora-field-schemas
 
 Files to touch:
-- cliter/fiscal/
-- cliter/business-partner-portal/
+- blueprint/fiscal/
+- blueprint/business-partner-portal/
 - backend/src/@app/fiscal/
 - backend/src/@api/fiscal/
 - backend/src/@app/business-partner-portal/
@@ -87,7 +87,7 @@ PR abierto: https://github.com/avvale/aurora-catalyst/pull/339
 2026-09-28: T-124 pasa a Complex por SDD (change add-fiscal-bounded-context). Criterios reescritos al alcance decidido; las casillas anteriores eran del intento en business-partner-portal (PR #339 cerrado).
 
 2026-09-28 — evidencia de los criterios (change add-fiscal-bounded-context; commits fe87af622, fe799d7c2, 8e53d7f3d y el de CONTEXT.md):
-#1 cliter/fiscal/tax.aurora.yaml: code, name, percentage decimal(5,2), taxGroupId (FK a fiscal/tax-group, sin nombre copiado), category de 14 valores, scope PURCHASES|SALES, countryId, administrativeAreaLevel1Id opcional, externalId (código de impuesto de SAP) e isActive; tax-group y position existen; grep deduct sin resultados en el BC.
+#1 blueprint/fiscal/tax.aurora.yaml: code, name, percentage decimal(5,2), taxGroupId (FK a fiscal/tax-group, sin nombre copiado), category de 14 valores, scope PURCHASES|SALES, countryId, administrativeAreaLevel1Id opcional, externalId (código de impuesto de SAP) e isActive; tax-group y position existen; grep deduct sin resultados en el BC.
 #2 aurora-drizzle-schema.ts crossBcRelations.fiscalTax con country y administrativeAreaLevel1; CROSS_BC_INVENTORY 15 tablas / 23 entradas, 43/43; tax.columns.ts muestra country.name, administrativeAreaLevel1.name y taxGroup.name; comprobado por el propietario en el panel.
 #3 pivote fiscal/tax-position con el canon de iam/role (PK compuesta, avoidConstraint, excludedOperations); fiscal.relations.ts con through().
 #4 grep operation-type vacío fuera de las migraciones (también en el espejo del packager); migración 20260928153045: 1 DROP TABLE business_partner_portal_operation_type, 4 CREATE TABLE fiscal_*, 0 RENAME; migración 20260928164230: ADD COLUMN administrative_area_level_1_id más su índice.

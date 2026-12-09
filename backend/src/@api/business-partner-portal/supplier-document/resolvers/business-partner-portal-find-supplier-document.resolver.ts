@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
 import { BusinessPartnerPortalFindSupplierDocumentHandler } from '@app/business-partner-portal/supplier-document/index.js';

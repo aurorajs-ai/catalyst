@@ -5,7 +5,7 @@
  * relevant to the module I am generating right now", whichever endpoint
  * that module is (source or target).
  *
- * Walks every `cliter/<bc>/<module>.aurora.yaml`, INCLUDING every
+ * Walks every `blueprint/<bc>/<module>.module.yaml`, INCLUDING every
  * many-to-many property's own pivot module (`buildPivotSchema(pivot)`) as a
  * separate candidate source — a pivot's own FK columns are independently
  * cross-BC-eligible (e.g. `hubAppAccount.account` -> `iam/account`), exactly
@@ -22,8 +22,9 @@ import path from 'node:path';
 import type { CrossBcRelationCandidate } from './relations-builder.js';
 
 import { toKebabCase } from '../utils/string-utils.js';
-import { SCHEMA_DEFINITION_EXTENSION } from './config.js';
+import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from './config.js';
 import { buildPivotSchema, type ModuleDefinitionSchema } from './model.js';
+import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.js';
 import { getManyToManyRelationshipProperties } from './property-filters.js';
 import { buildCrossBcRelationCandidates } from './relations-builder.js';
 import { loadSchema } from './schema-loader.js';
@@ -40,17 +41,19 @@ function schemaCandidates(schema: ModuleDefinitionSchema): CrossBcRelationCandid
 }
 
 /**
- * Scans EVERY `cliter/<bc>/<module>.aurora.yaml` under `cwd` and returns
+ * Scans EVERY `blueprint/<bc>/<module>.module.yaml` under `cwd` and returns
  * every declared cross-BC relation candidate in the project.
  */
 export function discoverDeclaredCrossBcRelations(cwd: string): CrossBcRelationCandidate[] {
-  const cliterDir = path.join(cwd, 'cliter');
-  if (!fs.existsSync(cliterDir)) return [];
+  const blueprintDir = path.join(cwd, BLUEPRINT_FOLDER);
+  if (!fs.existsSync(blueprintDir)) return [];
 
   const discovered: CrossBcRelationCandidate[] = [];
 
-  for (const boundedContextName of fs.readdirSync(cliterDir)) {
-    const bcDir = path.join(cliterDir, boundedContextName);
+  for (const boundedContextName of fs.readdirSync(blueprintDir)) {
+    if (boundedContextName === PACKAGE_MANIFESTS_FOLDER) continue;
+
+    const bcDir = path.join(blueprintDir, boundedContextName);
     if (!fs.statSync(bcDir).isDirectory()) continue;
 
     for (const fileName of fs.readdirSync(bcDir)) {

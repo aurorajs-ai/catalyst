@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -22,8 +24,10 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -46,6 +50,7 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -60,7 +65,10 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
       *transloco="let t; scope: 'tools'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="tools.custom-field-group.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideFolderTree"
@@ -72,15 +80,24 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="tools.custom-field-group.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -93,9 +110,13 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
+            data-tour="tools.custom-field-group.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -110,8 +131,9 @@ import { CustomFieldGroupListTranslationsCell } from './custom-field-group-list-
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('tools.custom-field-group.NoCustomFieldGroupsFound')"
+        data-tour="tools.custom-field-group.table"
       />
 
       <!-- Pagination -->
@@ -160,6 +182,13 @@ export default class CustomFieldGroupListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'tools.customFieldGroup.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ToolsCustomFieldGroup> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly customFieldGroupToDelete = signal<ToolsCustomFieldGroup | null>(null);
 
   // columns
@@ -189,15 +218,6 @@ export default class CustomFieldGroupListComponent {
         }),
     },
     {
-      id: 'translations',
-      sticky: 'left',
-      size: 50,
-      enableHiding: false,
-      enableSorting: false,
-      header: '',
-      cell: () => flexRenderComponent(CustomFieldGroupListTranslationsCell),
-    },
-    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -205,6 +225,15 @@ export default class CustomFieldGroupListComponent {
       enableSorting: false,
       header: () => flexRenderComponent(HeadSelection),
       cell: () => flexRenderComponent(RowSelection),
+    },
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(CustomFieldGroupListTranslationsCell),
     },
     ...this.baseColumns,
   ];
@@ -217,13 +246,21 @@ export default class CustomFieldGroupListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<ToolsCustomFieldGroup>
-      | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

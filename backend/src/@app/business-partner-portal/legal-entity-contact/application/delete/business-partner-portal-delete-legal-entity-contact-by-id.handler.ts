@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
 import { BusinessPartnerPortalLegalEntityContact } from '@api/graphql.js';
 import { BusinessPartnerPortalDeleteLegalEntityContactByIdService } from '@app/business-partner-portal/legal-entity-contact/application/delete/business-partner-portal-delete-legal-entity-contact-by-id.service.js';

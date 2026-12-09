@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/payment-method.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { BusinessPartnerPortalPaginatePaymentMethodsService } from '@app/business-partner-portal/payment-method/application/paginate/business-partner-portal-paginate-payment-methods.service.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/access-token.aurora.yaml
+ * @source blueprint/o-auth/access-token.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

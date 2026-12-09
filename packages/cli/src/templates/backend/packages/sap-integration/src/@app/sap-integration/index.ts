@@ -26,7 +26,7 @@ import {
 
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration
+ * @source blueprint/sap-integration
  */
 export const SapIntegrationHandlers = [
   ...SapIntegrationSapEventLogHandlers,

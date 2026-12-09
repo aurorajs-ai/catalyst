@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission-role.aurora.yaml
+ * @source blueprint/iam/permission-role.module.yaml
  */
 import { IamPermissionRole } from '@api/graphql.js';
 import { IamDrizzlePermissionRoleRepository } from '@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.repository.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { HubPaginateAppsHandler } from '@app/hub/app/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 // 1 - export DTOs
 export { IamTagDto } from './dto/iam-tag.dto.js';

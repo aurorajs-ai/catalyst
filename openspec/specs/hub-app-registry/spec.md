@@ -1,7 +1,7 @@
 ## Purpose
 
 This capability is the administrative catalog of satellite applications registered in the HUB: the
-CRUD module generated from `cliter/hub/app.aurora.yaml` that lets an operator register, list, edit,
+CRUD module generated from `blueprint/hub/app.module.yaml` that lets an operator register, list, edit,
 and delete the `HubApp` records driving the dashboard launcher. It owns the metadata lifecycle (code,
 name, url, icon, color, sort, isActive) and the immutability rules that protect the linked OAuth
 identity (`code` and `applicationId` can never be edited after creation, `redirectUri` only exists at
@@ -13,7 +13,7 @@ so this capability stays scoped to the catalog itself.
 
 ### Requirement: HubApp registry module generated from schema
 
-The system SHALL generate the `hub/app` CRUD module from `cliter/hub/app.aurora.yaml` via the
+The system SHALL generate the `hub/app` CRUD module from `blueprint/hub/app.module.yaml` via the
 catalyst CLI, producing the backend `@api/hub` and `@app/hub` layers and the frontend list/detail
 module, WITHOUT modifying the authored schema.
 
@@ -21,7 +21,7 @@ module, WITHOUT modifying the authored schema.
 
 - **WHEN** `catalyst generate back module --name=hub/app` and `catalyst generate front module --name=hub/app` are run
 - **THEN** the backend `@api/hub/**`, `@app/hub/**`, and the frontend `apps/hub/app/**` files are emitted carrying the `@aurora-catalyst-generated` header
-- **AND** `cliter/hub/app.aurora.yaml` remains byte-for-byte unchanged
+- **AND** `blueprint/hub/app.module.yaml` remains byte-for-byte unchanged
 
 #### Scenario: HubModule registered in the application
 

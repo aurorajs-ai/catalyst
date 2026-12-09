@@ -265,10 +265,10 @@ cuando se decida, agregado a agregado.
 
 **Corrección (hallazgo de revisión, la afirmación de arriba era FACTUALMENTE INCOMPLETA)**: existen
 TRES agregados — no dos — que YA declaran `readonly: true` desde ANTES de este change —
-`cliter/tools/procedure.aurora.yaml` (`upScript`, `downScript`, líneas ~70/76),
-`cliter/tools/migration.aurora.yaml` (mismos dos campos, líneas ~52/58), introducidos en
+`blueprint/tools/procedure.aurora.yaml` (`upScript`, `downScript`, líneas ~70/76),
+`blueprint/tools/migration.aurora.yaml` (mismos dos campos, líneas ~52/58), introducidos en
 `677c9ede2`/`d8faecd4c` ("migrate a la new panel"), y
-`cliter/production-planning/production-order-position.aurora.yaml` (su propiedad `code`, línea 63 —
+`blueprint/production-planning/production-order-position.aurora.yaml` (su propiedad `code`, línea 63 —
 NO `status`, que es uno de los cuatro candidatos de adopción futura de arriba y sigue sin el flag) —
 todos ANTES de que este change redefiniera qué hace el flag. Su YAML está "sin tocar" en el sentido
 literal (nadie edita esos ficheros en este change), pero la afirmación "un regen no cambiaría su

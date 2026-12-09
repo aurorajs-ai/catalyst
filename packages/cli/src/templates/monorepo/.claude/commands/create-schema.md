@@ -63,11 +63,11 @@ If $ARGUMENTS describes an application or domain (e.g., "una aplicación de gest
 
 ### Module Definitions
 
-#### 1. [module-name].aurora.yaml
+#### 1. [module-name].module.yaml
 
 [Complete YAML definition]
 
-#### 2. [next-module].aurora.yaml
+#### 2. [next-module].module.yaml
 
 [Complete YAML definition]
 ```

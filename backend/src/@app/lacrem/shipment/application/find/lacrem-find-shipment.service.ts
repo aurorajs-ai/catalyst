@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 import { LacremShipment } from '@api/graphql.js';
 import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.repository.js';

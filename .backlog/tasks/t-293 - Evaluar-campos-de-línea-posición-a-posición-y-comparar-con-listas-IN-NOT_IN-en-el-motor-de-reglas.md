@@ -30,14 +30,14 @@ ordinal: 164001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el motor de reglas solo compara un valor escalar con un texto. No puede evaluar un campo de línea posición a posición ni comprobar si un valor está en una lista, y el portal lo necesita: «si alguna línea tiene el localizador fuera de [A, B, C], la factura pasa a revisión».
-Evidencia: los operadores reciben `value: string | null` (backend/src/@app/automation/shared/functions/automation-rules-engine-operators.function.ts); la condición y la celda guardan un solo `varchar(255)` (cliter/automation/rules-engine-condition.aurora.yaml:71, rules-engine-definition-cell.aurora.yaml:59); un array nunca es igual a nada. Sale de la exploración de T-277 (2026-10-19).
+Evidencia: los operadores reciben `value: string | null` (backend/src/@app/automation/shared/functions/automation-rules-engine-operators.function.ts); la condición y la celda guardan un solo `varchar(255)` (blueprint/automation/rules-engine-condition.aurora.yaml:71, rules-engine-definition-cell.aurora.yaml:59); un array nunca es igual a nada. Sale de la exploración de T-277 (2026-10-19).
 Hecho cuando: un campo declarado de línea se evalúa en cada posición por separado, y las condiciones admiten IN y NOT_IN con una lista de valores, en el back y en el editor de la tabla de decisión.
 Pregunta abierta para /opsx:explore: con varias condiciones de línea en una regla, ¿deben cumplirse todas en la MISMA posición?
 
 Test command: pnpm --filter aurora-back test src/@app/automation/
 
 Files to touch:
-- cliter/automation/
+- blueprint/automation/
 - backend/src/@app/automation/
 - backend/src/@bridges/automation/rules-engine/
 - frontend/src/app/domains/admin/apps/automation/

@@ -1,0 +1,105 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/es.json"
+    },
+    {
+      "integrity": "sha1:a0d96b5026b3756165317485c9bb00aee0603bdb",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:1a4de008b31f86f96128b6875b15dc25a5698b73",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c48b3e404474fd6b2e8d47e810ebbfccd518fa9f",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
+    },
+    {
+      "integrity": "sha1:3bd592b609b24be6e78dda504c0582c464fb62ce",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/tax.columns.ts"
+    },
+    {
+      "integrity": "sha1:a4a5d593f1aa93e36472292cb3b96f60219cc653",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/tax.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:1340857bb0ac62bdbbb04e1b10e45ddebae9fde0",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/tax.graphql.ts"
+    },
+    {
+      "integrity": "sha1:9899c6c61100cb591d29c231dec261756466b2a9",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/tax.list-config.ts"
+    },
+    {
+      "integrity": "sha1:c50ad9f691503d3299ec1a669472577a86235161",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/tax.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:510d9c3565739e91bf31d293a9e49093d952af59",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:e2e4af7c9c802ed44da5280ba55fcf412fecf1a0",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:5cb9ae76692f6dbf98cdb2f9cc0aee52d70dab7a",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-form.component.ts"
+    },
+    {
+      "integrity": "sha1:81f97026965b39fa435effce4ca50d82aaca87ec",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:4eebc53609f63fcdc63304c45a128199f97ef782",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-list.component.ts"
+    },
+    {
+      "integrity": "sha1:6aa34b5af1968e5d3490c15b25028c3d071eaa8c",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e0175e0fdfbf3bf1c9e3fbbbfefe90f4d32469c3",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:aa35d41bdaa7ac8fad4dfe15722d35f5cc2bb59d",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/index.ts"
+    },
+    {
+      "integrity": "sha1:a0d96b5026b3756165317485c9bb00aee0603bdb",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:1a4de008b31f86f96128b6875b15dc25a5698b73",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c48b3e404474fd6b2e8d47e810ebbfccd518fa9f",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
+    },
+    {
+      "integrity": "sha1:ad6a89347437e36e6c4cdc115c88514e25c1f2e4",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/tax-position.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:1a09517c3ccb66f742c1737a3452600a7d0126c4",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/tax-position.graphql.ts"
+    },
+    {
+      "integrity": "sha1:d1908479b702d8deb7bbbd4d05b6f9ec3c8a7a32",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/tax-position.list-config.ts"
+    },
+    {
+      "integrity": "sha1:83b2649e39eb460d0f8a703bfaee458645f804c7",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-position/data-access/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

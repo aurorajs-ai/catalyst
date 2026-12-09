@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-machine.aurora.yaml
+ * @source blueprint/automation/state-machine-machine.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -25,6 +25,7 @@ export const automationStateMachineMachineFields: TypedDocumentNode<
   fragment AutomationStateMachineMachineFields on AutomationStateMachineMachine {
     rowId
     entityType
+    field
     label
     createdAt
     updatedAt

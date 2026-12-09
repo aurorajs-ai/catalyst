@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0b56d40c0630a74abec5398e01c6cd83263feddc",
+      "path": "public/i18n/iam/en.json"
+    },
+    {
+      "integrity": "sha1:0b56d40c0630a74abec5398e01c6cd83263feddc",
+      "path": "public/i18n/iam/es.json"
+    },
+    {
+      "integrity": "sha1:5b97e19e5179fd5d7214bc0d20461fc794b9d079",
+      "path": "src/app/domains/admin/apps/iam/iam.navigation.ts"
+    },
+    {
+      "integrity": "sha1:7655511bfddb48d0fab25c965b807c1f9afced28",
+      "path": "src/app/domains/admin/apps/iam/iam.routes.ts"
+    },
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:a0f3c2839020457d5b2f2906c8546c2168eb5608",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/baseline-dialog.columns.ts"
+    },
+    {
+      "integrity": "sha1:68362c15a1cc2bf5eefb7239ff2e93efcc574105",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/data-access/baseline-dialog.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:cb055bc05680fd284759f1d522fbe358b55109cd",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/data-access/baseline-dialog.graphql.ts"
+    },
+    {
+      "integrity": "sha1:b10f0311799fb3fec4f305071bac1edba94bc22d",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/data-access/baseline-dialog.list-config.ts"
+    },
+    {
+      "integrity": "sha1:38a8346231721117996c38b35131f578aa6a4026",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/data-access/baseline-dialog.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:5381a0e27f87e031534fd706ff73a4b6a37a5288",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:2eeb799c13885a2011f3c0a56b29bfaf038339f3",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/baseline-dialog-form.component.ts"
+    },
+    {
+      "integrity": "sha1:fe11a61c8a5a52dafa53816522ba75baabe60bc9",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/baseline-dialog-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:49c35b6af5f68d51702ceefc1b2306aa3ed68c8d",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/baseline-dialog-list.component.ts"
+    },
+    {
+      "integrity": "sha1:eb87b491a1dba2dd5021ca184cf0cb9326502ec8",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/features/index.ts"
+    },
+    {
+      "integrity": "sha1:9a380cf86bbb86f1d2464a8af5010e888eb68132",
+      "path": "src/app/domains/admin/apps/iam/baseline-dialog/index.ts"
+    },
+    {
+      "integrity": "sha1:08d9034fb9e15c822e448995f3994dd9bc976804",
+      "path": "src/app/domains/admin/apps/iam/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

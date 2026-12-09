@@ -37,3 +37,47 @@ export function git(cwd: string, ...args: string[]): string {
     env: { ...process.env, ...GIT_IDENTITY },
   }).trim();
 }
+
+/**
+ * A git repository holding `files`, one commit per call, tagged `tag` when given. Returns its
+ * `file://` URL, the form a real remote takes, so a clone with `--depth` behaves as it does online.
+ * Calling it again on the same `directory` adds a commit on top, for a later version.
+ */
+export function commitRepositoryTree(
+  directory: string,
+  files: Record<string, string>,
+  tag?: string,
+): string {
+  const fresh = !fs.existsSync(join(directory, '.git'));
+
+  fs.mkdirSync(directory, { recursive: true });
+  if (fresh) git(directory, 'init', '-q', '-b', 'main');
+  writeTree(directory, files);
+  git(directory, 'add', '-A');
+  git(directory, 'commit', '-q', '-m', `chore: ${tag ?? 'files'}`);
+  if (tag) git(directory, 'tag', tag);
+
+  return `file://${directory}`;
+}
+
+/**
+ * A templates directory that links every entry of `templates` except `pipeline/`, which becomes a
+ * fixture holding `sets` (relative path under `pipeline/` -> content). Calling it again on the same
+ * `directory` with other content simulates a newer CLI whose set changed.
+ */
+export function templatesWithFixturePipeline(
+  templates: string,
+  directory: string,
+  sets: Record<string, string>,
+): string {
+  fs.rmSync(directory, { force: true, recursive: true });
+  fs.mkdirSync(directory, { recursive: true });
+
+  for (const entry of fs.readdirSync(templates)) {
+    if (entry !== 'pipeline') fs.symlinkSync(join(templates, entry), join(directory, entry));
+  }
+
+  writeTree(join(directory, 'pipeline'), sets);
+
+  return directory;
+}

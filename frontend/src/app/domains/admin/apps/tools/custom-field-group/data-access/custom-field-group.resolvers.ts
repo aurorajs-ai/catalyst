@@ -1,29 +1,57 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
+import { getCustomFieldGroupStandaloneColumns } from '../custom-field-group.columns';
 import { CUSTOM_FIELD_GROUP_DETAIL_CONFIG } from './custom-field-group.detail-config';
 import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from './custom-field-group.list-config';
-export const customFieldGroupListResolver: ResolveFn<DataTableData<ToolsCustomFieldGroup>> = () => {
+export const customFieldGroupListResolver: ResolveFn<{
+  pagination: DataTableData<ToolsCustomFieldGroup> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = CUSTOM_FIELD_GROUP_LIST_CONFIG;
-  return queryPaginate<ToolsCustomFieldGroup>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-    },
+  const columns = getCustomFieldGroupStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'tools.customFieldGroup.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<ToolsCustomFieldGroup>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const customFieldGroupNewResolver: ResolveFn<ToolsCustomFieldGroup | null | boolean> = (

@@ -1,34 +1,59 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/authorization-code.aurora.yaml
+ * @source blueprint/o-auth/authorization-code.module.yaml
  */
 import { type ResolveFn } from '@angular/router';
 import {
+  buildFilterWhere,
+  buildSearchWhere,
   buildSortOrder,
+  buildWorkingStateMetadata,
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
+  getSearchableColumnIds,
   queryFindById,
   queryPaginate,
+  resolveListWorkingState,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
-import { map } from 'rxjs';
+import { forkJoin, map, of } from 'rxjs';
 import { getAuthorizationCodeStandaloneColumns } from '../authorization-code.columns';
 import { AUTHORIZATION_CODE_DETAIL_CONFIG } from './authorization-code.detail-config';
 import { AUTHORIZATION_CODE_LIST_CONFIG } from './authorization-code.list-config';
-export const authorizationCodeListResolver: ResolveFn<
-  DataTableData<OAuthAuthorizationCode>
-> = () => {
+export const authorizationCodeListResolver: ResolveFn<{
+  pagination: DataTableData<OAuthAuthorizationCode> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
   const { queryPagination, paginationKey } = AUTHORIZATION_CODE_LIST_CONFIG;
-  const relations = getRelationsNode(getAuthorizationCodeStandaloneColumns());
-  return queryPaginate<OAuthAuthorizationCode>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-      relations,
-    },
+  const columns = getAuthorizationCodeStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'oAuth.authorizationCode.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
   });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where =
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<OAuthAuthorizationCode>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
 };
 
 export const authorizationCodeNewResolver: ResolveFn<boolean> = () => {

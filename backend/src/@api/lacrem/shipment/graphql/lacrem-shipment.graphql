@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/lacrem/shipment.aurora.yaml
+# @source blueprint/lacrem/shipment.module.yaml
 enum LacremShipmentStatusEnum {
   SUCCESS
   FAIL

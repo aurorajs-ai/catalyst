@@ -1,11 +1,11 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/key-value.aurora.yaml
+ * @source blueprint/tools/key-value.module.yaml
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for ToolsKeyValue, derived from cliter/tools/key-value.aurora.yaml.
+ * Field schema for ToolsKeyValue, derived from blueprint/tools/key-value.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const ToolsKeyValueFieldSchema: FieldSchema[] = [

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-group.aurora.yaml
+ * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.custom-field-group.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -32,6 +33,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -49,6 +51,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -59,6 +62,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.custom-field-group.Sort') ?? 'Sort',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -71,6 +75,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -81,6 +86,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.custom-field-group.IsTab') ?? 'IsTab',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -94,6 +100,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -105,6 +112,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.custom-field-group.EntityTypes') ?? 'EntityTypes',
       sortable: true,
       filterable: true,
+      filter: { type: 'textArray' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

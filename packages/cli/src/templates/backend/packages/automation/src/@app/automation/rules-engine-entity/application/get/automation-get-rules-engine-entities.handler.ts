@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.aurora.yaml
+ * @source blueprint/automation/rules-engine-entity.module.yaml
  */
 import { AutomationRulesEngineEntity } from '@api/graphql.js';
 import { AutomationGetRulesEngineEntitiesService } from '@app/automation/rules-engine-entity/application/get/automation-get-rules-engine-entities.service.js';

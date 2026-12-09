@@ -12,7 +12,14 @@ import { AutomationFindStateMachineMachineService } from '@app/automation/state-
 import { AutomationFindStateMachineStateService } from '@app/automation/state-machine-state/index.js';
 import { AutomationFindStateMachineTransitionService } from '@app/automation/state-machine-transition/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { HandlerMeta, QueryStatement, RepositoryOptions, uuid } from '@aurorajs.dev/core-back';
+import {
+  CoreGetFallbackLangService,
+  CoreI18nEmbeddedService,
+  HandlerMeta,
+  QueryStatement,
+  RepositoryOptions,
+  uuid,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import type {
   AutomationStateMachineStateSnapshot,
@@ -27,16 +34,19 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     private readonly findStateService: AutomationFindStateMachineStateService,
     private readonly findTransitionService: AutomationFindStateMachineTransitionService,
     private readonly createHistoryService: AutomationCreateStateMachineHistoryService,
+    private readonly i18nService: CoreI18nEmbeddedService,
+    private readonly getFallbackLangService: CoreGetFallbackLangService,
   ) {}
 
   async enter(
     entityType: string,
+    field: string,
     itemId: string,
     account: AuthenticatedAccount | null,
     options: RepositoryOptions,
   ): Promise<AutomationStateMachineStateSnapshot> {
     const handlerMeta = this.toHandlerMeta(options);
-    const machineId = await this.resolveMachineId(entityType, handlerMeta);
+    const machineId = await this.resolveMachineId(entityType, field, handlerMeta);
 
     const initialState = await this.findStateService.main(
       {
@@ -74,6 +84,7 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
 
   async transition(
     entityType: string,
+    field: string,
     itemId: string,
     fromStateId: string,
     toStateId: string,
@@ -82,7 +93,7 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     options: RepositoryOptions,
   ): Promise<AutomationStateMachineStateSnapshot> {
     const handlerMeta = this.toHandlerMeta(options);
-    const machineId = await this.resolveMachineId(entityType, handlerMeta);
+    const machineId = await this.resolveMachineId(entityType, field, handlerMeta);
 
     const transition = await this.findTransitionService.main(
       {
@@ -155,7 +166,14 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     return { timezone: process.env.TZ, repositoryOptions: options };
   }
 
-  /** The state name for a rejection message; an id that resolves to no row is shown as the id. */
+  /**
+   * The state name for a rejection message, in the fallback language of the system (the message is
+   * not tied to a request language). A state with no name in any language is shown as its code, and
+   * an id that resolves to no row as the id.
+   *
+   * @rule BR-AUTOMATION-STATE-MACHINE-003
+   * @rule BR-AUTOMATION-STATE-MACHINE-008
+   */
   private async resolveStateName(stateId: string, handlerMeta: HandlerMeta): Promise<string> {
     const state = await this.findStateService.main(
       { where: { id: { eq: stateId } } } satisfies QueryStatement,
@@ -163,12 +181,32 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
       handlerMeta,
     );
 
-    return state?.name ?? stateId;
+    if (!state) return stateId;
+
+    const fallbackLang = await this.getFallbackLangService.get<{ iso6392: string }>();
+
+    return (
+      this.i18nService.resolveLabel(
+        state.nameI18n,
+        fallbackLang.iso6392,
+        state.translatedLocales,
+      ) || state.code
+    );
   }
 
-  private async resolveMachineId(entityType: string, handlerMeta: HandlerMeta): Promise<string> {
+  /**
+   * @rule BR-AUTOMATION-STATE-MACHINE-003
+   * @rule BR-AUTOMATION-STATE-MACHINE-009
+   */
+  private async resolveMachineId(
+    entityType: string,
+    field: string,
+    handlerMeta: HandlerMeta,
+  ): Promise<string> {
     const machine = await this.findMachineService.main(
-      { where: { entityType: { eq: entityType } } } satisfies QueryStatement,
+      {
+        where: { entityType: { eq: entityType }, field: { eq: field } },
+      } satisfies QueryStatement,
       {},
       handlerMeta,
     );
@@ -176,8 +214,8 @@ export class AutomationStateMachineTransitionerAdapter implements IAutomationSta
     if (!machine) {
       throw automationStateMachineBadRequest(
         'stateMachineNotRegistered',
-        `No state machine is registered for "${entityType}"`,
-        { entityType },
+        `No state machine is registered for "${entityType}" on field "${field}"`,
+        { entityType, field },
       );
     }
 

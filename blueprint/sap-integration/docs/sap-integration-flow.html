@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+  Documento HTML autónomo (standalone) del flujo del BC sap-integration.
+  Abrible directamente en el navegador (doble clic).
+
+  NOTA para redespliegue como Artifact de claude.ai: la herramienta Artifact
+  envuelve el fichero en su propio <!doctype><head><body> al publicar, así que
+  si vuelves a desplegar este diagrama, pásale SOLO el contenido interior
+  (desde <div class="wrap"> … </div> + <style> + scripts), sin las etiquetas
+  <!doctype>/<html>/<head>/<body> de abajo, para no anidar documentos.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurora Catalyst · integración SAP (v1)</title>
+
+  <script>
+    /* Única fuente de verdad de la versión. Cambiá SOLO este número:
+       el script sincroniza <title> (pestaña) y <h1> (visible) a la vez. */
+    const SAP_FLOW_VERSION = 3;
+  </script>
+
+  <style>
+    :root{
+      --ground:#1B1E2B;--panel:#2A2F46;--panel-stroke:#4A5478;--text:#E9E7F1;
+      --muted:#98A0C2;--accent:#4FD1B5;--accent-2:#E6A24B;--edge:#6B739A;
+      --store:#212A44;
+      --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;
+      --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    body{background:var(--ground);color:var(--text);font-family:var(--sans);margin:0;padding:32px 28px 56px;line-height:1.5;}
+    .wrap{max-width:1180px;margin:0 auto;}
+    .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;}
+    h1{font-family:var(--mono);font-weight:600;font-size:26px;letter-spacing:.01em;margin:0 0 8px;}
+    h1 em{color:var(--accent);font-style:normal;}
+    h1 .ver{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-left:6px;}
+    .sub{color:var(--muted);font-size:14px;max-width:74ch;margin:0 0 22px;}
+    .sub strong{color:#bcc6e0;font-weight:600;}
+    .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 22px;font-family:var(--mono);font-size:11.5px;}
+    .legend span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);}
+    .swatch{width:26px;height:14px;border-radius:4px;flex:0 0 auto;}
+    .sw-prim{background:rgba(79,209,181,.14);border:1.5px solid var(--accent);}
+    .sw-pull{background:rgba(230,162,75,.07);border:1.5px dashed var(--accent-2);}
+    .sw-ext{background:#232838;border:1.5px dashed var(--accent);}
+    .sw-comp{background:var(--panel);border:1px solid var(--panel-stroke);}
+    .sw-fail{background:rgba(230,162,75,.08);border:1.5px solid var(--accent-2);}
+    .canvas{overflow-x:auto;border:1px solid #313650;border-radius:14px;background:linear-gradient(180deg,#1E2233,#191C28);padding:8px;}
+    svg{display:block;min-width:900px;width:100%;height:auto;}
+    .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:30px;}
+    .card{border:1px solid #313650;border-radius:12px;padding:18px 20px;background:#20243A;}
+    .card h2{font-family:var(--mono);font-size:13px;letter-spacing:.04em;margin:0 0 15px;text-transform:uppercase;}
+    .card.prim h2{color:var(--accent);}
+    .card.fail h2{color:var(--accent-2);}
+    .item{display:flex;gap:11px;margin:0 0 13px;font-size:13.5px;}
+    .item:last-child{margin-bottom:0;}
+    .num{font-family:var(--mono);font-weight:700;flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:var(--ground);background:var(--accent);margin-top:1px;}
+    .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-top:7px;}
+    .item code{font-family:var(--mono);font-size:12px;color:var(--text);background:#171A26;padding:1px 5px;border-radius:4px;}
+    .item .k{color:var(--muted);}
+    .item b{color:#cdd3ea;font-weight:600;}
+    .qflow{animation:march 1.6s linear infinite;}
+    @keyframes march{to{stroke-dashoffset:-16;}}
+    @media (prefers-reduced-motion: reduce){.qflow{animation:none;}}
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <p class="eyebrow">Bounded context</p>
+  <h1>Aurora Catalyst · <em>integración SAP</em><span class="ver" id="ver">v1</span></h1>
+  <p class="sub">Flujo de extremo a extremo del BC <code style="font-family:var(--mono)">sap-integration</code>.
+    Dos rutas de entrada independientes — eventos de Event Mesh y extracción programada por delta — comparten <strong>SapClient</strong> y la monitorización, y persisten en agregados durables.
+    El rasgo que define el módulo: la <strong>cola desacopla capturar de procesar</strong> — captar es rápido y durable; procesar va al ritmo que OData permite.</p>
+
+  <div class="legend">
+    <span><i class="swatch sw-prim"></i>Flujo event-driven (primario)</span>
+    <span><i class="swatch sw-pull"></i>Ruta pull OData (delta)</span>
+    <span><i class="swatch sw-ext"></i>Sistema SAP externo</span>
+    <span><i class="swatch sw-comp"></i>Componente / agregado durable</span>
+    <span><i class="swatch sw-fail"></i>Fallo / dead-letter</span>
+  </div>
+
+  <div class="canvas">
+    <svg viewBox="0 0 1080 1070" role="img" aria-label="Flujo de extremo a extremo del bounded context de integración SAP">
+      <defs>
+        <marker id="aN" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#6B739A"/></marker>
+        <marker id="aT" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#4FD1B5"/></marker>
+        <marker id="aA" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="#E6A24B"/></marker>
+      </defs>
+      <style>
+        .nt{font-family:var(--sans);font-size:13px;font-weight:600;fill:#E9E7F1;text-anchor:middle;}
+        .ns{font-family:var(--mono);font-size:9.5px;fill:#98A0C2;text-anchor:middle;}
+        .el{font-family:var(--mono);font-size:10px;fill:#7E87AC;text-anchor:middle;}
+        .el-t{fill:#4FD1B5;}.el-a{fill:#E6A24B;}
+        .zone-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;fill:#5d6a86;}
+        .r-comp{fill:#2A2F46;stroke:#4A5478;stroke-width:1.2;}
+        .r-ext{fill:#232838;stroke:#4FD1B5;stroke-width:1.4;stroke-dasharray:5 4;}
+        .r-queue{fill:rgba(79,209,181,.16);stroke:#4FD1B5;stroke-width:2;}
+        .r-pull{fill:rgba(230,162,75,.07);stroke:#E6A24B;stroke-width:1.5;stroke-dasharray:5 4;}
+        .r-store{fill:#212A44;stroke:#4A5478;stroke-width:1.2;}
+        .r-fail{fill:rgba(230,162,75,.08);stroke:#E6A24B;stroke-width:1.5;}
+        .r-seam{fill:#20243A;stroke:#4A5478;stroke-width:1.2;}
+        .stack{fill:#1A2138;stroke:#4A5478;stroke-width:1.2;}
+      </style>
+
+      <!-- ============ ASYNC BOUNDARY ZONE (the thesis) ============ -->
+      <rect x="0" y="410" width="1080" height="86" fill="rgba(79,209,181,.045)"/>
+      <line class="qflow" x1="0" y1="411" x2="1080" y2="411" stroke="#4FD1B5" stroke-width="1" stroke-dasharray="6 10" opacity=".5"/>
+      <line class="qflow" x1="0" y1="495" x2="1080" y2="495" stroke="#4FD1B5" stroke-width="1" stroke-dasharray="6 10" opacity=".5"/>
+      <text class="zone-lbl" x="14" y="404" style="fill:#5d6a86;">CAPTAR ▲ rápido · durable</text>
+      <text class="zone-lbl" x="14" y="513" style="fill:#5d6a86;">PROCESAR ▼ a ritmo de OData</text>
+
+      <!-- ============ EDGES ============ -->
+      <!-- event-mesh spine (left) -->
+      <line x1="300" y1="82" x2="300" y2="118" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <line x1="300" y1="180" x2="300" y2="214" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <line x1="300" y1="276" x2="300" y2="310" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <line x1="300" y1="384" x2="300" y2="420" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <line x1="300" y1="480" x2="300" y2="516" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+
+      <!-- ack loopback (consumer -> event mesh) -->
+      <polyline points="175,245 120,245 120,52 173,52" fill="none" stroke="#6B739A" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#aN)"/>
+      <text class="el" x="135" y="150" transform="rotate(-90 135 150)">ack · tras ingest</text>
+
+      <!-- worker -> SapClient (fetch) -> SAP OData (HTTP GET): SapClient es el único que toca SAP -->
+      <line x1="425" y1="556" x2="665" y2="556" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <text class="el el-t" x="545" y="548">fetch(spec)</text>
+      <line x1="840" y1="556" x2="885" y2="556" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <text class="el el-t" x="862" y="548">HTTP GET</text>
+
+      <!-- worker -> projector (project / remove) -->
+      <line x1="300" y1="596" x2="428" y2="670" stroke="#4FD1B5" stroke-width="1.5" marker-end="url(#aT)"/>
+      <text class="el el-t" x="333" y="648">project · remove</text>
+
+      <!-- pull worker -> SapClient (fetchCollection): la ruta pull también pasa por SapClient -->
+      <polyline points="765,198 765,510" fill="none" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+      <text class="el el-a" x="753" y="350" transform="rotate(-90 753 350)">fetchCollection</text>
+
+      <!-- scheduler -> worker (job sap-pull:&lt;sourceId&gt;) -->
+      <line x1="820" y1="84" x2="820" y2="118" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+      <text class="el el-a" x="832" y="106" style="text-anchor:start;">sap-pull:&lt;id&gt;</text>
+
+      <!-- worker -> lock -->
+      <line x1="695" y1="158" x2="656" y2="158" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+
+      <!-- worker -> rows (fuente + registros) -->
+      <line x1="880" y1="198" x2="880" y2="252" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+      <text class="el el-a" x="892" y="228" style="text-anchor:start;">filas · marca de agua</text>
+
+      <!-- worker -> doorbell -->
+      <line x1="945" y1="158" x2="960" y2="158" stroke="#E6A24B" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aA)"/>
+
+      <!-- persistence drops + bus -->
+      <line x1="300" y1="596" x2="300" y2="798" stroke="#6B739A" stroke-width="1.4"/>
+      <line x1="500" y1="760" x2="500" y2="798" stroke="#6B739A" stroke-width="1.4"/>
+      <text class="el" x="262" y="726" text-anchor="end">estado · errores</text>
+      <text class="el" x="516" y="784" text-anchor="start">proyección al BC consumidor</text>
+      <line x1="186" y1="798" x2="936" y2="798" stroke="#6B739A" stroke-width="1.4"/>
+      <line x1="186" y1="798" x2="186" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="436" y1="798" x2="436" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="686" y1="798" x2="686" y2="830" stroke="#6B739A" stroke-width="1.4" marker-end="url(#aN)"/>
+      <line x1="936" y1="798" x2="936" y2="830" stroke="#E6A24B" stroke-width="1.4" marker-end="url(#aA)"/>
+      <text class="el" x="540" y="814" style="fill:#5d6a86;">consumidor ← projector · logs ← worker / pull</text>
+
+      <!-- aggregates -> monitoring -->
+      <polyline points="436,904 436,932 432,932 432,960" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
+      <polyline points="686,904 686,932 540,932 540,960" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
+      <polyline points="936,904 936,932 648,932 648,960" fill="none" stroke="#6B739A" stroke-width="1.3" marker-end="url(#aN)"/>
+      <text class="el" x="186" y="926" style="fill:#5d6a86;">datos de negocio</text>
+
+      <!-- ============ NODES ============ -->
+      <!-- EXTERNAL: SAP Event Mesh -->
+      <rect class="r-ext" x="175" y="28" width="250" height="54" rx="10"/>
+      <text class="nt" x="300" y="50" style="fill:#bfeee2;">SAP Event Mesh</text>
+      <text class="ns" x="300" y="68">cola durable · CloudEvents 1.0</text>
+
+      <!-- Scheduler -->
+      <rect class="r-comp" x="175" y="118" width="250" height="62" rx="10"/>
+      <text class="nt" x="300" y="144">SapEventMeshScheduler</text>
+      <text class="ns" x="300" y="163">@Interval(5s) · drain loop</text>
+
+      <!-- Consumer -->
+      <rect class="r-comp" x="175" y="214" width="250" height="62" rx="10"/>
+      <text class="nt" x="300" y="240">SapEventMeshConsumer</text>
+      <text class="ns" x="300" y="259">pull() · 200 / 204 · ack post-ingest</text>
+
+      <!-- Ingest handler -->
+      <rect class="r-comp" x="175" y="310" width="250" height="74" rx="10"/>
+      <text class="nt" x="300" y="335">SapIngestHandler</text>
+      <text class="ns" x="300" y="353">valida → log RECEIVED → dedup</text>
+      <text class="ns" x="300" y="368">UNIQUE(eventId) → encola</text>
+
+      <!-- QUEUE (hero) -->
+      <rect class="r-queue" x="110" y="424" width="580" height="58" rx="11"/>
+      <text class="nt" x="400" y="449" style="fill:#bfeee2;">BullMQ · SAP_SYNC_QUEUE</text>
+      <text class="ns" x="400" y="468" style="fill:#8fd9c8;">frontera asíncrona · captar ≠ procesar</text>
+
+      <!-- Worker -->
+      <rect class="r-comp" x="175" y="516" width="250" height="80" rx="10"/>
+      <text class="nt" x="300" y="542">SapSyncWorker</text>
+      <text class="ns" x="300" y="558">resolveAll · KeyedHandlerRegistry</text>
+      <text class="ns" x="300" y="573">mergeSpecs → fetch (SapClient) → project</text>
+      <text class="ns" x="300" y="590" style="fill:#d9b483;">éxito → PROCESSED · agotado → dead-letter</text>
+
+      <!-- SapClient — adaptador de salida HTTP: el ÚNICO nodo que habla con SAP -->
+      <rect class="r-comp" x="665" y="510" width="175" height="88" rx="10" style="stroke:#4FD1B5;stroke-width:1.6;"/>
+      <text class="nt" x="752" y="535" style="fill:#bfeee2;">SapClient</text>
+      <text class="ns" x="752" y="553">adapter de salida · infra</text>
+      <text class="ns" x="752" y="568">auth vía SapConnectionPort</text>
+      <text class="ns" x="752" y="583">429/401 retry · throttle</text>
+
+      <!-- EXTERNAL: OData -->
+      <rect class="r-ext" x="885" y="514" width="185" height="84" rx="10"/>
+      <text class="nt" x="977" y="544" style="fill:#bfeee2;">SAP OData</text>
+      <text class="ns" x="977" y="563">A_BusinessPartner</text>
+      <text class="ns" x="977" y="578">por clave · colección</text>
+      <text class="ns" x="977" y="593">push-then-pull</text>
+
+      <!-- Ruta pull: scheduler -> worker -> lock / filas / timbre -->
+      <rect class="r-pull" x="695" y="28" width="250" height="56" rx="10"/>
+      <text class="nt" x="820" y="50" style="fill:#f0c589;">SapPullScheduler</text>
+      <text class="ns" x="820" y="68">job scheduler por fuente activa</text>
+
+      <rect class="r-pull" x="695" y="118" width="250" height="80" rx="10"/>
+      <text class="nt" x="820" y="142" style="fill:#f0c589;">SapPullWorker + extractor</text>
+      <text class="ns" x="820" y="161">2 pasadas keyset → filas PENDING</text>
+      <text class="ns" x="820" y="176">marca de agua tras la última página</text>
+      <text class="ns" x="820" y="191" style="fill:#d9b483;">agotado → SapSyncError POLLING</text>
+
+      <rect class="r-seam" x="500" y="128" width="156" height="60" rx="10"/>
+      <text class="nt" x="578" y="151" style="font-size:12px;">Bloqueo advisory</text>
+      <text class="ns" x="578" y="168">pg_try_advisory_lock</text>
+      <text class="ns" x="578" y="180">por fuente · sesión</text>
+
+      <rect class="r-store" x="800" y="252" width="270" height="70" rx="9"/>
+      <text class="nt" x="935" y="276" style="font-size:12.5px;">SapPullSource · SapPullRecord</text>
+      <text class="ns" x="935" y="295">fuente + marca de agua · filas</text>
+      <text class="ns" x="935" y="310">PENDING → PROCESSED | FAILED</text>
+
+      <rect class="r-seam" x="960" y="128" width="110" height="60" rx="10"/>
+      <text class="nt" x="1015" y="151" style="font-size:12px;">Timbre</text>
+      <text class="ns" x="1015" y="168">EventEmitter2</text>
+      <text class="ns" x="1015" y="180">pending.&lt;code&gt;</text>
+
+      <!-- Projector (convergence) -->
+      <rect class="r-comp" x="350" y="670" width="300" height="90" rx="11" style="stroke:#4FD1B5;stroke-width:1.6;"/>
+      <text class="nt" x="500" y="697" style="fill:#bfeee2;">SapEventProjector</text>
+      <text class="ns" x="500" y="715">ConsumerProjectorAdapter</text>
+      <text class="ns" x="500" y="731">fetchSpec(event) declara qué traer</text>
+      <text class="ns" x="500" y="746">Deleted → remove(key) · resto → project(raw)</text>
+
+      <!-- Seam cross-BC -->
+      <rect class="r-seam" x="695" y="672" width="270" height="86" rx="10"/>
+      <text class="nt" x="830" y="697" style="font-size:12px;fill:#8fd9c8;">@bridges/sap-integration</text>
+      <text class="ns" x="830" y="715">ports: SapEvent · SapEventProjector</text>
+      <text class="ns" x="830" y="730">registro @Handler por tipo de evento</text>
+      <text class="ns" x="830" y="747" style="fill:#7e87ac;">adapter en @bridges/&lt;bc-consumidor&gt;</text>
+
+      <!-- AGGREGATES (durable stores) -->
+      <!-- BusinessPartner -->
+      <rect class="stack" x="74" y="826" width="224" height="8" rx="3"/>
+      <rect class="r-store" x="70" y="830" width="232" height="74" rx="9"/>
+      <text class="nt" x="186" y="858" style="font-size:12.5px;">BusinessPartner</text>
+      <text class="ns" x="186" y="877">agregado del BC consumidor</text>
+      <text class="ns" x="186" y="892" style="fill:#7e87ac;">@app/&lt;bc-consumidor&gt;</text>
+
+      <!-- SapEventLog -->
+      <rect class="stack" x="324" y="826" width="224" height="8" rx="3"/>
+      <rect class="r-store" x="320" y="830" width="232" height="74" rx="9"/>
+      <text class="nt" x="436" y="858" style="font-size:12.5px;">SapEventLog</text>
+      <text class="ns" x="436" y="877">RECEIVED · PROCESSED</text>
+      <text class="ns" x="436" y="892">DEAD_LETTERED · dedup</text>
+
+      <!-- SapSyncState -->
+      <rect class="stack" x="574" y="826" width="224" height="8" rx="3"/>
+      <rect class="r-store" x="570" y="830" width="232" height="74" rx="9"/>
+      <text class="nt" x="686" y="858" style="font-size:12.5px;">SapSyncState</text>
+      <text class="ns" x="686" y="877">lastSyncAt · processed/failed</text>
+      <text class="ns" x="686" y="892">lag por entityType</text>
+
+      <!-- SapSyncError -->
+      <rect class="stack" x="824" y="826" width="224" height="8" rx="3" style="stroke:#E6A24B;"/>
+      <rect class="r-fail" x="820" y="830" width="232" height="74" rx="9"/>
+      <text class="nt" x="936" y="858" style="font-size:12.5px;fill:#f0c589;">SapSyncError</text>
+      <text class="ns" x="936" y="877">EVENT_MESH | POLLING</text>
+      <text class="ns" x="936" y="892">stage FETCH | PROJECT</text>
+
+      <!-- MONITORING -->
+      <rect class="r-comp" x="320" y="960" width="440" height="64" rx="11"/>
+      <text class="nt" x="540" y="986">Panel de monitorización · frontend</text>
+      <text class="ns" x="540" y="1005">sap-event-log · sap-sync-state (+ lag) · sap-sync-error</text>
+      <text class="ns" x="540" y="1019" style="fill:#7e87ac;">consultas GraphQL · SapMonitoringQueryService</text>
+    </svg>
+  </div>
+
+  <div class="cols">
+    <div class="card prim">
+      <h2>Camino event-driven</h2>
+      <div class="item"><span class="num">1</span><span><b>Scheduler.</b> <code>@Interval(5s)</code> dispara el drain loop: vacía la cola hasta recibir <code>204</code>.</span></div>
+      <div class="item"><span class="num">2</span><span><b>Consumer.</b> <code>pull()</code> trae un CloudEvent y hace <span class="k">ack solo tras un ingest correcto</span>.</span></div>
+      <div class="item"><span class="num">3</span><span><b>Ingest.</b> Valida el sobre, persiste en <code>SapEventLog</code> como RECEIVED, deduplica por <code>UNIQUE(eventId)</code> y encola.</span></div>
+      <div class="item"><span class="num">4</span><span><b>Cola.</b> BullMQ desacopla: capturar es rápido y durable; procesar va a su ritmo.</span></div>
+      <div class="item"><span class="num">5</span><span><b>Worker.</b> <code>resolveAll(type)</code> reparte a los projectors, hace <code>mergeSpecs</code> y orquesta el fetch <span class="k">vía <code>SapClient</code></span>; marca PROCESSED o dead-letter.</span></div>
+      <div class="item"><span class="num">6</span><span><b>Projector.</b> Declara <code>fetchSpec(event)</code> (qué traer) y proyecta: Deleted → <code>remove(key)</code>, el resto → <code>project(raw)</code> sobre el BC consumidor. <span class="k">Escribe en su agregado a través de los handlers de <code>@app/&lt;bc-consumidor&gt;</code>.</span></span></div>
+    </div>
+
+    <div class="card fail">
+      <h2>Garantías del diseño</h2>
+      <div class="item"><span class="dot"></span><span><b>Backpressure.</b> Pull, no push: consumimos al ritmo que OData (rate-limit <code>429</code>) permite.</span></div>
+      <div class="item"><span class="dot"></span><span><b>Idempotencia.</b> <code>UNIQUE(eventId)</code> descarta reentregas sin reproyectar.</span></div>
+      <div class="item"><span class="dot"></span><span><b>At-least-once.</b> El ack va tras el ingest; si algo falla, SAP reentrega.</span></div>
+      <div class="item"><span class="dot"></span><span><b>Notification-only.</b> El evento trae la clave, no el dato: de ahí el <span class="k">push-then-pull</span> a OData.</span></div>
+      <div class="item"><span class="dot"></span><span><b>Resiliencia.</b> Reintentos de BullMQ; al agotarse → <code>DEAD_LETTERED</code> + fila en <code>SapSyncError</code>.</span></div>
+      <div class="item"><span class="dot"></span><span><b>Adaptador de salida.</b> <code>SapClient</code> es el <span class="k">único nodo que llama a SAP OData</span> (<code>fetch</code> por clave en el worker de eventos, <code>fetchCollection</code> en la ruta pull). Aísla la auth tras <code>SapConnectionPort</code> y absorbe el reintento 401, el backoff 429 y el throttle de concurrencia.</span></div>
+    </div>
+
+    <div class="card prim">
+      <h2>Ruta pull · seam cross-BC</h2>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Ruta pull.</b> <code>SapPullScheduler</code> mantiene un job de la cola <code>sap-pull</code> por fuente activa; <code>SapPullWorker</code> toma un bloqueo advisory por fuente y ejecuta el extractor: dos pasadas con paginado keyset (con y sin fecha de cambio), filas <code>PENDING</code> por página y marca de agua solo tras la última. No pasa por el projector ni escribe <code>SapEventLog</code>.</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Timbre.</b> Al final de cada ciclo el worker emite <code>sapIntegration.sapPullRecord.pending.&lt;código&gt;</code> sin datos; el consumidor lee las filas pendientes de <code>SapPullRecord</code> y las marca.</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Seam cross-BC.</b> Los contratos viven en <code>@bridges/sap-integration</code> (ports); el adapter en <code>@bridges/&lt;bc-consumidor&gt;/…/adapters</code>, que el registro de handlers descubre por <code>@Handler</code> (frontera HR-BRIDGES-001).</span></div>
+      <div class="item"><span class="dot" style="background:var(--accent);"></span><span><b>Observabilidad.</b> <code>SapEventLog</code>, <code>SapSyncState</code> (lag) y <code>SapSyncError</code> alimentan el panel del frontend vía GraphQL; la ruta pull escribe las dos últimas.</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Sincroniza pestaña y H1 desde SAP_FLOW_VERSION (definido arriba). */
+  document.title = `Aurora Catalyst · integración SAP (v${SAP_FLOW_VERSION})`;
+  document.getElementById('ver').textContent = `v${SAP_FLOW_VERSION}`;
+</script>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-child.aurora.yaml
+ * @source blueprint/fixture/custom-field-child.module.yaml
  */
 import { FixtureCustomFieldChild, FixtureUpdateCustomFieldChildByIdInput } from '@api/graphql.js';
 import { FixtureFindCustomFieldChildByIdService } from '@app/fixture/custom-field-child/application/find/fixture-find-custom-field-child-by-id.service.js';
@@ -48,7 +48,7 @@ export class FixtureUpdateCustomFieldChildByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     // basePayload (customFieldValues already stripped) — the relation is
     // never a column the parent's own diff/update path should ever see.
     const dataToUpdate = Obj.diffAtomic(basePayload, customFieldChild);

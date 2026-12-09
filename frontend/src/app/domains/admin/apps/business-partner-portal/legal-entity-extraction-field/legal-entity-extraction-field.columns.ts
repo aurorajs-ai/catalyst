@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity-extraction-field.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity-extraction-field.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
         'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -38,6 +39,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'legalEntityId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -54,6 +56,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'extractionFieldId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -66,6 +69,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
         'IsRequired',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -80,6 +84,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -94,6 +99,7 @@ export const getLegalEntityExtractionFieldStandaloneColumns = (properties?: {
         ) ?? 'AdmittedValues',
       sortable: true,
       filterable: true,
+      filter: { type: 'textArray' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

@@ -30,14 +30,14 @@ relativas no ve precisamente el import que importa.
 
 Y la documentación acompaña al agujero: la plantilla sí lleva
 `docs/harness-rules/{README,_schema,INDEX.md}` —con un INDEX que lista 10 reglas y enlaza a
-`../../cliter/harness-rules/*.md` que no se copian—, la skill `harness-rules-guard` y el comando
+`../../blueprint/harness-rules/*.md` que no se copian—, la skill `harness-rules-guard` y el comando
 `/harness-rules:audit`. Documentar el harness hoy sería documentar un producto con un agujero; de ahí
 que este change vaya **antes** que su documentación.
 
 La causa raíz es la misma clase de defecto que motivó `verify-scaffolded-app-builds`: el espejo está
 fresco (el drift check pasa en verde) pero no es correcto. Aquí además hay una asimetría que explica
 cómo pasó desapercibido — `docs/**` es un glob a manta, así que el INDEX humano viaja solo; los
-`cliter/` van uno a uno en el allow-list, así que el índice máquina no viaja.
+`blueprint/` van uno a uno en el allow-list, así que el índice máquina no viaja.
 
 ## What Changes
 
@@ -45,8 +45,8 @@ cómo pasó desapercibido — `docs/**` es un glob a manta, así que el INDEX hu
   `scripts/harness-rules/**` entran en el allow-list de `copyMonorepo()`, con sus tests
   (`build-index.determinism.test.ts`, `lint-barrels.test.ts`) — coherente con `.claude/hooks/**` y
   `.claude/scripts/**`, cuyos tests ya viajan con sus scripts `test:hooks` / `test:skills-index`.
-- **El catálogo HR completo viaja con la plantilla**: los 9 ficheros `cliter/harness-rules/*.md` (10
-  reglas activas) más `cliter/harness-rules-index.json`. Son constraints del framework Aurora
+- **El catálogo HR completo viaja con la plantilla**: los 9 ficheros `blueprint/harness-rules/*.md` (10
+  reglas activas) más `blueprint/harness-rules-index.json`. Son constraints del framework Aurora
   (bridges, barrels, ports, generated-code, module-graph, dev-modes, ACL, flows, modules), no reglas
   de negocio de nadie: sin ellas los hooks arrancan pero no gobiernan nada, y el INDEX ya emitido
   deja de mentir.
@@ -100,9 +100,9 @@ aquel contrato. `cli-workspace-package` no se toca: su spec base todavía no est
 ## Business rules affected
 
 None. Procedimiento de detección ejecutado: ninguna de las 158 entradas `byPath` de
-`cliter/business-rules-index.json` cubre las rutas de este change (`scripts/**`, `packages/cli/**`,
-`.husky/**`, `package.json`, `cliter/harness-rules/**`); sus prefijos son `backend/src`,
-`frontend/src`, `backend/test`, `frontend/public` y `cliter/<bc>`. El change es tooling de
+`blueprint/business-rules-index.json` cubre las rutas de este change (`scripts/**`, `packages/cli/**`,
+`.husky/**`, `package.json`, `blueprint/harness-rules/**`); sus prefijos son `backend/src`,
+`frontend/src`, `backend/test`, `frontend/public` y `blueprint/<bc>`. El change es tooling de
 distribución: no toca ningún agregado ni bounded context.
 
 ## Harness rules applicable
@@ -119,7 +119,7 @@ defensivos aguas abajo.)
   `cleanPreCommitHook()`), `scripts/packager/monorepo-script-paths.test.mjs` (tercera superficie),
   `scripts/packager/monorepo-mirror-artifacts.test.mjs` (tests invertidos).
 - **Espejo regenerado**: `packages/cli/src/templates/monorepo/**` crece con `scripts/_catalog-runtime/`
-  (13 ficheros), `scripts/harness-rules/` (7), `cliter/harness-rules/` (9) y el índice HR. Diff
+  (13 ficheros), `scripts/harness-rules/` (7), `blueprint/harness-rules/` (9) y el índice HR. Diff
   grande, pero enteramente generado por el packager.
 - **Apps scaffoldeadas**: pasan de cuatro hooks que crashean a un harness operativo, con las 10
   reglas del framework activas desde el primer commit. Su `pnpm install` gana `fast-glob` declarado.

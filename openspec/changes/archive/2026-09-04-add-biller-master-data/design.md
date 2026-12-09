@@ -2,7 +2,7 @@
 
 See `proposal.md` — Why. Design-level constraints that shape everything below:
 
-- **Solution mode.** Intent is expressed in `cliter/biller/*.aurora.yaml` and materialized by
+- **Solution mode.** Intent is expressed in `blueprint/biller/*.aurora.yaml` and materialized by
   `catalyst generate`. `packages/cli/` and the generation contract are out of bounds
   (`HR-MODES-001`); if something cannot be expressed in the schema, it is a schema gap to report,
   not code to hand-write.
@@ -45,7 +45,7 @@ See `proposal.md` — Why. Design-level constraints that shape everything below:
 
 ### D1 — Everything expressible in YAML is generated; exactly one file is hand-written
 
-The seven aggregates are standard Cliter aggregates: identity, scalar properties, enums,
+The seven aggregates are standard Catalyst aggregates: identity, scalar properties, enums,
 many-to-one relationships and navigation collections. All of it is schema-expressible, so all of
 it is generated — backend modules, Drizzle schemas, DTOs, GraphQL SDL, seed and seeder, frontend
 list and detail screens, routes, navigation, icon providers, i18n key files.

@@ -6,35 +6,6 @@ Defines the structure and behavior of the Identity meta-package installer, which
 
 ## Requirements
 
-### Requirement: The back handler SHALL dispatch a meta-package by copying every member template tree
-
-The backend half of a package install MUST copy member template trees from
-`templates/backend/packages/`. A `PackageDefinition` MUST support an optional `members: string[]`
-field. When the selected definition declares `members`, the backend half MUST copy each member's backend
-template directory (`backend/packages/<member>`) into the backend workspace, and then run the backend
-meta-package installer exactly once. When `members` is absent, it MUST copy the single
-`backend/packages/<packageFolder>` directory. The copy keeps the skip-existing semantics of
-`copyDirRecursive`. If `tools` was installed before identity, its files are skipped, not overwritten.
-
-#### Scenario: Identity expands to iam and o-auth trees
-
-- **WHEN** the backend half of `catalyst add identity` runs against a clean install
-- **THEN** the `iam` package tree is copied (producing `src/@api/iam`, `src/@app/iam`, `src/@bridges/iam`)
-- **AND** the `o-auth` package tree is copied (producing `src/@api/o-auth`, `src/@app/o-auth`, `src/@bridges/o-auth`)
-- **AND** the `tools` package tree is copied (producing `src/@api/tools`, `src/@app/tools`, `src/@bridges/tools`)
-- **AND** the backend `identity` installer runs exactly once after the three copies complete
-
-#### Scenario: Single-member packages keep the legacy copy behavior
-
-- **WHEN** the backend half runs for a definition with no `members`
-- **THEN** only `backend/packages/<packageFolder>` is copied
-- **AND** the backend installer named `<packageFolder>` runs once
-
-#### Scenario: Tools installed first is not overwritten by identity
-
-- **WHEN** `tools` was installed and the user later runs `catalyst add identity` without `--force`
-- **THEN** every existing `tools` file is reported as skipped and left byte-identical
-
 ### Requirement: The composition root SHALL export only Symbol tokens (HR-BRIDGES-001)
 
 The wired `@bridges/bridges.module.ts` `exports` array MUST contain only Symbol DI tokens
@@ -66,24 +37,6 @@ installer MUST leave `.env` unchanged.
 - **WHEN** the installer has already set `OAUTH_STRATEGY = local-provider`
 - **AND** the installer runs a second time
 - **THEN** the `.env` content is byte-identical to after the first run
-
-### Requirement: The Identity installer SHALL be idempotent on the composition root
-
-The backend `identity` installer MUST be safe to run more than once, for example through
-`catalyst add identity --force` or after a partial failure. It MUST NOT duplicate any of the following:
-
-- imports, provider entries or export entries in `@bridges/bridges.module.ts`;
-- export lines in `@bridges/providers/index.ts`;
-- Drizzle aggregator entries.
-
-#### Scenario: Second run does not duplicate wiring
-
-- **WHEN** the `identity` installer has wired `bridges.module.ts` once
-- **AND** it runs again
-- **THEN** each of `IamModule`/`OAuthModule`/`ToolsModule` appears exactly once in `imports`
-- **AND** each of the seven bridge consts appears exactly once in `providers`
-- **AND** each of the seven tokens appears exactly once in `exports`
-- **AND** each re-export line of `@bridges/providers/index.ts` appears exactly once
 
 ### Requirement: The Identity installer SHALL install the union of iam and o-auth runtime dependencies
 
@@ -119,31 +72,6 @@ absorbed into the `identity` installer.
 - **WHEN** the `src/generator/packages/installers/` directory is listed
 - **THEN** neither `iam.ts` nor `o-auth.ts` is present
 - **AND** `identity.ts` is present
-
-### Requirement: The front handler SHALL dispatch a meta-package by copying every member template tree
-
-The frontend half of a package install MUST copy member template trees from
-`templates/frontend/packages/`. When the selected definition declares `members`, the frontend half MUST
-copy each member's frontend template directory (`frontend/packages/<member>`) into the frontend
-workspace, and then run the frontend meta-package installer exactly once. When `members` is absent, it
-MUST copy the single `frontend/packages/<packageFolder>` directory. The copy MUST honor the
-skip-existing-by-default semantics of `copyDirRecursive`: existing files are preserved unless `--force`
-is passed. The skipped paths MUST be aggregated for the post-install report. If `tools` was installed
-before identity, its files are skipped, not overwritten.
-
-#### Scenario: Identity expands to iam and o-auth trees
-
-- **WHEN** the frontend half of `catalyst add identity` runs against a clean frontend install
-- **THEN** the `iam` package tree is copied (producing `src/app/domains/admin/apps/iam/**` and `public/i18n/iam/**`)
-- **AND** the `o-auth` package tree is copied (producing `src/app/domains/admin/apps/o-auth/**` and `public/i18n/o-auth/**`)
-- **AND** the `tools` package tree is copied (producing `src/app/domains/admin/apps/tools/**` and `public/i18n/tools/**`)
-- **AND** the frontend `identity` installer runs exactly once after the three copies complete
-
-#### Scenario: Single-member packages keep the legacy copy behavior
-
-- **WHEN** the frontend half runs for a definition with no `members`
-- **THEN** only `frontend/packages/<packageFolder>` is copied
-- **AND** if a frontend installer named `<packageFolder>` exists, it runs once; otherwise the copy alone completes the install
 
 ### Requirement: The frontend Identity installer SHALL register routes, navigation, and icons for both members
 
@@ -195,33 +123,6 @@ per member.
 - **WHEN** the swap completes
 - **THEN** `provideAuthentication()`, `provideApollo()`, the `AuthenticationService` provider, `provideAuthenticatedInitializer(...)`, the `AUTH_GUARD` binding, `provideValidationMessages(...)`, and the `LangService` initializer remain present and unchanged
 
-### Requirement: The frontend Identity installer SHALL be idempotent on all wiring
-
-The frontend `identity` installer MUST be safe to run more than once, for example through
-`catalyst add identity --force` or after a partial failure. It MUST NOT duplicate any of the following:
-
-- route entries;
-- navigation imports or spreads;
-- icon imports or spreads;
-- the `aurora.provider.ts` adapter swap;
-- the `CustomFieldCatalogService` binding added by the frontend Tools wiring.
-
-#### Scenario: Second run does not duplicate route/nav/icon wiring
-
-- **WHEN** the frontend `identity` installer has wired the four shared files once
-- **AND** it runs again
-- **THEN** each member route (`iam`, `o-auth`, `tools`) appears exactly once in `routes.ts`
-- **AND** each `...<bc>Navigation` spread appears exactly once in `navMain[]`
-- **AND** each `...<bc>Icons` spread appears exactly once in `provideIcons({})`
-
-#### Scenario: Second run does not re-mangle aurora.provider.ts
-
-- **WHEN** `aurora.provider.ts` already binds `CurrentAccountIamAdapter` and `CustomFieldCatalogToolsAdapter`
-- **AND** the installer runs a second time
-- **THEN** the provider still binds `CurrentAccountIamAdapter` exactly once and `CustomFieldCatalogToolsAdapter` exactly once
-- **AND** no duplicate import is added
-- **AND** `AnonymousCurrentAccountAdapter` is not reintroduced
-
 ### Requirement: The frontend Identity installer SHALL format the wired files with the consumer's Prettier
 
 After saving the ts-morph edits, the frontend `identity` installer MUST run the consumer's own
@@ -260,14 +161,17 @@ ships its own lazy `public/i18n/<bc>/{en,es}.json` via the copy step.
 
 ### Requirement: `catalyst add` SHALL take the package, not a scope, and install every declared half
 
-The command SHALL be `catalyst add [PACKAGE] [-f|--force] [-v|--verbose]`. It has no `scope` argument.
+The command SHALL be `catalyst add [PACKAGE] [-v|--verbose]`. It has no `scope` argument and no
+`--force` flag: installed files are updated through the merge of `aurora/scaffold`, never overwritten.
+To restore a package file to its pristine rendering, the developer runs
+`git checkout aurora/scaffold -- <path>`.
 
 - `PACKAGE` is optional and positional. When it is given, no prompt opens.
 - When it is omitted, the command prompts once, from the single package catalog.
-- A `PACKAGE` that is not in the catalog fails before any file is copied. The message lists the valid
-  packages.
-- One invocation installs every half the package declares.
-- `--force` and `--verbose` keep their current meaning, for every half.
+- A `PACKAGE` that is not in the catalog fails before any file is copied or any git write. The message
+  lists the valid packages.
+- One invocation installs every half the package declares, and every half of each package added as a
+  requirement.
 - `catalyst add back` and `catalyst add front` no longer exist. `back` and `front` are not package
   names, so `catalyst add back` fails as an unknown package and lists the valid ones.
 
@@ -285,64 +189,74 @@ The command SHALL be `catalyst add [PACKAGE] [-f|--force] [-v|--verbose]`. It ha
 
 - **WHEN** the user runs `catalyst add back`
 - **THEN** the command fails, naming the valid packages
-- **AND** no file under `backend/` or `frontend/` is created or changed
+- **AND** no file under `backend/` or `frontend/` is created or changed, and `aurora/scaffold` does not
+  move
+
+#### Scenario: The force flag no longer exists
+
+- **WHEN** the user runs `catalyst add tools --force`
+- **THEN** the command fails as an unknown flag and changes nothing
 
 ### Requirement: The CLI SHALL keep one package catalog in which each package declares its halves
 
-`packages/cli/src/generator/domain/config.ts` SHALL hold one catalog, `PACKAGES`, replacing
-`BACK_PACKAGES` and `FRONT_PACKAGES`. Each `PackageDefinition` SHALL declare `name`, `packageFolder`,
-optional `members`, and a required `halves` field, a non-empty list of `'back'` and/or `'front'`. The
-CLI SHALL install exactly the halves a package declares. It SHALL NOT infer a half by probing whether a
-template directory exists. A package that declares both halves installs the backend and the frontend of
-each member bounded context, so a bounded context installed in the backend always has its frontend
-installed too (owner rule). The catalog SHALL be:
+The package catalog SHALL be the set of package manifests the CLI ships. Each manifest SHALL declare
+its name, its label, its `requires` and its copy paths per half; a package installs exactly the halves
+for which it declares copy paths. The CLI SHALL NOT infer a half by probing whether a template
+directory exists. A package that declares both halves installs the backend and the frontend of each of
+its bounded contexts, so a bounded context installed in the backend always has its frontend installed
+too (owner rule). The catalog SHALL be:
 
-| `packageFolder` | `members` | `halves` |
+| Package | Halves | `requires` |
 | --- | --- | --- |
-| `authorization-code` | — | `['back']` |
-| `automation` | — | `['back', 'front']` |
-| `business-partner-portal` | — | `['back', 'front']` |
-| `common` | — | `['back', 'front']` |
-| `dashboard` | — | `['back', 'front']` |
-| `fiscal` | — | `['back', 'front']` |
-| `identity` | `['iam', 'o-auth', 'tools']` | `['back', 'front']` |
-| `production-planning` | — | `['back', 'front']` |
-| `queue-manager` | — | `['back', 'front']` |
-| `reporting` | — | `['back', 'front']` |
-| `sap-integration` | — | `['back', 'front']` |
-| `storage-account` | — | `['back']` |
-| `tools` | — | `['back', 'front']` |
+| `authorization-code` | back | — |
+| `automation` | back, front | `identity` |
+| `business-partner-portal` | back, front | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
+| `common` | back, front | `identity` |
+| `dashboard` | back, front | `identity` |
+| `fiscal` | back, front | `identity`, `common` |
+| `hub` | back, front | `identity` |
+| `identity` | back, front | `tools` |
+| `production-planning` | back, front | `identity` |
+| `queue-manager` | back, front | — |
+| `reporting` | back, front | `identity` |
+| `sap-integration` | back, front | `identity`, `queue-manager` |
+| `storage-account` | back | `identity` |
+| `tools` | back, front | — |
 
-The catalog SHALL expose no standalone `iam` or `o-auth` entry. local-provider is indivisible, on both
-halves:
+The catalog SHALL expose no standalone `iam` or `o-auth` package; the `identity` manifest copies the
+`iam` and `o-auth` trees. local-provider is indivisible, on both halves:
 
 - in the backend, the `iam-client-reader` bridge binds an iam-owned token to an o-auth adapter;
 - in the frontend, the o-auth admin UI is inert without iam's `CurrentAccountIamAdapter`.
 
-`tools` is a member of identity because `o-auth` reads the `tools` key-value store at runtime. `tools`
-is also its own package. `production-planning` and `reporting` are not members of identity and require
-it. Each bounded context of the supplier portal is its own package, never grouped in a meta-package:
-`common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and `business-partner-portal`.
-`storage-account` has no frontend, so it declares only the backend half. `dashboard` is its own
-package and is not a member of any other: it ships the dashboard host page and the bounded context that
-stores each user's layout, and it requires `identity`.
+`identity` requires `tools` because `o-auth` reads the `tools` key-value store at runtime; `tools` is
+also installable on its own. No manifest declares members: grouping is expressed only through
+`requires`. `storage-account` has no frontend, so it declares only backend copy paths.
 
 #### Scenario: One catalog with declared halves
 
-- **WHEN** `PACKAGES` is inspected
-- **THEN** it contains exactly the thirteen entries of the table, each with a non-empty `halves`
-- **AND** `BACK_PACKAGES` and `FRONT_PACKAGES` no longer exist
-- **AND** it contains no entry whose `packageFolder` is `iam` or `o-auth`
+- **WHEN** the catalog is inspected
+- **THEN** it contains exactly the fourteen packages of the table, each declaring copy paths for at
+  least one half
+- **AND** it contains no package named `iam` or `o-auth`
 
 #### Scenario: Halves are declared, not probed
 
-- **WHEN** a test adds an entry declaring `halves: ['back']` whose `frontend/packages/<folder>` template directory exists
-- **THEN** `catalyst add <folder>` installs only the backend half
+- **WHEN** a test manifest declares only backend copy paths and a `frontend/packages/<name>` template
+  directory exists
+- **THEN** `catalyst add <name>` installs only the backend half
+
+#### Scenario: Requirements are declared in the manifest
+
+- **WHEN** the `fiscal` manifest is inspected
+- **THEN** its `requires` lists `identity` and `common`
 
 #### Scenario: The supplier portal is not a meta-package
 
-- **WHEN** `PACKAGES` is inspected
-- **THEN** none of `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and `business-partner-portal` declares `members`
+- **WHEN** the manifests of `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and
+  `business-partner-portal` are inspected
+- **THEN** each copies only its own bounded context and expresses its prerequisites only through
+  `requires`
 
 ### Requirement: A package install SHALL validate its workspaces first, then run the backend half before the frontend half
 
@@ -389,28 +303,16 @@ A package that declares `halves: ['back']` SHALL copy and wire only the backend,
 - **THEN** only `templates/backend/packages/authorization-code` is copied and its backend installer runs
 - **AND** nothing under `frontend/` is read, created or changed
 
-### Requirement: `catalyst add identity` SHALL install both halves of iam, o-auth and tools
-
-One `catalyst add identity` SHALL copy the backend and the frontend template trees of `iam`, `o-auth` and
-`tools`. It SHALL run the backend `identity` installer (which includes the Tools backend wiring), then
-the frontend `identity` installer (which includes the frontend Tools wiring).
-
-#### Scenario: Identity installs six trees and two installers
-
-- **WHEN** `catalyst add identity` finishes on a clean scaffold
-- **THEN** `backend/src/@{api,app,bridges}/{iam,o-auth,tools}` and `frontend/src/app/domains/admin/apps/{iam,o-auth,tools}` exist
-- **AND** the backend `identity` installer ran once and the frontend `identity` installer ran once, in that order
-
 ### Requirement: `catalyst add tools` SHALL install both halves of tools without identity
 
 `catalyst add tools` SHALL install the backend and the frontend halves of `tools` on an application
-without identity, and SHALL touch no `iam` or `o-auth` path. Measured: no `tools` file, in backend or
-frontend, imports `iam` or `o-auth`.
+without identity, and SHALL touch no `iam` or `o-auth` path. Measured: no `tools` source file under `src/`, in
+backend or frontend, imports `iam` or `o-auth`.
 
 #### Scenario: Tools installs without identity
 
 - **WHEN** `catalyst add tools` runs on an application that has no identity package
-- **THEN** `templates/backend/packages/tools` and `templates/frontend/packages/tools` are copied, the backend `tools` installer and then the frontend `tools` installer run once each
+- **THEN** the `tools` backend and frontend trees are installed and the lockfile lists only `tools`
 - **AND** no `iam` or `o-auth` path is created or changed
 
 ### Requirement: The frontend Identity installer SHALL run the frontend Tools wiring
@@ -747,50 +649,6 @@ keys in `backend/.env`.
 - **WHEN** an application assembled by `catalyst new` and `catalyst add identity` boots with `MAILER_ENABLED=true` and the `MAILER_*` keys set
 - **THEN** the mailer finds `src/i18n/` and the MJML templates, and the application starts
 
-### Requirement: The production-planning package SHALL install on top of identity and carry its own cross-BC adapter
-
-The `production-planning` package SHALL be published by `scripts/packager/backend/production-planning.mjs`
-(`packages/cli/src/templates/backend/packages/production-planning`) and
-`scripts/packager/frontend/production-planning.mjs`
-(`packages/cli/src/templates/frontend/packages/production-planning`). The backend tree SHALL carry
-`@api/production-planning` (the module and the operator-panel websocket gateway),
-`@app/production-planning` (the `production-performance` cube included), `@bridges/production-planning`
-(the operator-account port AND the `IamOperatorAccountReaderAdapter` that reads `iam`, HR-BRIDGES-003 E3),
-`@bridges/providers/production-planning-operator-account-reader.bridge.ts`, the four
-`production_planning_*` procedures, the `0003_create_production_order_header_code_sequence.sql`
-migration, and the optional acceptance tests and Postman collection. The `identity` package SHALL import
-nothing from `production-planning`.
-
-The backend installer SHALL declare `ProductionPlanningModule` in `app.module.ts`; register the adapter
-and its bridge in `BridgesModule` `providers` and export only the port token; add the bridge file to the
-`@bridges/providers/index.ts` barrel; register the bounded context in both Drizzle aggregators with its
-twelve aggregates; declare its three relations to `iamAccount` in `crossBcRelations`, the many-to-many one
-through the pivot included; format the touched files and regenerate the GraphQL typings last. The frontend
-installer SHALL route the bounded context, add its navigation and register its icons. Neither installer
-SHALL check that `identity` is installed: the backend banner SHALL state that the package requires
-`identity` and must be installed after it, and list the steps the app owner still performs (the Drizzle
-migration with `pnpm db:generate`, the activation and run of the SQL through the `tools` run-scripts API,
-the `productionPlanning.operatorAccount.roleId` key-value, and the permissions of the roles).
-
-#### Scenario: The adapter ships with the consumer, not with iam
-
-- **WHEN** the packages are published
-- **THEN** `packages/production-planning/src/@bridges/production-planning/operator-account/adapters/iam-operator-account-reader.adapter.ts` exists
-- **AND** no `.ts` file of the `iam`, `o-auth` or `tools` package trees imports `production-planning`
-
-#### Scenario: Installing on top of identity wires the composition root
-
-- **WHEN** `catalyst add production-planning` runs on a project that already has `identity`
-- **THEN** `BridgesModule.providers` lists `IamOperatorAccountReaderAdapter` and `productionPlanningOperatorAccountReaderBridge`, and `exports` lists `PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER` and no adapter class
-- **AND** `crossBcRelations` declares `account` on two production-planning tables and `accounts` through the pivot on `productionPlanningProductionOrderPosition`
-- **AND** a second run leaves every touched file unchanged
-
-#### Scenario: The banner documents the identity requirement
-
-- **WHEN** the backend `production-planning` installer finishes
-- **THEN** its banner states that the package requires the identity package and names `catalyst add identity`
-- **AND** it lists `pnpm db:generate`, `/tools/migration/run-scripts`, `/tools/procedure/run-scripts`, `productionPlanning.operatorAccount.roleId` and `productionPlanning.access`
-
 ### Requirement: A frontend package SHALL ship the navigation i18n fragment of its bounded contexts
 
 The scaffold prunes `public/i18n/navigation/{en,es}.json` to the keys it references itself, so a
@@ -842,18 +700,18 @@ its `packageFolder` when it has no members, the same set the navigation i18n fra
 business-rule files of that bounded context as a sidecar at
 `packages/cli/src/templates/backend/business-rules/<bc>/<aggregate>.md`, beside the package template
 trees and never inside them. Each file SHALL be identical to
-`cliter/<bc>/business-rules/<aggregate>.md` except that every `### Implementa` section (from that
+`blueprint/<bc>/business-rules/<aggregate>.md` except that every `### Implementa` section (from that
 heading up to the next `## ` or `### ` heading, or the end of the file) is removed, because its
 evidence paths resolve only in aurora-catalyst; the code keeps its `@rule` citations.
 
 - Selection is by directory: a bounded context ships exactly the `*.md` files of its own
-  `cliter/<bc>/business-rules/` directory. The frontmatter `bounded_contexts` of a rule SHALL NOT add
+  `blueprint/<bc>/business-rules/` directory. The frontmatter `bounded_contexts` of a rule SHALL NOT add
   or remove a file.
-- A bounded context without a `cliter/<bc>/business-rules/` directory SHALL produce no sidecar folder.
+- A bounded context without a `blueprint/<bc>/business-rules/` directory SHALL produce no sidecar folder.
 - A bounded context that no catalog package installs SHALL produce no sidecar folder, whatever rule
   files it has.
 - Every publish SHALL replace the sidecar folder of a bounded context, so a rule file deleted from
-  `cliter/` disappears from the mirror.
+  `blueprint/` disappears from the mirror.
 
 The sidecar is a generated mirror an external consumer reads, so it SHALL sit under a template root
 the CLI template drift gate regenerates and compares, and the gate SHALL trigger on a pull request
@@ -864,7 +722,7 @@ that changes only a rule file (HR-ARTIFACTS-001).
 - **WHEN** `node scripts/packager/publish.mjs` runs
 - **THEN** `packages/cli/src/templates/backend/business-rules/` contains the folders `iam`, `o-auth`
   and `tools`
-- **AND** each holds the same file names as `cliter/<bc>/business-rules/`, each identical to its
+- **AND** each holds the same file names as `blueprint/<bc>/business-rules/`, each identical to its
   source once its `### Implementa` sections are removed
 - **AND** no sidecar file contains a `### Implementa` heading
 
@@ -881,12 +739,12 @@ that changes only a rule file (HR-ARTIFACTS-001).
 
 #### Scenario: A deleted rule file leaves the mirror
 
-- **WHEN** a rule file is removed from `cliter/<bc>/business-rules/` and the packager runs again
+- **WHEN** a rule file is removed from `blueprint/<bc>/business-rules/` and the packager runs again
 - **THEN** the sidecar folder of `<bc>` no longer contains that file
 
 #### Scenario: A rule-only pull request triggers the drift gate
 
-- **WHEN** a pull request changes only `cliter/<bc>/business-rules/<aggregate>.md`
+- **WHEN** a pull request changes only `blueprint/<bc>/business-rules/<aggregate>.md`
 - **THEN** the `paths:` filter of `cli-template-drift-check.yml` matches it and the drift check runs
 
 #### Scenario: The mirror stays in sync
@@ -898,14 +756,14 @@ that changes only a rule file (HR-ARTIFACTS-001).
 
 After the halves a package declares have installed, `catalyst add <package>` SHALL copy the sidecar
 of every bounded context of the package (`members`, or `packageFolder` when there are no members) into
-`<monorepo root>/cliter/<bc>/business-rules/`, with the same semantics as the rest of the package copy:
+`<monorepo root>/blueprint/<bc>/business-rules/`, with the same semantics as the rest of the package copy:
 
 - without `--force`, a rule file that already exists in the project is kept and reported as skipped;
 - with `--force`, it is overwritten.
 
 A bounded context with no sidecar folder copies nothing. Then, whether or not any file was copied,
 the command SHALL regenerate the project's business-rules index by running `pnpm br:generate` with
-the monorepo root as its working directory, so `cliter/business-rules-index.json` and
+the monorepo root as its working directory, so `blueprint/business-rules-index.json` and
 `docs/business-rules/INDEX.md` describe exactly the rule files on the project's disk. If a half fails,
 neither the copy nor the regeneration runs. If the regeneration fails, the command fails with that
 error; a re-run converges.
@@ -913,14 +771,14 @@ error; a re-run converges.
 #### Scenario: Adding identity installs its rules and indexes only them
 
 - **WHEN** `catalyst add identity` runs on a project created by `catalyst new`
-- **THEN** `cliter/iam/business-rules/`, `cliter/o-auth/business-rules/` and
-  `cliter/tools/business-rules/` hold the rule files of the identity sidecar
-- **AND** every rule in `cliter/business-rules-index.json` belongs to a file under one of those three
+- **THEN** `blueprint/iam/business-rules/`, `blueprint/o-auth/business-rules/` and
+  `blueprint/tools/business-rules/` hold the rule files of the identity sidecar
+- **AND** every rule in `blueprint/business-rules-index.json` belongs to a file under one of those three
   directories
 
 #### Scenario: An existing rule file is kept without --force
 
-- **WHEN** the project already has `cliter/iam/business-rules/account.md` with local edits and
+- **WHEN** the project already has `blueprint/iam/business-rules/account.md` with local edits and
   `catalyst add identity` runs without `--force`
 - **THEN** that file is byte-identical to its content before the command
 - **AND** the command output counts it among the skipped existing files, as the package halves report
@@ -929,12 +787,12 @@ error; a re-run converges.
 #### Scenario: An existing rule file is overwritten with --force
 
 - **WHEN** the same command runs with `--force`
-- **THEN** `cliter/iam/business-rules/account.md` is byte-identical to the sidecar file
+- **THEN** `blueprint/iam/business-rules/account.md` is byte-identical to the sidecar file
 
 #### Scenario: A package without rules still regenerates the index
 
 - **WHEN** `catalyst add queue-manager` runs
-- **THEN** no file is created under `cliter/queue-manager/business-rules/`
+- **THEN** no file is created under `blueprint/queue-manager/business-rules/`
 - **AND** `pnpm br:generate` runs at the monorepo root
 
 #### Scenario: The regeneration runs at the monorepo root, after both halves
@@ -947,21 +805,21 @@ error; a re-run converges.
 #### Scenario: A failing half installs no rules
 
 - **WHEN** the backend installer of a package throws
-- **THEN** no rule file is copied into `cliter/` and `pnpm br:generate` does not run
+- **THEN** no rule file is copied into `blueprint/` and `pnpm br:generate` does not run
 
 ### Requirement: A package SHALL ship the manual of its bounded contexts
 
 The packager SHALL publish, for every bounded context a catalog package installs (its `members`, or
 its `packageFolder` when it has no members), the manual files of that bounded context as a sidecar at
 `packages/cli/src/templates/backend/manual/<bc>/<lang>/<module>.md`, beside the package template trees and
-never inside them, identical to `cliter/<bc>/manual/<lang>/<module>.md`. A bounded context without a `cliter/<bc>/manual/` directory, or that no catalog
+never inside them, identical to `blueprint/<bc>/manual/<lang>/<module>.md`. A bounded context without a `blueprint/<bc>/manual/` directory, or that no catalog
 package installs, SHALL produce no sidecar folder. Every publish SHALL replace the sidecar folder of a
 bounded context. The sidecar SHALL sit under a template root that the CLI template drift gate
 regenerates and compares (HR-ARTIFACTS-001).
 
 #### Scenario: The identity sidecar carries the manuals of its members
 
-- **WHEN** `node scripts/packager/publish.mjs` runs and `cliter/iam/manual/es/account.md` exists
+- **WHEN** `node scripts/packager/publish.mjs` runs and `blueprint/iam/manual/es/account.md` exists
 - **THEN** `packages/cli/src/templates/backend/manual/iam/es/account.md` is identical to it
 
 #### Scenario: The mirror stays in sync
@@ -972,7 +830,7 @@ regenerates and compares (HR-ARTIFACTS-001).
 ### Requirement: `catalyst add` SHALL install the package's manual
 
 After the halves a package declares have installed, `catalyst add <package>` SHALL copy the manual
-sidecar of every bounded context of the package into `<monorepo root>/cliter/<bc>/manual/`, with the
+sidecar of every bounded context of the package into `<monorepo root>/blueprint/<bc>/manual/`, with the
 same semantics as the business-rules copy: without `--force`, an existing manual file is kept and
 reported as skipped; with `--force`, it is overwritten. A bounded context with no sidecar copies
 nothing. If a half fails, the copy does not run.
@@ -980,61 +838,20 @@ nothing. If a half fails, the copy does not run.
 #### Scenario: Adding identity installs its manuals
 
 - **WHEN** `catalyst add identity` runs on a project created by `catalyst new`
-- **THEN** `cliter/iam/manual/`, `cliter/o-auth/manual/` and `cliter/tools/manual/` hold the files of
+- **THEN** `blueprint/iam/manual/`, `blueprint/o-auth/manual/` and `blueprint/tools/manual/` hold the files of
   the identity manual sidecar, for the bounded contexts that have one
 
 #### Scenario: A customised manual file is kept without --force
 
-- **WHEN** the project already has `cliter/iam/manual/es/account.md` with local edits and
+- **WHEN** the project already has `blueprint/iam/manual/es/account.md` with local edits and
   `catalyst add identity` runs without `--force`
 - **THEN** that file is byte-identical to its content before the command
 - **AND** the command output counts it among the skipped existing files
 
-#### Scenario: The project's release log is never touched
+#### Scenario: A project file the sidecar does not carry is never touched
 
-- **WHEN** the project has `cliter/iam/manual/es/releases.md` and `catalyst add identity --force` runs
+- **WHEN** the project has `blueprint/iam/manual/es/notes.md`, which the sidecar does not carry, and `catalyst add identity --force` runs
 - **THEN** that file is byte-identical to its content before the command
-
-### Requirement: A supplier-portal package SHALL declare its prerequisites in its banner and the CLI SHALL NOT check them
-
-Each backend installer of `common`, `storage-account`, `fiscal`, `automation`, `sap-integration` and
-`business-partner-portal` SHALL return a banner that names, as `catalyst add <package>` commands, the
-packages that must be installed with it, in install order. The prerequisites SHALL be:
-
-| Package | Prerequisites, in install order |
-| --- | --- |
-| `common` | `identity` |
-| `storage-account` | `identity` |
-| `automation` | `identity` |
-| `fiscal` | `identity`, `common` |
-| `sap-integration` | `identity`, `queue-manager` |
-| `business-partner-portal` | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
-
-`queue-manager` is a prerequisite of `sap-integration` and `business-partner-portal` because it owns the
-only global queue connection both bounded contexts register their queues against (`queue-connection`).
-It is the one prerequisite whose position is free: the banners of `sap-integration` and
-`business-partner-portal` SHALL state that `queue-manager` may be installed before or after them, and
-that without it the backend fails at boot because their workers have no connection.
-No installer SHALL inspect the project to detect whether a prerequisite is installed, and none SHALL
-skip a step because a prerequisite is missing: a missing prerequisite surfaces as a compile error of the
-project, or, for `queue-manager`, as a boot error of the backend.
-
-#### Scenario: The portal banner lists every prerequisite in order
-
-- **WHEN** the backend `business-partner-portal` installer finishes
-- **THEN** its banner names `catalyst add identity`, `catalyst add queue-manager`, `catalyst add common`, `catalyst add storage-account`, `catalyst add automation`, `catalyst add fiscal` and `catalyst add sap-integration`, in that order
-- **AND** it states that `queue-manager` may be installed before or after it
-
-#### Scenario: The sap-integration banner frees the position of queue-manager
-
-- **WHEN** the backend `sap-integration` installer finishes
-- **THEN** its banner names `catalyst add identity` and `catalyst add queue-manager`, and states that `queue-manager` may be installed before or after it and that without it the backend fails at boot
-
-#### Scenario: An installer does not probe for its prerequisites
-
-- **WHEN** `catalyst add fiscal` runs on a project that has `identity` but not `common`
-- **THEN** the installer performs every wiring step and prints its banner
-- **AND** it neither fails nor skips a step on account of the missing `common`
 
 ### Requirement: Each supplier-portal package SHALL ship its bounded context and wire it into the composition roots
 
@@ -1126,15 +943,15 @@ and no file of the `common` package tree SHALL import `@bridges/fiscal`.
 The `business-partner-portal` backend package SHALL carry
 `src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql` and the
 procedure directories `src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number`
-and `src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number`. The
-installer SHALL NOT run or activate them. Its banner SHALL tell the operator, once the tables of the
-Drizzle migration exist, to activate each record and run it through
-`POST /tools/migration/run-scripts` (the migration) and `POST /tools/procedure/run-scripts` (the two
-procedures), naming all three, and SHALL state that without them every purchase invoice insert fails.
+and `src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number`,
+inside its manifest copy paths. The CLI SHALL NOT run or activate them. The post-merge banner SHALL name
+them through the generic scripts line computed from the copy paths of the installed manifests (the
+`bc-package-installation` banner requirement): the three SQL objects, the step to activate each record,
+and `POST /tools/migration/run-scripts` and `POST /tools/procedure/run-scripts`. The package SHALL have no
+banner text of its own.
 
 The package SHALL ship `@config/business-partner-portal/business-partner-portal.providers.ts` as the
-reference holds it: the archiver and sender ports bound to their empty implementations, importing no
-`iag7` code.
+reference holds it: the archiver and sender ports bound to their empty implementations.
 
 #### Scenario: The SQL travels with the package
 
@@ -1144,9 +961,9 @@ reference holds it: the archiver and sender ports bound to their empty implement
 
 #### Scenario: The banner names the three SQL objects
 
-- **WHEN** the backend `business-partner-portal` installer finishes
-- **THEN** its banner names `0005_create_purchase_invoice_header_invoice_number_sequence`, `business_partner_portal_set_purchase_invoice_header_invoice_number` and `business_partner_portal_trg_set_purchase_invoice_header_invoice_number`, together with `/tools/migration/run-scripts` and `/tools/procedure/run-scripts`
-- **AND** it states that without them every purchase invoice insert fails
+- **WHEN** `catalyst add business-partner-portal` merges without conflict
+- **THEN** the banner names `0005_create_purchase_invoice_header_invoice_number_sequence`, `business_partner_portal_set_purchase_invoice_header_invoice_number` and `business_partner_portal_trg_set_purchase_invoice_header_invoice_number`, together with `/tools/migration/run-scripts` and `/tools/procedure/run-scripts`
+- **AND** the text comes from the generic scripts line, not from a package-specific message
 
 ### Requirement: The legacy common installer SHALL be replaced
 
@@ -1307,3 +1124,59 @@ ship its registry providers exactly as the reference backend holds them, with no
 
 - **WHEN** the packager publishes the `queue-manager` package
 - **THEN** its `@app/queue-manager/queue-registry.providers.ts` is byte-identical to the reference backend's and imports no `@config/bullmq` file
+
+### Requirement: `catalyst add identity` SHALL install iam and o-auth and require tools
+
+One `catalyst add identity` SHALL install the backend and the frontend trees of `iam` and `o-auth`
+from the `identity` manifest, and SHALL install `tools` as a requirement in the same merge when the
+lockfile does not list it.
+
+#### Scenario: Identity installs six trees in one merge
+
+- **WHEN** `catalyst add identity` finishes on a clean scaffold
+- **THEN** `backend/src/@{api,app,bridges}/{iam,o-auth,tools}` and
+  `frontend/src/app/domains/admin/apps/{iam,o-auth,tools}` exist
+- **AND** the lockfile lists `identity` and `tools`
+
+### Requirement: The render SHALL install the module definitions of every rendered package
+
+`catalyst add` and `catalyst upgrade` SHALL copy the module-definitions sidecar of every bounded context a rendered package owns into `blueprint/<bc>/` of the rendering, byte-identical, so the files reach the project through the vendor-branch merge. A package outside the rendered set SHALL copy nothing. A framework solution SHALL be read from its own fetched clone, never from the CLI templates.
+
+#### Scenario: The identity module definitions land at the bounded-context root
+
+- **WHEN** the project renders the package set `identity`, `tools`
+- **THEN** the rendering holds `blueprint/iam/account.module.yaml` and `blueprint/tools/key-value.module.yaml`, each byte-identical to the sidecar file
+- **AND** no `*.module.yaml` sits under a `module-definitions/` folder of the rendering
+
+#### Scenario: Only the rendered packages install module definitions
+
+- **WHEN** the project renders the package set `tools` alone
+- **THEN** the rendering holds `blueprint/tools/key-value.module.yaml`
+- **AND** the rendering holds no `blueprint/iam/` folder
+
+#### Scenario: A framework solution installs the module definitions of its own clone
+
+- **WHEN** the project renders a framework solution fetched into its own clone, whose sidecar carries `<bc>/<module>.module.yaml`
+- **THEN** the rendering holds `blueprint/<bc>/<module>.module.yaml` with the bytes of the clone's file
+- **AND** nothing is read from `module-definitions/` of the CLI templates for that package
+
+#### Scenario: A project edit to a shipped module definition survives the upgrade
+
+- **WHEN** the project has edited `blueprint/iam/account.module.yaml` and `catalyst upgrade` renders a sidecar that did not change that file
+- **THEN** after the merge the file keeps the project's edit, as any package file does
+
+### Requirement: `catalyst generate` SHALL resolve a relation to a bounded context of an installed package
+
+In a project whose rendered packages own the target bounded context, generating a project module whose `relationship.modulePath` names a module of that package SHALL succeed, reading the target's module definition installed by the render. A `relationship.modulePath` whose target YAML is absent from `blueprint/` SHALL keep failing before anything is written, with the existing "does not name an existing schema" error.
+
+#### Scenario: A project module relates many-to-one to iam/account
+
+- **GIVEN** a project rendered with `identity` and `tools`, with no `*.module.yaml` copied by hand
+- **WHEN** the developer generates the backend and the frontend of a project module that declares a many-to-one relation with `modulePath: iam/account`
+- **THEN** generation finishes without error
+
+#### Scenario: A missing project target still fails
+
+- **GIVEN** a project rendered with `identity` and `tools`
+- **WHEN** the developer generates a project module whose relation declares `modulePath: sales/customer` and `blueprint/sales/customer.module.yaml` does not exist
+- **THEN** generation fails with `relationship.modulePath "sales/customer" does not name an existing schema`, naming the expected file

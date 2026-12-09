@@ -69,11 +69,11 @@ These artifacts change the shape of `packages/cli`. Approving this proposal is t
 
 ## Business rules affected
 
-None. The change touches only `packages/cli` (the generator/CLI tooling). No bounded context of the business-rules catalog (`cliter/business-rules-index.json`: automation, business-partner-portal, common, dashboard, hub, iam, lacrem, o-auth, production-planning, reporting, sap-integration, tools) is involved, and no new rule is created.
+None. The change touches only `packages/cli` (the generator/CLI tooling). No bounded context of the business-rules catalog (`blueprint/business-rules-index.json`: automation, business-partner-portal, common, dashboard, hub, iam, lacrem, o-auth, production-planning, reporting, sap-integration, tools) is involved, and no new rule is created.
 
 ## Harness rules applicable
 
-None. No active rule in `cliter/harness-rules-index.json` has a `byPath` pattern that matches `packages/cli/**`. The patterns cover `backend/src/**`, `frontend/src/**`, `docs/{business,harness}-rules/README.md`, `scripts/packager/**` and `scripts/rebuild-core-packages.sh`. `HR-PORTS-001` (keyword "ports") governs `backend/src/@aurora/**` and `frontend/src/@aurora/**` only. The mirror regeneration of the edited skill is produced by `scripts/packager/**` and does not edit that path, so `HR-ARTIFACTS-001` is honored (COMPLY: the mirror is regenerated, never hand-edited).
+None. No active rule in `blueprint/harness-rules-index.json` has a `byPath` pattern that matches `packages/cli/**`. The patterns cover `backend/src/**`, `frontend/src/**`, `docs/{business,harness}-rules/README.md`, `scripts/packager/**` and `scripts/rebuild-core-packages.sh`. `HR-PORTS-001` (keyword "ports") governs `backend/src/@aurora/**` and `frontend/src/@aurora/**` only. The mirror regeneration of the edited skill is produced by `scripts/packager/**` and does not edit that path, so `HR-ARTIFACTS-001` is honored (COMPLY: the mirror is regenerated, never hand-edited).
 
 ## Impact
 

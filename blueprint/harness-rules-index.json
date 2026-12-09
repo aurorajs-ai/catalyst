@@ -1,0 +1,1338 @@
+{
+  "generatedAt": "2026-12-04T10:24:29.288Z",
+  "totalFiles": 12,
+  "totalRules": 19,
+  "activeRules": 12,
+  "derogatedRules": 7,
+  "proposedRules": 0,
+  "byId": {
+    "HR-BARRELS-001": {
+      "id": "HR-BARRELS-001",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
+      "filePath": "blueprint/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
+      "state": "derogated",
+      "severity": "informational",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BARRELS-003": {
+      "id": "HR-BARRELS-003",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
+      "filePath": "blueprint/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
+      "state": "derogated",
+      "severity": "informational",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BARRELS-004": {
+      "id": "HR-BARRELS-004",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
+      "filePath": "blueprint/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
+      "state": "derogated",
+      "severity": "informational",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BARRELS-005": {
+      "id": "HR-BARRELS-005",
+      "title": "Importar activos por barrel (módulo o sub-barrel público), no por deep-path",
+      "filePath": "blueprint/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BARRELS-002": {
+      "id": "HR-BARRELS-002",
+      "title": "@bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel",
+      "filePath": "blueprint/harness-rules/barrels.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**",
+        "backend/src/@bridges/**",
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**",
+        "frontend/src/app/domains/admin/apps/**"
+      ],
+      "keywords": [
+        "barrel",
+        "barrel import",
+        "import por barrel",
+        "sub-barrel",
+        "deep import",
+        "deep-path import",
+        "import profundo",
+        "index.ts",
+        "public module surface",
+        "superficie pública del módulo",
+        "module encapsulation",
+        "encapsulamiento de módulo",
+        "apps frontend",
+        "bridges barrel",
+        "superficie de consumo",
+        "consumer surface",
+        "wiring surface",
+        "superficie de wiring",
+        "adapters sub-barrel",
+        "code splitting",
+        "code-splitting",
+        "chunk boundary",
+        "límite de chunk",
+        "lazy route",
+        "ruta lazy"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-18"
+    },
+    "HR-BRIDGES-001": {
+      "id": "HR-BRIDGES-001",
+      "title": "Cross-BC ports y adapters viven en @bridges/",
+      "filePath": "blueprint/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "HR-BRIDGES-002": {
+      "id": "HR-BRIDGES-002",
+      "title": "Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas",
+      "filePath": "blueprint/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "HR-BRIDGES-003": {
+      "id": "HR-BRIDGES-003",
+      "title": "Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional",
+      "filePath": "blueprint/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "HR-BRIDGES-004": {
+      "id": "HR-BRIDGES-004",
+      "title": "Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas en dos puntos de ensamblado y adaptador del lado del paquete opcional",
+      "filePath": "blueprint/harness-rules/bridges.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@bridges/**",
+        "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+        "backend/src/project.composition.ts",
+        "backend/src/@app/**/domain/**/*.field-schema.ts",
+        "backend/src/@app/**/infrastructure/drizzle/*.schema.ts"
+      ],
+      "keywords": [
+        "cross-bc",
+        "cross-bounded-context",
+        "puente entre bounded contexts",
+        "port",
+        "adapter",
+        "adaptador",
+        "bridges",
+        "dependency inversion entre BCs",
+        "app no importa otro app",
+        "crossBcRelations",
+        "aurora-drizzle-schema",
+        "projectCrossBcRelations",
+        "project.composition"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-03"
+    },
+    "HR-MODES-001": {
+      "id": "HR-MODES-001",
+      "title": "Solution mode = YAGNI sobre el campo afectado",
+      "filePath": "blueprint/harness-rules/dev-modes.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "frontend/src/app/**"
+      ],
+      "keywords": [
+        "solution mode",
+        "modo solución",
+        "framework mode",
+        "modo framework",
+        "yagni",
+        "fix targeted",
+        "parche específico",
+        "loop defensivo",
+        "defensive workaround",
+        "catalyst-dev-mode"
+      ],
+      "state": "derogated",
+      "severity": "informational",
+      "last_updated": "2026-05-28"
+    },
+    "HR-DOCS-001": {
+      "id": "HR-DOCS-001",
+      "title": "Sin plantilla de regla en el README de orientación",
+      "filePath": "blueprint/harness-rules/docs-location.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "docs/business-rules/README.md",
+        "docs/harness-rules/README.md"
+      ],
+      "keywords": [
+        "documentación de reglas",
+        "rules documentation",
+        "formato de regla",
+        "rule format",
+        "docs location",
+        "duplicación"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-10",
+      "detect": {
+        "pattern": "### Enunciado",
+        "message": "HR-DOCS-001 (blocking): el README de orientación de un catálogo de reglas no reproduce la plantilla de regla. El formato de regla vive en `.claude/skills/<catálogo>-guard/references/format.md` — edítalo ahí y enlaza desde el README, no lo pegues aquí."
+      }
+    },
+    "HR-ARTIFACTS-001": {
+      "id": "HR-ARTIFACTS-001",
+      "title": "Un artefacto generado no se versiona sin puerta de deriva",
+      "filePath": "blueprint/harness-rules/generated-artifacts.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "scripts/packager/**",
+        "scripts/rebuild-core-packages.sh"
+      ],
+      "keywords": [
+        "artefacto generado",
+        "generated artifact",
+        "salida compilada",
+        "compiled output",
+        "dist versionado",
+        "tracked dist",
+        "puerta de deriva",
+        "drift gate",
+        "espejo del packager",
+        "packager mirror",
+        "prepare on install"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-16"
+    },
+    "HR-CODEGEN-001": {
+      "id": "HR-CODEGEN-001",
+      "title": "Generated files son editables; .origin reconcilia",
+      "filePath": "blueprint/harness-rules/generated-code.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "backend/src/@api/**",
+        "frontend/src/app/**"
+      ],
+      "keywords": [
+        "archivo generado editable",
+        "generated file editable",
+        "aurora-catalyst-generated",
+        "origin reconciliation",
+        "reconciliación origin",
+        "three-way merge",
+        "content-hash",
+        "catalyst generate force",
+        "aurora infraestructura compartida"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-MODGRAPH-001": {
+      "id": "HR-MODGRAPH-001",
+      "title": "`AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA",
+      "filePath": "blueprint/harness-rules/module-graph.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/*.module.ts",
+        "backend/src/@config/authentication/*.ts"
+      ],
+      "keywords": [
+        "leaf module",
+        "módulo hoja",
+        "circular dependency",
+        "dependencia circular",
+        "authentication module",
+        "aurora decorators",
+        "auth decorator",
+        "guards barrel",
+        "authentication composition",
+        "punto de composición de autenticación",
+        "module imports cycle",
+        "Auth is not a function",
+        "schedule module placement"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-11-02"
+    },
+    "HR-MODULES-001": {
+      "id": "HR-MODULES-001",
+      "title": "Shadow Module Antipattern",
+      "filePath": "blueprint/harness-rules/modules.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**/*.module.ts"
+      ],
+      "keywords": [
+        "shadow module",
+        "módulo paralelo",
+        "aurora-catalyst-generated",
+        "archivo generado editable",
+        "generated file editable",
+        "origin reconciliation",
+        "three-way merge",
+        "barrel-and-spread",
+        "registro de flow",
+        "flow registration",
+        "architecture-checkpoint"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-29"
+    },
+    "HR-PERSISTENCE-001": {
+      "id": "HR-PERSISTENCE-001",
+      "title": "El delta de persistencia se computa con `Obj.diffAtomic`, nunca con `Obj.diff`",
+      "filePath": "blueprint/harness-rules/persistence-integrity.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**"
+      ],
+      "keywords": [
+        "Obj.diffAtomic",
+        "Obj.diff",
+        "update payload",
+        "persistence delta",
+        "dataToUpdate",
+        "diff atómico",
+        "array sparse",
+        "jsonb parcial",
+        "atomic-update-payload-diff"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-07-31"
+    },
+    "HR-PORTS-001": {
+      "id": "HR-PORTS-001",
+      "title": "Default a ports/adapters para deps cross-layer @aurora ↔ app",
+      "filePath": "blueprint/harness-rules/ports-adapters.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@aurora/**",
+        "frontend/src/@aurora/**"
+      ],
+      "keywords": [
+        "port",
+        "adapter",
+        "adaptador",
+        "dependency inversion",
+        "inversión de dependencias",
+        "cross-layer",
+        "aurora provider",
+        "useClass provider",
+        "framework necesita app",
+        "current account service"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28"
+    },
+    "HR-FLOWS-001": {
+      "id": "HR-FLOWS-001",
+      "title": "Los flujos hand-written siguen barrel-and-spread + un único composite handler",
+      "filePath": "blueprint/harness-rules/protocol-flows.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@api/**",
+        "backend/src/@app/**"
+      ],
+      "keywords": [
+        "protocol flow",
+        "flow handcrafted",
+        "flujo hecho a mano",
+        "hand-written flow",
+        "barrel-and-spread",
+        "composite handler",
+        "handler compuesto",
+        "dispatch por transporte",
+        "controller resolver dispatch",
+        "oauth token issuance",
+        "jwks",
+        "webhook"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-29"
+    },
+    "HR-ACL-001": {
+      "id": "HR-ACL-001",
+      "title": "Sin ACLs fake via as unknown as double cast",
+      "filePath": "blueprint/harness-rules/types-acl.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "backend/src/@app/**",
+        "backend/src/@bridges/**"
+      ],
+      "keywords": [
+        "acl",
+        "anti-corruption layer",
+        "double cast",
+        "as unknown as",
+        "tipo canónico",
+        "canonical type",
+        "api graphql",
+        "narrowing local",
+        "localized assertion",
+        "zod class-validator",
+        "validación runtime"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-05-28",
+      "detect": {
+        "pattern": "as unknown as",
+        "message": "HR-ACL-001 (blocking): double cast prohibido. Importa el tipo canónico del aggregate desde `@api/graphql` o construye un ACL real con zod/class-validator (validación runtime); nunca un `as ... as` que silencia a TypeScript sin validar nada. Para estrechar un `JSON: any` usa una assertion LOCALIZADA en el punto de uso, no una interface `Raw*` alcanzada por double cast."
+      }
+    }
+  },
+  "byBoundedContext": {},
+  "byAggregate": {},
+  "byKeyword": {
+    "barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "barrel import": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "import por barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "sub-barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "deep import": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "deep-path import": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "import profundo": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "index.ts": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "public module surface": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "superficie pública del módulo": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "module encapsulation": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "encapsulamiento de módulo": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "apps frontend": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "bridges barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "superficie de consumo": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "consumer surface": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "wiring surface": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "superficie de wiring": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "adapters sub-barrel": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "code splitting": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "code-splitting": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "chunk boundary": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "límite de chunk": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "lazy route": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "ruta lazy": [
+      "HR-BARRELS-001",
+      "HR-BARRELS-003",
+      "HR-BARRELS-004",
+      "HR-BARRELS-005",
+      "HR-BARRELS-002"
+    ],
+    "cross-bc": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "cross-bounded-context": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "puente entre bounded contexts": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "port": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
+      "HR-PORTS-001"
+    ],
+    "adapter": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
+      "HR-PORTS-001"
+    ],
+    "adaptador": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004",
+      "HR-PORTS-001"
+    ],
+    "bridges": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "dependency inversion entre bcs": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "app no importa otro app": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "crossbcrelations": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "aurora-drizzle-schema": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "projectcrossbcrelations": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "project.composition": [
+      "HR-BRIDGES-001",
+      "HR-BRIDGES-002",
+      "HR-BRIDGES-003",
+      "HR-BRIDGES-004"
+    ],
+    "solution mode": [
+      "HR-MODES-001"
+    ],
+    "modo solución": [
+      "HR-MODES-001"
+    ],
+    "framework mode": [
+      "HR-MODES-001"
+    ],
+    "modo framework": [
+      "HR-MODES-001"
+    ],
+    "yagni": [
+      "HR-MODES-001"
+    ],
+    "fix targeted": [
+      "HR-MODES-001"
+    ],
+    "parche específico": [
+      "HR-MODES-001"
+    ],
+    "loop defensivo": [
+      "HR-MODES-001"
+    ],
+    "defensive workaround": [
+      "HR-MODES-001"
+    ],
+    "catalyst-dev-mode": [
+      "HR-MODES-001"
+    ],
+    "documentación de reglas": [
+      "HR-DOCS-001"
+    ],
+    "rules documentation": [
+      "HR-DOCS-001"
+    ],
+    "formato de regla": [
+      "HR-DOCS-001"
+    ],
+    "rule format": [
+      "HR-DOCS-001"
+    ],
+    "docs location": [
+      "HR-DOCS-001"
+    ],
+    "duplicación": [
+      "HR-DOCS-001"
+    ],
+    "artefacto generado": [
+      "HR-ARTIFACTS-001"
+    ],
+    "generated artifact": [
+      "HR-ARTIFACTS-001"
+    ],
+    "salida compilada": [
+      "HR-ARTIFACTS-001"
+    ],
+    "compiled output": [
+      "HR-ARTIFACTS-001"
+    ],
+    "dist versionado": [
+      "HR-ARTIFACTS-001"
+    ],
+    "tracked dist": [
+      "HR-ARTIFACTS-001"
+    ],
+    "puerta de deriva": [
+      "HR-ARTIFACTS-001"
+    ],
+    "drift gate": [
+      "HR-ARTIFACTS-001"
+    ],
+    "espejo del packager": [
+      "HR-ARTIFACTS-001"
+    ],
+    "packager mirror": [
+      "HR-ARTIFACTS-001"
+    ],
+    "prepare on install": [
+      "HR-ARTIFACTS-001"
+    ],
+    "archivo generado editable": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "generated file editable": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "aurora-catalyst-generated": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "origin reconciliation": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "reconciliación origin": [
+      "HR-CODEGEN-001"
+    ],
+    "three-way merge": [
+      "HR-CODEGEN-001",
+      "HR-MODULES-001"
+    ],
+    "content-hash": [
+      "HR-CODEGEN-001"
+    ],
+    "catalyst generate force": [
+      "HR-CODEGEN-001"
+    ],
+    "aurora infraestructura compartida": [
+      "HR-CODEGEN-001"
+    ],
+    "leaf module": [
+      "HR-MODGRAPH-001"
+    ],
+    "módulo hoja": [
+      "HR-MODGRAPH-001"
+    ],
+    "circular dependency": [
+      "HR-MODGRAPH-001"
+    ],
+    "dependencia circular": [
+      "HR-MODGRAPH-001"
+    ],
+    "authentication module": [
+      "HR-MODGRAPH-001"
+    ],
+    "aurora decorators": [
+      "HR-MODGRAPH-001"
+    ],
+    "auth decorator": [
+      "HR-MODGRAPH-001"
+    ],
+    "guards barrel": [
+      "HR-MODGRAPH-001"
+    ],
+    "authentication composition": [
+      "HR-MODGRAPH-001"
+    ],
+    "punto de composición de autenticación": [
+      "HR-MODGRAPH-001"
+    ],
+    "module imports cycle": [
+      "HR-MODGRAPH-001"
+    ],
+    "auth is not a function": [
+      "HR-MODGRAPH-001"
+    ],
+    "schedule module placement": [
+      "HR-MODGRAPH-001"
+    ],
+    "shadow module": [
+      "HR-MODULES-001"
+    ],
+    "módulo paralelo": [
+      "HR-MODULES-001"
+    ],
+    "barrel-and-spread": [
+      "HR-MODULES-001",
+      "HR-FLOWS-001"
+    ],
+    "registro de flow": [
+      "HR-MODULES-001"
+    ],
+    "flow registration": [
+      "HR-MODULES-001"
+    ],
+    "architecture-checkpoint": [
+      "HR-MODULES-001"
+    ],
+    "obj.diffatomic": [
+      "HR-PERSISTENCE-001"
+    ],
+    "obj.diff": [
+      "HR-PERSISTENCE-001"
+    ],
+    "update payload": [
+      "HR-PERSISTENCE-001"
+    ],
+    "persistence delta": [
+      "HR-PERSISTENCE-001"
+    ],
+    "datatoupdate": [
+      "HR-PERSISTENCE-001"
+    ],
+    "diff atómico": [
+      "HR-PERSISTENCE-001"
+    ],
+    "array sparse": [
+      "HR-PERSISTENCE-001"
+    ],
+    "jsonb parcial": [
+      "HR-PERSISTENCE-001"
+    ],
+    "atomic-update-payload-diff": [
+      "HR-PERSISTENCE-001"
+    ],
+    "dependency inversion": [
+      "HR-PORTS-001"
+    ],
+    "inversión de dependencias": [
+      "HR-PORTS-001"
+    ],
+    "cross-layer": [
+      "HR-PORTS-001"
+    ],
+    "aurora provider": [
+      "HR-PORTS-001"
+    ],
+    "useclass provider": [
+      "HR-PORTS-001"
+    ],
+    "framework necesita app": [
+      "HR-PORTS-001"
+    ],
+    "current account service": [
+      "HR-PORTS-001"
+    ],
+    "protocol flow": [
+      "HR-FLOWS-001"
+    ],
+    "flow handcrafted": [
+      "HR-FLOWS-001"
+    ],
+    "flujo hecho a mano": [
+      "HR-FLOWS-001"
+    ],
+    "hand-written flow": [
+      "HR-FLOWS-001"
+    ],
+    "composite handler": [
+      "HR-FLOWS-001"
+    ],
+    "handler compuesto": [
+      "HR-FLOWS-001"
+    ],
+    "dispatch por transporte": [
+      "HR-FLOWS-001"
+    ],
+    "controller resolver dispatch": [
+      "HR-FLOWS-001"
+    ],
+    "oauth token issuance": [
+      "HR-FLOWS-001"
+    ],
+    "jwks": [
+      "HR-FLOWS-001"
+    ],
+    "webhook": [
+      "HR-FLOWS-001"
+    ],
+    "acl": [
+      "HR-ACL-001"
+    ],
+    "anti-corruption layer": [
+      "HR-ACL-001"
+    ],
+    "double cast": [
+      "HR-ACL-001"
+    ],
+    "as unknown as": [
+      "HR-ACL-001"
+    ],
+    "tipo canónico": [
+      "HR-ACL-001"
+    ],
+    "canonical type": [
+      "HR-ACL-001"
+    ],
+    "api graphql": [
+      "HR-ACL-001"
+    ],
+    "narrowing local": [
+      "HR-ACL-001"
+    ],
+    "localized assertion": [
+      "HR-ACL-001"
+    ],
+    "zod class-validator": [
+      "HR-ACL-001"
+    ],
+    "validación runtime": [
+      "HR-ACL-001"
+    ]
+  },
+  "byPath": [
+    {
+      "pattern": "backend/src/@api/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002",
+        "HR-CODEGEN-001",
+        "HR-FLOWS-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002",
+        "HR-MODES-001",
+        "HR-CODEGEN-001",
+        "HR-PERSISTENCE-001",
+        "HR-FLOWS-001",
+        "HR-ACL-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002",
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004",
+        "HR-ACL-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002",
+        "HR-PORTS-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002",
+        "HR-PORTS-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/**",
+      "ruleIds": [
+        "HR-BARRELS-001",
+        "HR-BARRELS-003",
+        "HR-BARRELS-004",
+        "HR-BARRELS-005",
+        "HR-BARRELS-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@config/drizzle/aurora-drizzle-schema.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/project.composition.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**/domain/**/*.field-schema.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/**/infrastructure/drizzle/*.schema.ts",
+      "ruleIds": [
+        "HR-BRIDGES-001",
+        "HR-BRIDGES-002",
+        "HR-BRIDGES-003",
+        "HR-BRIDGES-004"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/**",
+      "ruleIds": [
+        "HR-MODES-001",
+        "HR-CODEGEN-001"
+      ]
+    },
+    {
+      "pattern": "docs/business-rules/README.md",
+      "ruleIds": [
+        "HR-DOCS-001"
+      ]
+    },
+    {
+      "pattern": "docs/harness-rules/README.md",
+      "ruleIds": [
+        "HR-DOCS-001"
+      ]
+    },
+    {
+      "pattern": "scripts/packager/**",
+      "ruleIds": [
+        "HR-ARTIFACTS-001"
+      ]
+    },
+    {
+      "pattern": "scripts/rebuild-core-packages.sh",
+      "ruleIds": [
+        "HR-ARTIFACTS-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/authentication/*.module.ts",
+      "ruleIds": [
+        "HR-MODGRAPH-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@config/authentication/*.ts",
+      "ruleIds": [
+        "HR-MODGRAPH-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/**/*.module.ts",
+      "ruleIds": [
+        "HR-MODULES-001"
+      ]
+    }
+  ]
+}

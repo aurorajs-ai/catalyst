@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { ToolsPaginateMailboxesService } from '@app/tools/mailbox/application/paginate/tools-paginate-mailboxes.service.js';

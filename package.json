@@ -2,7 +2,7 @@
   "name": "aurora-catalyst",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "bash scripts/worktree-link.sh && pnpm manual:compile && tsx scripts/dev.ts",
     "core:dev": "pnpm --filter @aurorajs.dev/core-back start:dev",
@@ -41,6 +41,7 @@
     "backlog:dispatch": "tsx scripts/backlog/dispatch.ts",
     "backlog:watch": "tsx scripts/backlog/watch.ts",
     "backlog:graph": "tsx scripts/backlog/graph-cli.ts",
+    "backlog:daemon": "tsx scripts/backlog/daemon.ts",
     "test:packager": "node --test \"scripts/packager/**/*.test.mjs\"",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
@@ -64,7 +65,9 @@
     "release:core-front": "tsx scripts/release-core-front.ts",
     "release:cli": "tsx scripts/release-cli.ts",
     "test:release-helpers": "node --import tsx --test \"scripts/release-helpers.test.ts\"",
-    "test:dev-ports": "node --import tsx --test \"scripts/dev-ports.test.ts\""
+    "test:dev-ports": "node --import tsx --test \"scripts/dev-ports.test.ts\"",
+    "test:worktree": "node --import tsx --test \"scripts/worktree/**/*.test.ts\"",
+    "worktree:prune": "tsx scripts/worktree/prune.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",

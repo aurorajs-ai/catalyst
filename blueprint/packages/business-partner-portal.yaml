@@ -1,0 +1,131 @@
+name: business-partner-portal
+label: Business Partner Portal
+kind: framework-solution
+repository: git@github.com:aurorajs-ai/business-partner-portal.git
+requires:
+  - identity
+  - queue-manager
+  - common
+  - storage-account
+  - automation
+  - fiscal
+  - sap-integration
+env:
+  ANTHROPIC_API_KEY: null
+backend:
+  modules: [business-partner-portal]
+  aggregates:
+    business-partner-portal:
+      - business-partner
+      - business-partner-legal-entity
+      - extraction-field
+      - extraction-template-field
+      - { customFields: true, name: legal-entity }
+      - legal-entity-contact
+      - legal-entity-extraction-field
+      - partner-address
+      - partner-contact
+      - partner-extraction-field
+      - partner-payment-method
+      - payment-method
+      - { customFields: true, name: purchase-invoice-header }
+      - { customFields: true, name: purchase-invoice-position }
+      - purchase-invoice-position-tax
+      - purchase-invoice-tax-breakdown
+      - purchase-invoice-trace
+      - supplier-document
+  relations:
+    businessPartnerPortalBusinessPartner:
+      purchasesFiscalPosition: { one: fiscalPosition, from: purchasesFiscalPositionId, to: id }
+      tenant: { one: iamTenant, from: tenantId, to: id }
+    businessPartnerPortalLegalEntity:
+      administrativeAreaLevel1: { one: commonAdministrativeAreaLevel1, from: administrativeAreaLevel1Id, to: id }
+      administrativeAreaLevel2: { one: commonAdministrativeAreaLevel2, from: administrativeAreaLevel2Id, to: id }
+      administrativeAreaLevel3: { one: commonAdministrativeAreaLevel3, from: administrativeAreaLevel3Id, to: id }
+      country: { one: commonCountry, from: countryId, to: id }
+      mailbox: { one: toolsMailbox, from: mailboxId, to: id }
+      archiveFileStorage: { one: toolsFileStorage, from: archiveFileStorageId, to: id }
+    businessPartnerPortalLegalEntityContact:
+      lang: { one: commonLang, from: langId, to: id }
+    businessPartnerPortalPartnerAddress:
+      administrativeAreaLevel1: { one: commonAdministrativeAreaLevel1, from: administrativeAreaLevel1Id, to: id }
+      administrativeAreaLevel2: { one: commonAdministrativeAreaLevel2, from: administrativeAreaLevel2Id, to: id }
+      administrativeAreaLevel3: { one: commonAdministrativeAreaLevel3, from: administrativeAreaLevel3Id, to: id }
+      country: { one: commonCountry, from: countryId, to: id }
+      tenant: { one: iamTenant, from: tenantId, to: id }
+    businessPartnerPortalPartnerContact:
+      account: { one: iamAccount, from: accountId, to: id }
+      tenant: { one: iamTenant, from: tenantId, to: id }
+    businessPartnerPortalPurchaseInvoiceHeader:
+      fiscalPosition: { one: fiscalPosition, from: fiscalPositionId, to: id }
+      state: { one: automationStateMachineState, from: stateId, to: id }
+      erpStatus: { one: automationStateMachineState, from: erpStatusId, to: id }
+      stateHistories: { many: automationStateMachineHistory, from: id, to: itemId }
+    businessPartnerPortalPurchaseInvoicePositionTax:
+      tax: { one: fiscalTax, from: taxId, to: id }
+    businessPartnerPortalPurchaseInvoiceTaxBreakdown:
+      tax: { one: fiscalTax, from: taxId, to: id }
+    businessPartnerPortalPurchaseInvoiceTrace:
+      account: { one: iamAccount, from: accountId, to: id }
+    businessPartnerPortalSupplierDocument:
+      tenant: { one: iamTenant, from: tenantId, to: id }
+  bridges:
+    imports: [common, fiscal, sap-integration]
+    providers:
+      - name: business-partner-portal-country-reader
+        token:
+          name: BUSINESS_PARTNER_PORTAL_COUNTRY_READER
+          from: '@bridges/business-partner-portal/country/index.js'
+        adapter:
+          name: CommonCountryReaderAdapter
+          from: '@bridges/business-partner-portal/country/adapters/index.js'
+      - name: business-partner-portal-purchase-tax-reader
+        token:
+          name: BUSINESS_PARTNER_PORTAL_PURCHASE_TAX_READER
+          from: '@bridges/business-partner-portal/purchase-tax/index.js'
+        adapter:
+          name: FiscalPurchaseTaxReaderAdapter
+          from: '@bridges/business-partner-portal/purchase-tax/adapters/index.js'
+      - name: business-partner-portal-sap-pull-queue
+        token:
+          name: BUSINESS_PARTNER_PORTAL_SAP_PULL_QUEUE
+          from: '@bridges/business-partner-portal/sap-pull/index.js'
+        adapter:
+          name: SapIntegrationPullQueueAdapter
+          from: '@bridges/business-partner-portal/sap-pull/adapters/index.js'
+      - name: iam-account-provisioner
+        token: { name: IAM_ACCOUNT_PROVISIONER, from: '@bridges/iam/account/index.js' }
+      - name: iam-tenant-writer
+        token: { name: IAM_TENANT_WRITER, from: '@bridges/iam/tenant/index.js' }
+  queues: [business-partner-portal-queue.constants, business-partner-portal-queue.module]
+  paths:
+    - src/@api/business-partner-portal
+    - src/@app/business-partner-portal
+    - src/@bridges/business-partner-portal
+    - src/@bridges/providers/business-partner-portal-country-reader.bridge.ts
+    - src/@bridges/providers/business-partner-portal-purchase-tax-reader.bridge.ts
+    - src/@bridges/providers/business-partner-portal-sap-pull-queue.bridge.ts
+    - src/@bridges/providers/iam-account-provisioner.bridge.ts
+    - src/@bridges/providers/iam-tenant-writer.bridge.ts
+    - src/@config/business-partner-portal/business-partner-portal.providers.spec.ts
+    - src/@config/business-partner-portal/business-partner-portal.providers.ts
+    - src/@config/business-partner-portal/index.ts
+    - src/@config/bullmq/business-partner-portal-queue.constants.ts
+    - src/@config/bullmq/business-partner-portal-queue.module.ts
+    - src/@config/bullmq/business-partner-portal-queue.module.spec.ts
+    - src/i18n/en/businessPartnerPortal.json
+    - src/i18n/es/businessPartnerPortal.json
+    - src/assets/email/templates/business-partner-portal-notice.mjml
+    - src/database/migrations/0005_create_purchase_invoice_header_invoice_number_sequence.sql
+    - src/database/procedures/business_partner_portal_set_purchase_invoice_header_invoice_number
+    - src/database/procedures/business_partner_portal_trg_set_purchase_invoice_header_invoice_number
+    - test/acceptance/business-partner-portal
+  dependencies:
+    '@nestjs/bullmq': 12.0.0
+    bullmq: 6.5.1
+frontend:
+  routes: [business-partner-portal]
+  navigation: { projects: [business-partner-portal] }
+  paths:
+    - src/app/domains/admin/apps/business-partner-portal
+    - public/i18n/business-partner-portal

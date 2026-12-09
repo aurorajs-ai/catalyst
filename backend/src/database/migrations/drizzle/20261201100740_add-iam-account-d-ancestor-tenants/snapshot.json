@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "938b098f-7d2a-40ae-8c38-ed240d45de04",
+  "prevIds": [
+    "9421527a-70ea-48d9-b3e4-21e8d5886369"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "iam_account",
+        "d_ancestor_tenants"
+      ],
+      "writes": [
+        "s|col|public.iam_account.d_ancestor_tenants",
+        "n|col|public.iam_account.d_ancestor_tenants",
+        "e|col|public.iam_account.d_ancestor_tenants"
+      ],
+      "reads": [
+        "n|tbl|public.iam_account",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "iam_account",
+        "name": "d_ancestor_tenants",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

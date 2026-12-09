@@ -11,7 +11,7 @@
  * enters scope (see design.md D1.1). They fix the contract so a future change
  * cannot regress it silently.
  *
- * Fixture: `test/codegen/frontend/__fixtures__/cliter/iam/dialog-m2m.aurora.yaml`
+ * Fixture: `test/codegen/frontend/__fixtures__/blueprint/iam/dialog-m2m.module.yaml`
  * — `front.detailMode: dialog` with two m2m properties: `tags`
  * (`multiple-select`, non-nullable) and `permissions`
  * (`async-multiple-search-select`, nullable).

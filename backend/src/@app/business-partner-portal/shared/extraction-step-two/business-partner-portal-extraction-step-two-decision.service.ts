@@ -1,16 +1,12 @@
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 // Leaf paths, like the other invoice services the identification pipeline reaches: a barrel import
 // would close the require cycle documented in shared/purchase-invoice-extraction/index.ts.
-import { BusinessPartnerPortalGetExtractionFieldsService } from '@app/business-partner-portal/extraction-field/application/get/business-partner-portal-get-extraction-fields.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
+import type { BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-step-two-discrepancy.types.js';
 import type { HandlerMeta } from '@aurorajs.dev/core-back';
-import {
-  IToolsKeyValueConfig,
-  TOOLS_KEY_VALUE_CONFIG,
-} from '@bridges/tools/key-value/ports/index.js';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { BusinessPartnerPortalExtractionProfileService } from '../services/business-partner-portal-extraction-profile.service.js';
 import { businessPartnerPortalDecideExtractionStepTwo } from './business-partner-portal-decide-extraction-step-two.function.js';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from './business-partner-portal-extraction-doubt-reader.service.js';
 import type { BusinessPartnerPortalExtractionStepTwoDecision } from './business-partner-portal-extraction-step-two-decision.types.js';
 import type { BusinessPartnerPortalExtractionStepTwoSnapshot } from './business-partner-portal-extraction-step-two-values.types.js';
 
@@ -18,25 +14,27 @@ export interface BusinessPartnerPortalExtractionStepTwoDecisionResult {
   decision: BusinessPartnerPortalExtractionStepTwoDecision;
   /** The stored `extractedData` the decision read; null for an invoice that has none. */
   snapshot: BusinessPartnerPortalExtractionStepTwoSnapshot | null;
+  /** The discrepancies the invoice stores: a run that reads part of the profile keeps the rest. */
+  stepTwoDiscrepancies: BusinessPartnerPortalPurchaseInvoiceStepTwoDiscrepancy[];
 }
 
 /**
- * Gathers what the step 2 decision needs from persisted data (the effective profile, the whole
- * dictionary, the stored snapshot and the key-value threshold) and applies the pure decision. Used
- * twice with the same inputs: by the shared extraction routing routine, to decide whether the
- * invoice goes to `EXTENDING` (step 2 needed) or `EXTRACTED`, and by the step 2 context service,
- * to rebuild the fields the job must read on every attempt.
+ * Gathers what the step 2 decision needs from persisted data (the effective profile, the stored
+ * snapshot, whether the linked document is `DOUBTFUL` and the invoice's `isDoubtResolved`) and
+ * applies the pure decision. Used twice with the same inputs: by the shared extraction routing
+ * routine, to decide whether the invoice goes to `EXTENDING` (step 2 needed) or `EXTRACTED`, and
+ * by the step 2 context service, to rebuild what the job must read on every attempt.
  *
  * @rule BR-BPP-PARTNER-EXTRACTION-FIELD-001
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-075
  */
 @Injectable()
 export class BusinessPartnerPortalExtractionStepTwoDecisionService {
   constructor(
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     private readonly profileService: BusinessPartnerPortalExtractionProfileService,
-    private readonly getExtractionFieldsService: BusinessPartnerPortalGetExtractionFieldsService,
-    @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
+    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
   ) {}
 
   async main(
@@ -46,29 +44,23 @@ export class BusinessPartnerPortalExtractionStepTwoDecisionService {
     const invoice = await this.findInvoiceService.main(invoiceId, {}, handlerMeta);
     const snapshot = toSnapshot(invoice.extractedData, invoiceId);
     const profile = await this.profileService.main(invoiceId, handlerMeta);
-    const dictionary = await this.getExtractionFieldsService.main(
-      undefined,
-      undefined,
-      handlerMeta,
-    );
-    const confidenceThreshold = await this.keyValueConfig.getKeyValue(
-      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONFIDENCE_THRESHOLD,
-    );
+    const { isDoubtful } = await this.doubtReader.main(invoiceId, handlerMeta);
 
     return {
       decision: businessPartnerPortalDecideExtractionStepTwo({
         profile,
-        dictionary,
         extractedData: snapshot,
-        confidenceThreshold,
+        isDoubtful,
+        isDoubtResolved: invoice.isDoubtResolved,
       }),
       snapshot,
+      stepTwoDiscrepancies: invoice.stepTwoDiscrepancies,
     };
   }
 }
 
 // `extractedData` is jsonb: narrowed here with a guard, never cast. A malformed one fails visibly
-// instead of being read as "no snapshot", which would silently disable the low-confidence trigger.
+// instead of being read as "no snapshot".
 function toSnapshot(
   value: unknown,
   invoiceId: string,
@@ -94,11 +86,10 @@ function isSnapshot(value: unknown): value is BusinessPartnerPortalExtractionSte
   return (
     isRecord(value) &&
     isRecord(value.header) &&
-    isRecord(value.header.confidence) &&
     Array.isArray(value.positions) &&
-    value.positions.every(
-      (entry) => isRecord(entry) && isRecord(entry.position) && isRecord(entry.confidence),
-    ) &&
-    (value.extraFields === undefined || Array.isArray(value.extraFields))
+    value.positions.every((entry) => isRecord(entry) && isRecord(entry.position)) &&
+    (value.extraFields === undefined || Array.isArray(value.extraFields)) &&
+    (value.stepTwo === undefined ||
+      (isRecord(value.stepTwo) && Array.isArray(value.stepTwo.requested)))
   );
 }

@@ -102,7 +102,7 @@ None.
   pointer to the derogated BR-BILLER-002.
 
 BR-BILLER-003 (`biller/transit`, amounts stored as delivered) and BR-BILLER-005 (`biller/customer`,
-`isBillingFailureSimulated`) are **not touched** — verified against `cliter/business-rules-index.json`,
+`isBillingFailureSimulated`) are **not touched** — verified against `blueprint/business-rules-index.json`,
 which holds exactly five rules for this bounded context and no cross-BC rule referencing `promotion`
 or the tariff seeding.
 
@@ -121,7 +121,7 @@ three-segment `BR-BILLER-<NNN>` shape, which the inference skips.
 
 ## Harness rules applicable
 
-Paths this change touches, resolved through `cliter/harness-rules-index.json` `byPath` (and
+Paths this change touches, resolved through `blueprint/harness-rules-index.json` `byPath` (and
 `byKeyword` for the generated-code and dev-mode concepts):
 
 | Rule | Severity | Verdict | Justification |
@@ -135,7 +135,7 @@ Paths this change touches, resolved through `cliter/harness-rules-index.json` `b
 | `HR-ACL-001` | blocking | **COMPLY** | Content-blocked rule (`as unknown as`). No double cast is introduced anywhere; the seed keeps importing the canonical `BillerCreateTariffInput` from `@api/graphql`. |
 | `HR-MODES-001` | informational | **COMPLY** | Solution mode. The fix is scoped to the affected aggregates — no defensive generalization, and **no change to `packages/cli/`** or to the generation contract. Regenerating the packager mirror under `packages/cli/src/templates/{backend,frontend,monorepo}` is packager *output* required by the `cli-template-drift-check` CI gate, not a generator edit; the generator's own source (`packages/cli/src/templates/codegen/**`, the `.eta` templates) is untouched. |
 
-Not governed: `cliter/biller/**` (the Aurora YAMLs), `backend/src/database/**` (the drizzle
+Not governed: `blueprint/biller/**` (the Aurora YAMLs), `backend/src/database/**` (the drizzle
 migration) and `backend/src/@config/**` (the field-schema registry) match no `byPath` pattern in the
 active catalog. `HR-BARRELS-001` is `derogated` (superseded by `HR-BARRELS-003`) and therefore does
 not govern. `HR-BRIDGES-001`, `HR-PORTS-001` and `HR-MODGRAPH-001` govern paths this change does not
@@ -145,7 +145,7 @@ No rule is violated, so nothing halts. No Harness Rule is derogated by this chan
 
 ## Impact
 
-**Schemas (`cliter/biller/`)**
+**Schemas (`blueprint/biller/`)**
 
 - `tariff.aurora.yaml` — `code` and `isActive` added; description rewritten to state the
   tariff-is-the-plan semantics.

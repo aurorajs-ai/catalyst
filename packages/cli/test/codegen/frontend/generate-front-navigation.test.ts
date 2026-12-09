@@ -7,6 +7,7 @@
  * (3) No-overwrite: pre-existing child with a DIFFERENT permission is left untouched.
  * (4) Idempotency: running twice when permissions already present is a byte-for-byte no-op.
  * (5) Backfill: existing child WITHOUT permission gets `permission` added on a subsequent run.
+ * (10) `hideFromNavigation: true` adds no entry; an existing entry is left untouched; `false` keeps the default behavior.
  *
  * Architecture note: `generateFrontNavigation` reads the nav file at
  * `<cwd>/<srcDirectory>/<DASHBOARD_CONTAINER>/<bcKebab>/<bcKebab>.navigation.ts`.
@@ -128,6 +129,7 @@ function setupTempDir(navFileContent: string): TestSetup {
     hasI18n: false,
     moduleName: MOD,
     moduleNames: MOD_NAMES,
+    packageOwnedBoundedContexts: new Map(),
     srcDirectory: SRC_DIR,
   });
 
@@ -225,6 +227,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           hasI18n: false,
           moduleName: MOD,
           moduleNames: MOD_NAMES,
+          packageOwnedBoundedContexts: new Map(),
           srcDirectory: SRC_DIR,
         });
         await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
@@ -322,6 +325,7 @@ describe('CodeWriter.generateFrontNavigation()', () => {
           hasI18n: false,
           moduleName: MOD,
           moduleNames: MOD_NAMES,
+          packageOwnedBoundedContexts: new Map(),
           srcDirectory: SRC_DIR,
         });
         await codeWriter2.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES);
@@ -352,6 +356,46 @@ describe('CodeWriter.generateFrontNavigation()', () => {
         // The spread survives untouched and the real child was found (no duplicate appended).
         expect(text).to.include('...commonMasterItems');
         expect(countUrlOccurrences(text)).to.equal(1);
+      } finally {
+        cleanup();
+      }
+    });
+  });
+  describe('(10) hideFromNavigation', () => {
+    it('adds no entry and leaves the file untouched when true', async () => {
+      const fixture = makeNavFixture('', '');
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(fixture);
+      try {
+        await codeWriter.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES, undefined, true);
+        const text = readNavFile(navFilePath);
+        expect(countUrlOccurrences(text)).to.equal(0);
+        expect(text).to.equal(fixture);
+      } finally {
+        cleanup();
+      }
+    });
+
+    it('does NOT remove an entry that already exists when true', async () => {
+      const fixture = makeNavFixture('', makeChildItem());
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(fixture);
+      try {
+        await codeWriter.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES, undefined, true);
+        const text = readNavFile(navFilePath);
+        expect(countUrlOccurrences(text)).to.equal(1);
+        expect(text).to.equal(fixture);
+      } finally {
+        cleanup();
+      }
+    });
+
+    it('keeps the default behavior (entry + permission backfill) when false', async () => {
+      const { cleanup, codeWriter, navFilePath } = setupTempDir(makeNavFixture('', ''));
+      try {
+        await codeWriter.generateFrontNavigation(SRC_DIR, BC, MOD, MOD_NAMES, undefined, false);
+        const text = readNavFile(navFilePath);
+        expect(countUrlOccurrences(text)).to.equal(1);
+        expect(text).to.include("permission: 'iam.account.access'");
+        expect(text).to.include("permission: 'iam.access'");
       } finally {
         cleanup();
       }

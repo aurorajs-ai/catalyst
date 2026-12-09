@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/tools/mailbox.aurora.yaml
+# @source blueprint/tools/mailbox.module.yaml
 enum ToolsMailboxInboundProviderEnum {
   GOOGLE
   IMAP
@@ -154,6 +154,17 @@ type Mutation {
 
   toolsTestOutboundConnectionMailbox(
     payload: ToolsTestOutboundConnectionMailboxInput!
+    constraint: QueryStatementInput
+  ): ToolsMailboxConnectionTestResult!
+
+  # Payload and return refined by hand: the types live in tools-mailbox-connection.graphql.
+  toolsTestUnsavedInboundConnectionMailbox(
+    payload: ToolsTestUnsavedInboundConnectionMailboxInput!
+    constraint: QueryStatementInput
+  ): ToolsMailboxConnectionTestResult!
+
+  toolsTestUnsavedOutboundConnectionMailbox(
+    payload: ToolsTestUnsavedOutboundConnectionMailboxInput!
     constraint: QueryStatementInput
   ): ToolsMailboxConnectionTestResult!
 }

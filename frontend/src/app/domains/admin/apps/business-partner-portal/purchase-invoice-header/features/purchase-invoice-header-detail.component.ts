@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import {
   Component,
@@ -16,7 +16,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { listContainerClass, useBreadcrumbs } from '@aurora';
+import { formatIsoDate, listContainerClass, useBreadcrumbs } from '@aurora';
+import { ScreenContextService } from '@aurora/modules/screen-context';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReceipt, lucideTriangleAlert } from '@ng-icons/lucide';
@@ -25,6 +26,7 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
@@ -44,12 +46,22 @@ import {
   type Observable,
 } from 'rxjs';
 import {
+  REVIEW_ACTION_LABEL_KEYS,
+  REVIEW_SCREEN_ID,
+  reviewScreenActions,
+  reviewScreenIssues,
+  reviewScreenStatus,
+} from '../data-access/purchase-invoice-review-context.derive';
+import {
+  fieldLabelKey,
   flowActionsOf,
+  formatAmount,
   isInvoiceEditable,
   type ReviewFlowAction,
   type ReviewSavePayload,
 } from '../data-access/purchase-invoice-review.derive';
 import {
+  acceptReviewPurchaseInvoice,
   forceDuplicatePurchaseInvoice,
   readPurchaseInvoiceForReview,
   readSupplierDocumentFileUrl,
@@ -86,23 +98,36 @@ const FLOW_ACTION_VIEW: Record<
 > = {
   REPROCESS: {
     testId: 'reprocess-button',
-    labelKey: `${KEY}.Reprocess`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.REPROCESS,
     successKey: `${KEY}.ReprocessSuccess`,
     run: reprocessPurchaseInvoice,
   },
   ACCEPT_DUPLICATE: {
     testId: 'accept-duplicate-button',
-    labelKey: `${KEY}.AcceptDuplicate`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.ACCEPT_DUPLICATE,
     successKey: `${KEY}.AcceptDuplicateSuccess`,
     run: forceDuplicatePurchaseInvoice,
   },
+  ACCEPT_REVIEW: {
+    testId: 'accept-review-button',
+    labelKey: REVIEW_ACTION_LABEL_KEYS.ACCEPT_REVIEW,
+    successKey: `${KEY}.AcceptReviewSuccess`,
+    run: acceptReviewPurchaseInvoice,
+  },
   RELEASE_HOLD: {
     testId: 'release-hold-button',
-    labelKey: `${KEY}.ReleaseHold`,
+    labelKey: REVIEW_ACTION_LABEL_KEYS.RELEASE_HOLD,
     successKey: `${KEY}.ReleaseHoldSuccess`,
     run: releaseHoldPurchaseInvoice,
   },
 };
+
+/**
+ * The key fields of a doubtful document the reviewer confirms, one by one, before accepting the
+ * review. They are the ones step 2 checks (BUSINESS_PARTNER_PORTAL_DOUBT_KEY_FIELD_CODES).
+ */
+const ACCEPT_REVIEW_FIELDS = ['supplierInvoiceNumber', 'invoiceDate', 'totalAmount'] as const;
+type AcceptReviewField = (typeof ACCEPT_REVIEW_FIELDS)[number];
 
 /**
  * The review screen of a purchase invoice. It always opens read-only, with the linked document on
@@ -117,6 +142,7 @@ const FLOW_ACTION_VIEW: Record<
     HlmBadgeImports,
     HlmButtonImports,
     HlmCardImports,
+    HlmCheckboxImports,
     HlmResizableImports,
     HlmSpinnerImports,
     PurchaseInvoiceDocumentPanel,
@@ -168,10 +194,25 @@ const FLOW_ACTION_VIEW: Record<
                   variant="outline"
                 >
                   <au-purchase-invoice-header-state-badge
-                    [name]="current.state?.name"
+                    [nameI18n]="current.state?.nameI18n"
+                    [translatedLocales]="current.state?.translatedLocales"
                     [color]="current.state?.color"
                   />
                 </span>
+                @if (current.erpStatus; as erpStatus) {
+                  <span
+                    data-testid="invoice-erp-status"
+                    [attr.title]="t('ErpStatus')"
+                    hlmBadge
+                    variant="outline"
+                  >
+                    <au-purchase-invoice-header-state-badge
+                      [nameI18n]="erpStatus.nameI18n"
+                      [translatedLocales]="erpStatus.translatedLocales"
+                      [color]="erpStatus.color"
+                    />
+                  </span>
+                }
               </div>
             }
             <!-- #endregion customizations -->
@@ -185,7 +226,7 @@ const FLOW_ACTION_VIEW: Record<
                   hlmBtn
                   (click)="onCancel(form)"
                 >
-                  {{ t('Cancel') }}
+                  {{ t(actionLabelKeys.CANCEL) }}
                 </button>
                 <button
                   data-testid="save-button"
@@ -198,7 +239,7 @@ const FLOW_ACTION_VIEW: Record<
                   @if (saving()) {
                     <hlm-spinner class="text-sm" />
                   }
-                  {{ t('Save') }}
+                  {{ t(actionLabelKeys.SAVE) }}
                 </button>
               } @else {
                 <!-- #region customizations -->
@@ -229,7 +270,7 @@ const FLOW_ACTION_VIEW: Record<
                     (click)="onModify()"
                   >
                     <ng-icon name="lucidePencil" />
-                    {{ t('business-partner-portal.purchase-invoice-header.Modify') }}
+                    {{ t(actionLabelKeys.MODIFY) }}
                   </button>
                 }
               }
@@ -357,6 +398,53 @@ const FLOW_ACTION_VIEW: Record<
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- Accept review dialog: the reviewer confirms each key field of the doubtful document -->
+      <hlm-alert-dialog #acceptReviewDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('business-partner-portal.purchase-invoice-header.AcceptReviewConfirmTitle') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{
+                t('business-partner-portal.purchase-invoice-header.AcceptReviewConfirmDescription')
+              }}
+            </p>
+          </hlm-alert-dialog-header>
+          <div
+            data-testid="accept-review-fields"
+            class="flex flex-col gap-3"
+          >
+            @for (row of acceptReviewRows(); track row.field) {
+              <label class="flex items-center gap-3 text-sm">
+                <hlm-checkbox
+                  [attr.data-field]="row.field"
+                  [checked]="confirmedFields().has(row.field)"
+                  (checkedChange)="toggleConfirmedField(row.field, $event)"
+                />
+                <span class="text-muted-foreground">{{ t(row.labelKey) }}</span>
+                <span class="font-medium">{{ row.value }}</span>
+              </label>
+            }
+          </div>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              [disabled]="!allFieldsConfirmed()"
+              hlmAlertDialogAction
+              (click)="runFlowAction('ACCEPT_REVIEW'); ctx.close()"
+            >
+              {{ t('business-partner-portal.purchase-invoice-header.AcceptReview') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
       <!-- #endregion -->
     </ng-container>
   `,
@@ -367,6 +455,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly screenContext = inject(ScreenContextService);
 
   protected readonly containerClass = listContainerClass('standalone');
 
@@ -381,11 +470,36 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
   // #region customizations
   private readonly reprocessDialog = viewChild('reprocessDialog', { read: HlmAlertDialog });
+  private readonly acceptReviewDialog = viewChild('acceptReviewDialog', { read: HlmAlertDialog });
+  /** The key fields the reviewer has confirmed in the open Accept review dialog. */
+  protected readonly confirmedFields = signal<ReadonlySet<AcceptReviewField>>(new Set());
+  protected readonly allFieldsConfirmed = computed(
+    () => this.confirmedFields().size === ACCEPT_REVIEW_FIELDS.length,
+  );
+  /** The key fields with the value the invoice holds now, as the reviewer compares them. */
+  protected readonly acceptReviewRows = computed(() => {
+    const invoice = this.invoice();
+    const values: Record<AcceptReviewField, string> = {
+      supplierInvoiceNumber: invoice?.supplierInvoiceNumber ?? '',
+      invoiceDate: formatIsoDate(invoice?.invoiceDate),
+      totalAmount: formatAmount(invoice?.totalAmount),
+    };
+
+    return ACCEPT_REVIEW_FIELDS.map((field) => ({
+      field,
+      labelKey: fieldLabelKey(field),
+      value: values[field],
+    }));
+  });
+  /** The toolbar buttons read the keys the assistant context reads. */
+  protected readonly actionLabelKeys = REVIEW_ACTION_LABEL_KEYS;
   protected readonly canModify = computed(() => isInvoiceEditable(this.invoice()));
   /** The flow action in flight: while one runs, every action button is disabled. */
   protected readonly runningAction = signal<ReviewFlowAction | null>(null);
   protected readonly flowActions = computed(() =>
-    flowActionsOf(this.invoice()).map((action) => ({ action, ...FLOW_ACTION_VIEW[action] })),
+    flowActionsOf(this.invoice())
+      .filter(({ available }) => available)
+      .map(({ action }) => ({ action, ...FLOW_ACTION_VIEW[action] })),
   );
   protected readonly issues = computed(() => this.invoice()?.issues ?? []);
   protected readonly supplierDocumentView = computed(() =>
@@ -425,6 +539,17 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
     this.fiscalPositionOptions.set(data?.fiscalPositionOptions ?? []);
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
+
+    // The form contributes the facts and the rows: the invoice data it renders lives there.
+    this.screenContext.contribute(REVIEW_SCREEN_ID, {
+      status: () => reviewScreenStatus(this.invoice(), this.transloco.getActiveLang()),
+      issues: () =>
+        reviewScreenIssues(this.invoice(), (key, params) => this.transloco.translate(key, params)),
+      actions: () =>
+        reviewScreenActions(this.invoice(), this.mode(), (key, params) =>
+          this.transloco.translate(key, params),
+        ),
+    });
 
     // The document is read as soon as there is one, and again if the invoice links another.
     effect(() => {
@@ -488,10 +613,28 @@ export default class PurchaseInvoiceHeaderDetailComponent {
     }
   }
 
-  /** Reprocess can overwrite what was read, so it asks first; the other actions run at once. */
+  protected toggleConfirmedField(field: AcceptReviewField, checked: boolean): void {
+    this.confirmedFields.update((current) => {
+      const next = new Set(current);
+      if (checked) next.add(field);
+      else next.delete(field);
+
+      return next;
+    });
+  }
+
+  /**
+   * Reprocess can overwrite what was read, and Accept review vouches for the key fields, so both
+   * ask first; the other actions run at once.
+   */
   protected onFlowAction(action: ReviewFlowAction): void {
     if (action === 'REPROCESS') {
       this.reprocessDialog()?.open();
+      return;
+    }
+    if (action === 'ACCEPT_REVIEW') {
+      this.confirmedFields.set(new Set());
+      this.acceptReviewDialog()?.open();
       return;
     }
     this.runFlowAction(action);

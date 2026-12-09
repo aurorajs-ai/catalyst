@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:98e02896efc9ad52cac1b5d6220143a44631b049",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/role.columns.ts"
+    },
+    {
+      "integrity": "sha1:417b0ba548d0062b95d594a9be80cf5781267902",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:1fe58fd0398493e770385a63aef35dffe745be60",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.graphql.ts"
+    },
+    {
+      "integrity": "sha1:071bbe1efff8928c8d3887fcce8350c9740f7823",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.list-config.ts"
+    },
+    {
+      "integrity": "sha1:c6bd23b8af3c0797fef6b752998ab154c2d860ae",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:9de3715a1ed481ff8c0ba34f34f1fbe2e0748891",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:f0bcc7f6afb086db7378bffce988812b521fba44",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:a0bedbc82e066fa78d26a45c6243d6792565f294",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-form.component.ts"
+    },
+    {
+      "integrity": "sha1:d2d4520934eae8bf452f87a4ac8a9f017bde63b2",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:904cbfb81b86e490d9771623a1d252c6280a9a00",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list.component.ts"
+    },
+    {
+      "integrity": "sha1:830a3eccbb29fa5f8567be9011f5b70a0939ef20",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/features/index.ts"
+    },
+    {
+      "integrity": "sha1:913a45eadf5b3e10416d89593673267b2bd1f4ea",
+      "path": "frontend/src/app/domains/admin/apps/iam/role/index.ts"
+    },
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:d49f5291c588819720138ba20b948fd67fc4b71e",
+      "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:6d03ce8a36e9c75cfe5e5c87706256f773585d1c",
+      "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.graphql.ts"
+    },
+    {
+      "integrity": "sha1:eaf642c5ec2647c95db19bfe9c563f86965b7b72",
+      "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/permission-role.list-config.ts"
+    },
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:7f108fe082dd513fd6b805ebb1f30cc0af05d005",
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:673579c4061c332a109e48941b4e10057ae8bf0e",
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.graphql.ts"
+    },
+    {
+      "integrity": "sha1:3bd9a21be9142ce2b8a66fe17897b5b210a0cf95",
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.list-config.ts"
+    },
+    {
+      "integrity": "sha1:5ecad87220ea5c4e46f0de5bd33e82935ea41cf4",
+      "path": "frontend/src/app/domains/admin/apps/iam/permission-role/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:cfc5933eb31e0445cc89bd756fb0d4682abcf790",
+      "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

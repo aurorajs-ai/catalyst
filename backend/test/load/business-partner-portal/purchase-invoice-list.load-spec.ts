@@ -82,12 +82,12 @@ describe('purchase invoice list — load', () => {
       countByState.set(invoice.stateId, (countByState.get(invoice.stateId) ?? 0) + 1);
     }
     const [busiestStateId] = [...countByState.entries()].sort((a, b) => b[1] - a[1])[0];
-    const { rows: stateRows } = await loadApp.db.execute<{ name: string }>(
-      sql`SELECT name FROM automation_state_machine_state WHERE id = ${busiestStateId}`,
+    const { rows: stateRows } = await loadApp.db.execute<{ code: string }>(
+      sql`SELECT code FROM automation_state_machine_state WHERE id = ${busiestStateId}`,
     );
 
     const inputs = {
-      stateName: stateRows[0].name,
+      stateCode: stateRows[0].code,
       legalEntityName: dataset.legalEntities[0].name,
       // First word of the most frequent partner's name: matches the tenant name through the EXISTS.
       searchTerm: dataset.tenants[0].name.split(' ')[0],

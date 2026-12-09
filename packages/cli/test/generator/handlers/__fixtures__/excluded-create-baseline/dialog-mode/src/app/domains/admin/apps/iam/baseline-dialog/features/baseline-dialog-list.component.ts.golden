@@ -1,24 +1,21 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-dialog.aurora.yaml
+ * @source blueprint/iam/baseline-dialog.module.yaml
  */
 import { getBaselineDialogStandaloneColumns } from '../baseline-dialog.columns';
 import { BASELINE_DIALOG_DETAIL_CONFIG } from '../data-access/baseline-dialog.detail-config';
 import { BASELINE_DIALOG_LIST_CONFIG } from '../data-access/baseline-dialog.list-config';
 import { BaselineDialogFormComponent } from './baseline-dialog-form.component';
 import { BaselineDialogListActionsCell } from './baseline-dialog-list-actions-cell.component';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnToggle, DataTable, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, ManualHelpService, ManualService, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, useAggregateShell, useBreadcrumbs, usePaginatedDataTable } from '@aurora';
+import { buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useAggregateShell, useBreadcrumbs, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleHelp } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type IamBaselineSample } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -26,21 +23,20 @@ import { lastValueFrom } from 'rxjs';
 @Component({
   imports: [
     TranslocoDirective,
-    NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
-    HlmTooltipImports,
     HlmDialogImports,
     HlmSpinnerImports,
     BaselineDialogFormComponent,
   ],
-  providers: [provideIcons({ lucideCircleHelp }), provideTranslocoScope('iam')],
+  providers: [provideTranslocoScope('iam')],
   host: { class: 'block' },
   template: `
     <div
@@ -54,39 +50,33 @@ import { lastValueFrom } from 'rxjs';
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           {{ t('iam.baseline-dialog.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-          @if (helpChapterId(); as helpId) {
-            <button
-              hlmBtn
-              type="button"
-              data-tour="iam.baseline-dialog.help"
-              variant="ghost"
-              size="icon-sm"
-              [attr.aria-label]="t('Help')"
-              [hlmTooltip]="t('Help')"
-              position="bottom"
-              (click)="manualHelp.openHelp(helpId)"
-            >
-              <ng-icon name="lucideCircleHelp" />
-            </button>
-          }
-        </div>
       </div>
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             data-tour="iam.baseline-dialog.filter"
             [columns]="filterableColumns()"
+            [value]="paginated.filters.value()"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -102,7 +92,7 @@ import { lastValueFrom } from 'rxjs';
       <au-data-table
         data-tour="iam.baseline-dialog.table"
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('iam.baseline-dialog.NoBaselineDialogsFound')"
       />
 
@@ -113,6 +103,7 @@ import { lastValueFrom } from 'rxjs';
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
 <hlm-dialog-content
@@ -190,9 +181,6 @@ export default class BaselineDialogListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
-  private readonly manual = inject(ManualService);
-  protected readonly manualHelp = inject(ManualHelpService);
-  protected readonly helpChapterId = computed(() => this.manual.chapterForRoute('/iam/baseline-dialog'));
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -201,6 +189,13 @@ export default class BaselineDialogListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'iam.baselineDialog.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<IamBaselineSample> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly baselineDialogToDelete = signal<IamBaselineSample | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -251,11 +246,21 @@ export default class BaselineDialogListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as DataTableData<IamBaselineSample> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

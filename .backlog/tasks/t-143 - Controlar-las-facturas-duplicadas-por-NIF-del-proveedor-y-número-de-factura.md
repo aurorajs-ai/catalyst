@@ -34,7 +34,7 @@ Files to touch:
 - backend/src/@app/business-partner-portal/shared/
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

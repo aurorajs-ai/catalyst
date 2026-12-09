@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-dialog.aurora.yaml
+* @source blueprint/iam/baseline-dialog.module.yaml
 */
 import { IamBaselineSampleDto, IamUpdateBaselineDialogByIdDto } from '@api/iam/baseline-dialog/index.js';
 import { IamUpsertBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';

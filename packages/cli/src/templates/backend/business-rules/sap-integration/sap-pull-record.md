@@ -15,7 +15,7 @@ keywords:
   - doorbell
   - payload OData
 paths:
-  - cliter/sap-integration/sap-pull-record.aurora.yaml
+  - blueprint/sap-integration/sap-pull-record.module.yaml
   - backend/src/@app/sap-integration/application/services/sap-pull-extractor.service.ts
   - backend/src/@app/sap-integration/application/workers/sap-pull-worker.ts
 ---

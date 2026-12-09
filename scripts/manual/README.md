@@ -1,11 +1,11 @@
 # Manual scripts
 
-Build tools of the user manual (`cliter/<bc>/manual/`, `docs/manual/`). Authoring rules live in the
+Build tools of the user manual (`blueprint/<bc>/manual/`, `docs/manual/`). Authoring rules live in the
 skill `.claude/skills/catalyst-user-manual/SKILL.md`.
 
 | Script | Command | Does |
 | --- | --- | --- |
-| `dossier.ts` | `pnpm manual:dossier <bc> [<vA>..<vB>]` | Lists the evidence of a bounded context, grouped by module |
+| `dossier.ts` | `pnpm manual:dossier <bc>` | Lists the evidence of a bounded context, grouped by module |
 | `record.ts` | `pnpm manual:record <bc> [<lang>]` or `pnpm manual:record --general [<lang>]` | Records the videos declared by the steps files of a bounded context, or of the general chapters |
 | `compile.ts` | `pnpm manual:compile` | Compiles chapters and tours to the JSON the backend serves and publishes the videos |
 
@@ -21,16 +21,23 @@ tours of one language with the same `screen`. A bounded-context tour that declar
 Every tour in the index carries `title` (its chapter title) and `screen` (`null` outside general
 tours).
 
-A chapter may have a guided tour: `cliter/<bc>/manual/<lang>/tours/<chapter>.yaml`, with a single
+A chapter may have a guided tour: `blueprint/<bc>/manual/<lang>/tours/<chapter>.yaml`, with a single
 `steps` list of `{ target, title, text }` (format in the skill). `pnpm manual:compile` attaches it to
 the chapter as `tour` in `manual-index.<lang>.json`, with the chapter id as tour id, and fails on a
 tour file without its chapter, on a top-level key other than `steps`, and on a step with a missing,
 empty or unknown field, naming the file and the step. A chapter without a tour file has `tour: null`.
 
+## Navigation path
+
+`pnpm manual:compile` writes the menu path of each screen chapter (`Plataforma > IAM > Cuentas`) into
+every section as `navPath` and at the start of its introduction. A section adds to it with
+`<!-- nav: <translation.key>[, <translation.key>...] -->`: in a chapter with a route the names are appended
+(a tab of the screen), in a general chapter they are the full path (a control of the shell).
+
 ## Recording cycle
 
 A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in
-`cliter/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill). `pnpm manual:record`:
+`blueprint/<bc>/manual/<lang>/videos/<slug>.yaml` (format in the skill). `pnpm manual:record`:
 
 1. Builds the backend (`nest build`, without the compile hook) and the frontend once. The frontend is
    built for backend port 9480 and served on 9481: both ports are fixed, so nothing else may use them.
@@ -40,7 +47,7 @@ A chapter marks a video with `<!-- video: <slug> -->`. Its steps live in
       administrator `admin@aurora.dev`), with Redis database 15 (`REDIS_DB`) for its queues.
    3. Signs in, marks every tour of the manual as seen for the administrator (so no guided tour covers the screen) and runs `setup` in a context without video.
    4. Opens `route` in a context with video and the same session, and runs `steps`.
-   5. Converts the recording to MP4 (H.264) at `cliter/<bc>/manual/media/<slug>.mp4`.
+   5. Converts the recording to MP4 (H.264) at `blueprint/<bc>/manual/media/<slug>.mp4`.
    6. Stops the backend and drops the database.
 
 It never uses the shared database, and its queues live in their own Redis database. A failed step stops the run and names

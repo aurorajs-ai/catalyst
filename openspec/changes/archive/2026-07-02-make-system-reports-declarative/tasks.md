@@ -192,6 +192,6 @@
 
 - [ ] 8.1 Invoke `/business-rules:promote` to crystallize the new `BR-REPORT:
       system-report-required` rule (declared in the proposal's "Business rules affected" → `Nuevas`
-      section) into `cliter/reporting/business-rules/report.md` (state `proposed`, `[VERIFICAR]`
+      section) into `blueprint/reporting/business-rules/report.md` (state `proposed`, `[VERIFICAR]`
       markers). No Harness Rule promote task is scheduled — HR have no promote lifecycle (this
       change records COMPLY against the existing catalog, per `harness-rules-guard`).

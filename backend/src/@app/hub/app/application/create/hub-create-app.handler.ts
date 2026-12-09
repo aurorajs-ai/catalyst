@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/hub/app.aurora.yaml
+ * @source blueprint/hub/app.module.yaml
  */
 import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql.js';
 // Deep service imports (NOT the '@app/hub/app' barrel): this handler is
@@ -92,7 +92,7 @@ export class HubCreateAppHandler {
     // this transaction. Any throw inside the callback rolls the whole operation back.
     // D3/D6: the tx handle originates here and travels through the ports as
     // repositoryOptions.transaction (F1's getConnection() consumes it).
-    // @rule BR-HUB-APP-014
+    // @rule BR-HUB-APP-014 BR-HUB-APP-018
     // ————————————————————————————————————————————————————————————————————————
     let credentialBundle:
       | { applicationId: string; code: string; secret: string; redirectUri: string }
@@ -118,6 +118,9 @@ export class HubCreateAppHandler {
           clientId,
           code: payload.code as string,
           name: payload.name as string,
+          // `true` mirrors the `defaultValue: true` of blueprint/hub/app.module.yaml and the column
+          // default, so the client is born with the same value the HubApp row gets.
+          isActive: payload.isActive ?? true,
           redirectUri: payload.redirectUri as string,
         },
         txOptions.repositoryOptions ?? {},

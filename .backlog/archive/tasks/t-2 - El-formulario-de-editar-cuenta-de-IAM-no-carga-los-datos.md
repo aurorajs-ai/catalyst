@@ -93,7 +93,7 @@ Por que el interruptor Activo aparece encendido: account-form.component.ts:556 d
 isActive: init?.isActive ?? true. Es el fallback, no un valor cargado. Coincide visualmente con un
 valor real, a diferencia de null / '' / [].
 
-NOTA sobre el campo type: ya esta declarado nullable: false en cliter/iam/account.aurora.yaml:34 y la
+NOTA sobre el campo type: ya esta declarado nullable: false en blueprint/iam/account.aurora.yaml:34 y la
 columna es NOT NULL en base de datos. El Tipo vacio del formulario no es un problema de nulabilidad
 del campo, sino el fallback type: null del modelo cuando initial es null.
 

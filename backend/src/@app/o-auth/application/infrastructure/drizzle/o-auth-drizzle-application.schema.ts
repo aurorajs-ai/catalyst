@@ -1,16 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
-import {
-  bigint,
-  boolean,
-  pgTable,
-  timestamp,
-  uniqueIndex,
-  uuid,
-  varchar,
-} from 'drizzle-orm/pg-core';
+import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const oAuthApplicationTable = pgTable(
   'o_auth_application',
@@ -23,7 +15,6 @@ export const oAuthApplicationTable = pgTable(
       .notNull()
       .default('CLIENT_SECRET_BASIC'),
     secret: varchar('secret', { length: 255 }),
-    isMaster: boolean('is_master').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

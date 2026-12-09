@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:baff15e528477b21fb44fbec392658e1315b4958",
+      "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
+    },
+    {
+      "integrity": "sha1:c1de132087281ebb1f9dea22e01f51ae1da0fc80",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/bounded-context.columns.ts"
+    },
+    {
+      "integrity": "sha1:5a253a30dc7a112efa2ce3c600b2f6244e7b11c8",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:92161492567fa512732205f4715fda5d38f35df2",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.graphql.ts"
+    },
+    {
+      "integrity": "sha1:d6ed815d7de6f2dce46c9a95826d19a4a48652bd",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.list-config.ts"
+    },
+    {
+      "integrity": "sha1:4bd00952e508c053692743be3471b9003cc8409f",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/bounded-context.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:ce83fb290412c355341fc4d12b682cb9848ceb02",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:79ee2a2b67476c7a49553189675b14a35e4c0cd6",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:dc384494a0c05d3310898690d497ebdf22964c73",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-form.component.ts"
+    },
+    {
+      "integrity": "sha1:3520df133d40102fdd2bda0a4b94ba4d83224f90",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:716fa7521d8e470162cc1804b3235e19a26a7648",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/bounded-context-list.component.ts"
+    },
+    {
+      "integrity": "sha1:d2e99405d791af5456b38c175c9d3ef68e4f6564",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/features/index.ts"
+    },
+    {
+      "integrity": "sha1:044b8eb9f9978ba270485acf563d83ca6a90ac22",
+      "path": "frontend/src/app/domains/admin/apps/iam/bounded-context/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

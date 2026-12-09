@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated (scaffold — hand-written logic applied)
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * ToggleReportFavorite — lazy upsert for per-account favorites.
  *

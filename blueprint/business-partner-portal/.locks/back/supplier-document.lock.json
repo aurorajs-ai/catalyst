@@ -1,0 +1,257 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:2f9a60f38b507e274ab6e009f38dd5de4885d403",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:7835b6987a5efedf9b182d04140c377e7e107684",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.ts"
+    },
+    {
+      "integrity": "sha1:44c7169275e1ab6cab6d7932ec0456a0a1f97f2f",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4f194efd02e6d0304398d01c20f0d556782648ce",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:40a1038ce2ec842eded7d89af9c23a04afc26fea",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b7d33f9934730a50e3f79753d9e27cf1bc108933",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:8d45bfe17908aca54cb5f5544ef9d3c855eb6868",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:27986051c17f3a2cd48a277005cf941b4209f3c9",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.ts"
+    },
+    {
+      "integrity": "sha1:dce648cd1f9cc12c96c426b0cda0a53bd2f9f01c",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.handler.ts"
+    },
+    {
+      "integrity": "sha1:68063a527905f40462b470a4964662979a98732e",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/get/business-partner-portal-get-supplier-documents.service.ts"
+    },
+    {
+      "integrity": "sha1:c653b727c794d585ec5e8d8b2ed03252dfae17ed",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.handler.ts"
+    },
+    {
+      "integrity": "sha1:b6e028e7ea177d644e2cdc1d370c00b6fba93b3c",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.service.ts"
+    },
+    {
+      "integrity": "sha1:45f14fa350994744b2dc1f1ce8370f3303634d70",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:cb1e7b9c562d67e1d283c3ff91a1eede6dd81103",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2b115758f9efdb4202add2af5b7fbe07bd0295e1",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/domain/business-partner-portal-supplier-document.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:d40fba0a03f9b99f789e635b550d446afffdd4da",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:8c54ded84482b8ecdc4d3fd1157ea16acfdd66e3",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/index.ts"
+    },
+    {
+      "integrity": "sha1:a557136469df752d87e85573a295a4368b9a5f2c",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.repository.ts"
+    },
+    {
+      "integrity": "sha1:48c0c13e0ef99697ab20bb0b4ded38b205842694",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:fa1965a82bef55248b4ed30c3e667f6a5d435621",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-create-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:a7432058b409f0a3e4643bbba3b0c24b636ab412",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-delete-supplier-document-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:9113791ee7f8e2cac932b721ff4f06586394604d",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-find-supplier-document-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:6c99dd08bd301c083cdd543e56e3f2a511f7f956",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-find-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:1e345c630f21c6df42db7a467073d4590e1bf019",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-get-supplier-documents.controller.ts"
+    },
+    {
+      "integrity": "sha1:58a9a6e885c5ab85d5a7c1d1435095aa72ad509c",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-paginate-supplier-documents.controller.ts"
+    },
+    {
+      "integrity": "sha1:9418c55d34c2eae66c063f31d99090ba6f1000e8",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-update-supplier-document-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:5579bc5bb3b437a683af68a9444f4293c56ae601",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/dto/business-partner-portal-supplier-document.dto.ts"
+    },
+    {
+      "integrity": "sha1:dc1a794605daa095b7a1899f2d06afb652a5ac72",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/dto/business-partner-portal-create-supplier-document.dto.ts"
+    },
+    {
+      "integrity": "sha1:2b96e5da86a29f0a7401594bc159ba0a62615eb3",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/dto/business-partner-portal-update-supplier-document-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:f7c91e4b22a1bb04a0fc1edbc2feb292d2d8040e",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/dto/business-partner-portal-update-supplier-documents.dto.ts"
+    },
+    {
+      "integrity": "sha1:c3be7009551d1fdad9051d196ff67077d4f9aa62",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:fcb64fc4bd7488b82ead92a42239c6608d5cf4c9",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/graphql/business-partner-portal-supplier-document.graphql"
+    },
+    {
+      "integrity": "sha1:0081acf167328f2644b8f0bfdb8b2f7900488658",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/index.ts"
+    },
+    {
+      "integrity": "sha1:87cdb8cc290941485d7a0e5116bee77a9ee88859",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-create-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d7af208ce413ba4322e7886dcbdfea243c8bab7f",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-delete-supplier-document-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c62ddfed260dbb29615e7af0eb78f2a936c03ea8",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-find-supplier-document-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1b09b9db4d0c76a8455c459d7856056fb69764d5",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-find-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:98d206d407b816059f7110799498913c458b0929",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-get-supplier-documents.resolver.ts"
+    },
+    {
+      "integrity": "sha1:11d623847f63defacb9a6e3f446bd46cd9da996e",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-paginate-supplier-documents.resolver.ts"
+    },
+    {
+      "integrity": "sha1:eab46bc7061d2d4fe400e437e9cdbdc01f3eddee",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-update-supplier-document-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2eec30aeb67046490ea9a11dc1f9262f90f7965a",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-paginate-supplier-document-tenant.controller.ts"
+    },
+    {
+      "integrity": "sha1:038462f9582f1af58317342f894f27b099c6353e",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-paginate-supplier-document-tenant.resolver.ts"
+    },
+    {
+      "integrity": "sha1:379cf4d84335eac9a0e63e562c8b84b31ccb659e",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-document-tenant.handler.ts"
+    },
+    {
+      "integrity": "sha1:bb392a049a2d6fa14406940b6bc98b1de1330a7c",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-find-by-id-supplier-document-tenant.controller.ts"
+    },
+    {
+      "integrity": "sha1:1ce39d3805628512dd709dcd54804defa14ddf11",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-find-by-id-supplier-document-tenant.resolver.ts"
+    },
+    {
+      "integrity": "sha1:360c9d267d2f97722baac0d9a0c1110d44b6ceba",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/find-by-id/business-partner-portal-find-by-id-supplier-document-tenant.handler.ts"
+    },
+    {
+      "integrity": "sha1:d34a7069c5700a2700cd291ac40b61981b3ddc85",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-upload-files-supplier-document-tenant.controller.ts"
+    },
+    {
+      "integrity": "sha1:9fe6bd26aa2f25661f3bbc7e8fd79e213fc0b609",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-upload-files-supplier-document-tenant.resolver.ts"
+    },
+    {
+      "integrity": "sha1:147904e8a427646f268894058bda5382e657dcda",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts"
+    },
+    {
+      "integrity": "sha1:b03db7edf9d7211fb8b0113cea79a1ea7ae97750",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-upload-files-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:e134cfef416f408bf984941e2cc46b7b26fce6e7",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-upload-files-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a56a77025cb949879d6b01ac4c2c327a455b58a0",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:343aa083d4c7c78ef187e8b2d7e34759d0b8fbff",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-reject-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:37fa43ba88b40c2ca0c03d762bbe670a66f69494",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-reject-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d8c4ac3ae22d05ae1b8be223d706c62ca2e02803",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/reject/business-partner-portal-reject-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:7a8314d1b02a37e537b4f0c914c143cc93b630db",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-validate-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:e38ed7db06c854bd1ea83ad7a567d423f897565a",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-validate-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:655355d1434ea918f6d9af819053f7783e7528cf",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:651effdf4e6a51cc57fdfc8130f8a9692f495e46",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/controllers/business-partner-portal-recover-supplier-document.controller.ts"
+    },
+    {
+      "integrity": "sha1:5256dcc7a30592e8826090a28459fcf833805a4a",
+      "path": "backend/src/@api/business-partner-portal/supplier-document/resolvers/business-partner-portal-recover-supplier-document.resolver.ts"
+    },
+    {
+      "integrity": "sha1:564492e9ebf80aaf3bb0db20cb95348b8e1917eb",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts"
+    },
+    {
+      "integrity": "sha1:8e1fff9386d55c18342e0ed436013d829596d96e",
+      "path": "backend/src/@app/business-partner-portal/supplier-document/application/business-partner-portal-supplier-document.payload-types.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

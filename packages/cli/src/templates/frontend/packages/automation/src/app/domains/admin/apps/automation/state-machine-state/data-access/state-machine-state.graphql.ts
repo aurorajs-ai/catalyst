@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -44,13 +44,14 @@ export const automationStateMachineStateFields: TypedDocumentNode<
       sort
     }
     code
-    name
+    nameI18n
     color
     isInitial
     isMinimum
     sort
     createdAt
     updatedAt
+    translatedLocales
   }
 `;
 

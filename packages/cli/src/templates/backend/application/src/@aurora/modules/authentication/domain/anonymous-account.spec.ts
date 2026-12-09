@@ -16,11 +16,12 @@ describe('createAnonymousAccount', () => {
     expect(account.dPermissions.all).toEqual([]);
   });
 
-  it('returns empty arrays for scopes, dApplicationCodes, dTenants, roles, tenants', () => {
+  it('returns empty arrays for scopes, dApplicationCodes, dTenants, dAncestorTenants, roles, tenants', () => {
     const account = createAnonymousAccount();
     expect(account.scopes).toEqual([]);
     expect(account.dApplicationCodes).toEqual([]);
     expect(account.dTenants).toEqual([]);
+    expect(account.dAncestorTenants).toEqual([]);
     expect(account.roles).toEqual([]);
     expect(account.tenants).toEqual([]);
   });

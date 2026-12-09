@@ -90,7 +90,7 @@ Discover the scopes first, then read every `SKILL.md` inside them — never a ha
 #                        Step 5 verification sends you investigating a mismatch that is not one.
 #   */.claude/skills/*   restricts to Claude scopes; skills installed for other tools
 #                        (an `.agents/skills/` directory) are not in this registry.
-for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
+for f in $(find -L . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
             -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"
@@ -110,7 +110,7 @@ For each skill:
 1. **Scope** = the directory it lives in, as found by the Step 1 scan (monorepo / frontend /
    backend / packages/cli / whatever new scope appears)
 2. **Subcategory** = infer from the skill's function:
-   - catalyst-schema (operates on `*.aurora.yaml` schemas/DDD) → `Aurora Domain`
+   - catalyst-schema (operates on `*.module.yaml` schemas/DDD) → `Aurora Domain`
    - typescript, prettier, eslint → `Code Quality`
    - openspec-\*, sdd-\* → `Workflow — OpenSpec SDD`
    - catalyst-skill-creator, catalyst-update-skill-registry → `Meta`
@@ -199,7 +199,7 @@ After writing the REGISTRY:
 
 1. Count the `SKILL.md` files the Step 1 scan found, per scope:
    ```bash
-   find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
+   find -L . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
      -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
    ```
 2. Count entries in the generated REGISTRY
@@ -225,11 +225,11 @@ After writing the REGISTRY:
 
 ```bash
 # List every skill across every scope, grouped by scope
-find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
+find -L . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
   -o -path '*/.claude/skills/*/SKILL.md' -print | sed -E 's|/\.claude/skills/.*||' | sort | uniq -c
 
 # Extract frontmatter from every SKILL.md (same scan as Step 1)
-for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
+for f in $(find -L . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
             -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
   awk '/^---$/{c++; next} c==1{print}' "$f"

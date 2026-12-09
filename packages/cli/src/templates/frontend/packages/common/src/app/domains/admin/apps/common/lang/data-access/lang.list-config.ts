@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { deleteByIdMutation, getQuery, paginationQuery } from './lang.graphql';
 

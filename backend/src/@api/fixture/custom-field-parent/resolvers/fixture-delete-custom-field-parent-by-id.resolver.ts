@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/custom-field-parent.aurora.yaml
+ * @source blueprint/fixture/custom-field-parent.module.yaml
  */
 import { FixtureCustomFieldParent } from '@api/graphql.js';
 import { FixtureDeleteCustomFieldParentByIdHandler } from '@app/fixture/custom-field-parent/index.js';

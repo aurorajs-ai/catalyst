@@ -7,7 +7,7 @@ import {
 
 /**
  * Body of the save operation. Hand-written: the scaffold reuses the update-by-id DTO, which cannot
- * carry lines, taxes or breakdown amounts. No amount, percentage, copied supplier or legal-entity
+ * carry lines, taxes or breakdown amounts. The line amount is computed by the server and never sent. No percentage, copied supplier or legal-entity
  * field, `extractedData` or total is accepted; the nested line class lives here because nothing
  * else uses it.
  */
@@ -22,8 +22,29 @@ export class BusinessPartnerPortalSavePurchaseInvoiceHeaderPositionDto {
   @ApiProperty({ type: String, description: 'Description of the line, at most 510 characters.' })
   description: string;
 
-  @ApiProperty({ type: Number, description: 'Amount of the line the taxes apply to.' })
-  positionTotal: number;
+  @ApiProperty({ type: Number, description: 'Quantity of the line, up to 4 decimals.' })
+  quantity: number;
+
+  @ApiProperty({ type: Number, description: 'Unit price of the line, up to 4 decimals.' })
+  unitPrice: number;
+
+  @ApiProperty({
+    type: Number,
+    required: false,
+    nullable: true,
+    description:
+      'Discount of the line in percent. Send exactly one of discountPercent and discountAmount (the one written last; no discount is discountPercent 0); the server derives the other and rejects a line that sends both or neither with a 400.',
+  })
+  discountPercent?: number | null;
+
+  @ApiProperty({
+    type: Number,
+    required: false,
+    nullable: true,
+    description:
+      'Discount of the line as an amount, up to 4 decimals. See discountPercent: send exactly one.',
+  })
+  discountAmount?: number | null;
 
   @ApiProperty({
     type: [BusinessPartnerPortalReviewPurchaseInvoiceHeaderPositionTaxDto],

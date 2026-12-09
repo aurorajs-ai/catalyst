@@ -15,7 +15,7 @@ module's read handlers (e.g.
 **Where `secret` lands physically.** The generator maps `secret` to the `varchar` column builder
 (`packages/cli/src/generator/domain/config.ts:345`), which emits
 `varchar('<col>', { length: property.maxLength ?? 255 })`. Verified end-to-end on the existing
-precedent: `cliter/iam/user.aurora.yaml:76-78` (`type: secret`, `maxLength: 32`) →
+precedent: `blueprint/iam/user.aurora.yaml:76-78` (`type: secret`, `maxLength: 32`) →
 `backend/src/@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.ts:34`
 (`varchar('two_factor_authentication_secret', { length: 32 })`). Both `token` columns are `text`
 today (`o-auth-drizzle-access-token.schema.ts:24`, `o-auth-drizzle-refresh-token.schema.ts:22`), so
@@ -315,7 +315,7 @@ the query surface and the repository are untouched by it.
 - **[Two unused i18n keys]** → `o-auth.access-token.Token` and `o-auth.refresh-token.Token` become
   orphans. Harmless; left for a cleanup pass rather than hand-editing generated translation files in
   this change.
-- **[Duplicate legacy lock files]** → `cliter/o-auth/.locks/back/` holds both `access-token.lock.json`
+- **[Duplicate legacy lock files]** → `blueprint/o-auth/.locks/back/` holds both `access-token.lock.json`
   and a legacy `access-token-lock.json` (same for `refresh-token`, `client`, `scope`, `application`).
   Only the dotted form is current. Do not "reconcile" the legacy pair; note whether the regen touches
   it and leave it alone otherwise.

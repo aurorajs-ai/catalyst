@@ -22,8 +22,8 @@ hand-written backend handler (the IAM account handler), where `@ApplySchema`
 sanitized the wrong argument. There, the interim fix was an explicit
 `@ApplySchema({ payloadIndex: 1 })`. In the generator the bug is currently
 **latent**: no `hasTenant: true` module has been generated yet. But two
-schemas already declare it — `cliter/message/inbox.aurora.yaml` and
-`cliter/message/message.aurora.yaml` — and would inherit the bug the moment
+schemas already declare it — `blueprint/message/inbox.aurora.yaml` and
+`blueprint/message/message.aurora.yaml` — and would inherit the bug the moment
 they are generated. Fixing the templates now closes the hole before any
 vulnerable code is emitted.
 

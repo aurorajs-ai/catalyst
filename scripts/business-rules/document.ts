@@ -6,7 +6,7 @@
  * looks like) is done by the LLM that invokes this command inside Claude Code.
  * The script's job is to:
  *
- *   1. Validate the aggregate exists in `cliter/<bc>/<aggregate>.aurora.yaml`.
+ *   1. Validate the aggregate exists in `blueprint/<bc>/<aggregate>.module.yaml`.
  *   2. List the source files the LLM should consult.
  *   3. Create the catalog file with frontmatter scaffold if missing.
  *   4. Print guidance for the LLM to follow.
@@ -26,6 +26,8 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import fastGlob from 'fast-glob';
 import { findRepoRoot } from './parse-catalog';
+
+const MODULE_FILE_SUFFIX = '.module.yaml';
 
 interface Args {
   boundedContext: string;
@@ -49,7 +51,7 @@ function parseArgs(): Args {
   const slashIdx = slug.indexOf('/');
   if (slashIdx === -1) {
     console.error(
-      `✗ Formato inválido. Usa <bc>/<aggregate>, p. ej. production-planning/production-order-position-event`,
+      `✗ Formato inválido. Usa <bc>/<aggregate>, p. ej. iam/role`,
     );
     process.exit(1);
   }
@@ -68,8 +70,8 @@ async function listSourcePaths(
   aggregate: string,
 ): Promise<string[]> {
   const patterns = [
-    `cliter/${bc}/CONTEXT.md`,
-    `cliter/${bc}/${aggregate}.aurora.yaml`,
+    `blueprint/${bc}/CONTEXT.md`,
+    `blueprint/${bc}/${aggregate}${MODULE_FILE_SUFFIX}`,
     `backend/src/@app/${bc}/${aggregate}/**/*.ts`,
     `backend/src/@api/${bc}/${aggregate}/**/*.ts`,
     `frontend/src/app/modules/admin/apps/${bc}/${aggregate}/**/*.{ts,html}`,
@@ -125,7 +127,7 @@ paths:
 
 <!--
   Documenta aquí las reglas siguiendo la plantilla de
-  \`.claude/skills/business-rules-guard/references/format.md\`:
+  \`.claude/skills/catalyst-business-rules-guard/references/format.md\`:
   - validation
   - cascade (con diagrama)
   - derived
@@ -157,9 +159,9 @@ async function main(): Promise<void> {
   const repoRoot = findRepoRoot();
   const yamlPath = resolve(
     repoRoot,
-    'cliter',
+    'blueprint',
     args.boundedContext,
-    `${args.aggregate}.aurora.yaml`,
+    `${args.aggregate}${MODULE_FILE_SUFFIX}`,
   );
   if (!existsSync(yamlPath)) {
     console.error(
@@ -170,7 +172,7 @@ async function main(): Promise<void> {
 
   const targetPath = resolve(
     repoRoot,
-    'cliter',
+    'blueprint',
     args.boundedContext,
     'business-rules',
     `${args.aggregate}.md`,
@@ -231,7 +233,7 @@ async function main(): Promise<void> {
   }
 
   console.log('\n=== Siguiente paso (para el LLM en Claude Code) ===\n');
-  console.log('  1. Lee el .aurora.yaml para conocer estados, relaciones y campos.');
+  console.log('  1. Lee el .module.yaml para conocer estados, relaciones y campos.');
   console.log('  2. Lee CONTEXT.md (si existe) para entender el flujo del BC.');
   console.log('  3. Recorre los archivos de dominio listados; identifica:');
   console.log('     - validations (precondiciones sobre comandos)');

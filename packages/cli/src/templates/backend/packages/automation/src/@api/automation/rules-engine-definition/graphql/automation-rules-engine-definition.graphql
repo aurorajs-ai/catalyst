@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/automation/rules-engine-definition.aurora.yaml
+# @source blueprint/automation/rules-engine-definition.module.yaml
 
 type AutomationRulesEngineDefinition {
   """
@@ -19,6 +19,10 @@ type AutomationRulesEngineDefinition {
   Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.
   """
   name: GraphQLString!
+  """
+  Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules.
+  """
+  description: GraphQLString
   """
   Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist.
   """
@@ -49,18 +53,21 @@ input AutomationCreateRulesEngineDefinitionInput {
   id: ID!
   entityId: ID!
   name: GraphQLString!
+  description: GraphQLString
   sort: GraphQLInt!
 }
 
 input AutomationUpdateRulesEngineDefinitionByIdInput {
   id: ID!
   name: GraphQLString
+  description: GraphQLString
   sort: GraphQLInt
 }
 
 input AutomationUpdateRulesEngineDefinitionsInput {
   id: ID
   name: GraphQLString
+  description: GraphQLString
   sort: GraphQLInt
 }
 
@@ -74,6 +81,7 @@ input AutomationSaveRulesEngineDefinitionInput {
   id: ID!
   entityId: ID!
   name: GraphQLString!
+  description: GraphQLString
   columns: [AutomationSaveRulesEngineDefinitionColumnInput!]!
   rows: [AutomationSaveRulesEngineDefinitionRowInput!]!
 }

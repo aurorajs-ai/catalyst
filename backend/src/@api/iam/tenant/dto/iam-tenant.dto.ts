@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tenant.aurora.yaml
+ * @source blueprint/iam/tenant.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

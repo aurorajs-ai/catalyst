@@ -32,7 +32,7 @@ CLAUDE.md previously stated that "aggregates without FK relations regenerated af
 
 ### Unblocks `spec-12-form-tabs-and-detail-ordering`
 
-Before this change, regenerating any module with the existing template produced TypeScript errors against the new runtime barrel. `spec-12`'s task 7.1 (canary regen of the `cliter/` set) was therefore impossible to complete. After this change, regen produces compiling code, and `spec-12` task 7.1 / 7.2 / 7.3 / 7.4 (manual smoke validation) become executable. The next session should retake `spec-12` and close it.
+Before this change, regenerating any module with the existing template produced TypeScript errors against the new runtime barrel. `spec-12`'s task 7.1 (canary regen of the `blueprint/` set) was therefore impossible to complete. After this change, regen produces compiling code, and `spec-12` task 7.1 / 7.2 / 7.3 / 7.4 (manual smoke validation) become executable. The next session should retake `spec-12` and close it.
 
 ## Region preservation note (task 9.2)
 

@@ -28,7 +28,7 @@
  *      Asserts that the full delete UI is still emitted by default
  *      (regression / backward-compat guard).
  *
- * Fixtures: `test/codegen/frontend/__fixtures__/cliter/iam/`.
+ * Fixtures: `test/codegen/frontend/__fixtures__/blueprint/iam/`.
  */
 
 import { expect } from 'chai';

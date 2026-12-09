@@ -55,6 +55,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   mode: MODE.HEADLESS,
   bc: 'backlog',
   filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
+  assignees: [],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -145,9 +146,9 @@ describe('the split path criteria', () => {
 
   // Approval of a process-catalog change is the pull request, so a diff touching a BC's catalog is
   // admitted and marked for human review instead of refused.
-  it('reports cliter/<bc>/processes.yaml as soft (human review)', () => {
-    assert.ok(matchesAnyPathPattern('cliter/iam/processes.yaml', HUMAN_REVIEW_PATHS));
-    assert.ok(!matchesAnyPathPattern('cliter/iam/iam.aurora.yaml', HUMAN_REVIEW_PATHS));
+  it('reports blueprint/<bc>/processes.yaml as soft (human review)', () => {
+    assert.ok(matchesAnyPathPattern('blueprint/iam/processes.yaml', HUMAN_REVIEW_PATHS));
+    assert.ok(!matchesAnyPathPattern('blueprint/iam/iam.module.yaml', HUMAN_REVIEW_PATHS));
   });
 
   // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list
@@ -1513,6 +1514,30 @@ describe('evaluateGuards — guard 3: dependencies', () => {
       assert.equal(result.reason, 'unknown-dependency');
       assert.match(result.comment, /dependencia desconocida/i);
     }
+  });
+
+  // The assignee filter decides which task a machine SELECTS, never which dependency it can see:
+  // guard 3 resolves a dependency against the whole board, whoever owns it.
+  it('passes when the dependency is assigned to another developer and Done on the board', () => {
+    const board: Board = {
+      tasksById: {
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.DONE, assignees: ['@bo'] }),
+      },
+    };
+    const task = baseTask({ assignees: ['@ana'], dependsOn: ['T-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('waits when the dependency is assigned to another developer and still To Do', () => {
+    const board: Board = {
+      tasksById: {
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.TO_DO, assignees: ['@bo'] }),
+      },
+    };
+    const task = baseTask({ assignees: ['@ana'], dependsOn: ['T-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'wait');
   });
 });
 

@@ -1,6 +1,6 @@
 /**
  * Realistic `i18nStrategy: table` fixture mirroring the REAL `common/country`
- * module (`cliter/common/country.aurora.yaml` in the consumer project), used
+ * module (`blueprint/common/country.module.yaml` in the consumer project), used
  * by the batch-create/where-clause/base-index judgment-day follow-up tests.
  *
  * The pre-existing minimal fixtures across the i18n-table test suites

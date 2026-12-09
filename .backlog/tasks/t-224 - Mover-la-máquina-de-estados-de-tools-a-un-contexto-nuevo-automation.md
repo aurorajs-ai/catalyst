@@ -24,22 +24,22 @@ ordinal: 96001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: la máquina de estados (T-133) vive en tools, pero el propietario decidió el 2026-09-30, en el explore de T-134, agrupar máquina de estados y motor de reglas en un contexto nuevo automation. Son dos motores separados de la misma capacidad de flujo de trabajo, como en la industria (Jira, Odoo, Camunda).
-Evidencia: cliter/tools/state-machine-*.aurora.yaml (6 módulos); su único consumidor hoy es fixture/stateful-item; T-141 todavía no la ha adoptado en la factura.
+Evidencia: blueprint/tools/state-machine-*.aurora.yaml (6 módulos); su único consumidor hoy es fixture/stateful-item; T-141 todavía no la ha adoptado en la factura.
 Hecho cuando: el contexto automation existe con los módulos de la máquina de estados, tools ya no los contiene, y la máquina se comporta exactamente igual que antes.
 
 Refactorización sin cambio de comportamiento. Incluye renombrar tablas, purgar los permisos antiguos con una migración --custom, mover los puertos de @bridges/tools/state-machine a @bridges/automation y las pantallas del frontend, y los tres pasos manuales de un contexto nuevo (i18n de columnas de relación, perBcSchemas, empaquetador).
 
-Artefactos nuevos permitidos: el contexto automation (cliter/automation/, backend/src/@app/automation/, @bridges/automation/, frontend automation), aprobado por el propietario el 2026-09-30.
+Artefactos nuevos permitidos: el contexto automation (blueprint/automation/, backend/src/@app/automation/, @bridges/automation/, frontend automation), aprobado por el propietario el 2026-09-30.
 
 Test command: pnpm --filter aurora-back test
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El contexto automation existe con su CONTEXT.md, y cliter/tools ya no contiene módulos state-machine-*
+- [x] #1 El contexto automation existe con su CONTEXT.md, y blueprint/tools ya no contiene módulos state-machine-*
 - [x] #2 Las tablas, permisos, puertos de @bridges y rutas del frontend usan automation; los permisos antiguos de tools se purgan con una migración
 - [x] #3 Los tests existentes de la máquina de estados y de fixture/stateful-item pasan sin cambiar su comportamiento
-- [x] #4 Las reglas de negocio de cliter/tools/business-rules/state-machine.md pasan a cliter/automation con sus citas actualizadas
+- [x] #4 Las reglas de negocio de blueprint/tools/business-rules/state-machine.md pasan a blueprint/automation con sus citas actualizadas
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,10 +54,10 @@ Test command: pnpm --filter aurora-back test
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (rama task/T-224, cambio OpenSpec move-state-machine-to-automation):
-- #1: cliter/automation/ tiene los 5 YAML, sus 10 locks, CONTEXT.md y business-rules/; cliter/tools no tiene ningún state-machine-* (verificador de conformidad 10.2).
+- #1: blueprint/automation/ tiene los 5 YAML, sus 10 locks, CONTEXT.md y business-rules/; blueprint/tools no tiene ningún state-machine-* (verificador de conformidad 10.2).
 - #2: tablas automation_state_machine_* (migración 20260930203947, 6 tablas + 11 índices + 5 secuencias renombradas, sin DROP/CREATE); 36 permisos automation.stateMachine* + automation.access; puertos @bridges/automation/state-machine; rutas /automation/state-machine-*. La migración --custom 20260930204014 purgó 36 permisos tools.stateMachine* y 36 enlaces a roles (medido: 0/0 después). Aplicada en la BD de desarrollo compartida por decisión del propietario.
 - #3: backend 2726/2726 antes y después (también tras el rebase); e2e completa en verde tras migrar (29 ficheros, 358 tests; state-machine-capability incluida); ninguna aserción cambió (verificador 10.2 y los dos jueces).
-- #4: cliter/automation/business-rules/state-machine.md con BR-AUTOMATION-STATE-MACHINE-001..007 (decisión D7: mismos números, id anterior en Origen); br:validate 0 errores, br:validate:citations exit 0.
+- #4: blueprint/automation/business-rules/state-machine.md con BR-AUTOMATION-STATE-MACHINE-001..007 (decisión D7: mismos números, id anterior en Origen); br:validate 0 errores, br:validate:citations exit 0.
 DoD: Prettier sin avisos nuevos en el diff (los 6 avisos ya existen en main, ficheros generados); hr:lint-barrels sin violaciones blocking.
 Puertas: /security-review sin hallazgos (76/76 endpoints con el mismo @Auth); judgment-day APPROVED (1 WARNING real corregido: la nota post-deploy incluye automation.access); /code-review high sin hallazgos que actuar.
 Pendiente tras el deploy: conceder a mano automation.access y los 36 automation.stateMachine* (37) a los roles que tenían los de tools.

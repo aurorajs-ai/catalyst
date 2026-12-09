@@ -1,13 +1,18 @@
-# Structural checks for the business-rules catalog. Backstop to the local
-# pre-commit hook (.husky/pre-commit). Validates frontmatter, detects
-# duplicate IDs, ensures the committed index is in sync with the source
-# markdown, and reports orphan/zombie citations.
+# Structural checks for the catalogs: business rules, business processes and
+# the user manual. Backstop to the local pre-commit hook (.husky/pre-commit),
+# which `--no-verify` skips. Validates frontmatter, detects duplicate IDs,
+# checks the process catalogs, compiles the manual, ensures the committed
+# index is in sync with the source markdown, and reports orphan/zombie
+# citations.
+#
+# The packager mirrors this file into every project the CLI generates
+# (scripts/packager/monorepo.mjs), so it must stay generic: nothing in it may
+# point at a file only this repository has.
 #
 # Semantic tension detection (pairwise analysis of contradictions between
 # rules) is NOT part of any automated job by design — it lives in the
 # /business-rules:audit slash command (script + LLM continuation) and runs
-# only when invoked from Claude Code. See Decision 12 in
-# openspec/changes/add-business-rules-system/design.md.
+# only when invoked from Claude Code.
 name: Business rules — structural check
 
 on:
@@ -16,15 +21,23 @@ on:
       - main
   pull_request:
     paths:
-      - 'cliter/**/business-rules/**'
-      - 'cliter/business-rules-index.json'
+      - 'blueprint/**/business-rules/**'
+      - 'blueprint/business-rules-index.json'
       - 'docs/business-rules/**'
       - 'scripts/business-rules/**'
-      - 'cliter/*/processes.yaml'
+      - 'blueprint/*/processes.yaml'
       - 'scripts/processes/**'
+      - 'scripts/_catalog-runtime/**'
+      # Inputs of `manual:compile`: the navigation tree and its labels, the
+      # guided actions, and the per-BC and general chapters and tours.
       - 'frontend/src/app/domains/admin/navigation-data.ts'
+      - 'frontend/src/app/project.composition.ts'
       - 'frontend/src/app/domains/admin/apps/*/*.navigation.ts'
-      - 'cliter/*/manual/**'
+      - 'frontend/public/i18n/**'
+      - 'blueprint/*/actions.yaml'
+      - 'blueprint/*/manual/**'
+      - 'docs/manual/**'
+      - 'scripts/manual/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/business-rules-check.yml'
@@ -37,13 +50,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -67,7 +80,7 @@ jobs:
           # (business-rules-index.json) and `- Generado:` line (INDEX.md) that
           # change on every run. Compare CONTENT only, excluding those lines,
           # so a fresh regeneration in CI does not report a false desync.
-          DRIFT=$(git --no-pager diff -- cliter/business-rules-index.json docs/business-rules/INDEX.md \
+          DRIFT=$(git --no-pager diff -- blueprint/business-rules-index.json docs/business-rules/INDEX.md \
             | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vE '"generatedAt"|- Generado:' || true)
           if [ -n "$DRIFT" ]; then
             echo ""

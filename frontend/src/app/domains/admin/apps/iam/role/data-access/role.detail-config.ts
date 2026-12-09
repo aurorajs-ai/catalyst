@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.aurora.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './role.graphql';
 

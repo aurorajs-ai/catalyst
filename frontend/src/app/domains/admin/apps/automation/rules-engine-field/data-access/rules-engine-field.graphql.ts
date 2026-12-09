@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-field.aurora.yaml
+ * @source blueprint/automation/rules-engine-field.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {

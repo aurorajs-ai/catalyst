@@ -90,7 +90,7 @@ None.
   `business-rules-guard` allows without derogation, not a semantic change.
 
 No other business rule references either normaliser (verified against
-`cliter/business-rules-index.json` and a scoped search of `cliter/`).
+`blueprint/business-rules-index.json` and a scoped search of `blueprint/`).
 
 ## Harness rules applicable
 
@@ -128,7 +128,7 @@ No other business rule references either normaliser (verified against
   `production-order-header`).
 - `packages/cli/src/templates/frontend/application/src/@aurora/lib/to-wire-date.ts` and
   `.spec.ts` — packager output, regenerated.
-- `cliter/biller/business-rules/device.md` — `### Implementa` pointer refresh.
+- `blueprint/biller/business-rules/device.md` — `### Implementa` pointer refresh.
 - No live `*-form-embed.component.ts` consumes `toWireDate` today, so the embed template change
   has no live counterpart to align.
 - Test commands: `pnpm cli:test` for the generator, `pnpm front:test` plus `pnpm front:build` for

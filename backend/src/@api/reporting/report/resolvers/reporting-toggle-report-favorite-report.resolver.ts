@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload maps the GraphQL input's `id` (report id) to the handler's `reportId`.
  *    The wire type is ReportingUpdateReportByIdInput (field `id`); the handler input is
  *    ToggleReportFavoriteInput (field `reportId`). accountId is ignored (from JWT).
- *  - @Auth('reporting.report.get') — toggle-favorite is a viewer action gated by the
- *    seeded read permission. The custom reporting.report.toggle-favorite is not seeded.
+ *  - @Auth('reporting.catalog.access') — toggle-favorite is a viewer action gated by the
+ *    end-user catalog permission, never by the admin CRUD permission reporting.report.get.
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
  *    Without this accountId is undefined; the favorite lookup/delete becomes
  *    unscoped by account → IDOR (can delete another account's favorite).
@@ -25,7 +25,7 @@ import {
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
-@Auth('reporting.report.get')
+@Auth('reporting.catalog.access')
 export class ReportingToggleReportFavoriteReportResolver {
   constructor(private readonly handler: ReportingToggleReportFavoriteReportHandler) {}
 

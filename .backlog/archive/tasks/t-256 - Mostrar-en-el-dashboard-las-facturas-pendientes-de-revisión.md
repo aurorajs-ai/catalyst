@@ -25,7 +25,7 @@ ordinal: 126001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD IAG7 (F3) pide una cola de trabajo con las facturas pendientes de revisión a la vista; hoy el revisor tiene que buscarlas en el listado completo.
-Evidencia: PRD IAG7 F3; sustituye a T-153 (cancelada), cuyo filtrado pasa a T-255. La categoría de estado `REVIEW` agrupa `IN_REVIEW`, `BLOCKED_WITHOUT_SUPPLIER` y `DUPLICATE` (`cliter/business-partner-portal/CONTEXT.md`).
+Evidencia: PRD IAG7 F3; sustituye a T-153 (cancelada), cuyo filtrado pasa a T-255. La categoría de estado `REVIEW` agrupa `IN_REVIEW`, `BLOCKED_WITHOUT_SUPPLIER` y `DUPLICATE` (`blueprint/business-partner-portal/CONTEXT.md`).
 Hecho cuando: el dashboard muestra las facturas en estados de categoría revisión y lleva al listado filtrado por esa categoría.
 
 Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/business-partner-portal/**/*.spec.ts --watch=false

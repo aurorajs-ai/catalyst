@@ -6,7 +6,7 @@
  * Ensure versus seed-once, all inside ONE transaction:
  * - the machine, each declared category and each declared minimum state are found by code and
  *   created when missing, on every boot. An existing row is never updated (this adapter injects no
- *   update service on purpose): label, name, color and sort are client-owned once the row exists;
+ *   update service on purpose): label, name per locale, color and sort are client-owned once the row exists;
  * - `initialConfiguration` and the declared initial flag are written only on the boot that creates
  *   the machine, so a client-deleted seeded state is never resurrected and a minimum state added to
  *   the declaration later is created not initial (the machine already has its one initial state).
@@ -28,6 +28,7 @@ import {
 } from '@app/automation/state-machine-state/index.js';
 import { AutomationCreateStateMachineTransitionService } from '@app/automation/state-machine-transition/index.js';
 import {
+  CoreI18nEmbeddedService,
   DRIZZLE_CONNECTION,
   HandlerMeta,
   uuid,
@@ -52,8 +53,14 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
     private readonly createCategoryService: AutomationCreateStateMachineCategoryService,
     private readonly createStateService: AutomationCreateStateMachineStateService,
     private readonly createTransitionService: AutomationCreateStateMachineTransitionService,
+    private readonly i18nService: CoreI18nEmbeddedService,
   ) {}
 
+  /**
+   * @rule BR-AUTOMATION-STATE-MACHINE-009
+   * @rule BR-AUTOMATION-STATE-MACHINE-010
+   * @rule BR-AUTOMATION-STATE-MACHINE-008
+   */
   async register(declaration: AutomationStateMachineDeclaration): Promise<void> {
     assertValidAutomationStateMachineDeclaration(declaration);
 
@@ -62,10 +69,10 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
         timezone: process.env.TZ,
         repositoryOptions: { auditing: null, transaction: tx },
       };
-      const { entityType } = declaration;
+      const { entityType, field } = declaration;
 
       const existingMachine = await this.findMachineService.main(
-        { where: { entityType: { eq: entityType } } },
+        { where: { entityType: { eq: entityType }, field: { eq: field } } },
         {},
         handlerMeta,
       );
@@ -74,7 +81,7 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
 
       if (isFirstBoot) {
         await this.createMachineService.main(
-          { id: machineId, entityType, label: declaration.label },
+          { id: machineId, entityType, field, label: declaration.label },
           handlerMeta,
         );
       }
@@ -113,13 +120,19 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
         isMinimum: boolean,
       ): Promise<void> => {
         const id = uuid();
+        // The create SERVICE is called, not the handler, so the derived columns are computed here.
+        const derivedNameColumns = {
+          nameI18nSearchText: this.i18nService.computeSearchText(state.nameI18n),
+          translatedLocales: this.i18nService.computeTranslatedLocales(state.nameI18n),
+        };
         await this.createStateService.main(
           {
             id,
             machineId,
             categoryId: categoryIdByCode.get(state.categoryCode)!,
             code: state.code,
-            name: state.name,
+            nameI18n: state.nameI18n,
+            ...derivedNameColumns,
             color: state.color,
             sort: state.sort,
             isMinimum,

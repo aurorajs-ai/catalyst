@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/tag.aurora.yaml
+ * @source blueprint/iam/tag.module.yaml
  */
 import { createMutation, findByIdQuery, updateByIdMutation } from './tag.graphql';
 

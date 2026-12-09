@@ -20,7 +20,12 @@ import {
   planClose,
   type CloseRunners,
 } from './close.js';
-import { evaluateGuards, type GuardBlockReason, type GuardWaitReason } from './guards.js';
+import {
+  evaluateGuards,
+  GUARD_WAIT_REASON,
+  type GuardBlockReason,
+  type GuardWaitReason,
+} from './guards.js';
 import {
   buildLaunch,
   composeGrantedAllow,
@@ -41,6 +46,9 @@ import {
   STREAM_OUTCOME,
 } from './render.js';
 import { acquireSlot, prepareSlot, releaseSlotAndDetach } from './slots.js';
+import { type BoardSyncResult } from './board-sync.js';
+import { ownerOf } from './task-view.js';
+import { isOwnedBy, type Developer, type IdentityLoad, type TeamLoad } from './team.js';
 import {
   LANE,
   TASK_STATUS,
@@ -202,8 +210,7 @@ export interface CallbackTriggerEnv {
 /**
  * Whether this invocation is the `onStatusChange` callback fired by a write the DISPATCHER ITSELF
  * made — a stronger question than `shouldDispatchFromCallback`'s, which only decides whether to
- * SELECT a task: maintenance runs unconditionally before that check (spec: "Maintenance pass
- * precedes task selection"), so a dispatcher-owned write's callback used to run a full maintenance
+ * SELECT a task: maintenance runs unconditionally before that check (spec: "The maintenance pass precedes task selection on every pass"), so a dispatcher-owned write's callback used to run a full maintenance
  * sweep — including a `.backlog` git commit — concurrently with the pass that made the write and
  * was still mid-dispatch in the SAME checkout. `dispatch.ts`'s `realBacklog`/`tickOwnedDod` now run
  * every write with `BACKLOG_DISPATCH_ACTIVE='1'` in their env, so the callback they trigger
@@ -221,6 +228,221 @@ export function isDispatcherOwnedCallback(env: CallbackTriggerEnv): boolean {
   );
 }
 
+// ── Queue admission ────────────────────────────────────────────────────────────
+
+/**
+ * The task a status-change callback just moved to `Queued`, or `null` when this invocation is not
+ * that: a timer or `gh`-poll pass carries no status at all, and a re-save of an already `Queued`
+ * task is not a queueing. Queue admission is bounded to this one id.
+ */
+export function queuedTransitionTaskId(env: CallbackTriggerEnv & { OLD_STATUS?: string }): string | null {
+  if (!env.TASK_ID || env.NEW_STATUS !== TASK_STATUS.QUEUED || env.OLD_STATUS === TASK_STATUS.QUEUED) {
+    return null;
+  }
+  return env.TASK_ID;
+}
+
+export type AdmissionBlockReason = 'no-assignee' | 'multiple-assignees' | 'unknown-assignee';
+
+export type QueueAdmission =
+  | { kind: 'admit' }
+  | { kind: 'block'; reason: AdmissionBlockReason; comment: string };
+
+/**
+ * Whether a task that just entered `Queued` may stay there: it needs exactly one assignee, and that
+ * assignee must be a roster developer. It says nothing about WHOSE task it is — a person can queue a
+ * task for a colleague, and the colleague's machine selects it once the change reaches it.
+ *
+ * The comments are the board's Spanish: a person reads them in `Blocked` and fixes the cause.
+ */
+export function checkQueueAdmission(task: Task, developers: readonly Developer[]): QueueAdmission {
+  const owner = ownerOf(task);
+  if (task.assignees.length === 0) {
+    return {
+      kind: 'block',
+      reason: 'no-assignee',
+      comment:
+        'Bloqueado: una tarea en cola necesita un responsable de .backlog/team.yaml. ' +
+        `Asígnaselo (backlog task edit ${task.id} -a @<id>) y vuelve a ponerla en Queued.`,
+    };
+  }
+  if (owner === null) {
+    return {
+      kind: 'block',
+      reason: 'multiple-assignees',
+      comment:
+        `Bloqueado: la tarea tiene más de un responsable (${task.assignees.join(', ')}) y una tarea ` +
+        `tiene un solo desarrollador. Deja uno (backlog task edit ${task.id} -a @<id>) y vuelve a ` +
+        'ponerla en Queued.',
+    };
+  }
+  if (!developers.some((developer) => `@${developer.id}` === owner)) {
+    return {
+      kind: 'block',
+      reason: 'unknown-assignee',
+      comment:
+        `Bloqueado: el responsable ${owner} no está en .backlog/team.yaml. Asigna un desarrollador ` +
+        `del roster (backlog task edit ${task.id} -a @<id>) o añádelo al roster, y vuelve a ponerla ` +
+        'en Queued.',
+    };
+  }
+  return { kind: 'admit' };
+}
+
+// ── Queue admission, per invocation ────────────────────────────────────────────
+
+export interface QueueAdmissionContext {
+  /** The status-change callback's environment; empty for a timer or `gh`-poll invocation. */
+  trigger: CallbackTriggerEnv & { OLD_STATUS?: string };
+  loadTeam: () => TeamLoad;
+  /** Reads ONE task from the board (the one the trigger moved to `Queued`). */
+  readTask: (taskId: string) => Task;
+  /** Moves the task to `Blocked` with the admission comment, and notifies. */
+  blockTask: (task: Task, admission: { reason: AdmissionBlockReason; comment: string }) => void;
+}
+
+export type QueueAdmissionOutcome =
+  | { kind: 'admitted' }
+  | { kind: 'blocked'; reason: AdmissionBlockReason }
+  /** The roster is unreadable, so nothing can be judged; the pass reports it. */
+  | { kind: 'roster-invalid' };
+
+/**
+ * Checks the one task a status-change trigger just moved to `Queued` (design D4). It runs once per
+ * INVOCATION, before the single-flight lock is taken: a trigger that arrives while another pass
+ * holds the lock exits with "already running", and would otherwise never look at its task — a
+ * malformed one would stay `Queued` and unowned forever. It runs on the machine where the
+ * transition happened, whoever the assignee is, and writes only the triggering task (one task, one
+ * writer); the next pass's board sync pushes that write.
+ */
+export function runQueueAdmission(ctx: QueueAdmissionContext): QueueAdmissionOutcome {
+  const queuedTaskId = queuedTransitionTaskId(ctx.trigger);
+  if (queuedTaskId === null) {
+    return { kind: 'admitted' };
+  }
+
+  const team = ctx.loadTeam();
+  if (!team.ok) {
+    return { kind: 'roster-invalid' };
+  }
+
+  const task = ctx.readTask(queuedTaskId);
+  // Re-checked against the board: the callback says the task WAS moved to `Queued`, and it may have
+  // moved on by the time this runs.
+  if (task.status !== TASK_STATUS.QUEUED) {
+    return { kind: 'admitted' };
+  }
+  const admission = checkQueueAdmission(task, team.developers);
+  if (admission.kind === 'block') {
+    ctx.blockTask(task, admission);
+    return { kind: 'blocked', reason: admission.reason };
+  }
+  return { kind: 'admitted' };
+}
+
+// ── Invocation: admission, then the single-flight pass loop ────────────────────
+
+export interface InvocationContext {
+  admitTriggeringTask: () => void;
+  singleFlight: SingleFlightFs;
+  pid: number;
+  isPidAlive: (pid: number) => boolean;
+  /** The cap of passes per invocation: the first, plus one drain. */
+  maxPasses: number;
+  runPass: (
+    pass: number,
+    hooks: { releaseSingleFlight: () => void; requestDrain: () => void },
+  ) => Promise<RunOnceOutcome>;
+  log: (line: string) => void;
+  error: (line: string) => void;
+}
+
+/**
+ * One reconciler invocation: admit the triggering task, THEN contend for the single-flight lock and
+ * run passes (a close that drained asks for one more, capped at `maxPasses`).
+ */
+export async function runInvocation(ctx: InvocationContext): Promise<void> {
+  ctx.admitTriggeringTask();
+
+  for (let pass = 1; pass <= ctx.maxPasses; pass += 1) {
+    const acquired = acquireSingleFlight(ctx.singleFlight, ctx.pid, ctx.isPidAlive);
+    if (acquired.kind === 'already-running') {
+      ctx.error(
+        `dispatch.ts: another reconciler pass is already running (pid ${acquired.pid}); exiting.`,
+      );
+      return;
+    }
+
+    let drainRequested = false;
+    try {
+      const outcome = await ctx.runPass(pass, {
+        releaseSingleFlight: () => releaseSingleFlight(ctx.singleFlight, ctx.pid),
+        requestDrain: () => {
+          drainRequested = true;
+        },
+      });
+      ctx.log(`dispatch.ts: pass ${pass} complete — outcome=${formatOutcome(outcome)}`);
+    } finally {
+      releaseSingleFlight(ctx.singleFlight, ctx.pid);
+    }
+
+    if (!drainRequested) {
+      return;
+    }
+    ctx.log('dispatch.ts: draining — re-running one pass for the next Queued task.');
+  }
+}
+
+// ── Preflight: roster → sync → identity ────────────────────────────────────────
+
+export interface PreflightContext {
+  loadTeam: () => TeamLoad;
+  syncBoard: () => BoardSyncResult;
+  readIdentity: (developers: readonly Developer[]) => IdentityLoad;
+  /** Makes a failure visible: a log line and a notification. Never throws. */
+  report: (title: string, detail: string) => void;
+}
+
+export type PreflightOutcome =
+  | { kind: 'stop'; reason: 'invalid-roster' | 'no-identity' }
+  | {
+      kind: 'continue';
+      identity: string;
+      /** False when the board could not be synchronized: maintenance still runs, selection does not. */
+      selectionAllowed: boolean;
+    };
+
+/**
+ * What a pass does before it loads the board (design D4): roster → board sync → identity. Queue
+ * admission already ran before the lock (`runQueueAdmission`).
+ *
+ * The sync precedes the identity check on purpose: a machine with no dispatcher must still push
+ * what it has (a malformed queueing it blocked, say), or a colleague's machine never receives it.
+ *
+ * The identity check stops the pass before maintenance because the maintenance steps cannot be
+ * filtered without one, and running them unfiltered is exactly the multi-writer defect this removes.
+ */
+export function runPreflight(ctx: PreflightContext): PreflightOutcome {
+  const team = ctx.loadTeam();
+  if (!team.ok) {
+    ctx.report('Roster inválido', team.reason);
+    return { kind: 'stop', reason: 'invalid-roster' };
+  }
+
+  const sync = ctx.syncBoard();
+  if (sync.kind === 'failed') {
+    ctx.report('Sincronización del tablero', `${sync.reason}: ${sync.message}`);
+  }
+
+  const identity = ctx.readIdentity(team.developers);
+  if (!identity.ok) {
+    ctx.report('Máquina sin identidad', identity.reason);
+    return { kind: 'stop', reason: 'no-identity' };
+  }
+
+  return { kind: 'continue', identity: identity.id, selectionAllowed: sync.kind === 'synced' };
+}
+
 // ── Task selection: priority, then age ─────────────────────────────────────────
 
 /**
@@ -228,10 +450,15 @@ export function isDispatcherOwnedCallback(env: CallbackTriggerEnv): boolean {
  * `createdAt` breaking a tie (spec: "Task selection ordering"). Never mutates the input.
  */
 export function selectNextTask(queued: readonly Task[]): Task | null {
-  if (queued.length === 0) {
-    return null;
-  }
-  return [...queued].sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt)[0];
+  return orderQueued(queued)[0] ?? null;
+}
+
+/**
+ * The selection order as a whole list: `selectNextTask` is its head, and the pass walks the rest
+ * when a candidate waits on an unfinished dependency. Never mutates the input.
+ */
+export function orderQueued(queued: readonly Task[]): Task[] {
+  return [...queued].sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt);
 }
 
 // ── runOnce: the whole pass, one collaborator per phase ────────────────────────
@@ -371,6 +598,7 @@ export type BlockReason = GuardBlockReason | 'local-model-not-loaded' | 'dispatc
 export type WaitReason = GuardWaitReason | 'branch-in-use';
 
 export type RunOnceOutcome =
+  | { kind: 'preflight-stopped'; reason: 'invalid-roster' | 'no-identity' }
   | { kind: 'skipped-by-guard' }
   | { kind: 'no-queued-task' }
   | { kind: 'blocked'; reason: BlockReason; taskId: string }
@@ -392,6 +620,8 @@ export function formatOutcome(outcome: RunOnceOutcome): string {
       return `${outcome.kind} (${outcome.taskId}: ${outcome.reason})`;
     case 'dispatched':
       return `${outcome.kind} (${outcome.taskId})`;
+    case 'preflight-stopped':
+      return `${outcome.kind} (${outcome.reason})`;
     case 'skipped-by-guard':
     case 'no-queued-task':
       return outcome.kind;
@@ -405,7 +635,7 @@ export interface RunOnceResult {
 
 /**
  * Runs one full reconciler pass. Maintenance always runs first, unconditionally (spec:
- * "Maintenance pass precedes task selection"); everything after that is skipped when
+ * "The maintenance pass precedes task selection on every pass"); everything after that is skipped when
  * `ctx.shouldSelect` is false (the anti-loop guard already decided this status-change trigger
  * carries no genuine work). Otherwise: select → guard → resolve the lane (and, on the local lane,
  * verify the model is loaded BEFORE a slot is consumed) → acquire a slot → prepare the branch →
@@ -442,9 +672,13 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
     complete: boardLoad.complete,
   };
-  const queued = tasks.filter((task) => task.status === TASK_STATUS.QUEUED);
-  const selected = selectNextTask(queued);
-  if (!selected) {
+  // Only this machine's own tasks are candidates; `board` above stays WHOLE so guard 3 still sees a
+  // dependency owned by another developer.
+  const queued = tasks.filter(
+    (task) => task.status === TASK_STATUS.QUEUED && isOwnedBy(task, ctx.maintenance.identity),
+  );
+  const candidates = orderQueued(queued);
+  if (candidates.length === 0) {
     return { maintenance: maintenanceResult, outcome: { kind: 'no-queued-task' } };
   }
 
@@ -452,50 +686,81 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // ceiling, guard 6's per-lane capacity and the acquisition below must all read the same file.
   const limits = dispatchLimitsFrom(ctx.laneConfig);
 
-  // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two lists
-  // (what this worker's settings sources grant vs. what this launch would grant it) and a conflict
-  // between them has no safe automatic answer. Deciding it at launch time meant deciding it after
-  // the slot, the lock and the attempt directory already existed.
-  //
-  // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
-  // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
-  // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
-  const laneLaunch =
-    selected.lane === LANE.FRONTIER
-      ? ({
-          lane: LANE.FRONTIER,
-          settings: ctx.loadFrontierSettings(),
-          settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
-        } as const)
-      : selected.lane === LANE.LOCAL
+  const evaluateCandidate = (candidate: Task) => {
+    // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two
+    // lists (what this worker's settings sources grant vs. what this launch would grant it) and a
+    // conflict between them has no safe automatic answer. Deciding it at launch time meant deciding
+    // it after the slot, the lock and the attempt directory already existed.
+    //
+    // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
+    // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
+    // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
+    const laneLaunch =
+      candidate.lane === LANE.FRONTIER
         ? ({
-            lane: LANE.LOCAL,
-            settings: ctx.loadLocalSettings(),
-            settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
+            lane: LANE.FRONTIER,
+            settings: ctx.loadFrontierSettings(),
+            settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
           } as const)
-        : null;
-  const guardResult = evaluateGuards(
-    selected,
-    board,
-    slots,
-    limits,
-    laneLaunch === null
-      ? null
-      : {
-          settingsAllow: laneLaunch.settingsAllow,
-          // The same composition `buildLaunch` writes into `--allowedTools`, from the same
-          // function: the guard has to compare the surface the launch actually grants, and two
-          // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
-          grantedAllow: composeGrantedAllow(
-            selected,
-            laneLaunch.lane === LANE.FRONTIER
-              ? (laneLaunch.settings.permissions?.allow ?? [])
-              : laneLaunch.settings.permissions.allow,
-            ctx.mainCheckoutPath,
-          ),
-        },
-    ctx.remoteBranches,
-  );
+        : candidate.lane === LANE.LOCAL
+          ? ({
+              lane: LANE.LOCAL,
+              settings: ctx.loadLocalSettings(),
+              settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
+            } as const)
+          : null;
+    const guardResult = evaluateGuards(
+      candidate,
+      board,
+      slots,
+      limits,
+      laneLaunch === null
+        ? null
+        : {
+            settingsAllow: laneLaunch.settingsAllow,
+            // The same composition `buildLaunch` writes into `--allowedTools`, from the same
+            // function: the guard has to compare the surface the launch actually grants, and two
+            // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
+            grantedAllow: composeGrantedAllow(
+              candidate,
+              laneLaunch.lane === LANE.FRONTIER
+                ? (laneLaunch.settings.permissions?.allow ?? [])
+                : laneLaunch.settings.permissions.allow,
+              ctx.mainCheckoutPath,
+            ),
+          },
+      ctx.remoteBranches,
+    );
+    return { selected: candidate, laneLaunch, guardResult };
+  };
+
+  // A candidate waiting on an unfinished dependency stays `Queued` and the pass tries the next one:
+  // that dependency can belong to another developer and stay open for days, and holding the whole
+  // queue behind it would starve every task that is ready. Any other wait (no free slot, push
+  // pending) stops the pass and a block is acted on, exactly as for a single candidate.
+  let evaluated: ReturnType<typeof evaluateCandidate> | null = null;
+  for (const candidate of candidates) {
+    const result = evaluateCandidate(candidate);
+    const waitsOnDependency =
+      result.guardResult.kind === 'wait' &&
+      result.guardResult.reason === GUARD_WAIT_REASON.DEPENDENCY_NOT_DONE;
+    if (!waitsOnDependency) {
+      evaluated = result;
+      break;
+    }
+  }
+  if (evaluated === null) {
+    // Every candidate waits on a dependency: report the head of the order, as a single one would.
+    return {
+      maintenance: maintenanceResult,
+      outcome: {
+        kind: 'waiting',
+        reason: GUARD_WAIT_REASON.DEPENDENCY_NOT_DONE,
+        taskId: candidates[0].id,
+      },
+    };
+  }
+  const { selected, laneLaunch, guardResult } = evaluated;
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
     return {

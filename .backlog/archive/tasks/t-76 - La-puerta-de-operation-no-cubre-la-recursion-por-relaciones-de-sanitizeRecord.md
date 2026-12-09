@@ -174,7 +174,7 @@ NOTA DE HIGIENE: las dos lineas de 'Prueba' al principio de estas notas son resi
 
 9. Espejo refrescado por los scripts del packager, sin edicion a mano — 55 sitios en forma objeto (iam 37, o-auth 13, hub 5), byte-identidad comprobada con cmp en los ocho pares y diff -rq sin diferencias. El unico sitio con payloadIndex distinto de 0 conserva el indice y gana operation create.
 
-Medicion que acota todo lo anterior: CERO esquemas declaran createOnly hoy, ni en cliter ni en backend/src. La rama createOnly es el unico punto del runtime que lee operation, asi que el cambio no altera el comportamiento de ningun agregado existente. Es un endurecimiento del contrato en tiempo de compilacion mas correccion a futuro.
+Medicion que acota todo lo anterior: CERO esquemas declaran createOnly hoy, ni en blueprint ni en backend/src. La rama createOnly es el unico punto del runtime que lee operation, asi que el cambio no altera el comportamiento de ningun agregado existente. Es un endurecimiento del contrato en tiempo de compilacion mas correccion a futuro.
 
 ## Registro de ejecución
 
@@ -239,7 +239,7 @@ Decidida por el propietario del tablero el 2026-09-14, sobre esta evidencia medi
 1. El payload del handler de upsert ya es de tipo `Update<Módulo>ByIdInput` (plantilla `upsert/...handler.ts.eta:53`), el mismo tipo que usa el update-by-id.
 2. Ese tipo omite las propiedades `createOnly` en los CUATRO sitios que lo generan, todos con `allowCreateOnly: false`: `update-__module_names__.dto.ts.eta:30`, `update-__module_name__-by-id.dto.ts.eta:30`, y `__module_name__.graphql.eta:165` y `:190`. Declarar `update` hace que el runtime coincida con el contrato ya publicado, en vez de contradecirlo.
 3. El efecto de la línea 238 de `sanitize-record.function.ts` es un RECHAZO con error (`buildCreateOnlyFieldRejectedMessage`), igual que `readOnly` — no un borrado silencioso del campo. El modo de fallo es ruidoso, no una pérdida de dato.
-4. Radio de impacto hoy: CERO. Ningún esquema declara `createOnly`: 0 ficheros en `cliter/` y 0 en `backend/src`. La capacidad entró con T-27 y todavía no la consume nadie, así que la semántica se fija antes del primer consumidor.
+4. Radio de impacto hoy: CERO. Ningún esquema declara `createOnly`: 0 ficheros en `blueprint/` y 0 en `backend/src`. La capacidad entró con T-27 y todavía no la consume nadie, así que la semántica se fija antes del primer consumidor.
 
 Límite que hay que documentar: una clave congelada no se fija por la vía del upsert, sino por un create. No es una restricción nueva — el tipo de entrada del upsert ya la omitía; el cambio hace que el runtime sea coherente con ese tipo.
 

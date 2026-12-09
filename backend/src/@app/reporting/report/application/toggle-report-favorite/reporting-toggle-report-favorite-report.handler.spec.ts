@@ -22,8 +22,8 @@ import { ReportingToggleReportFavoriteReportHandler } from './reporting-toggle-r
 const makeAccount = (id = 'account-uuid-1') => ({
   id,
   dTenants: ['tenant-A'],
-  // Uses the seeded CRUD permission (custom per-op strings are not seeded by catalyst generate)
-  dPermissions: { all: ['reporting.report.get'] },
+  // End-user catalog permission, hand-seeded in reporting.seed.ts (never the admin reporting.report.*)
+  dPermissions: { all: ['reporting.catalog.access'] },
 });
 
 describe('ReportingToggleReportFavoriteReportHandler', () => {

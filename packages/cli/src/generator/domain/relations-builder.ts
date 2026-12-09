@@ -105,10 +105,9 @@ function modulePathOf(schema: ModuleDefinitionSchema): string {
  * matches, leaving the caller to fall back.
  *
  * Matching is by `modulePath` rather than declaration order WHENEVER the two
- * sides differ — measured
- * (`cliter/production-planning/production-order-position.aurora.yaml`): that
- * pivot declares the TARGET's `accountId` first and the owner's
- * `productionOrderPositionId` second, so an order-based rule would swap them.
+ * sides differ — measured on a real pivot that declares the TARGET's
+ * `accountId` first and the owner's id second, so an order-based rule would
+ * swap them.
  *
  * KNOWN LIMIT, stated rather than implied: a SELF-REFERENCING many-to-many
  * points both FKs at the SAME module, so both predicates match the same set
@@ -117,7 +116,7 @@ function modulePathOf(schema: ModuleDefinitionSchema): string {
  * `parentId` inverts the relation, and because both sides emit
  * `r.<key>.id.through(...)`, nothing downstream can notice. `singularName`
  * would be the only per-relation disambiguator for that shape, and it is a
- * presentation name, so it is not one either. No `cliter/**` pivot is
+ * presentation name, so it is not one either. No `blueprint/**` pivot is
  * self-referencing today (all 12 many-to-many declarations target a different
  * module), so this is a latent limit, not a live defect — measured by both
  * judges of `generate-cross-bc-drizzle-relations`, and left unresolved on
@@ -144,7 +143,7 @@ function findPivotForeignKeys(
  * Schema-map key for the `hasCustomFields` satellite value table — the
  * parent's own key with a `CustomFieldValue` suffix, e.g.
  * `iamCustomFieldsSampleCustomFieldValue`. The value table is NOT a
- * first-class generated module (no own `.aurora.yaml`), so it has no
+ * first-class generated module (no own `.module.yaml`), so it has no
  * `moduleNameFromModulePath`-style path of its own; this suffix is the only
  * naming convention it needs.
  */
@@ -287,7 +286,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
     const pivotKey = schemaMapKey(pivot.boundedContextName, pivot.moduleName);
     // Both pivot FK columns come from the PIVOT ITSELF — its declared
     // properties ARE its columns. Measured defect
-    // (`cliter/reporting/report.aurora.yaml`): `report.favorites` declares
+    // (`blueprint/reporting/report.module.yaml`): `report.favorites` declares
     // `singularName: favorite` while the pivot's columns are `reportId` and
     // `accountId`; deriving the target FK from `singularName` emitted
     // `through(r.reportingReportFavorite.favoriteId)`, a column that does not
@@ -336,7 +335,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
     // declares the reverse `r.one` — which a target in another bounded
     // context is not guaranteed to do, and may not even exist yet. Emitting
     // one would violate the spec's "always explicit from/to" MUST silently,
-    // so fail loudly instead. No YAML in `cliter/` reaches this today: every
+    // so fail loudly instead. No YAML in `blueprint/` reaches this today: every
     // declared cross-BC one-to-one and many-to-one carries `field`.
     if (crossBc) {
       throw new Error(
@@ -473,7 +472,7 @@ export function buildCustomFieldValueRelationsModuleEntry(
   const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
 
   return {
-    // Satellite of the parent module (design.md D2: "no separate .aurora.yaml
+    // Satellite of the parent module (design.md D2: "no separate .module.yaml
     // aggregate") — the value table's pgTable symbol is exported from the
     // SAME module barrel as the parent, not a barrel of its own.
     importPath: `@app/${bcKebab}/${modKebab}/index.js`,

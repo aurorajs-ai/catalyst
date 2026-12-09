@@ -45,3 +45,37 @@ type ToolsMailboxSecretTemplate {
   """
   template: GraphQLString!
 }
+
+input ToolsTestUnsavedInboundConnectionMailboxInput {
+  """
+  Inbound provider whose adapter parses and tests the secret.
+  """
+  provider: ToolsMailboxInboundProviderEnum!
+  """
+  PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed.
+  """
+  secret: GraphQLString!
+  """
+  The single e-mail address the inbound connection is tested for.
+  """
+  address: GraphQLString!
+}
+
+input ToolsTestUnsavedOutboundConnectionMailboxInput {
+  """
+  Outbound provider whose adapter parses the secret and builds the one-shot transport.
+  """
+  provider: ToolsMailboxOutboundProviderEnum!
+  """
+  PLAINTEXT JSON secret to test. Validated with the adapter's own parser, as a save would, and never stored, logged or echoed.
+  """
+  secret: GraphQLString!
+  """
+  The single e-mail address the test message is sent from.
+  """
+  address: GraphQLString!
+  """
+  The single e-mail address the test message is sent to.
+  """
+  recipient: GraphQLString!
+}

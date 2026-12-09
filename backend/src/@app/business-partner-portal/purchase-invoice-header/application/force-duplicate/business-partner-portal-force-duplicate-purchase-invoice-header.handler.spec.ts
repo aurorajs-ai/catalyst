@@ -35,10 +35,12 @@ describe('BusinessPartnerPortalForceDuplicatePurchaseInvoiceHeaderHandler', () =
     vi.clearAllMocks();
     sequence.length = 0;
     findByIdService.main.mockResolvedValue(duplicateInvoice);
-    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id: EXTRACTED_STATE_ID,
-      code,
-    }));
+    stateReader.findStateByCode.mockImplementation(
+      async (_entityType: string, _field: string, code: string) => ({
+        id: EXTRACTED_STATE_ID,
+        code,
+      }),
+    );
     stateMover.main.mockImplementation(async () => {
       sequence.push('move');
       return { invoice: movedInvoice };

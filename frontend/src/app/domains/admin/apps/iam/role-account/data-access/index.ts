@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role-account.aurora.yaml
+ * @source blueprint/iam/role-account.module.yaml
  */
 export * from './role-account.detail-config';
 export * from './role-account.graphql';

@@ -25,7 +25,7 @@
       `packages/cli/src/templates/codegen/backend/@api/` for `@api/iam/shared` and `IamAccountResponse`
       and save the file list (expected: 32 files, 16 controllers + 16 resolvers). Verify the count matches
       before editing anything; a different count means the defect moved and the plan needs re-measuring.
-- [x] 1.3 Read `cliter/business-partner-portal/business-rules/partner-contact.md` and list the exact test
+- [x] 1.3 Read `blueprint/business-partner-portal/business-rules/partner-contact.md` and list the exact test
       names BR-BPP-003 and BR-BPP-004 cite as their verification, plus their file paths. Verify by running
       those suites now and confirming they pass — this is the baseline phase 7 must return to.
 
@@ -62,7 +62,7 @@
       `_.merge` into the caller's constraint, confirm case (c) FAILS, then revert. A test that passes with
       the bug reinstated is TDD theater and must be fixed before moving on.
 - [x] 2.5 **RED → GREEN** — the nullable tenant column branch (item B, corrects D4's false "no
-      `hasTenant` aggregate has a nullable column" claim — `cliter/message/{inbox,message}.aurora.yaml`
+      `hasTenant` aggregate has a nullable column" claim — `blueprint/message/{inbox,message}.aurora.yaml`
       both declare `tenantIds` with `nullable: true`). Add failing cases to
       `tenant-constraint.decorator.spec.ts`: scalar nullable → `{ or: [{isNull:true},{in:dTenants}] }`;
       multi-valued nullable → `{ or: [{isNull:true},{overlap:dTenants}] }`; non-nullable columns keep the
@@ -107,7 +107,7 @@
       `type: id` resolves that property with the scalar shape; (b) a schema with `tenantIds` of
       `type: array` resolves it with the multi-valued shape; (c) **a schema with BOTH `tenantIds` and
       `tenantRecipientIds` resolves `tenantIds`** — this is the real shape of
-      `cliter/message/message.aurora.yaml` (lines 36 and 69) and the case a prefix match gets wrong
+      `blueprint/message/message.aurora.yaml` (lines 36 and 69) and the case a prefix match gets wrong
       (design D8); (d) a schema with no tenant property resolves to nothing. SEE them fail with
       `pnpm cli:test`.
 - [x] 5.2 **GREEN** — Implement the predicate as one more pure arrow export in `property-filters.ts`,
@@ -120,7 +120,7 @@
       file is written — NOT inside `property-filters.ts`, which must stay a file of pure predicates
       (design D8). Verify 5.3 goes green and that 5.1's cases still pass.
 - [x] 5.5 Verify the abort does not break the two schemas that declare the flag today: confirm
-      `cliter/message/inbox.aurora.yaml` and `cliter/message/message.aurora.yaml` both resolve a tenant
+      `blueprint/message/inbox.aurora.yaml` and `blueprint/message/message.aurora.yaml` both resolve a tenant
       property under the new predicate (both declare `tenantIds`, `type: array`).
 - [x] 5.6 **RED → GREEN** (item A) — `getRaw`'s generated signature (`account?, sql, timezone`) carries no
       `constraint` argument, so `@TenantConstraint()` has nothing to scope it with; a `hasTenant: true`
@@ -128,8 +128,8 @@
       test (mirroring `validateMaskedPropertyGetRawExclusion`) that generating such a schema ABORTS naming
       the bounded context, module and tenant column, and writes no file; SEE it fail, then implement
       `validateTenantAwareGetRawExclusion` in `back.handler.ts`, called both on the top-level schema and on
-      every many-to-many pivot. Verify green with `pnpm cli:test`. Measured: `cliter/message/inbox.aurora.yaml`,
-      `cliter/message/message.aurora.yaml` and `cliter/business-partner-portal/partner-contact.aurora.yaml`
+      every many-to-many pivot. Verify green with `pnpm cli:test`. Measured: `blueprint/message/inbox.aurora.yaml`,
+      `blueprint/message/message.aurora.yaml` and `blueprint/business-partner-portal/partner-contact.aurora.yaml`
       (not yet `hasTenant: true`) already exclude `getRaw` — the guard is preventive, not corrective.
       Added the matching ADDED requirement + scenarios to
       `specs/backend-module-generator/spec.md`.
@@ -212,7 +212,7 @@
 - [x] 7.1 **Commit everything first.** Verify `git status` is clean in the worktree before regenerating —
       an uncommitted edit that the regen overwrites cannot be recovered, and the `.origin` machinery will
       not rescue it.
-- [x] 7.2 Flip `hasTenant: false` → `true` at `cliter/business-partner-portal/partner-contact.aurora.yaml:7`
+- [x] 7.2 Flip `hasTenant: false` → `true` at `blueprint/business-partner-portal/partner-contact.aurora.yaml:7`
       and verify no other field of that schema needs to change (the tenant column already exists at
       lines 32-40, scalar, `nullable: false`, indexed).
 - [x] 7.3 Regenerate the module with the CLI and verify which files changed and which `.origin` files were
@@ -427,14 +427,14 @@
 
 ## 9. Measure and write down the `hasTenant` inventory (→ AC 4)
 
-- [x] 9.1 Measure, do not recall: enumerate every `*.aurora.yaml` under `cliter/` declaring
+- [x] 9.1 Measure, do not recall: enumerate every `*.aurora.yaml` under `blueprint/` declaring
       `hasTenant: true` after this change, and for each one record its bounded context, module, tenant
       property name, declared type, and whether its generated Drizzle column is scalar or array and
       nullable or not. Verify each column claim against the module's
       `infrastructure/drizzle/*.schema.ts`, or record explicitly that the module is not generated into the
       backend.
 
-      Measured via `grep -rl "hasTenant: true" cliter/` — exactly 3 modules (confirmed, matching the
+      Measured via `grep -rl "hasTenant: true" blueprint/` — exactly 3 modules (confirmed, matching the
       orchestrator's figures): `business-partner-portal/partner-contact` (`tenantId`, `type: id`,
       `nullable: false`, Drizzle `uuid('tenant_id').notNull()`, generated), `message/inbox` and
       `message/message` (both `tenantIds`, `type: array` with `arrayOptions.type: id`, `nullable: true`,
@@ -594,7 +594,7 @@
       literal `WHERE` of `updateById`/`update`/`deleteById`/`delete` (`drizzle.repository.ts` reuses the
       merged find statement for the existence check AND the executed SQL) — so on a write, "visible to
       everyone" silently became "writable/deletable by everyone" for every globally-visible row, with no
-      soft delete to recover from an unscoped `deleteById`. Live on `cliter/message/{inbox,message}.aurora.yaml`
+      soft delete to recover from an unscoped `deleteById`. Live on `blueprint/message/{inbox,message}.aurora.yaml`
       (`tenantIds` nullable, none of `delete`/`deleteById`/`update` excluded).
 
       **Decision:** the 8 core write templates (`delete-by-id`, `delete` bulk, `update-by-id`, `update`
@@ -719,7 +719,7 @@
         decorator/accountIndex while `.message` still carries them, and that the two sibling errors are
         unaffected.
   - [x] 13.1.9 **Round 1, FIX 9 (Judge B)** — `tenant-write-nullable-guard.test.ts`'s `NULLABLE_TENANT_SCHEMA`
-        fixture claimed (in its own comment) to mirror `cliter/message/message.aurora.yaml`'s nullable
+        fixture claimed (in its own comment) to mirror `blueprint/message/message.aurora.yaml`'s nullable
         `tenantIds`, but declared a SCALAR `tenantId`/`type: 'id'` — `getTenantProperty` resolved
         `isArray: false`, so the multi-valued write path was never actually rendered by this suite. Made
         the fixture match the comment (`tenantIds`/`type: 'array'`) and added `isArray: true` assertions to
@@ -733,8 +733,8 @@
         create/update; the token-issuance recompute path
         (`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, `refreshPermissions`)
         recomputes `dPermissions` only; every business partner creates a brand-new child tenant, so no
-        existing account could ever be in scope. Reverted: `cliter/business-partner-portal/partner-contact.aurora.yaml`,
-        `cliter/business-partner-portal/.locks/back/partner-contact.lock.json`,
+        existing account could ever be in scope. Reverted: `blueprint/business-partner-portal/partner-contact.aurora.yaml`,
+        `blueprint/business-partner-portal/.locks/back/partner-contact.lock.json`,
         `backend/src/@{api,app}/business-partner-portal/partner-contact/**`, and
         `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.{ts,spec.ts}`
         + its e2e spec restored byte-identical to commit `9bd3832f0` (`git diff --stat` against it is
@@ -783,7 +783,7 @@
         fix catches the regression the old assertion missed: temporarily hardcoded `isArray: false` on one
         `@TenantConstraint` line, confirmed the new test fails while the old-style loose assertion would
         not have, then reverted (empty `git diff` after). Also added `arrayOptions: { type: 'id' }` to the
-        fixture so its "mirrors `cliter/message/message.aurora.yaml` exactly" comment is literally true.
+        fixture so its "mirrors `blueprint/message/message.aurora.yaml` exactly" comment is literally true.
         13/13 passing.
   - [x] 13.1.15 **Round 2, FIX 5 — `aggregation-api-layer.test.ts`'s hasTenant-without-hasOAuth
         abort-before-write test asserted only a module-path substring.** Every one of the four generator

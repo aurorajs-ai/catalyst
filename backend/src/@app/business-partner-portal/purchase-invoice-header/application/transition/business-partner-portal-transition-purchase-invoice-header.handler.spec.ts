@@ -72,13 +72,17 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     findByIdService.main.mockResolvedValue(storedInvoice);
     transitioner.transition.mockResolvedValue(targetState('EXTRACTED', 'ENTRY'));
     noticeService.notify.mockResolvedValue(undefined);
-    stateReader.findStateByCode.mockImplementation(async (_entityType: string, code: string) => ({
-      id:
-        { BLOCKED: BLOCKED_STATE_ID, EXTRACTED: EXTRACTED_STATE_ID, EXTENDING: EXTENDING_STATE_ID }[
-          code
-        ] ?? `state-of-${code}`,
-      code,
-    }));
+    stateReader.findStateByCode.mockImplementation(
+      async (_entityType: string, _field: string, code: string) => ({
+        id:
+          {
+            BLOCKED: BLOCKED_STATE_ID,
+            EXTRACTED: EXTRACTED_STATE_ID,
+            EXTENDING: EXTENDING_STATE_ID,
+          }[code] ?? `state-of-${code}`,
+        code,
+      }),
+    );
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -127,9 +131,10 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
   it('passes the STORED state as from, the current account and the transaction to the port', async () => {
     await move();
 
-    const [entityType, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
+    const [entityType, field, itemId, fromStateId, toStateId, isAutomatic, passedAccount, options] =
       transitioner.transition.mock.calls[0];
     expect(entityType).toBe('BusinessPartnerPortalPurchaseInvoiceHeader');
+    expect(field).toBe('stateId');
     expect(itemId).toBe(INVOICE_ID);
     expect(fromStateId).toBe(STORED_STATE_ID);
     expect(toStateId).toBe(TARGET_STATE_ID);
@@ -164,8 +169,8 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     await handler.main({ id: INVOICE_ID, toStateId: TARGET_STATE_ID }, {}, { isAutomatic: true });
 
     const call = transitioner.transition.mock.calls[0];
-    expect(call[4]).toBe(true);
-    expect(call[5]).toBeNull();
+    expect(call[5]).toBe(true);
+    expect(call[6]).toBeNull();
   });
 
   it('ignores an isAutomatic smuggled into the payload: the role-checked manual mode runs', async () => {
@@ -175,8 +180,8 @@ describe('BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler', () => {
     );
 
     const call = transitioner.transition.mock.calls[0];
-    expect(call[4]).toBe(false);
-    expect(call[5]).toBe(account);
+    expect(call[5]).toBe(false);
+    expect(call[6]).toBe(account);
   });
 
   describe('a manual entry into EXTRACTED', () => {

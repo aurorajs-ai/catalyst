@@ -1,0 +1,150 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/iam/bounded-context.module.yaml
+ */
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { type IamBoundedContext } from '@src/src/app/aurora.types';
+
+@Component({
+  selector: 'au-bounded-context-form',
+  imports: [
+    FormField,
+    TranslocoDirective,
+    ValidationMessagePipe,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmSwitchImports,
+  ],
+  providers: [provideTranslocoScope('iam')],
+  template: `
+    <ng-container *transloco="let t; scope: 'iam'">
+      <form
+        id="bounded-context-form"
+        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('iam.bounded-context.Name') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="name"
+            aria-required="true"
+            [formField]="signalForm.name"
+            hlmInput
+          />
+          @for (error of signalForm.name().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-8">
+          <label hlmFieldLabel>
+            {{ t('iam.bounded-context.Root') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="root"
+            aria-required="true"
+            [formField]="signalForm.root"
+            hlmInput
+          />
+          @for (error of signalForm.root().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('iam.bounded-context.Sort') }}
+          </label>
+          <input
+            id="sort"
+            type="number"
+            [formField]="signalForm.sort"
+            step="1"
+            hlmInput
+          />
+          @for (error of signalForm.sort().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
+          <label
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
+          >
+            <hlm-switch
+              class="mr-2"
+              [formField]="signalForm.isActive"
+              inputId="isActive"
+            />
+            {{ t('iam.bounded-context.IsActive') }}
+          </label>
+        </hlm-field>
+      </form>
+    </ng-container>
+  `,
+})
+export class BoundedContextFormComponent {
+  // inputs
+  readonly initial = input<IamBoundedContext | null>(null);
+  readonly mode = input.required<'new' | 'edit'>();
+
+  // outputs
+  readonly save = output<IamBoundedContext>();
+  readonly cancel = output<void>();
+
+  // form
+  protected readonly model = linkedSignal<{
+    id: string | null;
+    name: string;
+    root: string;
+    sort: number | null;
+    isActive: boolean;
+  }>(() => {
+    const init = this.initial();
+    return {
+      id: init?.id ?? null,
+      name: init?.name ?? '',
+      root: init?.root ?? '',
+      sort: init?.sort ?? null,
+      isActive: init?.isActive ?? false,
+    };
+  });
+
+  readonly signalForm = form(this.model, (path) => {
+    required(path.name);
+    maxLength(path.name, 128);
+    required(path.root);
+    maxLength(path.root, 64);
+  });
+
+  submit(): void {
+    submit(this.signalForm, async () => {
+      this.save.emit(this.model() as unknown as IamBoundedContext);
+    });
+  }
+}

@@ -42,7 +42,7 @@ export interface TypeHandlerOptions {
 
 /**
  * Scalar schema entry: processed by a type handler from the `typeHandlers` registry.
- * Maps directly to aggregateProperties in *.aurora.yaml.
+ * Maps directly to aggregateProperties in *.module.yaml.
  */
 export interface FieldSchemaScalar {
   name: string;
@@ -64,7 +64,7 @@ export interface FieldSchemaScalar {
    *
    * `readOnly` is the only spelling this runtime honors — there is no
    * dual-spelling resolution here. The YAML/CLI loader (`packages/cli`) is a
-   * separate surface: it still accepts a `readonly:` key in `*.aurora.yaml`
+   * separate surface: it still accepts a `readonly:` key in `*.module.yaml`
    * and normalizes it to `readOnly` before emitting the `*.field-schema.ts`
    * file.
    */

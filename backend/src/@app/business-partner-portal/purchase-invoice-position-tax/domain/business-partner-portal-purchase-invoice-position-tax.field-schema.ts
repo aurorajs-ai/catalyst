@@ -1,13 +1,13 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position-tax.module.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { FiscalTaxFieldSchema } from '@app/fiscal/tax/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalPurchaseInvoicePositionTax, derived from cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml.
+ * Field schema for BusinessPartnerPortalPurchaseInvoicePositionTax, derived from blueprint/business-partner-portal/purchase-invoice-position-tax.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema: FieldSchema[] = [
@@ -57,7 +57,7 @@ export const BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema: FieldSc
     name: 'amount',
     type: 'decimal',
     nullable: true,
-    decimals: [12, 2],
+    decimals: [12, 4],
   },
   {
     name: 'createdAt',

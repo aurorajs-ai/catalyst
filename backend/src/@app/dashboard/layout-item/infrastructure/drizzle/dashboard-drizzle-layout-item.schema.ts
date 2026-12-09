@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.aurora.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  */
 import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.js';
 import {
@@ -19,7 +19,7 @@ export const dashboardLayoutItemTable = pgTable(
   'dashboard_layout_item',
   {
     id: uuid('id').primaryKey(),
-    rowId: bigint('row_id', { mode: 'number' }).notNull(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     layoutId: uuid('layout_id')
       .notNull()
       .references(() => dashboardLayoutTable.id),

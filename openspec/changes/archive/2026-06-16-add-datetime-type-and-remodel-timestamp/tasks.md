@@ -59,7 +59,7 @@
 
 ## 9. Explicitly OUT of scope (do NOT implement in this change)
 
-- [ ] 9.1 Phase-2 sweep: retype the ~210 `type: timestamp` fields → `dateTime` across the 64 `cliter/*.aurora.yaml` in `aurora-catalyst`, assert zero `timestamp` occurrences remain, regenerate affected modules, reconcile `.origin`, re-green the build. (Downstream; requires this CLI built first.)
+- [ ] 9.1 Phase-2 sweep: retype the ~210 `type: timestamp` fields → `dateTime` across the 64 `blueprint/*.aurora.yaml` in `aurora-catalyst`, assert zero `timestamp` occurrences remain, regenerate affected modules, reconcile `.origin`, re-green the build. (Downstream; requires this CLI built first.)
 - [ ] 9.2 Register a custom numeric `GraphQLTimestamp` scalar resolver. (Deferred — zero `timestamp` consumers after phase 2.)
 - [ ] 9.3 Handle node-postgres returning `BIGINT` as a string for `timestamp`. (Deferred — same rationale.)
 - [ ] 9.4 Publish `aurora-1.4.json` to SchemaStore. (Out of scope; local schema already has `dateTime`.)

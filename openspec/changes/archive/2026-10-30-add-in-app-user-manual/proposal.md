@@ -15,7 +15,7 @@ Four pieces share one source, delivered in phases: (1) manual and its authoring 
 lexical search, (3) assistant and guided tours.
 
 - **Manual source.** One Markdown file per screen and language, under
-  `cliter/<bc>/manual/<lang>/<module>.md`, with a frontmatter that declares the screen route; the
+  `blueprint/<bc>/manual/<lang>/<module>.md`, with a frontmatter that declares the screen route; the
   permission comes from the navigation tree for that route. A package ships its manual as a sidecar, exactly like its business rules,
   and `catalyst add` copies it into the project. General chapters (getting started, concepts) live in
   a project-level folder and come first.
@@ -52,7 +52,7 @@ lexical search, (3) assistant and guided tours.
   1. `reconcile-prd` (first release): aligns each PRD with what was actually built.
   2. `write <bc>` (first release): writes the manual of one bounded context from the aligned PRD,
      tasks, business rules and code.
-  3. A release log, `cliter/<bc>/manual/<lang>/releases.md`, with one format for every bounded
+  3. A release log, `blueprint/<bc>/manual/<lang>/releases.md`, with one format for every bounded
      context.
   4. `release <version>` (every later release): adds, changes or removes manual content and appends
      the release log entry, from the evolution PRDs, the tasks completed, the business rules added,
@@ -63,7 +63,7 @@ lexical search, (3) assistant and guided tours.
     log. It ships inside `@aurorajs.dev/catalyst-cli`, so the CLI version identifies it.
   - In an installed project, the release log uses the application version that `pnpm release`
     creates (tag `vX.Y.Z`), which is also the version the user sees in the sidebar. The change set
-    of a bounded context is `git diff vA..vB` over its paths (`cliter/<bc>`, `backend/src/@app/<bc>`,
+    of a bounded context is `git diff vA..vB` over its paths (`blueprint/<bc>`, `backend/src/@app/<bc>`,
     the frontend app folder) plus the `Done` tasks labelled `bc:<bc>` in that interval. A package
     sidecar never carries `releases.md`, so it never collides with the project's history.
   - A PRD is tied to its tasks, not to a bounded context. The script reaches the PRDs of a release
@@ -103,7 +103,7 @@ lexical search, (3) assistant and guided tours.
 ### Modified Capabilities
 
 - `package-installer-cli`: `catalyst add` also copies the package's manual sidecar into
-  `cliter/<bc>/manual/`.
+  `blueprint/<bc>/manual/`.
 - `iam-account-self-service`: a self-service mutation writes the tour state under its own key of
   `meta`, acting only on the token's account.
 - `frontend-module-generator`: the generated screens carry `data-tour` attributes on their stable
@@ -163,7 +163,7 @@ None.
   dev dependency `playwright` (plus its Chromium) and `ffmpeg` on the machine that records.
 - **Harness:** new skill `catalyst-user-manual` and `/manual:*` commands, shipped in the scaffold
   mirror; `REGISTRY.md` is regenerated.
-- **CLI:** `catalyst add` copies the manual sidecar; the packager builds it from `cliter/<bc>/manual/`;
+- **CLI:** `catalyst add` copies the manual sidecar; the packager builds it from `blueprint/<bc>/manual/`;
   the `.eta` templates emit `data-tour`.
 - **Configuration:** new key-value keys for the assistant switch, monthly cap and provider key.
 - **Data:** the assistant sends the question and manual sections to the configured external provider

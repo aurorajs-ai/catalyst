@@ -3,14 +3,14 @@ name: catalyst-schema
 description: >
   Aurora YAML schema analysis and editing. Validates field names, descriptions,
   types, and module semantics following DDD best practices. Trigger: When
-  analyzing or editing *.aurora.yaml files, improving field naming, adding
+  analyzing or editing *.module.yaml files, improving field naming, adding
   descriptions, or validating schema semantics.
 license: MIT
 metadata:
   author: aurora
   version: '1.3'
   auto_invoke:
-    'Analyzing or editing *.aurora.yaml files, schema validation, field
+    'Analyzing or editing *.module.yaml files, schema validation, field
     semantics'
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 ---
@@ -19,7 +19,7 @@ allowed-tools: Read, Edit, Write, Glob, Grep, Bash, WebFetch, WebSearch, Task
 
 Use this skill when:
 
-- Analyzing `*.aurora.yaml` files for quality and consistency
+- Analyzing `*.module.yaml` files for quality and consistency
 - Editing YAML schemas (creating, updating, or deleting fields)
 - Validating field naming conventions and descriptions
 - Ensuring module descriptions explain purpose and context
@@ -35,7 +35,7 @@ Use this skill when:
 
 - [Types & Varchar Standards](types-reference.md) — Type selection guide, byte-optimized varchar lengths
 - [Patterns & Workflow](patterns-workflow.md) — Common patterns, analysis/editing workflows, change log template
-- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`
+- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`, the YAML type to list-filter type table
 
 ---
 
@@ -52,9 +52,28 @@ inconsistency and leave the decision to the developer.
 semantics, filtering, frontend wiring) — see `backend/.claude/skills/catalyst-tools/SKILL.md` for
 the full contract before setting it.
 
+`hasAssistant: true` (module level) opts a module in to the assistant filling its creation form: the
+manual compile lists the module's `enum` and `boolean` properties as the `prefill` of its `create`
+guided action (`blueprint/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal
+booleans, or the load fails naming the module (and the property).
+
+- Property level, `hasAssistant: false` excludes that property from the list and from the
+  snapshot values; a `readOnly: true`
+  property is excluded without declaring it.
+- `password` and `encrypted` properties are never fillable, whatever they declare.
+- It is a per-module decision (golden rule 1): `hasAssistant: true` on a parent says nothing about its
+  children, and the framework never turns it on for a module.
+- It has no sheet column; a `catalyst sheets pull` keeps the flags already in the YAML.
+- The module's generated `*-form.component.ts` registers with the assisted-form registry
+  (`AssistedFormService.register`), listing one descriptor per rendered field (`kind`, label key,
+  `enumOptions` as options for an enum, `true`/`false` for a boolean). `password`, `encrypted` and
+  `hasAssistant: false` properties are registered as masked (no value, no options sent). A module
+  without the flag generates a form with no reference to the registry; the manual compile reads the
+  flag as well.
+
 ### Module Description (REQUIRED)
 
-Every `*.aurora.yaml` must have a `description` property **before** `aggregateProperties:`.
+Every `*.module.yaml` must have a `description` property **before** `aggregateProperties:`.
 
 ```yaml
 # ✅ CORRECT
@@ -165,7 +184,7 @@ display — is in `types-reference.md` → "How a date value travels".
 **⚠️ NEVER define both `invoiceId` (type: id) AND `invoice` (type: relationship) in the SAME module.**
 
 ```yaml
-# ✅ child.aurora.yaml - ONLY the FK field
+# ✅ child.module.yaml - ONLY the FK field
 - name: parentId
   type: id
   relationship:
@@ -174,7 +193,7 @@ display — is in `types-reference.md` → "How a date value travels".
     aggregateName: MyParent
     modulePath: my-context/parent
 
-# ✅ parent.aurora.yaml - ONLY the navigation property
+# ✅ parent.module.yaml - ONLY the navigation property
 - name: children
   type: relationship
   relationship:
@@ -188,7 +207,7 @@ display — is in `types-reference.md` → "How a date value travels".
 cross (one hop, deny by default; see [types-reference.md](types-reference.md)). The generated
 `*.field-schema.ts` lists `autoIncrement` properties (`rowId`) as `readOnly` scalars.
 
-A `modulePath` whose target `cliter/<bc>/<module>.aurora.yaml` does not exist is an authoring
+A `modulePath` whose target `blueprint/<bc>/<module>.module.yaml` does not exist is an authoring
 error: `catalyst generate` fails at its load step, naming the property, the declared `modulePath`,
 and the expected file path, before writing anything — a target that exists but has not been
 generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation time.
@@ -208,6 +227,9 @@ tables and mechanics are in [front-presentation.md](front-presentation.md).
   Identifier (`email`) or `'{code} - {name}'` template; default `name`.
 - **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
   raw CSS. It is inert unless `front.detailMode: dialog`.
+- **`front.hideFromNavigation`** (boolean, default `false`): `true` skips the sidebar entry in
+  `<bc>.navigation.ts` — for a relation managed from its parent's detail. Generate never removes an
+  entry that already exists; delete it by hand.
 - **Form layout** — `widget.group` (section), `widget.span` (1–12 on a 12-column grid) and
   `widget.detailSort` (ordinal). ONE global sort drives everything: a group appears where its
   first field appears, and there is no group-level sort key. Give every field a `detailSort`.
@@ -242,7 +264,7 @@ Decision question — ask it for EVERY multi-value field:
 > Does each stored value reference an aggregate with its own identity
 > (own table, own lifecycle, own admin screen)?
 
-- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `cliter/iam/role.aurora.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
+- **YES** → real `many-to-many` relationship with `pivot` config (canonical example: `permissions` in `blueprint/iam/role.module.yaml`). An `array` of foreign IDs is a hidden relationship: no FK integrity (dangling IDs when the target is deleted), value drift if you denormalize labels, no Query DSL filtering, no reporting joins, and no `grid-select-multiple-elements` widget support.
 - **NO** → array/jsonb is legitimate, in exactly four categories:
 
 | # | Category | Rule | Real example |
@@ -293,7 +315,6 @@ index_name = snake_case(boundedContextName) + "_" + snake_case(moduleName) + "_"
 
 | Bounded Context           | Abbrev |
 | ------------------------- | ------ |
-| `production-planning`     | `pp`   |
 | `business-partner-portal` | `bpp`  |
 | `common`                  | `cmn`  |
 

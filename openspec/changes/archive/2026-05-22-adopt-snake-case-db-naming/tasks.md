@@ -1,7 +1,7 @@
 ## 1. Pre-flight verification
 
 - [x] 1.1 Confirmar que `toSnakeCase` está expuesto en `it.fmt` dentro de los `.eta`. **Verificado:** `src/generator/engine/template-engine.ts:23` hace `import * as fmt from '../utils/string-utils.js'` y lo expone como `it.fmt` (L87). `toSnakeCase` es export de `string-utils.ts:31` → ya accesible vía `it.fmt.toSnakeCase()`.
-- [x] 1.2 Auditar `cliter/**/*.aurora.yaml` en proyectos consumidores. **Completado durante el design** sobre `/Users/carlos/Projects/aurora/aurora-catalyst/cliter`: 5 valores únicos (`id`, `businessPartnerId`, `equipmentId`, `purchaseInvoiceHeaderId`, `salesInvoiceHeaderId`), todos camelCase trivial → `toSnakeCase()` produce identifiers limpios sin sorpresas. Ver design Decisión #9.
+- [x] 1.2 Auditar `blueprint/**/*.aurora.yaml` en proyectos consumidores. **Completado durante el design** sobre `/Users/carlos/Projects/aurora/aurora-catalyst/blueprint`: 5 valores únicos (`id`, `businessPartnerId`, `equipmentId`, `purchaseInvoiceHeaderId`, `salesInvoiceHeaderId`), todos camelCase trivial → `toSnakeCase()` produce identifiers limpios sin sorpresas. Ver design Decisión #9.
 - [x] 1.3 Verificar el partial i18n. **Verificado:** NO existe template `*-i18n.model.ts.eta` en `src/templates/codegen/backend/@app/__module_name__/infrastructure/sequelize/` (solo `model.ts.eta` y `repository.ts.eta`). El `back.handler.ts:342` apunta a `src/templates/backend/i18n-@app` que tampoco existe. La rama `it.gen.indexesManager({ isI18n: true })` está dormant en el codegen actual — el cambio en `indexesManager` cubrirá futuras emisiones i18n sin recodificarlo.
 - [x] 1.4 (Cerrado en design Decisión #3 — patch upstream en core-back. Tasks concretas en grupo 4.)
 
@@ -34,7 +34,7 @@
 
 ## 5. Test fixture — snapshot regression guard
 
-- [x] 5.1 Fixture creada: `test/codegen/backend/__fixtures__/cliter/iam/snake-case-sample.aurora.yaml` — PK + scalars + timestamp + m2o con `references.key` + o2m con `relationship.key` + m2m denormalized con pivot + 2 índices (`rowId` unique, `tenantName` index).
+- [x] 5.1 Fixture creada: `test/codegen/backend/__fixtures__/blueprint/iam/snake-case-sample.aurora.yaml` — PK + scalars + timestamp + m2o con `references.key` + o2m con `relationship.key` + m2m denormalized con pivot + 2 índices (`rowId` unique, `tenantName` index).
 - [x] 5.2 Test escrito: `test/codegen/backend/snake-case-naming.test.ts` — 17 assertions cubriendo `tableName`, todos los `field:`, identifiers TS preservados, `foreignKey` de @BelongsTo, `references.key`, `@HasMany.foreignKey` desde `relationship.key`, denormalized `_ids`, `uniqueKey` PascalCase (excepción) e indexes snake_case.
 - [x] 5.3 `pnpm exec mocha test/codegen/backend/snake-case-naming.test.ts` → **17/17 passing**. Suite codegen ejecutada — un fallo pre-existente en `required-marker.test.ts` no relacionado con este change (verificado con `git stash` en main).
 

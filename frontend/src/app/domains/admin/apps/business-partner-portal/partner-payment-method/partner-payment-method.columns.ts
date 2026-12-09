@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/partner-payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.partner-payment-method.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -36,6 +37,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'businessPartnerId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -51,6 +53,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'paymentMethodId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -64,20 +67,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'accountNumber',
-      id: 'accountNumber',
-      size: 300,
-      minSize: 160,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.AccountNumber') ??
-        'AccountNumber',
-      sortable: true,
-      searchable: true,
-      filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -92,6 +82,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -106,47 +97,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'routingNumber',
-      id: 'routingNumber',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.RoutingNumber') ??
-        'RoutingNumber',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'iban',
-      id: 'iban',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.Iban') ?? 'Iban',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'swiftCode',
-      id: 'swiftCode',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate('business-partner-portal.partner-payment-method.SwiftCode') ??
-        'SwiftCode',
-      sortable: true,
-      searchable: true,
-      filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -161,6 +112,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -173,6 +125,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
         'ExpirationDate',
       sortable: true,
       filterable: true,
+      filter: { type: 'date' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
@@ -185,6 +138,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
         'IsPrimary',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -197,6 +151,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
         'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -210,6 +165,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -222,6 +178,7 @@ export const getPartnerPaymentMethodStandaloneColumns = (properties?: {
         'LastUsedAt',
       sortable: true,
       filterable: true,
+      filter: { type: 'dateTime' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },

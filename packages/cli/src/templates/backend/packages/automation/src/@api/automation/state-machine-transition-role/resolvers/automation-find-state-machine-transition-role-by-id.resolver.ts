@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition-role.aurora.yaml
+ * @source blueprint/automation/state-machine-transition-role.module.yaml
  */
 import { AutomationStateMachineTransitionRole } from '@api/graphql.js';
 import { AutomationFindStateMachineTransitionRoleByIdHandler } from '@app/automation/state-machine-transition-role/index.js';

@@ -25,15 +25,15 @@ ordinal: 4001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: una línea de factura del PRD IAG7 lleva varios impuestos (IVA, retención, otros) y atributos propios de cada cliente. Hoy la línea solo tiene taxPercent y taxAmount planos.
-Evidencia: cliter/business-partner-portal/purchase-invoice-position.aurora.yaml, 19 propiedades, sin relación con ningún catálogo. PRD sección 2, F5 y F6.
+Evidencia: blueprint/business-partner-portal/purchase-invoice-position.aurora.yaml, 19 propiedades, sin relación con ningún catálogo. PRD sección 2, F5 y F6.
 Decisión del propietario (2026-09-28, sesión de T-124): la factura es un documento histórico y debe guardar lo que dice el papel aunque el impuesto no case con el catálogo. Un pivote del canon m2m solo guarda dos IDs y no puede representar un impuesto leído sin casar, así que la línea lleva una tabla hija de impuestos con datos propios y una FK opcional al catálogo. El SAP de IAG7 deduce el indicador de impuesto con la sociedad y el porcentaje, por eso el porcentaje tiene que estar en la factura.
 Hecho cuando: cada línea tiene sus impuestos leídos en una tabla hija (porcentaje, importe, texto impreso y FK opcional al catálogo de impuestos) y ofrece un campo de atributos genéricos que el núcleo no interpreta.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-position
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
-- cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-position.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-position/
 - backend/src/@api/business-partner-portal/purchase-invoice-position/
 - backend/src/@app/business-partner-portal/purchase-invoice-position-tax/
@@ -72,7 +72,7 @@ Files to touch:
 2026-09-29: el propietario decide quitar taxPercent y taxAmount de la línea. La tabla hija de impuestos es la única fuente: guarda label, percentage y amount tal cual los lee la factura, y taxId (FK a fiscal/tax) queda vacío si el impuesto no casa, igual que paymentMethodLabel/paymentMethodId en la cabecera. El catálogo vive en fiscal/tax desde T-124, no en business-partner-portal/tax.
 
 2026-09-29, evidencia de los criterios:
-#1 cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml: tabla hija con purchaseInvoicePositionId, taxId (nullable, many-to-one a fiscal/tax, avoidConstraint), label, percentage y amount; relación cruzada servida en backend/src/@config/drizzle/aurora-drizzle-schema.ts (crossBcRelations) e inventariada en su spec (29 entradas en 20 tablas).
+#1 blueprint/business-partner-portal/purchase-invoice-position-tax.aurora.yaml: tabla hija con purchaseInvoicePositionId, taxId (nullable, many-to-one a fiscal/tax, avoidConstraint), label, percentage y amount; relación cruzada servida en backend/src/@config/drizzle/aurora-drizzle-schema.ts (crossBcRelations) e inventariada en su spec (29 entradas en 20 tablas).
 #3 sin ficheros .origin; migración 20260929203830_add-purchase-invoice-position-tax regenerada encima de 20260929182812_add-fixture-stateful-item; pnpm db:check: sin drift.
 #4 meta jsonb nullable en purchase-invoice-position.aurora.yaml; solo lo usa el CRUD generado; ninguna mención al localizador.
 #5 la línea no tiene flag de suplido; el suplido es un impuesto de categoría PASS_THROUGH (CONTEXT.md: fuera de la base imponible, suma al total). Sin lógica de totales (T-148).

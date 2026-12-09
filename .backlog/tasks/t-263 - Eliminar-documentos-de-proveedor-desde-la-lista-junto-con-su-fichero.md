@@ -35,7 +35,7 @@ Files to touch:
 - frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts
 - frontend/public/i18n/business-partner-portal/en.json
 - frontend/public/i18n/business-partner-portal/es.json
-- cliter/business-partner-portal/business-rules/supplier-document.md
+- blueprint/business-partner-portal/business-rules/supplier-document.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -65,7 +65,7 @@ Evidencia de los criterios:
 - #3 business-partner-portal-delete-supplier-document-by-id.service.ts: deleteById y después fileManager.deleteFile con filename, relativePathSegments, containerName y la visibility guardada (privada). Tests: orden fila→fichero y descriptor privado.
 - #4 mismo servicio: el fallo de deleteFile se captura y va a logger.error sin relanzar. Test: 'keeps the document deleted and logs the failure'.
 - #5 mismo servicio: return temprano si file es null. Test: sin llamada al almacenamiento.
-- #6 BR-BPP-SUPPLIER-DOCUMENT-019 en cliter/business-partner-portal/business-rules/supplier-document.md (015-018 ya estaban ocupados); br:validate sin errores ni avisos.
+- #6 BR-BPP-SUPPLIER-DOCUMENT-019 en blueprint/business-partner-portal/business-rules/supplier-document.md (015-018 ya estaban ocupados); br:validate sin errores ni avisos.
 DoD: tests acotados 10/10 en verde; Prettier limpio en back y front; hr:lint-barrels sin avisos en los ficheros del diff (326 avisos previos fuera del diff).
 Verificación: judgment-day con dos jueces (frontera de datos cross-BC) APROBADO; /code-review medium con 3 hallazgos verificados y corregidos (diálogo de confirmación unificado, @rule en el frontend, JSDoc dentro de #region); re-juicio limpio.
 

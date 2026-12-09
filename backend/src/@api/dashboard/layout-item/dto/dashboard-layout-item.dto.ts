@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/dashboard/layout-item.aurora.yaml
+ * @source blueprint/dashboard/layout-item.module.yaml
  */
 import { DashboardLayoutDto } from '@api/dashboard/layout/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

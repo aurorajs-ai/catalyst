@@ -13,9 +13,9 @@
  * injected `GraphCliEffects`, so it needs nothing from `dispatch.js`. `graph-cli.ts` (this
  * capability's ONLY module that imports `dispatch.js`) binds those effects to the real world:
  * `types.ts`'s wiring-direction rule ("entry.ts cannot import from dispatch.ts — that is the
- * direction the wiring runs") applies here too, since `maintenance.ts`'s step 5b already imports
- * this module for `decideGraphWrite` — a `graph.ts` that itself imported `dispatch.js` would close
- * the cycle graph → dispatch → entry → maintenance → graph.
+ * direction the wiring runs") applies here too: `dispatch.ts` imports `entry.ts` and the pure
+ * modules around it, so a `graph.ts` that itself imported `dispatch.js` would drag the whole
+ * dispatcher into the module the graph workflow loads in CI.
  */
 import {
   BOARD_STATUSES,

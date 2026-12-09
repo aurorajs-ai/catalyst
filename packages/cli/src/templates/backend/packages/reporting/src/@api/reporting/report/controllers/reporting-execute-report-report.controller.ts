@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen:
  *  - Payload type: ReportingExecuteReportInput (generated — execution by report
@@ -8,8 +8,9 @@
  *    shared toExecuteReportInput() (HR-ACL-001: one explicit mapper).
  *  - No `constraint` body field — execution never accepted a client-supplied
  *    QueryStatement here; the field is dropped entirely (D9 dead surface).
- *  - @Auth('reporting.report.get') — execute is a read operation gated by the seeded
- *    CRUD permission. The custom reporting.report.execute string is not seeded.
+ *  - @Auth('reporting.catalog.access') — execute is an end-user catalog action, gated by the
+ *    end-user permission (like hub.launchpad.access), never by reporting.report.get, which
+ *    is the admin CRUD permission of the generic report endpoints.
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
  *    Without this the handler throws UnauthorizedException for every caller.
  */
@@ -25,7 +26,7 @@ import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[reporting] report')
 @Controller('reporting/report/execute-report')
-@Auth('reporting.report.get')
+@Auth('reporting.catalog.access')
 export class ReportingExecuteReportReportController {
   constructor(private readonly handler: ReportingExecuteReportReportHandler) {}
 

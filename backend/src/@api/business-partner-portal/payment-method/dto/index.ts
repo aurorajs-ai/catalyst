@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ * @source blueprint/business-partner-portal/payment-method.module.yaml
  */
 export { BusinessPartnerPortalCreatePaymentMethodDto } from './business-partner-portal-create-payment-method.dto.js';
 export { BusinessPartnerPortalPaymentMethodDto } from './business-partner-portal-payment-method.dto.js';

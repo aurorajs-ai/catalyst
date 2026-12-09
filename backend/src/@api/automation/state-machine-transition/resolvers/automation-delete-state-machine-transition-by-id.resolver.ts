@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
 import { AutomationStateMachineTransition } from '@api/graphql.js';
 import { AutomationDeleteStateMachineTransitionByIdHandler } from '@app/automation/state-machine-transition/index.js';

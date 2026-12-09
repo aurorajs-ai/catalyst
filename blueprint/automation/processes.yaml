@@ -1,0 +1,30 @@
+processes:
+  - id: shape-lifecycle
+    goal: Un administrador ajusta el ciclo de vida de una entidad, con sus estados y las transiciones permitidas entre ellos, y decide qué roles pueden ejecutar cada transición manual.
+    steps:
+      - { screen: automation.state-machine-state, optional: true }
+      - { screen: automation.state-machine-transition }
+    rules:
+      - BR-AUTOMATION-STATE-MACHINE-001
+      - BR-AUTOMATION-STATE-MACHINE-002
+      - BR-AUTOMATION-STATE-MACHINE-003
+      - BR-AUTOMATION-STATE-MACHINE-006
+    status: active
+  - id: author-decision-table
+    goal: Un administrador compone las reglas de una entidad como una tabla de decisión, con condiciones, acciones y orden de ejecución, y la guarda como un todo.
+    steps:
+      - { screen: automation.rules-engine-entity, optional: true }
+      - { screen: automation.rules-engine-field, optional: true }
+      - { screen: automation.rules-engine-operator, optional: true }
+      - { screen: automation.rules-engine-action-type, optional: true }
+      - { screen: automation.rules-engine-definition }
+    rules:
+      - BR-AUTOMATION-RULES-ENGINE-013
+      - BR-AUTOMATION-RULES-ENGINE-014
+      - BR-AUTOMATION-RULES-ENGINE-016
+      - BR-AUTOMATION-RULES-ENGINE-026
+      - BR-AUTOMATION-RULES-ENGINE-027
+      - BR-AUTOMATION-RULES-ENGINE-028
+      - BR-AUTOMATION-RULES-ENGINE-029
+      - BR-AUTOMATION-RULES-ENGINE-030
+    status: active

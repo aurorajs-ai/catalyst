@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal
+ * @source blueprint/business-partner-portal
  */
 import type { NavItem } from '../../layout/sidebar/types';
 
@@ -25,13 +25,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         url: '/business-partner-portal/supplier-document',
         icon: 'lucideCloudUpload',
         permission: 'businessPartnerPortal.supplierDocument.access',
-      },
-      {
-        title: 'LegalEntityContacts',
-        translation: 'navigation.LegalEntityContacts',
-        url: '/business-partner-portal/legal-entity-contact',
-        icon: 'lucideContact',
-        permission: 'businessPartnerPortal.legalEntityContact.access',
       },
       {
         title: 'PartnerPaymentMethods',

@@ -2,7 +2,7 @@
   "name": "aurora-catalyst",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "pnpm manual:compile && concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
     "back:dev": "pnpm --filter aurora-back start:dev",
@@ -34,6 +34,7 @@
     "backlog:dispatch": "tsx scripts/backlog/dispatch.ts",
     "backlog:watch": "tsx scripts/backlog/watch.ts",
     "backlog:graph": "tsx scripts/backlog/graph-cli.ts",
+    "backlog:daemon": "tsx scripts/backlog/daemon.ts",
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
@@ -43,7 +44,9 @@
     "test:processes": "node --import tsx --test \"scripts/processes/**/*.test.ts\"",
     "manual:compile": "tsx scripts/manual/compile.ts",
     "manual:dossier": "tsx scripts/manual/dossier.ts",
-    "manual:record": "tsx scripts/manual/record.ts"
+    "manual:record": "tsx scripts/manual/record.ts",
+    "test:worktree": "node --import tsx --test \"scripts/worktree/**/*.test.ts\"",
+    "worktree:prune": "tsx scripts/worktree/prune.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",

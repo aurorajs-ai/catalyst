@@ -1,4 +1,9 @@
 import type { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
+import type {
+  BusinessPartnerPortalDoubtReview,
+  BusinessPartnerPortalDoubtReviewRequest,
+} from './business-partner-portal-extraction-doubt.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoValueType } from './business-partner-portal-extraction-step-two-values.types.js';
 
 /** The original document the model reads, as stored. */
 export interface BusinessPartnerPortalExtractionStepTwoDocument {
@@ -30,21 +35,44 @@ export interface BusinessPartnerPortalExtractionStepTwoRequestedField {
   admittedValues: string[];
   /** Set only for a SELECT or MULTISELECT custom field; null for every other field. */
   choices: BusinessPartnerPortalExtractionStepTwoChoices | null;
+  /**
+   * Tells the model the format of its answer: the converter that stores it accepts one format per
+   * type, whatever format the document prints.
+   */
+  valueType: BusinessPartnerPortalExtractionStepTwoValueType;
 }
 
-/** A stored line, so the model can answer a LINE field per `positionNumber`. */
+/**
+ * A stored line, so the model can answer a LINE field per `positionNumber`. `unitPrice` is before
+ * the line discount and `positionTotal` after it (BR-BPP-SUPPLIER-DOCUMENT-041); both discount
+ * figures are 0 on a line without discount.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-083
+ */
 export interface BusinessPartnerPortalExtractionStepTwoPosition {
   positionNumber: number;
   description: string;
   quantity: number;
   unitPrice: number;
   positionTotal: number;
+  discountAmount: number;
+  /** The percentage the document prints for the line discount; 0 when it prints none. */
+  discountPercent: number;
+  /** The tax percentage the position carries now; null when it carries none. */
+  taxRate: number | null;
 }
 
 export interface BusinessPartnerPortalExtractionStepTwoRequest {
   document: BusinessPartnerPortalExtractionStepTwoDocument;
   requestedFields: BusinessPartnerPortalExtractionStepTwoRequestedField[];
   positions: BusinessPartnerPortalExtractionStepTwoPosition[];
+  /** Set when the invoice is doubtful and its doubt was not reviewed yet; the same call reads the fields. */
+  doubtReview: BusinessPartnerPortalDoubtReviewRequest | null;
+  /**
+   * The tax id of our company, from the legal entity MASTER data (never the OCR-read value of the
+   * header). The model must treat it as the customer, never the supplier. Null without a legal entity.
+   */
+  legalEntityTin: string | null;
 }
 
 /**
@@ -65,6 +93,38 @@ export interface BusinessPartnerPortalExtractionStepTwoAnswerLine {
 export interface BusinessPartnerPortalExtractionStepTwoAnswer {
   header: BusinessPartnerPortalExtractionStepTwoAnswerField[];
   lines: BusinessPartnerPortalExtractionStepTwoAnswerLine[];
+  /** Null or absent when no doubt review was asked. */
+  review?: BusinessPartnerPortalExtractionStepTwoReviewAnswer | null;
+}
+
+/** The values of one tax breakdown row, by its 1-based number in the order the model was given. */
+export interface BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown {
+  breakdownNumber: number;
+  /** `percentage`, `base` or `amount`, as text. */
+  fields: BusinessPartnerPortalExtractionStepTwoAnswerField[];
+}
+
+/**
+ * The corrected values of the doubt review: the header and line ones have the shape of the answer
+ * to the profile fields, the tax breakdown ones are listed by row. Only rows and lines that exist
+ * receive a value.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoReviewFields extends BusinessPartnerPortalExtractionStepTwoAnswer {
+  taxBreakdowns: BusinessPartnerPortalExtractionStepTwoAnswerTaxBreakdown[];
+}
+
+/**
+ * What the model answered to the doubt review: the corrected values, and what it did and
+ * concluded.
+ */
+export interface BusinessPartnerPortalExtractionStepTwoReviewAnswer extends BusinessPartnerPortalDoubtReview {
+  fields: BusinessPartnerPortalExtractionStepTwoReviewFields;
+}
+
+/** Which model answered and with which prompt (BR-BPP-PURCHASE-INVOICE-HEADER-069). */
+export interface BusinessPartnerPortalExtractionStepTwoReading {
+  model: string;
+  promptVersion: string;
 }
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS = {
@@ -80,5 +140,7 @@ export type BusinessPartnerPortalExtractionStepTwoResult =
   | {
       status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.COMPLETED;
       answer: BusinessPartnerPortalExtractionStepTwoAnswer;
+      /** Absent when the model was not called (nothing to read). */
+      reading?: BusinessPartnerPortalExtractionStepTwoReading;
     }
   | { status: typeof BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS.PENDING; ref: string };

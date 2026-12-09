@@ -1,10 +1,10 @@
 ## 1. Schema
 
-- [x] 1.1 Create `cliter/biller/billing-cycle.aurora.yaml` with `code` (unique, `varchar(8)`), `name`, `isActive` and the standard audit properties; exclude the same seven operations the other masters exclude (decision D12 of `CONTEXT.md`); verify with `pnpm br:validate`-style schema validation or by a successful generation in 2.1
-- [x] 1.2 Edit `cliter/biller/customer.aurora.yaml`: replace the `billingCycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle` (`modulePath: biller/billing-cycle`, `field: billingCycle`); verify the YAML parses in the generation of 2.1
-- [x] 1.3 Edit `cliter/biller/billing-run.aurora.yaml`: replace the `cycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle`; update `displayField` to `"{period} - {billingCycle.code}"`; verify in the generation of 2.1
+- [x] 1.1 Create `blueprint/biller/billing-cycle.aurora.yaml` with `code` (unique, `varchar(8)`), `name`, `isActive` and the standard audit properties; exclude the same seven operations the other masters exclude (decision D12 of `CONTEXT.md`); verify with `pnpm br:validate`-style schema validation or by a successful generation in 2.1
+- [x] 1.2 Edit `blueprint/biller/customer.aurora.yaml`: replace the `billingCycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle` (`modulePath: biller/billing-cycle`, `field: billingCycle`); verify the YAML parses in the generation of 2.1
+- [x] 1.3 Edit `blueprint/biller/billing-run.aurora.yaml`: replace the `cycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle`; update `displayField` to `"{period} - {billingCycle.code}"`; verify in the generation of 2.1
 - [x] 1.4 Add `reservedPeriod` (`char(6)`, `nullable: true`, `readonly: true`) to `billing-run.aurora.yaml` with `index: unique` and `indexFields: [reservedPeriod, billingCycleId]`; verify the generated `.schema.ts` in 2.1 emits `uniqueIndex(...).on(table.reservedPeriod, table.billingCycleId)`
-- [x] 1.5 Delete `cliter/biller/billing-period.aurora.yaml` and both of its module locks (`cliter/biller/.locks/back/billing-period.lock.json`, `cliter/biller/.locks/front/billing-period.lock.json`); verify neither path exists
+- [x] 1.5 Delete `blueprint/biller/billing-period.aurora.yaml` and both of its module locks (`blueprint/biller/.locks/back/billing-period.lock.json`, `blueprint/biller/.locks/front/billing-period.lock.json`); verify neither path exists
 
 ## 2. Generation
 
@@ -52,13 +52,13 @@
 
 ## 8. Documentation
 
-- [x] 8.1 Update `cliter/biller/CONTEXT.md`: add the `billing-cycle` module to the module table, describe the reservation on the run, remove `billing-period`, and correct decision D16 to state that `indexFields` declares composite unique indexes; verify the file names no module that no longer exists
+- [x] 8.1 Update `blueprint/biller/CONTEXT.md`: add the `billing-cycle` module to the module table, describe the reservation on the run, remove `billing-period`, and correct decision D16 to state that `indexFields` declares composite unique indexes; verify the file names no module that no longer exists
 - [x] 8.2 Correct the PRD (`.backlog/docs/beep-and-drive/PRD_Facturador_BipDrive_PoC.md`, §5.4.3 point 3 and §5.4.4) to record the reservation by period and cycle and the removal of the period registry; run this step in an interactive session, because `.backlog/` is a path the dispatcher refuses; verify the section no longer states "un periodo, una ejecución vigente"
 
 ## 8b. Findings from the security review
 
 - [x] 8b.1 Write the failing spec for the charge's billing run reference: a charge billed by one run and a charge billed by another of the same period are told apart, and cancelling reverts only its own; verify it fails with `pnpm --filter aurora-back test -- biller`
-- [x] 8b.2 Add `billedByBillingRunId` to `cliter/biller/charge.aurora.yaml` (nullable, readOnly, many-to-one to `BillerBillingRun`), regenerate the module, reconcile its `.origin` files, and write the migration that adds the column and backfills it from each period's single vigent run; verify the generated schema carries the column and `pnpm db:check` reports no drift
+- [x] 8b.2 Add `billedByBillingRunId` to `blueprint/biller/charge.aurora.yaml` (nullable, readOnly, many-to-one to `BillerBillingRun`), regenerate the module, reconcile its `.origin` files, and write the migration that adds the column and backfills it from each period's single vigent run; verify the generated schema carries the column and `pnpm db:check` reports no drift
 - [x] 8b.3 Stamp the reference in `biller-customer-worker.ts` beside `billedAt`, and scope the cancel handler's revert by it instead of by the customer set and the period window; verify 8b.1 passes
 - [x] 8b.4 Write the failing specs for the cycle reference validation on customer create and update (unknown cycle refused, known cycle accepted), then implement it following the launch handler's precedent; verify they pass
 - [x] 8b.5 Make the cycle-master read degrade instead of breaking the screens that read it alongside their own data; verify with a frontend spec that a refused cycle read still renders the customer list

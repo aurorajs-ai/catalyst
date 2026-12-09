@@ -1,7 +1,7 @@
 /**
- * Escape-hatch fetchers (`inject(Apollo)` directly) for the three `additionalApis` of
- * tools/mailbox, which the generic CRUD config does not cover: the secret template and the two
- * connection tests. Bare functions, like the legal-entity actions fetcher.
+ * Escape-hatch fetchers (`inject(Apollo)` directly) for the `additionalApis` of
+ * tools/mailbox, which the generic CRUD config does not cover: the secret template and the
+ * connection tests (stored and unsaved). Bare functions, like the legal-entity actions fetcher.
  *
  * MUST be called from an Angular injection context (component constructor, field initializer, or
  * `runInInjectionContext`) — each one calls `inject(Apollo)` internally.
@@ -10,6 +10,8 @@ import { inject } from '@angular/core';
 import {
   type ToolsMailboxConnectionTestResult,
   type ToolsMailboxDirectionEnum,
+  type ToolsTestUnsavedInboundConnectionMailboxInput,
+  type ToolsTestUnsavedOutboundConnectionMailboxInput,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { map, type Observable } from 'rxjs';
@@ -17,6 +19,8 @@ import {
   getSecretTemplateMailboxQuery,
   testInboundConnectionMailboxMutation,
   testOutboundConnectionMailboxMutation,
+  testUnsavedInboundConnectionMailboxMutation,
+  testUnsavedOutboundConnectionMailboxMutation,
 } from './mailbox.graphql';
 
 /**
@@ -68,4 +72,36 @@ export function mutateTestOutboundConnectionMailbox(
       variables: { payload: { id, recipient } },
     })
     .pipe(map((result) => result.data?.toolsTestOutboundConnectionMailbox ?? null));
+}
+
+/**
+ * Calls `toolsTestUnsavedInboundConnectionMailbox`: tests the inbound secret typed in the form,
+ * BEFORE it is saved. Stateless: no row is read or written, so no status changes.
+ */
+export function mutateTestUnsavedInboundConnectionMailbox(
+  payload: ToolsTestUnsavedInboundConnectionMailboxInput,
+): Observable<ToolsMailboxConnectionTestResult | null> {
+  const apollo = inject(Apollo);
+  return apollo
+    .mutate({
+      mutation: testUnsavedInboundConnectionMailboxMutation,
+      variables: { payload },
+    })
+    .pipe(map((result) => result.data?.toolsTestUnsavedInboundConnectionMailbox ?? null));
+}
+
+/**
+ * Calls `toolsTestUnsavedOutboundConnectionMailbox`: sends a REAL test e-mail to `recipient`
+ * through the outbound secret typed in the form, BEFORE it is saved. Stateless, like the inbound one.
+ */
+export function mutateTestUnsavedOutboundConnectionMailbox(
+  payload: ToolsTestUnsavedOutboundConnectionMailboxInput,
+): Observable<ToolsMailboxConnectionTestResult | null> {
+  const apollo = inject(Apollo);
+  return apollo
+    .mutate({
+      mutation: testUnsavedOutboundConnectionMailboxMutation,
+      variables: { payload },
+    })
+    .pipe(map((result) => result.data?.toolsTestUnsavedOutboundConnectionMailbox ?? null));
 }

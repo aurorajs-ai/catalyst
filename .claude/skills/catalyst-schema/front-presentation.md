@@ -48,7 +48,7 @@ widgets below show for one of its rows — both the option list and the trigger/
   separator, is emitted verbatim. A `null`/`undefined` field expands to an empty string.
 
 ```yaml
-# cliter/production-planning/product.aurora.yaml
+# blueprint/<bc>/<module>.module.yaml
 front:
   displayField: '{name} ({reference})'
 ```
@@ -75,6 +75,19 @@ path only, a literal `{`, `}`, or `@` outside a placeholder fails generation wit
 the offending template — Angular would otherwise parse it as an interpolation or a control-flow
 block. The `search-select` family passes the template to `ToOptionsPipe` as a string and runs no
 such check.
+
+---
+
+## Front Config — `front.hideFromNavigation`
+
+```yaml
+front:
+  hideFromNavigation: true
+```
+
+Boolean, default `false`. When `true`, `catalyst generate` adds no sidebar entry for the module to
+`<bc>.navigation.ts` (routes are still generated). Use it for a relation managed from its parent's
+detail screen. An entry already in the file is left untouched — remove it by hand.
 
 ---
 
@@ -115,7 +128,7 @@ generator turns the token into a definite Tailwind width class (mechanics docume
 
 These three properties lay out the fields inside a form section. All three are optional. A module
 that declares none renders a flat, single-section form. (`widget.tab` is the container ABOVE
-groups; it is not covered here.)
+groups; see "Form tabs — `widget.tab`" below.)
 
 | Property     | Type    | Range      | Meaning                                                                                                                                      |
 | ------------ | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -124,7 +137,7 @@ groups; it is not covered here.)
 | `detailSort` | number  | ≥ 1        | Ordinal position of the field in the form, ascending. Unset sorts last. The sort is stable, so YAML declaration order breaks ties.            |
 
 ```yaml
-# ✅ CORRECT — cliter/<bounded-context>/customer.aurora.yaml
+# ✅ CORRECT — blueprint/<bounded-context>/customer.module.yaml
 - name: code
   type: varchar
   widget:
@@ -212,6 +225,57 @@ heading with the list page's title text.
 
 ---
 
+## Form tabs — `widget.tab`
+
+`widget.tab` puts a property in a tab of the detail form's tab strip. The value is the tab id
+(`detail`, `contacts`). View mode only: with `front.detailMode: dialog` tabs are ignored (the
+generator warns). Two kinds of tab exist, decided by what the tab holds.
+
+**Field tabs.** Fields that share a `tab` render in the same panel, each panel its own card.
+
+**Relation tabs.** A `grid-elements-manager` or `grid-select-multiple-elements` relation with
+`widget.tab` renders its section card INSIDE that tab, beside the tabs of plain fields. Without
+`widget.tab` the relation stays a card below the form, as always.
+
+```yaml
+# ✅ CORRECT — a fields tab and two relation tabs
+- name: name
+  type: varchar
+  widget: { tab: detail, detailSort: 1 }
+- name: contacts
+  type: relationship
+  relationship: { type: one-to-many, aggregateName: IamContact, modulePath: iam/contact, field: '' }
+  widget: { type: grid-elements-manager, tab: contacts, detailSort: 2 }
+- name: members
+  type: relationship
+  relationship: { type: many-to-many, singularName: member, aggregateName: IamMember, modulePath: iam/member, pivot: { ... } }
+  widget: { type: grid-select-multiple-elements, tab: members, detailSort: 3 }
+```
+
+Rules:
+
+- **Order.** Tabs appear in order of first appearance after the `detailSort` sort (the same single
+  sort that orders fields). A relation tab is ordered by its relation's `detailSort`.
+- **Label.** The i18n key is `<bc>.<mod>.<TabPascal>` (tab `contacts` → `iam.<mod>.Contacts`),
+  for field tabs and relation tabs alike. Each fields tab also renders the description key
+  `<bc>.<mod>.<TabPascal>Description` under its title (a relation-only tab renders none), so define
+  both in the module translations.
+- **Create mode.** Relation tabs (trigger and panel) render only when editing an existing record:
+  a relation section needs the parent id. In create mode only the field tabs show.
+- **Opening tab.** The form opens on the first tab that has fields, even when a relation tab sorts
+  before it.
+- **A relation tab holds only relations.** A tab that mixes fields and a relation fails
+  generation (`[widget.tab ERROR]`, before any file is written). Give each relation section its own
+  tab id.
+- **Every form field needs a tab once any tab exists.** The tabbed form draws fields grouped per
+  tab, so a field with no `widget.tab` (or one naming no declared tab) renders no control. Put
+  `widget.tab` on every field of a tabbed module.
+- **Errors.** Only field tabs show the validation badge; a relation tab has no fields to validate.
+- **Embedded forms.** `form-embed` (the form inside a parent's embedded list dialog) ignores
+  relation tabs entirely: relation sections have no shell there.
+
+---
+
 ## Field help — `widget.hint`
 
 `widget.hint` adds an info icon beside the field label. Hovering or keyboard-focusing it opens a
@@ -220,7 +284,7 @@ field (scalars, enums, booleans and the relationship selects), standalone form a
 alike, and works with no `widget.type`.
 
 ```yaml
-# ✅ CORRECT — cliter/sap-integration/sap-pull-source.aurora.yaml
+# ✅ CORRECT — blueprint/sap-integration/sap-pull-source.module.yaml
 - name: service
   type: varchar
   nullable: false
@@ -267,7 +331,7 @@ Both widgets edit a free-text `string[]` through the `au-string-list` control (s
 many, remove). They are valid **only** on `type: array` with `arrayOptions.type: varchar`:
 
 ```yaml
-# ✅ CORRECT — cliter/o-auth/client.aurora.yaml
+# ✅ CORRECT — blueprint/o-auth/client.module.yaml
 - name: redirectUris
   type: array
   arrayOptions:
@@ -299,3 +363,64 @@ What the YAML does **not** control: `sortable`, `alphabetical`, `insertPosition`
 `separators` and `validator` have no YAML keys, so a generated field uses the defaults (stored in
 insertion order, new values at the end, bulk add on). A hand-written consumer sets them on
 `<au-string-list>`. The texts come from the root `StringList.*` i18n keys.
+
+---
+
+## Hide a property from the list — `widget.isListHidden`
+
+`widget.isListHidden: true` drops the property from the generated list columns: no column, and for
+a relation no `relation: { association }` column entry, so the list does not eager-load it for
+display. A many-to-many with a select widget (any type except `grid-select-multiple-elements`) is
+still eager-loaded by the list query in every detail mode: the list template adds every such
+many-to-many to its relations whatever `isListHidden` says. Detail and form are unaffected
+(`widget.isDetailHidden` is the counterpart for those).
+
+Use it on a to-many relation whose rows are many (each list row would carry the whole set), or on
+any field not worth a list column.
+
+```yaml
+- name: businessPartners
+  type: relationship
+  widget: { type: grid-select-multiple-elements, tab: businessPartners, isListHidden: true }
+```
+
+---
+
+## List filters — which YAML type gets which filter
+
+Every list column the generator emits declares `filterable: true` plus a `filter: { type: … }`, or
+neither. The mapping is fixed by `getColumnFilterType` (`packages/cli/src/generator/domain/property-filters.ts`)
+for scalar properties and by the columns template (`__module_name__.columns.ts.eta`) for relations. The
+YAML declares nothing here: there is no `filterable` or `filter` key to set, so the type of the property
+decides.
+
+| YAML property                                              | Filter type | Control                      |
+| ---------------------------------------------------------- | ----------- | ---------------------------- |
+| `varchar`, `char`, `text`                                  | `text`      | text input                   |
+| `int`, `smallint`, `bigint`, `decimal`, `float`            | `number`    | number input or range        |
+| `date`                                                     | `date`      | date range                   |
+| `dateTime`                                                 | `dateTime`  | date-time range              |
+| `boolean`                                                  | `boolean`   | Yes / No select              |
+| `enum`                                                     | `enum`      | multi-select of the options  |
+| `array` with `arrayOptions.type: enum`                     | `enumArray` | multi-select of the options  |
+| `array` with `arrayOptions.type: varchar`                  | `textArray` | text input                   |
+| embedded-i18n `varchar` (the `<field>I18nSearchText` column) | `text`    | text input                   |
+| many-to-one, and one-to-one that owns the FK (`field` set) | `relation`  | search-select over the target |
+| one-to-one navigation (no `field`, no `widget`), many-to-many | `text` only when the target's display field is text-shaped; otherwise not filterable | text input |
+| `json`, `jsonb`, `blob`, `timestamp`                       | not filterable | —                         |
+| `array` of anything but `enum` or `varchar` (for example `id`) | not filterable | —                     |
+| `id` (not an FK relation), `password`, `secret`, `encrypted` | no column at all | —                      |
+
+Details that bite:
+
+- **A relation column filters by the FK, whatever the display field is.** It is always filterable;
+  `searchable` (the free-text box) is still gated on a text-shaped display field. The list component
+  gets one `useRelationFilterSource` per such column, keyed by the column id, using the target's
+  `front.displayField` as the label template.
+- **hasOne and many-to-many keep the text gate.** Their column reads the target's display field through
+  a nested path; a non-text display field has no free-text operator, so the column is neither searchable
+  nor filterable.
+- **An enum filter needs no extra YAML.** The options come from `enumOptions` and the labels from the
+  same `<bc>.<module>.<PropPascal>` i18n keys the enum cell uses.
+- **Runtime behavior** (operators per type, the filter tree, the URL form) is in the
+  `catalyst-data-table-management` skill (frontend), not here.

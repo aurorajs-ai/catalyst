@@ -1,4 +1,4 @@
-import { Directive, input } from '@angular/core';
+import { Directive, ElementRef, inject, input } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 
@@ -30,12 +30,25 @@ type InputGroupAddonVariants = VariantProps<typeof inputGroupAddonVariants>;
     role: 'group',
     'data-slot': 'input-group-addon',
     '[attr.data-align]': 'align()',
+    '(click)': 'focusControl($event)',
   },
 })
 export class HlmInputGroupAddon {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   public readonly align = input<InputGroupAddonVariants['align']>('inline-start');
 
   constructor() {
     classes(() => inputGroupAddonVariants({ align: this.align() }));
+  }
+
+  /**
+   * The addon looks like part of the field (`cursor-text`), so a click on its empty area focuses
+   * the control, as shadcn's InputGroupAddon does. A click on a button inside keeps its own action.
+   */
+  protected focusControl(event: MouseEvent): void {
+    if ((event.target as HTMLElement).closest('button')) return;
+    this.host.nativeElement.parentElement
+      ?.querySelector<HTMLElement>('[data-slot=input-group-control]')
+      ?.focus();
   }
 }

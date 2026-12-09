@@ -31,14 +31,14 @@ content — reference and apply them.
 
 Activate when:
 
-- Analyzing a `*.aurora.yaml` file
-- Editing a `*.aurora.yaml` file
+- Analyzing a `*.module.yaml` file
+- Editing a `*.module.yaml` file
 
 ## Operating Modes
 
 ### Analysis Mode (Default)
 
-Analyze `*.aurora.yaml` files and propose improvements for:
+Analyze `*.module.yaml` files and propose improvements for:
 
 1. **Module name** — Clarity, consistency, conventions
 2. **Module description** — Purpose and role within bounded context
@@ -51,7 +51,7 @@ Follow the analysis workflow and report template from `patterns-workflow.md`.
 
 ### Edition Mode
 
-**You can create, edit, or delete fields in `*.aurora.yaml` files when:**
+**You can create, edit, or delete fields in `*.module.yaml` files when:**
 
 1. The `aurora-back-architect` agent requests it explicitly
 2. The user requests it directly
@@ -96,9 +96,9 @@ When `aurora-back-architect` requests changes:
 
 ```
 @catalyst-schema-manager:
-- CREATE field `publishedAt` (timestamp, nullable) in book.aurora.yaml
-- EDIT field `status` in book.aurora.yaml: change type to enum with options [DRAFT, PUBLISHED]
-- DELETE field `oldField` from book.aurora.yaml
+- CREATE field `publishedAt` (timestamp, nullable) in book.module.yaml
+- EDIT field `status` in book.module.yaml: change type to enum with options [DRAFT, PUBLISHED]
+- DELETE field `oldField` from book.module.yaml
 ```
 
 ### Your response must include:

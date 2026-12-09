@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import {
   bigint,
@@ -26,11 +26,11 @@ export const businessPartnerPortalPurchaseInvoicePositionTable = pgTable(
     description: varchar('description', { length: 510 }).notNull(),
     productCode: varchar('product_code', { length: 64 }),
     quantity: numeric('quantity', { precision: 10, scale: 4 }).notNull().default('1'),
-    unitPrice: numeric('unit_price', { precision: 12, scale: 2 }).notNull().default('0'),
+    unitPrice: numeric('unit_price', { precision: 12, scale: 4 }).notNull().default('0'),
     discountPercent: numeric('discount_percent', { precision: 5, scale: 2 }).notNull().default('0'),
-    discountAmount: numeric('discount_amount', { precision: 12, scale: 2 }).notNull().default('0'),
-    subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
-    positionTotal: numeric('position_total', { precision: 12, scale: 2 }).notNull().default('0'),
+    discountAmount: numeric('discount_amount', { precision: 12, scale: 4 }).notNull().default('0'),
+    subtotal: numeric('subtotal', { precision: 12, scale: 4 }).notNull().default('0'),
+    positionTotal: numeric('position_total', { precision: 12, scale: 4 }).notNull().default('0'),
     expenseCategory: varchar('expense_category', { length: 128 }),
     notes: text('notes'),
     meta: jsonb('meta'),

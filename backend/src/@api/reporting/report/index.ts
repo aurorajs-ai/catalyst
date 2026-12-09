@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 // 1 - export DTOs
 export { ReportingCreateReportDto } from './dto/reporting-create-report.dto.js';

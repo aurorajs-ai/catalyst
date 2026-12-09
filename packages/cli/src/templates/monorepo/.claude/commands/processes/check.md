@@ -5,9 +5,9 @@ category: Processes
 tags: [processes, validation, ad-hoc]
 ---
 
-Skill: `.claude/skills/processes-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-processes-guard/SKILL.md` — read it before running this command.
 
-Focused check of the process catalog (`cliter/<bc>/processes.yaml`) against a change. Three modes, same
+Focused check of the process catalog (`blueprint/<bc>/processes.yaml`) against a change. Three modes, same
 input shape as `/business-rules:check`:
 
 - **Branch**: the diff of a branch against `main`.
@@ -36,7 +36,7 @@ input shape as `/business-rules:check`:
    git status --porcelain                   # working tree
    ```
 
-   Group the files by BC: `cliter/<bc>/`, `backend/src/**/<bc>/`, `frontend/**/apps/<bc>/`.
+   Group the files by BC: `blueprint/<bc>/`, `backend/src/**/<bc>/`, `frontend/**/apps/<bc>/`.
 
 3. **Judge, per touched BC, whether a process changes**
 
@@ -57,7 +57,7 @@ input shape as `/business-rules:check`:
 **Guardrails**
 
 - The validators are read-only. Edits to `processes.yaml` follow the skill's format and lifecycle.
-- A BC without `processes.yaml` and without a user path across screens reports `sin cambios`.
+- A BC without `processes.yaml` and without a business end reached through screens reports `sin cambios`.
 - Rules are checked with `/business-rules:check`, not here; this command only verifies that cited rule
   ids exist and are not derogated (the validator does it).
 - A change to `processes.yaml` is approved by the pull request review (soft path), not by this command.

@@ -9,7 +9,7 @@ export type CurlMethod = (typeof METHODS)[number];
 /** Escapes a value for a double-quoted string of a curl config file (`\\`, `"`, and control characters). */
 export function escapeCurlConfig(value: string): string {
   return value
-    .replaceAll('\\', '\\\\')
+    .replaceAll('\\', String.raw`\\`)
     .replaceAll('"', String.raw`\"`)
     .replaceAll('\n', String.raw`\n`)
     .replaceAll('\r', String.raw`\r`)

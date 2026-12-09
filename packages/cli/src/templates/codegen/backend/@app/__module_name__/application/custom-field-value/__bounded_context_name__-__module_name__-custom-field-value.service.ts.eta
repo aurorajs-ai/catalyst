@@ -1,7 +1,7 @@
 <% if (it.schema.hasCustomFields) { -%>
 /**
 * @aurora-catalyst-generated
-* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+* @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
 *
 * Binds this module's entityType ("<%= it.schema.aggregateName %>") to `tools`' custom-field value
 * store. Validation lives in `tools`, behind the port, so the form path and any other bounded

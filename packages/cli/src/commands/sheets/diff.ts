@@ -8,6 +8,7 @@ import ora from 'ora';
 import type { AuroraSchema } from '../../sheets/domain/types.js';
 
 import { loadConfig } from '../../deploy/domain/config.js';
+import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
 import {
   formatDiff,
@@ -118,8 +119,8 @@ export default class Diff extends Command {
     spreadsheetId: string,
     boundedContextName: string,
   ): Promise<SchemaDiff[]> {
-    const cliterPath = './cliter';
-    const bcPath = join(cliterPath, boundedContextName);
+    const blueprintPath = `./${BLUEPRINT_FOLDER}`;
+    const bcPath = join(blueprintPath, boundedContextName);
 
     const diffs: SchemaDiff[] = [];
 
@@ -128,7 +129,7 @@ export default class Diff extends Command {
     if (existsSync(bcPath)) {
       const files = readdirSync(bcPath);
       for (const file of files) {
-        if (!file.endsWith('.aurora.yaml')) continue;
+        if (!file.endsWith(SCHEMA_DEFINITION_EXTENSION)) continue;
         const content = readFileSync(join(bcPath, file), 'utf8');
         const schema = jsYaml.load(content) as AuroraSchema;
         yamlSchemas.set(schema.moduleName, schema);

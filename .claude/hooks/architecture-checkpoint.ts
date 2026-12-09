@@ -18,7 +18,7 @@
  * FRONTEND:
  *   • a file inside a bounded-context module under
  *     frontend/src/app/domains/<domain>/apps/<bc>/<module>/ — classified GENERATED or
- *     HAND-WRITTEN by whether `cliter/<bc>/<module>.aurora.yaml` exists, exactly as the
+ *     HAND-WRITTEN by whether `blueprint/<bc>/<module>.module.yaml` exists, exactly as the
  *     backend aggregate branch does. Points at the FRONTEND `catalyst-project-structure`.
  *   • a file under frontend/libs/ui/ — vendored Spartan Helm; a Spartan update
  *     overwrites local edits, so the nudge is about the cost, not a prohibition.
@@ -57,11 +57,11 @@
  *     the wipe, the hook would silently degrade over time as the cache accumulated
  *     every architectural path ever created in the project.
  *   - Edits to EXISTING files are never intercepted — `@aurora-catalyst-generated`
- *     header files are fully editable; Cliter's `.origin` reconciliation handles regen.
+ *     header files are fully editable; the Catalyst CLI's `.origin` reconciliation handles regen.
  *
  * Path-shape detection — the target path classifies as exactly one of:
  *       backend-aggregate          `@(api|app)/<bc>/<folder>/...` WITH a matching
- *                                  `cliter/<bc>/<folder>.aurora.yaml`.
+ *                                  `blueprint/<bc>/<folder>.module.yaml`.
  *       backend-hand-written-flow  same shape, no matching YAML — a protocol-flow
  *                                  folder (e.g. `oauth-flows`).
  *       backend-cross-bc           `@bridges/...`.
@@ -96,7 +96,7 @@ import {
 import { findRepoRoot } from '../../scripts/_catalog-runtime/repo-root.ts';
 import type { IndexedRule, RuleDetect } from '../../scripts/_catalog-runtime/types.ts';
 
-const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
+const HR_INDEX_FILE = 'blueprint/harness-rules-index.json';
 
 interface ContentViolation {
   id: string;
@@ -123,6 +123,8 @@ type PathClassification =
   | { kind: 'frontend-vendored-ui' }
   | { kind: 'frontend-framework' }
   | { kind: 'unknown' };
+
+const MODULE_FILE_SUFFIX = '.module.yaml';
 
 const WATCHED_PATTERN = /backend\/src\/@(api|app|aurora|bridges)\//;
 const API_APP_BC_FOLDER = /backend\/src\/@(api|app)\/([^/]+)\/([^/]+)\//;
@@ -159,7 +161,7 @@ const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.t
 // `data-access/`). Measured against the real tree, that convention has legitimate
 // exceptions everywhere — 5 components sit at module root, `*.derive.ts` lives in
 // `data-access/` (5), `ui/` (9), `features/` (5) and `dialogs/` (2) alike. Bespoke
-// modules (workbench, report-catalog, dashboard) are allowed not to look like the
+// modules (report-catalog, dashboard, assistant) are allowed not to look like the
 // generated CRUD shape, so a path rule would fire on legitimate code.
 const FRONTEND_MODULE_PATTERN =
   /frontend\/src\/app\/domains\/[^/]+\/apps\/([^/]+)\/([^/]+)\//;
@@ -167,11 +169,11 @@ const FRONTEND_MODULE_PATTERN =
 // Second-level folders that are NOT modules: cross-module code for the whole
 // bounded context, the frontend analogue of backend's `@app/<bc>/shared/functions/`.
 // Without this carve-out they classify as a hand-written MODULE and the nudge says
-// "declare it in cliter/<bc>/ and run the CLI" — nonsense for a validator or a widget.
-// Measured: of the 92 second-level folders, exactly these four names lack a YAML for a
-// reason other than being hand-written modules (iam/shared, production-planning/shared,
-// iam/widgets, o-auth/widgets). The other 15 YAML-less folders — workbench, planner,
-// report-catalog, the pivot modules — ARE modules, and the nudge is correct for them.
+// "declare it in blueprint/<bc>/ and run the CLI" — nonsense for a validator or a widget.
+// Measured: of the 92 second-level folders, exactly these names lack a YAML for a
+// reason other than being hand-written modules (iam/shared, iam/widgets, o-auth/widgets,
+// queue-manager/widgets, reporting/widgets). The other 13 YAML-less folders — report-catalog,
+// launchpad, assistant, the pivot modules — ARE modules, and the nudge is correct for them.
 const FRONTEND_NON_MODULE_FOLDERS = new Set(['shared', 'widgets']);
 const FRONTEND_VENDORED_UI_PATTERN = /frontend\/libs\/ui\//;
 // Anchored on `frontend/` so it never collides with `backend/src/@aurora/`, which
@@ -457,7 +459,7 @@ function activeDetect(rule: IndexedRule): RuleDetect | null {
  * Decides which territory a path belongs to, and therefore which message the model
  * gets. This is the load-bearing decision of the hook — everything else formats it.
  *
- * Two branches probe the filesystem for `cliter/<bc>/<name>.aurora.yaml`, one per
+ * Two branches probe the filesystem for `blueprint/<bc>/<name>.module.yaml`, one per
  * stack. Those lookups are what distinguish "the CLI owns this, edit the YAML" from
  * "this is yours, place it as you see fit", so a swapped argument or an inverted
  * check would silently hand the model the opposite advice. Exported with an explicit
@@ -476,9 +478,9 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
     // owns this module, so the new file almost certainly belongs in the schema.
     const aggregateYaml = resolve(
       projectDir,
-      'cliter',
+      'blueprint',
       frontendModule.bc,
-      `${frontendModule.module}.aurora.yaml`,
+      `${frontendModule.module}${MODULE_FILE_SUFFIX}`,
     );
     return existsSync(aggregateYaml)
       ? { kind: 'frontend-generated', ...frontendModule }
@@ -488,14 +490,14 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
   const apiAppMatch = filePath.match(API_APP_BC_FOLDER);
   if (apiAppMatch) {
     const [, layer, bc, folder] = apiAppMatch;
-    const aggregateYaml = resolve(projectDir, 'cliter', bc, `${folder}.aurora.yaml`);
+    const aggregateYaml = resolve(projectDir, 'blueprint', bc, `${folder}${MODULE_FILE_SUFFIX}`);
     if (existsSync(aggregateYaml)) {
       return { kind: 'backend-aggregate', bc, aggregate: folder };
     }
     // No matching YAML → hand-written flow OR a BC whose YAML uses subdirs.
-    // Quick sanity check: if cliter/<bc>/ exists but no <folder>.aurora.yaml,
+    // Quick sanity check: if blueprint/<bc>/ exists but no <folder>.module.yaml,
     // treat as hand-written. If the BC dir does not exist at all, fall through.
-    const bcDir = resolve(projectDir, 'cliter', bc);
+    const bcDir = resolve(projectDir, 'blueprint', bc);
     if (existsSync(bcDir) && listYamlAggregates(bcDir).length > 0) {
       return {
         kind: 'backend-hand-written-flow',
@@ -515,8 +517,8 @@ export function classifyPath(filePath: string, projectDir: string): PathClassifi
 function listYamlAggregates(bcDir: string): string[] {
   try {
     return readdirSync(bcDir)
-      .filter((name) => name.endsWith('.aurora.yaml'))
-      .map((name) => name.replace(/\.aurora\.yaml$/, ''));
+      .filter((name) => name.endsWith(MODULE_FILE_SUFFIX))
+      .map((name) => name.slice(0, -MODULE_FILE_SUFFIX.length));
   } catch {
     return [];
   }
@@ -618,7 +620,7 @@ function scopeLabelFor(c: PathClassification): string {
 function describeClassification(c: PathClassification): string {
   switch (c.kind) {
     case 'backend-aggregate':
-      return `Cliter-generated aggregate territory (${c.bc}/${c.aggregate})`;
+      return `Catalyst-generated aggregate territory (${c.bc}/${c.aggregate})`;
     case 'backend-hand-written-flow':
       return `HAND-WRITTEN protocol-flow (${c.bc}/${c.flow}, layer @${c.layer})`;
     case 'backend-cross-bc':
@@ -628,7 +630,7 @@ function describeClassification(c: PathClassification): string {
     case 'backend-misplaced-e2e':
       return 'MISPLACED e2e/acceptance test (belongs under test/acceptance/<bc>/)';
     case 'frontend-generated':
-      return `Cliter-generated frontend module (${c.bc}/${c.module})`;
+      return `Catalyst-generated frontend module (${c.bc}/${c.module})`;
     case 'frontend-hand-written':
       return `HAND-WRITTEN frontend module (${c.bc}/${c.module}, no matching YAML)`;
     case 'frontend-vendored-ui':
@@ -646,8 +648,8 @@ function bodyFor(c: PathClassification): string {
 This is an e2e/acceptance spec outside the convention. BC e2e tests live under
 \`backend/test/acceptance/<bc>/\` (one folder per bounded context), NOT loose in \`test/\`.
   • Skill 'catalyst-project-structure' (backend) → "Test file placement"
-  • Move it under \`test/acceptance/<bc>/\` — name the folder after the cliter BC, or after the
-    @aurora/@app module for hand-written features with no cliter entry (e.g. \`authentication\`).
+  • Move it under \`test/acceptance/<bc>/\` — name the folder after the blueprint BC, or after the
+    @aurora/@app module for hand-written features with no blueprint entry (e.g. \`authentication\`).
     The \`app.e2e-spec.ts\` scaffold is the ONLY spec that stays at \`test/\` root.
   • Import via the \`@\`-aliases (@api/@app/@aurora/@bridges/@config), not relative \`../src/…\`.
 `;
@@ -655,7 +657,7 @@ This is an e2e/acceptance spec outside the convention. BC e2e tests live under
 
   if (c.kind === 'frontend-generated') {
     return `
-Frontend module under a Cliter-managed aggregate (\`${c.bc}/${c.module}\`) — \`cliter/${c.bc}/${c.module}.aurora.yaml\`
+Frontend module under a Catalyst-managed aggregate (\`${c.bc}/${c.module}\`) — \`blueprint/${c.bc}/${c.module}.module.yaml\`
 exists, so most of this module is \`catalyst generate\` output (74% of files under \`apps/\` are).
   • Schema-first: if the change is CRUD-shaped, edit the YAML and regenerate rather than hand-writing.
   • Skill 'catalyst-project-structure' (frontend) → "Bounded Context Structure" for the real file
@@ -666,13 +668,13 @@ exists, so most of this module is \`catalyst generate\` output (74% of files und
 
   if (c.kind === 'frontend-hand-written') {
     return `
-Frontend module \`${c.bc}/${c.module}\` with NO matching \`cliter/${c.bc}/${c.module}.aurora.yaml\` — hand-written territory.
-  • Bespoke modules are allowed not to follow the generated CRUD shape (workbench, report-catalog and
+Frontend module \`${c.bc}/${c.module}\` with NO matching \`blueprint/${c.bc}/${c.module}.module.yaml\` — hand-written territory.
+  • Bespoke modules are allowed not to follow the generated CRUD shape (report-catalog, assistant and
     dashboard don't). Placement inside the module is your call.
   • Skill 'catalyst-project-structure' (frontend) → "Decision Tree" for the shapes that DO have a
     convention: \`*.page.ts\` for non-CRUD screens, \`*.derive.ts\` for logic you want to unit-test,
     \`*.fetcher.ts\` when the GraphQL response is not a CRUD entity.
-  • If this SHOULD be a generated module, declare it in \`cliter/${c.bc}/\` first and run the CLI.
+  • If this SHOULD be a generated module, declare it in \`blueprint/${c.bc}/\` first and run the CLI.
 `;
   }
 
@@ -699,8 +701,8 @@ Path in \`frontend/src/@aurora/\` — the frontend framework layer (300 files, s
 
   if (c.kind === 'backend-hand-written-flow') {
     return `
-Hand-written protocol-flow under \`@${c.layer}/${c.bc}/${c.flow}/\` — not a Cliter aggregate; it
-follows the SAME barrel-and-spread convention as Cliter aggregates. Before writing, read:
+Hand-written protocol-flow under \`@${c.layer}/${c.bc}/${c.flow}/\` — not a Catalyst aggregate; it
+follows the SAME barrel-and-spread convention as Catalyst aggregates. Before writing, read:
   • Skill 'catalyst-project-structure' (backend) → "Hand-written protocol-flow endpoints (non-aggregate)"
   • Skill 'catalyst-handler-composer' → "Composite handlers" (if exposed over BOTH REST + GraphQL)
 Don't create a dedicated \`<flow>.module.ts\` — register via barrel-and-spread in \`${c.bc}.module.ts\`.
@@ -710,9 +712,9 @@ Don't place \`*.controller.ts\` / \`*.resolver.ts\` flat in the flow root — us
 
   if (c.kind === 'backend-aggregate') {
     return `
-Path under a Cliter-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
+Path under a Catalyst-managed aggregate (\`${c.bc}/${c.aggregate}\`) — most code here is CLI-generated.
   • Skill 'catalyst-project-structure' (backend) → "Decision trees" → "I need a new file. Where does it go?"
-  • CRUD on the aggregate → edit \`cliter/${c.bc}/${c.aggregate}.aurora.yaml\` and run
+  • CRUD on the aggregate → edit \`blueprint/${c.bc}/${c.aggregate}.module.yaml\` and run
     \`catalyst generate back module --name=${c.bc}/${c.aggregate} --force\`.
   • \`@aurora-catalyst-generated\` files ARE editable (.origin reconciles) — do NOT create a shadow module.
 `;

@@ -64,7 +64,8 @@ moment of the call, with no stored state in between, so its output is never stal
 SHALL accept an option that also refreshes the graph-holder task at once.
 
 This command, not the graph-holder task, is the interface an automated consumer reads: the holder
-is a copy that can lag behind the board by one maintenance pass. For that consumer the command's
+is a copy that can lag behind the board by one run of the graph workflow, and does not see board
+changes a developer has not pushed yet. For that consumer the command's
 exit status is part of the answer: it is zero only when the view can be trusted and, with the write
 option, when the holder is up to date afterwards. A board that could not be read in full, a holder
 that could not be read or written, more than one holder under the write option, and an argument the
@@ -109,7 +110,7 @@ be waiting for one that could not be read.
 - **WHEN** the command runs with the write option and the rendered view differs from the holder's
   description
 - **THEN** the holder's description is replaced with the current view, without waiting for the next
-  maintenance pass
+  run of the graph workflow
 
 ### Requirement: Graph-holder task mirrors the view
 
@@ -118,6 +119,10 @@ The system SHALL mirror the view into the description of the one board task that
 on a card or in its detail — has a place where the order is visible. The holder is found by that
 label and never by a task id, because the same tooling ships to scaffolded applications whose
 boards number their tasks differently.
+
+The holder is written only by the graph workflow in CI (see "The graph workflow refreshes the holder
+on every board push to main"); no developer machine and no reconciler pass writes it, so its task
+file has a single writer.
 
 The holder's description SHALL open with a header stating that the view shows declared links only
 — a task listed as ready has no DECLARED open dependency, which is not the same as having no
@@ -150,5 +155,65 @@ or closed.
 #### Scenario: A holder that reaches the queue is refused
 
 - **WHEN** the holder task is moved to `Queued`
-- **THEN** the dispatcher moves it to `Blocked` instead of launching a worker, since it carries
-  `mode:supervised` and declares no test command
+- **THEN** the dispatcher moves it to `Blocked` instead of launching a worker, since it carries no
+  assignee, and even when assigned it carries `mode:supervised` and declares no test command
+
+#### Scenario: A reconciler pass does not write the holder
+
+- **WHEN** a reconciler pass runs on a developer machine after a dependency was added
+- **THEN** the holder's description is unchanged until the graph workflow runs
+
+### Requirement: The graph workflow refreshes the holder on every board push to main
+
+The system SHALL run a CI workflow on every push to `main` that changes `.backlog/tasks/**`. It SHALL
+render the view over the latest `main` with the write option, using a `backlog.md` version pinned in
+the workflow, and commit and push the holder when it changed. A run that finds the holder up to date
+SHALL push nothing.
+
+#### Scenario: A pushed dependency edit refreshes the holder
+
+- **WHEN** a developer pushes to `main` a commit that adds a dependency to a task
+- **THEN** the workflow runs, the holder's description shows the new wait, and the commit that
+  carries it is on `main`
+
+#### Scenario: A push that touches no task file does not run the workflow
+
+- **WHEN** a push to `main` changes no file under `.backlog/tasks/`
+- **THEN** the workflow does not run
+
+#### Scenario: An up-to-date holder produces no commit
+
+- **WHEN** the workflow runs and the rendered view equals the holder's description
+- **THEN** it creates no commit and pushes nothing
+
+#### Scenario: The workflow uses the pinned board CLI
+
+- **WHEN** the workflow installs the board CLI
+- **THEN** it installs the exact version the workflow pins, whatever the latest published version is
+
+#### Scenario: A failed refresh fails the run visibly
+
+- **WHEN** the board read is partial, two tasks carry `board:graph`, or the write fails
+- **THEN** the run ends red with the command's message, and no holder commit is pushed
+
+### Requirement: The graph workflow neither loops nor runs concurrently
+
+The system SHALL run the graph workflow in one `concurrency` group that queues runs without cancelling
+the one in progress, push the holder commit with the workflow's own default token, and before the
+push rebase onto the latest `main`, retrying a rejected push up to a fixed bound.
+
+#### Scenario: The workflow's own push does not trigger it again
+
+- **WHEN** the workflow pushes a holder commit to `main`
+- **THEN** no new run of the workflow starts from that push
+
+#### Scenario: Two quick pushes never run the workflow at the same time
+
+- **WHEN** two board pushes reach `main` while a run is in progress
+- **THEN** the run in progress finishes, at most one more run follows, and no two runs overlap
+
+#### Scenario: A developer push during the run is rebased over
+
+- **WHEN** a developer pushes a board commit to `main` after the run checked out and before it pushed
+- **THEN** the run rebases its holder commit onto the new `main` and pushes it, and the developer's
+  push starts the next run

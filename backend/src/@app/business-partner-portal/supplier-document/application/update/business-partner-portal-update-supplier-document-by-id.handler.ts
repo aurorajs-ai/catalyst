@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  */
 import {
   BusinessPartnerPortalSupplierDocument,
@@ -14,12 +14,7 @@ import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 // #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 // #region customizations
@@ -29,7 +24,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
  * no payload moves one into LINKED either.
  *
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  */
 // #endregion
 @Injectable()
@@ -89,28 +84,11 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
     }
     // #endregion
 
-    // #region customizations
-    // @rule BR-BPP-SUPPLIER-DOCUMENT-005: ocrData is the original OCR extraction and is
-    // write-once. Reject a second write that differs from what is already persisted;
-    // echoing back the identical value is accepted (the admin form resends the whole
-    // record, ocrData included, even when the operator never touched it).
-    if (
-      supplierDocument.ocrData !== null &&
-      payload.ocrData !== undefined &&
-      'ocrData' in
-        Obj.diffAtomic({ ocrData: payload.ocrData }, { ocrData: supplierDocument.ocrData })
-    ) {
-      throw new ConflictException(
-        `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, ocrData is write-once and cannot be modified once set`,
-      );
-    }
-    // #endregion
-
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, supplierDocument);
     await this.updateByIdService.main(
       {

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/sap-integration
+ * @source blueprint/sap-integration
  */
 import type { NavItem } from '../../layout/sidebar/types';
 

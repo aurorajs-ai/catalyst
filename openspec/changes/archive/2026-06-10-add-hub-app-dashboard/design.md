@@ -1,7 +1,7 @@
 ## Context
 
-El bounded context `hub` ya tiene dominio (`cliter/hub/CONTEXT.md`) y esquema autorizado
-(`cliter/hub/app.aurora.yaml`, agregado `HubApp`), pero no existe código. Este es **H0 — Fundación
+El bounded context `hub` ya tiene dominio (`blueprint/hub/CONTEXT.md`) y esquema autorizado
+(`blueprint/hub/app.aurora.yaml`, agregado `HubApp`), pero no existe código. Este es **H0 — Fundación
 del BC `hub` + dashboard**, primer hito de cuatro (H0 fundación, H1 provisión OAuth, H2 favoritos,
 H3 KPIs). H0 produce el módulo CRUD `hub/app` y el dashboard *app launcher* que lo consume.
 

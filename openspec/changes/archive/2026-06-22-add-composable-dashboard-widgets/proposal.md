@@ -56,7 +56,7 @@ the `roleId` column is added to the model to keep the door open.
 
 - Dashboard page that renders the user's layout, a widget catalog (to add
   widgets), and an EXPLICIT edit mode (a button; drag/resize active only there).
-- Two new aggregates via `cliter/dashboard/*.aurora.yaml` + `catalyst generate` +
+- Two new aggregates via `blueprint/dashboard/*.aurora.yaml` + `catalyst generate` +
   custom code: `DashboardLayout` (1 per user today, modeled for N) and
   `DashboardLayoutItem` (one row per placed widget). Gridster callbacks
   `{ id, x, y, cols, rows }` map 1:1 to `DashboardLayoutItem`.
@@ -95,7 +95,7 @@ the `roleId` column is added to the model to keep the door open.
 ## Business rules affected
 
 The candidate BCs are `dashboard` (new — no catalog yet) and `iam` (the layout
-references `iam/account`). Consulting `cliter/business-rules-index.json`: the
+references `iam/account`). Consulting `blueprint/business-rules-index.json`: the
 active `iam` rules (`BR-IAM-ACCOUNT-001` dPermissions recompute, account form
 rules) govern token issuance and the account form — this change neither recomputes
 permissions nor edits the account aggregate, so they are **untouched**. No rule
@@ -117,7 +117,7 @@ guards the column contract from day one.
 
 ## Harness rules applicable
 
-Paths touched, looked up via `cliter/harness-rules-index.json` `byPath`:
+Paths touched, looked up via `blueprint/harness-rules-index.json` `byPath`:
 
 - **HR-PORTS-001** (`frontend/src/@aurora/**`, blocking) — **COMPLY**. The widget
   framework and chart facade in `@aurora` declare BC-agnostic contracts only
@@ -178,7 +178,7 @@ No `blocking` rule is VIOLATED; proposal does not halt.
   `<bc>-icons.providers.ts` and the `nav-main.ts` icon spread if new icons are used.
 
 **Backend — `dashboard` BC:**
-- New `cliter/dashboard/layout.aurora.yaml` + `cliter/dashboard/layout-item.aurora.yaml`
+- New `blueprint/dashboard/layout.aurora.yaml` + `blueprint/dashboard/layout-item.aurora.yaml`
   → `catalyst generate back module`, producing `backend/src/@app/dashboard/**` and
   `backend/src/@api/dashboard/**`.
 - Hand-written `my-layout` (read) + save-layout (persist) endpoints via

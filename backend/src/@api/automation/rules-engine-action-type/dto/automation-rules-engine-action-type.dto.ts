@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 import { AutomationRulesEngineEntityDto } from '@api/automation/rules-engine-entity/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

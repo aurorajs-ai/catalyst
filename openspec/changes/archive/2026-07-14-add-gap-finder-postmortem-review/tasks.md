@@ -52,4 +52,4 @@ TDD is ACTIVE for every hand-written change (red → green → refactor): write 
 
 ## 9. Post-archive
 
-- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in `proposal.md` (BR-GAPFINDER-025 shadow honesty/idempotency, BR-GAPFINDER-026 universal coverage) into `cliter/gap-finder/business-rules/decision-review.md`; write their statements + exhaustive case tables manually (promote does not auto-fill new-rule bodies).
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new rules declared in `proposal.md` (BR-GAPFINDER-025 shadow honesty/idempotency, BR-GAPFINDER-026 universal coverage) into `blueprint/gap-finder/business-rules/decision-review.md`; write their statements + exhaustive case tables manually (promote does not auto-fill new-rule bodies).

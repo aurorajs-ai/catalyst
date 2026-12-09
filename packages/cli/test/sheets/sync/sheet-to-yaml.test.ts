@@ -1,4 +1,8 @@
 import { expect } from 'chai';
+import * as jsYaml from 'js-yaml';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.js';
 import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
@@ -10,6 +14,8 @@ import {
 } from '../../../src/sheets/domain/types.js';
 import {
   mergeProperties,
+  normalizeYamlForComparison,
+  pullBoundedContext,
   readModuleSheet,
   splitSheetRows,
 } from '../../../src/sheets/sync/sheet-to-yaml.js';
@@ -20,11 +26,9 @@ import {
 } from '../../../src/sheets/transformers/property-transformer.js';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
-  return sheetRowToProperty({
-    ...(Object.fromEntries(
-      Object.entries(cells),
-    ) as unknown as Parameters<typeof sheetRowToProperty>[0]),
-  });
+  return sheetRowToProperty(
+    Object.fromEntries(Object.entries(cells)) as unknown as Parameters<typeof sheetRowToProperty>[0],
+  );
 }
 
 // Minimal fake of the `sheets_v4.Sheets` surface `readModuleSheet` calls: just
@@ -443,7 +447,7 @@ describe('sheet-to-yaml', () => {
       } catch (error) {
         const { message } = error as Error;
         expect(message).to.include('"shop/widget.id"');
-        expect(message).to.include('widget.aurora.yaml');
+        expect(message).to.include('widget.module.yaml');
       }
     });
 
@@ -798,7 +802,7 @@ describe('sheet-to-yaml', () => {
         'shop',
         'widget',
         [],
-        'widget.aurora.yaml',
+        'widget.module.yaml',
       );
 
       expect(properties[0].readonly).to.equal(true);
@@ -860,5 +864,134 @@ describe('sheet-to-yaml', () => {
       expect(propertyRows).to.have.length(1);
       expect(pivots.size).to.equal(0);
     });
+  });
+
+  describe('pullBoundedContext — module file name', () => {
+    let root: string;
+
+    const widgetApi = {
+      spreadsheets: {
+        get: async () => ({ data: { sheets: [{ properties: { title: 'widget' } }] } }),
+        values: {
+          get: async () => ({ data: { values: [['name', 'type'], ['code', 'varchar']] } }),
+        },
+      },
+    } as unknown as Parameters<typeof readModuleSheet>[0];
+
+    const pull = () =>
+      pullBoundedContext(
+        {
+          backupsPath: join(root, 'backups'),
+          boundedContextName: 'iam',
+          blueprintPath: join(root, 'blueprint'),
+          sheetsApi: widgetApi,
+          spreadsheetId: 'sheet-id',
+        },
+        { backup: false },
+      );
+
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), 'aurora-sheets-pull-'));
+      mkdirSync(join(root, 'blueprint', 'iam'), { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(root, { force: true, recursive: true });
+    });
+
+    it('writes <module>.module.yaml and no old-named file', async () => {
+      const result = await pull();
+
+      expect(result.modulesFailed).to.deep.equal([]);
+      expect(existsSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'))).to.equal(true);
+      expect(existsSync(join(root, 'blueprint', 'iam', 'widget.aurora.yaml'))).to.equal(false);
+    });
+
+    it('does not merge an old-named file as the existing schema', async () => {
+      writeFileSync(
+        join(root, 'blueprint', 'iam', 'widget.aurora.yaml'),
+        'description: from-the-old-file\n',
+      );
+
+      await pull();
+
+      const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
+      expect(written).to.not.include('from-the-old-file');
+    });
+
+    it('keeps the module-level and the property-level hasAssistant of the existing YAML', async () => {
+      writeFileSync(
+        join(root, 'blueprint', 'iam', 'widget.module.yaml'),
+        [
+          'boundedContextName: iam',
+          'moduleName: widget',
+          'moduleNames: widgets',
+          'aggregateName: Widget',
+          'hasOAuth: false',
+          'hasTenant: false',
+          'hasAuditing: false',
+          'hasAssistant: true',
+          'aggregateProperties:',
+          '  - name: code',
+          '    type: varchar',
+          '    hasAssistant: false',
+          '',
+        ].join('\n'),
+      );
+
+      const result = await pull();
+
+      expect(result.modulesFailed).to.deep.equal([]);
+      const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
+      expect(written).to.match(/^hasAssistant: true$/m);
+      expect(written).to.match(/^\s+hasAssistant: false$/m);
+    });
+  });
+});
+
+describe('normalizeYamlForComparison', () => {
+  // Code-unit order: digits < uppercase < '_' < lowercase. `localeCompare`
+  // would instead give _x, 10a, 1a, 2a, a, B, b.
+  const expectedOrder = ['10a', '1a', '2a', 'B', '_x', 'a', 'b'];
+
+  it('sorts mapping keys by code unit, at the top level and when nested', () => {
+    const normalized = normalizeYamlForComparison(
+      [
+        'b: 1',
+        'B: 2',
+        'a: 3',
+        '_x: 4',
+        '2a: 5',
+        '10a: 6',
+        '1a: 7',
+        'nested:',
+        '  b: 1',
+        '  B: 2',
+        '  a: 3',
+        '  _x: 4',
+        '  2a: 5',
+        '  10a: 6',
+        '  1a: 7',
+      ].join('\n'),
+    );
+
+    const parsed = jsYaml.load(normalized) as Record<string, unknown>;
+    expect(Object.keys(parsed)).to.deep.equal([...expectedOrder, 'nested']);
+    expect(Object.keys(parsed.nested as object)).to.deep.equal(expectedOrder);
+  });
+
+  it('keeps sequence order and yields the same text for differently ordered mappings', () => {
+    const left = normalizeYamlForComparison('z: [3, 1, 2]\nA:\n  y: 1\n  x: 2\n');
+    const right = normalizeYamlForComparison('A:\n  x: 2\n  y: 1\nz: [3, 1, 2]\n');
+
+    expect(left).to.equal(right);
+    const parsed = jsYaml.load(left) as { z: number[] };
+    expect(parsed.z).to.deep.equal([3, 1, 2]);
+    expect(Object.keys(parsed)).to.deep.equal(['A', 'z']);
+  });
+
+  it('returns the input untouched when it is not valid YAML', () => {
+    const invalid = 'a: [unclosed';
+    expect(normalizeYamlForComparison(invalid)).to.equal(invalid);
   });
 });

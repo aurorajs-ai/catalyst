@@ -34,8 +34,8 @@ Hecho cuando: cabecera y línea declaran hasCustomFields, el evento factura extr
 Test command: pnpm --filter aurora-back test business-partner-portal
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
-- cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-position.aurora.yaml
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - backend/src/database/migrations/drizzle/
@@ -65,7 +65,7 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 ## Evidencia de los criterios
 
-- #1: hasCustomFields en cliter/business-partner-portal/purchase-invoice-header.aurora.yaml:9 y purchase-invoice-position.aurora.yaml:9; migración backend/src/database/migrations/drizzle/20261011161120_add-purchase-invoice-custom-field-values aplicada en la e2e (app.e2e-spec.ts en verde).
+- #1: hasCustomFields en blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml:9 y purchase-invoice-position.aurora.yaml:9; migración backend/src/database/migrations/drizzle/20261011161120_add-purchase-invoice-custom-field-values aplicada en la e2e (app.e2e-spec.ts en verde).
 - #2: business-partner-portal-supplier-document-extraction.worker.ts:340 readExtraFieldNames() lee las definiciones activas de cabecera y línea por TOOLS_CUSTOM_FIELD_DEFINITION_READER.listActiveDefinitions.
 - #3: business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:235 y :470; campo CF_<id de definición> resuelto con TOOLS_CUSTOM_FIELD_VALUE_STORE.readByKey.
 - #4: ninguna definición ni nombre de campo de cliente en el código del portal (grep sin resultados); las definiciones de IAG7 quedan para T-169.

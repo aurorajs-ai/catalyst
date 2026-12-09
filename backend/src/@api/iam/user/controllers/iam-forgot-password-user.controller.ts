@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 import { IamForgotPasswordUserDto } from '@api/iam/user/index.js';
 import { IamForgotPasswordUserHandler } from '@app/iam/user/index.js';

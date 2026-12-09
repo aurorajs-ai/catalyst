@@ -21,7 +21,7 @@ fuente honesta dentro de Catalyst (NFR-05 mantiene n8n/infra fuera). La honestid
 
 ### Fuentes verificadas
 
-- `cliter/gap-finder/source-registry.aurora.yaml` — el agregado de fuentes: `code` (clave natural
+- `blueprint/gap-finder/source-registry.aurora.yaml` — el agregado de fuentes: `code` (clave natural
   única: `fmp`, `fred`, …), `capabilities` jsonb, `isActive` boolean (interruptor administrativo,
   distinto de `health`), `lastHealthcheck` dateTime nullable (NULL = nunca comprobado, estado
   esperable), `health` enum `HEALTHY|DEGRADED|DOWN|UNKNOWN` default `UNKNOWN`. Sus notas confirman:
@@ -47,17 +47,17 @@ fuente honesta dentro de Catalyst (NFR-05 mantiene n8n/infra fuera). La honestid
   total. **Locks reservados**: 982374871 (token-retention), 674519283 (lacrem-stock), 553214789
   (surveillance V5), 447829163 (shadow-review V6). `ScheduleModule` ya importado en `gap-finder.module.ts`
   SIN `forRoot` desde V5.
-- `cliter/gap-finder/study-run.aurora.yaml` — `status` enum `QUEUED|RUNNING|DONE|FAILED`, `currentStep`
+- `blueprint/gap-finder/study-run.aurora.yaml` — `status` enum `QUEUED|RUNNING|DONE|FAILED`, `currentStep`
   enum nullable, `studyId` id nullable, `error` text nullable, `startedAt` NOT NULL, `finishedAt`
   dateTime nullable, `updatedAt` dateTime nullable (auditing). Base del janitor (D2).
-- `cliter/gap-finder/business-rules/study-run.md` — BR-016/017/018. BR-018: `studyId` solo se rellena
+- `blueprint/gap-finder/business-rules/study-run.md` — BR-016/017/018. BR-018: `studyId` solo se rellena
   en `DONE`; `FAILED` lleva `error`+`finishedAt` y `currentStep: null`; el progreso jamás se finge.
   BR-016/017: los fallos de gate (dedupe, ticker desconocido, fuente caída al lanzar) NO crean run —
   acota honestamente lo que el conteo de la fila de pipeline puede ver.
-- `cliter/gap-finder/ingestion-quarantine.aurora.yaml` — `source` varchar, `ruleViolated` varchar,
+- `blueprint/gap-finder/ingestion-quarantine.aurora.yaml` — `source` varchar, `ruleViolated` varchar,
   `payload` jsonb, `isResolved` boolean (false = pendiente de revisión humana, el eje de la bandeja;
   BR-005: nada rechazado desaparece sin rastro). Base del bloque de cuarentena de la fila de pipeline.
-- `cliter/gap-finder/fx-rate.aurora.yaml` — clave natural `(baseCurrency, quoteCurrency, rateDate)`;
+- `blueprint/gap-finder/fx-rate.aurora.yaml` — clave natural `(baseCurrency, quoteCurrency, rateDate)`;
   `rateDate` = día hábil FRED de la tasa; `ingestedAt` NOT NULL («toda tasa persistida debe declarar
   cuándo se resolvió, para poder auditar su frescura»). Base del bloque de frescura FX.
 - `backend/.claude/skills/catalyst-tools/SKILL.md` — key-value: port `TOOLS_KEY_VALUE_CONFIG`

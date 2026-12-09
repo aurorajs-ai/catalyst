@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/o-auth/authorization-code.aurora.yaml
+# @source blueprint/o-auth/authorization-code.module.yaml
 
 type OAuthAuthorizationCode {
   """
@@ -109,12 +109,5 @@ type Query {
 }
 
 type Mutation {
-  oAuthCreateAuthorizationCode(payload: OAuthCreateAuthorizationCodeInput!): OAuthAuthorizationCode
-
-  oAuthUpdateAuthorizationCodeById(
-    payload: OAuthUpdateAuthorizationCodeByIdInput!
-    constraint: QueryStatementInput
-  ): OAuthAuthorizationCode
-
   oAuthDeleteAuthorizationCodeById(id: ID!, constraint: QueryStatementInput): OAuthAuthorizationCode
 }

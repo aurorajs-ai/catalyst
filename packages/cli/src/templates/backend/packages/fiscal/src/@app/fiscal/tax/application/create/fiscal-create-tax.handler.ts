@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax.aurora.yaml
+ * @source blueprint/fiscal/tax.module.yaml
  */
 import { FiscalCreateTaxInput, FiscalTax } from '@api/graphql.js';
 import { FiscalCreateTaxService } from '@app/fiscal/tax/application/create/fiscal-create-tax.service.js';

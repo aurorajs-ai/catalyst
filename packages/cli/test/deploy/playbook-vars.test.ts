@@ -1,6 +1,7 @@
 /* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdtempSync,
@@ -123,13 +124,20 @@ const deployTask = (name: string): Record<string, unknown> => {
   return task;
 };
 
-function environment(name: string, schedule?: string, project = 'alpha'): CoolifyEnvironmentTarget {
+function environment(
+  name: string,
+  schedule?: string,
+  project = 'alpha',
+  runner = false,
+  repo = 'o/p',
+): CoolifyEnvironmentTarget {
   return {
     back: { dir: 'backend', dotEnvEnc: `.env.${name}.enc`, image: 'ghcr.io/o/p/backend', redis: false },
     ...(schedule && { backups: { contents: 'files' as const, retentionDays: 30, schedule } }),
     front: { envConfiguration: name, image: 'ghcr.io/o/p/frontend' },
     name,
-    project: { name: project, repo: 'o/p' },
+    project: { name: project, repo },
+    runner,
     server: { host: '203.0.113.10', port: 2222, privateKeyPath: '/k', user: 'root' },
     source: 'main',
   };
@@ -164,6 +172,8 @@ describe('playbook vars', () => {
         deploy_keys: [],
         docker_address_pool: '172.30.0.0/16',
         full_upgrade: false,
+        runner_absent: [],
+        runner_identities: [],
         ssh_port: 2222,
       });
     });
@@ -396,7 +406,7 @@ describe('playbook vars', () => {
       const jail = (parse(readFileSync(file, 'utf8')) as Array<Record<string, unknown>>).find(
         (task) => task.name === 'Enable the sshd jail',
       );
-      const { content } = jail?.['ansible.builtin.copy'] as { content: string };
+      const { content } = jail!['ansible.builtin.copy'] as { content: string };
 
       expect(content).to.match(/^port = \{\{ ssh_port \}\}$/m);
     });
@@ -636,6 +646,309 @@ describe('playbook vars', () => {
       const serialized = JSON.stringify(build([environment('prod', 'daily')], SFTP));
 
       expect(serialized).to.not.match(/password|secret|privateKey|encryption|bucket|203\.0\.113\.10/i);
+    });
+  });
+
+  describe('runner vars', () => {
+    const build = (environments: CoolifyEnvironmentTarget[]) =>
+      buildPlaybookVars({ ...TARGET, environments });
+    const accountOf = (identity: string): string =>
+      `catalyst-runner-${createHash('sha256').update(identity).digest('hex').slice(0, 10)}`;
+
+    it('lists only the identities that declare a runner, sorted, with repo URL, runner name and account', () => {
+      const vars = build([
+        environment('prod', undefined, 'alpha', true, 'Org/Alpha'),
+        environment('qa'),
+        environment('dev', undefined, 'alpha', true, 'Org/Alpha'),
+      ]);
+
+      expect(vars.runner_identities).to.deep.equal([
+        {
+          account: accountOf('alpha.dev'),
+          identity: 'alpha.dev',
+          name: 'alpha-dev',
+          repo_url: 'https://github.com/Org/Alpha',
+        },
+        {
+          account: accountOf('alpha.prod'),
+          identity: 'alpha.prod',
+          name: 'alpha-prod',
+          repo_url: 'https://github.com/Org/Alpha',
+        },
+      ]);
+    });
+
+    it('lists the identities of the run without a runner as absent, sorted, with their account', () => {
+      const vars = build([
+        environment('qa'),
+        environment('prod', undefined, 'alpha', true),
+        environment('dev'),
+      ]);
+
+      expect(vars.runner_absent).to.deep.equal([
+        { account: accountOf('alpha.dev'), identity: 'alpha.dev' },
+        { account: accountOf('alpha.qa'), identity: 'alpha.qa' },
+      ]);
+      expect(vars.runner_identities.map((entry) => entry.identity)).to.deep.equal(['alpha.prod']);
+    });
+
+    it('derives an account name within the 32 characters Linux allows, also for the longest identity', () => {
+      const identity = 'iag7-business-partner-portal.prod';
+      const vars = build([environment('prod', undefined, 'iag7-business-partner-portal', true)]);
+
+      expect(identity.length).to.be.greaterThan(32);
+      expect(vars.runner_identities[0].account).to.equal(accountOf(identity));
+      expect(vars.runner_identities[0].account).to.have.length(26);
+    });
+
+    it('declares no runner variable content for a server without environments', () => {
+      expect(build([])).to.deep.include({ runner_absent: [], runner_identities: [] });
+    });
+
+    it('carries no secret: the registration token is not a playbook variable', () => {
+      const serialized = JSON.stringify(build([environment('prod', undefined, 'alpha', true)]));
+
+      expect(serialized).to.not.match(/token|secret|password/i);
+    });
+  });
+
+  describe('runner role', () => {
+    const runnerDir = (): string => join(resolveBundleDir(), 'roles', 'runner');
+    const readTasks = (file: string): Array<Record<string, unknown>> =>
+      parse(readFileSync(join(runnerDir(), 'tasks', file), 'utf8')) as Array<Record<string, unknown>>;
+    const taskIn = (file: string, name: string): Record<string, unknown> => {
+      const task = flattenTasks(readTasks(file)).find((candidate) => String(candidate.name).startsWith(name));
+      if (task === undefined) {
+        throw new Error(`task "${name}" not found in ${file}`);
+      }
+
+      return task;
+    };
+
+    it('runs after the backup role and carries the runner tag', () => {
+      const site = parse(readFileSync(join(resolveBundleDir(), 'site.yml'), 'utf8')) as Array<{
+        roles: Array<{ role: string; tags: string[] }>;
+      }>;
+      const roles = site[0].roles.map((role) => role.role);
+
+      expect(roles.indexOf('runner')).to.equal(roles.indexOf('backup') + 1);
+      expect(site[0].roles.find((role) => role.role === 'runner')!.tags).to.deep.equal(['runner']);
+    });
+
+    it('creates a per-identity system account with a locked password, no sudo and no group at all', () => {
+      const user = taskIn('identity.yml', 'Create the runner account')['ansible.builtin.user'] as Record<string, unknown>;
+
+      expect(user).to.include({ append: false, groups: '', password_lock: true, system: true });
+      expect(user.name).to.equal('{{ runner.account }}');
+      expect(user.shell).to.equal('/usr/sbin/nologin');
+      const everything = ['main.yml', 'identity.yml', 'absent.yml'].map((file) => JSON.stringify(readTasks(file))).join('');
+      expect(everything).to.not.match(/docker|sudoers|NOPASSWD/);
+    });
+
+    it('keeps the identity directory private to its account', () => {
+      const directory = taskIn('identity.yml', 'Create the runner directory')['ansible.builtin.file'] as Record<string, unknown>;
+
+      expect(directory).to.include({ mode: '0700', owner: '{{ runner.account }}', state: 'directory' });
+      expect(directory.path).to.equal('/opt/catalyst-runner/{{ runner.identity }}');
+    });
+
+    it('installs the pinned tarball with the checksum of the host architecture, in a normal run only', () => {
+      const download = taskIn('identity.yml', 'Download the pinned runner release');
+      const get = download['ansible.builtin.get_url'] as Record<string, string>;
+
+      expect(get.url).to.include('/actions/runner/releases/download/v{{ actions_runner_version }}/');
+      expect(get.url).to.include('actions-runner-linux-{{ runner_arch }}-{{ actions_runner_version }}.tar.gz');
+      expect(get.checksum).to.equal('sha256:{{ actions_runner_sha256[runner_arch] }}');
+      expect(String(download.when)).to.include('not ansible_check_mode');
+      expect(JSON.stringify(taskIn('main.yml', 'Map the package architecture'))).to.include("'amd64': 'x64'");
+    });
+
+    it('never downloads, unpacks or registers in check mode: it reports the missing piece as drift', () => {
+      for (const name of ['Download the pinned runner release', 'Unpack the runner', 'Place the runner service script']) {
+        expect(String(taskIn('identity.yml', name).when), name).to.include('not ansible_check_mode');
+      }
+
+      expect(String(taskIn('identity.yml', 'Register the runner of').when)).to.include('not ansible_check_mode');
+      for (const name of ['Report a runner that is not installed', 'Report a runner that is not registered']) {
+        const report = taskIn('identity.yml', name);
+
+        expect(report.changed_when, name).to.equal(true);
+        expect(String(report.when), name).to.include('ansible_check_mode');
+      }
+    });
+
+    it('registers only when the local .runner file is absent', () => {
+      const block = taskIn('identity.yml', 'Register the runner of');
+
+      expect(String(block.when)).to.include('not runner_registered.stat.exists');
+    });
+
+    // The runner tree is owned by the runner account, which any job on the runner controls: it can
+    // plant symlinks there. Root writing or reading through such a path would let a job overwrite or
+    // read any file on the server, so inside the tree only the runner account touches files.
+    it('never lets root write or read a file inside the runner-owned tree', () => {
+      const fileModules = [
+        'ansible.builtin.unarchive',
+        'ansible.builtin.copy',
+        'ansible.builtin.template',
+        'ansible.builtin.get_url',
+        'ansible.builtin.lineinfile',
+        'ansible.builtin.blockinfile',
+        'ansible.builtin.replace',
+      ];
+      const offenders: string[] = [];
+
+      for (const file of ['identity.yml', 'absent.yml']) {
+        for (const task of flattenTasks(readTasks(file))) {
+          const module = fileModules.find((name) => name in task);
+          if (module && JSON.stringify(task[module]).includes('/opt/catalyst-runner/{{')) {
+            offenders.push(`${file}: ${String(task.name)}`);
+          }
+        }
+      }
+
+      expect(offenders).to.deep.equal([]);
+    });
+
+    it('unpacks the runner and places its service script as the runner account', () => {
+      for (const name of ['Unpack the runner', 'Place the runner service script']) {
+        const command = taskIn('identity.yml', name)['ansible.builtin.command'] as { argv: string[]; creates: string };
+        const setpriv = command.argv.indexOf('setpriv');
+
+        expect(command.argv.slice(0, 2), name).to.deep.equal(['env', '-i']);
+        expect(setpriv, name).to.be.greaterThan(1);
+        expect(command.argv.slice(setpriv), name).to.include.members([
+          '--reuid={{ runner.account }}',
+          '--regid={{ runner.account }}',
+          '--init-groups',
+          '--',
+        ]);
+        expect(command.creates, name).to.match(/^\/opt\/catalyst-runner\/\{\{ runner\.identity \}\}\//);
+      }
+
+      const unpack = (taskIn('identity.yml', 'Unpack the runner')['ansible.builtin.command'] as { argv: string[] }).argv;
+      expect(unpack).to.include('tar');
+      expect(unpack).to.include('/var/cache/catalyst-actions-runner-{{ actions_runner_version }}-{{ runner_arch }}.tar.gz');
+      // The release's `./` entry is 0755: without this flag tar widens the 0700 directory, and the
+      // next run reports the directory task as changed (measured on a real server).
+      expect(unpack).to.include('--no-overwrite-dir');
+    });
+
+    // A process of the runner account can read the environment of any other process of that account
+    // (/proc/<pid>/environ), and the playbook run holds every secret of the run in its environment.
+    it('starts every command of the runner account from an empty environment', () => {
+      const offenders: string[] = [];
+
+      for (const task of flattenTasks(readTasks('identity.yml'))) {
+        const shell = task['ansible.builtin.shell'];
+        const command = task['ansible.builtin.command'] as undefined | { argv?: string[] };
+        // Jinja expressions are removed first: their `| quote` filter is not a shell pipe.
+        const shellCommand = typeof shell === 'string' ? shell.replaceAll(/\{\{.*?\}\}/g, 'JINJA') : '';
+        if (shellCommand.includes('setpriv') && !/env -i [^|;&]*setpriv/.test(shellCommand)) {
+          offenders.push(String(task.name));
+        }
+
+        if (command?.argv?.includes('setpriv') && (command.argv[0] !== 'env' || command.argv[1] !== '-i')) {
+          offenders.push(String(task.name));
+        }
+      }
+
+      expect(offenders).to.deep.equal([]);
+    });
+
+    it('delivers the registration token on the standard input of the runner account, never through argv or a lookup', () => {
+      const register = taskIn('identity.yml', 'Run the runner registration');
+      const command = String(register['ansible.builtin.shell']);
+
+      expect(register.no_log).to.equal(true);
+      expect(register).to.not.have.property('environment');
+      // printf is a builtin of sh: the token is in no argument list, and `env -i` starts the account's
+      // process without the run's environment, so the token reaches it only through the pipe.
+      expect(command).to.match(/^printf '%s\\n' "\$CATALYST_RUNNER_TOKEN" \| env -i /);
+      expect(command).to.include('IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN');
+      expect(command).to.include('export ACTIONS_RUNNER_INPUT_TOKEN');
+      expect(command).to.not.match(/--token/);
+      expect(command.match(/CATALYST_RUNNER_TOKEN/g)).to.have.length(1);
+      expect(command).to.include('setpriv --reuid=');
+      expect(command).to.include('--name {{ runner.name | quote }} --labels {{ runner.name | quote }}');
+      expect(command).to.include('--replace');
+      expect(command).to.not.include('--disableupdate');
+      expect(JSON.stringify(readTasks('identity.yml'))).to.not.include("lookup('env'");
+    });
+
+    it('fails with the environment and every possible cause when the registration fails', () => {
+      const fail = taskIn('identity.yml', 'Report the failed runner registration')['ansible.builtin.fail'] as Record<string, string>;
+      const block = taskIn('identity.yml', 'Register the runner of');
+
+      expect(block.rescue).to.be.an('array').with.length(1);
+      expect(fail.msg).to.include("runner.identity.split('.')[1]");
+      expect(fail.msg).to.match(/registration token expired or is invalid/);
+      expect(fail.msg).to.match(/outbound HTTPS/);
+      expect(fail.msg).to.match(/project\.repo/);
+      expect(fail.msg).to.not.match(/Run catalyst provision --env [^.]* again\.\s*$/);
+    });
+
+    it('starts the service only once a .runner file exists', () => {
+      const service = taskIn('identity.yml', 'Enable and start the runner service');
+      const systemd = service['ansible.builtin.systemd'] as Record<string, unknown>;
+
+      expect(systemd).to.include({ enabled: true, state: 'started' });
+      expect(String(service.when)).to.include('runner_configured.stat.exists');
+    });
+
+    it('hardens the unit and sets the account per instance through a drop-in', () => {
+      const unit = String(
+        (taskIn('main.yml', 'Install the runner service template')['ansible.builtin.copy'] as Record<string, string>).content,
+      );
+      const dropin = String(
+        (taskIn('identity.yml', 'Set the account of the runner service')['ansible.builtin.copy'] as Record<string, string>).content,
+      );
+
+      for (const line of ['NoNewPrivileges=yes', 'ProtectSystem=full', 'PrivateTmp=yes', 'Restart=always', 'KillMode=process']) {
+        expect(unit).to.include(line);
+      }
+
+      expect(unit).to.include('ExecStart=/opt/catalyst-runner/%i/runsvc.sh');
+      expect(unit).to.not.match(/^User=/m);
+      expect(dropin).to.include('User={{ runner.account }}');
+    });
+
+    it('removes the service, drop-in, directory and account of an identity that no longer declares a runner', () => {
+      const stop = taskIn('absent.yml', 'Stop and disable the runner service')['ansible.builtin.systemd'] as Record<string, unknown>;
+      const directory = taskIn('absent.yml', 'Remove the runner directory')['ansible.builtin.file'] as Record<string, unknown>;
+      const dropin = taskIn('absent.yml', 'Remove the runner service drop-in')['ansible.builtin.file'] as Record<string, unknown>;
+      const user = taskIn('absent.yml', 'Remove the runner account')['ansible.builtin.user'] as Record<string, unknown>;
+
+      expect(stop).to.include({ enabled: false, state: 'stopped' });
+      expect(directory).to.include({ path: '/opt/catalyst-runner/{{ absent.identity }}', state: 'absent' });
+      expect(dropin.state).to.equal('absent');
+      expect(user).to.include({ name: '{{ absent.account }}', state: 'absent' });
+    });
+
+    it('loops only over the identities of the run, in both directions', () => {
+      const declared = taskIn('main.yml', 'Set up the runner of each declared identity');
+      const removed = taskIn('main.yml', 'Remove the runner of each identity');
+
+      expect(declared.loop).to.equal('{{ runner_identities }}');
+      expect(removed.loop).to.equal('{{ runner_absent }}');
+    });
+
+    it('reads the host architecture only when a runner is declared, so other servers never fail on it', () => {
+      expect(String(taskIn('main.yml', 'Read the package architecture of the runner').when)).to.include(
+        'runner_identities | length > 0',
+      );
+    });
+  });
+
+  describe('runner pins', () => {
+    it('pins the actions/runner release with the published checksum of each architecture', () => {
+      const values = pins();
+
+      expect(values.actions_runner_version).to.equal('2.338.2');
+      expect(values.actions_runner_sha256).to.deep.equal({
+        arm64: '670adb2f268fe21dcbb58b3db0e0aa9d5b3bddfe2c651481336e561ff86de945',
+        x64: 'baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40',
+      });
     });
   });
 

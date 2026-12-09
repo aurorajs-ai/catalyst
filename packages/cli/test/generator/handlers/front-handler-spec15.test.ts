@@ -55,10 +55,10 @@ describe('SPEC-15 — validateGridElementsManagerTargets', () => {
   });
 
   function writeChildYaml(content: object): void {
-    const dir = join(tempDir, 'cliter', 'iam');
+    const dir = join(tempDir, 'blueprint', 'iam');
     mkdirSync(dir, { recursive: true });
     writeFileSync(
-      join(dir, 'permission.aurora.yaml'),
+      join(dir, 'permission.module.yaml'),
       YAML.stringify(content),
       'utf8',
     );

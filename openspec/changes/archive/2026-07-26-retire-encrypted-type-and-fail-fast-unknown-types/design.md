@@ -36,7 +36,7 @@ This is the same three-repo shape as `add-secret-property-type`: a lightweight c
 
 The grep-sweep (task) confirms `encrypted` does NOT appear in the other type-keyed helpers (`property-validators.ts`, `property-width.ts`, `property-pick-model.ts`, `column-width.ts`, `property-mappers.ts`) — those already fall to their `varchar`/default group, so there is nothing to remove there. The final audit re-runs the grep with `--hidden` to catch any residual (excluding the unrelated `deploy/**` SOPS "Encrypted .env" strings and the `tools` skill doc, which are English prose about `.env` encryption, not the property type).
 
-**Why removal is safe with no migration.** A `Record<string, string>` map returns `undefined` for a deleted key, but no `type: encrypted` field exists to trigger that path: zero usages in `aurora-catalyst/cliter/**` (consumer schemas) and zero in the CLI's own test fixtures — both greps come back empty. After decision B (core-back fail-fast) ships, even a hypothetical stray `encrypted` field would now throw instead of silently degrading — the safety net, not a reason to keep the mapping.
+**Why removal is safe with no migration.** A `Record<string, string>` map returns `undefined` for a deleted key, but no `type: encrypted` field exists to trigger that path: zero usages in `aurora-catalyst/blueprint/**` (consumer schemas) and zero in the CLI's own test fixtures — both greps come back empty. After decision B (core-back fail-fast) ships, even a hypothetical stray `encrypted` field would now throw instead of silently degrading — the safety net, not a reason to keep the mapping.
 
 ## D2 — Fail-fast on unregistered types (authored in `aurora-core-back`)
 

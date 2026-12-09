@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/business-partner.aurora.yaml
+ * @source blueprint/business-partner-portal/business-partner.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -36,9 +41,14 @@ import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
   type FiscalPosition,
+  type IamTenant,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
+import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant/data-access';
+import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../data-access/business-partner.list-config';
 import { BusinessPartnerListActionsCell } from './business-partner-list-actions-cell.component';
@@ -50,6 +60,7 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -67,7 +78,10 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
       *transloco="let t; scope: 'business-partner-portal'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="business-partner-portal.business-partner.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideBuilding2"
@@ -79,15 +93,25 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
             size="sm"
+            data-tour="business-partner-portal.business-partner.main-action"
             routerLink="new"
           >
             <ng-icon
@@ -100,9 +124,14 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
           </a>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="business-partner-portal.business-partner.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -117,8 +146,9 @@ import { BusinessPartnerListActionsCell } from './business-partner-list-actions-
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('business-partner-portal.business-partner.NoBusinessPartnersFound')"
+        data-tour="business-partner-portal.business-partner.table"
       />
 
       <!-- Pagination -->
@@ -167,9 +197,11 @@ export default class BusinessPartnerListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'businessPartnerPortal.businessPartner.list';
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<BusinessPartnerPortalBusinessPartner>;
+        pagination: DataTableData<BusinessPartnerPortalBusinessPartner> | undefined;
+        workingState: ResolvedWorkingState;
         purchasesFiscalPositionOptions: FiscalPosition[];
         legalEntityOptions: BusinessPartnerPortalLegalEntity[];
       }
@@ -215,6 +247,26 @@ export default class BusinessPartnerListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly tenantFilterSource = useRelationFilterSource<IamTenant>({
+    listConfig: TENANT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getTenantStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly purchasesFiscalPositionFilterSource = useRelationFilterSource<FiscalPosition>({
+    listConfig: POSITION_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getPositionStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'tenant.name': this.tenantFilterSource,
+    'purchasesFiscalPosition.name': this.purchasesFiscalPositionFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.BusinessPartners' }]);
   private readonly list = useGraphqlList<BusinessPartnerPortalBusinessPartner>(
@@ -225,7 +277,17 @@ export default class BusinessPartnerListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => ({ ...this.relations, legalEntities: true }),
+  });
+
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
   });
 
   constructor() {

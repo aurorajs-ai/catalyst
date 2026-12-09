@@ -97,21 +97,12 @@ describe('applyAuroraProviderClean — CustomFieldCatalogService strip (task 3.5
   });
 });
 
-describe('applyAuroraProviderClean — CurrentAccountService swap keeps working (pre-existing behavior)', () => {
-  it('still swaps CurrentAccountIamAdapter for AnonymousCurrentAccountAdapter', () => {
+describe('applyAuroraProviderClean — CurrentAccountService is bound through auroraPortProviders', () => {
+  it('leaves no IAM adapter and no inline CurrentAccountService binding in aurora.provider.ts', () => {
     const cleaned = cleanedRealSource();
-    assert.ok(
-      !cleaned.includes('CurrentAccountIamAdapter'),
-      'the refactor into applyAuroraProviderClean must not regress the existing IAM-adapter strip',
-    );
-    assert.ok(
-      cleaned.includes('AnonymousCurrentAccountAdapter'),
-      'the anonymous default adapter must still be wired in',
-    );
-    assert.ok(
-      cleaned.includes('provide: CurrentAccountService'),
-      'CurrentAccountService itself must stay bound (to the anonymous adapter)',
-    );
+    assert.ok(!cleaned.includes('CurrentAccountIamAdapter'));
+    assert.ok(!cleaned.includes('provide: CurrentAccountService'));
+    assert.match(cleaned, /\.\.\.auroraPortProviders/);
   });
 });
 

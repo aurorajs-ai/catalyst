@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -27,7 +27,6 @@ export const oAuthApplicationFields: TypedDocumentNode<OAuthApplicationFieldsFra
       code
       name
       tokenEndpointAuthMethod
-      isMaster
       clients {
         id
         rowId

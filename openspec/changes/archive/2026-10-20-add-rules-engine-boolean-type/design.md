@@ -46,7 +46,7 @@ See proposal.md (Why) for the motivation. The pieces this design moves:
 ### D1. `BOOLEAN` joins the field value type; parameters exclude it by name
 
 Add `'BOOLEAN'` to `AutomationRulesEngineValueType`, to `VALUE_TYPES` and to the `valueType`
-`enumOptions` of `cliter/automation/rules-engine-field.aurora.yaml`, then regenerate. Redefine the
+`enumOptions` of `blueprint/automation/rules-engine-field.aurora.yaml`, then regenerate. Redefine the
 parameter type as `Exclude<AutomationRulesEngineValueType, 'BOOLEAN'> | 'EMAIL_LIST'` and
 `PARAMETER_TYPES` as the explicit list, so no parameter switch (validation function `:317-358`) and no
 parameter control has to handle `BOOLEAN`, and a `BOOLEAN` parameter fails the boot as an unknown
@@ -74,7 +74,7 @@ a custom operator must be able to declare for itself; (C) inferring from `valueK
 ### D3. `valueTypes` is persisted, code-owned metadata of the operator catalog
 
 The save validator and the panel both read operators from the catalog tables, so the list must be a
-column, not only in-memory state. Add to `cliter/automation/rules-engine-operator.aurora.yaml`:
+column, not only in-memory state. Add to `blueprint/automation/rules-engine-operator.aurora.yaml`:
 
 ```yaml
 - name: valueTypes
@@ -186,7 +186,7 @@ Each test must fail if its logic is broken (no assertion on a mock's own return)
 
 ### D9. Documentation and catalog
 
-`cliter/automation/CONTEXT.md` (field and operator rows), `backend/.claude/skills/catalyst-automation/SKILL.md`
+`blueprint/automation/CONTEXT.md` (field and operator rows), `backend/.claude/skills/catalyst-automation/SKILL.md`
 ("Value types", "Validated before the first write", "Operators" / `registerOperator`), and the header
 business rules via `/business-rules:promote` after archive. The skill registry is regenerated only if
 the skill's frontmatter `description` changes. Rule citations: `registerOperator` and the validator

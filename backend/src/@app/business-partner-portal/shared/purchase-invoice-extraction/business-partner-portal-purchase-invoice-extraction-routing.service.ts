@@ -19,14 +19,19 @@ import type { BusinessPartnerPortalPurchaseInvoiceIdentificationOrigin } from '.
  * (`RECEIVED`), the supplier master release and the reprocess from review. Step 2 needed moves the
  * invoice to `EXTENDING`; otherwise to `EXTRACTED`.
  *
+ * A doubtful invoice is never routed on its own: the decision reads the doubt from stored data
+ * (the document is `DOUBTFUL` and `isDoubtResolved` is false) and always asks for step 2, so it goes
+ * to `EXTENDING` with or without a supplier, and step 2 sends it to review. The routing sets no
+ * supplier issue: the next `PROCESSING` identifies again and sets them.
+ *
  * The move is conditional: it happens only if the row, locked in the transaction of the move, is
  * still in `fromStateCode`; otherwise it returns `null` having written nothing. With an `account` the
  * move is the manual transition of that user (its roles are checked).
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-040
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-044
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-056
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-072
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
@@ -53,9 +58,9 @@ export class BusinessPartnerPortalPurchaseInvoiceExtractionRoutingService {
       'invoiceChanges' | 'issueChanges'
     >;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverResult | null> {
-    // Identifies only so the step 2 decision reads the profile of the identified supplier: no issue
-    // is set here and the invoice does not move on its result (PROCESSING identifies again).
+    // Identifies so the step 2 decision reads the profile of the identified supplier.
     await this.identificationService.main(invoiceId, origin, account);
+
     const { decision } = await this.stepTwoDecisionService.main(invoiceId);
 
     return await this.stateMover.moveToIfIn(

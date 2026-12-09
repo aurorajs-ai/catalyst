@@ -77,7 +77,7 @@ SYMLINK to the primary checkout — see task 0 (orchestrator-run, before apply).
 
 ## 10. peer-group schema change + regen (D9)
 
-- [x] 10.1 Add `curationReason` (varchar, `maxLength: 500`, nullable, description explaining it stores the LLM's textual reason for discarding/commenting a peer candidate) to `cliter/gap-finder/peer-group.aurora.yaml`, positioned before the `createdAt`/`updatedAt`/`deletedAt` block (catalyst-schema field order).
+- [x] 10.1 Add `curationReason` (varchar, `maxLength: 500`, nullable, description explaining it stores the LLM's textual reason for discarding/commenting a peer candidate) to `blueprint/gap-finder/peer-group.aurora.yaml`, positioned before the `createdAt`/`updatedAt`/`deletedAt` block (catalyst-schema field order).
 - [x] 10.2 Run `catalyst generate` for the peer-group module (backend). **Regen gotchas (memory `catalyst generate gotchas`)**: regen without `--force` is a silent no-op; the `.origin` of the seed can be destructive (collapse permissions) — **audit EVERY `.origin` produced** and reconcile, keeping hand-authored customizations. Confirm the generated `peer-group` create/update DTOs and schema now carry `curationReason`.
 - [x] 10.3 Verify the generated `GapFinderUpdatePeerGroupHandler` accepts `curationReason` (the curation service will call `.main({ id, isActive, curationReason }, handlerMeta)`).
 

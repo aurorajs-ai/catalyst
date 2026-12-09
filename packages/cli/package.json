@@ -1,7 +1,7 @@
 {
   "name": "@aurorajs.dev/catalyst-cli",
   "description": "A CLI tool to manage Aurora Catalyst projects",
-  "version": "2.1.0",
+  "version": "6.0.0",
   "author": "José Carlos Rodríguez Palacín",
   "bin": {
     "catalyst": "./bin/run.js"
@@ -12,16 +12,16 @@
     "@inquirer/checkbox": "^5.1.0",
     "@inquirer/confirm": "^6.0.4",
     "@inquirer/select": "^5.0.4",
-    "@oclif/core": "^4",
-    "@oclif/plugin-autocomplete": "^3.2.40",
-    "@oclif/plugin-help": "^6",
-    "@oclif/plugin-plugins": "^5",
+    "@oclif/core": "^5.1.12",
+    "@oclif/plugin-autocomplete": "^4.0.6",
+    "@oclif/plugin-help": "^7.0.7",
+    "@oclif/plugin-plugins": "^7.0.16",
     "chalk": "^5.6.2",
     "diff": "^9.0.0",
     "dotenv": "^17.2.4",
     "eta": "^4.6.0",
-    "google-auth-library": "10.5.0",
-    "googleapis": "^171.4.0",
+    "google-auth-library": "11.3.4",
+    "googleapis": "^190.0.0",
     "js-yaml": "^5.5.0",
     "lodash-es": "^4.17.23",
     "ora": "^9.3.0",
@@ -30,28 +30,26 @@
     "yaml": "^2.8.2"
   },
   "devDependencies": {
-    "@eslint/compat": "^1",
     "@oclif/prettier-config": "^0.2.1",
-    "@oclif/test": "^4",
+    "@oclif/test": "^5.0.3",
     "@types/chai": "^4",
     "@types/lodash-es": "^4.17.12",
     "@types/mocha": "^10",
     "@types/node": "^18",
     "@types/uuid": "^10.0.0",
     "chai": "^4",
-    "eslint": "^9",
-    "eslint-config-oclif": "^6",
-    "eslint-config-prettier": "^10",
-    "mocha": "^11",
-    "oclif": "^4",
-    "shx": "^0.3.3",
+    "mocha": "^12.0.3",
+    "oclif": "^6.0.15",
+    "oxlint": "^1.93.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "shx": "^0.4.0",
     "ts-node": "^10",
     "typedoc": "^0.28.19",
     "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "files": [
     "./ansible",
@@ -63,7 +61,7 @@
   "keywords": [
     "oclif"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "main": "dist/index.js",
   "type": "module",
   "oclif": {
@@ -112,7 +110,7 @@
   "scripts": {
     "build": "shx rm -rf dist && tsc -b && shx cp -r src/templates dist/",
     "docs:api": "typedoc",
-    "lint": "eslint",
+    "lint": "oxlint --type-aware --disable-nested-config .",
     "postpublish": "shx rm -f oclif.manifest.json",
     "posttest": "pnpm lint",
     "prepack": "pnpm run build && oclif manifest && oclif readme --multi",

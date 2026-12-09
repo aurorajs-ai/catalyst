@@ -1,7 +1,7 @@
 /**
  * GraphQL documents for the HUB launchpad personal-preferences endpoints.
  * Hand-written (not generated) — these are the additionalApis declared in
- * cliter/hub/app.aurora.yaml (toggle-favorite, save-my-launchpad-layout, my-preferences).
+ * blueprint/hub/app.module.yaml (toggle-favorite, save-my-launchpad-layout, my-preferences).
  *
  * MANUALLY MAINTAINED — re-checked after the static-graphql-documents regen (2026-07):
  * the CLI's additionalApi codegen emits a generic `query`/`constraint` + `HubUpdateAppByIdInput`

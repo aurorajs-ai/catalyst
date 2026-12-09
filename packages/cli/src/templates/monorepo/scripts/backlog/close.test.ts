@@ -1134,6 +1134,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
   filesToTouch: [],
+  assignees: [],
   testCommand: null,
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -1392,7 +1393,7 @@ on:
       - 'frontend/**'
       - 'package.json'
       - 'docs/**'
-      - 'cliter/harness-rules-index.json'
+      - 'blueprint/harness-rules-index.json'
       - '.github/workflows/cli-template-drift-check.yml'
 
 jobs:
@@ -1407,7 +1408,7 @@ describe('parseMirroredRoots', () => {
       'frontend/**',
       'package.json',
       'docs/**',
-      'cliter/harness-rules-index.json',
+      'blueprint/harness-rules-index.json',
       '.github/workflows/cli-template-drift-check.yml',
     ]);
   });
@@ -1449,7 +1450,7 @@ describe('touchesMirroredRoot', () => {
 
   it('is false when nothing the attempt changed lives under a mirrored root', () => {
     assert.equal(
-      touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.aurora.yaml'], roots),
+      touchesMirroredRoot(['openspec/changes/x/design.md', 'blueprint/foo.module.yaml'], roots),
       false,
     );
   });
@@ -1473,35 +1474,35 @@ describe('touchesMirroredRoot', () => {
     assert.equal(touchesMirroredRoot(['backend/src/@app/iam/x.ts'], []), false);
   });
 
-  describe('a `*` segment (the cliter roots of the drift workflow)', () => {
-    const cliterRoots = [
-      'cliter/*/manual/**',
-      'cliter/*/business-rules/*.md',
-      'cliter/*/processes.yaml',
-      'cliter/*/CONTEXT.md',
+  describe('a `*` segment (the blueprint roots of the drift workflow)', () => {
+    const blueprintRoots = [
+      'blueprint/*/manual/**',
+      'blueprint/*/business-rules/*.md',
+      'blueprint/*/processes.yaml',
+      'blueprint/*/CONTEXT.md',
     ];
 
     it('matches a real path of each of the four roots', () => {
       for (const file of [
-        'cliter/iam/manual/es/account.md',
-        'cliter/iam/business-rules/role.md',
-        'cliter/iam/processes.yaml',
-        'cliter/iam/CONTEXT.md',
+        'blueprint/iam/manual/es/account.md',
+        'blueprint/iam/business-rules/role.md',
+        'blueprint/iam/processes.yaml',
+        'blueprint/iam/CONTEXT.md',
       ]) {
-        assert.equal(touchesMirroredRoot([file], cliterRoots), true, file);
+        assert.equal(touchesMirroredRoot([file], blueprintRoots), true, file);
       }
     });
 
     it('does not match a deeper or different path', () => {
       for (const file of [
-        'cliter/iam/x/processes.yaml',
-        'cliter/iam/processes.yaml.bak',
-        'cliter/iam/business-rules/sub/role.md',
-        'cliter/iam/business-rules/role.txt',
-        'cliter/processes.yaml',
-        'cliter/iam/other/CONTEXT.md',
+        'blueprint/iam/x/processes.yaml',
+        'blueprint/iam/processes.yaml.bak',
+        'blueprint/iam/business-rules/sub/role.md',
+        'blueprint/iam/business-rules/role.txt',
+        'blueprint/processes.yaml',
+        'blueprint/iam/other/CONTEXT.md',
       ]) {
-        assert.equal(touchesMirroredRoot([file], cliterRoots), false, file);
+        assert.equal(touchesMirroredRoot([file], blueprintRoots), false, file);
       }
     });
   });

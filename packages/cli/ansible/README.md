@@ -10,9 +10,9 @@ the npm package (`package.json#files`).
 Belongs here: everything that is an internal detail of one CLI release and must be tested as a
 whole.
 
-- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`, `deploy`, `backup`).
+- `site.yml` and the roles (`preflight`, `packages`, `ssh`, `fail2ban`, `firewall`, `coolify`, `deploy`, `backup`, `runner`).
 - The pins: `requirements.txt` (`ansible-core`), `requirements.yml` (collections) and
-  `vars/pins.yml` (`ufw-docker` tag and checksum, rclone version and checksums, supported releases, resource minimums).
+  `vars/pins.yml` (`ufw-docker` tag and checksum, rclone and `actions/runner` versions and checksums, supported releases, resource minimums).
 - `run-playbook.sh` (secrets wrapper) and `bootstrap.sh` (creates the Ansible virtualenv).
 
 Does not belong here: anything a project chooses. Those declarations live in the project's
@@ -38,12 +38,13 @@ playbook, a molecule harness or provider code for another platform to this direc
 
 ## Secrets
 
-Two environment variables, never `aurora.yaml`:
+Three environment variables, never `aurora.yaml`:
 
 | Variable | Needed when |
 | --- | --- |
 | `CATALYST_SUDO_PASSWORD` | The SSH user is not root and its sudo asks for a password |
 | `CATALYST_COOLIFY_ADMIN_PASSWORD` | The Coolify admin account does not exist on the server yet |
+| `CATALYST_RUNNER_TOKEN` | A selected environment declares `runner: true` (set by the CLI itself, not by you: it asks `gh` for a one-hour registration token right before the server's run; the audit never has one) |
 
 They travel only on the standard input of the remote process: the first line feeds `sudo -S`, the
 next one is a JSON object that `run-playbook.sh` turns into environment variables of the playbook
@@ -106,6 +107,9 @@ Docker-published ports covered by `ufw-docker`; Docker; and Coolify at exactly
   the script, one timer per environment that declares `backups`; see "Backup contract"). The audit
   judges the same timers, the service template and the SFTP host-key file, and
   `catalyst provision audit` prints the last successful copy of each environment.
+- With `runner: true` declared, `provision` also leaves the server with the `runner` role's state (a
+  self-hosted runner per such environment; see "Runner contract"), and removes the runner of every
+  selected environment that does not declare it. The audit judges the same state without needing a token.
 - The automatic reboot restarts the containers (`restart: always`), about a minute of downtime at
   the declared hour. `false` leaves reboots to the owner.
 
@@ -252,6 +256,58 @@ The script has a harness, `roles/backup/tests/catalyst-backup.test.sh`, that run
 `rclone`, `docker`, `curl`, `flock`, `date`, `od` and `sleep` (`sh roles/backup/tests/catalyst-backup.test.sh`;
 `pnpm cli:test` runs it). The script must stay valid POSIX `sh` (`sh -n`, `shellcheck`).
 
+## Runner contract
+
+An environment that declares `runner: true` gets a GitHub Actions self-hosted runner for its deploy
+identity `<project>.<env>`, installed by the `runner` role. It exists so a server reachable only
+through a VPN can be deployed: the runner long-polls GitHub over outbound HTTPS (`github.com`,
+`api.github.com`, `*.actions.githubusercontent.com`, `results-receiver.actions.githubusercontent.com`,
+`*.blob.core.windows.net`, `objects.githubusercontent.com`, `objects-origin.githubusercontent.com`,
+`github-releases.githubusercontent.com`, `github-registry-files.githubusercontent.com`,
+`release-assets.githubusercontent.com`, `ghcr.io`, `pkg-containers.githubusercontent.com`) and opens
+no inbound port. The list follows [GitHub's "Accessible domains by function"](https://docs.github.com/en/actions/reference/runners/self-hosted-runners); GitHub may change it. The workflow runs only the deploy jobs' SSH step on it.
+
+What the role installs, per identity (`runner_identities`):
+
+| Path or unit | Owner and mode | Holds |
+| --- | --- | --- |
+| `/opt/catalyst-runner/` | `root 0755` | one directory per identity |
+| `/opt/catalyst-runner/<identity>/` | runner account `0700` | the unpacked release, `_work`, `.runner` (the registration marker, no secret), `runsvc.sh` |
+| `/opt/catalyst-runner/<identity>/.credentials`, `.credentials_rsaparams` | runner account, written by the runner at registration | the runner's own credential: the allowed clear-text copy (readable only by that account) |
+| `/etc/systemd/system/catalyst-runner@.service` | `root 0644` | the shared unit template: `NoNewPrivileges`, `ProtectSystem=full`, `PrivateTmp`, `Restart=always` |
+| `/etc/systemd/system/catalyst-runner@<identity>.service.d/account.conf` | `root 0644` | `User=` of the identity's account |
+| `/var/cache/catalyst-actions-runner-<version>-<arch>.tar.gz` | `root 0644` | the pinned release tarball, verified against its pinned sha256 |
+
+The account is `catalyst-runner-<first 10 hex characters of sha256(identity)>`: Linux account names stop at
+32 characters and an identity can be longer, and one account per identity keeps a compromised workflow
+of one project away from the runner of another. It has a locked password, `nologin`, no sudo rights and
+no supplementary group (never `docker`, which is root-equivalent): it cannot read the deploy token file,
+Coolify's files or any application's runtime variables. The unit is enabled, so the runner starts at boot.
+
+- **Registration.** Only when `<identity>/.runner` is absent. The token is requested on the laptop through
+  `gh` right before the server's playbook and travels as `CATALYST_RUNNER_TOKEN` on the standard input
+  (see "Secrets"). The task reads it in the shell, from the environment of the run, and hands it on a
+  pipe to `config.sh`, which runs as the runner account in an empty environment (`env -i`) and reads it
+  as `ACTIONS_RUNNER_INPUT_TOKEN`: it is in no argument list, no Ansible output and no file of ours, and
+  no other secret of the run reaches a process of that account.
+- **Root never operates through the runner's files.** Any job on the runner controls
+  `<identity>/` and can plant symlinks there, so the tarball is unpacked and `runsvc.sh` placed by the
+  runner account itself; root only creates the directory, reads metadata and removes the whole tree. Name and label are `<project>-<env>`; `--replace` takes over a stale
+  registration of the same name. A second run with `.runner` present changes nothing. An expired or
+  invalid token fails the run with a message that names the environment; the next `provision` requests a
+  new token.
+- **Removal.** For each identity of the run that does not declare `runner: true` (`runner_absent`) the role
+  stops and disables the service and removes its drop-in, directory and account. The GitHub registration
+  and the `<ENV>_DEPLOY_RUNNER` variable are removed by the application layer. Identities outside the run
+  are never touched.
+- **Audit.** In check mode nothing is downloaded, unpacked or registered and no token is needed: a missing
+  install, a missing `.runner`, a service that is not enabled and active, and an undeclared runner still
+  present are reported as drift.
+- **Self-update stays on.** `--disableupdate` is not passed: GitHub stops assigning jobs to a runner
+  that is not updated within 63 days of a new release, so a held version would stop every runner
+  environment's deployments. The pin is the install version, and the audit does not compare the runner's
+  version.
+
 ## Dashboard access
 
 8000, 6001 and 6002 are never opened. `provision` prints the tunnel, for example:
@@ -272,6 +328,7 @@ admin account.
 | `ufw-docker` tag and sha256 | `coolify-server/vars/pins.yml` |
 | rclone version, `.deb` sha256 for `amd64` and `arm64` | `coolify-server/vars/pins.yml` (`rclone_version`, `rclone_sha256`) |
 | GNU tar helper image, by index digest | `helper_image` in `coolify-server/roles/backup/files/catalyst-backup` |
+| `actions/runner` version, tarball sha256 for `x64` and `arm64` | `coolify-server/vars/pins.yml` (`actions_runner_version`, `actions_runner_sha256`) |
 
 The target keeps one virtualenv per requirements hash under `/opt/catalyst/ansible/`, so changing
 either requirements file makes the next `provision` build a new one.
@@ -291,6 +348,11 @@ To bump rclone: set `rclone_version`, and take both `.deb` checksums from the re
 type: the hash each backend reports, `rclone obscure -`, `rclone check --one-way` and `--download`,
 `cryptcheck`, and the quiet `delete` plus `rmdirs`, because the script relies on their exit codes and
 on printing no `ERROR` line.
+
+To bump the runner: set `actions_runner_version` and take both Linux checksums from the release notes of
+`actions/runner` (`## SHA-256 Checksums`, `linux-x64` and `linux-arm64`), then recompute them over the
+downloaded tarballs with `shasum -a 256`. The pin is only the install version: existing runners update
+themselves, so a bump affects new installs.
 
 To bump the helper image: pull the new tag, take its index digest (`docker buildx imagetools inspect
 <name>:<tag>`), check that it ships GNU tar and publishes `amd64` and `arm64`, and set the

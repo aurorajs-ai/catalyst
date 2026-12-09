@@ -1,0 +1,147 @@
+boundedContextName: iam
+moduleName: typed-filters
+moduleNames: typed-filters
+aggregateName: IamTypedFilters
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: title
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: title
+    type: varchar
+    isI18n: true
+    nullable: false
+    maxLength: 120
+  - name: note
+    type: varchar
+    nullable: true
+    maxLength: 120
+  - name: body
+    type: text
+    nullable: true
+  - name: quantity
+    type: int
+    nullable: true
+  - name: price
+    type: decimal
+    nullable: true
+    precision: 10
+    scale: 2
+  - name: startsOn
+    type: date
+    nullable: true
+  - name: publishedAt
+    type: dateTime
+    nullable: true
+  - name: active
+    type: boolean
+    nullable: false
+  - name: status
+    type: enum
+    nullable: false
+    enumOptions:
+      - DRAFT
+      - PUBLISHED
+  - name: channels
+    type: array
+    nullable: true
+    arrayOptions:
+      type: enum
+      enumOptions:
+        - EMAIL
+        - SMS
+  - name: keywords
+    type: array
+    nullable: true
+    arrayOptions:
+      type: varchar
+  - name: relatedIds
+    type: array
+    nullable: true
+    arrayOptions:
+      type: id
+  - name: payload
+    type: jsonb
+    nullable: true
+  - name: lastSeen
+    type: timestamp
+    nullable: true
+  - name: sectionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamSectionIdDisplay
+      avoidConstraint: false
+      field: section
+      modulePath: iam/section-id-display
+  - name: tagId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: tag
+      modulePath: iam/tag
+  - name: primaryTagId
+    type: id
+    nullable: true
+    relationship:
+      type: one-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: primaryTag
+      modulePath: iam/tag
+  - name: tagDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/tag
+  - name: tags
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: tag
+      aggregateName: IamTag
+      modulePath: iam/tag
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: tag-typed-filters
+        moduleNames: tags-typed-filters
+        aggregateName: IamTagTypedFilters
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: tagId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTag
+              modulePath: iam/tag
+              field: tag
+              avoidConstraint: true
+          - name: typedFiltersId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTypedFilters
+              modulePath: iam/typed-filters
+              field: typedFilters
+              avoidConstraint: true

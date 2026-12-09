@@ -1,6 +1,7 @@
+import { authenticationLocalProviders } from '@config/authentication/index.js';
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
-import { HUB_SESSION_MANAGER, JWT_SIGNER, ACCESS_TOKEN_STATE_READER, ACCOUNT_LOADER } from './domain/ports/index.js';
+import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory.js';
 import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider.js';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider.js';
@@ -11,8 +12,6 @@ import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.st
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning.js';
-import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
-import { NullAccessTokenStateReaderAdapter } from './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js';
 
 /**
  * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by
@@ -23,6 +22,10 @@ import { NullAccessTokenStateReaderAdapter } from './infrastructure/strategies/l
  * The `TokenRetentionService` (which needs OAuth repositories) lives at
  * `@app/o-auth/shared/services/token-retention.service` and is registered in `OAuthModule`,
  * not here, for the same reason.
+ *
+ * The local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults come from the
+ * `@config/authentication` composition point: the scaffold declares them, a project with
+ * `identity` declares none (a binding inside this module would shadow the global IAM bridge).
  *
  * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
  * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
@@ -50,11 +53,8 @@ import { NullAccessTokenStateReaderAdapter } from './infrastructure/strategies/l
     AuthenticationBootWarning,
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
-      AnonymousAccountLoaderAdapter,
-      { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
-      NullAccessTokenStateReaderAdapter,
-      { provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter }
-],
+    ...authenticationLocalProviders,
+  ],
   exports: [
     JWT_SIGNER,
     HUB_SESSION_MANAGER,

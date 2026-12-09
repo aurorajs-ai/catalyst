@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import {
   BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -15,6 +15,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
@@ -77,7 +78,11 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
 
       // Leaving BLOCKED manually is only allowed through release-hold: it has its own permission and
       // sends the HOLD_RELEASED notice, which this generic move would skip.
-      const blocked = await this.stateReader.findStateByCode(ENTITY_TYPE, STATE.BLOCKED);
+      const blocked = await this.stateReader.findStateByCode(
+        ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+        STATE.BLOCKED,
+      );
 
       // A missing invoice is left to the mover, which raises the not found.
       if (invoice && invoice.stateId === blocked?.id) {
@@ -91,8 +96,16 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler {
       }
 
       const [extracted, extending] = await Promise.all([
-        this.stateReader.findStateByCode(ENTITY_TYPE, STATE.EXTRACTED),
-        this.stateReader.findStateByCode(ENTITY_TYPE, STATE.EXTENDING),
+        this.stateReader.findStateByCode(
+          ENTITY_TYPE,
+          BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+          STATE.EXTRACTED,
+        ),
+        this.stateReader.findStateByCode(
+          ENTITY_TYPE,
+          BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+          STATE.EXTENDING,
+        ),
       ]);
 
       // Step 2 repeats only after it failed: without the issue the model could be relaunched on any

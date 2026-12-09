@@ -22,6 +22,18 @@
       "@aurora/components/custom-field-capture-form/custom-field-catalog.service": [
         "./src/@aurora/components/custom-field-capture-form/custom-field-catalog.service.ts"
       ],
+      "@aurora/components/data-table/services/data-table-layout-store": [
+        "./src/@aurora/components/data-table/services/data-table-layout-store.ts"
+      ],
+      "@aurora/components/data-table/services/data-table-views-store": [
+        "./src/@aurora/components/data-table/services/data-table-views-store.ts"
+      ],
+      "@aurora/components/data-table/services/session-storage-data-table-layout-store": [
+        "./src/@aurora/components/data-table/services/session-storage-data-table-layout-store.ts"
+      ],
+      "@aurora/components/data-table/services/no-data-table-views-store": [
+        "./src/@aurora/components/data-table/services/no-data-table-views-store.ts"
+      ],
       "@aurora/components/pdf-viewer": ["./src/@aurora/components/pdf-viewer/index.ts"],
       "@aurora/composables": ["./src/@aurora/composables/index.ts"],
       "@aurora/directives": ["./src/@aurora/directives/index.ts"],
@@ -30,13 +42,23 @@
       "@aurora/query-dsl": ["./src/@aurora/query-dsl/index.ts"],
       "@aurora/types": ["./src/@aurora/types.ts"],
       "@aurora/validators": ["./src/@aurora/validators/index.ts"],
+      "@aurora/modules/assisted-form": ["./src/@aurora/modules/assisted-form/index.ts"],
       "@aurora/modules/authentication": ["./src/@aurora/modules/authentication/index.ts"],
+      "@aurora/modules/command-palette": ["./src/@aurora/modules/command-palette/index.ts"],
+      "@aurora/modules/command-palette/command-palette-assistant": [
+        "./src/@aurora/modules/command-palette/command-palette-assistant.ts"
+      ],
+      "@aurora/modules/command-palette/command-palette-navigation": [
+        "./src/@aurora/modules/command-palette/command-palette-navigation.ts"
+      ],
       "@aurora/modules/dashboard": ["./src/@aurora/modules/dashboard/index.ts"],
       "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
+      "@aurora/modules/guided-action": ["./src/@aurora/modules/guided-action/index.ts"],
       "@aurora/modules/health": ["./src/@aurora/modules/health/index.ts"],
       "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
       "@aurora/modules/manual": ["./src/@aurora/modules/manual/index.ts"],
       "@aurora/modules/report-viewer": ["./src/@aurora/modules/report-viewer/index.ts"],
+      "@aurora/modules/screen-context": ["./src/@aurora/modules/screen-context/index.ts"],
       "@aurora/modules/session": ["./src/@aurora/modules/session/index.ts"],
       "@aurora/modules/theme": ["./src/@aurora/modules/theme/index.ts"],
       "@aurora/modules/widget": ["./src/@aurora/modules/widget/index.ts"],
@@ -51,6 +73,7 @@
       "@spartan-ng/helm/avatar": ["./libs/ui/avatar/src/index.ts"],
       "@spartan-ng/helm/badge": ["./libs/ui/badge/src/index.ts"],
       "@spartan-ng/helm/breadcrumb": ["./libs/ui/breadcrumb/src/index.ts"],
+      "@spartan-ng/helm/bubble": ["./libs/ui/bubble/src/index.ts"],
       "@spartan-ng/helm/button": ["./libs/ui/button/src/index.ts"],
       "@spartan-ng/helm/button-group": ["./libs/ui/button-group/src/index.ts"],
       "@spartan-ng/helm/calendar": ["./libs/ui/calendar/src/index.ts"],
@@ -74,6 +97,8 @@
       "@spartan-ng/helm/kbd": ["./libs/ui/kbd/src/index.ts"],
       "@spartan-ng/helm/label": ["./libs/ui/label/src/index.ts"],
       "@spartan-ng/helm/menubar": ["./libs/ui/menubar/src/index.ts"],
+      "@spartan-ng/helm/message": ["./libs/ui/message/src/index.ts"],
+      "@spartan-ng/helm/message-scroller": ["./libs/ui/message-scroller/src/index.ts"],
       "@spartan-ng/helm/native-select": ["./libs/ui/native-select/src/index.ts"],
       "@spartan-ng/helm/navigation-menu": ["./libs/ui/navigation-menu/src/index.ts"],
       "@spartan-ng/helm/pagination": ["./libs/ui/pagination/src/index.ts"],
@@ -97,6 +122,7 @@
       "@spartan-ng/helm/toggle": ["./libs/ui/toggle/src/index.ts"],
       "@spartan-ng/helm/toggle-group": ["./libs/ui/toggle-group/src/index.ts"],
       "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"],
+      "@spartan-ng/helm/trace": ["./libs/ui/trace/src/index.ts"],
       "@spartan-ng/helm/typography": ["./libs/ui/typography/src/index.ts"],
       "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"]
     }

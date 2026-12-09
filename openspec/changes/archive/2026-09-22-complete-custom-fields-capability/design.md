@@ -7,7 +7,7 @@ See `proposal.md` (Why) and the delta specs for the required behavior. This sect
   - the Drizzle relation `customFieldValues` (`relations-builder.ts`) and its FieldSchema relation entry;
   - the GraphQL output type `<Aggregate>CustomFieldValue`, exposed today as non-null `[X!]!`;
   - a stub resolver that returns `[]`.
-  There is no value repository, no write path, no frontend template support, and no YAML in `cliter/` that opts in.
+  There is no value repository, no write path, no frontend template support, and no YAML in `blueprint/` that opts in.
 - **Ports.** `IToolsCustomFieldDefinitionReader` (`resolveDefinition`, `listRequiredDefinitions`, `listActiveOptionIds`; fails closed) and `IToolsCustomFieldEntityRegistrar` (`register(entityType, label)`) are wired in `BridgesModule` but have no consumer.
 - **Reference implementation.** The reverted IamTag pilot's validation (`git show 04eb72808^:backend/src/@app/iam/tag/application/submit-custom-field-values/{route-custom-field-value-to-column.ts,iam-submit-custom-field-values-tag.handler.ts}`) is the reference for routing, option-membership checks and the required check. It ran as a separate mutation, outside the parent's write.
 - **Transactions.** `DrizzleBaseRepository.getConnection` takes a `tx` from `repositoryOptions.transaction`. Generated create/update handlers do not open a transaction today.
@@ -150,19 +150,19 @@ This decision also applies HR-PORTS-001.
 
 ### D8 — The fixture bounded context
 
-`cliter/fixture/custom-field-parent.aurora.yaml`:
+`blueprint/fixture/custom-field-parent.aurora.yaml`:
 
 - `i18nStrategy: table`, one `isI18n` `name`, `hasCustomFields: true`;
 - a `children` one-to-many relation with the `grid-elements-manager` widget;
 - `front.embedSupport` as the live production-order-header/position example requires.
 
-`cliter/fixture/custom-field-child.aurora.yaml`:
+`blueprint/fixture/custom-field-child.aurora.yaml`:
 
 - `parentId` many-to-one, a plain `name`, `hasCustomFields: true`, no i18n.
 
 Both keep the default operations, so `createBatch`/`upsert` exist for the rejection case. Both are generated with the CLI (back and front, `--force` on any regen), plus one drizzle-kit migration.
 
-`cliter/fixture/CONTEXT.md` states that the bounded context proves framework capabilities only and has no business logic, that nothing depends on it, that it adds two menu entries and their permissions, and that removing it means deleting the bounded context plus a drop migration.
+`blueprint/fixture/CONTEXT.md` states that the bounded context proves framework capabilities only and has no business logic, that nothing depends on it, that it adds two menu entries and their permissions, and that removing it means deleting the bounded context plus a drop migration.
 
 It is not in the scaffold: the packager already excludes `src/@app/**`, `src/@api/**`, `test/acceptance/**` and every frontend bounded context tree.
 

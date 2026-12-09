@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for OAuthApplication, derived from cliter/o-auth/application.aurora.yaml.
+ * Field schema for OAuthApplication, derived from blueprint/o-auth/application.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const OAuthApplicationFieldSchema: FieldSchema[] = [
@@ -41,11 +41,6 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
     type: 'password',
     nullable: true,
     maxLength: 255,
-  },
-  {
-    name: 'isMaster',
-    type: 'boolean',
-    nullable: false,
   },
   {
     name: 'clients',

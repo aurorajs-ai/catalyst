@@ -272,7 +272,7 @@ returns its banner. Swapping to the `CommonLang` table adapter stays a project d
 - [The relocated adapters change three generated root modules (`common.module.ts`, `fiscal.module.ts`,
   `sap-integration.module.ts`)] → the edits are inside or beside existing customization regions and are
   reconciled through `.origin` on the next regen (HR-CODEGEN-001).
-- [`cliter/fiscal/CONTEXT.md:163-164` names the old adapter location] → updated in the same change.
+- [`blueprint/fiscal/CONTEXT.md:163-164` names the old adapter location] → updated in the same change.
 
 ## Migration Plan
 

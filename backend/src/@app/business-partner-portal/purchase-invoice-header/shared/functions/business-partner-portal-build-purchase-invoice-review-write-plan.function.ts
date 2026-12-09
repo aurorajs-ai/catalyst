@@ -4,6 +4,7 @@ import type {
   BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownInput,
 } from '@api/graphql.js';
 import { Obj } from '@aurorajs.dev/core-back';
+import type { BusinessPartnerPortalPurchaseInvoiceLineAmounts } from './business-partner-portal-compute-purchase-invoice-line-amounts.function.js';
 import {
   businessPartnerPortalPurchaseInvoiceBreakdownKey,
   type BusinessPartnerPortalDerivedPositionTax,
@@ -12,12 +13,11 @@ import {
 
 /** Stored rows with numeric columns already converted to numbers by the caller. */
 export interface BusinessPartnerPortalPurchaseInvoiceReviewStoredRows {
-  positions: {
+  positions: ({
     id: string;
     positionNumber: number;
     description: string;
-    positionTotal: number;
-  }[];
+  } & BusinessPartnerPortalPurchaseInvoiceLineAmounts)[];
   positionTaxes: {
     id: string;
     purchaseInvoicePositionId: string;
@@ -41,12 +41,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewWritePlanInput {
   stored: BusinessPartnerPortalPurchaseInvoiceReviewStoredRows;
   desired: {
     /** In grid order: the index is the stored `positionNumber`. */
-    positions: {
+    positions: ({
       id: string;
       description: string;
-      positionTotal: number;
       taxes: BusinessPartnerPortalDerivedPositionTax[];
-    }[];
+    } & BusinessPartnerPortalPurchaseInvoiceLineAmounts)[];
     taxBreakdowns: BusinessPartnerPortalDerivedTaxBreakdown[];
   };
   newId: () => string;
@@ -64,7 +63,12 @@ export interface BusinessPartnerPortalPurchaseInvoiceReviewWritePlan {
   deletePositionTaxIds: string[];
   deletePositionIds: string[];
   createPositions: BusinessPartnerPortalCreatePurchaseInvoicePositionInput[];
-  updatePositions: Delta<{ positionNumber: number; description: string; positionTotal: number }>[];
+  updatePositions: Delta<
+    {
+      positionNumber: number;
+      description: string;
+    } & BusinessPartnerPortalPurchaseInvoiceLineAmounts
+  >[];
   createPositionTaxes: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput[];
   updatePositionTaxes: Delta<{
     taxId: string | null;
@@ -95,15 +99,33 @@ function delta<T extends Record<string, unknown>>(
   return Object.keys(changes).length > 0 ? { id, ...changes } : null;
 }
 
+/** The computed amount columns of a line, nothing else of what the desired line carries. */
+const amountsOf = ({
+  quantity,
+  unitPrice,
+  subtotal,
+  discountPercent,
+  discountAmount,
+  positionTotal,
+}: BusinessPartnerPortalPurchaseInvoiceLineAmounts): BusinessPartnerPortalPurchaseInvoiceLineAmounts => ({
+  quantity,
+  unitPrice,
+  subtotal,
+  discountPercent,
+  discountAmount,
+  positionTotal,
+});
+
 /**
  * Plans the writes that make the stored lines, line taxes and breakdown equal the derived review
  * (design D4): lines and taxes are matched by the client-generated id, breakdown rows by key, so a
  * matched row keeps its id. A matched breakdown row keeps its stored label; a line tax takes the
  * label of the derivation (NULL for a catalog tax, the stored one for an unmatched read). A removed
  * line takes its taxes with it, whether or not the payload mentions them. A new line stores the
- * defaults of the fields the screen does not edit (quantity 1, unit price 0, no discount); its
- * `subtotal` (quantity x unit price in the column) is its printed amount, as the extraction does
- * for a line without quantity and unit price.
+ * amounts the derivation computed for it (quantity, unit price, discount, subtotal and total); a
+ * stored line writes only the amount columns that changed.
+ *
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-084
  */
 export function businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan({
   invoiceId,
@@ -145,7 +167,7 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan({
         {
           positionNumber,
           description: position.description,
-          positionTotal: position.positionTotal,
+          ...amountsOf(position),
         },
         storedPosition,
       );
@@ -157,12 +179,7 @@ export function businessPartnerPortalBuildPurchaseInvoiceReviewWritePlan({
         purchaseInvoiceHeaderId: invoiceId,
         positionNumber,
         description: position.description,
-        quantity: 1,
-        unitPrice: 0,
-        discountPercent: 0,
-        discountAmount: 0,
-        subtotal: position.positionTotal,
-        positionTotal: position.positionTotal,
+        ...amountsOf(position),
       });
     }
 

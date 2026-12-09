@@ -1,7 +1,0 @@
-/**
- * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-field.aurora.yaml
- */
-export * from './extraction-field-form.component';
-export * from './extraction-field-list-actions-cell.component';
-export { default as ExtractionFieldListComponent } from './extraction-field-list.component';

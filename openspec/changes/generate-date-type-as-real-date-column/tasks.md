@@ -64,7 +64,7 @@ printing `[INFO] <file> exist`, and the column change does not propagate.
 - [x] 3.6 Verify the diff of the regenerated modules contains ONLY the 26 column declarations and the
       `pg-core` import lines: `git diff --stat` plus a read of every non-schema file that changed. Any
       other hunk is drift that slipped through 3.4 and must be reverted.
-- [x] 3.7 Verify the count is still 26: `grep -rn "type: date$" cliter --include="*.aurora.yaml" | wc -l`.
+- [x] 3.7 Verify the count is still 26: `grep -rn "type: date$" blueprint --include="*.module.yaml" | wc -l`.
       A property added since this change was proposed would be missed by the migration in group 4.
 
 ## 4. Migration with a UTC-pinned cast
@@ -146,8 +146,8 @@ No before/after narrative and no "previously this was…" in any of these edits.
 
 - [x] 5c.1 Reclassify `production-order-header.startDate`/`endDate` and
       `production-order-position.startDate`/`endDate` from `type: date` to `type: dateTime` in
-      `cliter/production-planning/production-order-header.aurora.yaml` and
-      `production-order-position.aurora.yaml`. BR-PROD-HEADER-001/005 and BR-PROD-POSITION-003/005
+      `blueprint/production-planning/production-order-header.module.yaml` and
+      `production-order-position.module.yaml`. BR-PROD-HEADER-001/005 and BR-PROD-POSITION-003/005
       all stamp these fields with `new Date().toISOString()` (`NOW()`), so they hold an instant a
       service wrote, not a calendar day a user entered; keeping them `date` would silently truncate
       that instant on the next write. Rewrite each description to "Actual date and time…". Verify:

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-entity.aurora.yaml
+ * @source blueprint/automation/rules-engine-entity.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the whole body. The scaffold takes a QueryStatement
  * and returns entities; this operation takes AutomationGetOptionsRulesEngineEntityInput and
@@ -144,7 +144,7 @@ export class AutomationGetOptionsRulesEngineEntityHandler {
       (candidate) => candidate.code === actionTypeCode,
     );
     const parameters = isMoveToState
-      ? declaration?.stateMachine
+      ? declaration?.stateMachines
         ? AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_PARAMETERS
         : undefined
       : declaredAction && (declaredAction.parameters ?? []);
@@ -164,7 +164,9 @@ export class AutomationGetOptionsRulesEngineEntityHandler {
     }
 
     if (isMoveToState) {
-      return (query) => this.stateCodeOptionsService.main(entity.entityType, query);
+      const fields = declaration!.stateMachines!.map((binding) => binding.field);
+
+      return (query) => this.stateCodeOptionsService.main(entity.entityType, fields, query);
     }
 
     if (!parameter.options) {

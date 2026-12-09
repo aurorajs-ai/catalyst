@@ -30,7 +30,7 @@ Hecho cuando: una consulta real demuestra si la fuga existe y, si existe, ningun
 Test command: pnpm --filter aurora-back test src/@app/o-auth/refresh-token/
 
 Files to touch:
-- cliter/o-auth/refresh-token.aurora.yaml
+- blueprint/o-auth/refresh-token.aurora.yaml
 - backend/src/@app/o-auth/refresh-token/
 <!-- SECTION:DESCRIPTION:END -->
 

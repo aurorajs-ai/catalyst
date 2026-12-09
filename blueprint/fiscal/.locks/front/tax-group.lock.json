@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fiscal/es.json"
+    },
+    {
+      "integrity": "sha1:30091200b10fca40d8e34b3dec15fcb708bebccb",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:1a4de008b31f86f96128b6875b15dc25a5698b73",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c48b3e404474fd6b2e8d47e810ebbfccd518fa9f",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/fiscal.types.ts"
+    },
+    {
+      "integrity": "sha1:1c84bcfb8b92e715b7b9215fe95853e6088d2123",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/tax-group.columns.ts"
+    },
+    {
+      "integrity": "sha1:ab9e43ec3ba014ae4f052fed17ed871e55431990",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:25e8b1b74f13e9533980de48b158af87c1d2e56b",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.graphql.ts"
+    },
+    {
+      "integrity": "sha1:9187195ecd82385534084c1b1586d6adc0ad3f4a",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.list-config.ts"
+    },
+    {
+      "integrity": "sha1:5f8d0147dc51f66cb4b79c98a5de681d8ba82f5f",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/tax-group.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:32280a69f248c5c913d64642060712cd106b9a13",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:3785f721a3748e54c2cd2d82ebb1c50d983726aa",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c3be47493b958e712507da63571f15f1135f3335",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-form.component.ts"
+    },
+    {
+      "integrity": "sha1:4cdd3777a5e428f9a973e09be00dfd00e185321b",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:bd494d80d6292cd8de9c7290372f6f5d6c86e8d9",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-list.component.ts"
+    },
+    {
+      "integrity": "sha1:02fca3bef7d9c1ce9744eea619f18cc4c46f1ef6",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/index.ts"
+    },
+    {
+      "integrity": "sha1:d564554e9eaf25613c5d173f62ad7ca8294480cc",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/index.ts"
+    },
+    {
+      "integrity": "sha1:aa35d41bdaa7ac8fad4dfe15722d35f5cc2bb59d",
+      "path": "frontend/src/app/domains/admin/apps/fiscal/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

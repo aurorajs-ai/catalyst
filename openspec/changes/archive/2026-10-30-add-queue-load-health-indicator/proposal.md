@@ -8,12 +8,12 @@ There is no simple way to know when to scale BullMQ worker concurrency or PM2 in
 - **Occupancy** = busy time / (slots × elapsed time), where `slots = concurrency × active workers`. The "last hour" value aggregates the last 12 sweeps.
 - **Load state per queue**: `Holgada` (< 70 %), `Ocupada` (≥ 70 % and pending does not grow), `Saturada` (≥ 70 % and pending grows). Pending = `waiting + prioritized`; trend = latest pending vs pending 60 min earlier. Also exposed: **time to drain** = pending × mean job duration / slots. The 70 % threshold is a constant (queueing theory: mean wait is 2.3× the service time at 70 %, 9× at 90 %).
 - **Global indicator** = the worst queue (bottleneck), named — never the average.
-- **New aggregate `QueueLoadSnapshot`** (BC `queue-manager`, global, no tenant), declared in `cliter/queue-manager/queue-load-snapshot.aurora.yaml` and generated with `catalyst generate`: one insert-only row per queue per sweep (~950 k rows/year, no purge needed now). The hourly snapshot required by AC #4 is a server-side aggregation of those rows by hour.
+- **New aggregate `QueueLoadSnapshot`** (BC `queue-manager`, global, no tenant), declared in `blueprint/queue-manager/queue-load-snapshot.aurora.yaml` and generated with `catalyst generate`: one insert-only row per queue per sweep (~950 k rows/year, no purge needed now). The hourly snapshot required by AC #4 is a server-side aggregation of those rows by hour.
 - **Concurrency declared per queue** next to the existing retention constants, as the single source read by both each `@Processor({ concurrency })` (9 workers) and the indicator. Every value stays 1 today; no runtime behavior changes.
 - **Two bespoke dashboard widgets** (new `queue-manager` widgets file):
   - "Carga de las colas": 0–100 gauge (green → red) for the worst queue with its name, state, pending and time to drain; one horizontal bar per queue with percent and state.
   - "Ocupación por hora": one line per queue with the 70 % threshold line and an in-tile range selector (1 d / 7 d / 15 d / 30 d). 1 d and 7 d plot hourly occupancy; 15 d and 30 d plot one point per day = the peak hour of the day (never the average).
-- **Documentation**: the module's design note "D1 — stateless BC, no persistence" is corrected, and `cliter/queue-manager/CONTEXT.md` documents the new aggregate and the sweep.
+- **Documentation**: the module's design note "D1 — stateless BC, no persistence" is corrected, and `blueprint/queue-manager/CONTEXT.md` documents the new aggregate and the sweep.
 - **Sentry split (AC #5)**, recorded in design: Sentry's BullMQ instrumentation diagnoses an individual job (sampled spans: why slow, why failed); this indicator is the aggregated capacity and scaling signal (occupancy, queue depth). No overlap. Sentry is not installed and stays out of scope.
 
 Non-goals: per-worker completion hooks (kept as the escape hatch if a queue ever finishes > 1000 jobs in 5 min, ~12 000/h vs ~1200/h capacity today); a configurable threshold; a generic "system metric" category; installing Sentry.
@@ -55,7 +55,7 @@ Nuevas:
 ## Impact
 
 - **Backend**: `backend/src/@app/queue-manager/` (sweep scheduler/consumer, occupancy computation, new `queue-load-snapshot` module), `backend/src/@api/queue-manager/` (module wiring, read API, D1 note), `queue-registry.providers.ts` (concurrency per queue), `backend/src/@config/bullmq/*-queue.constants.ts` (concurrency constants), the 9 `@Processor` classes in `sap-integration` and `business-partner-portal` (one line each), `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, a new Drizzle migration.
-- **Schema / codegen**: new `cliter/queue-manager/queue-load-snapshot.aurora.yaml`; `cliter/queue-manager/CONTEXT.md`. Risk to verify in design: generating the new module must not materialize the stale, never-generated `queue` and `job-registry` YAMLs of the same BC.
+- **Schema / codegen**: new `blueprint/queue-manager/queue-load-snapshot.aurora.yaml`; `blueprint/queue-manager/CONTEXT.md`. Risk to verify in design: generating the new module must not materialize the stale, never-generated `queue` and `job-registry` YAMLs of the same BC.
 - **Frontend**: new `queue-manager` widgets file with two bespoke widgets (reusing the ECharts rendering of `reporting.report-series` where possible), GraphQL documents, i18n.
 - **Runtime**: one extra BullMQ repeatable job every 5 min and Redis range reads over the retained job sets; worker concurrency unchanged (1).
 - **Dependencies**: none added.

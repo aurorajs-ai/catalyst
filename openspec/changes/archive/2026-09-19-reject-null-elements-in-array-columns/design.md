@@ -11,7 +11,7 @@ estado actual:
   field is nullable"* — el CAMPO, es decir la columna. No existe ninguna propiedad que describa la
   nulabilidad del ELEMENTO, ni en `TypeHandlerOptions` ni en `FieldSchemaScalar`.
 - El `FieldSchema` emitido **pierde el tipo del elemento**. El YAML sí lo declara —
-  `cliter/iam/account.aurora.yaml` escribe `dTenants: { type: array, arrayOptions: { type: id } }` —
+  `blueprint/iam/account.aurora.yaml` escribe `dTenants: { type: array, arrayOptions: { type: id } }` —
   pero la entry generada en `iam-account.field-schema.ts` es sólo
   `{ name: 'dTenants', type: 'array', nullable: false }`. `arrayOptions` se consume en tiempo de
   generación (columna Drizzle, widget del formulario, SDL) y no llega al runtime.
@@ -138,9 +138,9 @@ en el schema, o es incondicional?
    La nulabilidad declarable en este proyecto es exclusivamente de contenedor. Inventar la señal
    sería añadir un campo a `FieldSchemaScalar` — descartado por D4.
 3. **No hay ningún uso legítimo que proteger.** Investigado el 2026-09-09 sobre `**/*.field-schema.ts`,
-   `cliter/**/*.aurora.yaml`, `backend/src/@api/**/*.graphql`, los `*.schema.ts` de Drizzle de los
+   `blueprint/**/*.aurora.yaml`, `backend/src/@api/**/*.graphql`, los `*.schema.ts` de Drizzle de los
    módulos con array, y un grep de literales `[null` / `, null,` / `null]` / `[undefined` en
-   `backend/`, `packages/core-back/`, `cliter/` y `frontend/`. Resultado: **cero** casos legítimos.
+   `backend/`, `packages/core-back/`, `blueprint/` y `frontend/`. Resultado: **cero** casos legítimos.
    Las diez entries declaran el elemento no nulo en el SDL. La ÚNICA aparición de un `null` dentro
    de un literal de array en todo el repositorio es un test de regresión —
    `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts`,
@@ -149,7 +149,7 @@ en el schema, o es incondicional?
    (`payload.roleIds.filter((id): id is string => Boolean(id))`), tratándolos como ruido.
 
 **Corroboración cruzada:** el catálogo de reglas ya trata este patrón como una CLASE DE BUG, no como
-una función. `HR-PERSISTENCE-001` (`cliter/harness-rules/persistence-integrity.md`) nació de un
+una función. `HR-PERSISTENCE-001` (`blueprint/harness-rules/persistence-integrity.md`) nació de un
 incidente de pérdida de datos por un *"array sparse con un hueco"* en `entityTypes`, y obliga a usar
 `Obj.diffAtomic` en vez de `Obj.diff` precisamente para no emitir nunca un array con huecos. Esa
 regla **no gobierna la ruta de este change** —su `paths` es `backend/src/@app/**`, y aquí se toca

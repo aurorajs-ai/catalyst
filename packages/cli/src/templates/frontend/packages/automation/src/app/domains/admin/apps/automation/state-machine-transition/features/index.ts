@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-transition.aurora.yaml
+ * @source blueprint/automation/state-machine-transition.module.yaml
  */
 export { default as StateMachineTransitionDetailComponent } from './state-machine-transition-detail.component';
 export * from './state-machine-transition-form.component';

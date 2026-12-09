@@ -2,7 +2,7 @@
 
 El agregado `procedure` (BC `tools`) gobierna en Aurora legacy los objetos procedurales de PostgreSQL: stored procedures, functions y triggers. Es una **capa de gobernanza** —no invoca los procedures, los versiona y los despliega— con cuatro operaciones: instalar (up), desinstalar (down), comprobar drift (check) y desplegar el batch pendiente (run-scripts).
 
-El esquema destino ya existe en `cliter/tools/procedure.aurora.yaml` y es casi final: solo difiere del legacy en `timestamp`→`dateTime` (igual que pasó con key-value, ya migrado) y en el cambio de semántica de `version` que introduce este change (D2). El módulo **no está generado**: el BC `tools` ya existe en aurora-catalyst (lo creó key-value), pero `procedure` no tiene código.
+El esquema destino ya existe en `blueprint/tools/procedure.aurora.yaml` y es casi final: solo difiere del legacy en `timestamp`→`dateTime` (igual que pasó con key-value, ya migrado) y en el cambio de semántica de `version` que introduce este change (D2). El módulo **no está generado**: el BC `tools` ya existe en aurora-catalyst (lo creó key-value), pero `procedure` no tiene código.
 
 El legacy es la referencia funcional, NO el patrón a copiar. Tiene defectos concretos que este change corrige (build-it-right):
 
@@ -62,7 +62,7 @@ Un **servicio seeder de arranque** (`ToolsLoadProceduresService`, análogo del `
 
 ### D2 — `version` = entero correlativo por procedure (cambio de semántica + gating)
 
-El campo `version` pasa de `varchar(16)` semver (`"1.0.0"`) a un **entero correlativo por procedure** (1, 2, 3…). Es un cambio al esquema `cliter/tools/procedure.aurora.yaml`: tipo del campo (`varchar`→entero) y su descripción.
+El campo `version` pasa de `varchar(16)` semver (`"1.0.0"`) a un **entero correlativo por procedure** (1, 2, 3…). Es un cambio al esquema `blueprint/tools/procedure.aurora.yaml`: tipo del campo (`varchar`→entero) y su descripción.
 
 Consecuencia directa sobre el gating de `run-scripts`:
 

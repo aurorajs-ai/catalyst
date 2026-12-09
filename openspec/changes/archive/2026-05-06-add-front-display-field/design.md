@@ -89,8 +89,8 @@ The TS error message ("Property 'name' does not exist on type 'IamAccount'") is 
 3. Add unit tests covering: default-to-`'name'`, explicit `displayField`, template with multi-field, template with literal text, template with invalid-identifier braces.
 4. Update list-component template's delete toast to use the resolved `displayField` reference.
 5. Update columns template's FK auto-include to use the target's `displayField` for accessor + cell, honoring `templateDisplayField` for the label.
-6. Update `aurora-catalyst/cliter/iam/account.aurora.yaml` to declare `front.displayField: email` (or `username` — owner picks).
-7. Audit other aggregates without `name` in cliter/iam/ — none exist beyond `account` per preflight, so nothing else to update.
+6. Update `aurora-catalyst/blueprint/iam/account.aurora.yaml` to declare `front.displayField: email` (or `username` — owner picks).
+7. Audit other aggregates without `name` in blueprint/iam/ — none exist beyond `account` per preflight, so nothing else to update.
 8. Rebuild CLI; regen `iam/account` and confirm `account-list.component.ts` reads `?.email` in the delete toast and FK columns to account read `account.email`.
 9. Regen `iam/{tag, bounded-context, permission, tenant, role, user}` and confirm byte-equivalent output (no diff).
 10. Run `pnpm exec tsc --noEmit -p tsconfig.app.json` in `aurora-catalyst/frontend`. Expected: `account`-related TS2339 errors resolved; pivots still fail (sub-change B).

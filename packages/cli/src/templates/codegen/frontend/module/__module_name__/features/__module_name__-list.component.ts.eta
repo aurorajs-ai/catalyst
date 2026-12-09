@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+ * @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
  */
 <%_
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
@@ -10,6 +10,9 @@
   const modNamesPascal = it.fmt.toPascalCase(it.schema.moduleNames);
   const modNamesKebab = it.fmt.toKebabCase(it.schema.moduleNames);
   const modUpperSnake = it.fmt.toUpperSnakeCase(it.schema.moduleName);
+  /* Stable table identity: <bc>.<module>.list, camelCase segments (the resolver emits the same id). */
+  const tableIdBase = `${it.fmt.toCamelCase(it.schema.boundedContextName)}.${modCamel}`;
+  const tableId = `${tableIdBase}.list`;
   const aggregate = it.schema.aggregateName;
 
   // Icon: direct ng-icons name from front.outlineIcon (e.g. "lucideTag")
@@ -47,6 +50,8 @@
   // is gated independently. `deleteById` has its OWN independent gate
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
+  /* No row action: no actions column and no cell import (same predicate as the planner and the barrel). */
+  const hasRowActions = it.filters.hasRowActions(it.schema);
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and
@@ -121,6 +126,33 @@
   // (emitted by columns.ts.eta) never actually requested from the server.
   const hasForeignKey = it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
 
+  /* Relation filter sources (design D3): one per FK relation that emits a column, selected by the
+     same predicate and the same grid filter as the columns template, and keyed by the column id the
+     filter leaves carry. */
+  const filterSourceRels = hasForeignKey
+    ? it.filters.getGridFieldsProperties(it.schema.aggregateProperties)
+        .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p, { allowManyToManyRelationShip: true }))
+        .filter(p => !it.predicates.isMaskedReadProperty(p))
+        .filter(p => it.filters.isForeignKeyRelationshipProperty(p))
+        .map(p => {
+          const targetModulePath = p.relationship.modulePath;
+          const targetMod = it.mappers.getModuleNameFromPropertyRelationship(targetModulePath) ?? '';
+          const targetInfo = it.crossSchema.getTargetDisplayFieldInfo(targetModulePath);
+          const relCamel = it.fmt.toCamelCase(p.relationship.field);
+          return {
+            columnId: `${relCamel}.${targetInfo.isEmbeddedI18n ? targetInfo.searchTextName : targetInfo.name}`,
+            displayTemplate: it.crossSchema.getTargetDisplayFieldTemplate(targetModulePath),
+            sourceName: `${relCamel}FilterSource`,
+            targetAggregate: it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName,
+            targetMod,
+            targetModulePath,
+            targetPascal: it.fmt.toPascalCase(targetMod),
+            targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
+          };
+        })
+    : [];
+  const hasFilterSources = filterSourceRels.length > 0;
+
   // SPEC-19: m2m relations with a declared widget contribute STATIC entries to
   // the DSL `relations` node —
   // we know them at codegen time from the schema (one entry per m2m widget).
@@ -165,10 +197,6 @@
   if (hasCustomFields && !supportsEmbed) {
     angularCoreItems.push('computed');
   }
-  /* The help action's helpChapterId is a computed (help-action-members.eta). */
-  if (!angularCoreItems.includes('computed')) {
-    angularCoreItems.push('computed');
-  }
 
   // @aurora barrel: drop pre-composable helpers (buildSortOrder/Search/Filter,
   // useDataTable) and add the canonical preset (usePaginatedDataTable) plus the
@@ -176,6 +204,7 @@
   const auroraItems = [
     'ColumnToggle',
     'DataTable',
+    'DataTableViews',
     'DEFAULT_PAGE_SIZE',
     'getExportableColumns',
     'getFilterableColumns',
@@ -183,8 +212,6 @@
     'getToggleableColumns',
     'HeadSelection',
     'listContainerClass',
-    'ManualHelpService',
-    'ManualService',
     'RowSelection',
     'TableExport',
     'TableFilters',
@@ -192,10 +219,14 @@
     'TableSearch',
     'useBreadcrumbs',
     'usePaginatedDataTable',
+    'useUrlWorkingState',
+    'buildWorkingStateMetadata',
+    'type ResolvedWorkingState',
   ];
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
+  if (hasFilterSources) auroraItems.push('useRelationFilterSource');
   if (embedLoadsOptions) auroraItems.push('buildSortOrder', 'queryGet');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
   if (hasCustomFields) {
@@ -204,8 +235,12 @@
       'mergeCustomFieldColumns',
       'resolveCustomFieldFilter',
       'type CustomFieldFilterMeta',
+      'CUSTOM_FIELD_COLUMN_PREFIX',
     );
   }
+
+  // The "New" button and the module icon of the header are the only icons of the list.
+  const usesIcons = !createExcluded || Boolean(moduleIcon);
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
@@ -224,12 +259,10 @@
     },
     { items: auroraItems, path: '@aurora' },
     { items: ['provideTranslocoScope', 'TranslocoDirective', 'TranslocoService'], path: '@jsverse/transloco' },
-    { items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' },
+    ...(usesIcons ? [{ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' }] : []),
     // lucidePlus is only used by the "New" button — dropped entirely when
     // create is excluded (no New affordance to render).
     ...(!createExcluded ? [{ items: ['lucidePlus'], path: '@ng-icons/lucide' }] : []),
-    { items: ['lucideCircleHelp'], path: '@ng-icons/lucide' },
-    { items: ['HlmTooltipImports'], path: '@spartan-ng/helm/tooltip' },
     // toast: needed for onDialogSave (dialog mode) and onConfirmDelete (delete).
     // Remove it only when both are absent (delete excluded AND not dialog mode).
     ...(!deleteByIdExcluded || dialogEmitted ? [{ items: ['toast'], path: '@spartan-ng/brain/sonner' }] : []),
@@ -245,7 +278,7 @@
       items: ['get' + modPascal + 'StandaloneColumns'].concat(supportsEmbed ? ['get' + modPascal + 'EmbedColumns'] : []),
       path: '../' + modKebab + '.columns',
     },
-    { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
+    ...(hasRowActions ? [{ items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' }] : []),
   ];
   if (hasCustomFields) {
     importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
@@ -325,20 +358,47 @@
     }
   }
 
-  /* Target list-configs come from the target module barrel (HR-BARRELS-001),
-     same path the resolver uses. */
+  /* Target list-configs come from the target's data-access sub-barrel (HR-BARRELS-005 case 2),
+     never its root barrel: the root re-exports features/, so when the target detail embeds this
+     list the import closes a cycle (NG0919). */
   if (embedLoadsOptions) {
     const seenBarrels = new Set();
     for (const meta of embedOptionRels) {
       const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
       const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
       const barrelPath = targetBcKebab === bcKebab
-        ? `../../${targetModKebab}`
-        : `../../../${targetBcKebab}/${targetModKebab}`;
+        ? `../../${targetModKebab}/data-access`
+        : `../../../${targetBcKebab}/${targetModKebab}/data-access`;
       const key = barrelPath + '::' + meta.targetUpperSnake;
       if (seenBarrels.has(key)) continue;
       seenBarrels.add(key);
       importsArray.push({ items: [meta.targetUpperSnake + '_LIST_CONFIG'], path: barrelPath });
+    }
+  }
+
+  /* A symbol already imported by another block (dialog relations, embed options, or the module
+     itself on a self reference) is never imported twice, whatever path that block used. */
+  if (hasFilterSources) {
+    const isImported = (name) => importsArray.some(i => [].concat(i.items).includes(name));
+    const typesImport = importsArray.find(i => i.path === '@src/src/app/aurora.types');
+    for (const rel of filterSourceRels) {
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(rel.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(rel.targetMod);
+      const sameBc = targetBcKebab === bcKebab;
+      const lcName = `${rel.targetUpperSnake}_LIST_CONFIG`;
+      if (!isImported(lcName)) {
+        importsArray.push({ items: [lcName], path: sameBc ? `../../${targetModKebab}/data-access` : `../../../${targetBcKebab}/${targetModKebab}/data-access` });
+      }
+      const colsName = `get${rel.targetPascal}StandaloneColumns`;
+      if (!isImported(colsName)) {
+        importsArray.push({
+          items: [colsName],
+          path: sameBc
+            ? `../../${targetModKebab}/${targetModKebab}.columns`
+            : `../../../${targetBcKebab}/${targetModKebab}/${targetModKebab}.columns`,
+        });
+      }
+      if (!isImported('type ' + rel.targetAggregate)) typesImport.items.push('type ' + rel.targetAggregate);
     }
   }
 
@@ -349,9 +409,10 @@
 
   const componentImports = [
     'TranslocoDirective',
-    'NgIcon',
+    ...(usesIcons ? ['NgIcon'] : []),
     'ColumnToggle',
     'DataTable',
+    'DataTableViews',
     'TableExport',
     'TableFilters',
     'TablePagination',
@@ -359,7 +420,6 @@
     // HlmAlertDialogImports is only used by the delete confirmation dialog.
     ...(!deleteByIdExcluded ? ['HlmAlertDialogImports'] : []),
     'HlmButtonImports',
-    'HlmTooltipImports',
   ];
   if (dialogEmitted) {
     componentImports.push('HlmDialogImports');
@@ -375,7 +435,6 @@
   const provideIconsList = [];
   if (!createExcluded) provideIconsList.push('lucidePlus');
   if (moduleIcon) provideIconsList.push(moduleIcon);
-  provideIconsList.push('lucideCircleHelp');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -387,7 +446,7 @@ _%>
     <%= imp %>,
 <% } -%>
   ],
-  providers: [provideIcons({ <%~ provideIconsList.join(', ') %> }), provideTranslocoScope('<%= bcKebab %>')],
+  providers: [<% if (usesIcons) { %>provideIcons({ <%~ provideIconsList.join(', ') %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
   host: { class: 'block' },
   template: `
     <div
@@ -409,9 +468,6 @@ _%>
 <% } -%>
             {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
           </h1>
-          <div class="flex shrink-0 items-center gap-2">
-<%~ include('/partials/form/help-action', { ...it, indent: '            ' }) -%>
-          </div>
         </div>
       }
 <% } else { -%>
@@ -428,19 +484,34 @@ _%>
 <% } -%>
           {{ t('<%= bcKebab %>.<%= modKebab %>.Title') }}
         </h1>
-        <div class="flex shrink-0 items-center gap-2">
-<%~ include('/partials/form/help-action', { ...it, indent: '          ' }) -%>
-        </div>
       </div>
 <% } -%>
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+<% if (supportsEmbed) { -%>
+          @if (mode() === 'standalone') {
+<% } -%>
+<% const vi = supportsEmbed ? '    ' : ''; -%>
+<%~ vi %>          <au-data-table-views
+<%~ vi %>            [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
+<%~ vi %>            [workingState]="urlState"
+<%~ vi %>            [columnToggle]="columnToggle"
+<%~ vi %>            [columns]="filterableColumns()"
+<% if (hasFilterSources) { -%>
+<%~ vi %>            [relationSources]="relationFilterSources"
+<% } -%>
+<%~ vi %>          />
+<% if (supportsEmbed) { -%>
+          }
+<% } -%>
+        </div>
         <div class="flex items-center gap-2">
 <% if (!createExcluded) { -%>
 <% if (isDialog) { -%>
@@ -474,9 +545,15 @@ _%>
           <au-table-filters
             data-tour="<%= bcKebab %>.<%= modKebab %>.filter"
             [columns]="filterableColumns()"
+<% if (hasFilterSources) { -%>
+            [relationSources]="relationFilterSources"
+<% } -%>
+            [value]="paginated.filters.value()"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId<% if (supportsEmbed) { %>()<% } %>"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -492,7 +569,7 @@ _%>
       <au-data-table
         data-tour="<%= bcKebab %>.<%= modKebab %>.table"
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
 <% if (supportsEmbed) { -%>
         [surface]="surface()"
@@ -507,6 +584,7 @@ _%>
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
 <%~ include('/partials/form/dialog-frame', it) %>
@@ -557,7 +635,6 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
-<%~ include('/partials/form/help-action-members', { ...it }) -%>
 <% if (embedLoadsOptions) { -%>
   private readonly injector = inject(Injector);
 <% } -%>
@@ -575,27 +652,35 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 
   // state
-<% if (hasRelational) { -%>
+<% if (supportsEmbed) { -%>
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() => (this.mode() === 'embed' ? '<%= tableIdBase %>.embed' : '<%= tableId %>'));
+<% } else { -%>
+  protected readonly tableId = '<%= tableId %>';
+<% } -%>
 <% if (supportsEmbed) { -%>
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<<%= aggregate %>>;
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<<%= aggregate %>> | undefined;
+              workingState: ResolvedWorkingState;
 <% for (const meta of relMeta) { -%>
-          <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
+              <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
-        });
+            }
+          | undefined);
 <% } else { -%>
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
-        pagination: DataTableData<<%= aggregate %>>;
+        pagination: DataTableData<<%= aggregate %>> | undefined;
+        workingState: ResolvedWorkingState;
 <% for (const meta of relMeta) { -%>
         <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
       }
     | undefined;
-<% } -%>
 <% } -%>
 <% if (!deleteByIdExcluded) { -%>
   readonly <%= modCamel %>ToDelete = signal<<%= aggregate %> | null>(null);
@@ -638,15 +723,16 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   // associated with this entity type (the port itself does the scoping), so
   // associatedGroupIds is simply every group id the catalog returned.
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
-  private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
-    initialValue: { groups: [] },
-  });
+  // No initialValue: undefined means "not loaded yet", which a deferred URL filter waits for.
+  private readonly customFieldCatalog = toSignal(
+    this.customFieldCatalogService.fetch('<%= aggregate %>'),
+  );
   // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
   // target, or a filter entry, because none of those consumers ever see it in the first place
   // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
   // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
-    this.customFieldCatalog().groups.flatMap((group) =>
+    (this.customFieldCatalog()?.groups ?? []).flatMap((group) =>
       group.definitions.flatMap((definition) => {
         if (definition.type === 'encrypted') return [];
         return [{
@@ -673,7 +759,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
-    this.customFieldCatalog().groups.map((group) => group.groupId),
+    (this.customFieldCatalog()?.groups ?? []).map((group) => group.groupId),
   );
   // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
   private readonly customFieldColumns = computed(() =>
@@ -723,6 +809,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (hasCustomFields) { -%>
   protected readonly columns = (): DataTableColumnDef<<%= aggregate %>>[] => [
+<% if (hasRowActions) { -%>
     {
       id: 'actions',
       sticky: 'left',
@@ -742,6 +829,16 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+<% } -%>
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
 <% if (it.isI18n) { -%>
     {
       id: 'translations',
@@ -753,19 +850,11 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
-    {
-      id: 'select',
-      sticky: 'left',
-      size: 40,
-      enableHiding: false,
-      enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
-    },
     ...this.customFieldColumns(),
   ];
 <% } else { -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
+<% if (hasRowActions) { -%>
     {
       id: 'actions',
       sticky: 'left',
@@ -785,6 +874,16 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           },
         }),
     },
+<% } -%>
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
 <% if (it.isI18n) { -%>
     {
       id: 'translations',
@@ -796,19 +895,26 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
-    {
-      id: 'select',
-      sticky: 'left',
-      size: 40,
-      enableHiding: false,
-      enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
-    },
     ...this.baseColumns,
   ];
 <% } -%>
 
+<% if (hasFilterSources) { -%>
+  // relation filter sources
+<% for (const rel of filterSourceRels) { -%>
+  protected readonly <%= rel.sourceName %> = useRelationFilterSource<<%= rel.targetAggregate %>>({
+    listConfig: <%= rel.targetUpperSnake %>_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(get<%= rel.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+    displayFieldTemplate: '<%= rel.displayTemplate %>',
+  });
+<% } -%>
+  protected readonly relationFilterSources = {
+<% for (const rel of filterSourceRels) { -%>
+    '<%= rel.columnId %>': this.<%= rel.sourceName %>,
+<% } -%>
+  };
+
+<% } -%>
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
 <% if (dialogEmitted) { -%>
@@ -824,6 +930,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
 <% if (hasCustomFields) { -%>
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
 <% } -%>
@@ -844,20 +951,41 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
   });
 
+<% if (supportsEmbed) { -%>
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+<% } -%>
+  protected readonly urlState = useUrlWorkingState({
+    tableId: <% if (supportsEmbed) { %>'<%= tableId %>'<% } else { %>this.tableId<% } %>,
+    paginated: this.paginated,
+<% if (hasCustomFields) { -%>
+    metadata: buildWorkingStateMetadata(this.baseColumns, {
+      defaultPageSize: DEFAULT_PAGE_SIZE,
+      deferredColumnPrefixes: [CUSTOM_FIELD_COLUMN_PREFIX],
+      deferSearch: true,
+    }),
+    deferredMetadata: () =>
+      this.customFieldCatalog() === undefined
+        ? undefined
+        : buildWorkingStateMetadata(this.customFieldColumns(), { defaultPageSize: DEFAULT_PAGE_SIZE }),
+<% } else { -%>
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+<% } -%>
+<% if (hasFilterSources) { -%>
+    relationSources: this.relationFilterSources,
+<% } -%>
+    resolved: this.dataResolved?.workingState,
+<% if (supportsEmbed) { -%>
+    enabled: () => this.mode() === 'standalone',
+<% } else { -%>
+    enabled: () => true,
+<% } -%>
+  });
+
   constructor() {
-<% if (hasRelational) { -%>
     if (this.dataResolved?.pagination) {
       this.paginated.seed(this.dataResolved.pagination);
     }
-<% } else if (supportsEmbed) { -%>
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
-      if (seed) this.paginated.seed(seed);
-    }
-<% } else { -%>
-    const seed = this.route.snapshot.data['pagination'] as DataTableData<<%= aggregate %>> | undefined;
-    if (seed) this.paginated.seed(seed);
-<% } -%>
   }
 
   // ─── methods ────────────────────────────────────────────────

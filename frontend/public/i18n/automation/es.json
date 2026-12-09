@@ -7,7 +7,8 @@
     "StateMachineMachine": "Máquina de estados",
     "StateMachineMachineDetails": "Detalles de la máquina de estados",
     "StateMachineMachineDetailsDescription": "Completa la información de la máquina de estados.",
-    "NoStateMachineMachinesFound": "No se encontraron máquinas de estados."
+    "NoStateMachineMachinesFound": "No se encontraron máquinas de estados.",
+    "Field": "Campo"
   },
   "state-machine-category": {
     "RowId": "ID de fila",
@@ -78,7 +79,7 @@
     "stateMachineInitialStateMissing": "La máquina de estados \"{{entityType}}\" no tiene estado inicial.",
     "stateMachineMinimumCategoryImmutable": "La categoría del estado mínimo \"{{code}}\" no se puede cambiar.",
     "stateMachineMinimumNotDeletable": "El estado mínimo \"{{code}}\" no se puede eliminar.",
-    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\".",
+    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\" en el campo \"{{field}}\".",
     "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
     "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
     "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
@@ -209,6 +210,8 @@
     "TableDragRow": "Reordenar la fila {{position}}. Usa las flechas arriba y abajo para moverla.",
     "TableDragDefinition": "Reordenar {{name}}. Usa las flechas arriba y abajo para moverla.",
     "EditorName": "Nombre",
+    "EditorDescription": "Descripción",
+    "EditorDescriptionPlaceholder": "Explica para qué sirve esta tabla",
     "EditorAddCondition": "Añadir condición",
     "EditorAddAction": "Añadir acción",
     "EditorField": "Campo",

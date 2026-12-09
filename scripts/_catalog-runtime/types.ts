@@ -2,7 +2,7 @@
  * Catalog-neutral structural types shared by every markdown rule catalog
  * (Business Rules, Harness Rules, and any future family).
  *
- * A catalog lives under `cliter/.../<topic>.md`. Each file has file-level YAML
+ * A catalog lives under `blueprint/.../<topic>.md`. Each file has file-level YAML
  * frontmatter (validated against a per-catalog `_schema.json`) and a body
  * containing one section per rule. Rule-level metadata is parsed from the body.
  *

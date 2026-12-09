@@ -15,7 +15,7 @@
  *   (f) always pass a `[validator]` with the EFFECTIVE element length: `arrayOptions.maxLength` or
  *       the varchar default the column falls back to.
  *
- * Fixtures: `cliter/iam/string-list-{view,dialog,bare,limited}.aurora.yaml`.
+ * Fixtures: `blueprint/iam/string-list-{view,dialog,bare,limited}.module.yaml`.
  *
  * Run: pnpm exec mocha --forbid-only "test/codegen/frontend/string-list-widget.test.ts"
  */

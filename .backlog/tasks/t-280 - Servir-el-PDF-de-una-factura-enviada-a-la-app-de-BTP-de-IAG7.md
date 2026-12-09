@@ -34,7 +34,7 @@ Hecho cuando: con un token de cuenta de servicio (T-279) y el permiso de descarg
 Test command: pnpm --filter aurora-back test src/@app/business-partner-portal/purchase-invoice-header/
 
 Files to touch:
-- cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+- blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml
 - backend/src/@app/business-partner-portal/purchase-invoice-header/
 - backend/src/@api/business-partner-portal/purchase-invoice-header/
 <!-- SECTION:DESCRIPTION:END -->
@@ -63,7 +63,7 @@ Files to touch:
 2026-10-16: el desarrollador de BTP añadió InvoiceDTO.internalId (string, «Id interno para la descarga»), comprobado en /v3/api-docs. Con él forma la URL del PDF. Recogido en doc-13 (PR #456).
 
 2026-10-27 — evidencia de los criterios (rama task/T-280):
-- #1: entrada de additionalApis en cliter/business-partner-portal/purchase-invoice-header.aurora.yaml (path business-partner-portal/purchase-invoice-header/download-supplier-document, resolverType query, httpMethod get, excludedLayers [graphql, ui]). El controller GET :id devuelve un StreamableFile con el mimetype real y Content-Disposition attachment. Tests: spec del controller, spec del handler (3 casos) y e2e test/acceptance/business-partner-portal/purchase-invoice-download-supplier-document.e2e-spec.ts (6 de 6 en verde; el caso 200 comprueba los bytes y las cabeceras).
+- #1: entrada de additionalApis en blueprint/business-partner-portal/purchase-invoice-header.aurora.yaml (path business-partner-portal/purchase-invoice-header/download-supplier-document, resolverType query, httpMethod get, excludedLayers [graphql, ui]). El controller GET :id devuelve un StreamableFile con el mimetype real y Content-Disposition attachment. Tests: spec del controller, spec del handler (3 casos) y e2e test/acceptance/business-partner-portal/purchase-invoice-download-supplier-document.e2e-spec.ts (6 de 6 en verde; el caso 200 comprueba los bytes y las cabeceras).
 - #2: @Auth('businessPartnerPortal.purchaseInvoiceHeader.downloadSupplierDocument') en el controller; permiso sembrado con roleIds [] (id 10ece714-ddae-5be7-8ae4-a1882067b9ce), con test en el seed spec. e2e: 403 sin el permiso y 401 sin token.
 - #3: el handler lanza NotFoundException si no hay documento o no hay fichero. e2e: 404 con factura inexistente y 404 con factura sin documento.
 - #4: el handler lee los bytes con readFile en cada petición y la respuesta no lleva ninguna url. Recogido en la regla BR-BPP-SUPPLIER-DOCUMENT-022 (método 2, casos 12 y 13), que sustituye a la 004 (derogada).

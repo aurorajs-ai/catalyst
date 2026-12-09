@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role.aurora.yaml
+ * @source blueprint/iam/role.module.yaml
  */
 export { default as RoleDetailComponent } from './role-detail.component';
 export * from './role-form.component';

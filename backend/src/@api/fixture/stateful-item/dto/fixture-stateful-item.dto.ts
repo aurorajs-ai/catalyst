@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

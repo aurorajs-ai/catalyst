@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/migration.aurora.yaml
+ * @source blueprint/tools/migration.module.yaml
  */
 import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration/index.js';
 import { ToolsDownScriptMigrationHandler } from '@app/tools/migration/index.js';

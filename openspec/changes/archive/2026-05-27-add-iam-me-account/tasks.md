@@ -1,6 +1,6 @@
 ## 1. Backend — `iamMeAccount` (CLI-first additionalApi, then refine)
 
-- [x] 1.1 Add `- path: iam/account/me` (resolverType: query) to the `additionalApis` block of `cliter/iam/account.aurora.yaml`
+- [x] 1.1 Add `- path: iam/account/me` (resolverType: query) to the `additionalApis` block of `blueprint/iam/account.aurora.yaml`
 - [x] 1.2 Ran `catalyst generate back module --name=iam/account` (no `--force`). Blast radius CLEAN: only 3 new files created (`iam-me-account.{controller,resolver,handler}.ts`); all existing files reported "exist" (untouched); zero `.origin`, zero drift. Barrels were skipped → the new op is registered manually below.
 - [x] 1.3 Refined the handler (`@app/iam/account/application/me/iam-me-account.handler.ts`): returns the request-context account unchanged (no `IamFindAccountByIdService`, D1). Registered in the `@app/iam/account` barrel (the CLI skipped existing `index.ts`).
 - [x] 1.4 Refined resolver + controller: `@Auth()` with NO permission on the CLASS (authenticated-only, D2); `@CurrentAccount()` → handler; single `IamAccount`; controller is `@Get()` (dropped the scaffold's `@Body` query/constraint). Registered both in the `@api/iam/account` barrel.

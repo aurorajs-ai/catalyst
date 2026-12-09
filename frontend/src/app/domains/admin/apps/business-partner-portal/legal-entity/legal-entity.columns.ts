@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import { BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       label: () => translator?.translate('business-partner-portal.legal-entity.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -33,6 +34,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -46,6 +48,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -58,6 +61,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -71,6 +75,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -83,6 +88,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -97,6 +103,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -111,6 +118,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -125,6 +133,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -137,6 +146,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -150,6 +160,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -164,6 +175,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'countryId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -179,6 +191,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'administrativeAreaLevel1Id' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -194,6 +207,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'administrativeAreaLevel2Id' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -209,6 +223,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'administrativeAreaLevel3Id' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -223,6 +238,22 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'mailboxId' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.archiveFileStorage?.name ?? '',
+      id: 'archiveFileStorage.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'archiveFileStorage' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.FileStorage') ?? 'FileStorage',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      filter: { type: 'relation', field: 'archiveFileStorageId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -249,6 +280,20 @@ export const getLegalEntityStandaloneColumns = (properties?: {
         'SendWithUnmatchedTaxes',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'sendWithAmbiguousTaxes',
+      id: 'sendWithAmbiguousTaxes',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.SendWithAmbiguousTaxes') ??
+        'SendWithAmbiguousTaxes',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
@@ -261,6 +306,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
         'RowAmountTolerance',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -273,6 +319,7 @@ export const getLegalEntityStandaloneColumns = (properties?: {
         'TotalAmountTolerance',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -284,29 +331,9 @@ export const getLegalEntityStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.legal-entity.IsActive') ?? 'IsActive',
       sortable: true,
       filterable: true,
+      filter: { type: 'boolean' },
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
-    },
-    {
-      accessorFn: (row) =>
-        (row.businessPartners ?? [])
-          .map((businessPartner) => businessPartner?.tin)
-          .filter(Boolean)
-          .join(', '),
-      id: 'businessPartners.tin',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'businessPartners' },
-      label: () =>
-        translator?.translate('business-partner-portal.legal-entity.BusinessPartners') ??
-        'BusinessPartners',
-      header: () =>
-        translator?.translate('business-partner-portal.legal-entity.BusinessPartners') ??
-        'BusinessPartners',
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
   ];
 };

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-category.aurora.yaml
+ * @source blueprint/automation/state-machine-category.module.yaml
  */
 import { AutomationPaginateStateMachineCategoriesHandler } from '@app/automation/state-machine-category/index.js';
 import { Auth } from '@aurora/decorators/index.js';

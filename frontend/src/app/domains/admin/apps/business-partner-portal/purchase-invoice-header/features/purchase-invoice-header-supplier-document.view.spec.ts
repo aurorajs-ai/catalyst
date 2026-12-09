@@ -45,7 +45,7 @@ function makeInvoice(
     rowId: 1,
     businessPartnerId: 'bp-1',
     currencyCode: 'USD',
-    discountAmount: 0,
+    isDoubtResolved: false,
     hasManualTaxAmounts: false,
     isDuplicateForced: false,
     invoiceDate: '2024-01-01T00:00:00.000Z',

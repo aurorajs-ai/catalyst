@@ -37,7 +37,7 @@ change cierra el hueco añadiendo la tercera, no inventando un mecanismo nuevo.
 - **No** se toca el catálogo HR de este repositorio: los `.md` se copian, no se editan.
 - **No** se documenta el harness para el usuario final. Es el change siguiente, y este es su
   precondición.
-- **No** se arregla `cliter/business-rules-index.json` en la plantilla (hoy viaja con 97 reglas de
+- **No** se arregla `blueprint/business-rules-index.json` en la plantilla (hoy viaja con 97 reglas de
   este repo apuntando a ficheros que no se copian). Es la misma clase de artefacto que miente, pero
   es otro dominio (reglas de negocio, específicas de cada app) y otro change.
 - **No** se añade el job de CI que ensambla y construye un scaffold: eso es
@@ -48,7 +48,7 @@ change cierra el hueco añadiendo la tercera, no inventando un mecanismo nuevo.
 
 ### D1 — El catálogo HR viaja verbatim, con su índice ya generado
 
-Se copian los 9 ficheros `cliter/harness-rules/*.md` y `cliter/harness-rules-index.json` tal cual,
+Se copian los 9 ficheros `blueprint/harness-rules/*.md` y `blueprint/harness-rules-index.json` tal cual,
 sin transformación.
 
 *Alternativa considerada:* copiar solo los `.md` y dejar que el consumidor genere el índice
@@ -66,7 +66,7 @@ vía `catalyst add`.
 
 ### D2 — La normalización del `generatedAt` extiende la función que ya existe
 
-`normalizeGeneratedTimestamps()` ya normaliza un JSON (`cliter/business-rules-index.json`) y dos
+`normalizeGeneratedTimestamps()` ya normaliza un JSON (`blueprint/business-rules-index.json`) y dos
 `INDEX.md` en un bucle. Se le añade el segundo JSON, no una función nueva: la razón de ser es
 idéntica y ya está documentada en su comentario de cabecera (el drift check compara directorios, no
 líneas, así que filtrar el timestamp fuera del diff no es una opción — hay que normalizarlo al
@@ -84,7 +84,7 @@ era compensar la ausencia deja de tener razón de ser; se borra junto a su llama
 vez de dejarla vacía o parcial.
 
 El bloque de barrel-lint merece una comprobación explícita porque es el más agresivo: no está gateado
-tras una ruta `cliter/`, corre sobre cualquier `.ts` staged bajo `backend/src/` o
+tras una ruta `blueprint/`, corre sobre cualquier `.ts` staged bajo `backend/src/` o
 `frontend/src/app/domains/admin/apps/`. En un scaffold ambos árboles existen, y las semánticas de
 salida de `hr:lint-barrels` solo son bloqueantes para HR-BARRELS-002 (los ficheros generados se
 reportan aparte y nunca fallan la corrida, per `barrels-lint-guard`). Aun así, la tarea de
@@ -205,7 +205,7 @@ cuando ampliar un glob basta.
 ## Risks / Trade-offs
 
 - **El bloque de barrel-lint aborta commits legítimos en el consumidor** (no está gateado tras una
-  ruta `cliter/`, corre sobre cualquier `.ts` staged) → verificación empírica en un scaffold real
+  ruta `blueprint/`, corre sobre cualquier `.ts` staged) → verificación empírica en un scaffold real
   antes de cerrar el change; sus semánticas de salida solo son bloqueantes para HR-BARRELS-002 y los
   ficheros generados se reportan sin fallar.
 - **El diff del espejo regenerado (≈30 ficheros nuevos) enmascara un cambio real del packager** →
@@ -230,6 +230,6 @@ el espejo desde el packager anterior — el espejo es reproducible por definici�
 ## Open Questions
 
 - ¿Conviene que la guarda de la tercera superficie cubra también los `docs/**` emitidos (donde el
-  `INDEX.md` enlaza a `../../cliter/harness-rules/*.md`)? Con este change esos enlaces resuelven, así
+  `INDEX.md` enlaza a `../../blueprint/harness-rules/*.md`)? Con este change esos enlaces resuelven, así
   que la guarda no encontraría nada hoy; queda anotado como posible cuarta superficie si el patrón
   vuelve a aparecer, en vez de añadir maquinaria sin caso de uso presente.

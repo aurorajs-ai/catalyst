@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition.module.yaml
  */
 // 1 - export DTOs
 export { AutomationReorderRulesEngineDefinitionDto } from './dto/automation-reorder-rules-engine-definition.dto.js';

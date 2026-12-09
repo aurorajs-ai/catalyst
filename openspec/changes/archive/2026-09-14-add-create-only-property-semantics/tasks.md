@@ -59,7 +59,7 @@
 
 ## 5. This repository's schemas and emitted keys (no regeneration — design D11)
 
-- [x] 5.1 Rename the 33 `readonly:` occurrences to `readOnly:` across `cliter/**/*.aurora.yaml`. Verify with `grep -rn 'readonly:' cliter --include='*.aurora.yaml'` returning zero hits and `grep -rc 'readOnly:' ... | awk` summing to 33.
+- [x] 5.1 Rename the 33 `readonly:` occurrences to `readOnly:` across `blueprint/**/*.aurora.yaml`. Verify with `grep -rn 'readonly:' blueprint --include='*.aurora.yaml'` returning zero hits and `grep -rc 'readOnly:' ... | awk` summing to 33.
 - [x] 5.2 Rename the `readonly:` key in place in the 7 generated `*.field-schema.ts` files that carry it (`production-planning/production-order-header`, `production-planning/production-order-position`, `biller/charge`, `biller/billing-run`, `biller/billing-run-stage`, `biller/invoice`, `iam/account`). Verify with `grep -rn 'readonly:' backend/src --include='*.field-schema.ts'` returning zero hits, and that the backend still boots (`pnpm --filter <backend> build` or the app e2e probe). Do NOT regenerate any module.
 - [x] 5.3 Confirm no module was regenerated: `git status` shows changes ONLY in the 7 `*.field-schema.ts` files under `backend/src`, and no `.origin` file was created. Verify and state the file list in the PR body.
 

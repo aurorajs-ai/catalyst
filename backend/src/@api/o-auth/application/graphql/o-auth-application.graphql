@@ -1,5 +1,5 @@
 # @aurora-catalyst-generated
-# @source cliter/o-auth/application.aurora.yaml
+# @source blueprint/o-auth/application.module.yaml
 enum OAuthApplicationTokenEndpointAuthMethodEnum {
   NONE
   CLIENT_SECRET_BASIC
@@ -31,10 +31,6 @@ type OAuthApplication {
   """
   secret: GraphQLString
   """
-  Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.
-  """
-  isMaster: GraphQLBoolean!
-  """
   Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.
   """
   clients: [OAuthClient]
@@ -58,7 +54,6 @@ input OAuthCreateApplicationInput {
   name: GraphQLString!
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum!
   secret: GraphQLString
-  isMaster: GraphQLBoolean!
   clientIds: [ID!]
 }
 
@@ -68,7 +63,6 @@ input OAuthUpdateApplicationByIdInput {
   name: GraphQLString
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum
   secret: GraphQLString
-  isMaster: GraphQLBoolean
   clientIds: [ID!]
 }
 
@@ -78,7 +72,6 @@ input OAuthUpdateApplicationsInput {
   name: GraphQLString
   tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum
   secret: GraphQLString
-  isMaster: GraphQLBoolean
   clientIds: [ID!]
 }
 type Query {

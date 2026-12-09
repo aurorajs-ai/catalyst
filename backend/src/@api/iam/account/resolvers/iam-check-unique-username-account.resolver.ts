@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamCheckUniqueUsernameAccountHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';

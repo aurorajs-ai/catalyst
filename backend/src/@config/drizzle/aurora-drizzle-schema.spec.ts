@@ -19,7 +19,7 @@
 // ONE deliberate exception, added after looking: regenerating `hub/app`
 // (task 7.3) added `hubApp.accounts`, taking the inventory from 16 entries to
 // 17 across the same 13 tables. It is not drift — it is the silent-column
-// runtime failure T-4.1 measured. It was declared in `cliter/**` with no entry
+// runtime failure T-4.1 measured. It was declared in `blueprint/**` with no entry
 // here, no human ever hand-wrote it, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
 // caught it — exactly as intended.
@@ -36,10 +36,6 @@ import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { lacremSchema } from '@app/lacrem/lacrem.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
-import {
-  productionPlanningRelations,
-  productionPlanningSchema,
-} from '@app/production-planning/production-planning.relations.js';
 import { queueManagerSchema } from '@app/queue-manager/queue-manager.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations.js';
@@ -49,7 +45,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **24 tables, 35
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **21 tables, 35
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -130,6 +126,7 @@ const CROSS_BC_INVENTORY: {
     crossBc: [
       { label: 'fiscalPosition', targetKey: 'fiscalPosition' },
       { label: 'state', targetKey: 'automationStateMachineState' },
+      { label: 'erpStatus', targetKey: 'automationStateMachineState' },
       { label: 'stateHistories', targetKey: 'automationStateMachineHistory' },
     ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceHeader,
@@ -141,27 +138,13 @@ const CROSS_BC_INVENTORY: {
     tableKey: 'businessPartnerPortalSupplierDocument',
   },
   {
-    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPositionEvent,
-    tableKey: 'productionPlanningProductionOrderPositionEvent',
-  },
-  {
-    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningAccountProductionOrderPosition,
-    tableKey: 'productionPlanningAccountProductionOrderPosition',
-  },
-  {
-    crossBc: [{ label: 'accounts', targetKey: 'iamAccount' }],
-    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
-    tableKey: 'productionPlanningProductionOrderPosition',
-  },
-  {
     crossBc: [
       { label: 'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' },
       { label: 'administrativeAreaLevel2', targetKey: 'commonAdministrativeAreaLevel2' },
       { label: 'administrativeAreaLevel3', targetKey: 'commonAdministrativeAreaLevel3' },
       { label: 'country', targetKey: 'commonCountry' },
       { label: 'mailbox', targetKey: 'toolsMailbox' },
+      { label: 'archiveFileStorage', targetKey: 'toolsFileStorage' },
     ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
@@ -228,7 +211,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     lacremSchema,
     sapIntegrationSchema,
     businessPartnerPortalSchema,
-    productionPlanningSchema,
     fixtureSchema,
     fiscalSchema,
     automationSchema,
@@ -273,7 +255,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // reportingReportFavorite.account (previously pinned by two separate,
   // ad-hoc tests — folded in here so there is ONE canonical inventory,
   // `CROSS_BC_INVENTORY` above, instead of two sources of truth that could
-  // drift apart). Each one is declared in its aggregate's `*.aurora.yaml`
+  // drift apart). Each one is declared in its aggregate's `*.module.yaml`
   // AND exposed by the generated GraphQL type, so any `relations: { <field>:
   // true }` read (e.g. the frontend detail views) crashes
   // `assertKnownRelations` with "Unknown relation" without its entry.
@@ -329,12 +311,17 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `automationStateMachineHistory.account` and `businessPartnerPortalPurchaseInvoiceTrace.account`
   // -> `iamAccount` (T-242, the author of a timeline row; no foreign key). 35 -> 36 across the same
   // 24 tables adds `businessPartnerPortalLegalEntity.mailbox -> toolsMailbox` (the catalog mailbox
-  // the legal entity reads, with a real foreign key). The count is pinned so a
+  // the legal entity reads, with a real foreign key). 36 -> 37 across the same 24 tables adds
+  // `businessPartnerPortalLegalEntity.archiveFileStorage -> toolsFileStorage` (the file storage the
+  // invoice archive writes to, with a real foreign key). 37 -> 38 across the same 24 tables adds
+  // `businessPartnerPortalPurchaseInvoiceHeader.erpStatus -> automationStateMachineState` (T-369,
+  // the accounting state reported by the ERP). 38 -> 35 across 24 -> 21 tables removes the three
+  // `productionPlanning*` entries when that bounded context left the monorepo. The count is pinned so a
   // FURTHER change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 36 across 24 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(24);
+  it('pins the TOTAL cross-BC entry count at 35 across 21 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(21);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(36);
+    expect(totalEntries).toBe(35);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

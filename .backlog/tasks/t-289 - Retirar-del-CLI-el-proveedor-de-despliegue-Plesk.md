@@ -26,7 +26,7 @@ Problema: el CLI sigue aceptando `deployment.provider: plesk` y mantiene todo su
 Evidencia: decisión del propietario en T-160.2 («Plesk descartado») y en T-160 («ese destino se retira»). `packages/cli/src/deploy/domain/deployment-resolver.ts:21` acepta todavía `['plesk', 'coolify']`; 50 ficheros fuera del archivo nombran Plesk (medido el 2026-10-18 con `rg -l -i plesk`). La entrega 1 de T-160 lo mantuvo a propósito («keep Plesk working»).
 Hecho cuando: el CLI solo acepta `coolify`, y no queda código, plantilla, documentación ni test del camino de Plesk.
 
-Fuera de alcance: el campo de Plesk del BC `hub` (`hub-app.dto.ts`, `cliter/hub/app.aurora.yaml`), que es un dato de producto y no el proveedor del CLI.
+Fuera de alcance: el campo de Plesk del BC `hub` (`hub-app.dto.ts`, `blueprint/hub/app.aurora.yaml`), que es un dato de producto y no el proveedor del CLI.
 
 Test command: pnpm cli:test
 <!-- SECTION:DESCRIPTION:END -->

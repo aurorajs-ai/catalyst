@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/iam/tenant-account.module.yaml
+ */
+import {
+  IamCreateTenantAccountInput,
+  IamTenantAccount,
+  IamUpdateTenantAccountByIdInput,
+  IamUpdateTenantsAccountsInput,
+} from '@api/graphql.js';
+import { iamTenantAccountTable } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamDrizzleTenantAccountRepository extends DrizzleCatalystRepository<
+  typeof iamTenantAccountTable.$inferSelect,
+  IamTenantAccount,
+  IamCreateTenantAccountInput,
+  IamUpdateTenantAccountByIdInput,
+  IamUpdateTenantsAccountsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = iamTenantAccountTable;
+    this.queryKey = 'iamTenantAccount';
+    this.aggregateName = 'IamTenantAccount';
+  }
+}

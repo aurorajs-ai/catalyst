@@ -4,11 +4,11 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 1. Schema (YAML → generate → migrate)
 
-- [x] 1.1 Edit `cliter/o-auth/access-token.aurora.yaml`: remove `token`, `name`, `deletedAt`; update `description`s; verify with `catalyst-schema` review (no `token` property, `rowId` kept)
-- [x] 1.2 Edit `cliter/o-auth/refresh-token.aurora.yaml`: remove `token`, `deletedAt`; add `tokenHash` (`char`, `length: 64`, `index: unique`, not null) and `familyId` (`id`, `index: index`, not null) with WHY descriptions; verify generated index names ≤ 63 chars
-- [x] 1.3 Edit `cliter/o-auth/credential.aurora.yaml`: remove `deletedAt`
-- [x] 1.4 Create `cliter/o-auth/session.aurora.yaml` (`OAuthSession`: `id`, `accountId` indexed, `isRevoked` default false, `expiresAt`, `createdAt`, `updatedAt`; every operation in `excludedOperations`; module description); verify the YAML validates against the schema
-- [x] 1.5 Edit `cliter/iam/user.aurora.yaml`: add `failedLoginAttempts` (`int`, `defaultValue: 0`, not null, `readOnly: true`) and `lockedUntil` (`dateTime`, nullable, `readOnly: true`) with WHY descriptions
+- [x] 1.1 Edit `blueprint/o-auth/access-token.aurora.yaml`: remove `token`, `name`, `deletedAt`; update `description`s; verify with `catalyst-schema` review (no `token` property, `rowId` kept)
+- [x] 1.2 Edit `blueprint/o-auth/refresh-token.aurora.yaml`: remove `token`, `deletedAt`; add `tokenHash` (`char`, `length: 64`, `index: unique`, not null) and `familyId` (`id`, `index: index`, not null) with WHY descriptions; verify generated index names ≤ 63 chars
+- [x] 1.3 Edit `blueprint/o-auth/credential.aurora.yaml`: remove `deletedAt`
+- [x] 1.4 Create `blueprint/o-auth/session.aurora.yaml` (`OAuthSession`: `id`, `accountId` indexed, `isRevoked` default false, `expiresAt`, `createdAt`, `updatedAt`; every operation in `excludedOperations`; module description); verify the YAML validates against the schema
+- [x] 1.5 Edit `blueprint/iam/user.aurora.yaml`: add `failedLoginAttempts` (`int`, `defaultValue: 0`, not null, `readOnly: true`) and `lockedUntil` (`dateTime`, nullable, `readOnly: true`) with WHY descriptions
 - [x] 1.6 `pnpm cli:build`, then `catalyst generate back module --name=<bc>/<module> --force` for `o-auth/access-token`, `o-auth/refresh-token`, `o-auth/credential`, `o-auth/session`, `iam/user`; front `--force` for `o-auth/access-token`, `o-auth/refresh-token`, `iam/user`; verify `catalyst origin list` is empty after 1.7
 - [x] 1.7 Reconcile every `.origin` file one by one (`catalyst origin diff <path>`, relevance first, never a directory accept); revert unrelated hunks in `o-auth.seed.ts`, `*.navigation.ts`, `*-icons.providers.ts` (no `session` permissions or nav entry); verify `git status` shows only change-related files and the backend compiles (`pnpm --filter aurora-back build`)
 - [x] 1.8 Verify `OAuthSession` is registered in `backend/src/@config/drizzle/aurora-field-schemas.ts` and update the count in `aurora-field-schemas.spec.ts`; run that spec green
@@ -105,7 +105,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 12. Documentation and rules
 
-- [x] 12.1 Update `cliter/o-auth/CONTEXT.md` (session module, token storage, revocation model, claim set) and `cliter/hub/CONTEXT.md` (satellite `aud`, issuer); verify no statement contradicts the specs (present state only)
+- [x] 12.1 Update `blueprint/o-auth/CONTEXT.md` (session module, token storage, revocation model, claim set) and `blueprint/hub/CONTEXT.md` (satellite `aud`, issuer); verify no statement contradicts the specs (present state only)
 - [x] 12.2 Update `backend/README.md` (auth section: claims, env vars, Origin rule); verify links resolve
 - [ ] 12.3 (Optional) Add `@rule` JSDoc citations once the new rule ids exist (after promote)
 

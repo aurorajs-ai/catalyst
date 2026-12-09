@@ -305,7 +305,7 @@ describe('the specifier resolver', () => {
   });
 
   it('returns null for a directory with no index file', () => {
-    assert.equal(resolveRelativeSpecifier(inCopiedCli, '../../cliter/harness-rules'), null);
+    assert.equal(resolveRelativeSpecifier(inCopiedCli, '../../blueprint/harness-rules'), null);
   });
 
   it('returns null for a specifier nothing backs', () => {

@@ -25,7 +25,7 @@ shapes the approach, measured on this branch:
   `@app` create services too; `updateById` / `deleteById` have no `@api`/`@app` pattern entry, so
   excluding them only reaches the `ui` layer. The `@api` by-id controllers/resolvers and the create
   DTO are removed with `excludedFiles`, which also drops their SDL mutations. Precedent:
-  `cliter/automation/rules-engine-rule.aurora.yaml:132-154`.
+  `blueprint/automation/rules-engine-rule.aurora.yaml:132-154`.
 - The frontend GraphQL codegen validates every `*.graphql.ts` document against the backend SDL
   (`frontend/codegen.ts`), so the generated child modules' documents must lose the removed
   mutations or `pnpm front:graphql:types` fails.

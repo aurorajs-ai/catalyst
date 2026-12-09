@@ -83,7 +83,7 @@ repos. The commands below are the prescription, not an in-session checklist.
 - [x] 8.1 Regenerated iam/permission iteratively during apply. After several fixes (filter relaxation for FK ids, validators required for `nullable: false` ids, Options naming via `getRelationshipSingularName` helper, effect-based hydration with `reset(init)`, `[itemToString]` for trigger labels), the dropdown renders, populates, and persists correctly.
 - [x] 8.2 Dialog edit flow validated end-to-end on iam/permission: dialog opens with row hydrated, edit + save closes dialog and refreshes the list (validated through the iterative apply reports).
 - [ ] 8.3 Multi-select (M:N) end-to-end verification — pending. `iam/permission.roles` is M:N but the multi-selection persistence flow has not been exercised explicitly yet.
-- [ ] 8.4 `async-search-select`, `grid-select-element`, `grid-select-multiple-elements` end-to-end — pending. No YAML in `cliter/` declares these types yet; verification deferred until a real module adopts one.
+- [ ] 8.4 `async-search-select`, `grid-select-element`, `grid-select-multiple-elements` end-to-end — pending. No YAML in `blueprint/` declares these types yet; verification deferred until a real module adopts one.
 - [ ] 8.5 Zero-regression diff for default-mode modules — pending. Templates branch on `hasRelational`; modules without relational `webComponent.type` should produce the same output as pre-SPEC-09. Spot-checked during apply, not exhaustively diffed.
 
 These remaining smoke tests do NOT block archive — they are post-landing validation owned by the user. SPEC-09 delivers the full mechanic; 8.3-8.5 are additional coverage that lands when real YAMLs adopt those `webComponent.type` values.

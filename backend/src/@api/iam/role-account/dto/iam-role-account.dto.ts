@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/role-account.aurora.yaml
+ * @source blueprint/iam/role-account.module.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { IamRoleDto } from '@api/iam/role/index.js';

@@ -4,6 +4,7 @@ import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  acceptReviewPurchaseInvoiceHeaderMutation,
   findByIdQuery,
   forceDuplicatePurchaseInvoiceHeaderMutation,
   previewPurchaseInvoiceHeaderQuery,
@@ -12,8 +13,10 @@ import {
   savePurchaseInvoiceHeaderMutation,
 } from './purchase-invoice-header.graphql';
 import {
+  acceptReviewPurchaseInvoice,
   forceDuplicatePurchaseInvoice,
   previewPurchaseInvoiceReview,
+  readBillingAddressesOfSupplier,
   readPurchaseInvoiceForReview,
   readPurchaseTaxCatalog,
   readSupplierDocumentFileUrl,
@@ -152,6 +155,24 @@ describe('purchase-invoice-review.fetcher', () => {
     });
   });
 
+  describe('readBillingAddressesOfSupplier', () => {
+    it('asks for the active billing addresses of the supplier, in row id order', async () => {
+      const addresses = [{ rowId: 1, countryId: 'country-it', isPrimary: true }];
+      query.mockReturnValue(of({ data: { objects: addresses } }));
+
+      const result = await firstValueFrom(inContext(() => readBillingAddressesOfSupplier('bp-1')));
+
+      expect(result).toBe(addresses);
+      const { variables } = query.mock.calls[0][0];
+      expect(variables.query.where).toEqual({
+        businessPartnerId: { eq: 'bp-1' },
+        type: { eq: 'BILLING' },
+        isActive: { eq: true },
+      });
+      expect(variables.query.order).toEqual([{ field: 'rowId', dir: 'asc' }]);
+    });
+  });
+
   describe('readPurchaseTaxCatalog', () => {
     it('asks for the active purchase taxes of the country', async () => {
       const taxes = [{ id: 'tax-21', name: 'VAT', percentage: 21 }];
@@ -208,6 +229,12 @@ describe('purchase-invoice-review.fetcher', () => {
       field: 'businessPartnerPortalForceDuplicatePurchaseInvoiceHeader',
     },
     {
+      name: 'acceptReviewPurchaseInvoice',
+      run: acceptReviewPurchaseInvoice,
+      mutation: acceptReviewPurchaseInvoiceHeaderMutation,
+      field: 'businessPartnerPortalAcceptReviewPurchaseInvoiceHeader',
+    },
+    {
       name: 'releaseHoldPurchaseInvoice',
       run: releaseHoldPurchaseInvoice,
       mutation: releaseHoldPurchaseInvoiceHeaderMutation,
@@ -233,13 +260,14 @@ describe('purchase-invoice-review.fetcher', () => {
     });
   });
 
-  it('uses three different mutations, one per flow action', () => {
+  it('uses four different mutations, one per flow action', () => {
     expect(
       new Set([
         reprocessPurchaseInvoiceHeaderMutation,
         forceDuplicatePurchaseInvoiceHeaderMutation,
+        acceptReviewPurchaseInvoiceHeaderMutation,
         releaseHoldPurchaseInvoiceHeaderMutation,
       ]).size,
-    ).toBe(3);
+    ).toBe(4);
   });
 });

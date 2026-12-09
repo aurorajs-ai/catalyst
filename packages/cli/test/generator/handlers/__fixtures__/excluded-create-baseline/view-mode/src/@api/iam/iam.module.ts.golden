@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam
+* @source blueprint/iam
 */
 import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';

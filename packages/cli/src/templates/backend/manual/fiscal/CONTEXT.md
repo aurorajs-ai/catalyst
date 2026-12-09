@@ -16,12 +16,11 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 
 **Qué NO pertenece a este BC:**
 
-- Las facturas y sus líneas de impuesto (viven en `business-partner-portal` y en cualquier otro BC que
-  las consuma).
+- Las facturas y sus líneas de impuesto (viven en el BC que las consuma).
 - Cualquier lógica de matching automático entre lo leído de una factura y una fila del catálogo
-  (T-148 la implementará en su propio BC, llamando al catálogo a través de un puerto).
-- Cualquier campo de deducibilidad: la factura de proveedor no declara si un impuesto es deducible,
-  eso lo decide la contabilización en SAP. Desviación deliberada respecto al PRD F6/F10 original.
+  (vive en el BC consumidor, que llama al catálogo a través de un puerto).
+- Cualquier campo de deducibilidad: una factura de compra no declara si un impuesto es deducible,
+  eso lo decide la contabilización en SAP. Decisión deliberada del propietario.
 
 ## Modules
 
@@ -30,7 +29,7 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 | `tax-group`   | FiscalTaxGroup     | Catálogo maestro de grupos de impuestos (IVA, IVA_RE, IGIC, IPSI, IRPF, OTHER...). Cada impuesto pertenece a exactamente un grupo; el grupo organiza el selector de impuestos de una línea de factura en secciones.       |
 | `tax`         | FiscalTax          | Catálogo de los impuestos que la empresa contabiliza en SAP, cada uno mapeado a su código SAP mediante `externalId`. NO es un registro legal de tipos impositivos por país: refleja los códigos ya configurados en SAP. Territorio opcional (`administrativeAreaLevel1Id`) para impuestos que solo aplican en parte de un país y comparten código ISO con la península (IGIC en Canarias, IPSI en Ceuta y Melilla, IVA regional de Madeira y Azores); vacío significa "todo el país". Sin campo de deducibilidad (ver arriba). |
 | `position`    | FiscalPosition     | Catálogo maestro de posiciones fiscales: la relación fiscal entre la empresa y la otra parte de una factura (empresa nacional, empresa intracomunitaria, empresa extracomunitaria, inversión del sujeto pasivo, profesional con retención...). Decide el tratamiento fiscal de la factura. |
-| `tax-position`| FiscalTaxPosition  | Pivot m2m entre `tax` y `position`: las posiciones fiscales para las que cada impuesto es elegible. Declarado como campo `positions` en `tax.aurora.yaml`, siguiendo el canon de `iam/role.aurora.yaml`.                  |
+| `tax-position`| FiscalTaxPosition  | Pivot m2m entre `tax` y `position`: las posiciones fiscales para las que cada impuesto es elegible. Declarado como campo `positions` en `tax.module.yaml`, siguiendo el canon de `iam/role.module.yaml`.                  |
 
 ## Dependencies
 
@@ -44,21 +43,16 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
   excepciones E1/E2: import solo de `common`'s `domain/`, relación en `crossBcRelations`), no una
   dependencia de comportamiento.
 
-### Used by (consumidores planeados)
+### Used by
 
-- **T-125** (business-partner-portal, cabecera de factura → posición fiscal): la cabecera referenciará
-  `fiscal/position` para clasificar la operación de la factura.
-- **business-partner-portal/purchase-invoice-position-tax** (tabla hija de impuestos por línea de factura):
-  `taxId` referencia `fiscal/tax` con FK nullable y `avoidConstraint: true`.
-- **T-127** (desglose de impuestos): el desglose de impuestos de una factura referenciará `fiscal/tax`
-  con FK nullable.
-- **T-148** (reglas de matching): un BC futuro de reglas de matching LLAMARÁ al catálogo — no una
-  relación de persistencia sino una dependencia de comportamiento — por lo que necesita un puerto
-  propio bajo `@bridges/fiscal/` (HR-BRIDGES-002), nunca un import directo de `@app/fiscal`.
-- **T-210** (posición fiscal de compras por defecto del socio comercial): `business-partner-portal`
-  declarará una relación hacia `fiscal/position`.
-- **T-211** (validaciones fiscales de la sociedad): `business-partner-portal/legal-entity` consumirá
-  el catálogo para validar su configuración fiscal.
+Fiscal es un BC aguas arriba y genérico: no conoce a sus consumidores. Un BC consumidor se acopla al
+catálogo de dos maneras:
+
+- **Persistencia**: una relación hacia `fiscal/tax` o `fiscal/position` con FK nullable y
+  `avoidConstraint: true`, declarada en el YAML del consumidor (HR-BRIDGES-002).
+- **Comportamiento**: si el consumidor necesita LLAMAR al catálogo (p. ej. para casar un impuesto leído
+  con una fila), necesita un puerto propio bajo `@bridges/fiscal/`, nunca un import directo de
+  `@app/fiscal`.
 
 ## Technical Notes
 
@@ -147,14 +141,14 @@ confirme el tipo exacto — sembrarlos con un valor adivinado sería peor que no
 
 - OSS (ventas UE a consumidor final), importación de bienes con DUA, intracomunitario sin VIES, y el
   desglose de intracomunitario en bienes/servicios quedan fuera de este catálogo por decisión de
-  producto (T-158), no por limitación técnica del seeder.
+  producto, no por limitación técnica del seeder.
 
 **Excepción de porcentaje duplicado documentada:** en Canarias, el tipo cero de IGIC (0%,
 `STANDARD_VAT`) y el IGIC exento (0%, `EXEMPT_VAT`) comparten país, territorio, sentido y porcentaje
 para las mismas posiciones fiscales — es el ÚNICO caso aceptado; cualquier otra coincidencia de
 (país, territorio, sentido, porcentaje) para una misma posición fiscal es un defecto del seed, no un
 caso válido. `PASS_THROUGH` queda fuera de esa comprobación por construcción: la propia descripción
-de `category` en `tax.aurora.yaml` dice que el suplido queda "fuera de la base imponible", así que no
+de `category` en `tax.module.yaml` dice que el suplido queda "fuera de la base imponible", así que no
 compite por porcentaje con un tipo real.
 
 **Resolución de país/territorio:** el seeder resuelve `countryId` por `iso3166Alpha2` (ES, PT, IT) y
@@ -175,5 +169,5 @@ global.
 ## Por qué es un BC propio
 
 El catálogo fiscal tiene lenguaje, dueño y ritmo de cambio propios: cambia con la normativa y con la
-configuración de impuestos de SAP, no con el flujo de las facturas. Por eso vive fuera de
-`business-partner-portal`, que solo lo referencia.
+configuración de impuestos de SAP, no con el flujo de las facturas. Por eso es un BC
+propio, que los demás solo referencian.

@@ -94,7 +94,7 @@ export interface SupplierDocumentUploadResult {
                 aria-required="true"
                 [(value)]="legalEntityId"
                 [inputId]="'uploadLegalEntityId'"
-                [options]="legalEntityOptions() | toOptions: '{name}'"
+                [options]="legalEntityOptions() | toOptions: '{tin} - {name}'"
                 [placeholder]="t('Select')"
                 [emptyMessage]="t('NoResults')"
               />

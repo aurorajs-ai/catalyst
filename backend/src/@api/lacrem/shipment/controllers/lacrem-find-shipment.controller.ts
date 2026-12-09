@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 import { LacremShipmentDto } from '@api/lacrem/shipment/index.js';
 import { LacremFindShipmentHandler } from '@app/lacrem/shipment/index.js';

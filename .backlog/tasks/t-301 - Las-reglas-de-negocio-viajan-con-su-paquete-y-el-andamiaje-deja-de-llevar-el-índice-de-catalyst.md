@@ -41,8 +41,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El andamiaje que generan `catalyst new` y `catalyst upgrade` no contiene `cliter/business-rules-index.json` ni `docs/business-rules/INDEX.md`
-- [x] #2 `catalyst add <paquete>` copia a `cliter/<bc>/business-rules/` los `.md` de reglas de los contextos del paquete
+- [x] #1 El andamiaje que generan `catalyst new` y `catalyst upgrade` no contiene `blueprint/business-rules-index.json` ni `docs/business-rules/INDEX.md`
+- [x] #2 `catalyst add <paquete>` copia a `blueprint/<bc>/business-rules/` los `.md` de reglas de los contextos del paquete
 - [x] #3 `catalyst add <paquete>` regenera el índice de reglas del proyecto a partir de los `.md` en disco
 - [x] #4 `catalyst upgrade` no crea, cambia ni borra ficheros de reglas de negocio una vez aplicado el cambio
 - [x] #5 La adaptación de `tradichem-pp-aurora` queda fuera del alcance: es manual

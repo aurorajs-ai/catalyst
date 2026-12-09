@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application.aurora.yaml
+ * @source blueprint/o-auth/application.module.yaml
  */
 import { OAuthApplicationTokenEndpointAuthMethodEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
@@ -40,13 +40,6 @@ export class OAuthUpdateApplicationByIdDto {
       'Application secret used for authentication by a CLIENT_SECRET_BASIC application; absent (null) for a NONE application. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically.',
   })
   secret?: string;
-
-  @ApiProperty({
-    type: Boolean,
-    description:
-      'Indicates whether this is a master application with elevated privileges. Master applications typically have access to all scopes and bypass certain restrictions.',
-  })
-  isMaster?: boolean;
 
   @ApiProperty({
     type: [String],

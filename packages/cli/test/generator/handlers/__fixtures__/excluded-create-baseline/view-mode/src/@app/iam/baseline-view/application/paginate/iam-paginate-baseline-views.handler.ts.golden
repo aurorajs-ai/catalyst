@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { Pagination } from '@api/graphql.js';
 import { IamPaginateBaselineViewsService } from '@app/iam/baseline-view/application/paginate/iam-paginate-baseline-views.service.js';

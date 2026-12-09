@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/account.aurora.yaml
+ * @source blueprint/iam/account.module.yaml
  */
 import { IamAccount, IamTwoFactorEnrollment } from '@api/graphql.js';
 import { iamTwoFactorError } from '@app/iam/shared/index.js';

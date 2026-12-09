@@ -50,7 +50,7 @@ Current resolution touchpoints (grounded):
 
 ### D1 — Store the association as `entity_types: varchar[]` on the group (category-1 value array)
 
-New field on `cliter/tools/custom-field-group.aurora.yaml`:
+New field on `blueprint/tools/custom-field-group.aurora.yaml`:
 
 ```yaml
 - name: entityTypes
@@ -161,7 +161,7 @@ group↔entity association itself. The fix applies the same principle one level 
 (`ToolsCustomFieldEntity`), not a hand-curated config blob.
 
 **New model.** A dedicated, standard, generated module —
-`cliter/tools/custom-field-entity.aurora.yaml` (`id`, `rowId`, `entityType` varchar(128) unique
+`blueprint/tools/custom-field-entity.aurora.yaml` (`id`, `rowId`, `entityType` varchar(128) unique
 not null, `label` varchar(128) nullable, `isActive` boolean default true, timestamps) — replaces
 the key-value entry. It is a full module (back + front) with its own admin table, deliberately:
 the user wants the registry to be inspectable/manageable as a first-class screen, not a hidden
@@ -265,7 +265,7 @@ the associations.
 
 ### D7 — Retirement scope (grounded inventory)
 
-Delete: `cliter/tools/custom-field-group-entity.aurora.yaml` + its `.locks/{back,front}` files;
+Delete: `blueprint/tools/custom-field-group-entity.aurora.yaml` + its `.locks/{back,front}` files;
 `@app/tools/custom-field-group-entity/` and `@api/tools/custom-field-group-entity/` trees;
 `frontend/.../tools/custom-field-group-entity/` tree. Edit (deregister/clean): `@app/tools/index.ts`,
 `@app/tools/tools.relations.ts`, `@api/tools/tools.module.ts`, `@app/tools/tools.seed.ts` (remove

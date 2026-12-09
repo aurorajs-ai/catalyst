@@ -1,0 +1,22 @@
+route: /iam/account
+steps:
+  - click: { role: link, name: New Account }
+  - select: { label: Type, option: User }
+  - fill: { label: Email, value: demo.video@example.com }
+  - fill: { label: Name, value: Demo }
+  - fill: { label: Surname, value: Demonstration account }
+  - fill: { label: Username, value: demo.video }
+  - fill: { label: Password, value: Demo.Video2026 }
+  - fill: { label: Repeat password, value: Demo.Video2026 }
+  - click: { role: button, name: Create }
+  - expect: { role: cell, name: demo.video@example.com }
+  - fill: { role: textbox, name: Filter by all columns..., value: demo.video }
+  - click: { role: button, name: Open menu }
+  - click: { role: menuitem, name: Edit }
+  - fill: { label: Surname, value: Demonstration account edited }
+  - click: { role: button, name: Save }
+  - expect: { role: cell, name: demo.video@example.com }
+  - fill: { role: textbox, name: Filter by all columns..., value: demo.video }
+  - click: { role: button, name: Open menu }
+  - click: { role: menuitem, name: Delete }
+  - click: { role: button, name: Delete }

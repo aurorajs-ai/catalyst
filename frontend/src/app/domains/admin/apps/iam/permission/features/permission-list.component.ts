@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,8 +25,11 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -37,6 +42,8 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
@@ -51,6 +58,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -70,7 +78,10 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       [class]="containerClass()"
     >
       @if (mode() === 'standalone') {
-        <div class="mb-2 flex items-center justify-between">
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="iam.permission.header"
+        >
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideShield"
@@ -83,15 +94,27 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
             size="sm"
+            data-tour="iam.permission.main-action"
             (click)="onNew()"
           >
             <ng-icon
@@ -104,9 +127,14 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
           </button>
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="iam.permission.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -121,9 +149,10 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('iam.permission.NoPermissionsFound')"
         [surface]="surface()"
+        data-tour="iam.permission.table"
       />
 
       <!-- Pagination -->
@@ -133,6 +162,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -169,6 +199,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="iam.permission.save"
                 form="permission-form-embed"
                 hlmBtn
               >
@@ -201,6 +232,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
                 [disabled]="
                   form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
+                data-tour="iam.permission.save"
                 form="permission-form"
                 hlmBtn
               >
@@ -259,13 +291,20 @@ export default class PermissionListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  // Embed and standalone render different columns, so each keeps its own stored layout.
+  protected readonly tableId = computed(() =>
+    this.mode() === 'embed' ? 'iam.permission.embed' : 'iam.permission.list',
+  );
   private readonly dataResolved =
     this.mode() === 'embed'
       ? null
-      : (this.route.snapshot.data['pagination'] as {
-          pagination: DataTableData<IamPermission>;
-          boundedContextOptions: IamBoundedContext[];
-        });
+      : (this.route.snapshot.data['pagination'] as
+          | {
+              pagination: DataTableData<IamPermission> | undefined;
+              workingState: ResolvedWorkingState;
+              boundedContextOptions: IamBoundedContext[];
+            }
+          | undefined);
   readonly permissionToDelete = signal<IamPermission | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -313,6 +352,18 @@ export default class PermissionListComponent implements OnInit {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly boundedContextFilterSource = useRelationFilterSource<IamBoundedContext>({
+    listConfig: BOUNDED_CONTEXT_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getBoundedContextStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'boundedContext.name': this.boundedContextFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
   readonly shell = useAggregateShell<IamPermission>({
@@ -324,6 +375,7 @@ export default class PermissionListComponent implements OnInit {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     constraint: () => {
       const pf = this.parentFilter();
       // Bare scalar equality is not valid DSL: the whitelist validator requires
@@ -331,6 +383,17 @@ export default class PermissionListComponent implements OnInit {
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
     relations: () => this.relations,
+  });
+
+  // The route owns the URL only in standalone mode: signal inputs are not set yet in a field
+  // initializer, so the gate is evaluated inside the binding effects.
+  protected readonly urlState = useUrlWorkingState({
+    tableId: 'iam.permission.list',
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => this.mode() === 'standalone',
   });
 
   constructor() {

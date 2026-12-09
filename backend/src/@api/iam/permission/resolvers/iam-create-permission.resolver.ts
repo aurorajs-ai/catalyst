@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/permission.aurora.yaml
+ * @source blueprint/iam/permission.module.yaml
  */
 import { IamAccount, IamCreatePermissionInput, IamPermission } from '@api/graphql.js';
 import { IamCreatePermissionHandler } from '@app/iam/permission/index.js';

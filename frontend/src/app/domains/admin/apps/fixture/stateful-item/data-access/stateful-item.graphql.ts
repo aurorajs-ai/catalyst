@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fixture/stateful-item.aurora.yaml
+ * @source blueprint/fixture/stateful-item.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
@@ -37,7 +37,8 @@ export const fixtureStatefulItemFields: TypedDocumentNode<
       id
       rowId
       code
-      name
+      nameI18n
+      translatedLocales
       color
       isInitial
       isMinimum

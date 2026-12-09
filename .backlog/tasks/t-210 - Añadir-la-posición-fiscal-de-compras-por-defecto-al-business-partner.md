@@ -32,7 +32,7 @@ Alcance: solo el lado de compras, porque el PRD no trata ventas. La lógica que 
 Test command: pnpm --filter aurora-back test business-partner-portal/business-partner
 
 Files to touch:
-- cliter/business-partner-portal/business-partner.aurora.yaml
+- blueprint/business-partner-portal/business-partner.aurora.yaml
 - backend/src/@app/business-partner-portal/business-partner/
 - backend/src/@api/business-partner-portal/business-partner/
 - backend/src/@app/business-partner-portal/business-partner-portal.relations.ts
@@ -62,7 +62,7 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (rama task/T-210):
-- #5 (YAML): cliter/business-partner-portal/business-partner.aurora.yaml:77-92 — id nullable, índice bpp_business_partner_purchases_fiscal_position_id, many-to-one a fiscal/position con avoidConstraint (misma forma que la relación a iam/tenant); relación entre BC en backend/src/@config/drizzle/aurora-drizzle-schema.ts (crossBcRelations).
+- #5 (YAML): blueprint/business-partner-portal/business-partner.aurora.yaml:77-92 — id nullable, índice bpp_business_partner_purchases_fiscal_position_id, many-to-one a fiscal/position con avoidConstraint (misma forma que la relación a iam/tenant); relación entre BC en backend/src/@config/drizzle/aurora-drizzle-schema.ts (crossBcRelations).
 - #1 (UI): columna en business-partner.columns.ts:77-92 con relación precargada; campo search-select con [showClear] en business-partner-form.component.ts:218-235; vaciar envía null (Obj.diffAtomic emite null). search-select gana la entrada opcional showClear (por defecto false), con test y story.
 - #2 (SAP): ningún código escribe proveedores de business-partner-portal desde SAP; el único proyector (@bridges/partner/partner-replica) escribe PartnerReplica. La proyección al portal es T-157, que tiene un comentario para conservar el campo.
 - #3 (.origin y BR-BPP-001): no queda ningún .origin; handlers create/update y repositorio conservan HEAD; el grupo tenant del DTO y del formulario sigue; tests del BC 24 ficheros / 197 tests en verde.

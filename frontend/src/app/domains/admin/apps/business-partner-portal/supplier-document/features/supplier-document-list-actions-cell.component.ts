@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/supplier-document.aurora.yaml
+ * @source blueprint/business-partner-portal/supplier-document.module.yaml
  *
  * #region customizations
  * Extended (not regenerated) with the validate/reject/recover row actions.
@@ -21,8 +21,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBan,
   lucideCircleCheck,
+  lucideEye,
   lucideMoreHorizontal,
-  lucidePencil,
   lucideRotateCcw,
   lucideTrash2,
 } from '@ng-icons/lucide';
@@ -57,7 +57,7 @@ const RECOVERABLE_STATUSES: BusinessPartnerPortalSupplierDocumentStatusEnum[] = 
   providers: [
     provideIcons({
       lucideMoreHorizontal,
-      lucidePencil,
+      lucideEye,
       lucideCircleCheck,
       lucideBan,
       lucideRotateCcw,
@@ -80,18 +80,16 @@ const RECOVERABLE_STATUSES: BusinessPartnerPortalSupplierDocumentStatusEnum[] = 
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-44">
-            @if (canUpdate()) {
-              <button
-                hlmDropdownMenuItem
-                (click)="onEdit()"
-              >
-                <ng-icon
-                  name="lucidePencil"
-                  class="mr-2"
-                />
-                {{ t('Edit') }}
-              </button>
-            }
+            <button
+              hlmDropdownMenuItem
+              (click)="onView()"
+            >
+              <ng-icon
+                name="lucideEye"
+                class="mr-2"
+              />
+              {{ t('View') }}
+            </button>
             @if (canValidate()) {
               <button
                 hlmDropdownMenuItem
@@ -155,7 +153,7 @@ export class SupplierDocumentListActionsCell {
   private readonly account = inject(CurrentAccountService);
 
   // inputs
-  readonly onRequestEdit =
+  readonly onRequestView =
     input.required<(supplierDocument: BusinessPartnerPortalSupplierDocument) => void>();
   readonly onRequestValidate =
     input.required<(supplierDocument: BusinessPartnerPortalSupplierDocument) => void>();
@@ -187,8 +185,8 @@ export class SupplierDocumentListActionsCell {
     return this.canUpdate() && RECOVERABLE_STATUSES.includes(this.context.row.original.status);
   }
 
-  onEdit() {
-    this.onRequestEdit()(this.context.row.original);
+  onView() {
+    this.onRequestView()(this.context.row.original);
   }
 
   onValidate() {

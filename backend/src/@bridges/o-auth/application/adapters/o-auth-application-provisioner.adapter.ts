@@ -6,6 +6,9 @@
  *   2. OAuthCreateClientHandler       — creates the OAuthClient (AUTHORIZATION_CODE grant)
  *   3. OAuthCreateApplicationClientService — creates the M2M pivot linking them
  *
+ * setActive()  — Flips `isActive` on the exclusively-owned clients (BR-HUB-APP-018), same
+ *   transaction contract as deprovision().
+ *
  * deprovision() — Mirror teardown (add-hub-app-deprovisioning, design D3/D4):
  *   All writes receive the SAME Drizzle `tx` handle via `repositoryOptions.transaction`
  *   (design D6 — "transaction travels through the port"; F1's
@@ -102,7 +105,6 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
         // Satellites authenticate through their BFF with the secret returned in the bundle.
         tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
         secret,
-        isMaster: false,
         clientIds: [],
       },
       handlerMeta,
@@ -116,7 +118,7 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
         grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
         name: `${input.name} — Authorization Code Client`,
         isMaster: false,
-        isActive: true,
+        isActive: input.isActive,
         scopeOptions: [],
         applicationIds: [],
         authUrl: null,
@@ -187,18 +189,11 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     // (read-your-own-writes) and hold the same row-level locks as the deletes that follow.
     const handlerMeta = { repositoryOptions: { transaction } };
 
-    // ── Step 1: resolve client IDs from pivot ─────────────────────────────────
-    const pivotRows = await this.pivotRepo.get({
-      queryStatement: { where: { applicationId: { eq: applicationId } } },
-      handlerMeta,
-    });
-    const allClientIds = this.extractClientIds(pivotRows);
-
-    // ── Step 2: shared-client blast-radius guard ──────────────────────────────
-    // Filter to only clients NOT referenced by any OTHER application's pivot row.
+    // ── Steps 1–2: resolve client IDs from pivot + shared-client blast-radius guard ──
+    // Only clients NOT referenced by any OTHER application's pivot row are owned.
     // Shared clients survive; the link (pivot row) is removed but the client entity
     // and its tokens are left intact.
-    const ownedClientIds = await this.filterOwnedClients(allClientIds, applicationId, transaction);
+    const ownedClientIds = await this.resolveOwnedClientIds(applicationId, transaction);
 
     // ── Step 3: resolve access token IDs for exclusively-owned clients ────────
     let accessTokenIds: string[] = [];
@@ -239,7 +234,58 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     });
   }
 
+  /**
+   * Switches `isActive` on the OAuthClients exclusively owned by the application, inside
+   * the caller's transaction. Clients shared with another application are left untouched
+   * (same blast-radius guard as deprovision()). Every OAuth flow already rejects an
+   * inactive client (BR-OAUTH-CLIENT-001), so this is what cuts or restores access.
+   *
+   * @rule BR-HUB-APP-018
+   */
+  async setActive(
+    applicationId: string,
+    isActive: boolean,
+    options: RepositoryOptions,
+  ): Promise<void> {
+    const transaction = options.transaction;
+
+    // D6 contract — fail fast if called outside a transaction.
+    if (!transaction) {
+      throw new InternalServerErrorException('setActive requires an active transaction');
+    }
+
+    const ownedClientIds = await this.resolveOwnedClientIds(applicationId, transaction);
+
+    if (ownedClientIds.length === 0) {
+      return;
+    }
+
+    await this.clientRepo.update(
+      { isActive },
+      {
+        queryStatement: { where: { id: { in: ownedClientIds } } },
+        updateOptions: { transaction },
+      },
+    );
+  }
+
   // ─── private helpers ──────────────────────────────────────────────────────
+
+  /**
+   * Resolves the clients linked to `applicationId` through the pivot and keeps only those
+   * it owns exclusively. Reads join the caller's transaction.
+   */
+  private async resolveOwnedClientIds(
+    applicationId: string,
+    transaction: RepositoryOptions['transaction'],
+  ): Promise<string[]> {
+    const pivotRows = await this.pivotRepo.get({
+      queryStatement: { where: { applicationId: { eq: applicationId } } },
+      handlerMeta: { repositoryOptions: { transaction } },
+    });
+
+    return this.filterOwnedClients(this.extractClientIds(pivotRows), applicationId, transaction);
+  }
 
   /**
    * Returns the subset of `clientIds` that belong EXCLUSIVELY to `applicationId`

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
 import {
   applyMoves,
   CHECKMARK,
@@ -45,7 +46,7 @@ export interface PushResult {
 export interface PushContext {
   allBcConfigs: Record<string, { spreadsheetId: string }>;
   boundedContextName: string;
-  cliterPath: string;
+  blueprintPath: string;
   sheetsApi: sheets_v4.Sheets;
   spreadsheetId: string;
 }
@@ -71,7 +72,7 @@ export async function pushBoundedContext(
   };
 
   try {
-    const bcPath = join(context.cliterPath, context.boundedContextName);
+    const bcPath = join(context.blueprintPath, context.boundedContextName);
 
     if (!existsSync(bcPath)) {
       throw new Error(`Bounded context path not found: ${bcPath}`);
@@ -81,7 +82,7 @@ export async function pushBoundedContext(
     const schemas: AuroraSchema[] = [];
 
     for (const file of yamlFiles) {
-      if (!file.endsWith('.aurora.yaml')) continue;
+      if (!file.endsWith(SCHEMA_DEFINITION_EXTENSION)) continue;
 
       const filePath = join(bcPath, file);
       const content = readFileSync(filePath, 'utf8');

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/application-client.aurora.yaml
+ * @source blueprint/o-auth/application-client.module.yaml
  */
 import { pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
 

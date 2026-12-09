@@ -1,20 +1,17 @@
-// BR-BPP-SUPPLIER-DOCUMENT-005: ocrData is the original OCR extraction and is write-once.
-// A second write that DIFFERS from the persisted value is rejected (ConflictException,
-// update service never called); an identical echo (the admin form resends the whole
-// record) and the first write (persisted null) are both accepted. A payload that omits
-// the key entirely is also accepted (untouched), and an explicit `ocrData: null` over a
-// persisted non-null value is rejected the same as any other differing value.
+// BR-BPP-SUPPLIER-DOCUMENT-040: ocrData is read-only on the API — the field schema rejects the
+// key on update (400) whatever its value; only the extraction pipeline writes it, through the
+// application services. BR-BPP-SUPPLIER-DOCUMENT-017/-023: a LINKED document is not updatable.
 import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdHandler } from './business-partner-portal-update-supplier-document-by-id.handler.js';
 
-describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — ocrData write-once', () => {
+describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — write contract', () => {
   let handler: BusinessPartnerPortalUpdateSupplierDocumentByIdHandler;
 
   const updateByIdService = { main: vi.fn() };
@@ -52,66 +49,43 @@ describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — ocrData wri
     handler = moduleRef.get(BusinessPartnerPortalUpdateSupplierDocumentByIdHandler);
   });
 
-  it('accepts the first write when the persisted ocrData is null', async () => {
-    const persisted = { id, ocrData: null, purchaseInvoiceHeaderId: null };
-    findByIdService.main.mockResolvedValue(persisted);
+  // BR-BPP-SUPPLIER-DOCUMENT-040: ocrData is read-only on the API. The real field schema runs
+  // (no mock), so dropping `readOnly` from the YAML makes these cases fail.
+  describe('ocrData is read-only', () => {
+    it.each([
+      ['a value over null', null, { ocrData: firstOcrData }],
+      ['a different value', firstOcrData, { ocrData: differentOcrData }],
+      ['an identical echo', firstOcrData, { ocrData: { ...firstOcrData } }],
+      ['an explicit null', firstOcrData, { ocrData: null }],
+    ])(
+      'rejects %s with 400 — update service NOT called',
+      async (_name, persistedOcrData, extra) => {
+        findByIdService.main.mockResolvedValue({
+          id,
+          ocrData: persistedOcrData,
+          purchaseInvoiceHeaderId: null,
+        });
 
-    const payload = { id, ocrData: firstOcrData };
-    await handler.main(payload as any, undefined, handlerMeta as any);
-
-    expect(updateByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id, ocrData: firstOcrData }),
-      undefined,
-      handlerMeta,
+        await expect(
+          handler.main({ id, ...extra } as any, undefined, handlerMeta as any),
+        ).rejects.toThrow(BadRequestException);
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+      },
     );
-  });
 
-  it('rejects a second write that DIFFERS from the persisted ocrData — update service NOT called', async () => {
-    const persisted = { id, ocrData: firstOcrData, purchaseInvoiceHeaderId: null };
-    findByIdService.main.mockResolvedValue(persisted);
+    it('an update without ocrData still persists the changed field', async () => {
+      findByIdService.main.mockResolvedValue({
+        id,
+        ocrData: firstOcrData,
+        purchaseInvoiceHeaderId: null,
+      });
 
-    const payload = { id, ocrData: differentOcrData };
+      await handler.main({ id, notes: 'n' } as any, undefined, handlerMeta as any);
 
-    await expect(handler.main(payload as any, undefined, handlerMeta as any)).rejects.toThrow(
-      ConflictException,
-    );
-    expect(updateByIdService.main).not.toHaveBeenCalled();
-  });
-
-  it('accepts an identical echo of the already-persisted ocrData', async () => {
-    const persisted = { id, ocrData: firstOcrData, purchaseInvoiceHeaderId: null };
-    findByIdService.main.mockResolvedValue(persisted);
-
-    // The admin form resends the whole record, including the field it never changed.
-    const payload = { id, ocrData: { ...firstOcrData } };
-    await handler.main(payload as any, undefined, handlerMeta as any);
-
-    expect(updateByIdService.main).toHaveBeenCalled();
-  });
-
-  it('accepts a payload that omits ocrData over a persisted non-null value', async () => {
-    const persisted = { id, ocrData: firstOcrData, purchaseInvoiceHeaderId: null };
-    findByIdService.main.mockResolvedValue(persisted);
-
-    // No `ocrData` key at all — an edit to an unrelated field.
-    const payload = { id, purchaseInvoiceHeaderId: null };
-    await handler.main(payload as any, undefined, handlerMeta as any);
-
-    expect(updateByIdService.main).toHaveBeenCalled();
-    const [dataToUpdate] = updateByIdService.main.mock.calls[0];
-    expect(dataToUpdate).not.toHaveProperty('ocrData');
-  });
-
-  it('rejects ocrData: null over a persisted non-null ocrData — update service NOT called', async () => {
-    const persisted = { id, ocrData: firstOcrData, purchaseInvoiceHeaderId: null };
-    findByIdService.main.mockResolvedValue(persisted);
-
-    const payload = { id, ocrData: null, purchaseInvoiceHeaderId: null };
-
-    await expect(handler.main(payload as any, undefined, handlerMeta as any)).rejects.toThrow(
-      ConflictException,
-    );
-    expect(updateByIdService.main).not.toHaveBeenCalled();
+      const [dataToUpdate] = updateByIdService.main.mock.calls[0];
+      expect(dataToUpdate).toMatchObject({ id, notes: 'n' });
+      expect(dataToUpdate).not.toHaveProperty('ocrData');
+    });
   });
 
   // BR-BPP-SUPPLIER-DOCUMENT-017: a LINKED document belongs to the purchase invoice; no
@@ -136,7 +110,7 @@ describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — ocrData wri
       expect(updateByIdService.main).not.toHaveBeenCalled();
     });
 
-    // BR-BPP-SUPPLIER-DOCUMENT-018: only the extraction links a document.
+    // BR-BPP-SUPPLIER-DOCUMENT-023: only the extraction links a document.
     it('rejects an update that moves a document INTO LINKED — update service NOT called', async () => {
       findByIdService.main.mockResolvedValue({
         id,

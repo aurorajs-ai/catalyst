@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/scope.aurora.yaml
+ * @source blueprint/o-auth/scope.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { OAuthPaginateScopesHandler } from '@app/o-auth/scope/index.js';

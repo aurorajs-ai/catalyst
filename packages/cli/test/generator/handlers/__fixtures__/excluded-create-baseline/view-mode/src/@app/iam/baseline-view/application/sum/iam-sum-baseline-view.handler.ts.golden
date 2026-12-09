@@ -1,6 +1,6 @@
 /**
 * @aurora-catalyst-generated
-* @source cliter/iam/baseline-view.aurora.yaml
+* @source blueprint/iam/baseline-view.module.yaml
 */
 import { IamSumBaselineViewService } from '@app/iam/baseline-view/application/sum/iam-sum-baseline-view.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

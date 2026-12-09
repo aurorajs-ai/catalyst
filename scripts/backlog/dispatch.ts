@@ -62,16 +62,20 @@ import {
   upsertHumanReviewSection,
   type CloseRunners,
 } from './close.js';
+import { syncBoard, type BoardSyncGit } from './board-sync.js';
 import {
   acquireSingleFlight,
-  formatOutcome,
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
   resolveMainCheckout,
   runOnce,
+  runInvocation,
+  runPreflight,
+  runQueueAdmission,
   shouldDispatchFromCallback,
   type RunOnceContext,
+  type RunOnceOutcome,
   type SingleFlightFs,
   type SingleFlightResult,
 } from './entry.js';
@@ -155,6 +159,7 @@ import {
   type Task,
   type TaskStatus,
 } from './types.js';
+import { loadTeam, readIdentity } from './team.js';
 import { workerEditCommand } from './worker-edit.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
@@ -776,14 +781,15 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
       const notes = notesRegion(readTaskText(mainCheckoutPath, taskId));
       return notes.length > 0 ? notes : null;
     },
-    // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer/reader — the same
-    // `decideGraphWrite` decision `graph.ts`'s `pnpm backlog:graph --write` uses.
+    // T-113: the graph-holder's writer/reader, bound by `graph-cli.ts` for `pnpm backlog:graph
+    // --write` — the same `decideGraphWrite` decision the graph workflow runs in CI. Not part of
+    // `MaintenanceBacklog`: no reconciler pass writes the holder.
     setDescription: (taskId: string, description: string): void => {
       ownedWrite(['task', 'edit', taskId, '--desc', description]);
     },
     // Deliberately reads through `view` directly, never through `readTaskText`: a failed board read
-    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so step 5b's try/catch (and the
-    // graph CLI's own) can tell a failed read apart from a description that is genuinely empty.
+    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so the graph CLI can tell a
+    // failed read apart from a description that is genuinely empty.
     readDescription: (taskId: string): string | null => {
       const description = parseDescription(view(taskId));
       return description.length > 0 ? description : null;
@@ -1069,7 +1075,7 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     branchHasUnmergedCommits: (branch: string, baseRef: string): boolean => {
       // The remote-tracking ref, not the local one: the rescue push (`saveWipAndPush`) lands its
       // commits on `origin/<branch>` from inside a SLOT, and this runs in the main checkout, which
-      // never checks the branch out itself. `entry.ts` runs `git fetch origin --prune` at the top
+      // never checks the branch out itself. The board sync (`board-sync.ts`) runs `git fetch origin --prune` at the top
       // of every pass, before maintenance ever executes, so this remote-tracking ref is fresh for
       // the SAME pass that is about to compare it — no extra fetch needed here.
       //
@@ -1120,6 +1126,80 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
   };
 }
 
+/**
+ * Git's wording for a push that lost a race against another clone (verified against real git): the
+ * other clone landed before our push started (`[rejected]`, `fetch first`) or between git reading the
+ * remote refs and updating them (`[remote rejected] ... (failed to update ref)`, `cannot lock ref`).
+ * Any other `[remote rejected]` reason (a declining pre-receive hook) is NOT a race and stays an error.
+ */
+const PUSH_REJECTED_PATTERN =
+  /\[rejected\]|non-fast-forward|fetch first|\[remote rejected\][^\n]*\(failed to update ref\)|cannot lock ref/i;
+
+/**
+ * The real git side of `board-sync.ts`, over the main checkout. The board commit itself is
+ * `realGit`'s existing `commitBacklogChanges` (same pathspec, same `--no-verify`, same exclusion of
+ * foreign files); everything else is plain git, classified so `syncBoard` can tell a conflict from a
+ * refusal and a lost race from any other push failure.
+ */
+export function realBoardSyncGit(
+  mainCheckoutPath: string,
+  deps: { backlogGit?: Pick<MaintenanceGit, 'hasPendingBacklogChanges' | 'commitBacklogChanges'> } = {},
+): BoardSyncGit {
+  const backlogGit = deps.backlogGit ?? realGit(mainCheckoutPath);
+  const git = (args: string[]): string =>
+    execFileSync('git', args, {
+      cwd: mainCheckoutPath,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
+    });
+  return {
+    currentBranch: () => git(['rev-parse', '--abbrev-ref', 'HEAD']).trim(),
+    hasPendingBacklogChanges: () => backlogGit.hasPendingBacklogChanges(),
+    commitBacklogChanges: (message) => backlogGit.commitBacklogChanges(message),
+    fetch: () => {
+      try {
+        git(['fetch', 'origin', '--prune']);
+      } catch (error) {
+        throw new Error(describeExecFailure(error));
+      }
+    },
+    rebase: () => {
+      try {
+        git(['rebase', 'origin/main']);
+        return { kind: 'ok' };
+      } catch (error) {
+        // Unmerged paths exist only when a rebase STOPPED on a conflict; a refusal (a dirty tracked
+        // file, say) leaves none and no rebase in progress.
+        const paths = git(['diff', '--name-only', '--diff-filter=U'])
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean);
+        if (paths.length > 0) return { kind: 'conflict', paths };
+        // A rebase can also stop with no unmerged path (an untracked file in the way of a pick, the
+        // timeout kill): leaving it would strand the checkout detached mid-rebase.
+        const message = describeExecFailure(error);
+        const inProgress = ['rebase-merge', 'rebase-apply'].some((dir) =>
+          fs.existsSync(path.resolve(mainCheckoutPath, git(['rev-parse', '--git-path', dir]).trim())),
+        );
+        if (!inProgress) return { kind: 'error', message };
+        git(['rebase', '--abort']);
+        return { kind: 'error', message: `${message} — the rebase was aborted and the local commits are intact` };
+      }
+    },
+    abortRebase: () => void git(['rebase', '--abort']),
+    push: () => {
+      try {
+        git(['push', 'origin', 'main']);
+        return { kind: 'ok' };
+      } catch (error) {
+        const message = describeExecFailure(error);
+        return PUSH_REJECTED_PATTERN.test(message) ? { kind: 'rejected' } : { kind: 'error', message };
+      }
+    },
+  };
+}
+
 function runOsascript(args: string[]): void {
   try {
     execFileSync('osascript', args, { stdio: 'ignore', timeout: EXTERNAL_CALL_TIMEOUT_MS });
@@ -1141,6 +1221,8 @@ export interface BuildCloseRunnersInput {
   reviewerTimeoutMs: number;
   /** Set by the close's `drain` step: main runs one more pass when the slot frees up. */
   requestDrain: () => void;
+  /** The machine identity (bare id): the parent recomputation writes a parent only when it is this machine's. */
+  identity: string;
   /** The board snapshot this pass read, for the parent recomputation. */
   tasksById: Record<string, Task>;
   /**
@@ -1626,6 +1708,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         return;
       }
       const recomputed = recomputeParent({
+        identity: input.identity,
         parentId: task.parentId,
         // The child just finished, so its snapshot status (`In Progress`) is stale; the parent's
         // derivation must see what the board now says, not what this pass read at its start.
@@ -2365,37 +2448,47 @@ async function main(): Promise<void> {
 
   const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
 
-  for (let pass = 1; pass <= MAX_PASSES_PER_INVOCATION; pass += 1) {
-    const acquireResult = acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive);
-    if (acquireResult.kind === 'already-running') {
-      console.error(
-        `dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`,
-      );
-      return;
-    }
-
-    let drainRequested = false;
-    try {
-      const result = await runPass({
-        mainCheckoutPath,
-        repoRoot,
-        dispatchDir,
-        laneConfig,
-        releaseSingleFlight: () => releaseSingleFlight(singleFlightFs, process.pid),
-        requestDrain: () => {
-          drainRequested = true;
+  await runInvocation({
+    // Before the single-flight lock: a status change to `Queued` that arrives while another pass
+    // runs would otherwise exit as "already running" without anyone checking its task.
+    admitTriggeringTask: () => {
+      runQueueAdmission({
+        trigger: {
+          TASK_ID: process.env.TASK_ID,
+          NEW_STATUS: process.env.NEW_STATUS,
+          OLD_STATUS: process.env.OLD_STATUS,
+        },
+        loadTeam: () => loadTeam(mainCheckoutPath),
+        readTask: (taskId) =>
+          parseTaskView({
+            id: taskId,
+            output: viewTask(mainCheckoutPath, taskId),
+            attempts: 0,
+          }),
+        blockTask: (task, admission) => {
+          realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, admission.comment);
+          notify(`${task.id} blocked: ${admission.reason}`, admission.comment, runOsascript);
         },
       });
-      console.log(`dispatch.ts: pass ${pass} complete — outcome=${formatOutcome(result.outcome)}`);
-    } finally {
-      releaseSingleFlight(singleFlightFs, process.pid);
-    }
-
-    if (!drainRequested) {
-      return;
-    }
-    console.log('dispatch.ts: draining — re-running one pass for the next Queued task.');
-  }
+    },
+    singleFlight: singleFlightFs,
+    pid: process.pid,
+    isPidAlive: isProcessAlive,
+    maxPasses: MAX_PASSES_PER_INVOCATION,
+    runPass: async (_pass, hooks) =>
+      (
+        await runPass({
+          mainCheckoutPath,
+          repoRoot,
+          dispatchDir,
+          laneConfig,
+          releaseSingleFlight: hooks.releaseSingleFlight,
+          requestDrain: hooks.requestDrain,
+        })
+      ).outcome,
+    log: (line) => console.log(line),
+    error: (line) => console.error(line),
+  });
 }
 
 interface RunPassInput {
@@ -2407,8 +2500,26 @@ interface RunPassInput {
   requestDrain: () => void;
 }
 
-async function runPass(input: RunPassInput) {
+async function runPass(input: RunPassInput): Promise<{ outcome: RunOnceOutcome }> {
   const { mainCheckoutPath, repoRoot, dispatchDir, laneConfig } = input;
+
+  // Before ANYTHING reads the board: roster → board sync → identity (design D4; queue admission
+  // already ran before the single-flight lock). The sync brings in what other clones pushed, so
+  // every read below sees it.
+  const preflight = runPreflight({
+    loadTeam: () => loadTeam(mainCheckoutPath),
+    syncBoard: () => syncBoard(realBoardSyncGit(mainCheckoutPath)),
+    readIdentity: (developers) => readIdentity(mainCheckoutPath, developers),
+    report: (title, detail) => {
+      console.error(`dispatch.ts: ${title}: ${detail}`);
+      notify(title, detail, runOsascript);
+    },
+  });
+  if (preflight.kind === 'stop') {
+    return { outcome: { kind: 'preflight-stopped', reason: preflight.reason } };
+  }
+  const { identity } = preflight;
+
   // The snapshot maintenance sweeps over. `reloadTasks` below re-reads AFTER that sweep and keeps
   // `tasksById` current, so the close's parent recomputation never derives from a pre-sweep board.
   const board = loadAllTasks(mainCheckoutPath);
@@ -2422,6 +2533,7 @@ async function runPass(input: RunPassInput) {
     ) as LocalLaneSettings;
 
   const maintenance: MaintenanceContext = {
+    identity,
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
     // T-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
@@ -2454,31 +2566,13 @@ async function runPass(input: RunPassInput) {
   };
   const slotsFs = realMaintenanceFs(mainCheckoutPath, repoRoot);
 
-  // Fetch before reading the remote branch list: a stale list makes a retry look like a first
-  // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
-  //
-  // This list now decides more than a base ref (T-14, 2026-09-08): `guards.ts`'s guard 4b reads it
-  // to refuse a subtask whose parent branch is missing, BEFORE anything else runs. A stale list can
-  // therefore produce a false BLOCK (a branch that IS on the remote reads as missing here) as much
-  // as it can a false PASS (a branch pruned on the remote is still present in a stale local
-  // remote-tracking copy — `--prune` above is what is supposed to prevent that, so its own failure
-  // is exactly the case where it cannot). Measured, not hypothetical: this machine's reconciler log
-  // carries `ssh: connect to host github.com port 22: Operation timed out` from a fetch that failed
-  // on 2026-09-08, the same day this guard shipped.
-  try {
-    execFileSync('git', ['fetch', 'origin', '--prune'], {
-      cwd: repoRoot,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: EXTERNAL_CALL_TIMEOUT_MS,
-    });
-  } catch (error) {
-    console.error(
-      'dispatch.ts: git fetch failed; the remote branch list may be stale, which can now produce ' +
-        'a false Blocked (guard 4b) as well as a stale base ref:',
-      describeExecFailure(error),
-    );
-  }
-
+  // The remote branch list is read AFTER the board sync above, which fetched with `--prune`: a stale
+  // list makes a retry look like a first dispatch (branching fresh off `origin/main` and abandoning
+  // the previous attempt's work), and since guard 4b it can also produce a false BLOCK (a branch that
+  // IS on the remote reads as missing) or a false PASS (a pruned branch still present in a stale
+  // remote-tracking copy). When the sync FAILED, this pass selects nothing, so the list is not used
+  // to dispatch. Measured, not hypothetical: this machine's reconciler log carries `ssh: connect to
+  // host github.com port 22: Operation timed out` from a fetch that failed on 2026-09-08.
   let remoteBranches: string[] = [];
   try {
     const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], {
@@ -2515,7 +2609,9 @@ async function runPass(input: RunPassInput) {
   const currentCliLockfileHash = hasCliPackage ? readCliLockfileHash(repoRoot) : null;
 
   const ctx: RunOnceContext = {
-    shouldSelect: shouldDispatchFromCallback(env),
+    // A board that could not be synchronized selects nothing this pass: maintenance still runs, but a
+    // dispatch decided over a board known to be stale is exactly what the sync exists to prevent.
+    shouldSelect: shouldDispatchFromCallback(env) && preflight.selectionAllowed,
     maintenance,
     reloadTasks: () => {
       const current = loadAllTasks(mainCheckoutPath);
@@ -2704,6 +2800,7 @@ async function runPass(input: RunPassInput) {
         reviewerModel: laneConfig.lanes.local.reviewerModel,
         reviewerTimeoutMs: laneConfig.lanes.local.reviewerTimeoutMinutes * 60_000,
         requestDrain: input.requestDrain,
+        identity,
         tasksById,
         boardComplete,
         maxAttempts: laneConfig.attempts,

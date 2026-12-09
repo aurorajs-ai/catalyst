@@ -12,8 +12,8 @@
  *       (the color-picker branch is purely additive).
  *
  * Fixtures:
- *   - `cliter/hub/app.aurora.yaml` — HubApp with `color: varchar + widget: color-picker`
- *   - `cliter/hub/app-no-color.aurora.yaml` — HubAppNoColor with no color-picker field
+ *   - `blueprint/hub/app.module.yaml` — HubApp with `color: varchar + widget: color-picker`
+ *   - `blueprint/hub/app-no-color.module.yaml` — HubAppNoColor with no color-picker field
  *
  * Run: pnpm exec mocha --forbid-only "test/codegen/frontend/color-picker-widget.test.ts"
  */

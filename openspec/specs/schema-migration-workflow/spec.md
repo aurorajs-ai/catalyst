@@ -153,7 +153,7 @@ tipo ENUM cuyo nombre no siga la convención heredada.
 A partir de este cambio, ninguna `migration.sql` nueva MUST contener `CREATE TYPE ... AS ENUM`,
 `ALTER TYPE ... ADD VALUE` ni ninguna otra sentencia que dependa de un tipo ENUM nativo, salvo el
 `DROP TYPE` que retira uno heredado. El conjunto de valores admitidos de un campo SHALL vivir en el
-`enumOptions` de su `*.aurora.yaml` y en la validación de aplicación que de él se genera.
+`enumOptions` de su `*.module.yaml` y en la validación de aplicación que de él se genera.
 
 #### Scenario: Revisión de una migración nueva
 

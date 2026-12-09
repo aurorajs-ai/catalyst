@@ -56,9 +56,9 @@ function build(parsed: ParsedFile<TestFrontmatter>[]) {
 // serialize identically regardless of the order in which files were parsed
 // (that order comes from the filesystem/glob and is not stable across machines).
 test('buildIndex output is independent of parsed-file order', () => {
-  const a = makeFile('cliter/zulu/business-rules/z.md', 'BR-ZULU-001', 'zulu');
-  const b = makeFile('cliter/alpha/business-rules/a.md', 'BR-ALPHA-001', 'alpha');
-  const c = makeFile('cliter/mike/business-rules/m.md', 'BR-MIKE-001', 'mike');
+  const a = makeFile('blueprint/zulu/business-rules/z.md', 'BR-ZULU-001', 'zulu');
+  const b = makeFile('blueprint/alpha/business-rules/a.md', 'BR-ALPHA-001', 'alpha');
+  const c = makeFile('blueprint/mike/business-rules/m.md', 'BR-MIKE-001', 'mike');
 
   const forward = build([a, b, c]);
   const shuffled = build([c, a, b]);
@@ -71,9 +71,9 @@ test('buildIndex output is independent of parsed-file order', () => {
 // Also assert the ordering is the stable relativePath sort, not merely equal to
 // some arbitrary run — so the canonical form is pinned, not just reproducible.
 test('buildIndex orders byId by relativePath (alpha, mike, zulu)', () => {
-  const a = makeFile('cliter/zulu/business-rules/z.md', 'BR-ZULU-001', 'zulu');
-  const b = makeFile('cliter/alpha/business-rules/a.md', 'BR-ALPHA-001', 'alpha');
-  const c = makeFile('cliter/mike/business-rules/m.md', 'BR-MIKE-001', 'mike');
+  const a = makeFile('blueprint/zulu/business-rules/z.md', 'BR-ZULU-001', 'zulu');
+  const b = makeFile('blueprint/alpha/business-rules/a.md', 'BR-ALPHA-001', 'alpha');
+  const c = makeFile('blueprint/mike/business-rules/m.md', 'BR-MIKE-001', 'mike');
 
   const index = build([a, b, c]);
 

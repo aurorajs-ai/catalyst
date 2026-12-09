@@ -1,6 +1,6 @@
 /**
  * Hand-written diagnostic read — no `additionalApis` entry in
- * cliter/iam/permission.aurora.yaml declares it. Mirrors the hand-written non-CRUD
+ * blueprint/iam/permission.module.yaml declares it. Mirrors the hand-written non-CRUD
  * precedent at @app/iam/account/application/update-me/
  * iam-update-me-account.handler.ts (folder-per-operation, injected sibling
  * service, no controller/resolver wired — this handler is consumed by the

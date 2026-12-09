@@ -15,6 +15,7 @@ const request = (
       profileContext: 'Printed top right, next to the locator',
       admittedValues: ['MAD01', 'BCN02'],
       choices: null,
+      valueType: 'TEXT',
     },
     {
       scope: BusinessPartnerPortalExtractionFieldScopeEnum.LINE,
@@ -23,8 +24,11 @@ const request = (
       profileContext: null,
       admittedValues: [],
       choices: null,
+      valueType: 'TEXT',
     },
   ],
+  doubtReview: null,
+  legalEntityTin: null,
   positions: [
     {
       positionNumber: 1,
@@ -32,6 +36,9 @@ const request = (
       quantity: 1,
       unitPrice: 80,
       positionTotal: 80,
+      discountAmount: 0,
+      discountPercent: 0,
+      taxRate: null,
     },
   ],
   ...overrides,

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql.js';
 import { CommonFindLangByIdService } from '@app/common/lang/application/find/common-find-lang-by-id.service.js';
@@ -35,7 +35,7 @@ export class CommonUpdateLangByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
+    // blueprint/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, lang);
     await this.updateByIdService.main(
       {

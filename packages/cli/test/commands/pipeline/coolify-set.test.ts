@@ -21,7 +21,10 @@ interface Step {
 
 interface Job {
   env?: Record<string, string>;
+  if?: string;
+  needs?: string[];
   permissions?: Record<string, string>;
+  'runs-on': string;
   steps: Step[];
 }
 
@@ -89,38 +92,100 @@ describe('github/coolify pipeline set', () => {
       expect(dockerfile).to.match(/FROM nginx:[\d.]+-alpine@sha256:[\da-f]{64}/);
       expect(dockerfile).to.contain('try_files $uri $uri/ /index.html');
     });
+
+    it('serves .mjs as JavaScript, because a browser refuses a module worker of another type', () => {
+      // nginx's mime.types has no .mjs entry; the pdf.js worker is loaded as a module worker.
+      expect(dockerfile).to.match(/location ~\* \\\.mjs\$ \{[^}]*default_type text\/javascript;/);
+    });
   });
 
   describe('deploy workflow', () => {
     const text = read('.github/workflows/deploy.yml');
-    const deploySteps = ['deploy-backend', 'deploy-frontend'].map((name) => ({
-      job: workflow.jobs[name],
-      name,
+    const halves = ['backend', 'frontend'].map((half) => ({
+      build: workflow.jobs[`build-${half}`],
+      deploy: workflow.jobs[`deploy-${half}`],
+      half,
     }));
+    const RUNS_ON =
+      "${{ fromJSON(vars[format('{0}DEPLOY_RUNNER', needs.resolve.outputs.env_prefix)] || '\"ubuntu-latest\"') }}";
 
     it('triggers on the environment branches', () => {
       expect(text).to.contain('environments/**');
     });
 
-    for (const { job, name } of deploySteps) {
-      describe(name, () => {
+    it('has the resolve and changes jobs and a build job and a deploy job per half, and no other', () => {
+      expect(Object.keys(workflow.jobs).sort()).to.deep.equal([
+        'build-backend',
+        'build-frontend',
+        'changes',
+        'deploy-backend',
+        'deploy-frontend',
+        'resolve',
+      ]);
+    });
+
+    for (const { build, deploy, half } of halves) {
+      describe(`build-${half}`, () => {
+        it('runs on a hosted runner, only for a changed half', () => {
+          expect(build['runs-on']).to.equal('ubuntu-latest');
+          expect(build.needs).to.deep.equal(['resolve', 'changes']);
+          expect(build.if).to.equal(`needs.changes.outputs.${half} == 'true'`);
+        });
+
         it('can push packages and nothing else beyond reading the repository', () => {
-          expect(job.permissions).to.deep.equal({ contents: 'read', packages: 'write' });
+          expect(build.permissions).to.deep.equal({ contents: 'read', packages: 'write' });
+        });
+
+        it('tags the image with the commit and the environment', () => {
+          const step = build.steps.find((candidate) => candidate.uses?.startsWith('docker/build-push-action'))!;
+
+          expect(step.with!.tags).to.contain('${{ github.sha }}');
+          expect(step.with!.tags).to.contain('${{ env.ENV_NAME }}');
+          expect(step.with!.push).to.equal(true);
+        });
+
+        it('ends with the image push and holds no deploy step, host variable or key', () => {
+          const serialized = JSON.stringify(build);
+
+          expect(build.steps.at(-1)!.uses).to.match(/^docker\/build-push-action@/);
+          expect(serialized).to.not.contain('DEPLOY_SSH');
+          expect(serialized).to.not.contain('catalyst-deploy@');
+          expect(serialized).to.not.contain('ssh-add');
+        });
+      });
+
+      describe(`deploy-${half}`, () => {
+        it('waits for resolve and its own build job, so a skipped or failed build skips the deploy', () => {
+          expect(deploy.needs).to.deep.equal(['resolve', `build-${half}`]);
+          expect(deploy).to.not.have.property('if');
+        });
+
+        it('takes no token: it holds no permission at all', () => {
+          expect(deploy.permissions).to.deep.equal({});
+        });
+
+        it('runs on the runner the GitHub variable names, or on a hosted runner when it is absent', () => {
+          expect(deploy['runs-on']).to.equal(RUNS_ON);
+        });
+
+        it('holds exactly one step, the SSH deploy: no checkout, install, test, build or third-party action', () => {
+          expect(deploy.steps).to.have.length(1);
+          expect(deploy.steps[0].name).to.equal(`Deploy the ${half}`);
+          expect(deploy.steps[0]).to.not.have.property('uses');
         });
 
         it('ends with the SSH deploy, whose exit code is the job result', () => {
-          const last = job.steps.at(-1)!;
+          const last = deploy.steps.at(-1)!;
 
-          expect(last.name).to.match(/^Deploy the /);
           expect(last.run).to.contain('ssh-add -');
           expect(last.run).to.contain('StrictHostKeyChecking=yes');
           expect(last.run).to.contain('BatchMode=yes');
           expect(last.run).to.contain('UserKnownHostsFile="$RUNNER_TEMP/known_hosts"');
-          expect(last.run).to.contain('catalyst-deploy@');
+          expect(last.run).to.contain(`catalyst-deploy@$DEPLOY_HOST" ${half}`);
         });
 
         it('loads the key from stdin, never writing a key file', () => {
-          const script = job.steps.at(-1)!.run!;
+          const script = deploy.steps.at(-1)!.run!;
 
           expect(script).to.contain(`printf '%s\\n' "$DEPLOY_SSH_KEY" | ssh-add -`);
           expect(script).to.not.match(/> *[^\s]*(id_|\.pem|\.key)/);
@@ -128,18 +193,11 @@ describe('github/coolify pipeline set', () => {
         });
 
         it('exposes the deploy key to the deploy step only', () => {
-          const withKey = job.steps.filter((step) => step.env?.DEPLOY_SSH_KEY);
+          const withKey = Object.values(workflow.jobs).flatMap((job) => job.steps.filter((step) => step.env?.DEPLOY_SSH_KEY));
 
-          expect(job.env ?? {}).to.not.have.property('DEPLOY_SSH_KEY');
-          expect(withKey).to.deep.equal([job.steps.at(-1)]);
-        });
-
-        it('tags the image with the commit and the environment', () => {
-          const build = job.steps.find((step) => step.uses?.startsWith('docker/build-push-action'))!;
-
-          expect(build.with!.tags).to.contain('${{ github.sha }}');
-          expect(build.with!.tags).to.contain('${{ env.ENV_NAME }}');
-          expect(build.with!.push).to.equal(true);
+          expect(deploy.env ?? {}).to.not.have.property('DEPLOY_SSH_KEY');
+          expect(withKey).to.have.length(2);
+          expect(withKey).to.include(deploy.steps[0]);
         });
       });
     }
@@ -239,6 +297,29 @@ describe('github/coolify pipeline set', () => {
         expect(detect(rootFile)).to.deep.equal({ backend: 'true', frontend: 'true' });
       });
     }
+
+    it('deploys both halves when the previous commit is absent from the checkout (force push)', () => {
+      const output = join(repo, '..', `${basename(repo)}.out`);
+      writeFileSync(output, '');
+      execFileSync('bash', ['-c', script], {
+        cwd: repo,
+        env: {
+          ...process.env,
+          AFTER: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim(),
+          BEFORE: 'a'.repeat(40),
+          GITHUB_OUTPUT: output,
+        },
+      });
+      const result = Object.fromEntries(
+        readFileSync(output, 'utf8')
+          .trim()
+          .split('\n')
+          .map((line) => line.split('=')),
+      );
+      rmSync(output, { force: true });
+
+      expect(result).to.deep.equal({ backend: 'true', frontend: 'true' });
+    });
 
     it('deploys neither half for a file no image builds from', () => {
       expect(detect('README.md')).to.deep.equal({ backend: 'false', frontend: 'false' });

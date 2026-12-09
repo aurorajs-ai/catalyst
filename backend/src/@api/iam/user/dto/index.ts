@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/user.aurora.yaml
+ * @source blueprint/iam/user.module.yaml
  */
 export { IamUpdateUserByIdDto } from './iam-update-user-by-id.dto.js';
 export { IamForgotPasswordUserDto } from './iam-forgot-password-user.dto.js';

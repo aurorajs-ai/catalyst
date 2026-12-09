@@ -1,0 +1,126 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-definition
+moduleNames: rules-engine-definitions
+aggregateName: AutomationRulesEngineDefinition
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideTable
+  solidIcon: lucideTable
+  displayField: name
+description: |
+  Module for the decision tables of the rules engine. A definition belongs to one entity and holds ordered columns (condition columns and action columns) and ordered rows; each row holds one cell per column. Saving a definition generates, updates and deletes one ordinary rule per row in the same transaction, so a definition is the authoring layer and the rule stays the projection the evaluator reads. The hit policy is COLLECT: every generated rule that matches is evaluated, in ascending priority. Writes happen only through the save, reorder and delete operations, never through the generic create and update-by-id, so no path can leave a table half written.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the definition. UUID v4 format, supplied by the client on the first save so the same payload can create or update it.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all definition records.
+  - name: entityId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineEntity
+      modulePath: automation/rules-engine-entity
+      key: id
+      field: entity
+    description: |
+      Foreign key to the rules-engine entity this definition evaluates. Fixed at creation (createOnly): its columns point at the fields and action types of that entity's catalog, and its generated rules belong to it.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the definition. Every rule generated from its rows carries this name, which is why it shares the rule name length.
+  - name: description
+    type: text
+    nullable: true
+    description: |
+      Optional multiline free text explaining what the definition is for. Part of the table structure: changing it requires the structure permission. It is not propagated to the generated rules.
+  - name: sort
+    type: smallint
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Position of the definition among the definitions of its entity, ascending. It is the first level of the evaluation order: every row of an earlier definition runs before any row of a later one. Renumbered by the save, the reorder and the delete operations, so gaps and ties never persist.
+  - name: columns
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: column
+      aggregateName: AutomationRulesEngineDefinitionColumn
+      modulePath: automation/rules-engine-definition-column
+      key: definitionId
+      avoidConstraint: true
+    description: |
+      One-to-many navigation to the columns of the definition: the conditions to compare and the actions to run. Written only through the save operation.
+  - name: rows
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: row
+      aggregateName: AutomationRulesEngineDefinitionRow
+      modulePath: automation/rules-engine-definition-row
+      key: definitionId
+      avoidConstraint: true
+    description: |
+      One-to-many navigation to the rows of the definition; each row generates one rule. Written only through the save operation.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the definition was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: automation/rules-engine-definition/save
+    resolverType: mutation
+    httpMethod: post
+  - path: automation/rules-engine-definition/reorder
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+      - ui
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - operation: updateById
+    layers:
+      - rest
+      - graphql
+      - ui
+  - updateAndIncrement
+  - upsert

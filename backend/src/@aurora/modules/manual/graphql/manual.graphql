@@ -27,6 +27,30 @@ type ManualTour {
   steps: [ManualTourStep!]!
 }
 
+type ManualIndexAction {
+  id: ID!
+  """
+  Route of the screen the action opens.
+  """
+  route: String!
+  """
+  `open` (the screen) or `create` (the screen and its creation form).
+  """
+  kind: String!
+  """
+  Already translated to the language of the index.
+  """
+  label: String!
+  """
+  Id of the guided tour the action may start; null when it declares none.
+  """
+  tourId: String
+  """
+  How the creation form opens: `view` (its own page) or `dialog`; null when the action declares none.
+  """
+  detailMode: String
+}
+
 type ManualIndexChapter {
   id: ID!
   title: String!
@@ -38,6 +62,10 @@ type ManualIndexChapter {
   Guided tour of the screen; null when the chapter has none.
   """
   tour: ManualTour
+  """
+  Guided actions declared for the screen; empty when it declares none.
+  """
+  actions: [ManualIndexAction!]!
 }
 
 type ManualSection {
@@ -87,9 +115,17 @@ type Query {
   """
   Lexical search over the manual sections of `lang`, most relevant first (at most 20), without
   the sections whose screen permission the caller does not hold. A search with no result is
-  logged without the caller's identity.
+  logged without the caller's identity, unless `isFailureLogged` is false (the assistant chat sends
+  a private question and passes false, so its text never reaches a log). With `route`, the sections
+  of that screen come first, each group in relevance order; every other match follows and none is
+  dropped (the assistant chat sends the screen on display).
   """
-  manualSearch(lang: String!, query: String!): [ManualSearchResult!]!
+  manualSearch(
+    lang: String!
+    query: String!
+    isFailureLogged: Boolean = true
+    route: String
+  ): [ManualSearchResult!]!
 
   """
   Ordered chapters of the manual in `lang`, without the ones whose screen permission the caller

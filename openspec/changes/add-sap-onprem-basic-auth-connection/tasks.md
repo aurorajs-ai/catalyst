@@ -37,7 +37,7 @@ Gates (fresh context, before commit/PR):
 
 ## 6. Config / secrets documentation
 
-- [x] 6.1 Document `SAP_CONNECTION_TYPE`, `SAP_CONNECTION_USERNAME`, `SAP_CONNECTION_PASSWORD` in `cliter/sap-integration/CONTEXT.md` (USERNAME/PASSWORD are outbound secrets → SOPS-encrypted, never bcrypt); note that `SAP_CONNECTION_BASE_URL` is shared and its value follows the selected `SAP_CONNECTION_TYPE`.
+- [x] 6.1 Document `SAP_CONNECTION_TYPE`, `SAP_CONNECTION_USERNAME`, `SAP_CONNECTION_PASSWORD` in `blueprint/sap-integration/CONTEXT.md` (USERNAME/PASSWORD are outbound secrets → SOPS-encrypted, never bcrypt); note that `SAP_CONNECTION_BASE_URL` is shared and its value follows the selected `SAP_CONNECTION_TYPE`.
 - [ ] 6.2 Add the new secret keys to the SOPS-encrypted env config (encrypted, not committed in plaintext). — **OPERATOR ACTION**: requires the age key (harness blocks writing `.env`); run `sops backend/.env` and paste the on-premise block from CONTEXT.md.
 
 ## 7. On-premise OData service/path verification (non-blocking)

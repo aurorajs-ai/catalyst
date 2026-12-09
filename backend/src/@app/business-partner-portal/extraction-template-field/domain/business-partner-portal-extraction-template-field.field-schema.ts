@@ -1,12 +1,12 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/extraction-template-field.aurora.yaml
+ * @source blueprint/business-partner-portal/extraction-template-field.module.yaml
  */
 import { BusinessPartnerPortalExtractionFieldFieldSchema } from '@app/business-partner-portal/extraction-field/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
- * Field schema for BusinessPartnerPortalExtractionTemplateField, derived from cliter/business-partner-portal/extraction-template-field.aurora.yaml.
+ * Field schema for BusinessPartnerPortalExtractionTemplateField, derived from blueprint/business-partner-portal/extraction-template-field.module.yaml.
  * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
  */
 export const BusinessPartnerPortalExtractionTemplateFieldFieldSchema: FieldSchema[] = [

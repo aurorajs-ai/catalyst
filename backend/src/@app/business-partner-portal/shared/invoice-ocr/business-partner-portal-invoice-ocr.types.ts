@@ -1,18 +1,20 @@
 export interface BusinessPartnerPortalInvoiceOcrInput {
   content: Buffer;
+  // The media type the document was stored with: the model reads PDF and images.
+  mediaType: string;
   extraFieldNames: readonly string[];
+  // Tin of the legal entity the document belongs to; null when the document has none or it no
+  // longer exists. It is OUR id, so it is never the supplier's.
+  legalEntityTin: string | null;
 }
 
+// What the model decided about the document. `needsReview` is the model's own request for a human
+// look; the code adds its own doubt checks on top (BR-BPP-SUPPLIER-DOCUMENT-027).
 export interface BusinessPartnerPortalInvoiceOcrClassification {
   isInvoice: boolean;
-  confidence: number;
+  needsReview: boolean;
+  reviewReason: string | null;
 }
-
-// One key per value field of the entity, so a value field added without its confidence does not
-// compile. 0..1 as the provider gives it; null when the provider gave none.
-export type BusinessPartnerPortalInvoiceOcrConfidence<TEntity> = {
-  [TKey in Exclude<keyof TEntity, 'confidence'>]: number | null;
-};
 
 // Each value is the text the provider read: the country is NOT converted to any code here.
 export interface BusinessPartnerPortalInvoiceOcrAddress {
@@ -38,40 +40,53 @@ export interface BusinessPartnerPortalInvoiceOcrHeader {
   subtotal: number | null;
   totalTax: number | null;
   total: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrHeader>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrLine {
   description: string | null;
   quantity: number | null;
+  // Price before the discount of the line.
   unitPrice: number | null;
+  // Discount or commission printed on the line, positive; absent counts as 0, and the step 1 mapper
+  // always sets it (BR-BPP-SUPPLIER-DOCUMENT-041).
+  discountAmount?: number;
+  // Only when the invoice prints a percentage; absent or 0 otherwise.
+  discountPercent?: number;
+  // Net amount of the line, after its own discount.
   amount: number | null;
   taxRate: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrLine>;
 }
 
+// What a row of the printed tax summary is, in the vocabulary of the fiscal tax categories:
+// TAX is VAT, IGIC or IPSI (also 0%, exempt and non-taxable rows); WITHHOLDING is a withholding
+// such as IRPF; EQUIVALENCE_SURCHARGE is the recargo de equivalencia. A withholding or surcharge
+// row repeats the base of the tax row it applies to.
+export const BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND = {
+  TAX: 'TAX',
+  WITHHOLDING: 'WITHHOLDING',
+  EQUIVALENCE_SURCHARGE: 'EQUIVALENCE_SURCHARGE',
+} as const;
+
+export type BusinessPartnerPortalInvoiceOcrTaxKind =
+  (typeof BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND)[keyof typeof BUSINESS_PARTNER_PORTAL_INVOICE_OCR_TAX_KIND];
+
 export interface BusinessPartnerPortalInvoiceOcrTax {
+  kind: BusinessPartnerPortalInvoiceOcrTaxKind;
   rate: number | null;
   taxableAmount: number | null;
   taxAmount: number | null;
-  confidence: BusinessPartnerPortalInvoiceOcrConfidence<BusinessPartnerPortalInvoiceOcrTax>;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrExtraField {
   name: string;
   value: string;
-  confidence: number;
 }
 
-export interface BusinessPartnerPortalInvoiceOcrTableRow {
-  isHeader: boolean;
-  cells: string[];
-}
-
-export interface BusinessPartnerPortalInvoiceOcrTable {
-  pageNumbers: number[];
-  columnCount: number;
-  rows: BusinessPartnerPortalInvoiceOcrTableRow[];
+// Which model read the document and with which prompt, so a later prompt can be measured against
+// the values people accepted (BR-BPP-PURCHASE-INVOICE-HEADER-069).
+export interface BusinessPartnerPortalInvoiceOcrReading {
+  model: string;
+  promptVersion: string;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrResult {
@@ -80,7 +95,7 @@ export interface BusinessPartnerPortalInvoiceOcrResult {
   lines: BusinessPartnerPortalInvoiceOcrLine[];
   taxes: BusinessPartnerPortalInvoiceOcrTax[];
   extraFields: BusinessPartnerPortalInvoiceOcrExtraField[];
-  tables: BusinessPartnerPortalInvoiceOcrTable[];
+  reading: BusinessPartnerPortalInvoiceOcrReading;
   // Opaque JSON: the provider's complete response, kept for the consumer to persist.
   rawResponse: Record<string, unknown>;
 }

@@ -43,7 +43,7 @@ See proposal.md — Why. The relevant current state for the approach:
 
 - Removing the frontend normalisers. They stay as defence against third-party data; their removal is
   a separate task in milestone m-10 (T-103 acceptance criterion 7).
-- Touching the mapping of `dateTime` (303 properties), or any `*.aurora.yaml` beyond the two files
+- Touching the mapping of `dateTime` (303 properties), or any `*.module.yaml` beyond the two files
   that reclassify four properties from `date` to `dateTime`.
 - CLI-driven regeneration of the frontend. The wire format and the generated TypeScript do not
   change, and `property-filters.ts` already routes `date` to a date-only picker; the two
@@ -234,7 +234,7 @@ Editing a `SKILL.md` obliges a regeneration of `.claude/skills/REGISTRY.md` via 
   columns to `timestamp` there and reconciling the migration history remains a pending step (tasks.md
   5c).
 - **Another `date` property is added between the regen and the merge** → the migration would miss it.
-  Re-count `type: date` across `cliter/**/*.aurora.yaml` immediately before opening the PR; the
+  Re-count `type: date` across `blueprint/**/*.module.yaml` immediately before opening the PR; the
   expected count is 22.
 
 ## Migration Plan

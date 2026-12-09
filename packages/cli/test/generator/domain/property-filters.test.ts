@@ -4,14 +4,19 @@ import type { Property } from '../../../src/generator/domain/model.js';
 
 import {
   getCreateCommandProperties,
+  getColumnFilterType,
   getEnumProperties,
   getFormDetailFieldsProperties,
   getFormDetailFieldsPropertiesForTab,
   getFormGroupFieldsProperties,
+  getFormTabs,
   getI18nProperties,
   getIndexesProperties,
+  getInitialFormTabId,
   getManyToManyRelationshipProperties,
+  getMixedFormTabIds,
   getQueryableI18nFieldNames,
+  getRelationTabId,
   getTabsFromProperties,
   getTraversableInTenantScopeRelations,
   getValueObjectsProperties,
@@ -912,4 +917,182 @@ describe('property-filters', () => {
       ).to.deep.equal([]);
     });
   });
+
+describe('form tabs with relation sections (widget.tab on GEM / GSME)', () => {
+  const widget = (extra: Record<string, unknown>) =>
+    ({ property: {} as Property, ...extra }) as Property['widget'];
+
+  const gem = (name: string, tab?: string, detailSort?: number) =>
+    makeProperty({
+      name,
+      relationship: {
+        aggregateName: 'Child',
+        avoidConstraint: false,
+        field: '',
+        modulePath: 'app/child',
+        type: 'one-to-many',
+      },
+      type: 'relationship',
+      widget: widget({ detailSort, tab, type: 'grid-elements-manager' }),
+    });
+
+  const gsme = (name: string, tab?: string, detailSort?: number) =>
+    makeProperty({
+      name,
+      relationship: {
+        aggregateName: 'Other',
+        avoidConstraint: false,
+        field: '',
+        modulePath: 'app/other',
+        type: 'many-to-many',
+      },
+      type: 'relationship',
+      widget: widget({
+        detailSort,
+        tab,
+        type: 'grid-select-multiple-elements',
+      }),
+    });
+
+  const field = (name: string, tab?: string, detailSort?: number) =>
+    makeProperty({
+      name,
+      type: 'varchar',
+      widget: widget({ detailSort, tab, type: undefined }),
+    });
+
+  const mixedFixture: Property[] = [
+    gsme('members', 'members', 4),
+    field('name', 'detail', 1),
+    field('code', 'detail', 2),
+    gem('contacts', 'contacts', 3),
+  ];
+
+  describe('getFormTabs', () => {
+    it('marks field tabs and relation tabs, in detailSort first-appearance order', () => {
+      expect(getFormTabs(mixedFixture)).to.deep.equal([
+        { id: 'detail', kind: 'fields' },
+        { id: 'contacts', kind: 'relations' },
+        { id: 'members', kind: 'relations' },
+      ]);
+    });
+
+    it('classifies a tab that holds fields AND a relation as a fields tab', () => {
+      const props = [field('name', 'general', 1), gsme('members', 'general', 2)];
+      expect(getFormTabs(props)).to.deep.equal([
+        { id: 'general', kind: 'fields' },
+      ]);
+    });
+
+    it('drops relation tabs when asked for the embed view', () => {
+      expect(
+        getFormTabs(mixedFixture, { embed: true }).map((t) => t.id),
+      ).to.deep.equal(['detail']);
+    });
+
+    it('keeps getTabsFromProperties as the plain id list of every tab', () => {
+      expect(getTabsFromProperties(mixedFixture)).to.deep.equal([
+        'detail',
+        'contacts',
+        'members',
+      ]);
+    });
+  });
+
+  describe('hasFormTabsProperties with the embed option', () => {
+    it('is false for embed when only relation tabs exist', () => {
+      const props = [gem('contacts', 'contacts', 1), field('name')];
+      expect(hasFormTabsProperties(props)).to.equal(true);
+      expect(hasFormTabsProperties(props, { embed: true })).to.equal(false);
+    });
+  });
+
+  describe('getInitialFormTabId', () => {
+    it('is the first tab that has fields, not index 0', () => {
+      const props = [
+        gem('contacts', 'contacts', 1),
+        field('name', 'detail', 2),
+      ];
+      expect(getInitialFormTabId(props)).to.equal('detail');
+    });
+
+    it('falls back to the first tab when no tab has fields', () => {
+      expect(getInitialFormTabId([gem('contacts', 'contacts', 1)])).to.equal(
+        'contacts',
+      );
+    });
+  });
+
+  describe('getRelationTabId', () => {
+    it('returns the tab id of a relation that sits in a relation tab', () => {
+      expect(getRelationTabId(mixedFixture, mixedFixture[3])).to.equal(
+        'contacts',
+      );
+    });
+
+    it('returns undefined for a relation without widget.tab', () => {
+      const props = [field('name', 'detail', 1), gem('contacts')];
+      expect(getRelationTabId(props, props[1])).to.equal(undefined);
+    });
+
+    it('returns undefined for a relation that shares a tab with fields', () => {
+      const props = [field('name', 'general', 1), gsme('members', 'general', 2)];
+      expect(getRelationTabId(props, props[1])).to.equal(undefined);
+    });
+  });
+
+  describe('getMixedFormTabIds', () => {
+    it('lists tabs that hold both fields and relations', () => {
+      const props = [
+        field('name', 'general', 1),
+        gsme('members', 'general', 2),
+        gem('contacts', 'contacts', 3),
+      ];
+      expect(getMixedFormTabIds(props)).to.deep.equal(['general']);
+    });
+
+    it('is empty when every tab is homogeneous', () => {
+      expect(getMixedFormTabIds(mixedFixture)).to.deep.equal([]);
+    });
+  });
+});
+});
+
+describe('getColumnFilterType', () => {
+  const arrayOf = (type: Property['type'], enumOptions?: string[]): Property =>
+    makeProperty({ arrayOptions: { enumOptions, type }, type: 'array' });
+
+  const table: Array<[string, Property, null | string]> = [
+    ['varchar', makeProperty({ type: 'varchar' }), 'text'],
+    ['char', makeProperty({ type: 'char' }), 'text'],
+    ['text', makeProperty({ type: 'text' }), 'text'],
+    ['int', makeProperty({ type: 'int' }), 'number'],
+    ['smallint', makeProperty({ type: 'smallint' }), 'number'],
+    ['bigint', makeProperty({ type: 'bigint' }), 'number'],
+    ['decimal', makeProperty({ type: 'decimal' }), 'number'],
+    ['float', makeProperty({ type: 'float' }), 'number'],
+    ['date', makeProperty({ type: 'date' }), 'date'],
+    ['dateTime', makeProperty({ type: 'dateTime' }), 'dateTime'],
+    ['boolean', makeProperty({ type: 'boolean' }), 'boolean'],
+    ['enum', makeProperty({ enumOptions: ['A', 'B'], type: 'enum' }), 'enum'],
+    ['array of enum', arrayOf('enum', ['A', 'B']), 'enumArray'],
+    ['array of varchar', arrayOf('varchar'), 'textArray'],
+    ['array of id', arrayOf('id'), null],
+    ['array of int', arrayOf('int'), null],
+    ['array of text', arrayOf('text'), null],
+    ['json', makeProperty({ type: 'json' }), null],
+    ['jsonb', makeProperty({ type: 'jsonb' }), null],
+    ['blob', makeProperty({ type: 'blob' }), null],
+    ['timestamp', makeProperty({ type: 'timestamp' }), null],
+    ['password', makeProperty({ type: 'password' }), null],
+    ['secret', makeProperty({ type: 'secret' }), null],
+    ['encrypted', makeProperty({ type: 'encrypted' }), null],
+    ['id', makeProperty({ type: 'id' }), null],
+  ];
+
+  for (const [label, property, expected] of table) {
+    it(`maps ${label} to ${String(expected)}`, () => {
+      expect(getColumnFilterType(property)).to.equal(expected);
+    });
+  }
 });

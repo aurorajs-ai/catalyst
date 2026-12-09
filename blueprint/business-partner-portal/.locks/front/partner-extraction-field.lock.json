@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/business-partner-portal/es.json"
+    },
+    {
+      "integrity": "sha1:5b2f526088daa44d1cd93aa3fe0612d7ecf2eb21",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e5048fb6e50f1baf7b89e821968bcc5ed894e933",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.routes.ts"
+    },
+    {
+      "integrity": "sha1:c765011ef589cb7234574a9db3f19ab2d0c627bc",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:5e9209e6551486d4741da1019834d30783daebcf",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/partner-extraction-field.columns.ts"
+    },
+    {
+      "integrity": "sha1:ae9ad6145a79054f36bcfd27104aa6124318a980",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/partner-extraction-field.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:8ca8a93e924e6cf1f66908bf172180010d0a67c6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/partner-extraction-field.graphql.ts"
+    },
+    {
+      "integrity": "sha1:32d9182fa075ee71472fc4626cd3f440dced407f",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/partner-extraction-field.list-config.ts"
+    },
+    {
+      "integrity": "sha1:890c0bb81f484544c97ff0fd516229628b411de7",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/partner-extraction-field.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:2e680aaac2b22bad0e3ed7c98939c0f276c31039",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:6432a9894d71c19d9f8e332ab443baf1f905bffb",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:9091093c17a25c7514a05fca0e48da6d86f75c45",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-form.component.ts"
+    },
+    {
+      "integrity": "sha1:14f0f6c95b1cc1231674bb96b0316497dcb9d84e",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:38cc366077ba70ab52c1772b971b3e08d3f52f04",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/partner-extraction-field-list.component.ts"
+    },
+    {
+      "integrity": "sha1:4243d0fbbc40410f93fcea7781cf135e140e865d",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e1da9c3fe7ef4be5d0423a206564e8334db56e2e",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-extraction-field/index.ts"
+    },
+    {
+      "integrity": "sha1:5c17f7102e1753bf90d4e1bcf1c7433e9f4403dd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

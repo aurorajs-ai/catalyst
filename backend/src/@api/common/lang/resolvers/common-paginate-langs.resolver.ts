@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/common/lang.aurora.yaml
+ * @source blueprint/common/lang.module.yaml
  */
 import { Pagination } from '@api/graphql.js';
 import { CommonPaginateLangsHandler } from '@app/common/lang/index.js';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem/shipment.aurora.yaml
+ * @source blueprint/lacrem/shipment.module.yaml
  */
 // 1 - export DTOs
 export { LacremCreateShipmentDto } from './dto/lacrem-create-shipment.dto.js';

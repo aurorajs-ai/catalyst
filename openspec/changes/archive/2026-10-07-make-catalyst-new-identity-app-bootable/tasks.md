@@ -20,7 +20,7 @@
 ## 4. Data contracts at their source (D5)
 
 - [x] 4.1 Add `.generatedByDefaultAsIdentity()` to `rowId` in the 16 `*.schema.ts` of iam, o-auth and tools listed in the proposal, matching the template output; verify that `rg` finds no `rowId` column without identity under `backend/src/@app/{iam,o-auth,tools}/*/infrastructure/drizzle/` and that `pnpm --filter aurora-back build` exits 0.
-- [x] 4.2 Declare the unique index `tools_procedure_name_version_unique` on (name, version) in `cliter/tools/procedure.aurora.yaml` (`index: unique`, `indexName`, `indexFields`) and align `tools-drizzle-procedure.schema.ts` with the template output; verify the schema contains `uniqueIndex('tools_procedure_name_version_unique')` on both columns.
+- [x] 4.2 Declare the unique index `tools_procedure_name_version_unique` on (name, version) in `blueprint/tools/procedure.aurora.yaml` (`index: unique`, `indexName`, `indexFields`) and align `tools-drizzle-procedure.schema.ts` with the template output; verify the schema contains `uniqueIndex('tools_procedure_name_version_unique')` on both columns.
 - [x] 4.3 Run `pnpm db:generate` in the reference backend with explicit names, empty the SQL of each generated migration and keep its snapshot; verify `pnpm db:check` reports no drift and that the reference dev backend boots with the migrations applied. _(Executed without the boot, by instruction: the reference backend is not booted and `db:migrate` is not run against the shared dev database; `pnpm db:check` reports no drift.)_
 
 ## 5. Documentation and messages (D6)

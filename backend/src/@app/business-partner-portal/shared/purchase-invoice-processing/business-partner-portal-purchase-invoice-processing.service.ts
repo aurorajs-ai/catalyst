@@ -8,6 +8,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService } from
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE as STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { Injectable } from '@nestjs/common';
+import { BusinessPartnerPortalExtractionDoubtReaderService } from '../extraction-step-two/business-partner-portal-extraction-doubt-reader.service.js';
 import { BusinessPartnerPortalRequiredExtractionFieldsService } from '../extraction-step-two/business-partner-portal-required-extraction-fields.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceDuplicateService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-duplicate.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceIdentificationVerdictService } from '../purchase-invoice-identification/business-partner-portal-purchase-invoice-identification-verdict.service.js';
@@ -20,6 +21,8 @@ import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../pur
  * (`EXTRACTED` to `PROCESSING`, only if the row, locked in the transaction of the move, is still in
  * `EXTRACTED`), runs every check on the current data and then decides the exit:
  *
+ * - a doubtful invoice nobody resolved (its document is `DOUBTFUL`, `isDoubtResolved` is false) goes
+ *   to `IN_REVIEW` with `DOUBTFUL_DOCUMENT` before any check, however it entered `EXTRACTED`;
  * - any issue other than `RULE_REVIEW` (the ones the checks found and the ones a person owns):
  *   `IN_REVIEW`, with the issues written in the move, and the business table is NOT evaluated;
  * - otherwise `RULE_REVIEW` is cleared and the business table runs last. Its actions move the
@@ -32,6 +35,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../pur
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceProcessingService {
@@ -45,12 +49,25 @@ export class BusinessPartnerPortalPurchaseInvoiceProcessingService {
     private readonly duplicateService: BusinessPartnerPortalPurchaseInvoiceDuplicateService,
     private readonly taxValidationService: BusinessPartnerPortalPurchaseInvoiceTaxValidationService,
     private readonly rulesEvaluationService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService,
+    private readonly doubtReader: BusinessPartnerPortalExtractionDoubtReaderService,
   ) {}
 
   async main(invoiceId: string): Promise<void> {
     const claimed = await this.stateMover.moveToIfIn(invoiceId, STATE.EXTRACTED, STATE.PROCESSING);
 
     if (!claimed) return;
+
+    // A doubtful invoice nobody resolved never reaches the checks or the business table, also when
+    // a person moved it to `EXTRACTED` by hand: it goes back to review with its doubt.
+    const { isDoubtful } = await this.doubtReader.main(invoiceId);
+    const { isDoubtResolved } = await this.findInvoiceService.main(invoiceId);
+
+    if (isDoubtful && !isDoubtResolved) {
+      await this.stateMover.moveTo(invoiceId, STATE.IN_REVIEW, undefined, undefined, {
+        issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] },
+      });
+      return;
+    }
 
     const outcome = await this.identificationService.main(
       invoiceId,

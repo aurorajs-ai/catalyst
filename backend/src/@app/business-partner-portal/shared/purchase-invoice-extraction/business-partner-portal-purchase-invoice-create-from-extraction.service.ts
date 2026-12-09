@@ -2,15 +2,18 @@ import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   ToolsCustomFieldDefinitionTypeEnum,
-  type BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
+import {
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+  BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
+} from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionTaxService } from '@app/business-partner-portal/purchase-invoice-position-tax/application/create/business-partner-portal-create-purchase-invoice-position-tax.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoicePositionService } from '@app/business-partner-portal/purchase-invoice-position/application/create/business-partner-portal-create-purchase-invoice-position.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTaxBreakdownService } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/application/create/business-partner-portal-create-purchase-invoice-tax-breakdown.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/index.js';
+import { type BusinessPartnerPortalUpdateSupplierDocumentByIdPayload } from '@app/business-partner-portal/supplier-document/application/business-partner-portal-supplier-document.payload-types.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import {
   DRIZZLE_CONNECTION,
@@ -31,6 +34,7 @@ import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable } from '@nestjs/common';
+import type { BusinessPartnerPortalDoubtReason } from '../extraction-step-two/business-partner-portal-extraction-doubt.types.js';
 import type { BusinessPartnerPortalInvoiceOcrResult } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import {
   businessPartnerPortalDeduceBreakdownTaxRate,
@@ -50,8 +54,10 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
    * What the extraction decided about the document, written together with the invoice link. Its
    * `status` is superseded by `LINKED`: the document has an invoice from this write on.
    */
-  documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdInput, 'id'>;
+  documentOutcome: Omit<BusinessPartnerPortalUpdateSupplierDocumentByIdPayload, 'id'>;
   result: BusinessPartnerPortalInvoiceOcrResult;
+  /** Why the extraction found the invoice doubtful (empty when it did not); kept in `extractedData.doubt`. */
+  doubtReasons: BusinessPartnerPortalDoubtReason[];
 }
 
 /**
@@ -70,7 +76,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * legal entity, read before the transaction opens, or one cent when the document has none.
  *
  * The same write that links the document moves it to `LINKED` and stamps `linkedAt`, so a
- * document with an invoice never shows as pending (BR-BPP-SUPPLIER-DOCUMENT-018).
+ * document with an invoice never shows as pending (BR-BPP-SUPPLIER-DOCUMENT-023).
  *
  * A breakdown the OCR read with only the tax amount gets its percentage deduced before the mapping
  * (`businessPartnerPortalDeduceBreakdownTaxRate`): the decision needs the read figures and the
@@ -79,10 +85,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput {
  * the line taxes. A deduction is traced in the same transaction. Without a legal entity there is
  * no country, so nothing is deduced.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-018
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-023
  * @rule BR-BPP-SUPPLIER-DOCUMENT-016
  * @rule BR-BPP-SUPPLIER-DOCUMENT-017
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-030
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-068
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-069
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
@@ -109,6 +116,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     legalEntityId,
     documentOutcome,
     result,
+    doubtReasons,
   }: BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionInput): Promise<string> {
     const invoiceId = uuid();
     const legalEntity = legalEntityId
@@ -151,6 +159,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       totalAmountTolerance,
       taxRateDeduction,
       encryptedFieldKeys,
+      doubtReasons,
     });
 
     await this.db.transaction(async (tx) => {
@@ -159,6 +168,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
       // `enter` runs first, so a rejected entry leaves no invoice row behind.
       const initialState = await this.transitioner.enter(
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE_FIELD,
         invoiceId,
         null,
         txMeta.repositoryOptions!,

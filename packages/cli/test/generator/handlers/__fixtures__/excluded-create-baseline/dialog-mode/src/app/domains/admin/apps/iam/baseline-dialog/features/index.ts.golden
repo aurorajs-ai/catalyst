@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/iam/baseline-dialog.aurora.yaml
+ * @source blueprint/iam/baseline-dialog.module.yaml
  */
 export { default as BaselineDialogListComponent } from './baseline-dialog-list.component';
 export * from './baseline-dialog-form.component';

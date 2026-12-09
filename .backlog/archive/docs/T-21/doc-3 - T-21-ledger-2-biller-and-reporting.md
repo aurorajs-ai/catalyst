@@ -24,7 +24,7 @@ ADOPT = template form applied to the current file. KEEP = current text stays.
 ## 1. `biller` (13 modules)
 
 Artifacts: logs `/tmp/t21-biller/logs/<module>.log`, proposal diffs `/tmp/t21-biller/diffs/`,
-pre-regen snapshot of `cliter/biller` in `/tmp/t21-biller/snap/`.
+pre-regen snapshot of `blueprint/biller` in `/tmp/t21-biller/snap/`.
 
 ### 1.1 Step coverage
 
@@ -35,7 +35,7 @@ pre-regen snapshot of `cliter/biller` in `/tmp/t21-biller/snap/`.
 | tariff | 0 | 3 | 0 | yes | none |
 
 26 `.origin` writes collapse to 14 unique files (13 modules propose the shared `biller.seeder.ts`).
-Silent writes: none. Locks, `cliter/biller/*.aurora.yaml` (no comment lines) and every
+Silent writes: none. Locks, `blueprint/biller/*.aurora.yaml` (no comment lines) and every
 BC-scope file are unchanged (`git status` shows only the 14 untracked proposals).
 
 Prediction (sha1 disk vs lock) was 17 files. The 3 without `.origin` are
@@ -88,8 +88,8 @@ Commit: empty marker commit (see §3) — no file changed.
 Artifacts: logs `/tmp/t21-reporting/logs/`, proposal diffs as evaluated `/tmp/t21-reporting/diffs/`
 (summary `/tmp/t21-reporting/summary.txt`), final recurring proposals
 `/tmp/t21-reporting/final-diffs/`, Prettier outputs `/tmp/t21-reporting/prettier/`.
-`report-favorite` is the pivot module of `report` (declared in `cliter/reporting/report.aurora.yaml:190-192`);
-it has no YAML of its own and is emitted by the `report` regen. `cliter/reporting/*.aurora.yaml` have no comment lines.
+`report-favorite` is the pivot module of `report` (declared in `blueprint/reporting/report.aurora.yaml:190-192`);
+it has no YAML of its own and is emitted by the `report` regen. `blueprint/reporting/*.aurora.yaml` have no comment lines.
 
 ### 2.1 Step coverage
 

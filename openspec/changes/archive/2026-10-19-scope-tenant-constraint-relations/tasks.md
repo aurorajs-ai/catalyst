@@ -29,7 +29,7 @@
 
 ## 5. partner-contact: declare and regenerate (AC2, AC4)
 
-- [x] 5.1 In `cliter/business-partner-portal/partner-contact.aurora.yaml` add `traversableInTenantScope: true` to the `relationship` blocks of `tenantId` (field `tenant`), `businessPartnerId` (field `businessPartner`) and `accountId` (field `account`), following `.claude/skills/catalyst-schema/SKILL.md`; verify the YAML loads with the local CLI.
+- [x] 5.1 In `blueprint/business-partner-portal/partner-contact.aurora.yaml` add `traversableInTenantScope: true` to the `relationship` blocks of `tenantId` (field `tenant`), `businessPartnerId` (field `businessPartner`) and `accountId` (field `account`), following `.claude/skills/catalyst-schema/SKILL.md`; verify the YAML loads with the local CLI.
 - [x] 5.2 Run `pnpm cli:build` and `node <worktree>/packages/cli/bin/run.js generate back module --name=business-partner-portal/partner-contact --force`. Reconcile every `.origin` ONE FILE AT A TIME per `.claude/skills/catalyst-cli/SKILL.md`: accept only the hunks of this change (decorator options, field-schema `rowId` entry, imports), reject drift, and revert the BC-scope files (`business-partner-portal.seed.ts`, navigation, icons) unless they are part of this change (HR-CODEGEN-001). Verify `catalyst origin list` is empty and the 14 decorators carry `fieldSchema`, `allowedRelations: ['tenant', 'businessPartner', 'account']` and the right `queryStatementIndex`.
 - [x] 5.3 Verify `pnpm --filter aurora-back test` passes, including `business-partner-portal-partner-contact-tenant-isolation.spec.ts`, and the backend compiles.
 
@@ -84,5 +84,5 @@
 
 ## 12. After archive
 
-- [x] 12.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-SUPPLIER-DOCUMENT-010 and scaffold its successor in `cliter/business-partner-portal/business-rules/supplier-document.md`. Fill its body (Spanish content), set it `active`, and run `pnpm br:generate && pnpm br:validate` with 0 warnings.
+- [x] 12.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-BPP-SUPPLIER-DOCUMENT-010 and scaffold its successor in `blueprint/business-partner-portal/business-rules/supplier-document.md`. Fill its body (Spanish content), set it `active`, and run `pnpm br:generate && pnpm br:validate` with 0 warnings.
 - [x] 12.2 Move the `@rule` citation in `business-partner-portal-assert-tenant-read-statement.function.ts` from BR-BPP-SUPPLIER-DOCUMENT-010 to the successor id, and regenerate the packager mirror after `br:generate`; verify `pnpm br:validate:citations` reports no citation of a derogated rule.

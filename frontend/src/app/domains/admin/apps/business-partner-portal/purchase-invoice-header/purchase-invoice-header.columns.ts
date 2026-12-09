@@ -1,8 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -24,6 +24,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.purchase-invoice-header.RowId') ?? 'RowId',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -37,12 +38,23 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.state?.name ?? '',
-      id: 'state.name',
+      // #region customizations
+      // Name resolved in the active language; the column sorts by the state order (`sort`)
+      // because a per-locale jsonb has no text order and the server cannot iLike it, so it is
+      // declared non-searchable and non-filterable instead of filtering on the sort field.
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.state?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.state?.translatedLocales,
+        ),
+      id: 'state.sort',
+      // #endregion
       size: 180,
       relation: { association: 'state' },
       label: () =>
@@ -50,16 +62,49 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
           'business-partner-portal.purchase-invoice-header.StateMachineState',
         ) ?? 'StateMachineState',
       sortable: true,
-      searchable: true,
-      filterable: true,
+      searchable: false,
+      filterable: false,
       exportable: true,
       // #region customizations
       // The state's own color, set in the machine configuration; exports keep the plain name.
       cell: (info) =>
         flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
           inputs: {
-            name: info.row.original.state?.name,
+            nameI18n: info.row.original.state?.nameI18n,
+            translatedLocales: info.row.original.state?.translatedLocales,
             color: info.row.original.state?.color,
+          },
+        }),
+      // #endregion
+    },
+    {
+      // #region customizations
+      // Accounting state SAP reported, empty until its first report. Like `state`, it sorts by the
+      // order of the state and is not searched or filtered as text.
+      accessorFn: (row) =>
+        resolveI18nValue(
+          row.erpStatus?.nameI18n as Record<string, string> | undefined,
+          translator?.getActiveLang(),
+          row.erpStatus?.translatedLocales,
+        ),
+      id: 'erpStatus.sort',
+      // #endregion
+      size: 180,
+      relation: { association: 'erpStatus' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.ErpStatus') ??
+        'ErpStatus',
+      sortable: true,
+      searchable: false,
+      filterable: false,
+      exportable: true,
+      // #region customizations
+      cell: (info) =>
+        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+          inputs: {
+            nameI18n: info.row.original.erpStatus?.nameI18n,
+            translatedLocales: info.row.original.erpStatus?.translatedLocales,
+            color: info.row.original.erpStatus?.color,
           },
         }),
       // #endregion
@@ -75,6 +120,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -89,6 +135,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -102,6 +149,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -112,13 +160,15 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       id: 'businessPartner.tenant.name',
       size: 260,
       relation: { association: 'businessPartner', include: [{ association: 'tenant' }] },
+      // The backend orders by a to-one dot-path of one relation hop at most; this one has two.
+      sortable: false,
       // #endregion
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.BusinessPartner') ??
         'BusinessPartner',
-      sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -133,6 +183,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'legalEntityId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -147,6 +198,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'fiscalPositionId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -161,6 +213,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -174,6 +227,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -188,6 +242,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -202,6 +257,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -215,6 +271,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -229,6 +286,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -242,6 +300,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -256,6 +315,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -270,6 +330,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -283,6 +344,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -295,6 +357,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'InvoiceDate',
       sortable: true,
       filterable: true,
+      filter: { type: 'date' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
@@ -307,6 +370,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'RegistrationDate',
       sortable: true,
       filterable: true,
+      filter: { type: 'date' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
@@ -319,6 +383,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'ReceivedDate',
       sortable: true,
       filterable: true,
+      filter: { type: 'date' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
@@ -331,6 +396,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'DueDate',
       sortable: true,
       filterable: true,
+      filter: { type: 'date' },
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
@@ -347,6 +413,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'StateCategory',
       sortable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -359,6 +426,27 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.purchase-invoice-header.Issues') ?? 'Issues',
       sortable: true,
       filterable: true,
+      filter: {
+        type: 'enumArray',
+        options: [
+          'SUPPLIER_TIN_MISMATCH',
+          'CUSTOMER_TIN_WITHOUT_LEGAL_ENTITY',
+          'SEVERAL_SUPPLIERS',
+          'REQUIRED_FIELDS_MISSING',
+          'TAX_ERROR',
+          'DOUBTFUL_DOCUMENT',
+          'EXTRACTION_FAILED',
+          'EXTENDING_FAILED',
+          'RULE_REVIEW',
+          'WITHOUT_SUPPLIER',
+          'DUPLICATED',
+          'HELD',
+          'ARCHIVE_FAILED',
+          'TIMEOUT',
+          'SEND_ERP_ERROR',
+        ],
+        i18nPrefix: 'business-partner-portal.purchase-invoice-header.Issues',
+      },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -371,6 +459,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'Subtotal',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -383,18 +472,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'TaxAmount',
       sortable: true,
       filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'discountAmount',
-      id: 'discountAmount',
-      size: 180,
-      label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-header.DiscountAmount') ??
-        'DiscountAmount',
-      sortable: true,
-      filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -407,6 +485,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'TotalAmount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -419,6 +498,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'PaidAmount',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -432,6 +512,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -446,6 +527,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -460,6 +542,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'relation', field: 'paymentMethodId' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -472,6 +555,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
         'PaymentTermDays',
       sortable: true,
       filterable: true,
+      filter: { type: 'number' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -484,6 +568,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -497,6 +582,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
@@ -511,6 +597,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       sortable: true,
       searchable: true,
       filterable: true,
+      filter: { type: 'text' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

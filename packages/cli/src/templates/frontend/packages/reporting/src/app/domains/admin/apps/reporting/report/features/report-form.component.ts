@@ -1,10 +1,10 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, ValidationMessagePipe } from '@aurora';
+import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
+import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -22,7 +22,6 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
     HlmInputImports,
     HlmTextareaImports,
     HlmSwitchImports,
-    DateTimePicker,
   ],
   providers: [provideTranslocoScope('reporting')],
   template: `
@@ -122,7 +121,7 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 pt-9 md:col-span-6">
+        <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -143,61 +142,20 @@ import { type ReportingReport } from '@src/src/app/aurora.types';
             {{ t('reporting.report.IsSystem') }}
           </label>
         </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
-            {{ t('reporting.report.Visibility') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="visibility"
-            aria-required="true"
-            [formField]="signalForm.visibility"
-            hlmInput
-          />
-          @for (error of signalForm.visibility().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
-            {{ t('reporting.report.LastRunAt') }}
-          </label>
-          <au-datetime-picker
-            [formField]="signalForm.lastRunAt"
-            inputId="lastRunAt"
-          />
-          @for (error of signalForm.lastRunAt().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
-            {{ t('reporting.report.LastRowCount') }}
-          </label>
-          <input
-            id="lastRowCount"
-            type="number"
-            [formField]="signalForm.lastRowCount"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.lastRowCount().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+        <!-- #region AI customizations -->
+        @if (selectionJson(); as selectionText) {
+          <div class="col-span-12">
+            <p class="text-muted-foreground mb-1 text-sm font-medium">
+              {{ t('reporting.report.Selection') }}
+            </p>
+            <pre
+              aria-readonly="true"
+              aria-label="selection"
+              class="bg-muted max-h-48 overflow-auto rounded-md p-4 text-xs"
+              >{{ selectionText }}</pre>
+          </div>
+        }
+        <!-- #endregion AI customizations -->
       </form>
     </ng-container>
   `,
@@ -234,11 +192,7 @@ export class ReportFormComponent {
     updateFrequency: string;
     selection: string | null;
     isSystem: boolean;
-    accountId: string | null;
-    visibility: string;
     tenantId: string | null;
-    lastRunAt: string | null;
-    lastRowCount: number | null;
   }>(() => {
     const init = this.initial();
     return {
@@ -251,13 +205,27 @@ export class ReportFormComponent {
       updateFrequency: init?.updateFrequency ?? '',
       selection: init?.selection ?? null,
       isSystem: init?.isSystem ?? false,
-      accountId: init?.accountId ?? null,
-      visibility: init?.visibility ?? '',
       tenantId: init?.tenantId ?? null,
-      lastRunAt: init?.lastRunAt ?? null,
-      lastRowCount: init?.lastRowCount ?? null,
     };
   });
+
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+
+  /* #region AI customizations */
+  // `selection` is createOnly and the generator has no control for `json`, so edit mode
+  // shows it read-only instead of leaving the cube instance invisible.
+  protected readonly selectionJson = computed(() => {
+    const selection = this.initial()?.selection;
+
+    return selection == null ? '' : JSON.stringify(selection, null, 2);
+  });
+  /* #endregion AI customizations */
 
   readonly signalForm = form(this.model, (path) => {
     required(path.definitionKey);
@@ -268,13 +236,20 @@ export class ReportFormComponent {
     maxLength(path.owner, 128);
     maxLength(path.updateFrequency, 64);
     required(path.selection);
-    required(path.visibility);
-    maxLength(path.visibility, 16);
+    disabled(path.definitionKey, { when: () => this.createOnlyEditTransport() });
+    disabled(path.name, { when: () => this.createOnlyEditTransport() });
+    disabled(path.selection, { when: () => this.createOnlyEditTransport() });
+    disabled(path.isSystem, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      this.save.emit(this.model() as unknown as ReportingReport);
+      const { definitionKey, name, selection, isSystem, ...createOnlyRest } = this.model();
+      this.save.emit(
+        ((this.transportMode() ?? this.mode()) === 'edit'
+          ? createOnlyRest
+          : this.model()) as unknown as ReportingReport,
+      );
     });
   }
 }

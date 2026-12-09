@@ -138,7 +138,7 @@ Los ficheros generados en el consumidor NO se testean: se testea la plantilla (`
 
 ## Risks / Trade-offs
 
-- **El guard nuevo rompe YAMLs con colisión latente** → barrido de `cliter/**` **antes** de publicar
+- **El guard nuevo rompe YAMLs con colisión latente** → barrido de `blueprint/**` **antes** de publicar
   (task 1.1). Si aparece alguno, se renombra el `additionalApi` en el mismo change; el error debe
   nombrar el remedio para que un consumidor externo pueda arreglarlo sin leer el código.
 - **`origin ignore` sobre un fichero de rutas de BC congela ese BC entero**, no solo un módulo — es
@@ -157,7 +157,7 @@ Los ficheros generados en el consumidor NO se testean: se testea la plantilla (`
 1. **¿Deben las admin views de `o-auth/access-token` y `o-auth/refresh-token` exponer el token?**
    (follow-up #4 del memo, **decisión de producto — pendiente del usuario, no se decide aquí**).
 
-   Estado verificado hoy: `cliter/o-auth/access-token.aurora.yaml` y `refresh-token.aurora.yaml`
+   Estado verificado hoy: `blueprint/o-auth/access-token.aurora.yaml` y `refresh-token.aurora.yaml`
    declaran `token` como `type: text`, así que el fragment generado **lo selecciona**. En
    `refresh-token.graphql.ts` el bloque anidado `accessToken { … }` tiene el `token` recortado a mano
    (comentario `# SECURITY`, divergencia viva que se re-propone en cada regen), pero el `token` de
@@ -276,9 +276,9 @@ of them is a guarantee.
   already have the fail-fast precedent.
 
 Cost, measured rather than assumed: **zero breakage in this repository.** All four masked-property
-aggregates already list `getRaw` under `excludedOperations` — `cliter/iam/user.aurora.yaml:122`,
-`cliter/o-auth/application.aurora.yaml:122`, `cliter/o-auth/access-token.aurora.yaml:100`,
-`cliter/o-auth/refresh-token.aurora.yaml:80`. It is breaking for an external YAML in that state, so
+aggregates already list `getRaw` under `excludedOperations` — `blueprint/iam/user.aurora.yaml:122`,
+`blueprint/o-auth/application.aurora.yaml:122`, `blueprint/o-auth/access-token.aurora.yaml:100`,
+`blueprint/o-auth/refresh-token.aurora.yaml:80`. It is breaking for an external YAML in that state, so
 it goes in the same `CHANGELOG.md` BREAKING entry as the collision guard of D4.
 
 Alternative rejected: refuse only the masked PROPERTY inside `getRaw` (strip the column). The

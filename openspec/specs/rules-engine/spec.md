@@ -338,12 +338,15 @@ including its `isStopsEvaluation` flag, applies to the second one.
 ### Requirement: Move to state through the state machine
 
 The built-in `MOVE_TO_STATE` action SHALL declare one required parameter `stateCode` of type
-`OPTIONS`, whose options are the states of the entity's state machine (code and name). It SHALL read
-the state code from its parameters, resolve it through the state machine reader port and move the
-item through the state machine transition port as an automatic transition from the item's stored
-state, with no account. On success it SHALL have the consumer write the new state through the
-consumer's own binding, in the same savepoint as the history row (BR-AUTOMATION-STATE-MACHINE-004,
-BR-AUTOMATION-STATE-MACHINE-007). When the item is already in the target state it SHALL succeed
+`OPTIONS`, whose options are the states of every machine the entity binds in its `stateMachines`
+declaration, one binding per `field`. Each option code is `<field>:<code>` and its label is
+`<machine label>: <state name>`. It SHALL split the parameter on its first `:`, pick the binding of
+that field, resolve the state through the state machine reader port and move the item through the
+state machine transition port as an automatic transition from the state stored in that field, with
+no account. On success it SHALL have the consumer write the new state through that binding, in the
+same savepoint as the history row (BR-AUTOMATION-STATE-MACHINE-004,
+BR-AUTOMATION-STATE-MACHINE-011, BR-AUTOMATION-RULES-ENGINE-031). A value without `:` or with a
+field the entity does not bind SHALL fail the action. When the item is already in the target state it SHALL succeed
 without calling the transition port. An unknown state code or a transition the machine rejects
 (BR-AUTOMATION-STATE-MACHINE-003) SHALL fail the action. Two `MOVE_TO_STATE` actions in one
 evaluation SHALL each start from the state the previous one left.
@@ -352,7 +355,8 @@ evaluation SHALL each start from the state the previous one left.
 
 - **WHEN** the options of parameter `stateCode` of `MOVE_TO_STATE` are requested for
   `FixtureStatefulItem`
-- **THEN** they are the states of the fixture's machine, among them `RECEIVED` and `READY`
+- **THEN** they are the states of the fixture's machine, among them `stateId:RECEIVED` and
+  `stateId:READY`
 
 #### Scenario: Move accepted
 

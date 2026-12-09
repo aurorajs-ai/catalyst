@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/o-auth/refresh-token.aurora.yaml
+ * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';

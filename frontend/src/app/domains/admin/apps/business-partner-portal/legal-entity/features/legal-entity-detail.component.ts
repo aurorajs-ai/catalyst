@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ * @source blueprint/business-partner-portal/legal-entity.module.yaml
  */
 import {
   Component,
@@ -45,9 +45,14 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
+  type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
 import { lastValueFrom, of } from 'rxjs';
+import {
+  FILE_STORAGE_LIST_CONFIG,
+  getFileStorageStandaloneColumns,
+} from '../../../tools/file-storage';
 import { getMailboxStandaloneColumns, MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
 import {
   BUSINESS_PARTNER_LIST_CONFIG,
@@ -58,6 +63,7 @@ import {
   getQuery as businessPartnerLegalEntityGetQuery,
   insertMutation as businessPartnerLegalEntityInsertMutation,
 } from '../../business-partner-legal-entity/data-access';
+import { LegalEntityContactListComponent } from '../../legal-entity-contact/features';
 import { LegalEntityExtractionFieldListComponent } from '../../legal-entity-extraction-field/features';
 import {
   mutateTestArchiveConnectionLegalEntity,
@@ -93,6 +99,7 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
     HlmAlertImports,
     /* #endregion customizations */
     LegalEntityFormComponent,
+    LegalEntityContactListComponent,
     LegalEntityExtractionFieldListComponent,
     GridSelectMultipleElements,
   ],
@@ -220,7 +227,7 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
         }
         <!-- #endregion customizations -->
 
-        <!-- The form owns its card (and the tabs of the custom-field groups) -->
+        <!-- Tabbed -->
         <au-legal-entity-form
           #form
           [initial]="shell.initial()"
@@ -231,66 +238,87 @@ const ARCHIVE_CONNECTION_ERROR_CODES: readonly string[] = [
           [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
           [mailboxOptions]="mailbox.options()"
           [mailboxLoading]="mailbox.loading()"
+          [archiveFileStorageOptions]="archiveFileStorage.options()"
+          [archiveFileStorageLoading]="archiveFileStorage.loading()"
           (mailboxSearch)="mailbox.onSearch($event)"
           (mailboxLoadMore)="mailbox.onLoadMore()"
+          (archiveFileStorageSearch)="archiveFileStorage.onSearch($event)"
+          (archiveFileStorageLoadMore)="archiveFileStorage.onLoadMore()"
           (save)="onSave($event)"
           (cancel)="onCancel()"
-        />
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>{{ t('business-partner-portal.legal-entity.BusinessPartners') }}</h3>
-            </div>
-            <div hlmCardContent>
-              <au-grid-select-multiple-elements
-                [linkedData]="businessPartnerPivot.linked.data()"
-                [linkedColumns]="businessPartnerLinkedColumns"
-                [candidatesData]="businessPartnerPivot.candidates.data()"
-                [candidatesColumns]="businessPartnerCandidatesColumns"
-                [linkedIds]="businessPartnerPivot.membership.linkedIds()"
-                [loading]="{
-                  linked: businessPartnerPivot.linked.loading(),
-                  candidates: businessPartnerPivot.candidates.loading(),
-                }"
-                [dialogTitle]="t('business-partner-portal.legal-entity.BusinessPartners')"
-                [linkButtonLabel]="t('Link')"
-                [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
-                [rowUnlinkActionLabel]="t('Unlink')"
-                [searchPlaceholder]="t('SearchPlaceholder')"
-                [emptyLinkedMessage]="t('NoLinkedItems')"
-                [emptyCandidatesMessage]="t('NoCandidates')"
-                (linkedStateChange)="businessPartnerPivot.setLinkedState($event)"
-                (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
-                (linkRequested)="businessPartnerPivot.link($event)"
-                (unlinkRequested)="businessPartnerPivot.unlink($event)"
-              />
-            </div>
-          </section>
-        }
-
-        @if (mode() === 'edit') {
-          <section
-            class="mt-4"
-            hlmCard
-          >
-            <div hlmCardHeader>
-              <h3 hlmCardTitle>
-                {{ t('business-partner-portal.legal-entity-extraction-field.Title') }}
-              </h3>
-            </div>
-            <div hlmCardContent>
-              <au-legal-entity-extraction-field-list
-                [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
-                mode="embed"
-                surface="card"
-              />
-            </div>
-          </section>
-        }
+        >
+          <div auFormTab="businessPartners">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity.BusinessPartners') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-grid-select-multiple-elements
+                    [linkedData]="businessPartnerPivot.linked.data()"
+                    [linkedColumns]="businessPartnerLinkedColumns"
+                    [candidatesData]="businessPartnerPivot.candidates.data()"
+                    [candidatesColumns]="businessPartnerCandidatesColumns"
+                    [linkedIds]="businessPartnerPivot.membership.linkedIds()"
+                    [loading]="{
+                      linked: businessPartnerPivot.linked.loading(),
+                      candidates: businessPartnerPivot.candidates.loading(),
+                    }"
+                    [dialogTitle]="t('business-partner-portal.legal-entity.BusinessPartners')"
+                    [linkButtonLabel]="t('Link')"
+                    [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
+                    [rowUnlinkActionLabel]="t('Unlink')"
+                    [searchPlaceholder]="t('SearchPlaceholder')"
+                    [emptyLinkedMessage]="t('NoLinkedItems')"
+                    [emptyCandidatesMessage]="t('NoCandidates')"
+                    (linkedStateChange)="businessPartnerPivot.setLinkedState($event)"
+                    (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
+                    (linkRequested)="businessPartnerPivot.link($event)"
+                    (unlinkRequested)="businessPartnerPivot.unlink($event)"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+          <div auFormTab="contacts">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity-contact.Title') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-legal-entity-contact-list
+                    [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
+                    mode="embed"
+                    surface="card"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+          <div auFormTab="extractionFields">
+            @if (mode() === 'edit') {
+              <section hlmCard>
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('business-partner-portal.legal-entity-extraction-field.Title') }}
+                  </h3>
+                </div>
+                <div hlmCardContent>
+                  <au-legal-entity-extraction-field-list
+                    [parentFilter]="{ field: 'legalEntityId', value: parentId() ?? '' }"
+                    mode="embed"
+                    surface="card"
+                  />
+                </div>
+              </section>
+            }
+          </div>
+        </au-legal-entity-form>
       </div>
     </ng-container>
   `,
@@ -389,14 +417,14 @@ export default class LegalEntityDetailComponent {
     setLinkedState: (state: ServerTableState): void => {
       this.businessPartnerLinkedTable.sort.set(state.sorting);
       this.businessPartnerLinkedTable.pagination.set(state.pagination);
-      this.businessPartnerLinkedTable.filters.set(state.columnFilters);
+      this.businessPartnerLinkedTable.filters.set(state.filter);
       this.businessPartnerLinkedTable.search.set(state.search);
       void this.businessPartnerLinkedTable.refetch();
     },
     setCandidatesState: (state: ServerTableState): void => {
       this.businessPartnerCandidatesTable.sort.set(state.sorting);
       this.businessPartnerCandidatesTable.pagination.set(state.pagination);
-      this.businessPartnerCandidatesTable.filters.set(state.columnFilters);
+      this.businessPartnerCandidatesTable.filters.set(state.filter);
       this.businessPartnerCandidatesTable.search.set(state.search);
       void this.businessPartnerCandidatesTable.refetch();
     },
@@ -441,6 +469,28 @@ export default class LegalEntityDetailComponent {
     })(),
   });
 
+  protected readonly archiveFileStorage = useAsyncSearchList<ToolsFileStorage>({
+    listConfig: FILE_STORAGE_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getFileStorageStandaloneColumns({ translator: this.transloco }),
+    ),
+    /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
+    initial: (() => {
+      const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+        | {
+            item?: BusinessPartnerPortalLegalEntity | null;
+            archiveFileStorageOptions?: ToolsFileStorage[];
+          }
+        | null
+        | undefined;
+      const options = data?.archiveFileStorageOptions ?? [];
+      const linked = data?.item?.archiveFileStorage;
+      return linked && !options.some((option) => option.id === linked.id)
+        ? [linked, ...options]
+        : options;
+    })(),
+  });
+
   /* #region customizations */
   // The record carries its mailbox (the detail read requests the relation), so the banner follows
   // whatever the shell last loaded.
@@ -468,6 +518,7 @@ export default class LegalEntityDetailComponent {
           administrativeAreaLevel2Options?: CommonAdministrativeAreaLevel2[];
           administrativeAreaLevel3Options?: CommonAdministrativeAreaLevel3[];
           mailboxOptions?: ToolsMailbox[];
+          archiveFileStorageOptions?: ToolsFileStorage[];
         }
       | null
       | undefined;

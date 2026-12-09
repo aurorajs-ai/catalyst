@@ -78,7 +78,7 @@ eager files hold the whole payload open for the other 288.
   `modules/lang/**` is edited and no lang behaviour changes.
 - **BR-COMMON-LANG-002** — `mantiene`. Same path, same reasoning.
 
-No other rule's `paths` in `cliter/business-rules-index.json` matches a touched file, and no new
+No other rule's `paths` in `blueprint/business-rules-index.json` matches a touched file, and no new
 business rule is created: this change is build configuration and import form, with no domain
 invariant in it.
 
@@ -93,7 +93,7 @@ invariant in it.
   drag `AuthenticationModule`, per HR-MODGRAPH-001), and Caso #2 already permits public
   sub-barrels — so the delta is narrow, not a reversal.
 - **HR-BARRELS-002** (`blocking`) — **COMPLY**, unaffected. It shares the `paths` block of
-  `cliter/harness-rules/barrels.md` (hence the `byPath` match on the frontend), but its Enunciado is
+  `blueprint/harness-rules/barrels.md` (hence the `byPath` match on the frontend), but its Enunciado is
   scoped to `backend/src/@bridges/<bc>/<module>`: module barrel exports contracts, `adapters/`
   exports wiring. No `@bridges` file is touched and no `@bridges` barrel changes content. The new
   `iam/account/adapters/index.ts` follows the same two-surface idiom by analogy; it is not governed
@@ -121,8 +121,8 @@ invariant in it.
   `src/app/domains/admin/apps/o-auth/widgets/o-auth.widgets.ts`); one adapter relocated into a new
   bounded sub-barrel under `src/app/domains/admin/apps/iam/account/`; one self-referential type
   import cleaned in `src/@aurora/modules/authentication/shared/authentication.types.ts`.
-- **Harness catalog**: `cliter/harness-rules/barrels.md` (derogate HR-BARRELS-001, add
-  HR-BARRELS-003), regenerated `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md`.
+- **Harness catalog**: `blueprint/harness-rules/barrels.md` (derogate HR-BARRELS-001, add
+  HR-BARRELS-003), regenerated `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md`.
 - **Generated apps**: the alias list and the `@aurora` barrel are mirrored to
   `packages/cli/src/templates/frontend/application/` by `node scripts/packager/publish.mjs`, so every
   app the CLI emits inherits this convention. That raises the bar on the alias design and is a

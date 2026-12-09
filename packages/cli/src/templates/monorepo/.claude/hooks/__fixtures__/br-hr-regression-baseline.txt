@@ -1,7 +1,7 @@
 ---
 # Business rules potencialmente relevantes para este prompt
 
-Detectadas 2 reglas activas/propuestas con relación al prompt; mostrando las 2 más relevantes. El catálogo completo vive en `cliter/<bc>/business-rules/<aggregate>.md`.
+Detectadas 10 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `blueprint/<bc>/business-rules/<aggregate>.md`.
 
 ## BR-BPP-001 — Provisión atómica del IamTenant hijo al crear un business-partner
 
@@ -118,12 +118,42 @@ BusinessPartner.deleteById
 
 ... (truncated)
 
+## BR-TOOLS-ASSISTANT-USAGE-001 — Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama
+
+| Campo      | Valor                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                |
+| Severidad  | `blocking`                                                                                              |
+| Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
+| Trigger en | tools/assistant-usage-policy (límite efectivo de la cuenta)                                             |
+
+### Enunciado
+
+Toda llamada al proveedor consume los tokens que reporta y los registra en el libro de uso de la cuenta del token, también cuando la respuesta rechaza la pregunta o la declara fuera de alcance. Si la cuenta ha alcanzado su límite mensual o se ha alcanzado el tope global, la pregunta se rechaza antes de llamar al proveedor y no se registra nada.
+
+### Casos exhaustivos
+
+| #  | Situación                                                                                      | Resultado                                                                                                                  |
+| -- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1  | El asistente está apagado (`tools.assistant.isEnabled` distinto de `true`)                     | `DISABLED`: se rechaza antes del proveedor; no se lee el manual, no se registra uso ni se guarda turno                     |
+| 2  | El total del mes (entrada + salida) de todas las cuentas alcanza el tope global                | `GLOBAL_CAP`: se rechaza antes del proveedor; el tope se evalúa antes que el límite de la cuenta                           |
+| 3  | El tope global es `null`                                                                       | Sin tope global: no se consulta el total del mes                                                                           |
+| 4  | El total del mes de la cuenta alcanza su límite efectivo                                       | `ACCOUNT_LIMIT`: se rechaza antes del proveedor                                                                            |
+| 5  | Tope o límite igual a 0                                                                        | Bloquea desde el primer token                                                                                              |
+| 6  | Por debajo del tope y del límite (o sin ellos)                                                 | `ALLOWED`: se llama al proveedor                                                                                           |
+| 7  | El proveedor responde con una respuesta normal                                                 | Se suman sus tokens de entrada y salida a la fila `(cuenta, mes)`                                                          |
+| 8  | El proveedor responde y la respuesta declina la pregunta o la da por no cubierta (`NOT_FOUND`) | Se registran sus tokens igual que en el caso 7                                                                             |
+| 9  | El proveedor falla con un error que informa de los tokens ya gastados                          | Se registran esos tokens, no se guarda turno y se devuelve error de proveedor                                              |
+| 10 | El proveedor falla sin informar de tokens                                                      | No se registra nada (no se puede saber qué se gastó), no se guarda turno y se devuelve error de proveedor             
+
+... (truncated)
+
 ---
-Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/opsx:archive`.
+Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. El código sigue siendo la verdad ejecutable. Si el cambio toca alguna de estas reglas, declara las acciones en `proposal.md` (sección "Business rules affected") y ejecuta `/business-rules:promote` tras `/openspec-archive-change`.
 ---
 # Harness rules que gobiernan este trabajo — constraints arquitectónicos, no solo memoria
 
-Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `cliter/harness-rules/<topic>.md` (índice: `cliter/harness-rules-index.json`).
+Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `blueprint/harness-rules/<topic>.md` (índice: `blueprint/harness-rules-index.json`).
 
 ## HR-BARRELS-005 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
 
@@ -183,7 +213,9 @@ módulo (`index.ts`) es la **superficie de consumo**: exporta SOLO contratos —
 tokens Symbol) y helpers públicos (funciones sueltas sin DI ni side-effects de carga) — y NUNCA
 adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: exporta los adapters
 concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
-`@bridges/bridges.module.ts` y los `@api/<supplier-bc>/*.module.ts` que registran el adapter).
+`@bridges/bridges.module.ts`, el `project.composition.ts` del proyecto (su `projectBridges`), los
+`@api/<supplier-bc>/*.module.ts` que registran el adapter y los
+`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto).
 Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
 un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
 acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
@@ -199,18 +231,17 @@ superficie de consumo y por tanto NO lleva `index.ts` de módulo; y NO existen b
 | 1   | Un consumidor importa un port/token/helper puro: `from '@bridges/iam/permission'`                            | SÍ          | Forma canónica de consumo: el barrel del módulo solo contiene contratos, es seguro por construcción.                |
 | 2   | Un composition root importa un adapter: `from '@bridges/iam/permission/adapters'`                            | SÍ          | Forma canónica de wiring: sub-barrel público acotado (sancionado por HR-BARRELS-001, caso 2).                       |
 | 3   | Re-exportar un adapter desde el `index.ts` del módulo (`export * from './adapters'`)                        | **NO**      | Moverlo a `adapters/index.ts`. El barrel de consumo nunca arrastra implementación del supplier.                     |
-| 4   | Un handler/service de `@app/<consumer>` importa de `…/adapters`                                              | **NO**      | Inyectar el port por token (HR-BRIDGES-001). Si lo que necesita es un helper puro, exponerlo en el barrel del módulo. |
-| 5   
+| 4   | Un handler/service de `@app/<consumer>` importa de `…/adapters`                                
 
 ... (truncated)
 
-## HR-BRIDGES-003 — Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas y adaptador del lado del paquete opcional
+## HR-BRIDGES-004 — Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas en dos puntos de ensamblado y adaptador del lado del paquete opcional
 
 | Campo     | Valor                                                                                                 |
 | --------- | ----------------------------------------------------------------------------------------------------- |
 | Estado    | `active`                                                                                              |
 | Severidad | `blocking`                                                                                            |
-| Origen    | Replaces **HR-BRIDGES-002** (`derogated` 2026-10-12, task T-260). Core convention from spec `openspec/specs/cross-bc-ports/spec.md`, E1 and E2 unchanged. E3 comes from code measured on 2026-10-12: `@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts` imported `production-planning`'s port, which made the `identity` package depend on the optional `production-planning` package. E4 (2026-10-27, task T-254) comes from the first real cross-BC foreign key, `business-partner-portal` legal entity → `tools` mailbox (`ON DELETE RESTRICT`), chosen so that deleting an in-use mailbox fails at that moment (409 `tools.error.mailboxInUse`) instead of leaving a dangling id that only surfaces as a log line in the ingestion job; the generated Drizzle schema needs the supplier's table symbol to declare it. |
+| Origen    | Replaces **HR-BRIDGES-003** (`derogated` 2026-11-03, task T-349). Core convention, E1, E3 and E4 unchanged from it. E2 gains a second assembly point from the approved decision D17 of change `standardize-bc-packaging-and-install` (design.md): `catalyst generate` registers a project-owned bounded context, its cross-BC relations included, in the developer-owned `backend/src/project.composition.ts`, because `aurora-drizzle-schema.ts` is generated whole from the package manifests and a render rewrites it. Measured on 2026-11-03: the monorepo relation `fixtureStatefulItem.state` → `automationStateMachineState` resolves at runtime from `projectCrossBcRelations`. |
 
 ### Enunciado
 
@@ -228,10 +259,17 @@ between two BCs without a port, and only in this form:
 - **E1 — generated field-schemas.** A `@app/<bc>/**/domain/**/*.field-schema.ts` may import the
   `domain/` of another BC, and nothing else from it, to describe a relation target for the Query DSL
   eager-load.
-- **E2 — the relations assembly point.** Only `backend/src/@config/drizzle/aurora-drizzle-schema.ts`
-  declares Drizzle relations between BCs (`crossBcRelations`), and from `@app` it imports only each
-  BC's `@app/<bc>/<bc>.relations`. Drizzle RQB resolves relations once against the merged schema, so
-  this single point cannot be split per BC.
+- **E2 — the relations assembly points.** Only two files declare Drizzle relations between BCs, and
+  each one declares them only for the owners it is given:
+  - `backend/src/@config/drizzle/aurora-drizzle-schema.ts` (`crossBcRelations`, generated whole):
+    relations whose owner BC is package-owned, from the `relations` of the package manifests. From
+    `@app` it imports only each BC's `@app/<bc>/<bc>.relations`.
+  - `backend/src/project.composition.ts` (`projectCrossBcRelations`, developer-owned, written by
+    `catalyst generate`): relations whose owner BC is project-owned (no locked package ships it). For
+    its relations it imports from `@app` only each BC's `@app/<bc>/<bc>.relations`.
+  `projectDrizzleRelations` is spread into `auroraDrizzleRelations`, so Drizzle RQB still resolves
+  every relation once against the merged schema; the split follows the owner of the BC, never the
+  BC itself.
 
 E1, E2 and E4 exist only because every BC shares ONE Postgres database behind ONE Drizzle engine. A
 change that moves a BC to its own datastore invalidates them for that BC and must revisit them.
@@ -243,14 +281,7 @@ change that moves a BC to its own datastore invalidates them for that BC and mus
   import the Drizzle schema file `@app/<other-bc>/<module>/infrastructure/drizzle/*.schema.ts` of
   another BC, and only the table symbol, to declare a real foreign key that its YAML declares (a
   relationship without `avoidConstraint: true`). Condition: the supplier BC is always installed
-  wherever the consumer is installed (`tools` qualifies: it is a core BC). If the supplier can be
-  absent (see E3), the YAML must use `avoidConstraint: true`. Nothing else: no `domain/`,
-  `application/` or hand-written file may use E4, and no other symbol of the supplier's schema file
-  or any other supplier file may be imported.
-
-**Named exception — adapter location across packages.**
-
-- **E3 — the adapter lives with the optional package.** When the supplier BC ships in a `catalyst
+  wherever the consumer is installed (`tools
 
 ... (truncated)
 

@@ -1,0 +1,237 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:66521fcf426204326ba6204fc02026d99a913aff",
+      "path": "backend/src/@app/common/country/application/create/common-create-country.handler.ts"
+    },
+    {
+      "integrity": "sha1:29869107bf13ddba7fc40fd161793cdc9440f13d",
+      "path": "backend/src/@app/common/country/application/create/common-create-country.service.ts"
+    },
+    {
+      "integrity": "sha1:2fe26c5a562c5f38f79d52290bf6cb4ba88d5e48",
+      "path": "backend/src/@app/common/country/application/create/common-create-countries.handler.ts"
+    },
+    {
+      "integrity": "sha1:be8158203c00c89681ccf0a25a14974fa929437e",
+      "path": "backend/src/@app/common/country/application/create/common-create-countries.service.ts"
+    },
+    {
+      "integrity": "sha1:9ebcc91becbbb99f53545fe88129cac691b890ea",
+      "path": "backend/src/@app/common/country/application/delete/common-delete-country-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:3c5b6a58f14014a6f52b2f26b1a778cd2f25f821",
+      "path": "backend/src/@app/common/country/application/delete/common-delete-country-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:7561fdb31ddb612851dc65b90b940d8ab6e99d42",
+      "path": "backend/src/@app/common/country/application/delete/common-delete-countries.handler.ts"
+    },
+    {
+      "integrity": "sha1:d29cdc8da62d87dbabc70f9e5d68ecbaa1fc95c4",
+      "path": "backend/src/@app/common/country/application/delete/common-delete-countries.service.ts"
+    },
+    {
+      "integrity": "sha1:1d61af4bf7c19879638b7bc83ee0a5a8e15806d0",
+      "path": "backend/src/@app/common/country/application/find/common-find-country-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:316eec0c3bc212479fa6b3b6707d6f52f3ac2156",
+      "path": "backend/src/@app/common/country/application/find/common-find-country-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5784702e3341795d5447158852d5c9bdf31f482d",
+      "path": "backend/src/@app/common/country/application/find/common-find-country.handler.ts"
+    },
+    {
+      "integrity": "sha1:adfaa5fd1f5cd4dc70ec7d9f6ecaeb1766b5ab80",
+      "path": "backend/src/@app/common/country/application/find/common-find-country.service.ts"
+    },
+    {
+      "integrity": "sha1:bfa1053fedcbda01dfde48a94756536cc9e762e8",
+      "path": "backend/src/@app/common/country/application/get/common-get-countries.handler.ts"
+    },
+    {
+      "integrity": "sha1:d26b813df0fccdc1fd069bfad9873aa7c82cf6e7",
+      "path": "backend/src/@app/common/country/application/get/common-get-countries.service.ts"
+    },
+    {
+      "integrity": "sha1:ea9de909d9ee20d85b7a9038ef60ca668ee35d3f",
+      "path": "backend/src/@app/common/country/application/paginate/common-paginate-countries.handler.ts"
+    },
+    {
+      "integrity": "sha1:441aa7ba485dc5e2f853043ec7af094591983fbb",
+      "path": "backend/src/@app/common/country/application/paginate/common-paginate-countries.service.ts"
+    },
+    {
+      "integrity": "sha1:7bfa648628afca66c292adf76f0bb029a71cb5fc",
+      "path": "backend/src/@app/common/country/application/update/common-update-country-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9b20d72837a5a4caefbc42cadfe323fe6a5fd7d0",
+      "path": "backend/src/@app/common/country/application/update/common-update-country-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:6040132fba461a10ab9a314f45e1b266bdc89c37",
+      "path": "backend/src/@app/common/country/application/update/common-update-countries.handler.ts"
+    },
+    {
+      "integrity": "sha1:027f3a077c07ec9ed3f31229a9f92d45a9b005db",
+      "path": "backend/src/@app/common/country/application/update/common-update-countries.service.ts"
+    },
+    {
+      "integrity": "sha1:bf65f767ba1fdf5d360b4ca2fd27aa03b75cf9c5",
+      "path": "backend/src/@app/common/country/domain/common-country.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:dd94a8f3007374e03d8119052d9123816a135f20",
+      "path": "backend/src/@app/common/country/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:3ddbd89295758be96368eae2b4733a41a4f1704f",
+      "path": "backend/src/@app/common/country/index.ts"
+    },
+    {
+      "integrity": "sha1:778a0595819d6d44f735b3f0e99db3bef7a99d4a",
+      "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.repository.ts"
+    },
+    {
+      "integrity": "sha1:802dceec9531f0bb25b3a1298bfe9c72954dd886",
+      "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.schema.ts"
+    },
+    {
+      "integrity": "sha1:4abfd3c32a7e9ff3bc3b1d005a189e32ffe58726",
+      "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country.repository.ts"
+    },
+    {
+      "integrity": "sha1:320790b7a6eb8a5e5c83c13477f0372edf7dcfad",
+      "path": "backend/src/@app/common/country/infrastructure/drizzle/common-drizzle-country.schema.ts"
+    },
+    {
+      "integrity": "sha1:0b0a46c4753c65004ef551abe7d49d9bd5d3dc0c",
+      "path": "backend/src/@api/common/common.seeder.ts"
+    },
+    {
+      "integrity": "sha1:073e74f06195e3eddafccbaed339d67d15aad09c",
+      "path": "backend/src/@api/common/country/controllers/common-create-country.controller.ts"
+    },
+    {
+      "integrity": "sha1:e0e7d0525221c8b012f5ecf9b540f9b17aebca2f",
+      "path": "backend/src/@api/common/country/controllers/common-create-countries.controller.ts"
+    },
+    {
+      "integrity": "sha1:c763c874dcdff2a87bbfd4a5fc3506c8aea3d30e",
+      "path": "backend/src/@api/common/country/controllers/common-delete-country-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2ad80c07e005f34b5d82385e91b54cf54cf47b7e",
+      "path": "backend/src/@api/common/country/controllers/common-delete-countries.controller.ts"
+    },
+    {
+      "integrity": "sha1:719bb58293cee6bae9d217287693db02a11c67c9",
+      "path": "backend/src/@api/common/country/controllers/common-find-country-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:7e5e474cb7a63d93a62f406835dcc15ad0a1a1e1",
+      "path": "backend/src/@api/common/country/controllers/common-find-country.controller.ts"
+    },
+    {
+      "integrity": "sha1:9203a403037e2739a688a546f50bb55337a04d82",
+      "path": "backend/src/@api/common/country/controllers/common-get-countries.controller.ts"
+    },
+    {
+      "integrity": "sha1:5b53cb48ca8f001e2ca24273395841eb7c9ab82d",
+      "path": "backend/src/@api/common/country/controllers/common-paginate-countries.controller.ts"
+    },
+    {
+      "integrity": "sha1:4af2b72fc742640ad0686e3f3df5880f7cd2557d",
+      "path": "backend/src/@api/common/country/controllers/common-update-country-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8bcedaf38101d6f40353bf3cdcba1010821fac12",
+      "path": "backend/src/@api/common/country/controllers/common-update-countries.controller.ts"
+    },
+    {
+      "integrity": "sha1:055f8c399b97db905603b3761b68a9dffc73df22",
+      "path": "backend/src/@api/common/country/dto/common-country.dto.ts"
+    },
+    {
+      "integrity": "sha1:6fa2d1cd9158e7b389c316ee6358ffa04186991b",
+      "path": "backend/src/@api/common/country/dto/common-create-country.dto.ts"
+    },
+    {
+      "integrity": "sha1:497d8ea459ecf5465d5d3637e45502d659ff6c04",
+      "path": "backend/src/@api/common/country/dto/common-update-country-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:1abacf60f50196cf0dd2ec5d874e2c251024ce4e",
+      "path": "backend/src/@api/common/country/dto/common-update-countries.dto.ts"
+    },
+    {
+      "integrity": "sha1:40ca916eb27e246ca3367a5543b93f76ec8a3685",
+      "path": "backend/src/@api/common/country/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:1612198a7c958faac80eb3d0799d416afbf9242b",
+      "path": "backend/src/@api/common/country/graphql/common-country.graphql"
+    },
+    {
+      "integrity": "sha1:b11d5428c3cec98e368a135e4f9c33eba3b51741",
+      "path": "backend/src/@api/common/country/index.ts"
+    },
+    {
+      "integrity": "sha1:01fb2e28e5ddf60da7005738561d26d32c1bb5bf",
+      "path": "backend/src/@api/common/country/resolvers/common-create-country.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bb31a96aae8f7b05680dacf421c190bb6c4c258f",
+      "path": "backend/src/@api/common/country/resolvers/common-create-countries.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b54fa927e06ce09945ce2b51ed7e1f65ed39230c",
+      "path": "backend/src/@api/common/country/resolvers/common-delete-country-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:814d5aa67f1c151d11cdadaa4fadab284a1a1899",
+      "path": "backend/src/@api/common/country/resolvers/common-delete-countries.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f04e640bf2450d46913979fd0da619fe06127f22",
+      "path": "backend/src/@api/common/country/resolvers/common-find-country-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7741c6073c4f1ba3b6ff97c5128e31200093a080",
+      "path": "backend/src/@api/common/country/resolvers/common-find-country.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2b746e56ed0da881a6125d8f1c79d9fbb979ad55",
+      "path": "backend/src/@api/common/country/resolvers/common-get-countries.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c101608b613714b1629ae95806a62938842f6e38",
+      "path": "backend/src/@api/common/country/resolvers/common-paginate-countries.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d0acc27575e1d2191cb48cee645db69c8dd9dd15",
+      "path": "backend/src/@api/common/country/resolvers/common-update-country-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:22bf3b86aee96ea9ea07da5d23a960d8d7ad2d0d",
+      "path": "backend/src/@api/common/country/resolvers/common-update-countries.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ccdc116829c0654ec661aea3b36e17d5a661fcb4",
+      "path": "backend/src/@api/common/country/controllers/common-administrative-areas-country.controller.ts"
+    },
+    {
+      "integrity": "sha1:2ad66e1de791174ceeef2d41df726f97d924d1a0",
+      "path": "backend/src/@api/common/country/resolvers/common-administrative-areas-country.resolver.ts"
+    },
+    {
+      "integrity": "sha1:41f937d7ab7fe85213bbda33f65f4c5e2c6b0a22",
+      "path": "backend/src/@app/common/country/application/administrative-areas/common-administrative-areas-country.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/state-machine-state.aurora.yaml
+ * @source blueprint/automation/state-machine-state.module.yaml
  */
 import { AutomationStateMachineState } from '@api/graphql.js';
 import { automationStateMachineBadRequest } from '@app/automation/shared/index.js';

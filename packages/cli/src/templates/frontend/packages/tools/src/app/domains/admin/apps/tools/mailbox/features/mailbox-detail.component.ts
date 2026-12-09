@@ -1,8 +1,8 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/mailbox.aurora.yaml
+ * @source blueprint/tools/mailbox.module.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -13,6 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ToolsMailbox } from '@src/src/app/aurora.types';
+import { firstValueFrom } from 'rxjs';
 import { MAILBOX_DETAIL_CONFIG } from '../data-access/mailbox.detail-config';
 import { MAILBOX_LIST_CONFIG } from '../data-access/mailbox.list-config';
 import { MailboxFormComponent } from './mailbox-form.component';
@@ -53,48 +54,39 @@ import { useMailboxConnectionTests } from './use-mailbox-connection-tests';
         <!-- Toolbar -->
         <div class="flex items-center justify-end gap-2">
           <!-- #region customizations -->
-          <!-- The tests read the PERSISTED configuration, so unsaved changes would be ignored:
-               save first. A direction without provider has nothing to test. -->
-          @if (mode() === 'edit') {
-            <button
-              type="button"
-              [disabled]="
-                form.signalForm().dirty() ||
-                connectionTests.testing() ||
-                !shell.initial()?.inboundProvider
-              "
-              data-action="test-inbound"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              (click)="onTestInbound()"
-            >
-              <ng-icon
-                name="lucideMailCheck"
-                class="text-[1em]"
-              />
-              {{ t('tools.mailbox.TestInbound') }}
-            </button>
-            <button
-              type="button"
-              [disabled]="
-                form.signalForm().dirty() ||
-                connectionTests.testing() ||
-                !shell.initial()?.outboundProvider
-              "
-              data-action="test-outbound"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              (click)="outboundTestOpen.set(true)"
-            >
-              <ng-icon
-                name="lucideSend"
-                class="text-[1em]"
-              />
-              {{ t('tools.mailbox.TestOutbound') }}
-            </button>
-          }
+          <!-- Each direction tests the secret typed in the form when it was edited (and always in
+               create mode); otherwise the stored one, by id. Neither needs the form saved first.
+               A direction without provider has nothing to test. -->
+          <button
+            type="button"
+            [disabled]="inboundTestDisabled()"
+            data-action="test-inbound"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="onTestInbound()"
+          >
+            <ng-icon
+              name="lucideMailCheck"
+              class="text-[1em]"
+            />
+            {{ t('tools.mailbox.TestInbound') }}
+          </button>
+          <button
+            type="button"
+            [disabled]="outboundTestDisabled()"
+            data-action="test-outbound"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="outboundTestOpen.set(true)"
+          >
+            <ng-icon
+              name="lucideSend"
+              class="text-[1em]"
+            />
+            {{ t('tools.mailbox.TestOutbound') }}
+          </button>
           <!-- #endregion customizations -->
           <button
             hlmBtn
@@ -133,6 +125,7 @@ import { useMailboxConnectionTests } from './use-mailbox-connection-tests';
             <au-mailbox-form
               #form
               [initial]="shell.initial()"
+              [refreshed]="shell.detail.item()"
               [mode]="mode()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -173,11 +166,38 @@ export default class MailboxDetailComponent {
   // #region customizations
   protected readonly outboundTestOpen = signal(false);
 
-  // After a test the record is re-read, so the form shows the statuses the test moved. The
-  // buttons are disabled while the form is dirty, so no unsaved edit is overwritten.
+  private readonly formCmp = viewChild.required(MailboxFormComponent);
+
+  // After an id-based test only the statuses the form SHOWS are refreshed: `findById` re-reads the
+  // record into `shell.detail.item` (bound to the form's `refreshed`) and leaves `shell.initial`,
+  // the seed of the form model, alone. `fetchForEdit` would reseed it and wipe unsaved edits.
   protected readonly connectionTests = useMailboxConnectionTests({
-    onTested: (id) => this.shell.fetchForEdit(id).then(() => undefined),
+    onTested: async (id) => {
+      await firstValueFrom(this.shell.detail.findById(id));
+    },
   });
+
+  // Per direction: the stateless test is used when that secret was edited, and always in create
+  // mode, where there is no stored secret.
+  private readonly inboundUnsaved = computed(
+    () => this.mode() === 'new' || this.formCmp().inboundSecretEdited(),
+  );
+  private readonly outboundUnsaved = computed(
+    () => this.mode() === 'new' || this.formCmp().outboundSecretEdited(),
+  );
+
+  protected readonly inboundTestDisabled = computed(
+    () =>
+      this.connectionTests.testing() ||
+      !this.formCmp().signalForm.inboundProvider().value() ||
+      (this.inboundUnsaved() && !this.formCmp().inboundSecretEdited()),
+  );
+  protected readonly outboundTestDisabled = computed(
+    () =>
+      this.connectionTests.testing() ||
+      !this.formCmp().signalForm.outboundProvider().value() ||
+      (this.outboundUnsaved() && !this.formCmp().outboundSecretEdited()),
+  );
   // #endregion customizations
 
   constructor() {
@@ -202,11 +222,21 @@ export default class MailboxDetailComponent {
 
   // #region customizations
   protected onTestInbound(): void {
+    if (this.inboundUnsaved()) {
+      const input = this.formCmp().unsavedInboundTestInput();
+      if (input) void this.connectionTests.testUnsavedInbound(input);
+      return;
+    }
     const id = this.shell.initial()?.id;
     if (id) void this.connectionTests.testInbound(id);
   }
 
   protected onConfirmTestOutbound(recipient: string): void {
+    if (this.outboundUnsaved()) {
+      const input = this.formCmp().unsavedOutboundTestInput();
+      if (input) void this.connectionTests.testUnsavedOutbound({ ...input, recipient });
+      return;
+    }
     const id = this.shell.initial()?.id;
     if (id) void this.connectionTests.testOutbound(id, recipient);
   }

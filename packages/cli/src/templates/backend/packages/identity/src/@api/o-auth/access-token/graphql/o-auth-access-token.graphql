@@ -1,0 +1,86 @@
+# @aurora-catalyst-generated
+# @source blueprint/o-auth/access-token.module.yaml
+
+type OAuthAccessToken {
+  """
+  Unique identifier for the access token. UUID v4 format, generated before signing and carried by the JWT as its `jti` claim, so the row can be loaded by primary key on every request.
+  """
+  id: ID!
+  """
+  Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID.
+  """
+  rowId: GraphQLInt!
+  """
+  ID of the OAuth client that owns this access token. Links the token to the application and grant type used for authorization.
+  """
+  clientId: ID!
+  client: OAuthClient
+  """
+  ID of the account the token acts as: the SERVICE account for client credentials. The bearer guard rejects a row whose accountId differs from the JWT sub. Used to link tokens to account identity.
+  """
+  accountId: ID
+  """
+  Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change.
+  """
+  isRevoked: GraphQLBoolean!
+  """
+  Expiration timestamp for the access token. After this time, the token is invalid for API requests. Typically set to minutes or hours from creation for security.
+  """
+  expiresAt: GraphQLISODateTime
+  """
+  One-to-one relationship with a refresh token. When present, the refresh token can be used to obtain a new access token after this one expires.
+  """
+  refreshToken: OAuthRefreshToken
+  """
+  Timestamp when the access token was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp when the access token was last updated. Automatically updated on modification.
+  """
+  updatedAt: GraphQLISODateTime
+}
+
+input OAuthCreateAccessTokenInput {
+  id: ID!
+  clientId: ID!
+  accountId: ID
+  isRevoked: GraphQLBoolean!
+  expiresAt: GraphQLISODateTime
+  refreshToken: OAuthCreateRefreshTokenInput
+}
+
+input OAuthUpdateAccessTokenByIdInput {
+  id: ID!
+  clientId: ID
+  accountId: ID
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+  refreshToken: OAuthUpdateRefreshTokenByIdInput
+}
+
+input OAuthUpdateAccessTokensInput {
+  id: ID
+  clientId: ID
+  accountId: ID
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+  refreshToken: OAuthUpdateRefreshTokensInput
+}
+type Query {
+  oAuthGetAccessTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthAccessToken]!
+
+  oAuthPaginateAccessTokens(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  oAuthCountAccessToken(query: QueryStatementInput, constraint: QueryStatementInput): Int
+}
+
+type Mutation {
+  oAuthDeleteAccessTokenById(id: ID!, constraint: QueryStatementInput): OAuthAccessToken
+}

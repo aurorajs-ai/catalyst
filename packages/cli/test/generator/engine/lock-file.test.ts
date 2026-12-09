@@ -220,9 +220,9 @@ describe('lock-file merge (Defect G)', () => {
 
     it('persists the MERGED array, not just the rendered one', () => {
       touch(sandbox.cwd, 'backend/src/@app/o-auth/o-auth.seed.ts');
-      fs.mkdirSync(path.join(sandbox.cwd, 'cliter', 'o-auth', '.locks', 'back'), { recursive: true });
+      fs.mkdirSync(path.join(sandbox.cwd, 'blueprint', 'o-auth', '.locks', 'back'), { recursive: true });
       fs.writeFileSync(
-        path.join(sandbox.cwd, 'cliter', 'o-auth', '.locks', 'back', 'access-token.lock.json'),
+        path.join(sandbox.cwd, 'blueprint', 'o-auth', '.locks', 'back', 'access-token.lock.json'),
         JSON.stringify({
           files: [{ integrity: 'sha1:seed-hash', path: 'backend/src/@app/o-auth/o-auth.seed.ts' }],
           version: 1,
@@ -304,6 +304,7 @@ describe('lock-file merge (Defect G)', () => {
         hasI18n: false,
         moduleName: 'access-token',
         moduleNames: 'access-tokens',
+        packageOwnedBoundedContexts: new Map(),
         srcDirectory: 'backend/src',
         verbose: false,
       });
@@ -354,6 +355,7 @@ describe('lock-file merge (Defect G)', () => {
         hasI18n: false,
         moduleName: 'access-token',
         moduleNames: 'access-tokens',
+        packageOwnedBoundedContexts: new Map(),
         srcDirectory: 'backend/src',
         verbose: false,
       });

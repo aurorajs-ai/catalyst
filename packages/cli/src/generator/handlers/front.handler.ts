@@ -3,20 +3,14 @@
  * (modules, translations, pivots), ts-morph reference wiring, and lockfile management.
  */
 
-import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-import { IndentationText, NewLineKind, Project, QuoteKind } from 'ts-morph';
 
-import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.js';
-import type { FrontPackageInstaller } from '../packages/front-package-installer.js';
 
 import {
-  API_CONTAINER,
   APP_CONTAINER,
+  BLUEPRINT_FOLDER,
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
@@ -26,17 +20,21 @@ import { getStandardOperationNames } from '../domain/operation-names.js';
 import {
   getAdditionalApiMutations,
   getAdditionalApiQueries,
+  getFormDetailFieldsProperties,
   getManyToManyRelationshipProperties,
+  getMixedFormTabIds,
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   hasFormTabsProperties,
   hasI18nProperties,
+  hasRowActions,
   isAllowFile,
   isDetailAvailable,
   isDetailComponentEmitted,
   isFormComponentEmitted,
   isListComponentEmitted,
   isOperationExcluded,
+  isRelationSectionProperty,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
 import { WidgetType } from '../domain/widget-type.js';
@@ -57,7 +55,6 @@ import {
   copyDirRecursive,
   ensureDir,
   logger,
-  mergeNavigationI18n,
 } from './handler-utils.js';
 
 export async function generateFrontModule(
@@ -80,6 +77,9 @@ export async function generateFrontModule(
   // 0a. string-list widgets edit a string[]: any other declared type fails
   // before a file is written, same hoisting rationale as above.
   validateStringListWidgets(schema);
+
+  // 0a'. a form tab holds fields OR relation sections: a mix fails before any file is written.
+  validateMixedFormTabs(schema);
 
   // 0b. static-graphql-documents: opCreate/opInsert operation-name collision
   // fail-fast — same hoisting rationale as above.
@@ -121,131 +121,7 @@ export async function newFrontApp(
     throw new Error(`Front application template not found at ${src}`);
   }
 
-  copyDirRecursive(src, appName, true);
-}
-
-const execFileAsync = promisify(execFile);
-
-/**
- * Frontend half of `catalyst add <package>`: copies the package's frontend template trees into
- * `frontend/` and runs its frontend installer. Workspace validation is the caller's job
- * (`addPackage` checks every declared half before any copy).
- */
-export async function addFrontPackage(
-  definition: PackageDefinition,
-  flags: GenerationContext['flags'],
-): Promise<string | undefined> {
-  const { packageFolder } = definition;
-  if (!packageFolder) throw new Error('Package folder is required');
-
-  // D2: resolve a single resolvedFrontendDir used for BOTH the copy destination
-  // and the installer wiring. The CodeWriter methods join process.cwd() +
-  // srcDirectory, so both must be aligned to the monorepo root.
-  const monorepoRoot = process.cwd();
-  const resolvedFrontendDir = join(monorepoRoot, 'frontend');
-
-  const force = flags.force ?? false;
-  const allSkipped: string[] = [];
-
-  // A meta-package copies each member template tree; a single package copies its own.
-  const isMetaPackage = Boolean(definition.members?.length);
-  const folders = definition.members?.length ? definition.members : [packageFolder];
-
-  for (const folder of folders) {
-    const src = join(getBaseTemplatesDir(), 'frontend', 'packages', folder);
-    if (!fs.existsSync(src)) {
-      throw new Error(
-        `Front package ${isMetaPackage ? 'member ' : ''}folder "${folder}" not found at ${src}`,
-      );
-    }
-
-    allSkipped.push(...copyDirRecursive(src, resolvedFrontendDir, force));
-  }
-
-  // The package's bounded contexts ship their sidebar labels beside the template tree; the scaffold
-  // dictionary is pruned to its own keys, so they are merged back (add-if-missing, never --force).
-  for (const folder of folders) {
-    mergeNavigationI18n(
-      join(getBaseTemplatesDir(), 'frontend', 'navigation-i18n', folder),
-      resolvedFrontendDir,
-    );
-  }
-
-  const installerMessage = await runFrontPackageInstaller(packageFolder, resolvedFrontendDir);
-
-  if (allSkipped.length > 0 && !force) {
-    const skipNotice =
-      `⚠ Skipped ${allSkipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
-    return installerMessage
-      ? `${installerMessage}\n${skipNotice}`
-      : skipNotice;
-  }
-
-  return installerMessage;
-}
-
-async function runFrontPackageInstaller(
-  packageName: string,
-  frontendDir: string,
-): Promise<string | undefined> {
-  const __dirname = fileURLToPath(new URL('.', import.meta.url));
-  const installModulePath = join(
-    __dirname,
-    '..',
-    'packages',
-    'installers',
-    'front',
-    `${packageName}.js`,
-  );
-
-  if (!fs.existsSync(installModulePath)) return;
-
-  const mod = (await import(installModulePath)) as {
-    default: FrontPackageInstaller;
-  };
-  const installer = mod.default;
-
-  const cwd = frontendDir;
-  const tsConfigFilePath = join(cwd, 'tsconfig.json');
-
-  const project = new Project({
-    manipulationSettings: {
-      indentationText: IndentationText.TwoSpaces,
-      newLineKind: NewLineKind.LineFeed,
-      quoteKind: QuoteKind.Single,
-      usePrefixAndSuffixTextForRename: false,
-      useTrailingCommas: false,
-    },
-    tsConfigFilePath,
-  });
-
-  const exec = async (cmd: string, args: string[]): Promise<void> => {
-    await execFileAsync(cmd, args, { cwd });
-  };
-
-  const sourceFile = (...segments: string[]) => {
-    const filePath = join(cwd, 'src', ...segments);
-    return project.addSourceFileAtPath(filePath);
-  };
-
-  // D3: codeWriterFor factory — builds a CodeWriter bound to a given BC.
-  // The three reuse methods read only boundedContextName + srcDirectory;
-  // supply inert placeholders for schema-derived fields they never touch.
-  const srcDirectory = 'frontend/src';
-  const codeWriterFor = (boundedContextName: string): CodeWriter =>
-    new CodeWriter({
-      aggregateName: '',
-      apiDirectory: API_CONTAINER.replace('@', ''),
-      appDirectory: APP_CONTAINER,
-      boundedContextName,
-      hasI18n: false,
-      logger,
-      moduleName: '',
-      moduleNames: '',
-      srcDirectory,
-    });
-
-  return installer({ codeWriterFor, cwd, exec, project, sourceFile, srcDirectory });
+  copyDirRecursive(src, appName);
 }
 
 async function generateTranslationFiles(
@@ -287,7 +163,7 @@ export async function generateModuleFiles(
   const { schema } = ctx;
 
   // SPEC-15: validate grid-elements-manager targets BEFORE any file is written.
-  // cliter dir is `process.cwd()/cliter/`, NOT `ctx.baseDir/cliter/` (baseDir is the output dir).
+  // blueprint dir is `process.cwd()/blueprint/`, NOT `ctx.baseDir/blueprint/` (baseDir is the output dir).
   validateGridElementsManagerTargets(schema, process.cwd());
 
   const bcKebab = toKebabCase(schema.boundedContextName);
@@ -334,6 +210,16 @@ export async function generateModuleFiles(
     options.excludedFiles = [
       ...(options.excludedFiles ?? []),
       `${modKebab}-list.component.ts`,
+    ];
+  }
+
+  // With neither row action the actions column is not emitted, so the cell
+  // component would be dead. The list template and the barrel consume the same
+  // predicate.
+  if (!hasRowActions(schema)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-list-actions-cell.component.ts`,
     ];
   }
 
@@ -584,13 +470,14 @@ async function addReferences(
     logger,
     moduleName: schema.moduleName.toLowerCase(),
     moduleNames: schema.moduleNames.toLowerCase(),
+    packageOwnedBoundedContexts: ctx.packageOwnedBoundedContexts,
     srcDirectory: srcDir,
     verbose: ctx.flags.verbose,
   });
 
   await safeCodeWriterRun('generateFrontRoutes', () => codeWriter.generateFrontRoutes());
-  await safeCodeWriterRun('declareFrontBoundedContext', () =>
-    codeWriter.declareFrontBoundedContext(),
+  await safeCodeWriterRun('registerBcRouteInProjectComposition', () =>
+    codeWriter.registerBcRouteInProjectComposition(),
   );
   await safeCodeWriterRun('generateFrontNavigation', () =>
     codeWriter.generateFrontNavigation(
@@ -599,16 +486,17 @@ async function addReferences(
       schema.moduleName,
       schema.moduleNames,
       schema.front?.outlineIcon,
+      schema.front?.hideFromNavigation,
     ),
   );
   await safeCodeWriterRun('generateFrontIconsProviders', () =>
     codeWriter.generateFrontIconsProviders(srcDir, schema.boundedContextName),
   );
-  await safeCodeWriterRun('registerBcAggregatorInNavMain', () =>
-    codeWriter.registerBcAggregatorInNavMain(srcDir, schema.boundedContextName),
+  await safeCodeWriterRun('registerBcNavigationInProjectComposition', () =>
+    codeWriter.registerBcNavigationInProjectComposition(),
   );
-  await safeCodeWriterRun('registerFrontNavigation', () =>
-    codeWriter.registerFrontNavigation(),
+  await safeCodeWriterRun('registerBcIconsInProjectComposition', () =>
+    codeWriter.registerBcIconsInProjectComposition(),
   );
   await safeCodeWriterRun('generateFrontTranslations(en)', () =>
     codeWriter.generateFrontTranslations(schema.aggregateProperties, 'en'),
@@ -621,6 +509,10 @@ async function addReferences(
   );
   await safeCodeWriterRun('generateFrontNavigationTranslation(es)', () =>
     codeWriter.generateFrontNavigationTranslation('es'),
+  );
+  // The blueprint dir is `process.cwd()/blueprint`, not `ctx.baseDir/blueprint` (baseDir is the output dir).
+  await safeCodeWriterRun('appendCreateGuidedAction', () =>
+    codeWriter.appendCreateGuidedAction(join(process.cwd(), BLUEPRINT_FOLDER)),
   );
 
   result.patchedFiles.push(...codeWriter.getPatchedFilePaths());
@@ -686,7 +578,7 @@ export function validateGridElementsManagerTargets(
 
     if (childSchema.front?.embedSupport !== true) {
       throw new Error(
-        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but the target module ${targetPath} has not declared front.embedSupport: true. Add it to ${childMod}.aurora.yaml and regenerate the target module first (\`aurora generate front module --name=${targetPath}\`).`,
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} declares widget.type: grid-elements-manager but the target module ${targetPath} has not declared front.embedSupport: true. Add it to ${childMod}.module.yaml and regenerate the target module first (\`aurora generate front module --name=${targetPath}\`).`,
       );
     }
 
@@ -694,10 +586,36 @@ export function validateGridElementsManagerTargets(
     // a dialog containing the form-embed). The child MUST also declare detailMode: dialog.
     if (childSchema.front?.detailMode !== DETAIL_MODE.DIALOG) {
       throw new Error(
-        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} targets ${targetPath}, which declares front.embedSupport: true but NOT front.detailMode: dialog. Embed mode reuses dialog wiring; add front.detailMode: dialog to ${childMod}.aurora.yaml and regenerate.`,
+        `[SPEC-15 ERROR] ${schema.boundedContextName}/${schema.moduleName}.${prop.name} targets ${targetPath}, which declares front.embedSupport: true but NOT front.detailMode: dialog. Embed mode reuses dialog wiring; add front.detailMode: dialog to ${childMod}.module.yaml and regenerate.`,
       );
     }
   }
+}
+
+/**
+ * A form tab holds form fields OR relation sections, never both: the relation
+ * sections project into the tab outside the `<form>`, so the YAML must say
+ * which tab each one lives in. A mix is a generation error (fail fast, before
+ * any file is written) naming the tab, the relation properties and the remedy.
+ * Dialog mode ignores tabs, so it is exempt.
+ */
+export function validateMixedFormTabs(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return;
+
+  const props = schema.aggregateProperties ?? [];
+  const [tabId] = getMixedFormTabIds(props);
+  if (tabId === undefined) return;
+
+  const relations = getFormDetailFieldsProperties(props)
+    .filter((p) => p.widget?.tab === tabId && isRelationSectionProperty(p))
+    .map((p) => p.name)
+    .join(', ');
+
+  throw new Error(
+    `[widget.tab ERROR] ${schema.boundedContextName}/${schema.moduleName}: tab '${tabId}' mixes form fields and relation sections (${relations}). A relation tab holds only relation sections: give each relation section its own tab id.`,
+  );
 }
 
 /**
@@ -808,7 +726,7 @@ export function validateOperationNameCollision(
   const modsPascal = toPascalCase(schema.moduleNames);
   if (modPascal === modsPascal) {
     throw new Error(
-      `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.aurora.yaml and regenerate.`,
+      `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: moduleName ('${schema.moduleName}') and moduleNames ('${schema.moduleNames}') produce the SAME PascalCase ('${modPascal}'), so the create-one mutation (${toPascalCase(schema.boundedContextName)}Create${modPascal}) and the create-many mutation (${toPascalCase(schema.boundedContextName)}Create${modsPascal}) share one GraphQL operation name — typescript-operations corrupts the generated types for both. Declare a moduleNames that differs in PascalCase from moduleName (e.g. a proper plural) in the aggregate's *.module.yaml and regenerate.`,
     );
   }
 
@@ -868,7 +786,7 @@ export function validateOperationNameCollision(
       derivedName = getClassNameAdditionalApi(additionalApi);
     } catch (error) {
       throw new Error(
-        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' (resolverType '${additionalApi.resolverType}') has an invalid path — ${(error as Error).message}. An additionalApi the frontend emits needs a path of at least 3 segments (boundedContext/.../action) to derive its GraphQL operation name. Fix the 'path' in the aggregate's *.aurora.yaml and regenerate.`,
+        `[operation-name-collision ERROR] ${schema.boundedContextName}/${schema.moduleName}: additionalApi '${additionalApi.path}' (resolverType '${additionalApi.resolverType}') has an invalid path — ${(error as Error).message}. An additionalApi the frontend emits needs a path of at least 3 segments (boundedContext/.../action) to derive its GraphQL operation name. Fix the 'path' in the aggregate's *.module.yaml and regenerate.`,
       );
     }
 

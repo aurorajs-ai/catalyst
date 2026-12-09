@@ -22,10 +22,18 @@ async function copyMonorepo() {
       // callback are generic; the tasks under `.backlog/tasks/` belong to this repository.
       '.backlog/config.yml',
       '.claude/**',
+      // Only the workflows a project needs as they are travel; the rest test the packages of this
+      // repository. They ship byte-equal, so they must stay generic: no path only this repository has.
+      // The graph workflow refreshes the `board:graph` holder `catalyst new` creates.
+      '.github/workflows/backlog-graph.yml',
+      // The catalog check validates business rules, processes and the manual on every pull request.
+      '.github/workflows/business-rules-check.yml',
+      // The drift check fails a pull request that changes a `*.schema.ts` without its migration.
+      '.github/workflows/schema-drift-check.yml',
       '.husky/**',
       '.vscode/**',
-      'cliter/harness-rules-index.json',
-      'cliter/harness-rules/**',
+      'blueprint/harness-rules-index.json',
+      'blueprint/harness-rules/**',
       'docs/**',
       'openspec/config.yaml',
       // pnpm patches of dependencies: the copied `pnpm-workspace.yaml` points at them through
@@ -41,6 +49,11 @@ async function copyMonorepo() {
       // The backend `prebuild` and `start:dev` call `manual:compile`, so the compiler must travel with it.
       'scripts/manual/**',
       'scripts/processes/**',
+      // `pnpm worktree:prune`: the Worktree Gate in the shipped `CLAUDE.md` points at it.
+      'scripts/worktree/**',
+      // The Worktree Gate in the shipped `CLAUDE.md` and the shipped dispatcher (`slots.ts`) both
+      // run it to link the gitignored `backend/.keys` and `backend/.env` into a new worktree.
+      'scripts/worktree-link.sh',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -64,7 +77,7 @@ async function copyMonorepo() {
       // `.husky/_/**`: `husky install` output, kept out of git by its own gitignore, which the
       // mirror stores undotted and so would no longer hide it.
       //
-      // `docs/business-rules/INDEX.md`: derived from the `cliter/*/business-rules/*.md` the PROJECT
+      // `docs/business-rules/INDEX.md`: derived from the `blueprint/*/business-rules/*.md` the PROJECT
       // holds, and the template ships none of them. `catalyst new` and `catalyst add` generate it
       // (and the machine index) in the project, outside the scaffold commit.
       ignore: [
@@ -83,10 +96,21 @@ async function copyMonorepo() {
   console.log(`✓ Copied ${files.length} monorepo files`);
 }
 
+/**
+ * A new project starts with an empty team roster. This repository's own `.backlog/team.yaml` names
+ * its real developers (a name and an email each), so it must never be copied: written here, not
+ * globbed, and byte-deterministic so the drift check stays meaningful.
+ */
+function writeEmptyTeamRoster() {
+  fs.mkdirSync(`${PUBLISH}/.backlog`, { recursive: true });
+  fs.writeFileSync(`${PUBLISH}/.backlog/team.yaml`, 'developers: []\n', 'utf8');
+  console.log('✓ Wrote the empty team roster');
+}
+
 function createDirectories() {
-  fs.mkdirSync(`${PUBLISH}/cliter`, { recursive: true });
-  fs.openSync(`${PUBLISH}/cliter/.gitkeep`, 'w');
-  console.log('✓ Created cliter placeholder directory');
+  fs.mkdirSync(`${PUBLISH}/blueprint`, { recursive: true });
+  fs.openSync(`${PUBLISH}/blueprint/.gitkeep`, 'w');
+  console.log('✓ Created blueprint placeholder directory');
 }
 
 /**
@@ -99,10 +123,10 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
 /**
  * Normalize the wall-clock generation timestamp embedded in the copied harness-rules artifacts.
  *
- * `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are copied verbatim by
+ * `blueprint/harness-rules-index.json` and `docs/harness-rules/INDEX.md` are copied verbatim by
  * `copyMonorepo()`, but `hr:generate` stamps each with a `generatedAt` / `- Generado:` value taken
  * from `Date.now()` at the moment it last ran — unrelated to any semantic change in the source
- * `cliter/harness-rules/*.md` catalog. Left un-normalized, the drift check
+ * `blueprint/harness-rules/*.md` catalog. Left un-normalized, the drift check
  * (`cli-template-drift-check.yml`) would report drift on this change's OWN commit whenever an
  * unrelated PR's `hr:generate` run landed after this mirror's last regeneration — exactly what
  * happened once already (see `openspec/changes/consolidate-cli-into-monorepo/tasks.md`, group 9).
@@ -112,7 +136,7 @@ const GENERATED_TIMESTAMP_SENTINEL = '1970-01-01T00:00:00.000Z';
  * The business-rules index is not copied at all: the project that holds the rules generates it.
  */
 function normalizeGeneratedTimestamps() {
-  const jsonPath = `${PUBLISH}/cliter/harness-rules-index.json`;
+  const jsonPath = `${PUBLISH}/blueprint/harness-rules-index.json`;
   const index = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
   index.generatedAt = GENERATED_TIMESTAMP_SENTINEL;
   fs.writeFileSync(jsonPath, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
@@ -126,6 +150,17 @@ function normalizeGeneratedTimestamps() {
   fs.writeFileSync(mdPath, normalized, 'utf8');
 
   console.log('✓ Normalized generated-catalog timestamps (harness-rules)');
+}
+
+/**
+ * Drop the ignore line of the assistant contract suite's results: the suite is this repository's
+ * evaluation tool and does not ship (`test/load/results/` stays, as it always has).
+ */
+function stripAssistantContractIgnore() {
+  const file = `${PUBLISH}/${mirrorPath('.gitignore')}`;
+  const content = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, content.replace(/^backend\/test\/assistant-contract\/results\/\n/m, ''), 'utf8');
+  console.log('✓ Stripped the assistant-contract ignore line');
 }
 
 export async function editPackageJson(publishDir = PUBLISH) {
@@ -183,7 +218,7 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // `dev` is reassigned rather than edited in place: a scaffolded app needs it, but not in the
   // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
   // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
-  // same reason `dev:wt` and `scripts/worktree-link.sh` are dropped above), and it has no
+  // same reason `dev:wt` is dropped above), and it has no
   // `core:dev` pane either (no framework watcher to start). `manual:compile` stays first, as in the
   // root: the compiled index is gitignored and the backend reads it only at boot.
   pkg.scripts.dev = 'pnpm manual:compile && concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
@@ -239,7 +274,9 @@ if (invokedDirectly) {
   cleanSourceDirectory();
   await copyMonorepo();
   createDirectories();
+  writeEmptyTeamRoster();
   normalizeGeneratedTimestamps();
+  stripAssistantContractIgnore();
   await editPackageJson();
   await editPnpmWorkspace();
   await copyToCLI(PUBLISH, CLI_DEST);

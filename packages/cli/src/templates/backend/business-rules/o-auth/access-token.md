@@ -28,8 +28,8 @@ keywords:
   - cuenta inactiva
   - inactive account
 paths:
-  - cliter/o-auth/access-token.aurora.yaml
-  - cliter/o-auth/refresh-token.aurora.yaml
+  - blueprint/o-auth/access-token.module.yaml
+  - blueprint/o-auth/refresh-token.module.yaml
   - backend/src/@app/o-auth/access-token/**
   - backend/src/@app/o-auth/refresh-token/**
   - backend/src/@api/o-auth/access-token/**

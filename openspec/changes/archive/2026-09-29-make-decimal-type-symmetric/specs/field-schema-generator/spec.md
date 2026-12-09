@@ -36,7 +36,7 @@ A precision of exactly 15, and a `decimal` without `decimals`, SHALL load as the
 
 #### Scenario: No schema in the repository declares a precision above 15
 
-- **WHEN** every `cliter/**/*.aurora.yaml` in the repository is loaded (as every `catalyst generate`
+- **WHEN** every `blueprint/**/*.aurora.yaml` in the repository is loaded (as every `catalyst generate`
   run does while it discovers cross-BC relations)
 - **THEN** none of them is rejected by this gate — `latitude` is declared `decimals: [9, 7]` and
   `longitude` `decimals: [10, 7]` wherever they appear, `business-partner-portal/partner-address`

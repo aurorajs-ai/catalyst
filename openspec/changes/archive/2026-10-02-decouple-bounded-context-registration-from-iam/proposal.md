@@ -99,8 +99,8 @@ collects every declaration at boot. The second arrow is a real runtime dependenc
 - BR-OAUTH-CREDENTIAL-001 — mantiene. `o-auth` still resolves the impersonation deny-list from the
   `tools` key-value store. Identity now carries `tools` as a member, so the key stays available.
 
-No new rule. Checked `cliter/iam/business-rules/`, `cliter/o-auth/business-rules/` and
-`cliter/tools/business-rules/`. None of them governs bounded-context or permission registration at boot.
+No new rule. Checked `blueprint/iam/business-rules/`, `blueprint/o-auth/business-rules/` and
+`blueprint/tools/business-rules/`. None of them governs bounded-context or permission registration at boot.
 
 ## Harness rules applicable
 

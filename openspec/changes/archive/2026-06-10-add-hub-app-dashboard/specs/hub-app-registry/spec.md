@@ -2,7 +2,7 @@
 
 ### Requirement: HubApp registry module generated from schema
 
-The system SHALL generate the `hub/app` CRUD module from `cliter/hub/app.aurora.yaml` via the
+The system SHALL generate the `hub/app` CRUD module from `blueprint/hub/app.aurora.yaml` via the
 catalyst CLI, producing the backend `@api/hub` and `@app/hub` layers and the frontend list/detail
 module, WITHOUT modifying the authored schema.
 
@@ -10,7 +10,7 @@ module, WITHOUT modifying the authored schema.
 
 - **WHEN** `catalyst generate back module --name=hub/app` and `catalyst generate front module --name=hub/app` are run
 - **THEN** the backend `@api/hub/**`, `@app/hub/**`, and the frontend `apps/hub/app/**` files are emitted carrying the `@aurora-catalyst-generated` header
-- **AND** `cliter/hub/app.aurora.yaml` remains byte-for-byte unchanged
+- **AND** `blueprint/hub/app.aurora.yaml` remains byte-for-byte unchanged
 
 #### Scenario: HubModule registered in the application
 

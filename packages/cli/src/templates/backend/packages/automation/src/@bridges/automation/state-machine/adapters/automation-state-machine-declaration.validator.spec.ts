@@ -5,17 +5,25 @@ import { assertValidAutomationStateMachineDeclaration } from './automation-state
 function validDeclaration(): AutomationStateMachineDeclaration {
   return {
     entityType: 'FixtureStatefulItem',
+    field: 'stateId',
     label: 'Stateful items',
     categories: [
       { code: 'ENTRY', label: 'Entry' },
       { code: 'ERROR', label: 'Error' },
     ],
     minimumStates: [
-      { code: 'RECEIVED', name: 'Received', categoryCode: 'ENTRY', isInitial: true },
-      { code: 'FAILED', name: 'Failed', categoryCode: 'ERROR' },
+      {
+        code: 'RECEIVED',
+        nameI18n: { es: 'Recibido', en: 'Received' },
+        categoryCode: 'ENTRY',
+        isInitial: true,
+      },
+      { code: 'FAILED', nameI18n: { es: 'Fallido', en: 'Failed' }, categoryCode: 'ERROR' },
     ],
     initialConfiguration: {
-      states: [{ code: 'ON_HOLD', name: 'On hold', categoryCode: 'ENTRY' }],
+      states: [
+        { code: 'ON_HOLD', nameI18n: { es: 'En espera', en: 'On hold' }, categoryCode: 'ENTRY' },
+      ],
       transitions: [{ fromCode: 'FAILED', toCode: 'RECEIVED', isAutomatic: false }],
     },
   };
@@ -31,6 +39,15 @@ describe('assertValidAutomationStateMachineDeclaration', () => {
     delete declaration.initialConfiguration;
 
     expect(() => assertValidAutomationStateMachineDeclaration(declaration)).not.toThrow();
+  });
+
+  it.each(['', '   '])('rejects a blank field %j: the consumer always declares it', (field) => {
+    const declaration = validDeclaration();
+    declaration.field = field;
+
+    expect(() => assertValidAutomationStateMachineDeclaration(declaration)).toThrow(
+      /FixtureStatefulItem.*field/,
+    );
   });
 
   it('rejects two initial states naming the machine', () => {

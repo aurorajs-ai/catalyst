@@ -11,7 +11,9 @@ import { provideRouter, Router, type UrlTree } from '@angular/router';
 import { avatarColorClass, CurrentAccountService } from '@aurora';
 import { ManualService } from '@aurora/modules/manual';
 import { TRANSLOCO_LOADER, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
-import { HlmAvatar } from '@spartan-ng/helm/avatar';
+import { BrnAvatarImage } from '@spartan-ng/brain/avatar';
+import { BrnTooltip } from '@spartan-ng/brain/tooltip';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { of, throwError } from 'rxjs';
 import { NavUser } from './nav-user';
 
@@ -44,6 +46,7 @@ function render(
             navigation: {
               Account: 'Cuenta',
               LogOut: 'Cerrar sesión',
+              ProfileMenu: 'Menú del perfil',
               UserManual: 'Manual de usuario',
             },
           },
@@ -74,15 +77,15 @@ async function openMenu(fixture: ComponentFixture<NavUser>): Promise<HTMLElement
 }
 
 /**
- * Spartan's avatar only attaches its `<img>` after the browser fires `load`, which jsdom never
- * does: this fires it by hand on the avatar's image directive and returns the attached element.
+ * Spartan's avatar keeps its `<img>` hidden until the browser fires `load`, which jsdom never
+ * does: this dispatches it by hand, so the image directive's own `(load)` listener runs.
  */
 function loadAvatarImage(fixture: ComponentFixture<NavUser>): HTMLImageElement {
-  const avatar = fixture.debugElement.query(By.directive(HlmAvatar)).componentInstance as HlmAvatar;
-  // Both members are `protected` in Brain; bracket access is the test-only way in.
-  avatar['_image']()?.['_onLoad']();
+  const image = fixture.debugElement.query(By.directive(BrnAvatarImage))
+    .nativeElement as HTMLImageElement;
+  image.dispatchEvent(new Event('load'));
   fixture.detectChanges();
-  return fixture.nativeElement.querySelector('img');
+  return image;
 }
 
 function itemByTestId(root: HTMLElement, testId: string): HTMLElement {
@@ -193,6 +196,19 @@ describe('NavUser', () => {
 
       expect(itemByTestId(root, 'account').textContent).toContain('Cuenta');
       expect(itemByTestId(root, 'log-out').textContent).toContain('Cerrar sesión');
+    });
+
+    // The manual paths of the profile menu start with this tooltip, as the header controls do with
+    // theirs. An aria-label would replace the visible name and break WCAG 2.5.3 (label in name).
+    it('shows the tooltip "Profile menu" on the trigger and keeps its visible name first', () => {
+      const fixture = render(makeAccount());
+      const item = fixture.debugElement.query(By.directive(HlmTooltip));
+      const trigger = item.nativeElement.querySelector('button') as HTMLButtonElement;
+
+      expect(item.injector.get(BrnTooltip).brnTooltip()).toBe('Menú del perfil');
+      expect(trigger.getAttribute('aria-label')).toBeNull();
+      expect(trigger.textContent?.trim()).toMatch(/^AL\s+Ana López[\s\S]*Menú del perfil$/);
+      expect(trigger.querySelector('span.sr-only')?.textContent?.trim()).toBe('Menú del perfil');
     });
 
     it('keeps the sign-out navigation', async () => {

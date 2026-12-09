@@ -65,8 +65,8 @@ interactive-vs-automatic question that an interactive session asks.
 
 #### Scenario: A headless SDD task never asks for a mode
 
-- **WHEN** a headless orchestrator begins SDD execution (`opsx:explore`/`opsx:propose`/
-  `opsx:apply`) on a dispatched task
+- **WHEN** a headless orchestrator begins SDD execution (`/openspec-explore`/`/openspec-propose`/
+  `/openspec-apply-change`) on a dispatched task
 - **THEN** it proceeds directly in automatic mode without prompting for interactive-vs-automatic
 
 ### Requirement: Worktree Gate satisfied by the slot

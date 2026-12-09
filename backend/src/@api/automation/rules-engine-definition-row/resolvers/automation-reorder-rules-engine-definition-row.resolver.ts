@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-definition-row.aurora.yaml
+ * @source blueprint/automation/rules-engine-definition-row.module.yaml
  *
  * MANUALLY MAINTAINED — re-apply after regen: the payload is
  * AutomationReorderRulesEngineDefinitionRowInput (the scaffold takes an update-by-id payload).

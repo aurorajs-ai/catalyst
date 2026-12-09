@@ -18,5 +18,12 @@ Before you change anything, check that the task is ready:
 3. Every task in its dependencies must be `Done`. A task under `.backlog/completed/` still reports
    `Done`. If one is not `Done`, stop and list each one with its status.
 
+4. Read this machine's identity from `.backlog/.dispatch/assignee` in the MAIN checkout. If the file
+   is missing, or its id is not in `.backlog/team.yaml`, stop and tell me how to declare it:
+   `pnpm backlog:daemon install --assignee @<id>`.
+5. If the task is assigned to another developer of `.backlog/team.yaml`, report the current assignee
+   and ask me before reassigning it.
+
 If a check stops you, change no task state and wait for my answer.
-If every check passes, follow the Task Gate in `CLAUDE.md` from "Working it".
+If every check passes, follow the Task Gate in `CLAUDE.md` from "Working it": one `backlog task edit
+$ARGUMENTS -s "In Progress" -a @<id>` sets the status and the assignee together.

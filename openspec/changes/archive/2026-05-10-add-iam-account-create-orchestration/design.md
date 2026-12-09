@@ -295,7 +295,7 @@ export const IamPermissions = {
 2. **Modificar resolvers/controllers** para añadir `@CurrentAccount` — los handlers lo aceptan opcionalmente al principio (parámetro con default) para no romper otros call sites; al final, removemos el default cuando todos los call sites estén actualizados.
 3. **Reescribir `IamCreateAccountHandler`** con la nueva orquestación. Mantener la signatura compatible.
 4. **Reescribir `IamUpdateAccountByIdHandler`** análogo.
-5. **Añadir `excludedFiles`** en `cliter/iam/account.aurora.yaml` para los handlers reescritos antes de cualquier `aurora-catalyst-cli sync`.
+5. **Añadir `excludedFiles`** en `blueprint/iam/account.aurora.yaml` para los handlers reescritos antes de cualquier `aurora-catalyst-cli sync`.
 6. **Tests unitarios** se desarrollan en paralelo con cada handler y se ejecutan con `pnpm back:test`.
 7. **Smoke manual** con GraphQL Playground: createAccount SERVICE, createAccount USER, updateAccount con user nested, updateAccount con password vacío, casos de error (duplicado, sin permisos).
 8. **Rollback**: revertir el commit y regenerar handlers vía CLI restaura el pass-through. Las migraciones de DB no se afectan (este cambio es solo lógica de aplicación).

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/fiscal/tax-group.aurora.yaml
+ * @source blueprint/fiscal/tax-group.module.yaml
  */
 export { default as TaxGroupDetailComponent } from './tax-group-detail.component';
 export * from './tax-group-form.component';

@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/tools/custom-field-entity.aurora.yaml
+ * @source blueprint/tools/custom-field-entity.module.yaml
  */
 import { ToolsCustomFieldEntity } from '@api/graphql.js';
 import { ToolsGetCustomFieldEntitiesService } from '@app/tools/custom-field-entity/application/get/tools-get-custom-field-entities.service.js';

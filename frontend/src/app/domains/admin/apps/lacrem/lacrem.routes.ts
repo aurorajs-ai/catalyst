@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/lacrem
+ * @source blueprint/lacrem
  *
  * MANUALLY MAINTAINED — codegen drift fix.
  * El generador emite rutas `shipment/new` y `shipment/edit/:id` que importan un
@@ -8,7 +8,7 @@
  * diálogo desde la lista). Se han eliminado a mano para que el build compile.
  * ⚠️ Un `catalyst generate front --force` (o regen tras borrar este fichero) RE-ROMPE esto:
  * vuelve a aplicar la poda. Bug del generador (no es exclusivo de dialog: iam/tenant tiene
- * el mismo `front:` y genera bien). Detalle: `cliter/lacrem/CONTEXT.md` (bullet "Drift de codegen
+ * el mismo `front:` y genera bien). Detalle: `blueprint/lacrem/CONTEXT.md` (bullet "Drift de codegen
  * (frontend)").
  */
 import type { Routes } from '@angular/router';

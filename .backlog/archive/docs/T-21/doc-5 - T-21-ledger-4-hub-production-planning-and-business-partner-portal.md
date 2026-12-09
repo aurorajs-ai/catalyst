@@ -17,7 +17,7 @@ Baseline = `b155f60d9`: tests 255/2241; drizzle pin 37/37; `tsc` EXIT 0 (6586 fi
 
 ## 1. `hub` (1 module `app`; pivot `app-account` emitted by its owner)
 
-Artifacts: `/tmp/t21-hub/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `prettier/`, `accept-list.txt`, snapshot `snap/cliter-hub`.
+Artifacts: `/tmp/t21-hub/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `prettier/`, `accept-list.txt`, snapshot `snap/blueprint-hub`.
 YAML: no comment lines.
 
 ### 1.1 AC4 (checked before regen, after reconciliation and after the idempotence pass)
@@ -89,11 +89,11 @@ Second pass: EXIT 0, no partial emission, 0 shared patches (index already in Pre
 
 Changed files: 14. No `@Auth`, `@CurrentAccount`, sanitizer, credential, permission or seed line changed.
 
-Fresh-context review (read-only, opus): no defects, AC4 and security checks hold. Observations kept, not changed: the `x`/`y` descriptions in `hub-app-account.graphql:20,24` ("float:false … NO gaps") disagree with `cliter/hub/app.aurora.yaml:158,163` ("float:true, gaps allowed") — documentation drift whose source of truth is the YAML; the proposal recurs on every regen.
+Fresh-context review (read-only, opus): no defects, AC4 and security checks hold. Observations kept, not changed: the `x`/`y` descriptions in `hub-app-account.graphql:20,24` ("float:false … NO gaps") disagree with `blueprint/hub/app.aurora.yaml:158,163` ("float:true, gaps allowed") — documentation drift whose source of truth is the YAML; the proposal recurs on every regen.
 
 ## 2. `production-planning` (10 modules)
 
-Artifacts: `/tmp/t21-pp/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `accept-list.txt`, snapshot `snap/cliter-pp`.
+Artifacts: `/tmp/t21-pp/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `accept-list.txt`, snapshot `snap/blueprint-pp`.
 
 ### 2.1 Step coverage and silent writes
 
@@ -111,7 +111,7 @@ Artifacts: `/tmp/t21-pp/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, 
 | room | 0 | 5 | 1 | 0 | yes | none |
 
 105 unique proposals (prediction 108 divergent files). `[IGNORED FILE]` is `backend/src/@api/production-planning/production-planning.seeder.ts`
-(the only file carrying the `// ignored file` marker; the engine skips it). Writes without `.origin`: `cliter/production-planning/.locks/back/`
+(the only file carrying the `// ignored file` marker; the engine skips it). Writes without `.origin`: `blueprint/production-planning/.locks/back/`
 `{issue-type,process,product,production-center}.lock.json` (15/17/15/15 integrities, entry sets unchanged) — ADOPT. No seed, index or
 module patch. No schema/identity proposal in this BC. YAML: no comment lines.
 
@@ -168,7 +168,7 @@ Fresh-context review (read-only, opus): no defects; Low finding (the rejected sp
 
 ## 3. `business-partner-portal` (9 materialized modules)
 
-Artifacts: `/tmp/t21-bpp/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `accept-list.txt`, snapshot `snap/cliter-bpp`. YAML: no comment lines.
+Artifacts: `/tmp/t21-bpp/` — `logs/`, `diffs/`, `summary.txt`, `final-diffs/`, `accept-list.txt`, snapshot `snap/blueprint-bpp`. YAML: no comment lines.
 Regenerated: business-partner, partner-contact, payment-collection-mode, payment-mode, purchase-invoice-header, purchase-invoice-position,
 sales-invoice-header, sales-invoice-position, supplier-document (each directory exists under `backend/src/@app/business-partner-portal/`).
 NOT regenerated, not fabricated: `partner-address` (phase 2, `CONTEXT.md:25,82-87,94-96`; its lock lists 152 absent files) and `legal-entity`
@@ -194,7 +194,7 @@ NOT regenerated, not fabricated: `partner-address` (phase 2, `CONTEXT.md:25,82-8
   `jsonb('meta')`). Source: YAML change `4add02ae9` (2026-08-26) never regenerated for this module. KEEP, reverted with `git checkout`: live DB
   `business_partner_portal_payment_mode.meta` is `json` (read-only `information_schema`) and migration `20260707080202_business-partner-portal`
   creates it as `json`; adopting would require an unjustified migration.
-- `cliter/business-partner-portal/.locks/back/payment-mode.lock.json` (17 integrities): ADOPT. With the reverted files no longer matching the lock,
+- `blueprint/business-partner-portal/.locks/back/payment-mode.lock.json` (17 integrities): ADOPT. With the reverted files no longer matching the lock,
   the next regen surfaces the json→jsonb proposal as a visible `.origin` instead of a silent overwrite (confirmed in the idempotence pass).
 
 ### 3.2 ADOPT

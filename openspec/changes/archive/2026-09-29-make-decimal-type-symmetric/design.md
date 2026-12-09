@@ -21,7 +21,7 @@ See proposal.md (Why) for the failure chain. The constraints that shape the appr
   own path (`server-mode.ts`, `extractGroupCount`) and fails loudly on `NaN` — the in-repo precedent
   for D2.
 - **Every `catalyst generate` loads every YAML.** `discoverDeclaredCrossBcRelations` calls
-  `loadSchema` on every `cliter/<bc>/<module>.aurora.yaml`, so a load-time gate rejects the whole run
+  `loadSchema` on every `blueprint/<bc>/<module>.aurora.yaml`, so a load-time gate rejects the whole run
   while ANY YAML in the repository violates it — not only the module being generated.
 
 ## Goals / Non-Goals

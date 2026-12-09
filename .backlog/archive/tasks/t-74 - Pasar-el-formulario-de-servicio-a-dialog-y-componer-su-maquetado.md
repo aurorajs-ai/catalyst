@@ -27,7 +27,7 @@ ordinal: 21500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Pasar el formulario de servicio a modo dialog y componer su maquetado con la skill, declarando todo en el esquema y regenerando. Misma disciplina que T-39 (cliente), T-51 (tarifa) y T-73 (dispositivo): el maquetado vive en el YAML, nunca en una edición a mano del componente generado.
 
-Problema: `cliter/biller/service.aurora.yaml` no declara `front.detailMode`, así que el módulo cae en `view` por defecto y abre una página entera para siete campos. Tampoco declara ningún `widget.span` ni `detailSort`, de modo que los anchos salen del fallback y las filas quedan desiguales.
+Problema: `blueprint/biller/service.aurora.yaml` no declara `front.detailMode`, así que el módulo cae en `view` por defecto y abre una página entera para siete campos. Tampoco declara ningún `widget.span` ni `detailSort`, de modo que los anchos salen del fallback y las filas quedan desiguales.
 
 Evidencia (medida en `frontend/src/app/domains/admin/apps/biller/service/features/service-form.component.ts`): requestId 6, customerId 4, deviceCode 6, serviceType 3, occurredAt 3, amount 4, discountAmount 8. Las filas resuelven a 10, 12 y 12: la primera deja dos columnas vacías, y `discountAmount` aparece ensanchado de 4 a 8 por `applyAutoExpand`, que ensancha el último campo de una fila incompleta. Verifica estas cifras leyendo el componente antes de cambiar nada.
 
@@ -67,7 +67,7 @@ Hecho cuando: el alta y la edición de servicio abren en dialog desde el listado
 Test command: pnpm --filter aurora-front test
 
 Files to touch:
-- cliter/biller/service.aurora.yaml
+- blueprint/biller/service.aurora.yaml
 - frontend/src/app/domains/admin/apps/biller/service/
 - frontend/src/app/domains/admin/apps/biller/biller.routes.ts
 - frontend/public/i18n/biller/es.json
@@ -97,7 +97,7 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-AC#1: front.detailMode: dialog + front.dialogWidth: lg declarados en cliter/biller/service.aurora.yaml (front:, líneas 9-14). Razonamiento: 7 campos supera el umbral ≤5 que catalyst-form-composer-auditor usa para sugerir dialog sin más, pero el encargo exige dialog de todos modos; con layout plano en 3 filas exactas de 12 (6+6, 6+3+3, 6+6) el precedente cliter/biller/tariff.aurora.yaml (7 campos, dialog, sin groups) ya demuestra que caben con holgura. lg (w-[min(92vw,56rem)], verificado en el service-list.component.ts regenerado) da margen extra frente a md por esa densidad.
+AC#1: front.detailMode: dialog + front.dialogWidth: lg declarados en blueprint/biller/service.aurora.yaml (front:, líneas 9-14). Razonamiento: 7 campos supera el umbral ≤5 que catalyst-form-composer-auditor usa para sugerir dialog sin más, pero el encargo exige dialog de todos modos; con layout plano en 3 filas exactas de 12 (6+6, 6+3+3, 6+6) el precedente blueprint/biller/tariff.aurora.yaml (7 campos, dialog, sin groups) ya demuestra que caben con holgura. lg (w-[min(92vw,56rem)], verificado en el service-list.component.ts regenerado) da margen extra frente a md por esa densidad.
 AC#2: cada campo visible declara widget.span + widget.detailSort. Filas: requestId(6)+customerId(6)=12; deviceCode(6)+serviceType(3)+occurredAt(3)=12; amount(6)+discountAmount(6)=12 (total 36 = 3x12). git diff de service-form.component.ts tras la regeneracion solo cambia customerId 4->6, amount 4->6, discountAmount 8->6 (antes ensanchado por applyAutoExpand); requestId/deviceCode/serviceType/occurredAt no cambian porque ya coincidian. applyAutoExpand no amplia nada ahora.
 AC#3: ningun campo declara widget.tab en el YAML.
 AC#4: N/A, no se declaran groups (layout plano, igual que tariff.aurora.yaml con 7 campos en dialog); no hace falta ninguna clave de titulo de grupo en es.json/en.json.
@@ -174,9 +174,9 @@ PR mergeado: tarea completada.
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-El modulo biller/service opera en modo dialog, con el maquetado declarado en cliter/biller/service.aurora.yaml y derivado por regeneracion.
+El modulo biller/service opera en modo dialog, con el maquetado declarado en blueprint/biller/service.aurora.yaml y derivado por regeneracion.
 
-Composicion: layout plano de 3 filas exactas de 12 columnas (requestId 6 + customerId 6; deviceCode 6 + serviceType 3 + occurredAt 3; amount 6 + discountAmount 6), de modo que applyAutoExpand no ensancha ningun campo. front.dialogWidth: lg (w-[min(92vw,56rem)]). Sin groups y sin tab, siguiendo el precedente medido de cliter/biller/tariff.aurora.yaml, que ya opera en dialog con 7 campos.
+Composicion: layout plano de 3 filas exactas de 12 columnas (requestId 6 + customerId 6; deviceCode 6 + serviceType 3 + occurredAt 3; amount 6 + discountAmount 6), de modo que applyAutoExpand no ensancha ningun campo. front.dialogWidth: lg (w-[min(92vw,56rem)]). Sin groups y sin tab, siguiendo el precedente medido de blueprint/biller/tariff.aurora.yaml, que ya opera en dialog con 7 campos.
 
 Cambio estructural: la regeneracion retiro el export del barrel features/index.ts y las rutas service/new y service/edit/:id de biller.routes.ts, junto con los imports de serviceNewResolver y serviceDetailResolver. service-detail.component.ts se borro del disco a mano (146 lineas); no queda ninguna referencia en frontend/src. La capa data-access no se toco.
 

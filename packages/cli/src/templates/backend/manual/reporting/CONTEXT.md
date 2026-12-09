@@ -2,17 +2,19 @@
 
 ## Purpose
 
-The `reporting` BC provides the report catalog — a registry of named, tenant-scoped
-analytical queries (`ReportCube` definitions) that users can browse, favorite, and execute.
+The `reporting` BC provides the report catalog — a registry of named analytical queries
+(`ReportCube` definitions) that users can browse, favorite, and execute.
 
-It consumes the `@aurora/report-engine` framework primitive (Phase 1) and exposes two
-transport surfaces: a GraphQL `executeReport` mutation and a catalog listing query.
+It consumes the report-engine framework primitive (`backend/src/@aurora/modules/report-engine`)
+and adds three operations to the `report` module, each exposed over GraphQL and REST
+(`additionalApis` in `report.module.yaml`): `executeReport`, the catalog listing and
+`toggleReportFavorite`.
 
-`executeReport` runs **by report instance**: the input carries a `reportId` plus runtime-only
-`filters`/`sort`/`pagination` — never a client-supplied `definitionKey` or `selection`. The
-handler loads the stored `ReportingReport` row, applies the same row-visibility rule the
-catalog enforces (`reportingIsReportVisible`), and forwards the row's own `definitionKey` +
-`selection` to the engine, which merges them with the runtime params.
+`executeReport` runs **by report instance** (BR-REPORT-007): the input carries a `reportId` plus
+runtime-only `filters`/`sort`/`pagination`. The handler loads the stored `ReportingReport` row,
+checks it with `reportingIsReportVisible` (the same function the catalog uses) and forwards the
+row's own `definitionKey` + `selection` to the engine, which merges them with the runtime params
+(BR-REPORT-008).
 
 ---
 
@@ -26,7 +28,7 @@ catalog enforces (`reportingIsReportVisible`), and forwards the row's own `defin
 
 ### `report.categoryId` — FK to `report_category`
 
-The `category` varchar field was replaced by a `categoryId` foreign key (`type: id`,
+The `category` varchar field was replaced by a `categoryId` column (`type: id`,
 `nullable: false`, `index: index`). The relationship block:
 
 ```yaml
@@ -37,25 +39,28 @@ relationship:
   aggregateName: ReportingReportCategory
   modulePath: reporting/report-category
   key: id
+  avoidConstraint: true
 ```
 
-The **child** (`report`) declares the FK; the **parent** (`report_category`) declares only
+The **child** (`report`) declares the reference; the **parent** (`report_category`) declares only
 the inverse navigation property `reports` (no FK on the parent side — Aurora convention).
+`avoidConstraint: true` means the database holds only an index on `category_id`, no FK constraint
+(`backend/src/database/migrations/drizzle/20260705093120_baseline/migration.sql`).
+
+### Frontend screens
+
+- `/reporting` (`report-catalog`): catalog plus the embedded report viewer; `report-viewer` and
+  `widgets/` (the dashboard report widgets) have no route of their own.
+- `/reporting/report-category`: category CRUD, reachable from the navigation tree.
+- `/reporting/report`: report CRUD route registered in `reporting.routes.ts`, with no
+  navigation item (`reporting.navigation.ts`).
+- `report-favorite` has no screen; the catalog star calls `toggleReportFavorite`.
 
 ---
 
 ## Business Rules
 
-| Rule ID                        | Description                                              |
-| ------------------------------ | -------------------------------------------------------- |
-| `BR-REPORT-001`                | *(derogated)* Superseded by "tenant scoping per declared tenant column": the engine adds a tenant predicate only for the table aliases a cube declares in `tenantColumns` — an alias with no entry gets no predicate. Independently of how many entries are declared, an absent account or an empty `account.dTenants` still fails closed before any SQL is built. |
-| `BR-REPORT-002`                | Selection fields are validated against the cube whitelist before SQL is built |
-| `BR-REPORT-003`                | Client-mode reports enforce a hard row cap (`REPORT_CLIENT_ROW_CAP`, default 50 000) |
-| `BR-REPORT-FAVORITE-001`       | `accountId` on a favorite row comes exclusively from the JWT (`@CurrentAccount()`), never from client payload |
-| `BR-REPORT-CATEGORY-001`       | `color` MUST be a valid `#rrggbb` hex string (7 chars, lowercase or uppercase). Enforced by `reportingAssertValidColor()` (`@app/reporting/report-category/shared`) called in the body of every write handler (create, bulk-create, update-by-id, bulk-update, upsert) before persistence. NOTE: core-back's varchar type handler ignores `rules.pattern` — FieldSchema alone cannot enforce this rule; handler-body validation is the real enforcement point. |
-| `BR-REPORT-CATEGORY-002`       | `name` MUST be unique across all `report_category` rows. Enforced by a DB unique index on the `name` column (declared via `index: unique` in `report-category.aurora.yaml`). |
-
-Full rule catalog (after `/business-rules:promote`): `cliter/reporting/business-rules/`
+The laws of this BC live in the catalog: `blueprint/reporting/business-rules/`
 
 ---
 
@@ -66,13 +71,13 @@ not Sequelize/Drizzle) wired via the `REPORT_DB_POOL` DI token. Credentials are 
 boot via environment variables.
 
 **OPERATOR ACTION (Production)**: Add these to the SOPS-encrypted environment secrets
-(same mechanism as `DATABASE_PASSWORD`). The application will fail the `ReportPreflightService`
-boot check if `REPORTS_DATABASE_USER` connects with write access.
+(same mechanism as `DATABASE_PASSWORD`). `REPORTS_DATABASE_USER` must be a dedicated read-only
+role; `ReportPreflightService` checks it at boot (see below).
 
 | Variable              | Required in prod | Default (dev fallback)         | Description                                                         |
 | --------------------- | :--------------: | ------------------------------ | ------------------------------------------------------------------- |
-| `REPORTS_DATABASE_USER`     | YES              | `DATABASE_USER` → `'postgres'` | PostgreSQL role name. MUST be read-only (no INSERT/UPDATE/DELETE).  |
-| `REPORTS_DATABASE_PASSWORD` | YES              | `DATABASE_PASSWORD` → `''`     | Password for `REPORTS_DATABASE_USER`. Manage via SOPS.                    |
+| `REPORTS_DATABASE_USER`     | YES              | `DATABASE_USER` → `'postgres'` | PostgreSQL role name of the dedicated read-only role (no INSERT/UPDATE/DELETE). |
+| `REPORTS_DATABASE_PASSWORD` | with the user    | `DATABASE_PASSWORD` → `''`     | Password for `REPORTS_DATABASE_USER`. Manage via SOPS. Only the user is checked at boot (`report-db-pool.provider.ts`). |
 | `REPORTS_DATABASE_HOST`     | NO               | `DATABASE_HOST` → `'localhost'` | Database host. Defaults to the main DB host.                        |
 | `REPORTS_DATABASE_SCHEMA` | NO           | `DATABASE_SCHEMA` → `'aurora'` | Database name (parallel to `DATABASE_SCHEMA`). Defaults to the main DB name. |
 | `REPORTS_DATABASE_PORT`     | NO               | `DATABASE_PORT` → `5432`       | Database port.                                                      |
@@ -97,11 +102,14 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM reports_ro;
 ```
 
-The `ReportPreflightService` (`OnModuleInit`) verifies at boot that:
-1. The role can connect (`SELECT current_user` succeeds).
-2. An `INSERT` probe is **denied** (PG error 42501 or table-not-found).
+The `ReportPreflightService` (`OnModuleInit`, `report-preflight.service.ts`) runs two steps at boot:
+1. Connectivity: `SELECT current_user` on the report pool.
+2. Effective privileges, only when `REPORTS_DATABASE_USER` is set: `has_table_privilege` for
+   INSERT, UPDATE and DELETE over every user table (direct grants, inherited roles and `PUBLIC`).
+   There is no `INSERT` probe.
 
-If either check fails the application throws `InternalServerErrorException` and refuses to start.
+Without `REPORTS_DATABASE_USER`, development falls back to the main credentials, logs a warning
+and skips step 2.
 
 ---
 
@@ -112,11 +120,9 @@ The design explicitly permits SQL-level cross-BC joins inside a `ReportCube` def
 reading another BC's data is a behavioral dependency under that rule, and a cube join is not one of
 its named exceptions (E1/E2).
 
-`tenantColumns` is **optional per alias**: declare an entry only for a table
-that actually carries its own tenant column in its owning bounded context; a pivot, a lookup,
-or a BC declaring `hasTenant: false` (e.g. `production-planning`) gets NO entry and NO tenant
-predicate. The engine still fails closed independently of how many entries are declared —
-including none: an absent account or an empty `dTenants` is rejected before any SQL is built.
+`tenantColumns` is declared per table alias, only for the tables that carry their own tenant
+column in their owning bounded context (BR-REPORT-005). A pivot, a lookup, or a table of a BC
+declaring `hasTenant: false` gets no entry.
 
 ---
 
@@ -132,63 +138,60 @@ its OWN generated `@api` module — there is no import relationship between a `f
 module and `reporting`'s `forRoot()` module. At boot, `ReportRegistry.onModuleInit` collects
 every contribution across the whole application graph via `DiscoveryService` (same discovery
 mechanism as `@aurora/modules/handler-registry/keyed-handler-registry.ts`, not NestJS provider
-visibility through imports). Two cubes declaring the same `key`, even from different bounded
-contexts, fail the boot naming the key. No module is `@Global()` for this — only
-`BridgesModule` is global by project convention.
+visibility through imports). Cube keys are unique across the application (BR-REPORT-010). No module is
+`@Global()` for this — only `BridgesModule` is global by project convention.
 
 ## Cube location (D14)
 
 A cube lives at `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`, in the bounded context
 that owns the cube's FACT table — even when the cube's `key` names a different domain
 context (the `reporting.` prefix in every cube key is a fixed namespace, not a file-location
-claim). Example: `accounts-by-role`'s fact table is `iam_account`, so its file lives at
-`@app/iam/shared/cubes/accounts-by-role.cube.ts`, registered by
-`@api/iam/iam.module.ts` — NOT anywhere under `@app/reporting/`. Full walkthrough: skill
+claim). The owning BC registers it with `ReportEngineModule.forFeature([...])` in its own `@api`
+module — NOT anywhere under `@app/reporting/`. Full walkthrough: skill
 `catalyst-report-creator`.
 
 ## Orphan report cleanup at boot (D12)
 
-At every boot, `ReportingSystemReportLoaderService` deletes EVERY report row — system AND
-user-created — whose `definitionKey` matches no cube in the single registry, along with its
-favorites, logging each deletion. This is the direct consequence of forgetting to register a
-cube (skipping the `forFeature` step above): the file compiles and sits on disk, but its rows
-are treated as orphans and removed at the very next boot. The catalog listing applies no
-separate cube-registration filter — an orphan row cannot survive to be listed.
+At every boot, `ReportingSystemReportLoaderService` removes orphan report rows together with their
+favorites (BR-REPORT-009). Forgetting the `forFeature` step above has a direct consequence: the
+cube file compiles and sits on disk, but its rows are treated as orphans at the very next boot. The
+catalog listing applies no separate cube-registration filter — an orphan row cannot survive to be
+listed.
 
 ## No execution cache on shared rows (D2)
 
-A report row's `lastRunAt`/`lastRowCount` cache is updated after a successful execution ONLY
-when the row's `tenantId` is non-null. A shared row (`tenantId` null — every system report) is
-executed by accounts of different tenants; writing the cache there would show one tenant's
-row count and run time to another tenant browsing the same catalog entry.
+The execution-cache write (`lastRunAt`/`lastRowCount`) is skipped for shared rows (BR-REPORT-011);
+the catalog therefore shows no row count or update time for them.
 
 ---
 
-## OPERATOR NOTE — Dev schema reset required (D2)
+## System report seeding
 
-This BC is **pre-production** (not deployed, no real data). The change from `report.category`
-(varchar) to `report.categoryId` (FK to `report_category`) cannot be applied with
-`sync({ alter: true })` alone — Sequelize's `alter` mode does not reliably replace a plain
-column with a FK constraint.
+The schema is managed by Drizzle migrations (`backend/src/database/migrations/drizzle`).
 
-**Any developer with an existing local `reporting` schema MUST:**
+`ReportingSystemReportLoaderService` (`@app/reporting/shared/services/`, invoked from the
+generated `ReportingSeeder` in `@api/reporting/reporting.seeder.ts`) converges the `systemReports`
+declared by each registered cube at boot. The seeder first inserts the default categories
+(`reportCategories` in `reporting.seed.ts`, through `ReportingSeedReportCategoriesService`, with
+`conflictTarget: ['name']`); the
+loader then resolves each `categoryId` by category NAME from the rows in the database (never from
+the static array, whose ids may differ in an already-seeded database). A cube's `category` that
+matches no row falls back to `System`; if `System` is missing too, that report is skipped with a
+warning.
 
-1. Drop the local `reporting` tables once:
+---
 
-   ```sql
-   DROP TABLE IF EXISTS reporting_report_favorite;
-   DROP TABLE IF EXISTS reporting_report;
-   DROP TABLE IF EXISTS reporting_report_category;
-   ```
+## Technical Notes
 
-2. Restart the backend — `sync({ alter: true })` will recreate all three tables with the
-   correct schema, including `categoryId` FK and the new `report_category` table.
-
-**There is NO data migration**: this is pre-production. `ReportingSystemReportLoaderService`
-(`@app/reporting/shared/services/`, invoked from the generated `ReportingSeeder` in
-`@api/reporting/reporting.seeder.ts`) converges declared `systemReports` idempotently at
-boot; after the drop-and-recreate it re-seeds cleanly, resolving `categoryId` from the
-`report_category` rows seeded beforehand by `ReportingSeedReportCategoriesService`.
+- `report-category.color` is `varchar(8)` with a `color-picker` widget. core-back's varchar type
+  handler ignores `rules.pattern`, so the `#rrggbb` format is not enforced by `FieldSchema`; it is
+  checked in the write handlers by `reportingAssertValidColor()`
+  (`@app/reporting/report-category/shared/functions/`), which BR-REPORT-CATEGORY-001 cites.
+- `report-category.name` uniqueness comes from `index: unique` in `report-category.module.yaml`
+  (BR-REPORT-CATEGORY-002).
+- The catalog handler returns `ReportingCatalogReport`, a read model distinct from `ReportingReport`
+  (it adds `resultMode` and `filterDescriptors` derived from the cube, and `favorites` carries only
+  `{ id }` of the current account).
 
 ---
 
@@ -196,8 +199,7 @@ boot; after the drop-and-recreate it re-seeds cleanly, resolving `categoryId` fr
 
 - RLS Phase 2: add row-level security policies (`ENABLE ROW LEVEL SECURITY` + `app.accessible_tenants`)
   as an additive layer without rewriting the engine (design D4 migration plan).
-- `updateFrequency` enum values: to be determined by product when the first system reports ship.
-- Color of the `IAM` category — handoff §7 does not list it. Default: `#71717a` (System/generic).
-  Adjust once design confirms a distinct tone (e.g. indigo `#6366f1`).
-- Whether to retire `CATEGORY_COLORS` (frontend hardcoded map) once all system reports have a
-  non-null `categoryId` after the reseed — to be decided in Phase 3 apply.
+- `updateFrequency` is a free-text label (`varchar(64)`), not an enum; the seeded system reports use
+  `on-demand`. Whether product wants a closed vocabulary is undecided.
+- Whether to retire `CATEGORY_COLORS` (frontend hardcoded map, fallback in
+  `report-catalog-logic.ts`) now that every report carries a `categoryId`.

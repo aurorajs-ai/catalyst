@@ -52,7 +52,7 @@ import {
 
 /**
  * Queues this bounded context declares for queue-manager. The document extraction queue carries
- * the retention of @rule BR-BPP-SUPPLIER-DOCUMENT-007.
+ * the retention of @rule BR-BPP-SUPPLIER-DOCUMENT-028.
  */
 export const businessPartnerPortalQueueDeclarations: QueueDeclaration[] = [
   {

@@ -33,7 +33,7 @@ Hecho cuando: una regla puede declarar «parar aquí»; si se cumple y sus accio
 Test command: pnpm --filter aurora-back test src/@app/automation/
 
 Files to touch:
-- cliter/automation/
+- blueprint/automation/
 - backend/src/@app/automation/
 - backend/src/@bridges/automation/rules-engine/
 - frontend/src/app/domains/admin/apps/automation/

@@ -1,12 +1,14 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/reporting/report.aurora.yaml
+ * @source blueprint/reporting/report.module.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -23,20 +25,25 @@ import {
   useAggregateShell,
   useBreadcrumbs,
   usePaginatedDataTable,
+  useRelationFilterSource,
+  useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
+  type ResolvedWorkingState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBarChart2, lucidePlus } from '@ng-icons/lucide';
+import { lucideBarChart2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type ReportingReport } from '@src/src/app/aurora.types';
+import { type ReportingReport, type ReportingReportCategory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { REPORT_CATEGORY_LIST_CONFIG } from '../../report-category/data-access';
+import { getReportCategoryStandaloneColumns } from '../../report-category/report-category.columns';
 import { REPORT_DETAIL_CONFIG } from '../data-access/report.detail-config';
 import { REPORT_LIST_CONFIG } from '../data-access/report.list-config';
 import { getReportStandaloneColumns } from '../report.columns';
@@ -49,6 +56,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -59,14 +67,17 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
     HlmSpinnerImports,
     ReportFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideBarChart2 }), provideTranslocoScope('reporting')],
+  providers: [provideIcons({ lucideBarChart2 }), provideTranslocoScope('reporting')],
   host: { class: 'block' },
   template: `
     <div
       *transloco="let t; scope: 'reporting'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div
+        class="mb-2 flex items-center justify-between"
+        data-tour="reporting.report.header"
+      >
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
             name="lucideBarChart2"
@@ -78,30 +89,31 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
         <div class="flex items-center gap-2">
-          <button
-            hlmBtn
-            size="sm"
-            (click)="onNew()"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('reporting.report.Report') }}
-            </span>
-          </button>
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
+        <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+            [value]="paginated.filters.value()"
+            data-tour="reporting.report.filter"
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
+            [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
           />
@@ -116,8 +128,9 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('reporting.report.NoReportsFound')"
+        data-tour="reporting.report.table"
       />
 
       <!-- Pagination -->
@@ -127,6 +140,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
       <hlm-dialog
         [state]="dialogOpen() ? 'open' : 'closed'"
         (closed)="dialogOpen.set(false)"
+        closeOnOutsidePointerEvents="false"
         autoFocus="form :is(input:not([type=hidden]), textarea, select, button:not([role=tab])):enabled:not([tabindex='-1']), hlm-dialog-footer button:enabled"
       >
         <hlm-dialog-content
@@ -161,6 +175,7 @@ import { ReportListActionsCell } from './report-list-actions-cell.component';
               [disabled]="
                 form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
               "
+              data-tour="reporting.report.save"
               form="report-form"
               hlmBtn
             >
@@ -213,6 +228,13 @@ export default class ReportListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  protected readonly tableId = 'reporting.report.list';
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<ReportingReport> | undefined;
+        workingState: ResolvedWorkingState;
+      }
+    | undefined;
   readonly reportToDelete = signal<ReportingReport | null>(null);
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
@@ -253,6 +275,18 @@ export default class ReportListComponent {
     ...this.baseColumns,
   ];
 
+  // relation filter sources
+  protected readonly categoryFilterSource = useRelationFilterSource<ReportingReportCategory>({
+    listConfig: REPORT_CATEGORY_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getReportCategoryStandaloneColumns({ translator: this.transloco }),
+    ),
+    displayFieldTemplate: '{name}',
+  });
+  protected readonly relationFilterSources = {
+    'category.name': this.categoryFilterSource,
+  };
+
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Reports' }]);
   readonly shell = useAggregateShell<ReportingReport>({
@@ -264,22 +298,26 @@ export default class ReportListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    initialState: this.dataResolved?.workingState.state,
     relations: () => this.relations,
   });
 
+  protected readonly urlState = useUrlWorkingState({
+    tableId: this.tableId,
+    paginated: this.paginated,
+    metadata: buildWorkingStateMetadata(this.baseColumns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+    relationSources: this.relationFilterSources,
+    resolved: this.dataResolved?.workingState,
+    enabled: () => true,
+  });
+
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<ReportingReport> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
-
-  onNew() {
-    this.dialogMode.set('new');
-    this.dialogInitial.set(null);
-    this.dialogOpen.set(true);
-  }
 
   async onEdit(report: ReportingReport) {
     const obj = await this.shell.fetchForEdit(report.id);

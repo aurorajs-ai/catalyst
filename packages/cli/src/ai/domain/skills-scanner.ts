@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 import type { SkillGroup, SkillStats } from './types.js';
@@ -25,7 +25,13 @@ export function scanMdFiles(dir: string, baseDir: string): string[] {
 
     if (IGNORED_DIRS.has(topDir)) continue;
 
-    if (entry.isDirectory()) {
+    // OpenSpec 2.0 installs its skills as directory symlinks into `.agents/skills/`,
+    // and `Dirent.isDirectory()` is false for a symlink: stat the target instead.
+    const isDir = entry.isSymbolicLink()
+      ? statSync(fullPath, { throwIfNoEntry: false })?.isDirectory() === true
+      : entry.isDirectory();
+
+    if (isDir) {
       results.push(...scanMdFiles(fullPath, baseDir));
     } else if (entry.isFile() && entry.name.endsWith('.md')) {
       results.push(rel);

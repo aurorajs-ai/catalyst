@@ -1,22 +1,6 @@
 {
   "skills": [
     {
-      "name": "business-rules-guard",
-      "path": ".claude/skills/business-rules-guard/SKILL.md",
-      "triggers": [
-        "business rule",
-        "regla de negocio",
-        "derogar",
-        "derogated",
-        "business-rules:audit",
-        "business-rules:check",
-        "business-rules:document",
-        "business-rules:promote",
-        "cliter/business-rules",
-        "catálogo de reglas"
-      ]
-    },
-    {
       "name": "catalyst-backlog",
       "path": ".claude/skills/catalyst-backlog/SKILL.md",
       "triggers": [
@@ -37,6 +21,22 @@
         "lane:",
         "mode:",
         "Registro de ejecución"
+      ]
+    },
+    {
+      "name": "catalyst-business-rules-guard",
+      "path": ".claude/skills/catalyst-business-rules-guard/SKILL.md",
+      "triggers": [
+        "business rule",
+        "regla de negocio",
+        "derogar",
+        "derogated",
+        "business-rules:audit",
+        "business-rules:check",
+        "business-rules:document",
+        "business-rules:promote",
+        "blueprint/business-rules",
+        "catálogo de reglas"
       ]
     },
     {
@@ -73,6 +73,19 @@
         "labelI18n",
         "añadir idioma",
         "alemán"
+      ]
+    },
+    {
+      "name": "catalyst-processes-guard",
+      "path": ".claude/skills/catalyst-processes-guard/SKILL.md",
+      "triggers": [
+        "processes.yaml",
+        "proceso de negocio",
+        "process catalog",
+        "catálogo de procesos",
+        "processes:check",
+        "processes:document",
+        "Processes affected"
       ]
     },
     {
@@ -129,19 +142,6 @@
         "que lo juzguen",
         "revisión adversarial",
         "doble revisión"
-      ]
-    },
-    {
-      "name": "processes-guard",
-      "path": ".claude/skills/processes-guard/SKILL.md",
-      "triggers": [
-        "processes.yaml",
-        "proceso de negocio",
-        "process catalog",
-        "catálogo de procesos",
-        "processes:check",
-        "processes:document",
-        "Processes affected"
       ]
     },
     {

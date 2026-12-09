@@ -2,6 +2,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-failure-issues.service.js';
 import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
@@ -36,6 +37,10 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
     await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalExtractionStepTwoProducerService,
+        {
+          provide: BusinessPartnerPortalExtractionStepTwoFailureIssuesService,
+          useValue: { main: vi.fn().mockResolvedValue(['EXTENDING_FAILED']) },
+        },
         BusinessPartnerPortalPurchaseInvoiceSendProducerService,
         BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
         BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService,
@@ -98,9 +103,14 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
 
     await moduleRef.get(BusinessPartnerPortalExtractionStepTwoProducerService).enqueue('inv-1');
 
-    expect(stateReader.findStateByCode).toHaveBeenCalledWith(expect.any(String), 'IN_REVIEW');
+    expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+      expect.any(String),
+      'stateId',
+      'IN_REVIEW',
+    );
     expect(transitioner.transition).toHaveBeenCalledWith(
       expect.any(String),
+      'stateId',
       'inv-1',
       'st-extending',
       'st-in-review',
@@ -130,9 +140,14 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
 
     await moduleRef.get(BusinessPartnerPortalPurchaseInvoiceSendProducerService).enqueue('inv-1');
 
-    expect(stateReader.findStateByCode).toHaveBeenCalledWith(expect.any(String), 'ERROR');
+    expect(stateReader.findStateByCode).toHaveBeenCalledWith(
+      expect.any(String),
+      'stateId',
+      'ERROR',
+    );
     expect(transitioner.transition).toHaveBeenCalledWith(
       expect.any(String),
+      'stateId',
       'inv-1',
       'st-ready',
       'st-error',

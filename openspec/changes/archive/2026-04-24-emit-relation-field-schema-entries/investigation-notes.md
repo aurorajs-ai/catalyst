@@ -29,7 +29,7 @@ src/templates/backend/packages/iam/src/@app/iam/tag/domain/iam-tag.field-schema.
 ## 1.3 — Auditoría de YAMLs
 
 Script `/tmp/aurora-yaml-audit.mjs` (reproducible; no commiteado).
-Corpus: `/Users/carlos/Projects/aurora/aurora/cliter/` — 63 `*.aurora.yaml`.
+Corpus: `/Users/carlos/Projects/aurora/aurora/blueprint/` — 63 `*.aurora.yaml`.
 
 ### Resumen cuantitativo
 

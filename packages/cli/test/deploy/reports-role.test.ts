@@ -162,6 +162,17 @@ describe('buildReportsRoleArgv', () => {
     ]);
   });
 
+  it('accepts a container uuid that starts with a digit, as Coolify generates them', () => {
+    const argv = buildReportsRoleArgv({ container: '6tx3icwtwmktyo8tyvf4uuvv', database: 'prod_db', user: 'prod_user' });
+
+    expect(argv[3]).to.equal('6tx3icwtwmktyo8tyvf4uuvv');
+  });
+
+  it('rejects a user or database that starts with a digit', () => {
+    expect(() => buildReportsRoleArgv({ container: 'a', database: '6db', user: 'u' })).to.throw();
+    expect(() => buildReportsRoleArgv({ container: 'a', database: 'd', user: '6u' })).to.throw();
+  });
+
   it('rejects an unsafe container, user or database', () => {
     expect(() => buildReportsRoleArgv({ container: 'a b', database: 'd', user: 'u' })).to.throw();
     expect(() => buildReportsRoleArgv({ container: 'a', database: 'd; x', user: 'u' })).to.throw();

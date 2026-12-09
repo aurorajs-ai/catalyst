@@ -1,6 +1,6 @@
 # Pipeline sets
 
-`catalyst pipeline` copies one **set** into the project: the files a CI/CD platform needs to deploy to one hosting platform. This README explains the sets; `catalyst pipeline` never copies it.
+`catalyst pipeline` installs one **set** into the project: the files a CI/CD platform needs to deploy to one hosting platform. It records the set in `aurora.lock.yaml` (`pipeline: <ci-platform>/<hosting-platform>`) and merges the files through the `aurora/scaffold` branch, like `catalyst add`; `catalyst upgrade` and `catalyst add` then render the declared set too. This README explains the sets; the render never copies it.
 
 ## Layout
 
@@ -11,7 +11,7 @@ pipeline/
       <files laid out as they land in the project>
 ```
 
-A set's files sit at the paths where they are written, relative to the project root. `github/coolify` holds `.github/workflows/deploy.yml`, `backend/Dockerfile`, `backend/Dockerfile.dockerignore`, `frontend/Dockerfile` and `frontend/Dockerfile.dockerignore`. The command lists every file of the chosen set (dotfiles included). If any destination exists it writes nothing and names every existing file; `--force` overwrites them all.
+A set's files sit at the paths where they are written, relative to the project root. `github/coolify` holds `.github/workflows/deploy.yml`, `backend/Dockerfile`, `backend/Dockerfile.dockerignore`, `frontend/Dockerfile` and `frontend/Dockerfile.dockerignore`. The render carries every file of the declared set (dotfiles included). An existing project file is merged, never overwritten: there is no overwrite flag, and a pristine file is restored with `git checkout aurora/scaffold -- <path>`.
 
 The CLI build copies `src/templates` to `dist/templates`, and the command reads the sets next to the compiled module, so a set ships in the package under `dist/templates/pipeline/`.
 
@@ -31,5 +31,5 @@ The CLI build copies `src/templates` to `dist/templates`, and the command reads 
 
 1. Create `<ci-platform>/<hosting-platform>/` and lay out its files as they should land.
 2. If the CI platform or the hosting platform is new, nothing else is needed: the prompts list the directories.
-3. Add a test beside `test/commands/pipeline/` that copies the set and asserts its files, and check that `npm pack --dry-run --ignore-scripts` lists them under `dist/templates/pipeline/` after a build (dot-directories included).
+3. Add a test beside `test/commands/pipeline/` that asserts the set's files, and check that `npm pack --dry-run --ignore-scripts` lists them under `dist/templates/pipeline/` after a build (dot-directories included).
 4. Document the set's prerequisites in the CLI README.

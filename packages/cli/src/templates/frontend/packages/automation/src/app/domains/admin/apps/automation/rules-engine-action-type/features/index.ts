@@ -1,6 +1,6 @@
 /**
  * @aurora-catalyst-generated
- * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ * @source blueprint/automation/rules-engine-action-type.module.yaml
  */
 export { default as RulesEngineActionTypeDetailComponent } from './rules-engine-action-type-detail.component';
 export * from './rules-engine-action-type-form.component';

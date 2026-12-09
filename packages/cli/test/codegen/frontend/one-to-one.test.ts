@@ -10,12 +10,12 @@
  *   - `<module>-form.component.ts` — FormGroup excludes HasOne nav,
  *     keeps BelongsTo FK.
  *
- * Fixtures shipped under `__fixtures__/cliter/o-auth/`:
- *   - `access-token.aurora.yaml` (HasOne navigation `refreshToken`).
- *   - `refresh-token.aurora.yaml` (BelongsTo `accessTokenId` with `field`).
+ * Fixtures shipped under `__fixtures__/blueprint/o-auth/`:
+ *   - `access-token.module.yaml` (HasOne navigation `refreshToken`).
+ *   - `refresh-token.module.yaml` (BelongsTo `accessTokenId` with `field`).
  *
  * The cross-schema resolver (`it.crossSchema.getTargetDisplayField`) loads
- * sibling schemas from `process.cwd()/cliter/`, so the test temporarily
+ * sibling schemas from `process.cwd()/blueprint/`, so the test temporarily
  * `chdir`s to the fixtures directory.
  */
 

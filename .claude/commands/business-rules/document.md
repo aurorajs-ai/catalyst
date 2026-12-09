@@ -5,7 +5,7 @@ category: Business Rules
 tags: [business-rules, catalog, retroactive, bootstrap]
 ---
 
-Skill: `.claude/skills/business-rules-guard/SKILL.md` — read it before running this command.
+Skill: `.claude/skills/catalyst-business-rules-guard/SKILL.md` — read it before running this command.
 
 Retroactively document business rules implicit in code for a given aggregate.
 
@@ -32,15 +32,15 @@ Use this when:
    ```
 
    The script:
-   - Validates the aggregate exists (`cliter/<bc>/<aggregate>.aurora.yaml`).
-   - Creates a frontmatter scaffold at `cliter/<bc>/business-rules/<aggregate>.md` if it does not exist.
+   - Validates the aggregate exists (`blueprint/<bc>/<aggregate>.module.yaml`).
+   - Creates a frontmatter scaffold at `blueprint/<bc>/business-rules/<aggregate>.md` if it does not exist.
    - Lists every source file you (the LLM) should consult.
    - Prints guidance for the analysis step.
 
 2. **Analyse the sources** (this is where the LLM does the work)
 
    Read in this order:
-   - The aggregate's `*.aurora.yaml` to learn states, relationships, fields.
+   - The aggregate's `*.module.yaml` to learn states, relationships, fields.
    - The bounded context's `CONTEXT.md` (if it exists) for high-level flow.
    - Domain code: services, handlers, sagas under `backend/src/@app/<bc>/<aggregate>/` and `backend/src/@api/<bc>/<aggregate>/`.
    - Frontend logic: validators, guards, custom logic under `frontend/src/app/modules/admin/apps/<bc>/<aggregate>/`.
@@ -56,7 +56,7 @@ Use this when:
    - **policy** — business policy (limits, ratios, exceptions).
 
 4. **Draft each rule** following the canonical template in
-   `.claude/skills/business-rules-guard/references/format.md`:
+   `.claude/skills/catalyst-business-rules-guard/references/format.md`:
    - ID: `BR-<BC-CORTO>-<AGG-CORTO>-<NNN>` (next sequential per aggregate; never reuse a derogated identifier).
    - Title in Spanish, short and specific.
    - Metadata table (Tipo, Estado, Severidad, Origen). New retro-documented rules: `Estado: active`, `Origen: retro-documentada desde código existente`.
@@ -74,7 +74,7 @@ Use this when:
 6. **Persist and validate**
 
    After confirmation:
-   - Write the rules into `cliter/<bc>/business-rules/<aggregate>.md`.
+   - Write the rules into `blueprint/<bc>/business-rules/<aggregate>.md`.
    - Run `pnpm br:generate` to refresh the index.
    - Run `pnpm br:validate` to ensure structural integrity.
    - Commit with `chore(business-rules): document <bc>/<aggregate>`.
