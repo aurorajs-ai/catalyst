@@ -66,9 +66,11 @@ front:
 The path IS the declaration: every selector labelled with this display field loads `<relation>`.
 The generator derives the query-DSL `relations` node (`{ tenant: true }`) from the dotted paths and
 sends it on every option load: the resolver option query of sync and async widgets, the async
-search lists (search and load-more pages), the detail resolver's linked value of an async selector
-(nested under the linked relation) and the relation filter source of the list (search, load-more and
-by-id lookup). `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
+search lists (search and load-more pages) and the relation filter source of the list (search,
+load-more and by-id lookup). A selector that labels its selected value from the record
+(`async-search-select`, and a many-to-many `multiple-search-select` / `async-multiple-search-select`)
+gets that value reloaded from the target by id with the same relations when the record opens (detail,
+translation guide and dialog edit): one extra request per such selector. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
 object; a null relation renders an empty segment.
 
 Rules, all validated by `catalyst generate` at schema load, before any file is written:
