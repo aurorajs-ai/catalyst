@@ -127,6 +127,63 @@ Rondas de judgment-day (del «Registro de ejecución»; «desc.» = el campo dic
   no la gravedad de los hallazgos. Las tareas del experimento la anotan (doc-14); el histórico no la
   tiene.
 
+## Medición del 2026-12-09 — tareas del experimento (T-351, criterio #2)
+
+Tomada sobre `origin/main` con el método de la línea base (§ Método, «Calidad por vía») y las dos
+adaptaciones de § Método, «Tareas del experimento (T-351)». Las 10 tareas tienen la ventana de 28
+días cerrada (la última, T-369, cerró el 2026-12-08).
+
+Población: las tareas de solución que siguieron doc-14 hasta T-375: T-353, T-354, T-355, T-358,
+T-364, T-365, T-367, T-368, T-369 y T-374. Quedan fuera T-357 (el propietario la devolvió a SDD),
+T-366 (Minor de framework) y T-375 (toca `packages/cli`; su propia tarea la excluye). T-391, brazo A
+de la comparación A/B, se midió aparte en las notas de T-351.
+
+| Tarea | Tier | BC | PR | Líneas | Arreglos (SHA) | Arreglos / 1.000 líneas | Rondas jd | Graves por ronda | Ciclo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-353 | Medium | o-auth | #632 | 206 | 1: `22f5fc192` | 4,85 | 2 | 2 / 0 | 0,44 d |
+| T-354 | Complex | business-partner-portal | #633 | 474 | 0 | 0,00 | 2 | 2 / 0 | 0,46 d |
+| T-355 | Medium | hub, o-auth | #631 | 348 | 0 | 0,00 | 2 | 2 / 0 | 0,43 d |
+| T-358 | Medium | dashboard, sap-integration | #639 | 0 | 0 | n/d | 1 | 0 | 0,12 d |
+| T-364 | Medium | business-partner-portal | #645 | 717 | 3: `eb94a0085`, `aad85bfaf`, `ea5b2d91c` | 4,18 | 2 | 1 / 0 | 0,05 d |
+| T-365 | Medium | automation | #651 | 294 | 0 | 0,00 | 2 | 0 / 0 | 0,57 d |
+| T-367 | Complex | automation, business-partner-portal | #653 | 932 | 2: `3ff1d70fa`, `fe47698d7` | 2,15 | 2 + `/code-review high` | 2 / 1 (+1 de `/code-review high`) | 0,50 d |
+| T-368 | Complex | automation | #660 | 1.343 | 0 | 0,00 | 2 | 3 / 0 | 2,54 d |
+| T-369 | Complex | business-partner-portal | #674 | 1.184 | 0 | 0,00 | 2 | 2 / 0 | 4,76 d |
+| T-374 | Complex | business-partner-portal | #659 | 1.166 | 2: `47424e295`, `aad85bfaf` | 1,72 | 2 | 1 / 0 | 0,57 d |
+
+Las rondas y los graves salen de las notas y de los PR, no del «Registro de ejecución»: el campo
+«Rondas de corrección» no coincide con las notas en T-354, T-355, T-364, T-365 y T-367, y dice
+`desconocido` en T-368 y T-369. T-358 tiene 0 líneas escritas a mano (migración vacía y ficheros
+generados).
+
+| Grupo | Tareas | Con ≥1 arreglo | Líneas | Arreglos | Arreglos / 1.000 líneas | Línea base | Ciclo (mediana) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Solución, Medium, con plan | 5 | 2 (40 %) | 1.565 | 4 | 2,56 | 0,61 (directa) | 0,43 d |
+| Solución, Complex, con plan | 5 | 2 (40 %) | 5.099 | 4 | 0,78 | 0,32 (SDD) | 0,57 d |
+
+Los 8 arreglos son 7 commits: `aad85bfaf` cuenta para T-364 y para T-374.
+
+### Lectura
+
+- **El experimento no iguala la línea base en ningún tier.** Medium: 2,56 frente a 0,61. Complex:
+  0,78 frente a 0,32.
+- **La muestra no concluye.** Son 4 arreglos por grupo; un arreglo mueve la tasa Medium en 0,64 y la
+  Complex en 0,20.
+- **Tres de los arreglos son discutibles.** `22f5fc192` solo corrige tipos de tests; `ea5b2d91c` y
+  `3ff1d70fa` llegaron dentro de la rama de otra tarea del experimento, antes de su merge. Sin ellos:
+  1,28 (Medium) y 0,59 (Complex). Siguen por encima de la línea base. Esta exclusión es una lectura,
+  no el método.
+- **Tres arreglos llegaron en tareas posteriores que ampliaban el mismo flujo** (`eb94a0085`,
+  `aad85bfaf`, `47424e295`). SZZ no separa un defecto de un cambio de requisito; la línea base tiene
+  el mismo sesgo.
+- **La evidencia de los criterios #3 y #4 casi no existe.** Comprobación de cobertura en las 5
+  Complex: resultado resumido en T-368, parcial en T-374, sin evidencia en T-354, T-367 y T-369.
+  Juez de conformidad que verifica la regla por criterio de dominio: ninguna de las 10 lo dice; T-365,
+  T-368 y T-369 citan un veredicto de conformidad sin detalle. Lo medido es la vía con plan sin sus
+  dos controles de dominio registrados.
+- **Los graves se concentran en la ronda 1:** 15 en las 10 tareas; en las rondas siguientes, 1
+  (T-367). La línea base no guarda la gravedad, así que no hay comparación.
+
 ## Método
 
 Se ejecuta desde la raíz del checkout principal.
@@ -317,4 +374,118 @@ for kind in ('solution', 'framework/harness'):
 print('domain BCs:', sorted(DOMAIN))
 print('Done med/complex sin PR task/T-nn:', sum(1 for tid, t in tasks.items() if t['status'] == 'Done'
       and t['tier'] in ('medium', 'complex') and tid not in by_task))
+```
+
+### Tareas del experimento (T-351)
+
+Mide una lista fija de tareas con el método de «Calidad por vía», con dos cambios:
+
+- **Población:** el diccionario `TASKS` (tarea → PR); no se deduce de las etiquetas.
+- **Renombrado `cliter/` → `blueprint/`** (commit `336773bdb`, T-426): cada fichero de un PR se busca
+  con los dos nombres de carpeta, y `git blame` ignora ese commit (`--ignore-rev`). El commit es
+  `refactor` y no cuenta como arreglo.
+
+Se ejecuta desde el checkout principal tras `git fetch origin`. Lee `prs.json` junto al script
+(`GITHUB_TOKEN= gh pr list --state all --limit 3000 --json
+number,headRefName,state,mergedAt,mergeCommit,createdAt,title > prs.json`) y escribe `result.json`.
+
+```python
+"""T-351 experiment measurement. Same method as doc-10 'Calidad por vía (T-351)' (SZZ attribution,
+28-day window, hand-written lines), restricted to an explicit task list and with the T-426 rename
+(cliter/ -> blueprint/, commit 336773bdb) handled. Run from the main checkout after `git fetch origin`.
+Input: prs.json = `GITHUB_TOKEN= gh pr list --state all --limit 3000 --json number,headRefName,state,mergedAt,mergeCommit,createdAt,title`."""
+import glob, json, os, re, subprocess, collections
+from datetime import datetime, timedelta, timezone
+
+MAIN = '/Users/carlos/Projects/aurora/catalyst'
+OUT = os.path.dirname(os.path.abspath(__file__))
+os.chdir(MAIN)
+WINDOW = timedelta(days=28)
+NOW = datetime.now(timezone.utc)
+RENAME = '336773bdb'  # refactor: cliter/ -> blueprint/ (ignored in blame, not a fix)
+NOISE = re.compile(r'(aurora\.types\.ts$|pnpm-lock\.yaml$|^\.backlog/|business-rules-index\.json$|'
+                   r'harness-rules-index\.json$|^docs/business-rules/INDEX\.md$|^packages/cli/src/templates/)')
+CODE = re.compile(r'^(?!.*/\.tmp_)(?!backend/src/database/).*\.(ts|html|css|scss|eta|mjs|js)$')
+FIX = re.compile(r'^fix(\(|:|!)')
+TASKS = {'T-353': 632, 'T-354': 633, 'T-355': 631, 'T-358': 639, 'T-364': 645, 'T-365': 651,
+         'T-367': 653, 'T-368': 660, 'T-369': 674, 'T-374': 659, 'T-375': 661}  # T-375 reported apart
+
+def sh(*a):
+    return subprocess.run(a, capture_output=True, text=True, check=True).stdout
+
+def both(p):  # path in both naming eras
+    return {p, re.sub(r'^cliter/', 'blueprint/', p), re.sub(r'^blueprint/', 'cliter/', p)}
+
+prs = {p['number']: p for p in json.load(open(os.path.join(OUT, 'prs.json')))}
+
+def meta(tid):
+    f = glob.glob(f'{MAIN}/.backlog/tasks/{tid.lower()} - *.md') + glob.glob(f'{MAIN}/.backlog/completed/{tid.lower()} - *.md')
+    t = open(f[0], errors='ignore').read()
+    labels = re.findall(r"- '?([^'\n]+)'?", re.search(r'^labels:\n((?:\s+- .*\n)+)', t, re.M).group(1))
+    cd = re.search(r"^created_date: '?([^'\n]+)'?", t, re.M).group(1)
+    created = datetime.fromisoformat(cd.replace('Z', '+00:00').replace(' ', 'T'))
+    if created.tzinfo is None: created = created.replace(tzinfo=timezone.utc)
+    r = re.search(r'\*\*Rondas de corrección:\*\*\s*(\S+)', t)
+    return dict(tier=[l[5:] for l in labels if l.startswith('tier:')][0], bcs=[l[3:] for l in labels if l.startswith('bc:')],
+                created=created, rounds=r.group(1) if r else None)
+
+log = sh('git', 'log', 'origin/main', '--no-merges', '--since=2026-05-01', '--format=@@%H|%cI|%s', '--name-only')
+allfix = []
+for block in log.split('@@')[1:]:
+    head, *files = block.strip().split('\n')
+    h, date, subj = head.split('|', 2)
+    if FIX.match(subj):
+        allfix.append((datetime.fromisoformat(date), h, subj, {f for f in files if f and not NOISE.search(f)}))
+
+CAT = subprocess.Popen(['git', 'cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def generated(commit, path):
+    for ref in (commit, f'{commit}^1'):
+        CAT.stdin.write(f'{ref}:{path}\n'.encode()); CAT.stdin.flush()
+        header = CAT.stdout.readline().split()
+        if len(header) < 3 or header[1] != b'blob':
+            continue
+        body = CAT.stdout.read(int(header[2])); CAT.stdout.read(1)
+        return b'@aurora-catalyst-generated' in body[:600]
+    return False
+
+HUNK = re.compile(r'^@@ -(\d+)(?:,(\d+))? ', re.M)
+def szz(fix, paths, own):
+    for f in paths:
+        try: diff = sh('git', 'diff', '-U0', f'{fix}^', fix, '--', f)
+        except subprocess.CalledProcessError: continue
+        for a, b in HUNK.findall(diff):
+            n = 1 if b == '' else int(b)
+            if n == 0: continue
+            try: blame = sh('git', 'blame', '--porcelain', '--ignore-rev', RENAME, '-L', f'{a},+{n}', f'{fix}^', '--', f)
+            except subprocess.CalledProcessError: continue
+            if any(l.split(' ', 1)[0] in own for l in blame.split('\n') if re.match(r'^[0-9a-f]{40} ', l)):
+                return True
+    return False
+
+rows = []
+for tid, prn in TASKS.items():
+    m = meta(tid); p = prs[prn]
+    c = p['mergeCommit']['oid']; last = datetime.fromisoformat(p['mergedAt'].replace('Z', '+00:00'))
+    lines, files = 0, set()
+    for ln in sh('git', 'diff', '--numstat', f'{c}^1', c).split('\n'):
+        a = ln.split('\t')
+        if len(a) == 3 and a[0].isdigit() and not NOISE.search(a[2]) and CODE.search(a[2]) and not generated(c, a[2]):
+            lines += int(a[0]) + int(a[1])
+    allf = {f for f in sh('git', 'diff', '--name-only', f'{c}^1', c).split('\n') if f and not NOISE.search(f)}
+    for f in allf: files |= both(f)
+    own = set(sh('git', 'rev-list', f'{c}^1..{c}').split())
+    cand = [x for x in allfix if last < x[0] <= last + WINDOW and x[1] not in own and x[3] & files]
+    attrib = [x for x in cand if szz(x[1], sorted(x[3] & files), own)]
+    rows.append(dict(tid=tid, tier=m['tier'], bcs=m['bcs'], pr=prn, merged=p['mergedAt'], merge_commit=c,
+        closes=(last + WINDOW).isoformat(), complete=NOW - last >= WINDOW, lines=lines, nfiles=len(allf),
+        fixes_szz=[[x[1][:9], x[0].date().isoformat(), x[2]] for x in attrib],
+        fixes_same_files=[[x[1][:9], x[0].date().isoformat(), x[2]] for x in cand],
+        cycle_days=(last - m['created']).total_seconds() / 86400, pr_open_to_merge_h=(last - datetime.fromisoformat(p['createdAt'].replace('Z', '+00:00'))).total_seconds()/3600,
+        rounds_registry=m['rounds']))
+json.dump(rows, open(os.path.join(OUT, 'result.json'), 'w'), default=str, indent=1)
+print('NOW', NOW.isoformat())
+for r in rows:
+    print(r['tid'], r['tier'], r['pr'], r['merged'][:10], 'complete' if r['complete'] else 'PARTIAL(closes %s)' % r['closes'][:16],
+          'lines', r['lines'], 'files', r['nfiles'], 'szz', len(r['fixes_szz']), 'samefiles', len(r['fixes_same_files']),
+          'cycle %.2fd' % r['cycle_days'], 'rounds', r['rounds_registry'])
 ```
