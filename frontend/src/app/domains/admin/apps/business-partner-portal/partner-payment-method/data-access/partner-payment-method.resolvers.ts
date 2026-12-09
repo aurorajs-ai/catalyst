@@ -70,7 +70,7 @@ export const partnerPaymentMethodNewResolver: ResolveFn<{
   const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    { query: { order: buildSortOrder([]), relations: { tenant: true } } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
   const paymentMethodOptions$ = queryGet(
     PAYMENT_METHOD_LIST_CONFIG.queryGet,
@@ -99,7 +99,7 @@ export const partnerPaymentMethodDetailResolver: ResolveFn<
   const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    { query: { order: buildSortOrder([]), relations: { tenant: true } } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
   const paymentMethodOptions$ = queryGet(
     PAYMENT_METHOD_LIST_CONFIG.queryGet,

@@ -19,6 +19,7 @@ import {
   resolveAdditionalApiExcludedLayers,
   resolveExcludedOperations,
 } from './excluded-operations.js';
+import { parseDisplayFieldPlaceholders } from './display-field.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
 /** Fails when the project has no blueprint folder. */
@@ -704,6 +705,63 @@ function validateFrontBlock(obj: Record<string, unknown>): void {
     throw new TypeError(
       `YAML schema error in "${String(obj.moduleName)}": "front.dialogWidth" must be one of ${validDialogWidths.map((v) => `'${v}'`).join(' | ')} (got ${JSON.stringify(frontObj.dialogWidth)})`,
     );
+  }
+
+  validateDisplayFieldRelationPaths(obj, frontObj.displayField);
+}
+
+/**
+ * Name under which a to-one relation of the aggregate is addressed by a label path:
+ * `relationship.field` on the FK side of a many-to-one / one-to-one, the property name on the
+ * navigation side of a one-to-one. A to-many relation has no name here: it has no single value.
+ */
+function toOneRelationName(property: Property): string | undefined {
+  const { relationship } = property;
+  if (relationship?.type === 'many-to-one') return relationship.field || undefined;
+  if (relationship?.type !== 'one-to-one') return undefined;
+  return property.type === 'relationship' ? property.name : relationship.field || undefined;
+}
+
+/**
+ * Every relation path placeholder of `front.displayField` (`{<relation>.<field>}`) must cross a
+ * to-one relation of the aggregate, sit next to a flat placeholder, and, on a tenant-scoped
+ * aggregate, cross a relation declared `traversableInTenantScope: true`. Fails here, at load, so
+ * a consumer generating against this target fails too and no file is written.
+ */
+function validateDisplayFieldRelationPaths(
+  obj: Record<string, unknown>,
+  displayField: unknown,
+): void {
+  if (typeof displayField !== 'string') return;
+
+  const placeholders = parseDisplayFieldPlaceholders(displayField);
+  const paths = placeholders.filter((p) => p.kind === 'relation');
+  if (paths.length === 0) return;
+
+  const where = `YAML schema error in "${String(obj.boundedContextName)}/${String(obj.moduleName)}": front.displayField '${displayField}'`;
+
+  if (!placeholders.some((p) => p.kind === 'flat')) {
+    throw new TypeError(
+      `${where} has a relation path (${paths.map((p) => `{${p.relation}.${p.field}}`).join(', ')}) but no flat placeholder: a template with a relation path needs at least one flat placeholder such as {code}.`,
+    );
+  }
+
+  const properties = (obj.aggregateProperties ?? []) as Property[];
+  const hasTenant = obj.hasTenant === true;
+  for (const path of paths) {
+    const placeholder = `{${path.relation}.${path.field}}`;
+    const property = properties.find((p) => toOneRelationName(p) === path.relation);
+    if (!property) {
+      throw new TypeError(
+        `${where}: ${placeholder} must cross a to-one relation of the aggregate (many-to-one with relationship.field, or one-to-one), and none is named '${path.relation}'.`,
+      );
+    }
+
+    if (hasTenant && property.relationship?.traversableInTenantScope !== true) {
+      throw new TypeError(
+        `${where}: ${placeholder} crosses relation '${path.relation}' of a tenant-scoped aggregate (hasTenant: true); declare relationship.traversableInTenantScope: true on it.`,
+      );
+    }
   }
 }
 

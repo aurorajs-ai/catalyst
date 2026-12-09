@@ -52,9 +52,11 @@ export {
 
 export { getDialogWidthClass } from './dialog-width.js';
 export {
+  displayFieldRelationsLiteral,
   getDisplayField,
   getDisplayFieldExpr,
   getDisplayFieldFirstIdentifier,
+  getDisplayFieldRelations,
   templateToAngularInterpolation,
 } from './display-field.js';
 

@@ -9,7 +9,7 @@ hasAuditing: true
 front:
   outlineIcon: lucideBuilding2
   solidIcon: lucideBuilding2
-  displayField: tin
+  displayField: '{tenant.name} ({tin})'
 description: |
   Core module representing external business partners, vendors, or affiliates. Manages partner identification, classification, contact information, and business relationships. Acts as the central entity linking partner contacts and payment methods. Related modules: partner-contact (contact persons), partner-payment-method (the payment methods of the partner, used both to collect from and to pay the partner). Note: partner-address (locations) is deferred to phase 2, pending the common bounded-context migration.
 aggregateProperties:

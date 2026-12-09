@@ -259,7 +259,8 @@ export default class PartnerPaymentMethodListComponent {
       searchColumns: getSearchableColumnIds(
         getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
       ),
-      displayFieldTemplate: '{tin}',
+      displayFieldTemplate: '{tenant.name} ({tin})',
+      relations: { tenant: true },
     });
   protected readonly paymentMethodFilterSource =
     useRelationFilterSource<BusinessPartnerPortalPaymentMethod>({

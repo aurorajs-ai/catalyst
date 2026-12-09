@@ -7,7 +7,7 @@ import { buildSearchWhere } from '../components/data-table/lib/build-search-wher
 import { buildSortOrder } from '../components/data-table/lib/build-sort-order';
 import { DEFAULT_PAGE_SIZE } from '../components/data-table/types';
 import { useGraphqlPaginate } from '../composables/atoms/graphql/use-graphql-paginate';
-import type { WhereClause } from '../query-dsl';
+import type { RelationsBlock, WhereClause } from '../query-dsl';
 
 export interface UseAsyncSearchListConfig<T> {
   /** GraphQL list config of the target aggregate. */
@@ -23,6 +23,8 @@ export interface UseAsyncSearchListConfig<T> {
   pageSize?: number;
   /** Filter applied to every request, ANDed with the search text: restricts what can be offered. */
   where?: WhereClause;
+  /** Relations loaded with every search and load-more page (e.g. those a display label reads). */
+  relations?: RelationsBlock;
 }
 
 /**
@@ -66,7 +68,13 @@ export function useAsyncSearchList<T extends { id: string }>(config: UseAsyncSea
       config.where && search ? { and: [config.where, search] } : (config.where ?? search);
     const data = await firstValueFrom(
       paginate.paginate({
-        query: { where, offset: off, limit: pageSize, order: buildSortOrder([]) },
+        query: {
+          where,
+          ...(config.relations && { relations: config.relations }),
+          offset: off,
+          limit: pageSize,
+          order: buildSortOrder([]),
+        },
       }),
     );
     return data.rows;
