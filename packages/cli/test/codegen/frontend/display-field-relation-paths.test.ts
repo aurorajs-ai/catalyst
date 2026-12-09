@@ -1,8 +1,8 @@
 /**
  * Frontend codegen — relation path placeholders in `front.displayField`
  * (`'{tenant.name} ({code})'`). The path in the TARGET's display field declares the relation every
- * selector of that target loads: resolver option queries, the detail resolver's linked values, the
- * async search lists and the relation filter sources. Flat targets keep today's output.
+ * selector of that target loads: resolver option queries, the by-id reload of the record's linked
+ * values, the async search lists and the relation filter sources. Flat targets keep today's output.
  *
  * Fixtures: `iam/dotted-target` (label `{tenant.name} ({code})`), `iam/dotted-consumer` (a
  * many-to-one to the dotted target, one to the flat `iam/permission`, and a many-to-many to the
@@ -13,6 +13,7 @@ import {expect} from 'chai'
 import {readFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import ts from 'typescript'
 
 import type {ModuleDefinitionSchema} from '../../../src/generator/domain/model.js'
 
@@ -32,6 +33,22 @@ const TEMPLATE_FORM = `${MODULE}/features/__module_name__-form.component.ts.eta`
 const TEMPLATE_COLUMNS = `${MODULE}/__module_name__.columns.ts.eta`
 
 type Widgets = Record<string, string>
+
+/**
+ * The runtime `expandDisplayFieldTemplate` the generated selectors label with, read from the
+ * packager mirror (its folder is not an ES module package, so it is transpiled, not imported).
+ */
+const expandDisplayFieldTemplate = (() => {
+  const source = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), '../../../src/templates/frontend/application/src/@aurora/lib/expand-display-field-template.ts'),
+    'utf8',
+  )
+  const js = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText
+  const exports: Record<string, unknown> = {}
+  // eslint-disable-next-line no-new-func
+  new Function('exports', js)(exports)
+  return exports.expandDisplayFieldTemplate as (template: string, item: Record<string, unknown>) => string
+})()
 
 function renderTemplate(
   template: string,
@@ -133,31 +150,129 @@ describe('frontend codegen — relation path display fields', () => {
       return match![0]
     }
 
-    it('an async many-to-one carries its nested relation in the detail constraint', () => {
-      const detail = detailBlock(renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC))
-
-      expect(detail).to.include('target: { relations: { tenant: true } }')
+    /** Minimal synchronous stand-ins for the rxjs operators the emitted helper uses. */
+    type Sync<T> = {pipe: (...ops: Array<(o: Sync<unknown>) => Sync<unknown>>) => Sync<unknown>; value: T}
+    const sync = <T>(value: T): Sync<T> => ({
+      pipe(...ops) {
+        let current: Sync<unknown> = sync(value)
+        for (const op of ops) current = op(current)
+        return current
+      },
+      value,
     })
 
-    it('an async many-to-many carries the nested form instead of true', () => {
+    /**
+     * Transpiles the emitted `with<Mod>LinkedLabels` function and runs it against `item`, with
+     * `queryPaginate` answering from `targets` (rows filtered by the `where.id.in` it receives).
+     */
+    function runLinkedLabels(out: string, item: Record<string, unknown>, targets: Array<Record<string, unknown>>) {
+      const fn = out.match(/export function withDottedConsumerLinkedLabels\([\s\S]*?\n\}\n/)
+      expect(fn, 'withDottedConsumerLinkedLabels must be emitted').to.not.equal(null)
+      const js = ts.transpileModule(fn![0], {compilerOptions: {target: ts.ScriptTarget.ES2022}}).outputText
+      const calls: Array<{key: string; variables: {query: {limit: number; relations: unknown; where: {id: {in: string[]}}}}}> = []
+      const queryPaginate = (_doc: unknown, key: string, variables: (typeof calls)[number]['variables']) => {
+        calls.push({key, variables})
+        const ids = variables.query.where.id.in
+        return sync({rows: targets.filter((row) => ids.includes(row.id as string))})
+      }
+
+      const forkJoin = (sources: Record<string, Sync<unknown>>) =>
+        sync(Object.fromEntries(Object.entries(sources).map(([key, source]) => [key, source.value])))
+      const map = (project: (value: unknown) => unknown) => (source: Sync<unknown>) => sync(project(source.value))
+      const runInInjectionContext = (_injector: unknown, run: () => unknown) => run()
+      const body = js.replace(/^export /m, '') + '\nreturn withDottedConsumerLinkedLabels(null, item);'
+      // eslint-disable-next-line no-new-func
+      const result = new Function(
+        'queryPaginate', 'forkJoin', 'of', 'map', 'runInInjectionContext', 'DOTTED_TARGET_LIST_CONFIG', 'item', body,
+      )(queryPaginate, forkJoin, sync, map, runInInjectionContext, {paginationKey: 'iamPaginateDottedTargets', queryPagination: {}}, item) as Sync<Record<string, unknown>>
+      return {calls, result: result.value}
+    }
+
+    const TARGETS = [
+      {code: 'B123', id: 't1', tenant: {name: 'Acme SL'}},
+      {code: 'C456', id: 't2', tenant: {name: 'Beta SA'}},
+    ]
+    const RECORD = {
+      id: 'c1',
+      partners: [{code: 'B123', id: 't1'}, null, {code: 'C456', id: 't2'}],
+      reviewer: {id: 'r1', name: 'Reviewer'},
+      target: {code: 'B123', id: 't1'},
+    }
+
+    it('reloads an async many-to-one linked value from its target by id, with the label relations', () => {
       const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC)
+      const {calls, result} = runLinkedLabels(out, RECORD, TARGETS)
+
+      const targetCall = calls.find((call) => call.variables.query.where.id.in.includes('t1') && call.variables.query.limit === 1)
+      expect(targetCall?.key).to.equal('iamPaginateDottedTargets')
+      expect(targetCall?.variables.query).to.deep.equal({limit: 1, relations: {tenant: true}, where: {id: {in: ['t1']}}})
+      expect(expandDisplayFieldTemplate('{tenant.name} ({code})', result.target as Record<string, unknown>)).to.equal(
+        'Acme SL (B123)',
+      )
+    })
+
+    it('reloads async many-to-many linked values by their ids, so [selected] labels resolve the relation', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC)
+      const {calls, result} = runLinkedLabels(out, RECORD, TARGETS)
+
+      expect(calls.map((call) => call.variables.query.where.id.in)).to.deep.include(['t1', 't2'])
+      const partners = result.partners as Array<Record<string, unknown>>
+      expect(partners.map((partner) => expandDisplayFieldTemplate('{tenant.name} ({code})', partner))).to.deep.equal([
+        'Acme SL (B123)',
+        'Beta SA (C456)',
+      ])
+    })
+
+    it('never reloads a linked value whose target label is flat, and keeps the rest of the record', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC)
+      const {calls, result} = runLinkedLabels(out, RECORD, TARGETS)
+
+      expect(calls).to.have.length(2)
+      expect(result.reviewer).to.deep.equal(RECORD.reviewer)
+      expect(result.id).to.equal('c1')
+    })
+
+    it('sends no lookup for an empty link', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC)
+      const {calls, result} = runLinkedLabels(out, {id: 'c1', partners: [], target: null}, TARGETS)
+
+      expect(calls).to.have.length(0)
+      expect(result.target).to.equal(null)
+      expect(result.partners).to.deep.equal([])
+    })
+
+    it('the sync many-to-many search select is reloaded too, the sync single and multiple-select are not', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', {partners: WidgetType.MULTIPLE_SEARCH_SELECT})
+      const {calls} = runLinkedLabels(out, RECORD, TARGETS)
+
+      expect(calls.map((call) => call.variables.query.where.id.in)).to.deep.equal([['t1', 't2']])
+      expect(renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer')).to.not.include('LinkedLabels')
+    })
+
+    it('the detail resolver pipes its record through the lookup', () => {
+      const detail = detailBlock(renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC))
+
+      expect(detail).to.include('const injector = inject(Injector);')
+      expect(detail).to.include('switchMap((item) => withDottedConsumerLinkedLabels(injector, item)),')
+    })
+
+    it('without findById no resolver pipes the record: no inject or switchMap import', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC, (schema) => ({
+        ...schema,
+        excludedOperations: ['findById'],
+      }))
+
+      expect(out).to.include('export function withDottedConsumerLinkedLabels(')
+      expect(out).to.include("import { Injector, runInInjectionContext } from '@angular/core';")
+      expect(out).to.not.include('switchMap')
+    })
+
+    it('keeps the detail constraint free of nested relations, also on a tenant-scoped consumer', () => {
+      const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC, (schema) => ({...schema, hasTenant: true}))
       const detail = detailBlock(out)
 
-      expect(detail).to.include('partners: { relations: { tenant: true } }')
-      expect(detail).to.not.include('partners: true')
-    })
-
-    it('an async relation to a flat target adds nothing to the detail constraint', () => {
-      const detail = detailBlock(renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC))
-
-      expect(detail).to.not.include('reviewer:')
-    })
-
-    it('sync widgets keep the detail constraint as it was (no nested relations)', () => {
-      const detail = detailBlock(renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer'))
-
       expect(detail).to.include('constraint: { relations: { partners: true } }')
-      expect(detail).to.not.include('target: {')
+      expect(detail).to.not.match(/constraint: \{ relations: \{[^\n]*\{ relations:/)
     })
 
     it('leaves the list resolver constraint with the plain many-to-many entry', () => {
@@ -165,7 +280,28 @@ describe('frontend codegen — relation path display fields', () => {
       const list = out.slice(0, out.indexOf('NewResolver'))
 
       expect(list).to.include('partners: true')
-      expect(list).to.not.include('tenant: true')
+      expect(list).to.not.include('relations: { tenant: true } },')
+    })
+  })
+
+  describe('list component: dialog-mode edit', () => {
+    const DIALOG = (schema: ModuleDefinitionSchema): ModuleDefinitionSchema => ({...schema, front: {...schema.front, detailMode: 'dialog'}})
+
+    it('reloads the fetched record linked values before seeding the dialog form', () => {
+      const out = renderTemplate(TEMPLATE_LIST, 'dotted-consumer', ASYNC, DIALOG)
+      const onEdit = out.match(/async onEdit\([\s\S]*?\n {2}\}\n/)
+
+      expect(onEdit).to.not.equal(null)
+      expect(onEdit![0]).to.include('withDottedConsumerLinkedLabels(this.injector, await this.shell.fetchForEdit(')
+      expect(onEdit![0]).to.include('this.dialogInitial.set(obj);')
+      expect(out).to.include('private readonly injector = inject(Injector);')
+      expect(out).to.match(/import \{[^}]*withDottedConsumerLinkedLabels[^}]*\} from '\.\.\/data-access\/dotted-consumer\.resolvers';/)
+    })
+
+    it('a dialog without record-labelled dotted selectors keeps its edit path', () => {
+      const out = renderTemplate(TEMPLATE_LIST, 'dotted-consumer', {}, DIALOG)
+
+      expect(out).to.not.include('LinkedLabels')
     })
   })
 

@@ -10,6 +10,7 @@ import type {
 import {
   findFkProperty,
   getI18nTableRelations,
+  getLinkedLabelRelations,
   getTargetDisplayFieldInfo,
   getTargetDisplayFieldRelations,
 } from '../../../src/generator/domain/cross-schema-resolver.js';
@@ -235,6 +236,63 @@ describe('cross-schema-resolver', () => {
         isEmbeddedI18n: false,
         isTextDisplayField: true,
         name: 'code',
+      });
+    });
+
+    describe('getLinkedLabelRelations', () => {
+      const relationProperty = (
+        type: 'many-to-many' | 'many-to-one',
+        widget: string,
+        modulePath = 'iam/dotted-target',
+      ): Property =>
+        ({
+          name: type === 'many-to-many' ? 'partners' : 'targetId',
+          nullable: true,
+          relationship: {
+            aggregateName: 'IamDottedTarget',
+            avoidConstraint: false,
+            field: type === 'many-to-many' ? undefined : 'target',
+            modulePath,
+            type,
+          },
+          type: type === 'many-to-many' ? 'relationship' : 'id',
+          widget: { type: widget },
+        }) as unknown as Property;
+
+      it('an async single selector seeds its linked label from the record: the target relations', () => {
+        expect(
+          withFixturesCwd(() => getLinkedLabelRelations(relationProperty('many-to-one', 'async-search-select'))),
+        ).to.deep.equal(['tenant']);
+      });
+
+      it('both many-to-many search selectors bind [selected] from the record: the target relations', () => {
+        for (const widget of ['multiple-search-select', 'async-multiple-search-select']) {
+          expect(
+            withFixturesCwd(() => getLinkedLabelRelations(relationProperty('many-to-many', widget))),
+            widget,
+          ).to.deep.equal(['tenant']);
+        }
+      });
+
+      it('widgets labelled from their full option list need no lookup', () => {
+        for (const [type, widget] of [
+          ['many-to-one', 'search-select'],
+          ['many-to-one', 'select'],
+          ['many-to-many', 'multiple-select'],
+        ] as const) {
+          expect(
+            withFixturesCwd(() => getLinkedLabelRelations(relationProperty(type, widget))),
+            widget,
+          ).to.deep.equal([]);
+        }
+      });
+
+      it('a flat target needs no lookup', () => {
+        expect(
+          withFixturesCwd(() =>
+            getLinkedLabelRelations(relationProperty('many-to-one', 'async-search-select', 'iam/permission')),
+          ),
+        ).to.deep.equal([]);
       });
     });
   });

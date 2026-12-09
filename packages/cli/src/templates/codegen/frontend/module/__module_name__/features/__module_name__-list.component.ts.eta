@@ -123,6 +123,11 @@
     ? relMeta.filter(m => !m.isAsync && m.property !== embedParentFk)
     : [];
   const embedLoadsOptions = embedOptionRels.length > 0;
+  /* The dialog edit seeds the form with the fetched record: a linked value whose target label reads a
+     relation is reloaded first, by the resolvers file's with<Mod>LinkedLabels. */
+  const editReloadsLinkedLabels = dialogEmitted && !updateByIdExcluded
+    && (it.schema.aggregateProperties || []).some(p => it.crossSchema.getLinkedLabelRelations(p).length > 0);
+  const linkedLabelsFn = 'with' + modPascal + 'LinkedLabels';
 
   // SPEC-17: aggregate has at least one FK relation (many-to-one, or
   // one-to-one with `field`) → list-component imports getRelationsNode and
@@ -200,6 +205,8 @@
   /* queryGet calls inject(Apollo) and ngOnInit is no injection context. */
   if (embedLoadsOptions) {
     angularCoreItems.push('Injector', 'runInInjectionContext');
+  } else if (editReloadsLinkedLabels) {
+    angularCoreItems.push('Injector');
   }
   if (hasCustomFields && !supportsEmbed) {
     angularCoreItems.push('computed');
@@ -289,6 +296,11 @@
   ];
   if (hasCustomFields) {
     importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
+  }
+
+  if (editReloadsLinkedLabels) {
+    importsArray.push({ items: ['firstValueFrom'], path: 'rxjs' });
+    importsArray.push({ items: [linkedLabelsFn], path: '../data-access/' + modKebab + '.resolvers' });
   }
 
   if (it.isI18n) {
@@ -642,7 +654,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
-<% if (embedLoadsOptions) { -%>
+<% if (embedLoadsOptions || editReloadsLinkedLabels) { -%>
   private readonly injector = inject(Injector);
 <% } -%>
 
@@ -1030,7 +1042,17 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
+<% if (editReloadsLinkedLabels) { -%>
 <% if (hasListRelationEntries) { -%>
+    const obj = await firstValueFrom(
+      <%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id, {
+        constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
+      })),
+    );
+<% } else { -%>
+    const obj = await firstValueFrom(<%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id)));
+<% } -%>
+<% } else if (hasListRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
       constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
     });
