@@ -53,6 +53,44 @@ front:
   displayField: '{name} ({reference})'
 ```
 
+### Relation path placeholder — `{<relation>.<field>}`
+
+A template may read a field of a to-one relation of the target:
+
+```yaml
+# blueprint/business-partner-portal/business-partner.module.yaml
+front:
+  displayField: '{tenant.name} ({tin})'
+```
+
+The path IS the declaration: every selector labelled with this display field loads `<relation>`.
+The generator derives the query-DSL `relations` node (`{ tenant: true }`) from the dotted paths and
+sends it on every option load: the resolver option query of sync and async widgets, the async
+search lists (search and load-more pages), the detail resolver's linked value of an async selector
+(nested under the linked relation) and the relation filter source of the list (search, load-more and
+by-id lookup). `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
+object; a null relation renders an empty segment.
+
+Rules, all validated by `catalyst generate` at schema load, before any file is written:
+
+- Exactly two segments (`<relation>.<field>`). A longer path stays literal text.
+- `<relation>` is a to-one relation of the aggregate: a `many-to-one` (named by
+  `relationship.field`) or a `one-to-one` (`relationship.field` on the FK side, the property name on
+  the navigation side). A to-many relation fails generation.
+- The template holds at least one flat placeholder (`{tin}` above).
+- On an aggregate with `hasTenant: true`, the relation declares
+  `relationship.traversableInTenantScope: true`; the generator never adds it. Without tenant scope
+  no flag is needed.
+
+Single-field consumers (the FK list column accessor and id, the delete toast, the free-text search
+column, the embedded-i18n detection) use the FIRST FLAT placeholder (`tin` above) and ignore relation
+paths: the list does not load the relation. A flat-only template generates exactly the same output as
+without relation paths.
+
+Out of scope: searching options by the related field (works only through a visible FK column of the
+target), `grid-select-element` (`webComponent.displayFields`), paths of two or more hops, to-many
+relations in a label, and the target's own list columns rendering the dotted label.
+
 Honored in both the form (`__module_name__-form.component.ts`) and the embedded-dialog form
 (`__module_name__-form-embed.component.ts`):
 
@@ -70,7 +108,7 @@ Honored in both the form (`__module_name__-form.component.ts`) and the embedded-
 
 Both `templateToAngularInterpolation` (`packages/cli/src/generator/domain/display-field.ts`, generator
 side) and `expandDisplayFieldTemplate` (`@aurora/lib`, runtime side, shared by `ToOptionsPipe` and
-`itemLabelOf`) parse the same `{<field>}` placeholder grammar. On the `select` / `multiple-select`
+`itemLabelOf`) parse the same `{<field>}` / `{<relation>.<field>}` placeholder grammar. On the `select` / `multiple-select`
 path only, a literal `{`, `}`, or `@` outside a placeholder fails generation with an error that names
 the offending template — Angular would otherwise parse it as an interpolation or a control-flow
 block. The `search-select` family passes the template to `ToOptionsPipe` as a string and runs no
