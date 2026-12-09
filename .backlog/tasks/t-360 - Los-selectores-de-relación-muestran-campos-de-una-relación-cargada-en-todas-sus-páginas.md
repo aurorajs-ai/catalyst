@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T14:17:22Z'
+updated_date: '2026-12-09T18:06:19Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -62,9 +62,9 @@ Files to touch:
 - [ ] #6 Los widgets select, multiple-select y la familia search-select generan la etiqueta con la ruta anidada y cargan la relación declarada
 - [ ] #7 business-partner.aurora.yaml declara displayField '{tenant.name} ({tin})' y los dos formularios regenerados muestran la razón social
 - [ ] #8 front-presentation.md documenta la sintaxis con punto y cómo se declara la relación que la alimenta
-- [ ] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #10 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #11 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #10 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #11 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #12 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -80,6 +80,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Explore (2026-12-09): opción A elegida — la ruta con punto de front.displayField declara la relación que carga el selector; el generador deriva relations. Descartadas: clave aparte (duplica y falla en silencio) y solo a mano. Ruta corregida: el YAML es blueprint/business-partner-portal/business-partner.module.yaml (la descripción cita .aurora.yaml, renombrado). Change OpenSpec: display-field-relation-paths (rama task/T-360).
+
+Revisiones (2026-12-09): procesos — business-partner-portal sin cambios (el diff solo cambia la etiqueta de un selector y la relación que carga; `pnpm processes:validate` OK), aurora sin cambios (no tiene processes.yaml). Reglas — `pnpm br:check --branch task/T-360` casa por directorio con reglas de supplier-document, purchase-invoice-header y partner-payment-method; ninguna gobierna la etiqueta de un selector: sin cambios en business-partner-portal y aurora. Manual — actualizado partner-payment-method (es, en); supplier-document sin cambios (no tiene selector de partner). 6.3: filtro de la lista verificado en navegador; el formulario se bloquea también en main (37.752 partners en search-select síncrono) → T-481.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
