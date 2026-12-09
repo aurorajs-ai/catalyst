@@ -112,7 +112,7 @@ Consumers:
 | `list.component.ts.eta:140-144, 908` (relation filter source) | Supported: template verbatim plus derived `relations` |
 | `form.component.ts.eta:156, 595`, `form-embed.component.ts.eta:155, 508` (`itemLabelOf`) | Supported at runtime; options arrive with the relation from the loaders |
 | `resolvers.ts.eta` `emitOptionLoaders` | Supported: `relations` added to both `queryGet` and `queryPaginate` queries |
-| `resolvers.ts.eta` detail `constraint.relations` | Supported: nested node for async properties (D6) |
+| `resolvers.ts.eta` record linked values (detail and i18n-new resolvers, dialog edit) | Supported: by-id reload from the target with the relations (D6); `constraint.relations` unchanged |
 | `detail.component.ts.eta:651-667` (`useAsyncSearchList`) | Supported: `relations` passed |
 | Runtime `to-options.pipe.ts:31`, `item-label-of.ts:42`, `use-relation-filter-source.ts:35` | Supported through `expandDisplayFieldTemplate` |
 
@@ -133,20 +133,42 @@ the FK column of `supplier-document` stays `businessPartner.tin`, searchable and
 today. Rendering the full label in list columns would need the list to load nested relations: out
 of scope.
 
-### D6 — The linked value of an async selector is loaded with its nested relation
+### D6 — The record's linked values are reloaded from the target by id
 
-Sync widgets label the selected id from the full option list, which already carries the relation.
-Async widgets seed `initial` from `data.item.<rel>` (`detail.component.ts.eta:274-282`), and the
-multi variants bind `[selected]="initial()?.<rel> | toOptions:…"`. The detail resolver therefore
-adds, for each async relational property whose target has relation paths,
-`<rel>: { relations: { <r>: true } }` (many-to-one and many-to-many alike; a many-to-many entry
-`<rel>: true` becomes the nested form). Properties without relation paths keep today's literal.
+A widget that labels an already-selected value from the RECORD needs the relation its label reads
+on that linked value. Three widgets do: `async-search-select` (the detail prepends the record's
+linked value to its first page, `detail.component.ts.eta`), and the many-to-many
+`multiple-search-select` and `async-multiple-search-select` (they bind
+`[selected]="initial()?.<rel> | toOptions:…"`). Every other widget labels the selected id from its
+full option list, which already carries the relation through the option query.
 
-Only ASYNC relations get the nested form: a sync widget labels the selected id from the full option
-list, which already carries the relation through the option query, so its detail entry stays as it
-was (`<rel>: true` for many-to-many, nothing for many-to-one). The list resolver's
-`constraint.relations` is untouched for the same reason, and a detail resolver with no async
-relation to a dotted target renders byte-identical to the previous output.
+Decision (with the owner): the resolvers file emits one function,
+`with<Mod>LinkedLabels(injector, item)`, that collects the ids of those linked values and loads them
+from the TARGET with `queryPaginate(<TARGET>_LIST_CONFIG, { where: { id: { in: ids } }, relations,
+limit })` — the by-id shape `useRelationFilterSource.findByIds` already uses — and merges the rows
+back into the record (`<rel>: rows[0] ?? null` for a to-one link, `<rel>: rows` for a
+many-to-many). Which properties qualify is one helper, `getLinkedLabelRelations(property)`
+(`cross-schema-resolver.ts`). Every read of the record that seeds a form goes through it: the detail
+resolver, the i18n new resolver's translation guide and the list's dialog-mode `onEdit`. An empty
+link sends no query. A module without such a property emits no function and is byte-identical.
+Cost accepted: one extra request per qualifying property when a record opens.
+
+Why not the nested node first designed here (`<rel>: { relations: { tenant: true } }` in the
+detail resolver's `constraint.relations`), dropped after review:
+- the consumer's GraphQL fragment selects only the target's scalar fields under the linked
+  relation, so the nested relation never reaches the client;
+- the tenant query classifier (`tenant-query-classifier.ts`, `RELATION_NODE_KEYS`) rejects a
+  `relations` key inside a relation node, so a tenant-scoped consumer's `findById` failed with a 400;
+- the dialog-mode edit and the sync many-to-many `[selected]` read the record through other paths
+  the nested node did not reach.
+
+The by-id query is one hop from the TARGET, which a tenant-scoped target admits through
+`traversableInTenantScope` (already enforced by D3), and its paginate rows are an untyped JSON
+scalar, so the loaded relation reaches the client with no change to any GraphQL document.
+
+Not covered, and unchanged by this change: in dialog mode the async single selector is seeded only
+from the list resolver's first page (it does not read the record's linked value), for flat and
+dotted targets alike.
 
 ### D7 — Runtime API
 
@@ -168,7 +190,7 @@ stay). Every `frontend/src/@aurora/` file changed is copied byte-identical to
 - Generator (mocha, `packages/cli` is not a workspace member; run `pnpm --dir packages/cli install`
   once): `display-field` parser, relations derivation, `templateToAngularInterpolation` dotted
   output, first-flat fallback; `schema-loader` validation (each error and the accepted cases);
-  template rendering tests for `resolvers.ts.eta` (sync and async loaders, detail nested relations,
+  template rendering tests for `resolvers.ts.eta` (sync and async loaders, the linked-values reload,
   byte-identical no-relations output), `detail.component.ts.eta`, `list.component.ts.eta`,
   `select.eta`/`multiple-select.eta`. Runner: `pnpm --dir packages/cli test` scoped to the spec
   file (for example `pnpm --dir packages/cli test src/generator/domain/display-field`); full suite
