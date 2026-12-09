@@ -1,0 +1,77 @@
+---
+id: T-360
+title: >-
+  Los selectores de relación muestran campos de una relación cargada en todas
+  sus páginas
+status: To Do
+assignee: []
+created_date: '2026-11-03T22:54:00Z'
+updated_date: '2026-12-09T12:15:20Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:business-partner-portal
+  - bc:aurora
+milestone: m-11
+dependencies: []
+references:
+  - T-341
+  - T-480
+priority: medium
+type: enhancement
+ordinal: 231001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: un selector de relación no puede mostrar un campo de otra relación del destino. La plantilla de `front.displayField` solo acepta campos planos, y el selector asíncrono no envía `relations`, así que la relación llega a `null` en cada búsqueda y en «cargar más» (solo la semilla `initial` la trae).
+
+Evidencia:
+- IAG7 (T-341): el selector de partner muestra solo el NIF; la razón social vive en `tenant.name` (BR-BPP-001). `business-partner.aurora.yaml:12` declara `displayField: tin`; el patrón `\{(\w+)\}` de `expand-display-field-template.ts:26` y `PLACEHOLDER_GLOBAL_RE` de `display-field.ts` ignoran `{tenant.name}`.
+- tradichem-production-planning T-12: el selector de campaña necesita «código — nombre del producto» (`productionOrderHeader.productId → product.name`). `use-async-search-list.ts`: `fetchPage` construye `{ where, offset, limit, order }` sin `relations`; `useGraphqlPaginate` ya lo acepta. La búsqueda por la relación ya funciona (`buildSearchWhere(q, ['code', 'product.name'])`).
+
+Hecho cuando: un selector (plano o asíncrono) muestra un campo de una relación en todas sus páginas, declarado en el YAML.
+
+A decidir en `/openspec-explore`: cómo declara el YAML las relaciones que carga el selector (regla de oro 1: el YAML declara, el framework no infiere). Una aplicación generada recibe el cambio con `catalyst upgrade` en `frontend/src/@aurora/lib/` (`use-async-search-list.ts`, `expand-display-field-template.ts`).
+
+Test command: pnpm --dir packages/cli test src/generator/domain/display-field
+
+Files to touch:
+- packages/cli/src/generator/domain/display-field.ts
+- packages/cli/src/templates/frontend/application/src/@aurora/lib/expand-display-field-template.ts
+- packages/cli/src/templates/frontend/application/src/@aurora/lib/use-async-search-list.ts
+- packages/cli/src/templates/codegen/partials/relationships/
+- frontend/src/@aurora/lib/expand-display-field-template.ts
+- frontend/src/@aurora/lib/use-async-search-list.ts
+- blueprint/business-partner-portal/business-partner.aurora.yaml
+- frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts
+- frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-form.component.ts
+- .claude/skills/catalyst-schema/front-presentation.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un placeholder con punto (p. ej. {tenant.name}) se sustituye por el valor anidado; un tramo nulo produce cadena vacía
+- [ ] #2 Los placeholders planos existentes ({code} - {name}) siguen funcionando igual, con test que lo prueba
+- [ ] #3 UseAsyncSearchListConfig acepta relations opcional con la misma forma que useGraphqlPaginate
+- [ ] #4 fetchPage envía relations en la búsqueda y en «cargar más», con test que falla si se omite en cualquiera de las dos; sin relations la consulta no cambia
+- [ ] #5 El YAML declara las relaciones que carga el selector; decisión y motivo registrados en el change
+- [ ] #6 Los widgets select, multiple-select y la familia search-select generan la etiqueta con la ruta anidada y cargan la relación declarada
+- [ ] #7 business-partner.aurora.yaml declara displayField '{tenant.name} ({tin})' y los dos formularios regenerados muestran la razón social
+- [ ] #8 front-presentation.md documenta la sintaxis con punto y cómo se declara la relación que la alimenta
+- [ ] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #10 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #11 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #12 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
