@@ -489,3 +489,198 @@ for r in rows:
           'lines', r['lines'], 'files', r['nfiles'], 'szz', len(r['fixes_szz']), 'samefiles', len(r['fixes_same_files']),
           'cycle %.2fd' % r['cycle_days'], 'rounds', r['rounds_registry'])
 ```
+
+### Grupo de control del experimento (T-351)
+
+Compara, por BC × tier × vía, las tareas que siguieron doc-14 con las del mismo BC y periodo que no
+lo siguieron. Usa el mismo método que «Tareas del experimento (T-351)». Medido por primera vez el
+2026-12-09; sirve para el criterio #5 de T-351.
+
+- **Periodo:** PR fusionada desde el 2026-11-01. Ventana sin cerrar = cifra parcial, que se muestra
+  aparte.
+- **Solución:** tarea `Done`, Medium o Complex, sin `bc:cli`, `bc:framework`, `bc:harness`,
+  `bc:docs` ni `bc:manual`. T-375 queda fuera (toca `packages/cli`).
+- **Vía doc-14:** la tarea cita doc-14 o «Experimento T-351», tiene *Implementation Plan* y
+  `path:direct`. **SDD:** `path:sdd`. **Directa sin plan:** `path:direct`, sin *Implementation Plan*
+  ni mención a doc-14. **Histórico:** fusionada antes del 2026-11-01; vía = etiqueta `path:`.
+- **Celda de BC:** `bpp` si la tarea lleva `bc:business-partner-portal`; `automation` si lleva
+  `bc:automation` y no bpp; `tools` si solo lleva `tools` (o `tools` e `iag7`); `multi` con más de 4
+  BC; `otros` el resto.
+
+Tareas medidas el 2026-12-09:
+
+- **doc-14 posteriores a T-375 (22):** T-385, T-390, T-391, T-411, T-412, T-416 a T-422, T-425,
+  T-427 a T-432, T-442, T-444, T-449.
+- **Control del periodo (34):** T-356, T-361, T-362, T-363, T-371, T-372, T-373, T-378, T-381,
+  T-382, T-384, T-386, T-388, T-389, T-394, T-395, T-397, T-398, T-400, T-407, T-408, T-433, T-438,
+  T-439, T-440, T-441, T-445, T-446, T-447, T-448, T-451, T-457, T-462, T-471.
+- **Histórico de bpp y automation:** la lista sale de `measure2.py --hist business-partner-portal
+  automation`.
+
+Una medición posterior repite la selección con estas reglas: las tareas nuevas del periodo entran.
+
+`measure2.py` se ejecuta desde cualquier carpeta y guarda una caché por `SHARD` junto al script.
+`agg2.py` se ejecuta desde la carpeta del script: lee `result.json` (de «Tareas del experimento»)
+y las cachés.
+
+```bash
+git fetch origin
+GITHUB_TOKEN= gh pr list --state all --limit 3000 \
+  --json number,headRefName,state,mergedAt,mergeCommit,createdAt,title,body > prs2.json
+SHARD=0 python3 measure2.py T-385 T-390 ...
+SHARD=1 python3 measure2.py --hist business-partner-portal automation
+python3 agg2.py
+```
+
+```python
+"""T-351 control-group measurement. Same method as measure_t351.py / doc-10 (SZZ, 28 d, hand-written lines,
+rename cliter/->blueprint/ handled). Generalized to any task list; results cached in cache2.json.
+usage: measure2.py T-361 T-362 ...   (prints rows; use --hist to select historical Done tasks of given BCs merged before 2026-11-01)"""
+import glob, json, os, re, subprocess, sys
+from datetime import datetime, timedelta, timezone
+MAIN='/Users/carlos/Projects/aurora/catalyst'; OUT=os.path.dirname(os.path.abspath(__file__)); os.chdir(MAIN)
+WINDOW=timedelta(days=28); NOW=datetime.now(timezone.utc); RENAME='336773bdb'
+NOISE=re.compile(r'(aurora\.types\.ts$|pnpm-lock\.yaml$|^\.backlog/|business-rules-index\.json$|harness-rules-index\.json$|^docs/business-rules/INDEX\.md$|^packages/cli/src/templates/)')
+CODE=re.compile(r'^(?!.*/\.tmp_)(?!backend/src/database/).*\.(ts|html|css|scss|eta|mjs|js)$')
+FIX=re.compile(r'^fix(\(|:|!)')
+def sh(*a): return subprocess.run(a,capture_output=True,text=True,check=True).stdout
+def both(p): return {p,re.sub(r'^cliter/','blueprint/',p),re.sub(r'^blueprint/','cliter/',p)}
+prs={p['number']:p for p in json.load(open(OUT+'/prs2.json'))}
+bybranch={}
+for p in prs.values():
+    m=re.match(r'task/T-(\d+)',p['headRefName'])
+    if m and p['mergedAt']: bybranch.setdefault('T-'+m.group(1),[]).append(p['number'])
+def load_tasks():
+    d={}
+    for f in glob.glob('.backlog/tasks/*.md')+glob.glob('.backlog/completed/*.md')+glob.glob('.backlog/archive/tasks/*.md'):
+        t=open(f,errors='ignore').read()
+        tid=re.search(r'^id: (.*)$',t,re.M).group(1).strip().upper()
+        m=re.search(r'^labels:\n((?:\s+- .*\n)+)',t,re.M)
+        labels=re.findall(r"- '?([^'\n]+)'?",m.group(1)) if m else []
+        g=lambda p:[l[len(p):] for l in labels if l.startswith(p)]
+        cd=re.search(r"^created_date: '?([^'\n]+)'?",t,re.M).group(1)
+        c=datetime.fromisoformat(cd.replace('Z','+00:00').replace(' ','T'))
+        if c.tzinfo is None: c=c.replace(tzinfo=timezone.utc)
+        src=[int(x) for x in re.findall(r'\*\*Fuente:\*\*\s*PR #(\d+)',t)]
+        d[tid]=dict(tid=tid,status=re.search(r'^status: (.*)$',t,re.M).group(1).strip(),tier=(g('tier:') or ['?'])[0],
+            path=(g('path:') or ['?'])[0],bcs=g('bc:'),created=c,doc14=bool(re.search(r'doc-14|Experimento T-351',t)),
+            plan='SECTION:PLAN:BEGIN' in t,src=src,rounds=(re.search(r'\*\*Rondas de corrección:\*\*\s*(\S+)',t) or [None,None])[1])
+    return d
+TASKS=load_tasks()
+def task_prs(tid):
+    t=TASKS[tid]; return sorted({n for n in bybranch.get(tid,[])+t['src'] if n in prs and prs[n]['mergedAt'] and prs[n]['mergeCommit']})
+log=sh('git','log','origin/main','--no-merges','--since=2026-01-01','--format=@@%H|%cI|%s','--name-only')
+allfix=[]
+for b in log.split('@@')[1:]:
+    head,*files=b.strip().split('\n'); h,date,subj=head.split('|',2)
+    if FIX.match(subj): allfix.append((datetime.fromisoformat(date),h,subj,{f for f in files if f and not NOISE.search(f)}))
+CAT=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+def generated(commit,path):
+    for ref in (commit,f'{commit}^1'):
+        CAT.stdin.write(f'{ref}:{path}\n'.encode()); CAT.stdin.flush()
+        h=CAT.stdout.readline().split()
+        if len(h)<3 or h[1]!=b'blob': continue
+        body=CAT.stdout.read(int(h[2])); CAT.stdout.read(1)
+        return b'@aurora-catalyst-generated' in body[:600]
+    return False
+HUNK=re.compile(r'^@@ -(\d+)(?:,(\d+))? ',re.M)
+def szz(fix,paths,own):
+    for f in paths:
+        try: diff=sh('git','diff','-U0',f'{fix}^',fix,'--',f)
+        except subprocess.CalledProcessError: continue
+        for a,b in HUNK.findall(diff):
+            n=1 if b=='' else int(b)
+            if n==0: continue
+            try: bl=sh('git','blame','--porcelain','--ignore-rev',RENAME,'-L',f'{a},+{n}',f'{fix}^','--',f)
+            except subprocess.CalledProcessError: continue
+            if any(l.split(' ',1)[0] in own for l in bl.split('\n') if re.match(r'^[0-9a-f]{40} ',l)): return True
+    return False
+CACHE=OUT+'/cache2'+os.environ.get('SHARD','')+'.json'
+cache=json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+def measure(tid):
+    t=TASKS[tid]; pl=sorted(task_prs(tid),key=lambda n:prs[n]['mergedAt'])
+    if not pl: return None
+    last=datetime.fromisoformat(prs[pl[-1]]['mergedAt'].replace('Z','+00:00'))
+    key=tid+'|'+prs[pl[-1]]['mergedAt']
+    complete=NOW-last>=WINDOW
+    if key in cache and cache[key]['complete']==complete: return cache[key]
+    lines,files,own=0,set(),set()
+    for n in pl:
+        c=prs[n]['mergeCommit']['oid']
+        for ln in sh('git','diff','--numstat',f'{c}^1',c).split('\n'):
+            a=ln.split('\t')
+            if len(a)==3 and a[0].isdigit() and not NOISE.search(a[2]) and CODE.search(a[2]) and not generated(c,a[2]): lines+=int(a[0])+int(a[1])
+        for f in sh('git','diff','--name-only',f'{c}^1',c).split('\n'):
+            if f and not NOISE.search(f): files|=both(f)
+        own|=set(sh('git','rev-list','--first-parent' if False else f'{c}^1..{c}').split())
+    cand=[x for x in allfix if last<x[0]<=last+WINDOW and x[1] not in own and x[3]&files]
+    att=[x for x in cand if szz(x[1],sorted(x[3]&files),own)]
+    cyc=(last-t['created']).total_seconds()/86400
+    r=dict(tid=tid,tier=t['tier'],path=t['path'],bcs=t['bcs'],doc14=t['doc14'],plan=t['plan'],prs=pl,merged=prs[pl[-1]]['mergedAt'],
+        closes=(last+WINDOW).isoformat(),complete=complete,lines=lines,nfiles=len(files)//1,
+        fixes=[[x[1][:9],x[0].date().isoformat(),x[2][:90]] for x in att],samefile=len(cand),cycle=cyc if cyc>0 else None,rounds=t['rounds'])
+    cache[key]=r; json.dump(cache,open(CACHE,'w'),indent=1,default=str); return r
+if __name__=='__main__':
+    args=sys.argv[1:]
+    if args and args[0]=='--hist':
+        bcs=set(args[1:]); ids=[]
+        for tid,t in TASKS.items():
+            if t['status']=='Done' and t['tier'] in('medium','complex') and set(t['bcs'])&bcs:
+                pl=task_prs(tid)
+                if pl and max(prs[n]['mergedAt'] for n in pl)<'2026-11-01': ids.append(tid)
+        args=sorted(ids,key=lambda x:int(x[2:]))
+        print(len(args),'historical tasks',file=sys.stderr)
+    for tid in args:
+        r=measure(tid)
+        if r: print(tid,r['tier'],r['path'],','.join(r['bcs']),r['merged'][:10],'C' if r['complete'] else 'P','L',r['lines'],'fx',len(r['fixes']),flush=True)
+        else: print(tid,'no merged PR')
+```
+
+```python
+import json,glob,statistics as S,collections
+R={}
+for f in glob.glob('cache2*.json'):
+    for k,v in json.load(open(f)).items(): R[v['tid']]=v
+first=json.load(open('result.json'))
+for r in first:
+    if r['tid'] in('T-369',) : continue
+    R[r['tid']]=dict(tid=r['tid'],tier=r['tier'],path='direct',bcs=r['bcs'],doc14=True,plan=True,prs=[r['pr']],merged=r['merged'],complete=r['complete'],lines=r['lines'],fixes=r['fixes_szz'],cycle=r['cycle_days'] if r['cycle_days']>0 else None,samefile=len(r['fixes_same_files']))
+EXCL={'cli','framework','harness','docs','manual'}
+def cell(r):
+    b=set(r['bcs'])
+    if b&EXCL: return None
+    if len(b)>4: return 'multi'
+    if 'business-partner-portal' in b: return 'bpp'
+    if 'automation' in b: return 'automation'
+    if b=={'tools'} or b=={'tools','iag7'}: return 'tools'
+    return 'otros'
+def grp(r):
+    m=r['merged'][:10]
+    if m<'2026-11-01': return 'hist'
+    if r['doc14'] and r['plan'] and r['path']=='direct': return 'doc14'
+    if r['path']=='sdd': return 'sdd'
+    if r['path']=='direct': return 'direct-sin-plan'
+    return '?'
+rows=[]
+for r in R.values():
+    if r['tier'] not in('medium','complex'): continue
+    c=cell(r)
+    if c is None: continue
+    rows.append(dict(r,cell=c,grp=grp(r)))
+# exclusions of first-10 population: T-375 / T-357 / T-366 etc not in R except via result.json T-375
+rows=[r for r in rows if r['tid'] not in('T-375','T-426')]
+def agg(sel):
+    comp=[r for r in sel if r['complete']]
+    L=sum(r['lines'] for r in comp);F=sum(len(r['fixes']) for r in comp)
+    cyc=[r['cycle'] for r in sel if r['cycle'] is not None]
+    return dict(n=len(sel),closed=len(comp),lines=L,fixes=F,rate=(1000*F/L if L else None),withfix=sum(1 for r in comp if r['fixes']),cyc=(S.median(cyc) if cyc else None),
+      pn=len(sel)-len(comp),pL=sum(r['lines'] for r in sel if not r['complete']),pF=sum(len(r['fixes']) for r in sel if not r['complete']))
+def fmt(a):
+    return f"n={a['n']} cerr={a['closed']} L={a['lines']} F={a['fixes']} rate={a['rate'] if a['rate'] is None else round(a['rate'],2)} conFix={a['withfix']} ciclo={a['cyc'] if a['cyc'] is None else round(a['cyc'],2)} | parcial n={a['pn']} L={a['pL']} F={a['pF']}"
+if __name__=='__main__':
+    for cl in ('bpp','automation','tools','otros','multi'):
+        for tier in('medium','complex'):
+            for g in ('doc14','sdd','direct-sin-plan','hist'):
+                sel=[r for r in rows if r['cell']==cl and r['tier']==tier and r['grp']==g]
+                if sel: print(cl,tier,g,fmt(agg(sel)))
+```
