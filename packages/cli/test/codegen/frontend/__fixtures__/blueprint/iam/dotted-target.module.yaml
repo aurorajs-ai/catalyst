@@ -1,0 +1,29 @@
+boundedContextName: iam
+moduleName: dotted-target
+moduleNames: dotted-targets
+aggregateName: IamDottedTarget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: '{tenant.name} ({code})'
+# Relation path placeholder fixture (display-field-relation-paths): the label reads `tenant.name`
+# through the to-one relation `tenant`, and `code` is the first FLAT placeholder.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: code
+    type: varchar
+    nullable: false
+    length: 32
+  - name: tenantId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamTenant
+      modulePath: iam/tenant
+      field: tenant
+      avoidConstraint: false

@@ -86,6 +86,10 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
+  const relationsLiteralOf = (targetModulePath) => {
+    const relations = it.crossSchema.getTargetDisplayFieldRelations(targetModulePath);
+    return relations.length > 0 ? it.filters.displayFieldRelationsLiteral(relations) : '';
+  };
   const relMeta = relationalFields.map(p => {
     const targetAggregate = it.mappers.getAggregateNameFromPropertyRelationship(p.relationship.modulePath) ?? p.relationship.aggregateName;
     const targetMod = it.mappers.getModuleNameFromPropertyRelationship(p.relationship.modulePath) ?? '';
@@ -101,6 +105,8 @@
       targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+      // Relations the target's `front.displayField` reads through relation path placeholders.
+      relationsLiteral: relationsLiteralOf(p.relationship.modulePath),
     };
   });
   const hasRelational = relMeta.length > 0;
@@ -142,6 +148,7 @@
           return {
             columnId: `${relCamel}.${targetInfo.isEmbeddedI18n ? targetInfo.searchTextName : targetInfo.name}`,
             displayTemplate: it.crossSchema.getTargetDisplayFieldTemplate(targetModulePath),
+            relationsLiteral: relationsLiteralOf(targetModulePath),
             sourceName: `${relCamel}FilterSource`,
             targetAggregate: it.mappers.getAggregateNameFromPropertyRelationship(targetModulePath) ?? p.relationship.aggregateName,
             targetMod,
@@ -696,6 +703,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
     listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+<% if (meta.relationsLiteral) { -%>
+    relations: <%= meta.relationsLiteral %>,
+<% } -%>
     initial: this.dataResolved?.<%= meta.relSingular %>Options ?? [],
   });
 <% } else { -%>
@@ -906,6 +916,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     listConfig: <%= rel.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= rel.targetPascal %>StandaloneColumns({ translator: this.transloco })),
     displayFieldTemplate: '<%= rel.displayTemplate %>',
+<% if (rel.relationsLiteral) { -%>
+    relations: <%= rel.relationsLiteral %>,
+<% } -%>
   });
 <% } -%>
   protected readonly relationFilterSources = {
@@ -998,7 +1011,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% for (const meta of embedOptionRels) { -%>
       runInInjectionContext(this.injector, () =>
         queryGet(<%= meta.targetUpperSnake %>_LIST_CONFIG.queryGet, <%= meta.targetUpperSnake %>_LIST_CONFIG.getKey, {
-          query: { order: buildSortOrder([]) },
+          query: { order: buildSortOrder([])<%= meta.relationsLiteral ? ', relations: ' + meta.relationsLiteral : '' %> },
         }),
       ).subscribe((rows) => this.<%= meta.relSingular %>Options.set(rows as <%= meta.targetAggregate %>[]));
 <% } -%>

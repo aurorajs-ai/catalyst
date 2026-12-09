@@ -104,6 +104,11 @@
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       isAsyncSingle: p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
       isGridMulti: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      // Relations the target's `front.displayField` reads through relation path placeholders.
+      relationsLiteral: (() => {
+        const relations = it.crossSchema.getTargetDisplayFieldRelations(p.relationship.modulePath);
+        return relations.length > 0 ? it.filters.displayFieldRelationsLiteral(relations) : '';
+      })(),
     };
   });
   const hasRelational = relMeta.length > 0;
@@ -651,6 +656,9 @@ export default class <%= modPascal %>DetailComponent {
   protected readonly <%= meta.relSingular %> = useAsyncSearchList<<%= meta.targetAggregate %>>({
     listConfig: <%= meta.targetUpperSnake %>_LIST_CONFIG,
     searchColumns: getSearchableColumnIds(get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco })),
+<% if (meta.relationsLiteral) { -%>
+    relations: <%= meta.relationsLiteral %>,
+<% } -%>
 <% if (meta.isAsyncSingle) { -%>
     /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
     initial: (() => {

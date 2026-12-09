@@ -55,3 +55,12 @@ describe('itemLabelOf', () => {
     expect(toString('missing')).toBe('');
   });
 });
+
+describe('itemLabelOf — relation path template', () => {
+  it('labels the selected id with the nested relation value', () => {
+    const options = () => [{ id: 'a', tin: 'B123', tenant: { name: 'Acme SL' } }];
+    const toString = itemLabelOf(options, '{tenant.name} ({tin})');
+
+    expect(toString('a')).toBe('Acme SL (B123)');
+  });
+});

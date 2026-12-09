@@ -1,0 +1,227 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Schema — `front.displayField` attribute
+
+Aggregate schemas SHALL accept an optional `front.displayField` attribute (string, default `'name'`). The attribute carries the aggregate's human-readable display label and accepts two shapes:
+
+- **Identifier shape**: a bare JS identifier (matches `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/`) naming a single property of the aggregate. Example: `displayField: 'email'`. The codegen resolves the value to a property reference for accessor-key emission, delete-toast property access, and any other consumer that needs a single-field accessor.
+- **Template shape**: an interpolation template containing one or more placeholders. Example: `displayField: '{code} - {name}'`. Two placeholder forms exist:
+  - a **flat placeholder** `{<identifier>}`, where `<identifier>` matches `[a-zA-Z_$][a-zA-Z0-9_$]*`, naming a property of the aggregate;
+  - a **relation path placeholder** `{<relation>.<identifier>}`, where both segments match the same identifier pattern, naming a property of a to-one relation of the aggregate. Example: `displayField: '{tenant.name} ({tin})'`.
+
+  The codegen substitutes each placeholder with the row's value at that path at emit or render time. Anything else inside the template — including non-identifier braces (`{}`, `{123invalid}`), paths of more than two segments, nested braces, and arbitrary literal text — SHALL be emitted verbatim.
+
+A relation path placeholder IS the declaration that every selector labelled with this display field loads that relation; it is validated at generation time (see "Relation path placeholders are validated before any file is written").
+
+The codegen MUST resolve `front.displayField` whenever a generated component needs to render the aggregate's display label — specifically: list-component delete confirmation toasts, FK column auto-include data accessors (when the FK targets this aggregate), FK column header rendering, and the option labels of relational selectors.
+
+When `front.displayField` is unset, the codegen falls back to `'name'` (identifier shape). Aggregates that have no `name` property AND no `front.displayField` declaration produce code that references a missing property, which TypeScript's `tsc -p tsconfig.app.json` flags at compile time. Flat placeholders are not validated by a separate pass.
+
+#### Scenario: Aggregate with explicit identifier-shape displayField references the named property
+
+- **WHEN** the codegen processes an aggregate with `front.displayField: 'email'`
+- **THEN** the emitted `<mod>-list.component.ts` delete confirmation reads `<modCamel>ToDelete()?.email` (NOT `?.name`)
+- **AND** any FK column targeting this aggregate accesses `target.email` for its data
+- **AND** the FK column header uses the `email`-based label
+
+#### Scenario: Aggregate without explicit displayField defaults to 'name'
+
+- **WHEN** the codegen processes an aggregate that has a `name` property and no `front.displayField` declaration
+- **THEN** the emitted code references `<row>?.name`, `target.name`, etc., byte-equivalent to the pre-change output
+- **AND** the regen produces zero diff for that aggregate
+
+#### Scenario: Aggregate with template-shape displayField composes a multi-field label
+
+- **WHEN** the codegen processes an aggregate with `front.displayField: '{code} - {name}'`
+- **THEN** generated code that renders the aggregate's display label produces `${row.code} - ${row.name}` (template-string syntax)
+- **AND** literal hyphens / spaces in the template are preserved verbatim
+
+#### Scenario: Template with only flat placeholders is generated exactly as before
+
+- **WHEN** the codegen processes an aggregate whose `front.displayField` template contains only flat placeholders
+- **THEN** every generated file that consumes the display field is byte-identical to the output before relation path placeholders existed
+
+#### Scenario: Template with non-identifier braces emits literal text
+
+- **WHEN** an aggregate declares `front.displayField` containing `{}` or `{123invalid}` or `{a.b.c}`
+- **THEN** those segments are emitted as literal text, NOT interpolated
+
+#### Scenario: Relation path placeholder is recognised as a placeholder
+
+- **WHEN** an aggregate declares `front.displayField: '{tenant.name} ({tin})'`
+- **THEN** the codegen treats `{tenant.name}` as a relation path placeholder and `{tin}` as a flat placeholder
+- **AND** the literal text ` (` and `)` is preserved verbatim
+
+#### Scenario: Detection between identifier shape and template shape is automatic
+
+- **WHEN** `front.displayField` value matches `/^[a-zA-Z_$][a-zA-Z0-9_$]*$/` (no `{` characters)
+- **THEN** the codegen treats it as identifier shape — no interpolation
+- **AND WHEN** `front.displayField` value contains at least one flat or relation path placeholder
+- **THEN** the codegen treats it as template shape — performs placeholder substitution
+- **AND WHEN** `front.displayField` value contains `{` or `}` characters but no valid placeholder
+- **THEN** the codegen treats it as template shape; the entire value emits verbatim (graceful degradation, same as a template with only literal text)
+
+## ADDED Requirements
+
+### Requirement: Relation path placeholders are validated before any file is written
+
+`catalyst generate` SHALL fail at the schema load step, before writing any file, naming the module, the template and the offending placeholder, when a relation path placeholder's first segment is not a to-one relation of the aggregate (many-to-one with `field`, or one-to-one), or when the template holds a relation path placeholder but no flat placeholder.
+
+#### Scenario: Unknown relation fails generation
+
+- **WHEN** an aggregate declares `front.displayField: '{vendor.name} ({tin})'` and has no relation named `vendor`
+- **THEN** generation fails before any file is written, naming the module, the template and `vendor`
+
+#### Scenario: To-many relation fails generation
+
+- **WHEN** an aggregate declares `front.displayField: '{contacts.email} ({tin})'` and `contacts` is a one-to-many relation
+- **THEN** generation fails before any file is written, stating that a label path must cross a to-one relation
+
+#### Scenario: Template without a flat placeholder fails generation
+
+- **WHEN** an aggregate declares `front.displayField: '{product.name}'`
+- **THEN** generation fails before any file is written, stating that a template with a relation path needs at least one flat placeholder
+
+#### Scenario: Valid relation path loads without error
+
+- **WHEN** an aggregate with a many-to-one `productId` (`relationship.field: product`) declares `front.displayField: '{code} — {product.name}'`
+- **THEN** the schema loads and generation proceeds
+
+### Requirement: A relation path on a tenant-scoped aggregate requires a traversable relation
+
+When an aggregate declares `hasTenant: true`, `catalyst generate` SHALL fail before writing any file if a relation path placeholder of its `front.displayField` crosses a relation that does not declare `relationship.traversableInTenantScope: true`. The generator SHALL NOT add the flag nor drop the placeholder: the YAML declares it or generation fails visibly.
+
+#### Scenario: Non-traversable relation on a tenant-scoped target fails generation
+
+- **WHEN** an aggregate with `hasTenant: true` declares `front.displayField: '{code} — {product.name}'` and its `product` relation does not declare `traversableInTenantScope: true`
+- **THEN** generation fails before any file is written, naming the relation and the missing `traversableInTenantScope: true`
+
+#### Scenario: Traversable relation on a tenant-scoped target is accepted
+
+- **WHEN** the same aggregate's `product` relation declares `traversableInTenantScope: true`
+- **THEN** the schema loads and generation proceeds
+
+#### Scenario: Aggregate without tenant scope needs no flag
+
+- **WHEN** an aggregate with `hasTenant: false` declares `front.displayField: '{tenant.name} ({tin})'` and its `tenant` relation declares no `traversableInTenantScope`
+- **THEN** the schema loads and generation proceeds
+
+### Requirement: Option loaders load the relations the target's display field declares
+
+For every relational property whose target's `front.displayField` holds relation path placeholders, every generated option query SHALL send a DSL `relations` node with one `<relation>: true` entry per distinct relation of those paths. This covers the resolver seed of sync and async widgets. A target without relation paths SHALL get the option query it gets today.
+
+#### Scenario: Sync widget seed loads the relation
+
+- **WHEN** a module has a `search-select` property targeting an aggregate whose `front.displayField` is `'{tenant.name} ({tin})'`
+- **THEN** the generated resolver's option query for that property sends `relations: { tenant: true }` together with its `order`
+
+#### Scenario: Async widget first page loads the relation
+
+- **WHEN** a module has an `async-search-select` property targeting the same aggregate
+- **THEN** the generated resolver's first-page option query sends `relations: { tenant: true }` together with `offset`, `limit` and `order`
+
+#### Scenario: Two placeholders over one relation produce one entry
+
+- **WHEN** the target's `front.displayField` is `'{product.code} {product.name} ({code})'`
+- **THEN** the generated option query sends `relations: { product: true }` once
+
+#### Scenario: Target without relation paths is unchanged
+
+- **WHEN** the target's `front.displayField` is `'{code} - {name}'`
+- **THEN** the generated option query is byte-identical to the pre-change output and sends no `relations`
+
+### Requirement: Async widgets load the declared relations on every search and load-more page
+
+For an `async-search-select` or `async-multiple-search-select` property whose target's display field holds relation path placeholders, the generated detail component SHALL pass the derived `relations` node to the async search list, so every search and load-more request loads the relations. Without relation paths it SHALL pass none.
+
+#### Scenario: Async search list receives the relations
+
+- **WHEN** the codegen emits the detail component for a module with an `async-search-select` property targeting an aggregate whose display field is `'{tenant.name} ({tin})'`
+- **THEN** the async search list of that property is created with `relations: { tenant: true }`
+
+#### Scenario: Async search list without relation paths is unchanged
+
+- **WHEN** the target's display field holds only flat placeholders
+- **THEN** the async search list is created exactly as before, with no `relations`
+
+### Requirement: The record's linked value is loaded with the relations its label needs
+
+When an async relational property's target display field holds relation path placeholders, the generated detail resolver SHALL request that property's relation with a nested `relations` node for those paths, so the linked value seeded into the selector and the `[selected]` labels of many-to-many variants render the full label.
+
+#### Scenario: Many-to-one linked value carries the nested relation
+
+- **WHEN** the codegen emits the detail resolver for a module whose `async-search-select` property `businessPartnerId` (relation `businessPartner`) targets an aggregate with display field `'{tenant.name} ({tin})'`
+- **THEN** the detail query's `constraint.relations` contains `businessPartner: { relations: { tenant: true } }`
+
+#### Scenario: Many-to-many linked values carry the nested relation
+
+- **WHEN** an `async-multiple-search-select` many-to-many property `partners` targets the same aggregate
+- **THEN** the detail query's `constraint.relations` contains `partners: { relations: { tenant: true } }` instead of `partners: true`
+
+#### Scenario: Linked values without relation paths are unchanged
+
+- **WHEN** no async relational property of the module targets an aggregate with relation path placeholders
+- **THEN** the detail resolver's `constraint.relations` is byte-identical to the pre-change output
+
+### Requirement: Select and multiple-select render relation paths null-safely
+
+The `select` and `multiple-select` partials SHALL render a relation path placeholder as a typed Angular interpolation that reads the relation with optional chaining (`{{ option.tenant?.name }}`), so a missing relation renders an empty segment and a field missing on the relation's aggregate fails strict template type-checking.
+
+#### Scenario: Relation path becomes an optional-chained interpolation
+
+- **WHEN** the target's display field is `'{tenant.name} ({tin})'` and the property's widget is `select`
+- **THEN** the option template is `{{ option.tenant?.name }} ({{ option.tin }})`
+
+#### Scenario: Trigger label uses the same template
+
+- **WHEN** the same property renders its selected value
+- **THEN** the trigger label is resolved from the same template `'{tenant.name} ({tin})'` and shows the same text as the option
+
+### Requirement: Display-field expansion resolves relation paths at runtime
+
+The runtime display-field expansion shared by `ToOptionsPipe`, `itemLabelOf` and the relation filter source SHALL resolve a relation path placeholder to the nested value of the item, render an empty string when any segment is `null` or `undefined`, and keep flat placeholder behavior unchanged.
+
+#### Scenario: Relation path resolves the nested value
+
+- **WHEN** the template `'{tenant.name} ({tin})'` is expanded against `{ id: 'a', tin: 'B123', tenant: { name: 'Acme SL' } }`
+- **THEN** the label is `Acme SL (B123)`
+
+#### Scenario: Null relation renders an empty segment
+
+- **WHEN** the same template is expanded against `{ id: 'a', tin: 'B123', tenant: null }`
+- **THEN** the label is ` (B123)`
+
+#### Scenario: Flat placeholders are unchanged
+
+- **WHEN** the template `'{code} - {name}'` is expanded against `{ code: 'AB', name: 'Foo' }`
+- **THEN** the label is `AB - Foo`
+
+### Requirement: Relation filter sources load the declared relations
+
+For each relation filter column whose target display field holds relation path placeholders, the generated list component SHALL create its data source with the derived `relations` node, and the source SHALL send it on every search, load-more and by-id lookup, so chips and options show the full label.
+
+#### Scenario: Filter data source receives the relations
+
+- **WHEN** the codegen emits the list component of a module with a many-to-one relation filter targeting an aggregate whose display field is `'{tenant.name} ({tin})'`
+- **THEN** that relation's data source is created with `relations: { tenant: true }`
+
+#### Scenario: By-id lookup restores the full label
+
+- **WHEN** a filter restored from the URL looks up its ids through that data source
+- **THEN** the lookup query sends `relations: { tenant: true }` and the chip label reads `Acme SL (B123)`
+
+### Requirement: Single-field display-field consumers use the first flat placeholder
+
+Every generated consumer that needs ONE field of the display field — the FK list column accessor and its id, the delete confirmation toast, the free-text search column, and the embedded-i18n and text-shape detection — SHALL use the first FLAT placeholder of the template and SHALL ignore relation path placeholders.
+
+#### Scenario: FK column reads the first flat field
+
+- **WHEN** a module has a many-to-one `businessPartnerId` whose target display field is `'{tenant.name} ({tin})'`
+- **THEN** the emitted FK column has id `businessPartner.tin` and its accessor reads the target's `tin`, exactly as it would for `displayField: tin`
+
+#### Scenario: Delete toast reads the first flat field
+
+- **WHEN** the list component of an aggregate with display field `'{tenant.name} ({tin})'` emits its delete confirmation
+- **THEN** the toast label reads the row's `tin`, not `tenant.name`

@@ -11,6 +11,7 @@ import {
   findFkProperty,
   getI18nTableRelations,
   getTargetDisplayFieldInfo,
+  getTargetDisplayFieldRelations,
 } from '../../../src/generator/domain/cross-schema-resolver.js';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
@@ -210,6 +211,30 @@ describe('cross-schema-resolver', () => {
         isTextDisplayField: false,
         name: 'id',
         nonTextSqlTypeNoun: 'uuid',
+      });
+    });
+  });
+
+  describe('relation path display fields', () => {
+    it('getTargetDisplayFieldRelations returns the relations of a dotted target', () => {
+      expect(
+        withFixturesCwd(() => getTargetDisplayFieldRelations('iam/dotted-target')),
+      ).to.deep.equal(['tenant']);
+    });
+
+    it('getTargetDisplayFieldRelations returns [] for a flat-template target', () => {
+      expect(
+        withFixturesCwd(() => getTargetDisplayFieldRelations('iam/permission')),
+      ).to.deep.equal([]);
+    });
+
+    it('getTargetDisplayFieldInfo of a dotted target reports the first flat field with its text shape', () => {
+      const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/dotted-target'));
+
+      expect(info).to.deep.equal({
+        isEmbeddedI18n: false,
+        isTextDisplayField: true,
+        name: 'code',
       });
     });
   });
