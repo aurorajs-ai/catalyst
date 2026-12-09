@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T23:11:12Z'
+updated_date: '2026-12-09T23:15:42Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -20,6 +20,8 @@ dependencies: []
 references:
   - T-341
   - https://github.com/aurorajs-ai/catalyst/pull/833
+  - https://github.com/aurorajs-ai/catalyst/pull/834
+  - https://github.com/aurorajs-ai/docs/pull/34
 priority: medium
 type: enhancement
 ordinal: 231001
@@ -66,14 +68,14 @@ Files to touch:
 - [x] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #10 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #11 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #12 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #12 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -105,6 +107,10 @@ Juicio: judgment-day (dos jueces) + /code-review high → 4 hallazgos verificado
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #833
+
+Archivo (2026-12-10, PR #834): change archivado en openspec/changes/archive/2026-12-10-display-field-relation-paths; specs sincronizadas (frontend-module-generator: 1 modificado + 9 añadidos; frontend-query-dsl-composition: 1 añadido). /business-rules:promote: sin cambios (la propuesta solo declara «mantiene» BR-BPP-001). Tarea 6.3 sin marcar: el formulario depende de T-481.
+
+Documentación técnica (2026-12-10): actualizada en docs PR #34 con catalyst-docs-from-spec (modo A): referencia `reference/module-yaml` (sección «Claves de front») y guía `guides/frontend/configure-a-frontend-module` (paso 10), EN y ES; build y check:links en verde.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
