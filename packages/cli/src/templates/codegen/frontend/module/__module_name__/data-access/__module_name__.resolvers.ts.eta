@@ -290,34 +290,59 @@ _%>
     return out;
   }
 
-  /* with<Mod>LinkedLabels body: one by-id query per linked property, merged back into the record. A
+  /* with<Mod>LinkedLabels body: one by-id query per linked property, through the SAME loader as that
+     property options (queryGet for a sync widget, queryPaginate for an async one, so it needs only
+     what the option loader already needs). The reload only enriches labels: each linked value takes
+     the reloaded row with its id when the target returns one, and keeps its original value otherwise,
+     so the linked ids never change. `keys` narrows the reload to the properties a caller reads. A
      to-one link keeps its key (`target`), a many-to-many its property name (`partners`). */
   function emitLinkedLabelsFn() {
     const entries = linkedLabelMeta.map(m => ({ ...m, key: m.isM2m ? m.propPlural : m.relSingular }));
+    /* Single-quoted key literals for the generated code (a quote inside a JS string trips the Eta parser). */
+    const quote = String.fromCharCode(39);
+    const quotedKeys = entries.map(m => quote + m.key + quote);
+    const keyUnion = quotedKeys.join(' | ');
     let out = '';
     out += `export function ${linkedLabelsFn}(\n`;
     out += `  injector: Injector,\n`;
     out += `  item: ${aggregate} | null,\n`;
+    out += `  keys: readonly (${keyUnion})[] = [${quotedKeys.join(', ')}],\n`;
     out += `): Observable<${aggregate} | null> {\n`;
     out += `  if (!item) return of(item);\n`;
     for (const m of entries) {
       out += m.isM2m
-        ? `  const ${m.key}Ids = (item.${m.key} ?? []).flatMap((linked) => (linked ? [linked.id] : []));\n`
-        : `  const ${m.key}Ids = item.${m.key} ? [item.${m.key}.id] : [];\n`;
+        ? `  const ${m.key}Ids = keys.includes('${m.key}') ? (item.${m.key} ?? []).flatMap((linked) => (linked ? [linked.id] : [])) : [];\n`
+        : `  const ${m.key}Ids = keys.includes('${m.key}') && item.${m.key} ? [item.${m.key}.id] : [];\n`;
     }
     out += `  return runInInjectionContext(injector, () =>\n`;
     out += `    forkJoin({\n`;
     for (const m of entries) {
+      const relations = it.filters.displayFieldRelationsLiteral(m.linkedLabelRelations);
+      const config = `${m.targetUpperSnake}_LIST_CONFIG`;
       out += `      ${m.key}:\n`;
       out += `        ${m.key}Ids.length > 0\n`;
-      out += `          ? queryPaginate<${m.targetAggregate}>(${m.targetUpperSnake}_LIST_CONFIG.queryPagination, ${m.targetUpperSnake}_LIST_CONFIG.paginationKey, {\n`;
-      out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${it.filters.displayFieldRelationsLiteral(m.linkedLabelRelations)}, limit: ${m.key}Ids.length },\n`;
-      out += `            }).pipe(map((d) => d.rows))\n`;
+      if (m.isAsync) {
+        out += `          ? queryPaginate<${m.targetAggregate}>(${config}.queryPagination, ${config}.paginationKey, {\n`;
+        out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${relations}, limit: ${m.key}Ids.length },\n`;
+        out += `            }).pipe(map((d) => d.rows))\n`;
+      } else {
+        out += `          ? queryGet(${config}.queryGet, ${config}.getKey, {\n`;
+        out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${relations} },\n`;
+        out += `            }).pipe(map((rows) => rows as ${m.targetAggregate}[]))\n`;
+      }
       out += `          : of([]),\n`;
     }
     out += `    }),\n`;
-    const merged = entries.map(m => m.isM2m ? `${m.key}: linked.${m.key}` : `${m.key}: linked.${m.key}[0] ?? null`).join(', ');
-    out += `  ).pipe(map((linked) => ({ ...item, ${merged} })));\n`;
+    out += `  ).pipe(\n`;
+    out += `    map((linked) => ({\n`;
+    out += `      ...item,\n`;
+    for (const m of entries) {
+      out += m.isM2m
+        ? `      ${m.key}: item.${m.key}?.map((original) => linked.${m.key}.find((row) => row.id === original?.id) ?? original),\n`
+        : `      ${m.key}: linked.${m.key}.find((row) => row.id === item.${m.key}?.id) ?? item.${m.key},\n`;
+    }
+    out += `    })),\n`;
+    out += `  );\n`;
     out += `}\n`;
     return out;
   }
