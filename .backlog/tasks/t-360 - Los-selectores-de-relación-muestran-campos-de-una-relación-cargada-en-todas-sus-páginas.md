@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T18:06:19Z'
+updated_date: '2026-12-09T22:45:23Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -19,6 +19,7 @@ milestone: m-11
 dependencies: []
 references:
   - T-341
+  - https://github.com/aurorajs-ai/catalyst/pull/833
 priority: medium
 type: enhancement
 ordinal: 231001
@@ -54,14 +55,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un placeholder con punto (p. ej. {tenant.name}) se sustituye por el valor anidado; un tramo nulo produce cadena vacía
-- [ ] #2 Los placeholders planos existentes ({code} - {name}) siguen funcionando igual, con test que lo prueba
-- [ ] #3 UseAsyncSearchListConfig acepta relations opcional con la misma forma que useGraphqlPaginate
-- [ ] #4 fetchPage envía relations en la búsqueda y en «cargar más», con test que falla si se omite en cualquiera de las dos; sin relations la consulta no cambia
-- [ ] #5 El YAML declara las relaciones que carga el selector; decisión y motivo registrados en el change
-- [ ] #6 Los widgets select, multiple-select y la familia search-select generan la etiqueta con la ruta anidada y cargan la relación declarada
-- [ ] #7 business-partner.aurora.yaml declara displayField '{tenant.name} ({tin})' y los dos formularios regenerados muestran la razón social
-- [ ] #8 front-presentation.md documenta la sintaxis con punto y cómo se declara la relación que la alimenta
+- [x] #1 Un placeholder con punto (p. ej. {tenant.name}) se sustituye por el valor anidado; un tramo nulo produce cadena vacía
+- [x] #2 Los placeholders planos existentes ({code} - {name}) siguen funcionando igual, con test que lo prueba
+- [x] #3 UseAsyncSearchListConfig acepta relations opcional con la misma forma que useGraphqlPaginate
+- [x] #4 fetchPage envía relations en la búsqueda y en «cargar más», con test que falla si se omite en cualquiera de las dos; sin relations la consulta no cambia
+- [x] #5 El YAML declara las relaciones que carga el selector; decisión y motivo registrados en el change
+- [x] #6 Los widgets select, multiple-select y la familia search-select generan la etiqueta con la ruta anidada y cargan la relación declarada
+- [x] #7 business-partner.aurora.yaml declara displayField '{tenant.name} ({tin})' y los dos formularios regenerados muestran la razón social
+- [x] #8 front-presentation.md documenta la sintaxis con punto y cómo se declara la relación que la alimenta
 - [x] #9 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #10 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #11 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
@@ -70,10 +71,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -82,6 +83,28 @@ Files to touch:
 Explore (2026-12-09): opción A elegida — la ruta con punto de front.displayField declara la relación que carga el selector; el generador deriva relations. Descartadas: clave aparte (duplica y falla en silencio) y solo a mano. Ruta corregida: el YAML es blueprint/business-partner-portal/business-partner.module.yaml (la descripción cita .aurora.yaml, renombrado). Change OpenSpec: display-field-relation-paths (rama task/T-360).
 
 Revisiones (2026-12-09): procesos — business-partner-portal sin cambios (el diff solo cambia la etiqueta de un selector y la relación que carga; `pnpm processes:validate` OK), aurora sin cambios (no tiene processes.yaml). Reglas — `pnpm br:check --branch task/T-360` casa por directorio con reglas de supplier-document, purchase-invoice-header y partner-payment-method; ninguna gobierna la etiqueta de un selector: sin cambios en business-partner-portal y aurora. Manual — actualizado partner-payment-method (es, en); supplier-document sin cambios (no tiene selector de partner). 6.3: filtro de la lista verificado en navegador; el formulario se bloquea también en main (37.752 partners en search-select síncrono) → T-481.
+
+Evidencia de los criterios (2026-12-09, PR #833):
+- #1 y #2: `expand-display-field-template.spec.ts` (ruta con punto, tramo nulo = cadena vacía, placeholders planos sin cambios).
+- #3 y #4: `use-async-search-list.spec.ts` (relations en la búsqueda y en «cargar más»; sin relations la consulta no cambia).
+- #5: el placeholder con punto de `front.displayField` declara la relación (opción A); decisión en design.md D1, validación en `schema-loader.ts` (D3).
+- #6: `display-field-relation-paths.test.ts` y `cross-schema-resolver.test.ts` (cargadores de opciones, useAsyncSearchList, filtro y recarga por ids del valor seleccionado; los módulos sin ruta quedan byte a byte iguales).
+- #7: `business-partner.module.yaml` declara `'{tenant.name} ({tin})'`; los dos formularios regenerados llevan `toOptions: '{tenant.name} ({tin})'` y sus resolvers cargan `relations: { tenant: true }`. En el navegador se comprobó el filtro de la lista; el formulario no se pudo abrir porque también se bloquea en main (T-481).
+- #8: `front-presentation.md`, sección del placeholder de ruta de relación.
+- #12 queda para después de archivar el change (catalyst-docs-from-spec).
+
+Juicio: judgment-day (dos jueces) + /code-review high → 4 hallazgos verificados; D6 rehecho con el propietario (recarga por ids desde el destino). Re-juicio 1 → 3 hallazgos (cargador, conservar ids, diálogo), arreglados. Re-juicio 2 → aprobado.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/skills/` y cambia el contrato de generación de `packages/cli`
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: corrección de triaje, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #833
 <!-- SECTION:NOTES:END -->
 
 ## Comments
