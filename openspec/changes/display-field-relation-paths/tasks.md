@@ -54,7 +54,7 @@ TDD is active for every hand-written change below (red → green → refactor,
 
 ## 8. Verification gates
 
-- [ ] 8.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never edits) walks every requirement and scenario of `specs/frontend-module-generator/spec.md` and `specs/frontend-query-dsl-composition/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence. Any partial or missing item returns to its group before 8.2.
+- [x] 8.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never edits) walks every requirement and scenario of `specs/frontend-module-generator/spec.md` and `specs/frontend-query-dsl-composition/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence. Any partial or missing item returns to its group before 8.2.
 - [ ] 8.2 FINAL verification (Complex) — in FRESH context, not by the implementer: `judgment-day` with two blind judges over the diff, the orchestrator verifies every severe finding, fixes, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Each judge also checks test quality ("would this test fail if the logic broke?").
 
 ## Workflow follow-up
