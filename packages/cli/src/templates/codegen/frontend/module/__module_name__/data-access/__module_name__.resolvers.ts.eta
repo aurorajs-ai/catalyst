@@ -72,18 +72,23 @@
       // Property name on the owning aggregate (plural — used as the relation
       // key when emitting the Aurora Query DSL `relations` node).
       propPlural: it.fmt.toCamelCase(p.name),
-      // Relation name on the owning aggregate: the property name for a many-to-many, the FK's
-      // `relationship.field` otherwise.
-      relationName: p.relationship?.type === 'many-to-many'
-        ? it.fmt.toCamelCase(p.name)
-        : (p.relationship?.field ? it.fmt.toCamelCase(p.relationship.field) : ''),
       // Relations the TARGET's `front.displayField` reads through relation path placeholders
-      // (`{tenant.name}`): every option query and linked value loads them.
+      // (`{tenant.name}`): every option query loads them.
       displayRelations: it.crossSchema.getTargetDisplayFieldRelations(targetModulePath),
+      // Same relations, only for a widget that labels the selected value from the record itself:
+      // its linked value is reloaded from the target by id with them (with<Mod>LinkedLabels).
+      linkedLabelRelations: it.crossSchema.getLinkedLabelRelations(p),
     };
   });
 
   const hasRelational = relMeta.length > 0;
+
+  /* Linked values whose label reads a relation of the target: the record selects only the target's
+     own fields, so with<Mod>LinkedLabels reloads them from the target by id with those relations.
+     One hop from the target, the shape tenant scope admits through traversableInTenantScope. */
+  const linkedLabelMeta = relMeta.filter(m => m.linkedLabelRelations.length > 0);
+  const hasLinkedLabels = linkedLabelMeta.length > 0;
+  const linkedLabelsFn = 'with' + it.fmt.toPascalCase(it.schema.moduleName) + 'LinkedLabels';
 
   // SPEC-19: m2m relations need an explicit `relations` node on the read
   // query so the children get loaded. Without it the GraphQL subselect for the
@@ -142,7 +147,7 @@
   if (listEmitted || hasRelational) auroraItems.push('buildSortOrder');
   if (listEmitted || hasAsyncOptionRel) auroraItems.push('DEFAULT_PAGE_SIZE');
   if (usesFindById) auroraItems.push('queryFindById');
-  if (listEmitted || hasAsyncOptionRel) auroraItems.push('queryPaginate');
+  if (listEmitted || hasAsyncOptionRel || hasLinkedLabels) auroraItems.push('queryPaginate');
   if (listEmitted) auroraItems.push('type DataTableData');
   if (hasSyncOptionRel) auroraItems.push('queryGet');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
@@ -158,7 +163,7 @@
     if (hasCustomFields) auroraItems.push('CUSTOM_FIELD_COLUMN_PREFIX');
   }
 
-  const aggregateTypeItems = listEmitted || usesFindById ? ['type ' + aggregate] : [];
+  const aggregateTypeItems = listEmitted || usesFindById || hasLinkedLabels ? ['type ' + aggregate] : [];
   for (const meta of relMeta) {
     if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
       aggregateTypeItems.push('type ' + meta.targetAggregate);
@@ -168,6 +173,11 @@
   const importsArray = [
     { items: ['type ResolveFn'], path: '@angular/router' },
   ];
+  /* inject + switchMap only where a resolver pipes its record through with<Mod>LinkedLabels. */
+  const pipesLinkedLabels = hasLinkedLabels && usesFindById;
+  if (hasLinkedLabels) {
+    importsArray.push({ items: pipesLinkedLabels ? ['inject', 'Injector', 'runInInjectionContext'] : ['Injector', 'runInInjectionContext'], path: '@angular/core' });
+  }
   if (auroraItems.length > 0) importsArray.push({ items: auroraItems, path: '@aurora' });
   if (aggregateTypeItems.length > 0) importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
   if (usesFindById) importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' });
@@ -199,6 +209,11 @@
     rxjsItems.add('forkJoin');
     rxjsItems.add('of');
   }
+  if (hasLinkedLabels) {
+    rxjsItems.add('of');
+    rxjsItems.add('type Observable');
+  }
+  if (pipesLinkedLabels) rxjsItems.add('switchMap');
   if (rxjsItems.size > 0) importsArray.push({ items: [...rxjsItems], path: 'rxjs' });
 
   /* D2: the NewResolver guide fetch (below) pins Content-Language to the
@@ -275,6 +290,38 @@ _%>
     return out;
   }
 
+  /* with<Mod>LinkedLabels body: one by-id query per linked property, merged back into the record. A
+     to-one link keeps its key (`target`), a many-to-many its property name (`partners`). */
+  function emitLinkedLabelsFn() {
+    const entries = linkedLabelMeta.map(m => ({ ...m, key: m.isM2m ? m.propPlural : m.relSingular }));
+    let out = '';
+    out += `export function ${linkedLabelsFn}(\n`;
+    out += `  injector: Injector,\n`;
+    out += `  item: ${aggregate} | null,\n`;
+    out += `): Observable<${aggregate} | null> {\n`;
+    out += `  if (!item) return of(item);\n`;
+    for (const m of entries) {
+      out += m.isM2m
+        ? `  const ${m.key}Ids = (item.${m.key} ?? []).flatMap((linked) => (linked ? [linked.id] : []));\n`
+        : `  const ${m.key}Ids = item.${m.key} ? [item.${m.key}.id] : [];\n`;
+    }
+    out += `  return runInInjectionContext(injector, () =>\n`;
+    out += `    forkJoin({\n`;
+    for (const m of entries) {
+      out += `      ${m.key}:\n`;
+      out += `        ${m.key}Ids.length > 0\n`;
+      out += `          ? queryPaginate<${m.targetAggregate}>(${m.targetUpperSnake}_LIST_CONFIG.queryPagination, ${m.targetUpperSnake}_LIST_CONFIG.paginationKey, {\n`;
+      out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${it.filters.displayFieldRelationsLiteral(m.linkedLabelRelations)}, limit: ${m.key}Ids.length },\n`;
+      out += `            }).pipe(map((d) => d.rows))\n`;
+      out += `          : of([]),\n`;
+    }
+    out += `    }),\n`;
+    const merged = entries.map(m => m.isM2m ? `${m.key}: linked.${m.key}` : `${m.key}: linked.${m.key}[0] ?? null`).join(', ');
+    out += `  ).pipe(map((linked) => ({ ...item, ${merged} })));\n`;
+    out += `}\n`;
+    return out;
+  }
+
   function emitOptionsTypeFields() {
     return relMeta.map(m => `  ${m.relSingular}Options: ${m.targetAggregate}[];`).join('\n');
   }
@@ -289,20 +336,11 @@ _%>
   // when the module opted in — independent of m2m/i18n, so a module with
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
-  // An async selector seeds its linked value from the record, so a target whose label crosses a
-  // relation path needs that relation nested under the linked one (many-to-one and many-to-many).
-  const needsNestedLinkedRelation = (m) => m.isAsync && m.displayRelations.length > 0 && m.relationName !== '';
-  const linkedRelationEntries = relMeta
-    .filter(m => m.isM2m || needsNestedLinkedRelation(m))
-    .map(m => needsNestedLinkedRelation(m)
-      ? `${m.relationName}: { relations: ${it.filters.displayFieldRelationsLiteral(m.displayRelations)} }`
-      : `${m.propPlural}: true`);
-  const detailBaseEntries = relMeta.some(needsNestedLinkedRelation) ? linkedRelationEntries : m2mRelationEntries;
   const detailRelationEntries = hasCustomFields
-    ? [...detailBaseEntries, 'customFieldValues: true']
-    : detailBaseEntries;
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
   const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
-  const needsDetailRelations = detailBaseEntries.length > 0 || hasCustomFields;
+  const needsDetailRelations = hasM2mInclude || hasCustomFields;
   const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 
   // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO
@@ -325,6 +363,13 @@ _%>
     && (!it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
   const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
+<% if (hasLinkedLabels) { -%>
+
+/* A linked value of the record carries only its target's own fields, and the label of these targets
+   also reads a relation of theirs: reload them from the target by id with it. The dialog edit of
+   the list reads the record through it too. */
+<%~ emitLinkedLabelsFn() %>
+<% } -%>
 <% if (listUniform) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>> | undefined;
@@ -433,12 +478,22 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
 <%~ emitOptionLoaders('  ') -%>
   if (id && langId) {
     const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+    const injector = inject(Injector);
+<% } -%>
     const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
 <% if (needsDetailRelations) { -%>
       constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+    }).pipe(
+      map((item) => (item ?? null) as <%= aggregate %> | null),
+      switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+    );
+<% } else { -%>
     }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
     return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
   }
   return forkJoin({ <%= emitOptionsForkJoinFields() %> });
@@ -466,6 +521,9 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <% } -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+  const injector = inject(Injector);
+<% } -%>
 <% if (needsDetailConstraintBlock) { -%>
   const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
@@ -474,10 +532,20 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <% if (needsDetailRelations) { -%>
     constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+  }).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+  );
+<% } else { -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
 <% } else { -%>
   const item$ = queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as <%= aggregate %> | null),
+<% if (hasLinkedLabels) { -%>
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+<% } -%>
   );
 <% } -%>
 <%~ emitOptionLoaders('  ') -%>
