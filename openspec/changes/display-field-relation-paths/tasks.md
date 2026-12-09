@@ -40,10 +40,10 @@ TDD is active for every hand-written change below (red → green → refactor,
 
 ## 6. business-partner-portal adopts the declaration
 
-- [ ] 6.1 Set `front.displayField: '{tenant.name} ({tin})'` in `blueprint/business-partner-portal/business-partner.module.yaml`; run `pnpm cli:build`, then `catalyst generate front module --name=business-partner-portal/business-partner --force`, `business-partner-portal/supplier-document --force` and `business-partner-portal/partner-payment-method --force`; reconcile each `.origin` file one at a time per `.claude/skills/catalyst-cli/SKILL.md` (relevance first, never `origin accept` over a directory) and revert unrelated changes to the BC-scope files (`seed.ts`, `navigation.ts`, `icons.providers.ts`). Verify `catalyst origin list` is empty and `git status` holds only hunks caused by this change.
-- [ ] 6.2 Check that the business-partner `getQuery` document selects `tenant { name }` (sync loader, design Risks); if it does not, stop and report the GraphQL documents gap instead of editing the generated document.
+- [x] 6.1 Set `front.displayField: '{tenant.name} ({tin})'` in `blueprint/business-partner-portal/business-partner.module.yaml`; run `pnpm cli:build`, then `catalyst generate front module --name=business-partner-portal/business-partner --force`, `business-partner-portal/supplier-document --force` and `business-partner-portal/partner-payment-method --force`; reconcile each `.origin` file one at a time per `.claude/skills/catalyst-cli/SKILL.md` (relevance first, never `origin accept` over a directory) and revert unrelated changes to the BC-scope files (`seed.ts`, `navigation.ts`, `icons.providers.ts`). Verify `catalyst origin list` is empty and `git status` holds only hunks caused by this change.
+- [x] 6.2 Check that the business-partner `getQuery` document selects `tenant { name }` (sync loader, design Risks); if it does not, stop and report the GraphQL documents gap instead of editing the generated document.
 - [ ] 6.3 Run the app from the worktree (`pnpm dev`) and verify in the `supplier-document` and `partner-payment-method` forms that the partner selector shows `<legal name> (<TIN>)` on open, in edit mode for an existing record, and in the `businessPartner` list filter; a 400 `RelationNotQueryable` or `TenantScopeQueryRejected` stops the task and is reported (design Risks).
-- [ ] 6.4 Verify the CLI template drift check passes for the changed `blueprint/*/*.module.yaml` and the `@aurora` mirror (the `cli-template-drift-check` workflow's command, run locally).
+- [x] 6.4 Verify the CLI template drift check passes for the changed `blueprint/*/*.module.yaml` and the `@aurora` mirror (the `cli-template-drift-check` workflow's command, run locally).
 
 ## 7. Documentation and catalog reviews
 

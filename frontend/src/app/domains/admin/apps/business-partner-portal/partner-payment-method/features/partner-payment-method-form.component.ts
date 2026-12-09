@@ -65,7 +65,7 @@ import {
             aria-required="true"
             [inputId]="'businessPartnerId'"
             [formField]="signalForm.businessPartnerId"
-            [options]="businessPartnerOptions() | toOptions: '{tin}'"
+            [options]="businessPartnerOptions() | toOptions: '{tenant.name} ({tin})'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />

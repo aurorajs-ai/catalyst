@@ -119,6 +119,13 @@ Consumers:
 A template with only flat placeholders takes the existing code path in every row, so the output
 stays byte-identical.
 
+Two list-component sites beyond the table above also load the declared relations, because they
+build option lists for the same selectors and would otherwise render an empty label segment: the
+dialog-mode `useAsyncSearchList` of `list.component.ts.eta` (async widgets inside the dialog form)
+and the embed-mode sync `queryGet` loader of the same template (the embed list has no route
+resolver, so it loads its own options). Both use the same derived `relations` literal as the
+resolver loaders.
+
 ### D5 — Single-field consumers use the first flat placeholder
 
 `getDisplayFieldFirstIdentifier` skips relation path placeholders. For `'{tenant.name} ({tin})'`
@@ -134,6 +141,12 @@ multi variants bind `[selected]="initial()?.<rel> | toOptions:…"`. The detail 
 adds, for each async relational property whose target has relation paths,
 `<rel>: { relations: { <r>: true } }` (many-to-one and many-to-many alike; a many-to-many entry
 `<rel>: true` becomes the nested form). Properties without relation paths keep today's literal.
+
+Only ASYNC relations get the nested form: a sync widget labels the selected id from the full option
+list, which already carries the relation through the option query, so its detail entry stays as it
+was (`<rel>: true` for many-to-many, nothing for many-to-one). The list resolver's
+`constraint.relations` is untouched for the same reason, and a detail resolver with no async
+relation to a dotted target renders byte-identical to the previous output.
 
 ### D7 — Runtime API
 
