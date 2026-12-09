@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T12:15:20Z'
+updated_date: '2026-12-09T12:15:26Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -18,7 +18,6 @@ milestone: m-11
 dependencies: []
 references:
   - T-341
-  - T-480
 priority: medium
 type: enhancement
 ordinal: 231001
