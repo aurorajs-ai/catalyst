@@ -35,6 +35,7 @@ TDD is active for every hand-written change below (red → green → refactor,
 
 - [x] 5.1 Write failing template tests for `data-access/__module_name__.resolvers.ts.eta`: for a sync and an async property targeting a dotted display field, the option query carries `relations: { tenant: true }`; the detail resolver's `constraint.relations` carries `<rel>: { relations: { tenant: true } }` for async many-to-one and many-to-many properties; a module whose targets are flat renders byte-identical to the current output. Verify they fail.
 - [x] 5.2 Implement the derived `relations` in `emitOptionLoaders` and the nested detail relations (design D6); verify 5.1 passes.
+  _The nested detail relations were replaced by the by-id reload of group 9 (design D6)._
 - [x] 5.3 Write failing template tests: `features/__module_name__-detail.component.ts.eta` passes `relations` to `useAsyncSearchList` for a dotted async target and nothing for a flat one; `features/__module_name__-list.component.ts.eta` passes `relations` to `useRelationFilterSource` for a dotted target and the delete toast reads the first flat field; `partials/relationships/select.eta` and `multiple-select.eta` emit `{{ option.tenant?.name }} ({{ option.tin }})`; the `search-select` family partials emit the template verbatim to `toOptions`; `columns.ts.eta` FK column id is `<rel>.tin`. Verify they fail.
 - [x] 5.4 Implement the template changes; verify 5.3 passes and the full CLI suite passes (`pnpm cli:test`).
 
@@ -56,6 +57,16 @@ TDD is active for every hand-written change below (red → green → refactor,
 
 - [x] 8.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never edits) walks every requirement and scenario of `specs/frontend-module-generator/spec.md` and `specs/frontend-query-dsl-composition/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence. Any partial or missing item returns to its group before 8.2.
 - [ ] 8.2 FINAL verification (Complex) — in FRESH context, not by the implementer: `judgment-day` with two blind judges over the diff, the orchestrator verifies every severe finding, fixes, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Each judge also checks test quality ("would this test fail if the logic broke?").
+
+## 9. Rework D6: reload linked values from the target by id (review findings)
+
+- [x] 9.1 Rewrite D6 in `design.md` and replace the linked-value requirement in `specs/frontend-module-generator/spec.md` with the target-side by-id reload; `openspec validate display-field-relation-paths --strict` passes.
+- [x] 9.2 Write failing tests: `getLinkedLabelRelations` in `cross-schema-resolver.test.ts` (async single and both many-to-many search selects qualify; `select`, `search-select`, `multiple-select` and flat targets do not); in `display-field-relation-paths.test.ts`, execute the emitted `with<Mod>LinkedLabels` and assert the where-ids, `relations` and `limit` of each target query and that the merged label reads `Acme SL (B123)`; the detail resolver pipes the record through it; a tenant-scoped consumer's detail constraint holds no nested `relations`; the dialog `onEdit` reloads the fetched record. Verify they fail.
+- [x] 9.3 Remove the nested detail constraint (`needsNestedLinkedRelation`) and implement `getLinkedLabelRelations`, the emitted `with<Mod>LinkedLabels` (detail and i18n new resolvers) and the dialog `onEdit` reload; verify 9.2 passes and the flat baselines stay byte-identical.
+- [x] 9.4 Rebuild the CLI and regenerate `business-partner-portal` only if its output changes; record the outcome.
+  _Outcome (2026-12-09): unchanged. Its only consumers of the dotted `business-partner` are sync `search-select` widgets, which label from their option list; `generate front module --force` of `supplier-document` and `partner-payment-method` left no tracked change, only `.origin` files of pre-existing customizations, all rejected._
+- [x] 9.5 Regenerate the packager mirror of `.claude/skills/catalyst-schema/` and verify `diff -q` is clean for `front-presentation.md` and `SKILL.md`.
+- [x] 9.6 Run the full CLI suite (`pnpm cli:test`) and `openspec validate --strict`.
 
 ## Workflow follow-up
 
