@@ -123,11 +123,21 @@
     ? relMeta.filter(m => !m.isAsync && m.property !== embedParentFk)
     : [];
   const embedLoadsOptions = embedOptionRels.length > 0;
-  /* The dialog edit seeds the form with the fetched record: a linked value whose target label reads a
-     relation is reloaded first, by the resolvers file's with<Mod>LinkedLabels. */
-  const editReloadsLinkedLabels = dialogEmitted && !updateByIdExcluded
-    && (it.schema.aggregateProperties || []).some(p => it.crossSchema.getLinkedLabelRelations(p).length > 0);
+  /* The dialog edit seeds the form with the fetched record. In the dialog only the many-to-many
+     search selects read a label from the record ([selected]); the async to-one is seeded from its
+     options alone. Those many-to-many values whose target label reads a relation are reloaded first,
+     by the resolvers file with<Mod>LinkedLabels, narrowed to their keys when another property of the
+     module also qualifies. */
+  const linkedLabelProps = (it.schema.aggregateProperties || [])
+    .filter(p => it.crossSchema.getLinkedLabelRelations(p).length > 0);
+  const dialogLinkedLabelKeys = linkedLabelProps
+    .filter(p => p.relationship.type === 'many-to-many')
+    .map(p => it.fmt.toCamelCase(p.name));
+  const editReloadsLinkedLabels = dialogEmitted && !updateByIdExcluded && dialogLinkedLabelKeys.length > 0;
   const linkedLabelsFn = 'with' + modPascal + 'LinkedLabels';
+  const linkedLabelsKeysArg = dialogLinkedLabelKeys.length < linkedLabelProps.length
+    ? ', [' + dialogLinkedLabelKeys.map(key => String.fromCharCode(39) + key + String.fromCharCode(39)).join(', ') + ']'
+    : '';
 
   // SPEC-17: aggregate has at least one FK relation (many-to-one, or
   // one-to-one with `field`) → list-component imports getRelationsNode and
@@ -1047,10 +1057,10 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     const obj = await firstValueFrom(
       <%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id, {
         constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
-      })),
+      })<%= linkedLabelsKeysArg %>),
     );
 <% } else { -%>
-    const obj = await firstValueFrom(<%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id)));
+    const obj = await firstValueFrom(<%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id)<%= linkedLabelsKeysArg %>));
 <% } -%>
 <% } else if (hasListRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
