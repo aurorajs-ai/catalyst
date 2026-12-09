@@ -69,8 +69,10 @@ sends it on every option load: the resolver option query of sync and async widge
 search lists (search and load-more pages) and the relation filter source of the list (search,
 load-more and by-id lookup). A selector that labels its selected value from the record
 (`async-search-select`, and a many-to-many `multiple-search-select` / `async-multiple-search-select`)
-gets that value reloaded from the target by id with the same relations when the record opens (detail,
-translation guide and dialog edit): one extra request per such selector. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
+gets that value reloaded from the target by id with the same relations, through the same loader as
+its options, when the record opens (detail and translation guide; in dialog mode only the
+many-to-many ones): one extra request per such selector. The reload changes labels, never the
+linked ids. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
 object; a null relation renders an empty segment.
 
 Rules, all validated by `catalyst generate` at schema load, before any file is written:
