@@ -143,15 +143,29 @@ linked value to its first page, `detail.component.ts.eta`), and the many-to-many
 full option list, which already carries the relation through the option query.
 
 Decision (with the owner): the resolvers file emits one function,
-`with<Mod>LinkedLabels(injector, item)`, that collects the ids of those linked values and loads them
-from the TARGET with `queryPaginate(<TARGET>_LIST_CONFIG, { where: { id: { in: ids } }, relations,
-limit })` — the by-id shape `useRelationFilterSource.findByIds` already uses — and merges the rows
-back into the record (`<rel>: rows[0] ?? null` for a to-one link, `<rel>: rows` for a
-many-to-many). Which properties qualify is one helper, `getLinkedLabelRelations(property)`
-(`cross-schema-resolver.ts`). Every read of the record that seeds a form goes through it: the detail
-resolver, the i18n new resolver's translation guide and the list's dialog-mode `onEdit`. An empty
-link sends no query. A module without such a property emits no function and is byte-identical.
-Cost accepted: one extra request per qualifying property when a record opens.
+`with<Mod>LinkedLabels(injector, item, keys?)`, that collects the ids of those linked values and
+loads them from the TARGET by id (`where: { id: { in: ids } }`, the derived `relations`) — the
+by-id shape `useRelationFilterSource.findByIds` already uses. Which properties qualify is one
+helper, `getLinkedLabelRelations(property)` (`cross-schema-resolver.ts`).
+
+- **Same loader as the property's options.** A sync widget reloads through `queryGet`
+  (`<TARGET>_LIST_CONFIG.queryGet` / `getKey`), an async one through `queryPaginate`
+  (`queryPagination` / `paginationKey`, `limit` = number of ids). The target's list config emits
+  each pair only when that operation is not excluded, so the reload needs nothing the option loader
+  does not already need.
+- **Labels only, never the links.** The form derives the linked ids from the record
+  (`<singular>Ids`), so the reload must not change them: each linked value takes the reloaded row
+  with its id when the target returns one and keeps its original value otherwise, in the original
+  order (a many-to-many keeps its null elements; a to-one keeps its value).
+- **Who calls it.** The detail resolver and the i18n new resolver's translation guide reload every
+  qualifying property (the detail shell prepends the async to-one and the many-to-many bind
+  `[selected]`). The list's dialog-mode `onEdit` reloads only the many-to-many properties, the only
+  ones the dialog labels from the record (its async to-one starts from the list resolver's options),
+  passing their keys when another property also qualifies; a dialog whose only qualifying property
+  is an async to-one emits no reload.
+
+An empty link sends no query. A module without a qualifying property emits no function and is
+byte-identical. Cost accepted: one extra request per qualifying property when a record opens.
 
 Why not the nested node first designed here (`<rel>: { relations: { tenant: true } }` in the
 detail resolver's `constraint.relations`), dropped after review:

@@ -148,7 +148,7 @@ For an `async-search-select` or `async-multiple-search-select` property whose ta
 
 ### Requirement: The record's linked values are reloaded from the target with the relations their label needs
 
-When a property's target display field holds relation path placeholders and its widget labels a selected value from the record (`async-search-select`, or a many-to-many `multiple-search-select` / `async-multiple-search-select`), every generated record read that seeds a form SHALL reload those linked values from the TARGET by id (`where: { id: { in: <ids> } }`) with the derived `relations`, and merge the rows back into the record. The detail constraint SHALL carry no nested `relations` node.
+When a property's target label holds relation paths and its widget labels a selected value from the record (`async-search-select`, or a many-to-many `multiple-search-select` / `async-multiple-search-select`), each generated record read that seeds a form SHALL reload those linked values from the TARGET by id with the derived `relations`, through that property's option loader. The reload SHALL change labels only, never linked ids. The detail constraint SHALL nest no `relations`.
 
 #### Scenario: Async many-to-one linked value is reloaded by id
 
@@ -162,10 +162,24 @@ When a property's target display field holds relation path placeholders and its 
 - **THEN** one target query is sent with `where: { id: { in: ['t1', 't2'] } }` and `relations: { tenant: true }`
 - **AND** the `[selected]` labels of `partners` read `Acme SL (B123)` and `Beta SA (C456)`
 
-#### Scenario: Dialog-mode edit reloads the linked values
+#### Scenario: Sync widget reloads through queryGet
 
-- **WHEN** a module with `front.detailMode: dialog` has such a property and the user opens a record for edit from the list
-- **THEN** the fetched record goes through the same reload before it seeds the dialog form
+- **WHEN** the many-to-many `partners` uses the sync `multiple-search-select`, and its target excludes `paginate` but keeps `get`
+- **THEN** the reload uses `<TARGET>_LIST_CONFIG.queryGet` and `getKey`, references no `queryPagination`, and the labels still read `Acme SL (B123)`
+- **AND WHEN** the widget is async
+- **THEN** the reload uses `queryPaginate` with `limit` equal to the number of ids
+
+#### Scenario: Reload never changes which ids are linked
+
+- **WHEN** the record links `t1`, `null` and `t2` in `partners`, links `t2` as `target`, and the target query returns only `t1`
+- **THEN** `partners` is `[<reloaded t1>, null, <original t2>]` and `target` keeps its original value
+
+#### Scenario: Dialog-mode edit reloads only the many-to-many values
+
+- **WHEN** a module with `front.detailMode: dialog` has a qualifying many-to-many and a qualifying async to-one, and the user opens a record for edit from the list
+- **THEN** the fetched record is reloaded for the many-to-many only (`keys: ['partners']`) before it seeds the dialog form
+- **AND WHEN** the only qualifying property is the async to-one
+- **THEN** the dialog edit sends no reload and is generated as before
 
 #### Scenario: Empty link sends no query
 

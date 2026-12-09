@@ -68,6 +68,10 @@ TDD is active for every hand-written change below (red → green → refactor,
 - [x] 9.5 Regenerate the packager mirror of `.claude/skills/catalyst-schema/` and verify `diff -q` is clean for `front-presentation.md` and `SKILL.md`.
 - [x] 9.6 Run the full CLI suite (`pnpm cli:test`) and `openspec validate --strict`.
 
+- [x] 9.7 Re-judge fix A: reload through the property's own option loader (`queryGet` for sync, `queryPaginate` for async); failing test with a sync many-to-many asserting `queryGet` and no `queryPagination`, then green.
+- [x] 9.8 Re-judge fix B: merge reloaded rows by id and keep each original linked value the target does not return (order and nulls kept); failing test with fewer reloaded rows than linked ids, then green.
+- [x] 9.9 Re-judge fix C: the dialog edit reloads only the many-to-many properties (`keys`), and emits no reload when the only qualifying property is an async to-one; failing tests, then green. Update D6 and the spec scenarios; `openspec validate --strict`, the full CLI suite and `pnpm --dir packages/cli lint` pass.
+
 ## Workflow follow-up
 
 - Archive the change with `/openspec-archive-change` once the gates pass and the PR merges.
