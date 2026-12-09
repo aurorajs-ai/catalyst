@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-09T22:21:36Z'
+updated_date: '2026-12-09T23:24:12Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -33,7 +33,6 @@ LISTAS — sin dependencias abiertas
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
   T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de IAG7
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
-  T-360 [In Progress] - Los selectores de relación muestran campos de una relación cargada en todas sus páginas
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
   T-434 [To Do] - Operaciones con efectos por voz: confirmación programática y verificación del hablante
@@ -45,10 +44,10 @@ LISTAS — sin dependencias abiertas
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-480 [To Do] - El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado en el servidor
+  T-481 [To Do] - El selector de partner de la forma de pago carga los partners por páginas y no bloquea el formulario
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
   T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable  espera a: T-458
   T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
-  T-481 [To Do] - El selector de partner de la forma de pago carga los partners por páginas y no bloquea el formulario  espera a: T-360
 <!-- SECTION:DESCRIPTION:END -->
