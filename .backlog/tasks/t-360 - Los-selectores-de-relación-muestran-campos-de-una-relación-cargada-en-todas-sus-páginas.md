@@ -3,10 +3,11 @@ id: T-360
 title: >-
   Los selectores de relación muestran campos de una relación cargada en todas
   sus páginas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T12:15:26Z'
+updated_date: '2026-12-09T14:06:15Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -74,3 +75,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Explore (2026-12-09): opción A elegida — la ruta con punto de front.displayField declara la relación que carga el selector; el generador deriva relations. Descartadas: clave aparte (duplica y falla en silencio) y solo a mano. Ruta corregida: el YAML es blueprint/business-partner-portal/business-partner.module.yaml (la descripción cita .aurora.yaml, renombrado). Change OpenSpec: display-field-relation-paths (rama task/T-360).
+<!-- SECTION:NOTES:END -->
