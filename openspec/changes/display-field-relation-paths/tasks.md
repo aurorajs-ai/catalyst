@@ -49,7 +49,7 @@ TDD is active for every hand-written change below (red → green → refactor,
 ## 7. Documentation and catalog reviews
 
 - [x] 7.1 Document in `.claude/skills/catalyst-schema/front-presentation.md` the relation path placeholder: syntax, that it loads the relation on every option page and seed, the one-hop / to-one / flat-placeholder rules, the `traversableInTenantScope` requirement on `hasTenant: true`, the first-flat fallback of list columns and delete toast, and the out-of-scope items (search by the related field, `grid-select-element`); update the one-line summary in `.claude/skills/catalyst-schema/SKILL.md` and the `front.displayField` semantics paragraph of `packages/cli/CLAUDE.md`. Because a `SKILL.md` changes, run `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify every example in the doc loads with the CLI (`pnpm cli:test` covers the YAML examples in 4.1).
-- [ ] 7.2 Review processes and business rules of `business-partner-portal` and of the framework (`aurora`) with `/processes:check` and `/business-rules:check` over the branch; record the outcome (`sin cambios | actualizados <ids>`) in T-360.
+- [x] 7.2 Review processes and business rules of `business-partner-portal` and of the framework (`aurora`) with `/processes:check` and `/business-rules:check` over the branch; record the outcome (`sin cambios | actualizados <ids>`) in T-360.
 - [x] 7.3 Review the `business-partner-portal` user manual with `.claude/skills/catalyst-user-manual/SKILL.md`: update the partner selector description in `blueprint/business-partner-portal/manual/{en,es}/partner-payment-method.md` (today: "identified by its tax ID") and check `supplier-document.md` in both languages; verify `pnpm manual:compile` passes.
 
 ## 8. Verification gates
