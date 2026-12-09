@@ -72,6 +72,14 @@
       // Property name on the owning aggregate (plural — used as the relation
       // key when emitting the Aurora Query DSL `relations` node).
       propPlural: it.fmt.toCamelCase(p.name),
+      // Relation name on the owning aggregate: the property name for a many-to-many, the FK's
+      // `relationship.field` otherwise.
+      relationName: p.relationship?.type === 'many-to-many'
+        ? it.fmt.toCamelCase(p.name)
+        : (p.relationship?.field ? it.fmt.toCamelCase(p.relationship.field) : ''),
+      // Relations the TARGET's `front.displayField` reads through relation path placeholders
+      // (`{tenant.name}`): every option query and linked value loads them.
+      displayRelations: it.crossSchema.getTargetDisplayFieldRelations(targetModulePath),
     };
   });
 
@@ -230,6 +238,12 @@ _%>
   // queryGet (returns T[] directly — full set, no pagination semantics). Async
   // widgets use queryPaginate with the first page only; host loads more via
   // searchChange.
+  function optionRelationsSuffix(meta) {
+    return meta.displayRelations.length > 0
+      ? `, relations: ${it.filters.displayFieldRelationsLiteral(meta.displayRelations)}`
+      : '';
+  }
+
   function emitOptionLoaders(indent) {
     let out = '';
     for (const meta of relMeta) {
@@ -240,7 +254,7 @@ _%>
         out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
-        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
+        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([])${optionRelationsSuffix(meta)} } },\n`;
         out += `${indent}).pipe(map((d) => d.rows));\n`;
       } else {
         // static-graphql-documents follow-up: queryGet<TData, TKey> infers TData from the
@@ -254,7 +268,7 @@ _%>
         out += `${indent}const ${meta.relSingular}Options$ = queryGet(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
-        out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
+        out += `${indent}  { query: { order: buildSortOrder([])${optionRelationsSuffix(meta)} } },\n`;
         out += `${indent}).pipe(map((rows) => rows as ${meta.targetAggregate}[]));\n`;
       }
     }
@@ -275,11 +289,20 @@ _%>
   // when the module opted in — independent of m2m/i18n, so a module with
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
+  // An async selector seeds its linked value from the record, so a target whose label crosses a
+  // relation path needs that relation nested under the linked one (many-to-one and many-to-many).
+  const needsNestedLinkedRelation = (m) => m.isAsync && m.displayRelations.length > 0 && m.relationName !== '';
+  const linkedRelationEntries = relMeta
+    .filter(m => m.isM2m || needsNestedLinkedRelation(m))
+    .map(m => needsNestedLinkedRelation(m)
+      ? `${m.relationName}: { relations: ${it.filters.displayFieldRelationsLiteral(m.displayRelations)} }`
+      : `${m.propPlural}: true`);
+  const detailBaseEntries = relMeta.some(needsNestedLinkedRelation) ? linkedRelationEntries : m2mRelationEntries;
   const detailRelationEntries = hasCustomFields
-    ? [...m2mRelationEntries, 'customFieldValues: true']
-    : m2mRelationEntries;
+    ? [...detailBaseEntries, 'customFieldValues: true']
+    : detailBaseEntries;
   const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
-  const needsDetailRelations = hasM2mInclude || hasCustomFields;
+  const needsDetailRelations = detailBaseEntries.length > 0 || hasCustomFields;
   const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 
   // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO

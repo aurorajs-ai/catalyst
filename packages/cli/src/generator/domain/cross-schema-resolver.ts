@@ -9,6 +9,7 @@ import type { ModuleDefinitionSchema } from './model.js';
 import { toCamelCase } from '../utils/string-utils.js';
 import {
   getDisplayFieldFirstIdentifier,
+  getDisplayFieldRelations,
   getDisplayFieldTemplate,
 } from './display-field.js';
 import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
@@ -229,6 +230,29 @@ export function getTargetDisplayFieldTemplate(
 
   const targetSchema = loadSchema(targetBc, targetMod, cwd);
   return getDisplayFieldTemplate(targetSchema);
+}
+
+/**
+ * Distinct relations the target aggregate's `front.displayField` reads through
+ * relation path placeholders (`{<relation>.<field>}`), in first-appearance
+ * order. `[]` when the label is flat. Every selector of the target loads
+ * exactly these relations.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayFieldRelations(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string[] {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayFieldRelations: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  return getDisplayFieldRelations(loadSchema(targetBc, targetMod, cwd));
 }
 
 /**

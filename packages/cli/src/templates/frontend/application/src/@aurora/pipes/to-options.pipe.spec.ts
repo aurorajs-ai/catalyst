@@ -80,3 +80,13 @@ describe('ToOptionsPipe', () => {
     ).toEqual([{ value: 'a', label: ' - Foo' }]);
   });
 });
+
+describe('ToOptionsPipe — relation path template', () => {
+  it('labels each option with the nested relation value', () => {
+    const items = [{ id: 'a', tin: 'B123', tenant: { name: 'Acme SL' } }];
+
+    expect(new ToOptionsPipe().transform(items, '{tenant.name} ({tin})')).toEqual([
+      { value: 'a', label: 'Acme SL (B123)' },
+    ]);
+  });
+});

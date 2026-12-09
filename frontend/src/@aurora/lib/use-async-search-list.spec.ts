@@ -13,6 +13,7 @@ import { TestBed } from '@angular/core/testing';
 import { gql } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
 import { of, Subject } from 'rxjs';
+import type { RelationsBlock } from '../query-dsl';
 import { useAsyncSearchList } from './use-async-search-list';
 
 type QueryWhere = NonNullable<Parameters<typeof useAsyncSearchList>[0]['where']>;
@@ -39,7 +40,13 @@ function makeRows(count: number, offset = 0): Option[] {
   }));
 }
 
-function setup(pages: Option[][], initial: Option[] = [], pageSize = 3, where?: QueryWhere) {
+function setup(
+  pages: Option[][],
+  initial: Option[] = [],
+  pageSize = 3,
+  where?: QueryWhere,
+  relations?: RelationsBlock,
+) {
   const captured: { variables?: Record<string, unknown> }[] = [];
   let call = 0;
   const apolloMock = {
@@ -63,6 +70,7 @@ function setup(pages: Option[][], initial: Option[] = [], pageSize = 3, where?: 
       initial,
       pageSize,
       where,
+      relations,
     }),
   );
   return { list, captured };
@@ -178,6 +186,57 @@ describe('useAsyncSearchList — DSL query shapes', () => {
 
     await list.onLoadMore();
     expect(captured).toHaveLength(1); // no second fetch fired
+  });
+});
+
+describe('useAsyncSearchList — relations', () => {
+  const RELATIONS = { tenant: true } as const;
+
+  it('onSearch sends the configured relations with where, offset, limit and order', async () => {
+    const { list, captured } = setup([makeRows(3)], [], 3, undefined, RELATIONS);
+
+    await list.onSearch('acme');
+
+    expect(captured[0].variables).toEqual({
+      query: {
+        where: {
+          or: [{ name: { iLike: '%acme%' } }, { tenant: { name: { iLike: '%acme%' } } }],
+        },
+        relations: { tenant: true },
+        offset: 0,
+        limit: 3,
+        order: [{ field: 'rowId', dir: 'desc' }],
+      },
+    });
+  });
+
+  it('onLoadMore sends the configured relations with the new offset', async () => {
+    const { list, captured } = setup([makeRows(3), makeRows(3, 3)], [], 3, undefined, RELATIONS);
+
+    await list.onSearch('acme');
+    await list.onLoadMore();
+
+    expect(captured).toHaveLength(2);
+    expect((captured[1].variables?.['query'] as Record<string, unknown>)['relations']).toEqual({
+      tenant: true,
+    });
+    expect((captured[1].variables?.['query'] as Record<string, unknown>)['offset']).toBe(3);
+  });
+
+  it('sends no relations key on search or load more when none is configured', async () => {
+    const { list, captured } = setup([makeRows(3), makeRows(3, 3)]);
+
+    await list.onSearch('acme');
+    await list.onLoadMore();
+
+    for (const call of captured) {
+      expect(Object.keys(call.variables?.['query'] as object)).toEqual([
+        'where',
+        'offset',
+        'limit',
+        'order',
+      ]);
+    }
   });
 });
 

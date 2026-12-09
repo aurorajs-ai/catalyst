@@ -94,17 +94,18 @@ const COLUMNS_EXCLUDED = schemaOf({
   excludedFiles: ['src/app/domains/admin/apps/iam/tag/tag.columns.ts'],
 });
 
-/* The list resolves each FK target from the blueprint on disk, so it renders from the fixtures. */
-const renderList = (schema: ModuleDefinitionSchema): string => {
+/* The list and the resolvers resolve each relation target from the blueprint on disk, so they render from the fixtures. */
+const renderFromFixtures = (template: string, schema: ModuleDefinitionSchema): string => {
   const previous = process.cwd();
   process.chdir(join(dirname(fileURLToPath(import.meta.url)), '__fixtures__'));
   try {
-    return render(LIST_TEMPLATE, buildTemplateData(schema));
+    return render(template, buildTemplateData(schema));
   } finally {
     process.chdir(previous);
   }
 };
-const renderResolvers = (schema: ModuleDefinitionSchema): string => render(RESOLVERS_TEMPLATE, buildTemplateData(schema));
+const renderList = (schema: ModuleDefinitionSchema): string => renderFromFixtures(LIST_TEMPLATE, schema);
+const renderResolvers = (schema: ModuleDefinitionSchema): string => renderFromFixtures(RESOLVERS_TEMPLATE, schema);
 
 function listResolverBlock(out: string, mod: string): string {
   const match = out.match(new RegExp(`export const ${mod}ListResolver[\\s\\S]*?\\n};`));

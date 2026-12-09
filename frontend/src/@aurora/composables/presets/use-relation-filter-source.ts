@@ -6,6 +6,7 @@ import type { DataTableData, RelationFilterSource } from '../../components/data-
 import type { Option } from '../../components/types';
 import { expandDisplayFieldTemplate } from '../../lib/expand-display-field-template';
 import { useAsyncSearchList, type UseAsyncSearchListConfig } from '../../lib/use-async-search-list';
+import type { RelationsBlock } from '../../query-dsl';
 
 export interface RelationFilterSourceConfig {
   /** GraphQL list config of the target aggregate. */
@@ -14,6 +15,8 @@ export interface RelationFilterSourceConfig {
   readonly searchColumns: string[];
   /** The target's `front.displayField` template; it labels the options, the chips and the restore. */
   readonly displayFieldTemplate: string;
+  /** Relations the label reads; sent on every search, load-more and by-id lookup. */
+  readonly relations?: RelationsBlock;
 }
 
 /**
@@ -27,6 +30,7 @@ export function useRelationFilterSource<T extends { id: string }>(
   const list = useAsyncSearchList<T>({
     listConfig: config.listConfig,
     searchColumns: config.searchColumns,
+    relations: config.relations,
   });
   const apollo = inject(Apollo);
 
@@ -72,7 +76,13 @@ export function useRelationFilterSource<T extends { id: string }>(
         query: config.listConfig.queryPagination as TypedDocumentNode<
           Record<string, DataTableData<T>>
         >,
-        variables: { query: { where: { id: { in: [...ids] } }, limit: ids.length } },
+        variables: {
+          query: {
+            where: { id: { in: [...ids] } },
+            ...(config.relations && { relations: config.relations }),
+            limit: ids.length,
+          },
+        },
         errorPolicy: 'none',
       }),
     );
