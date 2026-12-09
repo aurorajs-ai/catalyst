@@ -7,9 +7,9 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T14:06:15Z'
+updated_date: '2026-12-09T14:17:22Z'
 labels:
-  - tier:medium
+  - tier:complex
   - lane:frontier
   - path:sdd
   - mode:supervised
@@ -81,3 +81,15 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 Explore (2026-12-09): opción A elegida — la ruta con punto de front.displayField declara la relación que carga el selector; el generador deriva relations. Descartadas: clave aparte (duplica y falla en silencio) y solo a mano. Ruta corregida: el YAML es blueprint/business-partner-portal/business-partner.module.yaml (la descripción cita .aurora.yaml, renombrado). Change OpenSpec: display-field-relation-paths (rama task/T-360).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-09T14:17:22Z
+
+---
+
+Triaje corregido con el propietario (2026-12-09): tier:medium -> tier:complex. El change display-field-relation-paths cambia el contrato de generación (semántica de front.displayField y validación nueva en schema-loader.ts). Puerta de verificación: judgment-day con dos jueces + /code-review high.
+
+---
+<!-- COMMENTS:END -->
