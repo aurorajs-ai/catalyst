@@ -4,11 +4,13 @@
  * it loads the child schema on-demand. These helpers encapsulate the loading + lookup.
  */
 
-import type { ModuleDefinitionSchema } from './model.js';
+import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import { toCamelCase } from '../utils/string-utils.js';
+import { RELATIONSHIP_TYPE } from './config.js';
 import {
   getDisplayFieldFirstIdentifier,
+  getDisplayFieldRelations,
   getDisplayFieldTemplate,
 } from './display-field.js';
 import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
@@ -21,6 +23,7 @@ import {
 import { getPropertyName } from './property-mappers.js';
 import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.js';
 import { loadSchema } from './schema-loader.js';
+import { WidgetType } from './widget-type.js';
 
 /**
  * Resolves the FK property name on the child pointing back to the parent.
@@ -229,6 +232,56 @@ export function getTargetDisplayFieldTemplate(
 
   const targetSchema = loadSchema(targetBc, targetMod, cwd);
   return getDisplayFieldTemplate(targetSchema);
+}
+
+/**
+ * Distinct relations the target aggregate's `front.displayField` reads through
+ * relation path placeholders (`{<relation>.<field>}`), in first-appearance
+ * order. `[]` when the label is flat. Every selector of the target loads
+ * exactly these relations.
+ *
+ * @param targetModulePath path of the target aggregate, format `<bc>/<mod>`.
+ * @param cwd              working directory (defaults to `process.cwd()`).
+ */
+export function getTargetDisplayFieldRelations(
+  targetModulePath: string,
+  cwd: string = process.cwd(),
+): string[] {
+  const [targetBc, targetMod] = targetModulePath.split('/');
+  if (!targetBc || !targetMod) {
+    throw new Error(
+      `getTargetDisplayFieldRelations: invalid targetModulePath '${targetModulePath}'. Expected format '<bc>/<mod>'.`,
+    );
+  }
+
+  return getDisplayFieldRelations(loadSchema(targetBc, targetMod, cwd));
+}
+
+/**
+ * Relations to load when the record's linked value of `property` is reloaded from its target for
+ * its label: the target's display-field relations, for the widgets that label an already-selected
+ * value from the record itself (`async-search-select` prepends it to its first page; the two
+ * many-to-many search selects bind `[selected]` to it). `[]` for every other widget, which labels
+ * the selected value from its full option list, and for a flat target.
+ *
+ * @param property relational property of the consumer aggregate.
+ * @param cwd      working directory (defaults to `process.cwd()`).
+ */
+export function getLinkedLabelRelations(
+  property: Property,
+  cwd: string = process.cwd(),
+): string[] {
+  const modulePath = property.relationship?.modulePath;
+  if (!modulePath) return [];
+
+  const widget = property.widget?.type;
+  const labelsFromRecord =
+    property.relationship?.type === RELATIONSHIP_TYPE.MANY_TO_MANY
+      ? widget === WidgetType.MULTIPLE_SEARCH_SELECT ||
+        widget === WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT
+      : widget === WidgetType.ASYNC_SEARCH_SELECT;
+
+  return labelsFromRecord ? getTargetDisplayFieldRelations(modulePath, cwd) : [];
 }
 
 /**

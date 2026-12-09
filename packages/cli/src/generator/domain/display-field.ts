@@ -8,10 +8,12 @@
  *     e.g. `'email'`. Returned as-is for accessor-fn / accessor-key
  *     emission and property access.
  *   - **Template shape**: an interpolation template containing one or
- *     more `{<identifier>}` placeholders — e.g. `'{code} - {name}'`.
- *     Substituted with `<rowExpr>.<identifier>` when composing a
- *     template-string fragment. Non-matching segments (including `{}`,
- *     `{not.a.field}`, `{123invalid}`) emit verbatim.
+ *     more `{<identifier>}` placeholders — e.g. `'{code} - {name}'` — and
+ *     optionally one-hop relation path placeholders `{<relation>.<field>}`
+ *     (e.g. `'{tenant.name} ({tin})'`), which also declare that selectors
+ *     load `<relation>`. Substituted with `<rowExpr>.<identifier>` when
+ *     composing a template-string fragment. Non-matching segments (including
+ *     `{}`, `{a.b.c}`, `{123invalid}`) emit verbatim.
  *
  * Default (unset) → `'name'` (identifier shape).
  *
@@ -32,8 +34,24 @@ export type DisplayFieldRef =
   | { kind: 'template'; template: string };
 
 const IDENTIFIER_RE = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
-const PLACEHOLDER_GLOBAL_RE = /\{([a-zA-Z_$][a-zA-Z0-9_$]*)\}/g;
-const PLACEHOLDER_FIRST_RE = /\{([a-zA-Z_$][a-zA-Z0-9_$]*)\}/;
+const IDENT = '[a-zA-Z_$][a-zA-Z0-9_$]*';
+// Group 1 = flat identifier or relation name; group 2 (optional) = field of that relation.
+const PLACEHOLDER_GLOBAL_RE = new RegExp(`\\{(${IDENT})(?:\\.(${IDENT}))?\\}`, 'g');
+
+/** A `{<field>}` or one-hop `{<relation>.<field>}` placeholder of a display-field template. */
+export type DisplayFieldPlaceholder =
+  | { field: string; kind: 'flat' }
+  | { field: string; kind: 'relation'; relation: string };
+
+/** Placeholders of a template in order of appearance; anything that is not a valid placeholder is skipped. */
+export const parseDisplayFieldPlaceholders = (
+  template: string,
+): DisplayFieldPlaceholder[] =>
+  [...template.matchAll(PLACEHOLDER_GLOBAL_RE)].map((match) =>
+    match[2] === undefined
+      ? { field: match[1], kind: 'flat' as const }
+      : { field: match[2], kind: 'relation' as const, relation: match[1] },
+  );
 
 /**
  * Classify the aggregate's `front.displayField` as identifier or template
@@ -84,7 +102,7 @@ export const getDisplayField = (
  *   - schema with displayField='email' → `'${row.email}'`
  *   - schema with displayField='{code} - {name}' → `'${row.code} - ${row.name}'`
  *   - schema with displayField='Plan: {planId}' → `'Plan: ${row.planId}'`
- *   - schema with displayField='{not.a.field}' → `'{not.a.field}'` (literal)
+ *   - schema with displayField='{a.b.c}' → `'{a.b.c}'` (literal)
  *   - schema with displayField='{}' → `'{}'` (literal — empty braces)
  */
 export const getDisplayFieldExpr = (
@@ -97,11 +115,41 @@ export const getDisplayFieldExpr = (
     return `\${${rowExpr}.${ref.field}}`;
   }
 
+  // The list does not load relations, so a template holding a relation path
+  // reads only its first flat placeholder.
+  const placeholders = parseDisplayFieldPlaceholders(ref.template);
+  if (placeholders.some((p) => p.kind === 'relation')) {
+    return `\${${rowExpr}.${getDisplayFieldFirstIdentifier(schema)}}`;
+  }
+
   return ref.template.replaceAll(
     PLACEHOLDER_GLOBAL_RE,
     (_match, identifier: string) => `\${${rowExpr}.${identifier}}`,
   );
 };
+
+/**
+ * Distinct relation names crossed by the relation path placeholders of the
+ * aggregate's `front.displayField`, in first-appearance order. `[]` for the
+ * identifier shape, the default and flat-only templates.
+ */
+export const getDisplayFieldRelations = (
+  schema: ModuleDefinitionSchema,
+): string[] => {
+  const ref = getDisplayField(schema);
+  if (ref.kind === 'identifier') {
+    return [];
+  }
+
+  const relations = parseDisplayFieldPlaceholders(ref.template).flatMap((p) =>
+    p.kind === 'relation' ? [p.relation] : [],
+  );
+  return [...new Set(relations)];
+};
+
+/** DSL `relations` literal (`{ tenant: true }`) emitted into generated option queries. */
+export const displayFieldRelationsLiteral = (relations: string[]): string =>
+  `{ ${relations.map((relation) => `${relation}: true`).join(', ')} }`;
 
 /**
  * Compose the aggregate's `displayField` as a placeholder template suitable
@@ -146,7 +194,7 @@ export const getDisplayFieldTemplate = (
  *   - **Template shape** → returns the **first** identifier matched by
  *     the placeholder regex (left-to-right). If no valid placeholder
  *     exists in the template (e.g. `'literal text'`, `'{}'`,
- *     `'{not.a.field}'`), falls back to `'name'`.
+ *     `'{a.b.c}'`), falls back to `'name'`.
  *   - **Default (unset)** → returns `'name'`.
  */
 export const getDisplayFieldFirstIdentifier = (
@@ -158,8 +206,10 @@ export const getDisplayFieldFirstIdentifier = (
     return ref.field;
   }
 
-  const match = ref.template.match(PLACEHOLDER_FIRST_RE);
-  return match ? match[1] : 'name';
+  const first = parseDisplayFieldPlaceholders(ref.template).find(
+    (p) => p.kind === 'flat',
+  );
+  return first ? first.field : 'name';
 };
 
 const UNSAFE_ANGULAR_LITERAL_RE = /[{}@]/;
@@ -197,7 +247,11 @@ export const templateToAngularInterpolation = (
   for (const match of template.matchAll(PLACEHOLDER_GLOBAL_RE)) {
     const literal = template.slice(cursor, match.index);
     assertAngularSafeLiteral(literal, template);
-    result += literal + `{{ ${rowExpr}.${match[1]} }}`;
+    result +=
+      literal +
+      (match[2] === undefined
+        ? `{{ ${rowExpr}.${match[1]} }}`
+        : `{{ ${rowExpr}.${match[1]}?.${match[2]} }}`);
     cursor = match.index + match[0].length;
   }
 

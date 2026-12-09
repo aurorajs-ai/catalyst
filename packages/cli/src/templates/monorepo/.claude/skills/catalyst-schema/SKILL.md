@@ -224,7 +224,10 @@ tables and mechanics are in [front-presentation.md](front-presentation.md).
   falls back to `?.name`.
 - **`front.displayField`** (aggregate-level, singular) drives the option label AND trigger text of
   every OTHER relational widget — `select`/`multiple-select` and the `search-select` family.
-  Identifier (`email`) or `'{code} - {name}'` template; default `name`.
+  Identifier (`email`) or `'{code} - {name}'` template; default `name`. A template may read a field
+  of a to-one relation (`'{tenant.name} ({tin})'`): the path declares the relation every selector
+  loads; one hop, at least one flat placeholder, `traversableInTenantScope: true` on `hasTenant`
+  aggregates.
 - **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
   raw CSS. It is inert unless `front.detailMode: dialog`.
 - **`front.hideFromNavigation`** (boolean, default `false`): `true` skips the sidebar entry in

@@ -72,10 +72,23 @@
       // Property name on the owning aggregate (plural — used as the relation
       // key when emitting the Aurora Query DSL `relations` node).
       propPlural: it.fmt.toCamelCase(p.name),
+      // Relations the TARGET's `front.displayField` reads through relation path placeholders
+      // (`{tenant.name}`): every option query loads them.
+      displayRelations: it.crossSchema.getTargetDisplayFieldRelations(targetModulePath),
+      // Same relations, only for a widget that labels the selected value from the record itself:
+      // its linked value is reloaded from the target by id with them (with<Mod>LinkedLabels).
+      linkedLabelRelations: it.crossSchema.getLinkedLabelRelations(p),
     };
   });
 
   const hasRelational = relMeta.length > 0;
+
+  /* Linked values whose label reads a relation of the target: the record selects only the target's
+     own fields, so with<Mod>LinkedLabels reloads them from the target by id with those relations.
+     One hop from the target, the shape tenant scope admits through traversableInTenantScope. */
+  const linkedLabelMeta = relMeta.filter(m => m.linkedLabelRelations.length > 0);
+  const hasLinkedLabels = linkedLabelMeta.length > 0;
+  const linkedLabelsFn = 'with' + it.fmt.toPascalCase(it.schema.moduleName) + 'LinkedLabels';
 
   // SPEC-19: m2m relations need an explicit `relations` node on the read
   // query so the children get loaded. Without it the GraphQL subselect for the
@@ -134,7 +147,7 @@
   if (listEmitted || hasRelational) auroraItems.push('buildSortOrder');
   if (listEmitted || hasAsyncOptionRel) auroraItems.push('DEFAULT_PAGE_SIZE');
   if (usesFindById) auroraItems.push('queryFindById');
-  if (listEmitted || hasAsyncOptionRel) auroraItems.push('queryPaginate');
+  if (listEmitted || hasAsyncOptionRel || hasLinkedLabels) auroraItems.push('queryPaginate');
   if (listEmitted) auroraItems.push('type DataTableData');
   if (hasSyncOptionRel) auroraItems.push('queryGet');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
@@ -150,7 +163,7 @@
     if (hasCustomFields) auroraItems.push('CUSTOM_FIELD_COLUMN_PREFIX');
   }
 
-  const aggregateTypeItems = listEmitted || usesFindById ? ['type ' + aggregate] : [];
+  const aggregateTypeItems = listEmitted || usesFindById || hasLinkedLabels ? ['type ' + aggregate] : [];
   for (const meta of relMeta) {
     if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
       aggregateTypeItems.push('type ' + meta.targetAggregate);
@@ -160,6 +173,11 @@
   const importsArray = [
     { items: ['type ResolveFn'], path: '@angular/router' },
   ];
+  /* inject + switchMap only where a resolver pipes its record through with<Mod>LinkedLabels. */
+  const pipesLinkedLabels = hasLinkedLabels && usesFindById;
+  if (hasLinkedLabels) {
+    importsArray.push({ items: pipesLinkedLabels ? ['inject', 'Injector', 'runInInjectionContext'] : ['Injector', 'runInInjectionContext'], path: '@angular/core' });
+  }
   if (auroraItems.length > 0) importsArray.push({ items: auroraItems, path: '@aurora' });
   if (aggregateTypeItems.length > 0) importsArray.push({ items: aggregateTypeItems, path: '@src/src/app/aurora.types' });
   if (usesFindById) importsArray.push({ items: [modUpperSnake + '_DETAIL_CONFIG'], path: './' + modKebab + '.detail-config' });
@@ -191,6 +209,11 @@
     rxjsItems.add('forkJoin');
     rxjsItems.add('of');
   }
+  if (hasLinkedLabels) {
+    rxjsItems.add('of');
+    rxjsItems.add('type Observable');
+  }
+  if (pipesLinkedLabels) rxjsItems.add('switchMap');
   if (rxjsItems.size > 0) importsArray.push({ items: [...rxjsItems], path: 'rxjs' });
 
   /* D2: the NewResolver guide fetch (below) pins Content-Language to the
@@ -230,6 +253,12 @@ _%>
   // queryGet (returns T[] directly — full set, no pagination semantics). Async
   // widgets use queryPaginate with the first page only; host loads more via
   // searchChange.
+  function optionRelationsSuffix(meta) {
+    return meta.displayRelations.length > 0
+      ? `, relations: ${it.filters.displayFieldRelationsLiteral(meta.displayRelations)}`
+      : '';
+  }
+
   function emitOptionLoaders(indent) {
     let out = '';
     for (const meta of relMeta) {
@@ -240,7 +269,7 @@ _%>
         out += `${indent}const ${meta.relSingular}Options$ = queryPaginate<${meta.targetAggregate}>(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryPagination,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.paginationKey,\n`;
-        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },\n`;
+        out += `${indent}  { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([])${optionRelationsSuffix(meta)} } },\n`;
         out += `${indent}).pipe(map((d) => d.rows));\n`;
       } else {
         // static-graphql-documents follow-up: queryGet<TData, TKey> infers TData from the
@@ -254,10 +283,67 @@ _%>
         out += `${indent}const ${meta.relSingular}Options$ = queryGet(\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.queryGet,\n`;
         out += `${indent}  ${meta.targetUpperSnake}_LIST_CONFIG.getKey,\n`;
-        out += `${indent}  { query: { order: buildSortOrder([]) } },\n`;
+        out += `${indent}  { query: { order: buildSortOrder([])${optionRelationsSuffix(meta)} } },\n`;
         out += `${indent}).pipe(map((rows) => rows as ${meta.targetAggregate}[]));\n`;
       }
     }
+    return out;
+  }
+
+  /* with<Mod>LinkedLabels body: one by-id query per linked property, through the SAME loader as that
+     property options (queryGet for a sync widget, queryPaginate for an async one, so it needs only
+     what the option loader already needs). The reload only enriches labels: each linked value takes
+     the reloaded row with its id when the target returns one, and keeps its original value otherwise,
+     so the linked ids never change. `keys` narrows the reload to the properties a caller reads. A
+     to-one link keeps its key (`target`), a many-to-many its property name (`partners`). */
+  function emitLinkedLabelsFn() {
+    const entries = linkedLabelMeta.map(m => ({ ...m, key: m.isM2m ? m.propPlural : m.relSingular }));
+    /* Single-quoted key literals for the generated code (a quote inside a JS string trips the Eta parser). */
+    const quote = String.fromCharCode(39);
+    const quotedKeys = entries.map(m => quote + m.key + quote);
+    const keyUnion = quotedKeys.join(' | ');
+    let out = '';
+    out += `export function ${linkedLabelsFn}(\n`;
+    out += `  injector: Injector,\n`;
+    out += `  item: ${aggregate} | null,\n`;
+    out += `  keys: readonly (${keyUnion})[] = [${quotedKeys.join(', ')}],\n`;
+    out += `): Observable<${aggregate} | null> {\n`;
+    out += `  if (!item) return of(item);\n`;
+    for (const m of entries) {
+      out += m.isM2m
+        ? `  const ${m.key}Ids = keys.includes('${m.key}') ? (item.${m.key} ?? []).flatMap((linked) => (linked ? [linked.id] : [])) : [];\n`
+        : `  const ${m.key}Ids = keys.includes('${m.key}') && item.${m.key} ? [item.${m.key}.id] : [];\n`;
+    }
+    out += `  return runInInjectionContext(injector, () =>\n`;
+    out += `    forkJoin({\n`;
+    for (const m of entries) {
+      const relations = it.filters.displayFieldRelationsLiteral(m.linkedLabelRelations);
+      const config = `${m.targetUpperSnake}_LIST_CONFIG`;
+      out += `      ${m.key}:\n`;
+      out += `        ${m.key}Ids.length > 0\n`;
+      if (m.isAsync) {
+        out += `          ? queryPaginate<${m.targetAggregate}>(${config}.queryPagination, ${config}.paginationKey, {\n`;
+        out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${relations}, limit: ${m.key}Ids.length },\n`;
+        out += `            }).pipe(map((d) => d.rows))\n`;
+      } else {
+        out += `          ? queryGet(${config}.queryGet, ${config}.getKey, {\n`;
+        out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${relations} },\n`;
+        out += `            }).pipe(map((rows) => rows as ${m.targetAggregate}[]))\n`;
+      }
+      out += `          : of([]),\n`;
+    }
+    out += `    }),\n`;
+    out += `  ).pipe(\n`;
+    out += `    map((linked) => ({\n`;
+    out += `      ...item,\n`;
+    for (const m of entries) {
+      out += m.isM2m
+        ? `      ${m.key}: item.${m.key}?.map((original) => linked.${m.key}.find((row) => row.id === original?.id) ?? original),\n`
+        : `      ${m.key}: linked.${m.key}.find((row) => row.id === item.${m.key}?.id) ?? item.${m.key},\n`;
+    }
+    out += `    })),\n`;
+    out += `  );\n`;
+    out += `}\n`;
     return out;
   }
 
@@ -302,6 +388,13 @@ _%>
     && (!it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
   const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
+<% if (hasLinkedLabels) { -%>
+
+/* A linked value of the record carries only its target's own fields, and the label of these targets
+   also reads a relation of theirs: reload them from the target by id with it. The dialog edit of
+   the list reads the record through it too. */
+<%~ emitLinkedLabelsFn() %>
+<% } -%>
 <% if (listUniform) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>> | undefined;
@@ -410,12 +503,22 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
 <%~ emitOptionLoaders('  ') -%>
   if (id && langId) {
     const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+    const injector = inject(Injector);
+<% } -%>
     const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
 <% if (needsDetailRelations) { -%>
       constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+    }).pipe(
+      map((item) => (item ?? null) as <%= aggregate %> | null),
+      switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+    );
+<% } else { -%>
     }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
     return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
   }
   return forkJoin({ <%= emitOptionsForkJoinFields() %> });
@@ -443,6 +546,9 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <% } -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+  const injector = inject(Injector);
+<% } -%>
 <% if (needsDetailConstraintBlock) { -%>
   const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
@@ -451,10 +557,20 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <% if (needsDetailRelations) { -%>
     constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+  }).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+  );
+<% } else { -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
 <% } else { -%>
   const item$ = queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as <%= aggregate %> | null),
+<% if (hasLinkedLabels) { -%>
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+<% } -%>
   );
 <% } -%>
 <%~ emitOptionLoaders('  ') -%>
