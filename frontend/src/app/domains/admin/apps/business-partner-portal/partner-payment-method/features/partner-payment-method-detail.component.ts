@@ -4,7 +4,12 @@
  */
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import {
+  getSearchableColumnIds,
+  useAggregateShell,
+  useAsyncSearchList,
+  useBreadcrumbs,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLandmark } from '@ng-icons/lucide';
@@ -17,6 +22,10 @@ import {
   type BusinessPartnerPortalPartnerPaymentMethod,
   type BusinessPartnerPortalPaymentMethod,
 } from '@src/src/app/aurora.types';
+import {
+  BUSINESS_PARTNER_LIST_CONFIG,
+  getBusinessPartnerStandaloneColumns,
+} from '../../business-partner';
 import { PARTNER_PAYMENT_METHOD_DETAIL_CONFIG } from '../data-access/partner-payment-method.detail-config';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from '../data-access/partner-payment-method.list-config';
 import { PartnerPaymentMethodFormComponent } from './partner-payment-method-form.component';
@@ -91,8 +100,11 @@ import { PartnerPaymentMethodFormComponent } from './partner-payment-method-form
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
-              [businessPartnerOptions]="businessPartnerOptions()"
+              [businessPartnerOptions]="businessPartner.options()"
+              [businessPartnerLoading]="businessPartner.loading()"
               [paymentMethodOptions]="paymentMethodOptions()"
+              (businessPartnerSearch)="businessPartner.onSearch($event)"
+              (businessPartnerLoadMore)="businessPartner.onLoadMore()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -116,7 +128,28 @@ export default class PartnerPaymentMethodDetailComponent {
     detailConfig: PARTNER_PAYMENT_METHOD_DETAIL_CONFIG,
   });
 
-  readonly businessPartnerOptions = signal<BusinessPartnerPortalBusinessPartner[]>([]);
+  protected readonly businessPartner = useAsyncSearchList<BusinessPartnerPortalBusinessPartner>({
+    listConfig: BUSINESS_PARTNER_LIST_CONFIG,
+    searchColumns: getSearchableColumnIds(
+      getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
+    ),
+    relations: { tenant: true },
+    /* The resolver seeds only the first page of options: prepend the linked record so the select can show it. */
+    initial: (() => {
+      const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+        | {
+            item?: BusinessPartnerPortalPartnerPaymentMethod | null;
+            businessPartnerOptions?: BusinessPartnerPortalBusinessPartner[];
+          }
+        | null
+        | undefined;
+      const options = data?.businessPartnerOptions ?? [];
+      const linked = data?.item?.businessPartner;
+      return linked && !options.some((option) => option.id === linked.id)
+        ? [linked, ...options]
+        : options;
+    })(),
+  });
   readonly paymentMethodOptions = signal<BusinessPartnerPortalPaymentMethod[]>([]);
 
   // breadcrumb
@@ -140,7 +173,6 @@ export default class PartnerPaymentMethodDetailComponent {
     if (data?.item) {
       this.shell.setInitial(data.item);
     }
-    this.businessPartnerOptions.set(data?.businessPartnerOptions ?? []);
     this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
   }
 
