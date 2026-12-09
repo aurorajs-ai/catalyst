@@ -3,11 +3,11 @@ id: T-351
 title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
-status: In Progress
+status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-12-08T08:41:35Z'
+updated_date: '2026-12-09T08:43:07Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -101,6 +101,14 @@ created: 2026-11-11T12:14:00Z
 ---
 
 Desbloqueo (2026-11-11): el bloqueo era un In Progress huérfano, no un problema del experimento. Las 10 tareas de solución ya están hechas (T-353 a T-374), pero la ventana de 4 semanas de arreglos tras el merge cierra hacia el 2026-12-08 (último merge de las 10: T-369, 2026-11-10). Retomar en esa fecha. Al medir, recuperar del PR la comprobación de cobertura y los hallazgos graves por ronda de T-374 y T-375, que no están anotados en la tarea.
+
+---
+
+created: 2026-12-09T08:43:07Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-351/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 
 ---
 <!-- COMMENTS:END -->
