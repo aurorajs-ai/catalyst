@@ -3,11 +3,11 @@ id: T-360
 title: >-
   Los selectores de relación muestran campos de una relación cargada en todas
   sus páginas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-03T22:54:00Z'
-updated_date: '2026-12-09T22:45:23Z'
+updated_date: '2026-12-09T23:11:12Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -115,6 +115,14 @@ created: 2026-12-09T14:17:22Z
 ---
 
 Triaje corregido con el propietario (2026-12-09): tier:medium -> tier:complex. El change display-field-relation-paths cambia el contrato de generación (semántica de front.displayField y validación nueva en schema-loader.ts). Puerta de verificación: judgment-day con dos jueces + /code-review high.
+
+---
+
+created: 2026-12-09T23:11:12Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
