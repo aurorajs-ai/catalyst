@@ -100,7 +100,7 @@ const meta: Meta<GridPickDialog<Permission>> = {
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Reusable picker dialog with server-paginated table inside HlmDialog. Used internally by `grid-select-multiple-elements` (multi-select many-to-many) and intended for future reuse by `grid-select-element` (single-pick many-to-one).',
+      when: 'Reusable picker dialog over server-paginated data inside HlmDialog: the table runs in manual mode through `useDataTable`, and the host owns the data (typically with `usePaginatedDataTable`) and reacts to `stateChange`. Used internally by `grid-select-multiple-elements` (multi-pick many-to-many) and by `grid-select-element` (single-pick many-to-one).',
       whenNot:
         'For a select-style trigger inline in a form, use `search-select` / `multiple-search-select` / `async-search-select`. For a full manager (linked table + this dialog) use `grid-select-multiple-elements`.',
     },
