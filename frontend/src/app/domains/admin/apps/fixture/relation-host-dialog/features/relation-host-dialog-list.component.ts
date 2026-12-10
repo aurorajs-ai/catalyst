@@ -462,6 +462,7 @@ export default class RelationHostDialogListComponent {
           multipleSelectItems: true,
           multipleSearchItems: true,
           asyncMultipleItems: true,
+          gridItem: true,
         },
       },
     });

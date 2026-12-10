@@ -55,13 +55,15 @@ Runners (design D9): frontend `pnpm --filter aurora-front test --include='src/@a
 
 - [x] 8.3 Build the CLI and regenerate `fixture/relation-host-view` and `fixture/relation-host-dialog` with `--force --no-review`; reconcile each `.origin` with the `catalyst-cli` skill; verify their forms bind `<au-grid-select-element>` with `showClear` and the frontend build type-checks them (design P9)
 
+- [x] 8.4 RED then GREEN (design D2, owner decision option A): the detail and i18n-new resolvers and the dialog-mode `fetchForEdit` add `<rel>: true` to the record's `constraint.relations` for each `grid-select-element` property; regenerate both fixture relation hosts and verify in the browser that the trigger reads `LARGE-xxxx - LARGE item xxxx` on edit in both modes
+
 ## 9. Documentation
 
 - [x] 9.1 Rewrite the stale docs to the real contract (P6): `.claude/skills/catalyst-schema/front-presentation.md:1-34`, `.claude/skills/catalyst-schema/SKILL.md:222-224`, `.claude/skills/catalyst-schema/patterns-workflow.md:74-103` (no `webComponent`/`displayFields`; the label is the target `front.displayField`; columns and search come from the target's standalone columns; no column filters) and `packages/cli/CLAUDE.md:247` (grid-select-element gets the picker inputs, not `<rel>Options`); mirror them into `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/`; run the `catalyst-update-skill-registry` skill; verify `grep -rn "displayFields\|webComponent" .claude/skills packages/cli/src/templates/monorepo/.claude/skills` returns nothing
 
 ## 10. Integration verification
 
-- [ ] 10.0 BROWSER: from the worktree run `pnpm dev` and open the printed frontend URL; on `fixture/relation-host-view` (edit page) and `fixture/relation-host-dialog` (form dialog) open the picker, go to page 2, search, pick a row, check the trigger label after save and reload, clear the value, save and check the record holds `null` (AC #9); on a GSME screen select rows on two pages and check the footer count and the Spanish labels (AC #10)
+- [x] 10.0 BROWSER: from the worktree run `pnpm dev` and open the printed frontend URL; on `fixture/relation-host-view` (edit page) and `fixture/relation-host-dialog` (form dialog) open the picker, go to page 2, search, pick a row, check the trigger label after save and reload, clear the value, save and check the record holds `null` (AC #9); on a GSME screen select rows on two pages and check the footer count and the Spanish labels (AC #10)
 
 - [ ] 10.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob, Bash only for scoped tests) walks every requirement and scenario of `specs/relationship-components/spec.md` and `specs/frontend-module-generator/spec.md`, classifies each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to its group before 10.2
 - [ ] 10.2 FINAL verification in FRESH context: `judgment-day` with two blind judges (orchestrator verifies every severe finding → fix → one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge also asks of every new test "would it fail if the logic it covers broke?"

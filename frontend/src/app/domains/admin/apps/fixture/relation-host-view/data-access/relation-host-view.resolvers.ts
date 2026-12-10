@@ -142,7 +142,12 @@ export const relationHostViewDetailResolver: ResolveFn<
   const { queryObject, objectKey } = RELATION_HOST_VIEW_DETAIL_CONFIG;
   const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: {
-      relations: { multipleSelectItems: true, multipleSearchItems: true, asyncMultipleItems: true },
+      relations: {
+        multipleSelectItems: true,
+        multipleSearchItems: true,
+        asyncMultipleItems: true,
+        gridItem: true,
+      },
     },
   }).pipe(map((item) => (item ?? null) as FixtureRelationHostView | null));
   const selectItemOptions$ = queryGet(

@@ -141,7 +141,7 @@ describe('frontend codegen — grid-select-element resolvers and linked labels',
       expect(out).to.include('query: { where: { id: { in: targetIds } }, relations: { tenant: true }, limit: targetIds.length },');
       expect(out).to.include('}).pipe(map((d) => d.rows))');
       expect(out).to.not.include('queryGet');
-      expect(out).to.not.include('permission:');
+      expect(out).to.not.include('permissionIds');
     });
 
     it('pipes the detail and the translation guide records through the reload', () => {
@@ -205,6 +205,68 @@ describe('frontend codegen — grid-select-element resolvers and linked labels',
       const { out } = renderTemplate(T_LIST, 'picker-dialog');
 
       expect(out).to.not.include('LinkedLabels');
+    });
+  });
+
+  describe('the record query loads the relation of the widget', () => {
+    const asI18n: Override = (schema) => ({
+      ...schema,
+      aggregateProperties: schema.aggregateProperties.map((p) => (p.name === 'name' ? { ...p, isI18n: true } : p)),
+    });
+
+    it('the detail resolver names every widget relation in constraint.relations', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'picker-view');
+
+      expect(out).to.match(/queryFindById\(queryObject, objectKey, id, \{\n\s+constraint: \{ relations: \{ permission: true, target: true \} \},/);
+    });
+
+    it('the i18n-new resolver names them too', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'picker-view', asI18n);
+
+      expect(out).to.match(/Content-Language': environment\.lang\.base \},\n\s+constraint: \{ relations: \{ permission: true, target: true \} \},/);
+    });
+
+    it('puts the widget keys beside the many-to-many ones', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'dotted-consumer', consumerWithPicker({ targetId: WidgetType.GRID_SELECT_ELEMENT }));
+
+      expect(out).to.include('constraint: { relations: { partners: true, target: true } },');
+    });
+
+    it('keeps the relation a plain key on a tenant-scoped consumer, with no nested node', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'picker-view', (schema) => ({ ...schema, hasTenant: true }));
+
+      expect(out).to.include('constraint: { relations: { permission: true, target: true } },');
+      expect(out).to.not.match(/constraint: \{ relations: \{[^}]*\{/);
+    });
+
+    it('does not add the widget relation to the list query', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'picker-dialog');
+      const listResolver = out.slice(out.indexOf('pickerDialogListResolver'), out.indexOf('pickerDialogNewResolver'));
+
+      expect(listResolver).to.include('pagination$');
+      expect(listResolver).to.not.match(/\b(permission|role): true/);
+    });
+
+    it('the dialog-mode edit fetch names the widget relations beside the many-to-many ones', () => {
+      const { out } = renderTemplate(
+        T_LIST,
+        'dotted-consumer',
+        consumerWithPicker({ partners: WidgetType.MULTIPLE_SELECT, reviewerId: WidgetType.SEARCH_SELECT, targetId: WidgetType.GRID_SELECT_ELEMENT }),
+      );
+
+      expect(out).to.include('constraint: { relations: { partners: true, target: true } },');
+    });
+
+    it('the dialog-mode edit fetch creates the relations object when the module has no many-to-many key', () => {
+      const { out } = renderTemplate(T_LIST, 'picker-dialog');
+
+      expect(out).to.include('constraint: { relations: { permission: true, role: true } },');
+    });
+
+    it('keeps the widget relations out of the interactive list query', () => {
+      const { out } = renderTemplate(T_LIST, 'picker-dialog');
+
+      expect(out).to.not.match(/relations: \(\) => \(\{[^}]*\b(permission|role): true/);
     });
   });
 });

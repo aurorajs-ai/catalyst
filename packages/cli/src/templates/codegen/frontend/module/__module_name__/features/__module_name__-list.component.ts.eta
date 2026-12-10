@@ -210,6 +210,14 @@
     ? [...m2mRelationEntries, 'customFieldValues: true']
     : m2mRelationEntries;
   const hasListRelationEntries = listRelationEntries.length > 0;
+  /* The dialog edit reads the record with fetchForEdit, which also names the many-to-one of each
+     grid-select-element: the backend loads only the relations a constraint names, and the widget
+     labels its trigger from the record. The interactive list query does not need them. */
+  const editRelationEntries = [
+    ...listRelationEntries,
+    ...relMeta.filter(m => m.isPicker).map(m => `${m.relSingular}: true`),
+  ];
+  const hasEditRelationEntries = editRelationEntries.length > 0;
 
   // @angular/core imports — conditional to avoid dead imports under strict mode:
   //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (dialogEmitted)
@@ -1107,18 +1115,18 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
 <% if (editReloadsLinkedLabels) { -%>
-<% if (hasListRelationEntries) { -%>
+<% if (hasEditRelationEntries) { -%>
     const obj = await firstValueFrom(
       <%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id, {
-        constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
+        constraint: { relations: { <%= editRelationEntries.join(', ') %> } },
       })<%= linkedLabelsKeysArg %>),
     );
 <% } else { -%>
     const obj = await firstValueFrom(<%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id)<%= linkedLabelsKeysArg %>));
 <% } -%>
-<% } else if (hasListRelationEntries) { -%>
+<% } else if (hasEditRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
-      constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
+      constraint: { relations: { <%= editRelationEntries.join(', ') %> } },
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);
