@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-10T14:53:09Z'
+updated_date: '2026-12-10T15:56:57Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -53,4 +53,5 @@ EN ESPERA
   T-483 [To Do] - Los selectores de valor único se pueden vaciar cuando el campo es nullable  espera a: T-482
   T-484 [To Do] - async-search-select conserva la opción elegida desde una búsqueda  espera a: T-482
   T-485 [To Do] - Las cabeceras del listado distinguen cada relación y se leen enteras  espera a: T-482
+  T-486 [To Do] - Una lista embebida en una tarjeta no cambia el breadcrumb de la página  espera a: T-482
 <!-- SECTION:DESCRIPTION:END -->
