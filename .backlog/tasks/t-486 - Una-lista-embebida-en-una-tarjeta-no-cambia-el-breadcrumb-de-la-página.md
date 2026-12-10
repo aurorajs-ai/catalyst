@@ -1,0 +1,56 @@
+---
+id: T-486
+title: Una lista embebida en una tarjeta no cambia el breadcrumb de la página
+status: To Do
+assignee: []
+created_date: '2026-12-10T15:40:05Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:aurora
+milestone: m-11
+dependencies:
+  - T-482
+references:
+  - T-482
+priority: medium
+type: bug
+ordinal: 359001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: en la edición de un registro con una tarjeta grid-elements-manager, el breadcrumb muestra el módulo hijo y no el de la página. Ejemplo: al editar custom-field-parent `DEMO-PARENT-1`, el breadcrumb dice «Hijos de campos personalizados». Lo ve cualquier usuario que edite un módulo con esa tarjeta: 8 blueprints la usan, entre ellos `iam/bounded-context`, `business-partner-portal/business-partner` y `business-partner-portal/legal-entity`.
+
+Evidencia: recorrido en el navegador de T-482 (2026-12-10). Causa: `__module_name__-list.component.ts.eta:954` llama a `useBreadcrumbs(...)` sin condición al crear la lista; `breadcrumb.service.ts:40-41` escribe en un servicio compartido (gana el último) y lo vacía al destruirse. La tarjeta del padre contiene la lista del hijo (`custom-field-parent-detail.component.ts:105`), que pisa el breadcrumb del padre. La lista ya tiene `mode = input<'standalone' | 'embed'>` (`:656`), pero un input no está disponible al inicializar el campo.
+
+Hecho cuando: una lista en modo `embed` no escribe ni vacía el breadcrumb; en modo `standalone` lo escribe como hoy.
+
+Test command: pnpm cli:test
+
+Files to touch:
+- packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-list.component.ts.eta
+- packages/cli/test/codegen/frontend/
+- frontend/src/app/domains/admin/apps/fixture/custom-field-child/features/custom-field-child-list.component.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 La lista generada en modo embed no escribe ni vacía el breadcrumb, con test de la plantilla que falla sin el arreglo
+- [ ] #2 La lista generada en modo standalone escribe su breadcrumb como hoy, con test
+- [ ] #3 Tras regenerar el BC fixture, al editar un custom-field-parent el breadcrumb muestra el módulo padre (comprobado en el navegador)
+- [ ] #4 Al cerrar la edición del padre y volver al listado, el breadcrumb del listado es el correcto (comprobado en el navegador)
+- [ ] #5 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
