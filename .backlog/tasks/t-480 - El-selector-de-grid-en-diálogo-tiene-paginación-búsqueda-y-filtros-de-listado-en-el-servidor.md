@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-10T11:03:14Z'
+updated_date: '2026-12-10T12:23:19Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,6 +56,7 @@ Files to touch:
 - [ ] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
 - [ ] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #9 Si el campo es nullable: true, grid-select-element permite vaciar el valor y el formulario envía null, con test; si es nullable: false, no aparece la opción
 <!-- AC:END -->
 
 ## Definition of Done
@@ -74,6 +75,14 @@ created: 2026-12-10T11:03:14Z
 ---
 
 Pausada hasta que T-482 (catálogo de widgets de relación en fixture) esté fusionada: el propietario quiere ejemplos reales antes de implementar. Dependencia anotada como comentario porque T-480 está In Progress y sus dependencias están congeladas.
+
+---
+
+created: 2026-12-10T12:23:19Z
+
+---
+
+Decisión del propietario (2026-12-10, recorrido de T-482): T-480 incluye vaciar grid-select-element cuando el YAML declara nullable: true. Medido: ningún selector de valor único generado permite volver a null; search-select tiene showClear desactivado y el generador nunca lo activa (search-select.component.ts:70-71). El resto de selectores se clasifica aparte. Pendiente de reflejar en proposal, spec, design y tasks del change al reanudar.
 
 ---
 <!-- COMMENTS:END -->
