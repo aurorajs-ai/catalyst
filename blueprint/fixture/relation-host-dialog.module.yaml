@@ -1,0 +1,298 @@
+version: 0.0.1
+boundedContextName: fixture
+moduleName: relation-host-dialog
+moduleNames: relation-host-dialogs
+aggregateName: FixtureRelationHostDialog
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideLink
+  solidIcon: lucideLink
+  detailMode: dialog
+  dialogWidth: lg
+  displayField: code
+description: |
+  Fixture host proving the relational widgets in front.detailMode dialog. Exists only to exercise framework capabilities (see blueprint/fixture/CONTEXT.md); no business logic.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier. UUID v4, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier used for stable ordering.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    widget:
+      detailSort: 0
+    description: |
+      Free label of the host row.
+  - name: selectItemId
+    type: id
+    nullable: true
+    widget:
+      type: select
+      detailSort: 1
+    relationship:
+      type: many-to-one
+      aggregateName: FixtureSmallCatalogItem
+      modulePath: fixture/small-catalog-item
+      key: id
+      field: selectItem
+      avoidConstraint: true
+    description: |
+      Many-to-one to the small catalog rendered with the select widget.
+  - name: searchItemId
+    type: id
+    nullable: true
+    widget:
+      type: search-select
+      detailSort: 2
+    relationship:
+      type: many-to-one
+      aggregateName: FixtureLargeCatalogItem
+      modulePath: fixture/large-catalog-item
+      key: id
+      field: searchItem
+      avoidConstraint: true
+    description: |
+      Many-to-one to the large catalog rendered with the search-select widget.
+  - name: asyncItemId
+    type: id
+    nullable: true
+    widget:
+      type: async-search-select
+      detailSort: 3
+    relationship:
+      type: many-to-one
+      aggregateName: FixtureLargeCatalogItem
+      modulePath: fixture/large-catalog-item
+      key: id
+      field: asyncItem
+      avoidConstraint: true
+    description: |
+      Many-to-one to the large catalog rendered with the async-search-select widget.
+  - name: gridItemId
+    type: id
+    nullable: true
+    widget:
+      type: grid-select-element
+      detailSort: 4
+    relationship:
+      type: many-to-one
+      aggregateName: FixtureLargeCatalogItem
+      modulePath: fixture/large-catalog-item
+      key: id
+      field: gridItem
+      avoidConstraint: true
+    description: |
+      Many-to-one to the large catalog rendered with the grid-select-element widget.
+  - name: multipleSelectItems
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+      detailSort: 5
+    relationship:
+      type: many-to-many
+      singularName: multipleSelectItem
+      aggregateName: FixtureSmallCatalogItem
+      modulePath: fixture/small-catalog-item
+      avoidConstraint: true
+      pivot:
+        boundedContextName: fixture
+        moduleName: relation-host-dialog-multiple-select-item
+        moduleNames: relation-host-dialog-multiple-select-items
+        aggregateName: FixtureRelationHostDialogMultipleSelectItem
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: relationHostDialogId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureRelationHostDialog
+              modulePath: fixture/relation-host-dialog
+              field: relationHostDialog
+              avoidConstraint: true
+          - name: multipleSelectItemId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureSmallCatalogItem
+              modulePath: fixture/small-catalog-item
+              field: multipleSelectItem
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - create
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - findById
+          - get
+          - getRaw
+          - max
+          - min
+          - paginate
+          - sum
+          - update
+          - updateAndIncrement
+          - updateById
+          - upsert
+    description: |
+      Many-to-many to the small catalog rendered with the multiple-select widget.
+  - name: multipleSearchItems
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-search-select
+      detailSort: 6
+    relationship:
+      type: many-to-many
+      singularName: multipleSearchItem
+      aggregateName: FixtureLargeCatalogItem
+      modulePath: fixture/large-catalog-item
+      avoidConstraint: true
+      pivot:
+        boundedContextName: fixture
+        moduleName: relation-host-dialog-multiple-search-item
+        moduleNames: relation-host-dialog-multiple-search-items
+        aggregateName: FixtureRelationHostDialogMultipleSearchItem
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: relationHostDialogId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureRelationHostDialog
+              modulePath: fixture/relation-host-dialog
+              field: relationHostDialog
+              avoidConstraint: true
+          - name: multipleSearchItemId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureLargeCatalogItem
+              modulePath: fixture/large-catalog-item
+              field: multipleSearchItem
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - create
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - findById
+          - get
+          - getRaw
+          - max
+          - min
+          - paginate
+          - sum
+          - update
+          - updateAndIncrement
+          - updateById
+          - upsert
+    description: |
+      Many-to-many to the large catalog rendered with the multiple-search-select widget.
+  - name: asyncMultipleItems
+    type: relationship
+    nullable: true
+    widget:
+      type: async-multiple-search-select
+      detailSort: 7
+    relationship:
+      type: many-to-many
+      singularName: asyncMultipleItem
+      aggregateName: FixtureLargeCatalogItem
+      modulePath: fixture/large-catalog-item
+      avoidConstraint: true
+      pivot:
+        boundedContextName: fixture
+        moduleName: relation-host-dialog-async-multiple-item
+        moduleNames: relation-host-dialog-async-multiple-items
+        aggregateName: FixtureRelationHostDialogAsyncMultipleItem
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: relationHostDialogId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureRelationHostDialog
+              modulePath: fixture/relation-host-dialog
+              field: relationHostDialog
+              avoidConstraint: true
+          - name: asyncMultipleItemId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: FixtureLargeCatalogItem
+              modulePath: fixture/large-catalog-item
+              field: asyncMultipleItem
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - create
+          - createBatch
+          - delete
+          - deleteById
+          - find
+          - findById
+          - get
+          - getRaw
+          - max
+          - min
+          - paginate
+          - sum
+          - update
+          - updateAndIncrement
+          - updateById
+          - upsert
+    description: |
+      Many-to-many to the large catalog rendered with the async-multiple-search-select widget.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Creation timestamp, set on insertion.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Last update timestamp.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active record. When set, the record is excluded
+      from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - getRaw
+  - upsert
