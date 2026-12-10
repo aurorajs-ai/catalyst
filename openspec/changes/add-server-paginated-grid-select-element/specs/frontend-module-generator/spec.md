@@ -131,6 +131,125 @@ When a property's target label holds relation paths and its widget labels a sele
 - **WHEN** no relational property of the module qualifies
 - **THEN** the resolvers file and the list component are byte-identical to the pre-change output
 
+### Requirement: Form template extends conditional imports for relational types
+
+The form component template's conditional imports SHALL recognize each
+relational `widget.type` and import only the dependencies that are
+actually used:
+
+- `select` or `multiple-select` present → import `HlmSelectImports` from
+  `@spartan-ng/helm/select` AND `BrnSelectImports` from `@spartan-ng/brain/select`.
+- `async-search-select` present → import the
+  `AsyncSelectSearchComponent` (or its public name) from `@aurora`.
+- `grid-select-element` present → import `GridSelectElement` and
+  `expandDisplayFieldTemplate`, and the types `DataTableData` and `ServerTableState`,
+  from `@aurora`: the form declares the picker inputs and output of each such property.
+
+For `grid-select-multiple-elements`, the form template SHALL NOT import `GridSelectMultipleElementsComponent` or `ManagerLoadingState`, and SHALL NOT import `DataTableData` or `ServerTableState` on its behalf: that widget renders in the detail shell, which owns these imports. Only a `grid-select-element` property brings `DataTableData` and `ServerTableState` into the form.
+
+A module without any relational `widget.type` SHALL NOT import any of
+these symbols (zero regression for non-relational modules; pivot tables stay
+import-clean).
+
+#### Scenario: select-only module imports only select primitives
+
+- **WHEN** a module has one FK with `widget.type: 'select'` and no other relational types
+- **THEN** the emitted form imports `HlmSelectImports` and `BrnSelectImports` but does NOT import the SPEC-06 components
+
+#### Scenario: pivot module imports no relational dependencies
+
+- **WHEN** a pivot aggregate has only `id` PKs and FKs without `widget`
+- **THEN** the emitted form imports NO Spartan select primitives and NO SPEC-06 components
+
+#### Scenario: grid-multi-only aggregate does not import the manager component
+
+- **WHEN** an aggregate has a grid-multi widget but no other relational types that demand the manager component (i.e., the form only sees the m2m field but the widget renders elsewhere)
+- **THEN** the emitted form does NOT import `GridSelectMultipleElementsComponent`, `DataTableData`, `ManagerLoadingState`, or `ServerTableState`
+- **AND** the detail shell imports `GridSelectMultipleElementsComponent` and the type aliases instead
+
+#### Scenario: grid-select-element module imports the picker contract
+
+- **WHEN** a module has one many-to-one property with `widget.type: 'grid-select-element'`
+- **THEN** the emitted form imports `GridSelectElement`, `expandDisplayFieldTemplate`, `type DataTableData` and `type ServerTableState` from `@aurora`
+- **AND** it lists `GridSelectElement` in the component `imports`
+
+### Requirement: Centralized field-label partial for all form widgets
+
+The generator SHALL emit form labels through a single reusable Eta partial at `src/templates/codegen/partials/form/field-label.eta`. Every field partial under `src/templates/codegen/partials/fields/` (except `boolean-field.eta`) and every active relationship partial under `src/templates/codegen/partials/relationships/` SHALL delegate label emission to this partial.
+
+The partial SHALL accept the same `it` context object that the host partial receives (carrying `it.property`, `it.propCamel`, `it.propLabel`, and `it.colSpan` or equivalent), and SHALL emit the opening `<label hlmLabel for="...">...</label>` block ready to be placed before the field control.
+
+Aurora wrapper relationship partials (`search-select.eta`, `multiple-search-select.eta`, `async-search-select.eta`, `async-multiple-search-select.eta`, `grid-select-element.eta`) SHALL wrap their wrapper element inside `<hlm-field>` and emit the centralized label partial BEFORE the wrapper element, replacing the previous "placeholder doubles as label" pattern. The wrapper's `[placeholder]` SHALL be set to a generic localized string (e.g. `t('Select')`) — no longer the field name — because the `<label>` above conveys the field identity.
+
+#### Scenario: Field partial delegates to the centralized partial
+
+- **WHEN** the generator renders `varchar-field.eta` (or any other non-boolean field partial)
+- **THEN** the partial SHALL include `partials/form/field-label.eta` with the current `it` context
+- **AND** the partial SHALL NOT emit its own inline `<label hlmLabel>` block
+
+#### Scenario: Aurora wrapper relationship partial wraps the wrapper in <hlm-field>
+
+- **WHEN** the generator renders `search-select.eta` (or any other Aurora wrapper relationship partial)
+- **THEN** the emitted output SHALL begin with `<hlm-field class="<colSpan>">` and end with `</hlm-field>`
+- **AND** the centralized label partial SHALL appear inside `<hlm-field>` and BEFORE the wrapper element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<au-grid-select-element>`)
+- **AND** the wrapper's `[placeholder]` SHALL bind to a generic localized string (NOT the field name)
+
+#### Scenario: Boolean field is exempt from delegation
+
+- **WHEN** the generator renders `boolean-field.eta`
+- **THEN** the partial MAY keep its existing inline `<label>` that wraps the `<hlm-switch>` element
+- **AND** the partial SHALL NOT receive a required marker, consistent with the validator-emission rule that skips `Validators.required` for boolean properties
+
+### Requirement: ARIA semantics for required form controls
+
+For each form field whose property satisfies `property.nullable === false && property.type !== 'boolean' && !property.readonly`, the generator SHALL emit the attribute `aria-required="true"` on the underlying form control.
+
+The control receiving the attribute SHALL be:
+
+- the native `<input>` or `<textarea>` for `varchar-field`, `text-field`, `number-field`, `password-field`;
+- the date-picker element for `date-field`;
+- the datetime-picker element for `datetime-field`;
+- the `<hlm-select-trigger>` element for single-value `enum-field` and the relationship `select` partial;
+- the `<hlm-select-trigger>` inside `<hlm-select-multiple>` for multi-value `enum-field` and the relationship `multiple-select` partial;
+- the Aurora wrapper host element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<au-grid-select-element>`) for the corresponding relationship partials.
+
+The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and SHALL NOT be emitted for a property declaring `readonly: true` (which, per `readonly-property-semantics`, is not rendered at all and carries no validators).
+
+#### Scenario: Required text input declares ARIA semantics
+
+- **WHEN** the generator renders a `varchar-field.eta` for a property with `nullable: false`
+- **THEN** the emitted `<input>` element SHALL carry `aria-required="true"`
+
+#### Scenario: Required datetime field declares ARIA semantics
+
+- **WHEN** the generator renders a `datetime-field.eta` for a property with `nullable: false`
+- **THEN** the emitted datetime-picker control SHALL carry `aria-required="true"`
+
+#### Scenario: Required select declares ARIA semantics on the trigger
+
+- **WHEN** the generator renders a relationship `select.eta` partial for a property with `nullable: false`
+- **THEN** the emitted `<hlm-select-trigger>` element SHALL carry `aria-required="true"`
+
+#### Scenario: Required Aurora wrapper declares ARIA semantics on the host
+
+- **WHEN** the generator renders `search-select.eta` for a property with `nullable: false`
+- **THEN** the emitted `<au-search-select>` host element SHALL carry `aria-required="true"`
+
+#### Scenario: Optional field omits the ARIA attribute
+
+- **WHEN** the generator renders a field whose property has `nullable: true`
+- **THEN** the emitted control SHALL NOT carry `aria-required="true"`
+
+#### Scenario: Boolean field omits the ARIA attribute
+
+- **WHEN** the generator renders `boolean-field.eta` regardless of the `nullable` value
+- **THEN** the emitted `<hlm-switch>` element SHALL NOT carry `aria-required="true"`
+
+#### Scenario: Readonly field omits the ARIA attribute
+
+- **WHEN** the `enum-field.eta` partial is rendered for a property with `nullable: false` and `readonly: true`
+- **THEN** the emitted output SHALL NOT carry `aria-required="true"`
+
 ## ADDED Requirements
 
 ### Requirement: The `grid-select-element.eta` partial emits the server-paginated picker

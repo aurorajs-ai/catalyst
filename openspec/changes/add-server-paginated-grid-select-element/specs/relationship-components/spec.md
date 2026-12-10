@@ -187,3 +187,9 @@ The component SHALL label the selected value with `displayWith` applied to the e
 
 - **WHEN** `showClear` is true and either `disabled` is true or `value` is null
 - **THEN** the trigger renders no clear button
+
+## REMOVED Requirements
+
+### Requirement: Zero impact on existing frontend code
+**Reason**: It described the first delivery of these components, when no generated output consumed them. The generator now emits `au-grid-select-element`, `au-grid-pick-dialog` and the other relationship components, and this change adds tests beyond `grid-select-element.component.spec.ts` (`grid-select-element.host.spec.ts`, the cross-page footer tests of `table-pagination`).
+**Migration**: None. The requirements of this capability and of `frontend-module-generator` describe how the generated output consumes each component.
