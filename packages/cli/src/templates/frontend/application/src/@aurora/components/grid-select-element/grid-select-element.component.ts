@@ -44,8 +44,7 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
   template: `
     <button
       type="button"
-      class="w-full justify-between font-normal data-[clearable=true]:pr-10"
-      [attr.data-clearable]="canClear()"
+      class="w-full justify-start pr-10 font-normal"
       [id]="triggerId()"
       [disabled]="disabled()"
       data-slot="grid-select-trigger"
@@ -54,12 +53,12 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
       (click)="open.set(true)"
     >
       <span class="truncate">{{ triggerLabel() }}</span>
-      <!-- The clear button takes the chevron's place, as in the Spartan combobox; showing both
-           makes them overlap. -->
+      <!-- Chevron and clear button share one fixed slot at the end, as in the Spartan combobox:
+           the swap is instant because the trigger box never changes (hlmBtn is transition-all). -->
       @if (!canClear()) {
         <ng-icon
           name="lucideChevronDown"
-          class="text-muted-foreground ml-2 text-[length:--spacing(4)]"
+          class="text-muted-foreground absolute top-1/2 right-3.5 -translate-y-1/2 text-[length:--spacing(4)]"
         />
       }
     </button>

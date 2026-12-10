@@ -254,6 +254,27 @@ describe('GridSelectElement', () => {
       expect(chevron()).not.toBeNull();
     });
 
+    it('keeps the trigger box unchanged when the clear button comes and goes', () => {
+      // hlmBtn animates every property (transition-all): any styling hook that changes with the
+      // clear button animates the trigger, so the swap must not touch the trigger at all.
+      const triggerAttributes = (): string[] => {
+        const trigger: HTMLElement = fixture.nativeElement.querySelector(
+          'button[data-slot="grid-select-trigger"]',
+        );
+        return trigger.getAttributeNames().map((name) => `${name}=${trigger.getAttribute(name)}`);
+      };
+      componentRef.setInput('showClear', true);
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      componentRef.setInput('value', 'p1');
+      fixture.detectChanges();
+      const clearable = triggerAttributes();
+
+      clearButton()?.click();
+      fixture.detectChanges();
+
+      expect(triggerAttributes()).toEqual(clearable);
+    });
+
     it('renders no clear button without showClear', () => {
       componentRef.setInput('value', 'p1');
       componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
