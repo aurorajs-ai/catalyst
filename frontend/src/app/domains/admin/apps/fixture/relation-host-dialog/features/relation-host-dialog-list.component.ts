@@ -25,12 +25,14 @@ import {
   useAggregateShell,
   useAsyncSearchList,
   useBreadcrumbs,
+  useGraphqlList,
   usePaginatedDataTable,
   useRelationFilterSource,
   useUrlWorkingState,
   type DataTableColumnDef,
   type DataTableData,
   type ResolvedWorkingState,
+  type ServerTableState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -185,7 +187,8 @@ import { RelationHostDialogListActionsCell } from './relation-host-dialog-list-a
             [searchItemOptions]="searchItemOptions()"
             [asyncItemOptions]="asyncItem.options()"
             [asyncItemLoading]="asyncItem.loading()"
-            [gridItemOptions]="gridItemOptions()"
+            [gridItemData]="gridItemPicker.table.data()"
+            [gridItemLoading]="gridItemPicker.table.loading()"
             [gridItemColumns]="gridItemColumns"
             [multipleSelectItemOptions]="multipleSelectItemOptions()"
             [multipleSearchItemOptions]="multipleSearchItemOptions()"
@@ -193,6 +196,7 @@ import { RelationHostDialogListActionsCell } from './relation-host-dialog-list-a
             [asyncMultipleItemLoading]="asyncMultipleItem.loading()"
             (asyncItemSearch)="asyncItem.onSearch($event)"
             (asyncItemLoadMore)="asyncItem.onLoadMore()"
+            (gridItemStateChange)="gridItemPicker.setState($event)"
             (asyncMultipleItemSearch)="asyncMultipleItem.onSearch($event)"
             (asyncMultipleItemLoadMore)="asyncMultipleItem.onLoadMore()"
             (save)="onDialogSave($event)"
@@ -275,7 +279,6 @@ export default class RelationHostDialogListComponent {
         selectItemOptions: FixtureSmallCatalogItem[];
         searchItemOptions: FixtureLargeCatalogItem[];
         asyncItemOptions: FixtureLargeCatalogItem[];
-        gridItemOptions: FixtureLargeCatalogItem[];
         multipleSelectItemOptions: FixtureSmallCatalogItem[];
         multipleSearchItemOptions: FixtureLargeCatalogItem[];
         asyncMultipleItemOptions: FixtureLargeCatalogItem[];
@@ -298,11 +301,28 @@ export default class RelationHostDialogListComponent {
     ),
     initial: this.dataResolved?.asyncItemOptions ?? [],
   });
-  readonly gridItemOptions = signal<FixtureLargeCatalogItem[]>(
-    this.dataResolved?.gridItemOptions ?? [],
-  );
   readonly gridItemColumns: DataTableColumnDef<FixtureLargeCatalogItem>[] =
     getLargeCatalogItemStandaloneColumns({ translator: this.transloco });
+  private readonly gridItemList = useGraphqlList<FixtureLargeCatalogItem>(
+    LARGE_CATALOG_ITEM_LIST_CONFIG,
+  );
+  private readonly gridItemTable = usePaginatedDataTable<FixtureLargeCatalogItem>({
+    paginate: (input) => this.gridItemList.paginate(input),
+    columns: this.gridItemColumns,
+    searchableColumnIds: getSearchableColumnIds(this.gridItemColumns),
+    relations: () => getRelationsNode(this.gridItemColumns),
+  });
+  protected readonly gridItemPicker = {
+    table: this.gridItemTable,
+    /* Sets the atoms directly: the dialog already sends the page it wants, and set() fires no
+       TanStack callback, so the single refetch below is the only request. */
+    setState: (state: ServerTableState): void => {
+      this.gridItemTable.sort.set(state.sorting);
+      this.gridItemTable.pagination.set(state.pagination);
+      this.gridItemTable.search.set(state.search);
+      void this.gridItemTable.refetch();
+    },
+  };
   readonly multipleSelectItemOptions = signal<FixtureSmallCatalogItem[]>(
     this.dataResolved?.multipleSelectItemOptions ?? [],
   );

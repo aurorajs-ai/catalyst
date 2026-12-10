@@ -201,7 +201,6 @@ export default class RelationHostViewListComponent {
         selectItemOptions: FixtureSmallCatalogItem[];
         searchItemOptions: FixtureLargeCatalogItem[];
         asyncItemOptions: FixtureLargeCatalogItem[];
-        gridItemOptions: FixtureLargeCatalogItem[];
         multipleSelectItemOptions: FixtureSmallCatalogItem[];
         multipleSearchItemOptions: FixtureLargeCatalogItem[];
         asyncMultipleItemOptions: FixtureLargeCatalogItem[];

@@ -1,0 +1,43 @@
+boundedContextName: iam
+moduleName: picker-view
+moduleNames: picker-views
+aggregateName: IamPickerView
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Server-paginated grid-select-element picker in a detailMode view consumer: `permissionId` is
+# nullable over a flat target label, `targetId` is required over a target whose label reads the
+# relation path `tenant.name` (iam/dotted-target).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: grid-select-element
+  - name: targetId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamDottedTarget
+      avoidConstraint: false
+      field: target
+      modulePath: iam/dotted-target
+    widget:
+      type: grid-select-element

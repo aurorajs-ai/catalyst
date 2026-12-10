@@ -146,13 +146,14 @@
       // grid-select-multiple-elements is filtered out upstream — renders in
       // the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString,
       // Resolved through the same cross-schema helper select.eta/multiple-select.eta
       // use, so the trigger's itemToString matches the option list they render.
       // Falls back to the default when the relationship carries no modulePath (a
       // synthetic/test property, or a not-yet-resolved cross-BC relation).
-      displayFieldTemplate: needsItemToString && p.relationship?.modulePath
+      displayFieldTemplate: (needsItemToString || p.widget.type === it.widgetType.GRID_SELECT_ELEMENT) && p.relationship?.modulePath
         ? it.crossSchema.getTargetDisplayFieldTemplate(p.relationship.modulePath)
         : '{name}',
     };
@@ -320,7 +321,7 @@
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
-  if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasGridSelectElementField) auroraImports.push('GridSelectElement', 'expandDisplayFieldTemplate', 'type DataTableData', 'type ServerTableState');
   if (hasAssistant) auroraImports.push('AssistedFormService');
   if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
@@ -494,12 +495,17 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% if (hasAnyRelationalField) { -%>
 <% for (const meta of relMeta) { -%>
+<% if (meta.isPicker) { -%>
+  readonly <%= meta.relSingular %>Data = input<DataTableData<<%= meta.targetAggregate %>>>({ count: 0, total: 0, rows: [] });
+  readonly <%= meta.relSingular %>Loading = input<boolean>(false);
+  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
+  readonly <%= meta.relSingular %>StateChange = output<ServerTableState>();
+  protected readonly <%= meta.relSingular %>DisplayWith = (entity: <%= meta.targetAggregate %>): string => expandDisplayFieldTemplate('<%= meta.displayFieldTemplate %>', entity);
+<% } else { -%>
   readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsOnSearch) { -%>
   readonly <%= meta.relSingular %>Loading = input<boolean>(false);
 <% } -%>
-<% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
 <% } -%>
 <% } -%>
 <% if (hasSelectField) { -%>

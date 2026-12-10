@@ -33,27 +33,27 @@ Runners (design D9): frontend `pnpm --filter aurora-front test --include='src/@a
 
 ## 5. Generator: partial and form contract
 
-- [ ] 5.1 RED: new `grid-select-element-picker.test.ts` — the partial renders `<au-grid-select-element>` with `[formField]`, `[data]`, `[loading]`, `[columns]`, `[selected]="initial()?.<rel>"`, `[displayWith]`, `(stateChange)`, and no `[options]`; the form and the form-embed declare `<rel>Data`, `<rel>Loading`, `<rel>Columns`, `<rel>StateChange`, `<rel>DisplayWith` (expanding the target `displayField`, e.g. `'{code} - {name}'` of `iam/permission`) and no `<rel>Options`; update `required-marker.test.ts:290` to the `au-` element
-- [ ] 5.2 GREEN: change `partials/relationships/grid-select-element.eta` (Eta rules: no quotes in `//` comments, no backticks in output), `__module_name__-form.component.ts.eta` and `__module_name__-form-embed.component.ts.eta` (inputs, output, `expandDisplayFieldTemplate` import, `DataTableData`/`ServerTableState` type imports gated on the widget); verify 5.1 passes
+- [x] 5.1 RED: new `grid-select-element-picker.test.ts` — the partial renders `<au-grid-select-element>` with `[formField]`, `[data]`, `[loading]`, `[columns]`, `[selected]="initial()?.<rel>"`, `[displayWith]`, `(stateChange)`, and no `[options]`; the form and the form-embed declare `<rel>Data`, `<rel>Loading`, `<rel>Columns`, `<rel>StateChange`, `<rel>DisplayWith` (expanding the target `displayField`, e.g. `'{code} - {name}'` of `iam/permission`) and no `<rel>Options`; update `required-marker.test.ts:290` to the `au-` element
+- [x] 5.2 GREEN: change `partials/relationships/grid-select-element.eta` (Eta rules: no quotes in `//` comments, no backticks in output), `__module_name__-form.component.ts.eta` and `__module_name__-form-embed.component.ts.eta` (inputs, output, `expandDisplayFieldTemplate` import, `DataTableData`/`ServerTableState` type imports gated on the widget); verify 5.1 passes
 
-- [ ] 5.3 RED then GREEN: the partial emits the `showClear` attribute when the property does not declare `nullable: false`, and none when it does (AC #9, design D11)
+- [x] 5.3 RED then GREEN: the partial emits the `showClear` attribute when the property does not declare `nullable: false`, and none when it does (AC #9, design D11)
 
 ## 6. Generator: view-mode host
 
-- [ ] 6.1 RED: tests over a view-mode consumer fixture — the detail shell declares the `<rel>List`/`<rel>Picker` bundle over `<TARGET>_LIST_CONFIG` and `get<Target>StandaloneColumns`, `searchableColumnIds` from those columns, merged `relations` (columns + display-field relations), `setState` setting sort, pagination and search only, no `<rel>Options` signal; `view-frame.eta` and `view-frame-tabbed.eta` bind the four members; the rendered shell type-checks with `test/helpers/typecheck-rendered-frontend.ts`
-- [ ] 6.2 GREEN: change `__module_name__-detail.component.ts.eta`, `partials/form/view-frame.eta`, `partials/form/view-frame-tabbed.eta` (design D3, D7); verify 6.1 passes
+- [x] 6.1 RED: tests over a view-mode consumer fixture — the detail shell declares the `<rel>List`/`<rel>Picker` bundle over `<TARGET>_LIST_CONFIG` and `get<Target>StandaloneColumns`, `searchableColumnIds` from those columns, merged `relations` (columns + display-field relations), `setState` setting sort, pagination and search only, no `<rel>Options` signal; `view-frame.eta` and `view-frame-tabbed.eta` bind the four members; the rendered shell type-checks with `test/helpers/typecheck-rendered-frontend.ts`
+- [x] 6.2 GREEN: change `__module_name__-detail.component.ts.eta`, `partials/form/view-frame.eta`, `partials/form/view-frame-tabbed.eta` (design D3, D7); verify 6.1 passes
 
 ## 7. Generator: dialog-mode host (standalone and embed)
 
-- [ ] 7.1 RED: tests over a dialog + `embedSupport` consumer fixture — the list component declares the same bundle, `dialog-frame.eta` binds it in the standalone and the embed branches, the embed `ngOnInit` issues no option query for the widget, `dataResolved` holds no `<rel>Options` for it, and the embed parent FK keeps its exclusion; rendered list type-checks
-- [ ] 7.2 GREEN: change `__module_name__-list.component.ts.eta` and `partials/form/dialog-frame.eta`; verify 7.1 passes and `embed-relation-options.test.ts`, `list-resolver-options-dialog-gate.test.ts`, `dialog-m2m-widgets.test.ts` stay green
+- [x] 7.1 RED: tests over a dialog + `embedSupport` consumer fixture — the list component declares the same bundle, `dialog-frame.eta` binds it in the standalone and the embed branches, the embed `ngOnInit` issues no option query for the widget, `dataResolved` holds no `<rel>Options` for it, and the embed parent FK keeps its exclusion; rendered list type-checks
+- [x] 7.2 GREEN: change `__module_name__-list.component.ts.eta` and `partials/form/dialog-frame.eta`; verify 7.1 passes and `embed-relation-options.test.ts`, `list-resolver-options-dialog-gate.test.ts`, `dialog-m2m-widgets.test.ts` stay green
 
 ## 8. Generator: resolvers and linked labels
 
-- [ ] 8.1 RED: tests — the detail and list resolvers emit no option loader for the widget (P5); with a relation-path target (`dotted-target` fixture) `with<Mod>LinkedLabels` reloads the widget's to-one value through `queryPaginate` with `limit` equal to the id count; in dialog mode the edit reload keys include the widget's key; with a flat target no reload is emitted
-- [ ] 8.2 GREEN: add `WidgetType.GRID_SELECT_ELEMENT` to the to-one branch of `getLinkedLabelRelations` (`cross-schema-resolver.ts:270-283`), exclude the widget from the resolver option pre-load and route its reload through the `queryPaginate` branch (`__module_name__.resolvers.ts.eta`), include it in `dialogLinkedLabelKeys` (`__module_name__-list.component.ts.eta:128-139`); verify 8.1 passes, `display-field-relation-paths.test.ts`, `async-select-linked-seed.test.ts` and `m2m-gsme-gate.test.ts` stay green, then the full `pnpm cli:test` is green
+- [x] 8.1 RED: tests — the detail and list resolvers emit no option loader for the widget (P5); with a relation-path target (`dotted-target` fixture) `with<Mod>LinkedLabels` reloads the widget's to-one value through `queryPaginate` with `limit` equal to the id count; in dialog mode the edit reload keys include the widget's key; with a flat target no reload is emitted
+- [x] 8.2 GREEN: add `WidgetType.GRID_SELECT_ELEMENT` to the to-one branch of `getLinkedLabelRelations` (`cross-schema-resolver.ts:270-283`), exclude the widget from the resolver option pre-load and route its reload through the `queryPaginate` branch (`__module_name__.resolvers.ts.eta`), include it in `dialogLinkedLabelKeys` (`__module_name__-list.component.ts.eta:128-139`); verify 8.1 passes, `display-field-relation-paths.test.ts`, `async-select-linked-seed.test.ts` and `m2m-gsme-gate.test.ts` stay green, then the full `pnpm cli:test` is green
 
-- [ ] 8.3 Build the CLI and regenerate `fixture/relation-host-view` and `fixture/relation-host-dialog` with `--force --no-review`; reconcile each `.origin` with the `catalyst-cli` skill; verify their forms bind `<au-grid-select-element>` with `showClear` and the frontend build type-checks them (design P9)
+- [x] 8.3 Build the CLI and regenerate `fixture/relation-host-view` and `fixture/relation-host-dialog` with `--force --no-review`; reconcile each `.origin` with the `catalyst-cli` skill; verify their forms bind `<au-grid-select-element>` with `showClear` and the frontend build type-checks them (design P9)
 
 ## 9. Documentation
 
