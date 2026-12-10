@@ -59,7 +59,9 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
     <!-- End slot copied from the Spartan combobox addon (inline-end): a flex box centers the icon,
          never a translate, because hlmBtn's active state rewrites the translate and transition-all
          animates the jump. Chevron and clear button swap inside it, so the trigger never changes. -->
-    <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1">
+    <div
+      class="text-muted-foreground pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1"
+    >
       @if (canClear()) {
         <button
           class="pointer-events-auto"
