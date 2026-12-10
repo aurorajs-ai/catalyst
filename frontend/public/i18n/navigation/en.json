@@ -174,5 +174,9 @@
   "ThemeLight": "Light",
   "ThemeDark": "Dark",
   "ThemeSystem": "System",
-  "TableViews": "Table views"
+  "TableViews": "Table views",
+  "SmallCatalogItems": "Small catalog items",
+  "LargeCatalogItems": "Large catalog items",
+  "RelationHostViews": "Relation hosts (view)",
+  "RelationHostDialogs": "Relation hosts (dialog)"
 }
