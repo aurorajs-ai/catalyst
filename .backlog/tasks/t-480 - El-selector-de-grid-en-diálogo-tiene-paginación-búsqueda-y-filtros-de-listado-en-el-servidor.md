@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-10T09:46:02Z'
+updated_date: '2026-12-10T11:03:14Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -65,3 +65,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-10T11:03:14Z
+
+---
+
+Pausada hasta que T-482 (catálogo de widgets de relación en fixture) esté fusionada: el propietario quiere ejemplos reales antes de implementar. Dependencia anotada como comentario porque T-480 está In Progress y sus dependencias están congeladas.
+
+---
+<!-- COMMENTS:END -->
