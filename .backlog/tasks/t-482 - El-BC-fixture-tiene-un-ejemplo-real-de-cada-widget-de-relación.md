@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T11:03:01Z'
-updated_date: '2026-12-10T11:06:31Z'
+updated_date: '2026-12-10T15:45:39Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -48,7 +48,7 @@ Files to touch:
 - [ ] #2 catalyst generate produce el código de esos módulos sin edición a mano, y el backend y el frontend compilan
 - [ ] #3 La migración de las tablas nuevas (y pivotes de muchos-a-muchos) está generada con db:generate
 - [ ] #4 Hay datos suficientes para ver cada widget en el navegador, incluidos los asíncronos y el diálogo de grid paginado
-- [ ] #5 Cada widget se abre y guarda en el navegador; lo que falla queda anotado en la tarea
+- [x] #5 Cada widget se abre y guarda en el navegador; lo que falla queda anotado en la tarea
 - [ ] #6 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #7 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
@@ -60,3 +60,25 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Recorrido en el navegador (2026-12-10, supervisado por el propietario)
+
+App del worktree (front :4274, back :9154). Registros de demo: `DEMO-VIEW-1`, `DEMO-DIALOG-1`, `DEMO-PARENT-1` con hijo `DEMO-CHILD-1`.
+
+Funcionan: select, multiple-select, search-select, multiple-search-select, async-multiple-search-select, la tarjeta GSME (vincular entre páginas, búsqueda en servidor, desvincular), el modo diálogo (apilado correcto, sin fallos propios) y grid-elements-manager (crear hijo desde la tarjeta).
+
+Fallos y destino:
+- grid-select-element: 10 de 600 filas, sin paginación, la búsqueda no hace nada, muestra el UUID en el formulario, «Filter…» en inglés → T-480.
+- async-search-select: la opción elegida desde una búsqueda vuelve a «Seleccionar» y no se guarda (view y dialog) → T-484.
+- Selectores de valor único sin opción de vaciar con `nullable: true` → T-480 #9 (grid-select-element) y T-483 (select, search-select, async-search-select).
+- Cabeceras del listado: claves repetidas con varias FK al mismo destino y texto cortado sin tooltip → T-485.
+- Diálogo de candidatos (au-grid-pick-dialog): el pie cuenta solo la página actual; «Cancel», «Add selected», «Filter…» sin traducir → T-480 #10.
+- Cabecera `fixture.custom-field-child.CustomFieldParent` sin traducir en grid-elements-manager → T-485 #8. La columna del padre, redundante dentro de la tarjeta, se descarta sin tarea (la declara el listado del hijo).
+- Breadcrumb del módulo hijo en la edición del padre con tarjeta grid-elements-manager → T-486.
+- Código salía el último en el formulario: el YAML de T-482 declaraba `detailSort` en las relaciones y no en `code`. Corregido aquí (`detailSort: 0` en los dos anfitriones), regenerado y comprobado en el navegador.
+
+Pendiente para el criterio #2: `relation-host-view.columns.ts` y `relation-host-dialog.columns.ts` llevan las claves de cabecera corregidas a mano (al regenerar se rechazó su `.origin`). El arreglo en origen es T-485.
+<!-- SECTION:NOTES:END -->
