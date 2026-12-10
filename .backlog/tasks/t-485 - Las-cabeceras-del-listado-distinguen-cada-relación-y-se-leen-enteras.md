@@ -4,6 +4,7 @@ title: Las cabeceras del listado distinguen cada relación y se leen enteras
 status: To Do
 assignee: []
 created_date: '2026-12-10T14:41:02Z'
+updated_date: '2026-12-10T15:38:32Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,6 +52,7 @@ Files to touch:
 - [ ] #5 Comprobado en el navegador: el listado de relation-host-view muestra una cabecera distinta por relación y el texto completo de las cortadas
 - [ ] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #8 En grid-elements-manager, la cabecera de la relación de custom-field-child con su padre sale traducida sin editar el JSON de i18n a mano
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,3 +62,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-10T15:38:32Z
+
+---
+
+Ampliada por decisión del propietario en sesión (2026-12-10) con el fallo 6 del recorrido de T-482. Medido: custom-field-child.columns.ts:33 busca la clave fixture.custom-field-child.CustomFieldParent (nombre del módulo destino), pero frontend/public/i18n/fixture/es.json solo tiene custom-field-child.ParentId (nombre del campo). La plantilla de columnas forma la clave con el destino y la de i18n con el campo; por eso la cabecera sale sin traducir en la tarjeta grid-elements-manager de la edición de custom-field-parent. Misma causa que el fallo 1 de esta tarea: el arreglo de la clave por campo lo resuelve.
+
+---
+<!-- COMMENTS:END -->
