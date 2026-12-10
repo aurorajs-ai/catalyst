@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-10T12:23:19Z'
+updated_date: '2026-12-10T14:59:04Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -57,6 +57,7 @@ Files to touch:
 - [ ] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #9 Si el campo es nullable: true, grid-select-element permite vaciar el valor y el formulario envía null, con test; si es nullable: false, no aparece la opción
+- [ ] #10 El pie de au-grid-pick-dialog cuenta las filas seleccionadas en todas las páginas, igual que el botón, con test; «Cancel», «Add selected» y «Filter…» salen traducidos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -83,6 +84,14 @@ created: 2026-12-10T12:23:19Z
 ---
 
 Decisión del propietario (2026-12-10, recorrido de T-482): T-480 incluye vaciar grid-select-element cuando el YAML declara nullable: true. Medido: ningún selector de valor único generado permite volver a null; search-select tiene showClear desactivado y el generador nunca lo activa (search-select.component.ts:70-71). El resto de selectores se clasifica aparte. Pendiente de reflejar en proposal, spec, design y tasks del change al reanudar.
+
+---
+
+created: 2026-12-10T14:59:04Z
+
+---
+
+Criterio #10 añadido por decisión del propietario en sesión (2026-12-10). Evidencia del recorrido de T-482, diálogo de candidatos de grid-select-multiple-elements en relation-host-view: con LARGE-0599 marcada en la página 1 y LARGE-0588 en la página 2, el botón decía «Add selected (2)» y el pie «1 de 600 fila(s) seleccionada(s)»; el pie solo cuenta la página actual. «Cancel», «Add selected» y «Filter…» aparecen en inglés con la interfaz en español. Va en T-480 porque el enfoque A ya reescribe au-grid-pick-dialog; una tarea aparte tocaría los mismos ficheros a la vez. Amplía el criterio #5: el diálogo se adapta también en estos dos puntos, que GSME hereda.
 
 ---
 <!-- COMMENTS:END -->
