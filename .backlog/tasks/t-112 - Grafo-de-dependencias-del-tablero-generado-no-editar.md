@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-10T14:13:41Z'
+updated_date: '2026-12-10T14:53:09Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -52,4 +52,5 @@ EN ESPERA
   T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
   T-483 [To Do] - Los selectores de valor único se pueden vaciar cuando el campo es nullable  espera a: T-482
   T-484 [To Do] - async-search-select conserva la opción elegida desde una búsqueda  espera a: T-482
+  T-485 [To Do] - Las cabeceras del listado distinguen cada relación y se leen enteras  espera a: T-482
 <!-- SECTION:DESCRIPTION:END -->
