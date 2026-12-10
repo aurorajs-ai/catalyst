@@ -174,5 +174,9 @@
   "ThemeLight": "Claro",
   "ThemeDark": "Oscuro",
   "ThemeSystem": "Sistema",
-  "TableViews": "Vistas de tabla"
+  "TableViews": "Vistas de tabla",
+  "SmallCatalogItems": "Catálogo pequeño",
+  "LargeCatalogItems": "Catálogo grande",
+  "RelationHostViews": "Anfitriones de relación (vista)",
+  "RelationHostDialogs": "Anfitriones de relación (diálogo)"
 }

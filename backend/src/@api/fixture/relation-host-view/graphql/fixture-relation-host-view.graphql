@@ -1,0 +1,171 @@
+# @aurora-catalyst-generated
+# @source blueprint/fixture/relation-host-view.module.yaml
+
+type FixtureRelationHostView {
+  """
+  Unique identifier. UUID v4, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier used for stable ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Free label of the host row.
+  """
+  code: GraphQLString!
+  """
+  Many-to-one to the small catalog rendered with the select widget.
+  """
+  selectItemId: ID
+  selectItem: FixtureSmallCatalogItem
+  """
+  Many-to-one to the large catalog rendered with the search-select widget.
+  """
+  searchItemId: ID
+  searchItem: FixtureLargeCatalogItem
+  """
+  Many-to-one to the large catalog rendered with the async-search-select widget.
+  """
+  asyncItemId: ID
+  asyncItem: FixtureLargeCatalogItem
+  """
+  Many-to-one to the large catalog rendered with the grid-select-element widget.
+  """
+  gridItemId: ID
+  gridItem: FixtureLargeCatalogItem
+  """
+  Many-to-many to the small catalog rendered with the multiple-select widget.
+  """
+  multipleSelectItems: [FixtureSmallCatalogItem]
+  """
+  Many-to-many to the large catalog rendered with the multiple-search-select widget.
+  """
+  multipleSearchItems: [FixtureLargeCatalogItem]
+  """
+  Many-to-many to the large catalog rendered with the async-multiple-search-select widget.
+  """
+  asyncMultipleItems: [FixtureLargeCatalogItem]
+  """
+  Many-to-many to the large catalog rendered with the grid-select-multiple-elements widget.
+  """
+  gridMultipleItems: [FixtureLargeCatalogItem]
+  """
+  Creation timestamp, set on insertion.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Last update timestamp.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input FixtureCreateRelationHostViewInput {
+  id: ID!
+  code: GraphQLString!
+  selectItemId: ID
+  searchItemId: ID
+  asyncItemId: ID
+  gridItemId: ID
+  multipleSelectItemIds: [ID!]
+  multipleSearchItemIds: [ID!]
+  asyncMultipleItemIds: [ID!]
+  gridMultipleItemIds: [ID!]
+}
+
+input FixtureUpdateRelationHostViewByIdInput {
+  id: ID!
+  code: GraphQLString
+  selectItemId: ID
+  searchItemId: ID
+  asyncItemId: ID
+  gridItemId: ID
+  multipleSelectItemIds: [ID!]
+  multipleSearchItemIds: [ID!]
+  asyncMultipleItemIds: [ID!]
+  gridMultipleItemIds: [ID!]
+}
+
+input FixtureUpdateRelationHostViewsInput {
+  id: ID
+  code: GraphQLString
+  selectItemId: ID
+  searchItemId: ID
+  asyncItemId: ID
+  gridItemId: ID
+  multipleSelectItemIds: [ID!]
+  multipleSearchItemIds: [ID!]
+  asyncMultipleItemIds: [ID!]
+  gridMultipleItemIds: [ID!]
+}
+type Query {
+  fixtureFindRelationHostView(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): FixtureRelationHostView
+
+  fixtureFindRelationHostViewById(id: ID, constraint: QueryStatementInput): FixtureRelationHostView
+
+  fixtureGetRelationHostViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureRelationHostView]!
+
+  fixturePaginateRelationHostViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  fixtureCountRelationHostView(query: QueryStatementInput, constraint: QueryStatementInput): Int
+
+  fixtureSumRelationHostView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  fixtureMaxRelationHostView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  fixtureMinRelationHostView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+}
+
+type Mutation {
+  fixtureCreateRelationHostView(
+    payload: FixtureCreateRelationHostViewInput!
+  ): FixtureRelationHostView
+
+  fixtureCreateRelationHostViews(payload: [FixtureCreateRelationHostViewInput]!): Boolean!
+
+  fixtureUpdateRelationHostViewById(
+    payload: FixtureUpdateRelationHostViewByIdInput!
+    constraint: QueryStatementInput
+  ): FixtureRelationHostView
+
+  fixtureUpdateRelationHostViews(
+    payload: FixtureUpdateRelationHostViewsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureRelationHostView]!
+
+  fixtureDeleteRelationHostViewById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): FixtureRelationHostView
+
+  fixtureDeleteRelationHostViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureRelationHostView]!
+}

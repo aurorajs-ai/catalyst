@@ -1,0 +1,24 @@
+# @aurora-catalyst-generated
+# @source blueprint/fixture/relation-host-view-multiple-select-item.module.yaml
+
+type FixtureRelationHostViewMultipleSelectItem {
+  relationHostViewId: ID!
+  relationHostView: FixtureRelationHostView
+  multipleSelectItemId: ID!
+  multipleSelectItem: FixtureSmallCatalogItem
+}
+
+input FixtureCreateRelationHostViewMultipleSelectItemInput {
+  relationHostViewId: ID!
+  multipleSelectItemId: ID!
+}
+
+input FixtureUpdateRelationHostViewMultipleSelectItemByIdInput {
+  relationHostViewId: ID!
+  multipleSelectItemId: ID!
+}
+
+input FixtureUpdateRelationHostViewMultipleSelectItemsInput {
+  relationHostViewId: ID
+  multipleSelectItemId: ID
+}

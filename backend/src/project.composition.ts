@@ -21,6 +21,17 @@ import {
   FixtureCustomFieldParentFieldSchema,
 } from '@app/fixture/custom-field-parent/domain/index.js';
 import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
+import { FixtureLargeCatalogItemFieldSchema } from '@app/fixture/large-catalog-item/domain/index.js';
+import { FixtureRelationHostDialogAsyncMultipleItemFieldSchema } from '@app/fixture/relation-host-dialog-async-multiple-item/domain/index.js';
+import { FixtureRelationHostDialogMultipleSearchItemFieldSchema } from '@app/fixture/relation-host-dialog-multiple-search-item/domain/index.js';
+import { FixtureRelationHostDialogMultipleSelectItemFieldSchema } from '@app/fixture/relation-host-dialog-multiple-select-item/domain/index.js';
+import { FixtureRelationHostDialogFieldSchema } from '@app/fixture/relation-host-dialog/domain/index.js';
+import { FixtureRelationHostViewAsyncMultipleItemFieldSchema } from '@app/fixture/relation-host-view-async-multiple-item/domain/index.js';
+import { FixtureRelationHostViewGridMultipleItemFieldSchema } from '@app/fixture/relation-host-view-grid-multiple-item/domain/index.js';
+import { FixtureRelationHostViewMultipleSearchItemFieldSchema } from '@app/fixture/relation-host-view-multiple-search-item/domain/index.js';
+import { FixtureRelationHostViewMultipleSelectItemFieldSchema } from '@app/fixture/relation-host-view-multiple-select-item/domain/index.js';
+import { FixtureRelationHostViewFieldSchema } from '@app/fixture/relation-host-view/domain/index.js';
+import { FixtureSmallCatalogItemFieldSchema } from '@app/fixture/small-catalog-item/domain/index.js';
 import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
 import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations.js';
 import { NorthwindShipmentFieldSchema } from '@app/northwind/shipment/domain/index.js';
@@ -74,6 +85,19 @@ export const projectFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureCustomFieldParentCustomFieldValue: FixtureCustomFieldParentCustomFieldValueFieldSchema,
   FixtureStatefulItem: FixtureStatefulItemFieldSchema,
   NorthwindShipment: NorthwindShipmentFieldSchema,
+  FixtureSmallCatalogItem: FixtureSmallCatalogItemFieldSchema,
+  FixtureLargeCatalogItem: FixtureLargeCatalogItemFieldSchema,
+  FixtureRelationHostView: FixtureRelationHostViewFieldSchema,
+  FixtureRelationHostViewMultipleSelectItem: FixtureRelationHostViewMultipleSelectItemFieldSchema,
+  FixtureRelationHostViewMultipleSearchItem: FixtureRelationHostViewMultipleSearchItemFieldSchema,
+  FixtureRelationHostViewAsyncMultipleItem: FixtureRelationHostViewAsyncMultipleItemFieldSchema,
+  FixtureRelationHostViewGridMultipleItem: FixtureRelationHostViewGridMultipleItemFieldSchema,
+  FixtureRelationHostDialog: FixtureRelationHostDialogFieldSchema,
+  FixtureRelationHostDialogMultipleSelectItem:
+    FixtureRelationHostDialogMultipleSelectItemFieldSchema,
+  FixtureRelationHostDialogMultipleSearchItem:
+    FixtureRelationHostDialogMultipleSearchItemFieldSchema,
+  FixtureRelationHostDialogAsyncMultipleItem: FixtureRelationHostDialogAsyncMultipleItemFieldSchema,
 };
 
 /** Entries spread last into the matching array of `BridgesModule`. */

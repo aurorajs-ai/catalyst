@@ -1,0 +1,41 @@
+# @aurora-catalyst-generated
+# @source blueprint/fixture/relation-host-view-grid-multiple-item.module.yaml
+
+type FixtureRelationHostViewGridMultipleItem {
+  relationHostViewId: ID!
+  relationHostView: FixtureRelationHostView
+  gridMultipleItemId: ID!
+  gridMultipleItem: FixtureLargeCatalogItem
+}
+
+input FixtureCreateRelationHostViewGridMultipleItemInput {
+  relationHostViewId: ID!
+  gridMultipleItemId: ID!
+}
+
+input FixtureUpdateRelationHostViewGridMultipleItemByIdInput {
+  relationHostViewId: ID!
+  gridMultipleItemId: ID!
+}
+
+input FixtureUpdateRelationHostViewGridMultipleItemsInput {
+  relationHostViewId: ID
+  gridMultipleItemId: ID
+}
+type Query {
+  fixtureGetRelationHostViewGridMultipleItems(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureRelationHostViewGridMultipleItem]!
+}
+
+type Mutation {
+  fixtureCreateRelationHostViewGridMultipleItems(
+    payload: [FixtureCreateRelationHostViewGridMultipleItemInput]!
+  ): Boolean!
+
+  fixtureDeleteRelationHostViewGridMultipleItems(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureRelationHostViewGridMultipleItem]!
+}
