@@ -1,0 +1,24 @@
+# @aurora-catalyst-generated
+# @source blueprint/fixture/relation-host-dialog-async-multiple-item.module.yaml
+
+type FixtureRelationHostDialogAsyncMultipleItem {
+  relationHostDialogId: ID!
+  relationHostDialog: FixtureRelationHostDialog
+  asyncMultipleItemId: ID!
+  asyncMultipleItem: FixtureLargeCatalogItem
+}
+
+input FixtureCreateRelationHostDialogAsyncMultipleItemInput {
+  relationHostDialogId: ID!
+  asyncMultipleItemId: ID!
+}
+
+input FixtureUpdateRelationHostDialogAsyncMultipleItemByIdInput {
+  relationHostDialogId: ID!
+  asyncMultipleItemId: ID!
+}
+
+input FixtureUpdateRelationHostDialogAsyncMultipleItemsInput {
+  relationHostDialogId: ID
+  asyncMultipleItemId: ID
+}

@@ -3939,6 +3939,78 @@ export type FixtureCreateCustomFieldParentInput = {
   name: Scalars['GraphQLString']['input'];
 };
 
+export type FixtureCreateLargeCatalogItemInput = {
+  code: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type FixtureCreateRelationHostDialogAsyncMultipleItemInput = {
+  asyncMultipleItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostDialogInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code: Scalars['GraphQLString']['input'];
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureCreateRelationHostDialogMultipleSearchItemInput = {
+  multipleSearchItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostDialogMultipleSelectItemInput = {
+  multipleSelectItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostViewAsyncMultipleItemInput = {
+  asyncMultipleItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostViewGridMultipleItemInput = {
+  gridMultipleItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostViewInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code: Scalars['GraphQLString']['input'];
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  gridMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id: Scalars['ID']['input'];
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureCreateRelationHostViewMultipleSearchItemInput = {
+  multipleSearchItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateRelationHostViewMultipleSelectItemInput = {
+  multipleSelectItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateSmallCatalogItemInput = {
+  code: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
 export type FixtureCreateStatefulItemInput = {
   channel?: InputMaybe<Scalars['GraphQLString']['input']>;
   code: Scalars['GraphQLString']['input'];
@@ -4034,6 +4106,168 @@ export type FixtureCustomFieldParentCustomFieldValueInput = {
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type FixtureLargeCatalogItem = {
+  __typename?: 'FixtureLargeCatalogItem';
+  /** Stable identifier of the row. */
+  code: Scalars['GraphQLString']['output'];
+  /** Creation timestamp, set on insertion. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier. UUID v4, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Display name of the row. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier used for stable ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Last update timestamp. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureRelationHostDialog = {
+  __typename?: 'FixtureRelationHostDialog';
+  asyncItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the async-search-select widget. */
+  asyncItemId?: Maybe<Scalars['ID']['output']>;
+  /** Many-to-many to the large catalog rendered with the async-multiple-search-select widget. */
+  asyncMultipleItems?: Maybe<Array<Maybe<FixtureLargeCatalogItem>>>;
+  /** Free label of the host row. */
+  code: Scalars['GraphQLString']['output'];
+  /** Creation timestamp, set on insertion. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  gridItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the grid-select-element widget. */
+  gridItemId?: Maybe<Scalars['ID']['output']>;
+  /** Unique identifier. UUID v4, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Many-to-many to the large catalog rendered with the multiple-search-select widget. */
+  multipleSearchItems?: Maybe<Array<Maybe<FixtureLargeCatalogItem>>>;
+  /** Many-to-many to the small catalog rendered with the multiple-select widget. */
+  multipleSelectItems?: Maybe<Array<Maybe<FixtureSmallCatalogItem>>>;
+  /** Auto-incrementing sequential identifier used for stable ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  searchItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the search-select widget. */
+  searchItemId?: Maybe<Scalars['ID']['output']>;
+  selectItem?: Maybe<FixtureSmallCatalogItem>;
+  /** Many-to-one to the small catalog rendered with the select widget. */
+  selectItemId?: Maybe<Scalars['ID']['output']>;
+  /** Last update timestamp. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureRelationHostDialogAsyncMultipleItem = {
+  __typename?: 'FixtureRelationHostDialogAsyncMultipleItem';
+  asyncMultipleItem?: Maybe<FixtureLargeCatalogItem>;
+  asyncMultipleItemId: Scalars['ID']['output'];
+  relationHostDialog?: Maybe<FixtureRelationHostDialog>;
+  relationHostDialogId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostDialogMultipleSearchItem = {
+  __typename?: 'FixtureRelationHostDialogMultipleSearchItem';
+  multipleSearchItem?: Maybe<FixtureLargeCatalogItem>;
+  multipleSearchItemId: Scalars['ID']['output'];
+  relationHostDialog?: Maybe<FixtureRelationHostDialog>;
+  relationHostDialogId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostDialogMultipleSelectItem = {
+  __typename?: 'FixtureRelationHostDialogMultipleSelectItem';
+  multipleSelectItem?: Maybe<FixtureSmallCatalogItem>;
+  multipleSelectItemId: Scalars['ID']['output'];
+  relationHostDialog?: Maybe<FixtureRelationHostDialog>;
+  relationHostDialogId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostView = {
+  __typename?: 'FixtureRelationHostView';
+  asyncItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the async-search-select widget. */
+  asyncItemId?: Maybe<Scalars['ID']['output']>;
+  /** Many-to-many to the large catalog rendered with the async-multiple-search-select widget. */
+  asyncMultipleItems?: Maybe<Array<Maybe<FixtureLargeCatalogItem>>>;
+  /** Free label of the host row. */
+  code: Scalars['GraphQLString']['output'];
+  /** Creation timestamp, set on insertion. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  gridItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the grid-select-element widget. */
+  gridItemId?: Maybe<Scalars['ID']['output']>;
+  /** Many-to-many to the large catalog rendered with the grid-select-multiple-elements widget. */
+  gridMultipleItems?: Maybe<Array<Maybe<FixtureLargeCatalogItem>>>;
+  /** Unique identifier. UUID v4, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Many-to-many to the large catalog rendered with the multiple-search-select widget. */
+  multipleSearchItems?: Maybe<Array<Maybe<FixtureLargeCatalogItem>>>;
+  /** Many-to-many to the small catalog rendered with the multiple-select widget. */
+  multipleSelectItems?: Maybe<Array<Maybe<FixtureSmallCatalogItem>>>;
+  /** Auto-incrementing sequential identifier used for stable ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  searchItem?: Maybe<FixtureLargeCatalogItem>;
+  /** Many-to-one to the large catalog rendered with the search-select widget. */
+  searchItemId?: Maybe<Scalars['ID']['output']>;
+  selectItem?: Maybe<FixtureSmallCatalogItem>;
+  /** Many-to-one to the small catalog rendered with the select widget. */
+  selectItemId?: Maybe<Scalars['ID']['output']>;
+  /** Last update timestamp. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureRelationHostViewAsyncMultipleItem = {
+  __typename?: 'FixtureRelationHostViewAsyncMultipleItem';
+  asyncMultipleItem?: Maybe<FixtureLargeCatalogItem>;
+  asyncMultipleItemId: Scalars['ID']['output'];
+  relationHostView?: Maybe<FixtureRelationHostView>;
+  relationHostViewId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostViewGridMultipleItem = {
+  __typename?: 'FixtureRelationHostViewGridMultipleItem';
+  gridMultipleItem?: Maybe<FixtureLargeCatalogItem>;
+  gridMultipleItemId: Scalars['ID']['output'];
+  relationHostView?: Maybe<FixtureRelationHostView>;
+  relationHostViewId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostViewMultipleSearchItem = {
+  __typename?: 'FixtureRelationHostViewMultipleSearchItem';
+  multipleSearchItem?: Maybe<FixtureLargeCatalogItem>;
+  multipleSearchItemId: Scalars['ID']['output'];
+  relationHostView?: Maybe<FixtureRelationHostView>;
+  relationHostViewId: Scalars['ID']['output'];
+};
+
+export type FixtureRelationHostViewMultipleSelectItem = {
+  __typename?: 'FixtureRelationHostViewMultipleSelectItem';
+  multipleSelectItem?: Maybe<FixtureSmallCatalogItem>;
+  multipleSelectItemId: Scalars['ID']['output'];
+  relationHostView?: Maybe<FixtureRelationHostView>;
+  relationHostViewId: Scalars['ID']['output'];
+};
+
+export type FixtureSmallCatalogItem = {
+  __typename?: 'FixtureSmallCatalogItem';
+  /** Stable identifier of the row. */
+  code: Scalars['GraphQLString']['output'];
+  /** Creation timestamp, set on insertion. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier. UUID v4, generated on creation. */
+  id: Scalars['ID']['output'];
+  /** Display name of the row. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier used for stable ordering. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Last update timestamp. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
 export type FixtureStatefulItem = {
   __typename?: 'FixtureStatefulItem';
   /** Free value set by the client that the rules engine fixture reads as a destination code (`RECORD_DESTINATIONS` by field `CHANNEL`). Absent on some items on purpose, to prove the `EXISTS` and `NOT_EXISTS` operators. Carries no business meaning. */
@@ -4087,6 +4321,150 @@ export type FixtureUpdateCustomFieldParentByIdInput = {
 };
 
 export type FixtureUpdateCustomFieldParentsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateLargeCatalogItemByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateLargeCatalogItemsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateRelationHostDialogAsyncMultipleItemByIdInput = {
+  asyncMultipleItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostDialogAsyncMultipleItemsInput = {
+  asyncMultipleItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostDialogId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostDialogByIdInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostDialogMultipleSearchItemByIdInput = {
+  multipleSearchItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostDialogMultipleSearchItemsInput = {
+  multipleSearchItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostDialogId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostDialogMultipleSelectItemByIdInput = {
+  multipleSelectItemId: Scalars['ID']['input'];
+  relationHostDialogId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostDialogMultipleSelectItemsInput = {
+  multipleSelectItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostDialogId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostDialogsInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewAsyncMultipleItemByIdInput = {
+  asyncMultipleItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostViewAsyncMultipleItemsInput = {
+  asyncMultipleItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostViewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewByIdInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  gridMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id: Scalars['ID']['input'];
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewGridMultipleItemByIdInput = {
+  gridMultipleItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostViewGridMultipleItemsInput = {
+  gridMultipleItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostViewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewMultipleSearchItemByIdInput = {
+  multipleSearchItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostViewMultipleSearchItemsInput = {
+  multipleSearchItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostViewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewMultipleSelectItemByIdInput = {
+  multipleSelectItemId: Scalars['ID']['input'];
+  relationHostViewId: Scalars['ID']['input'];
+};
+
+export type FixtureUpdateRelationHostViewMultipleSelectItemsInput = {
+  multipleSelectItemId?: InputMaybe<Scalars['ID']['input']>;
+  relationHostViewId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateRelationHostViewsInput = {
+  asyncItemId?: InputMaybe<Scalars['ID']['input']>;
+  asyncMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  gridItemId?: InputMaybe<Scalars['ID']['input']>;
+  gridMultipleItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  multipleSearchItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  multipleSelectItemIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  searchItemId?: InputMaybe<Scalars['ID']['input']>;
+  selectItemId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateSmallCatalogItemByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateSmallCatalogItemsInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -5156,17 +5534,45 @@ export type Mutation = {
   fixtureCreateCustomFieldChildren: Scalars['Boolean']['output'];
   fixtureCreateCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
   fixtureCreateCustomFieldParents: Scalars['Boolean']['output'];
+  fixtureCreateLargeCatalogItem?: Maybe<FixtureLargeCatalogItem>;
+  fixtureCreateLargeCatalogItems: Scalars['Boolean']['output'];
+  fixtureCreateRelationHostDialog?: Maybe<FixtureRelationHostDialog>;
+  fixtureCreateRelationHostDialogs: Scalars['Boolean']['output'];
+  fixtureCreateRelationHostView?: Maybe<FixtureRelationHostView>;
+  fixtureCreateRelationHostViewGridMultipleItems: Scalars['Boolean']['output'];
+  fixtureCreateRelationHostViews: Scalars['Boolean']['output'];
+  fixtureCreateSmallCatalogItem?: Maybe<FixtureSmallCatalogItem>;
+  fixtureCreateSmallCatalogItems: Scalars['Boolean']['output'];
   fixtureCreateStatefulItem?: Maybe<FixtureStatefulItem>;
   fixtureDeleteCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
   fixtureDeleteCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
   fixtureDeleteCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
   fixtureDeleteCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureDeleteLargeCatalogItemById?: Maybe<FixtureLargeCatalogItem>;
+  fixtureDeleteLargeCatalogItems: Array<Maybe<FixtureLargeCatalogItem>>;
+  fixtureDeleteRelationHostDialogById?: Maybe<FixtureRelationHostDialog>;
+  fixtureDeleteRelationHostDialogs: Array<Maybe<FixtureRelationHostDialog>>;
+  fixtureDeleteRelationHostViewById?: Maybe<FixtureRelationHostView>;
+  fixtureDeleteRelationHostViewGridMultipleItems: Array<
+    Maybe<FixtureRelationHostViewGridMultipleItem>
+  >;
+  fixtureDeleteRelationHostViews: Array<Maybe<FixtureRelationHostView>>;
+  fixtureDeleteSmallCatalogItemById?: Maybe<FixtureSmallCatalogItem>;
+  fixtureDeleteSmallCatalogItems: Array<Maybe<FixtureSmallCatalogItem>>;
   fixtureDeleteStatefulItemById?: Maybe<FixtureStatefulItem>;
   fixtureTransitionStatefulItem?: Maybe<FixtureStatefulItem>;
   fixtureUpdateCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
   fixtureUpdateCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
   fixtureUpdateCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
   fixtureUpdateCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureUpdateLargeCatalogItemById?: Maybe<FixtureLargeCatalogItem>;
+  fixtureUpdateLargeCatalogItems: Array<Maybe<FixtureLargeCatalogItem>>;
+  fixtureUpdateRelationHostDialogById?: Maybe<FixtureRelationHostDialog>;
+  fixtureUpdateRelationHostDialogs: Array<Maybe<FixtureRelationHostDialog>>;
+  fixtureUpdateRelationHostViewById?: Maybe<FixtureRelationHostView>;
+  fixtureUpdateRelationHostViews: Array<Maybe<FixtureRelationHostView>>;
+  fixtureUpdateSmallCatalogItemById?: Maybe<FixtureSmallCatalogItem>;
+  fixtureUpdateSmallCatalogItems: Array<Maybe<FixtureSmallCatalogItem>>;
   fixtureUpdateStatefulItemById?: Maybe<FixtureStatefulItem>;
   fixtureUpsertCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   hubCreateApp?: Maybe<HubApp>;
@@ -5990,6 +6396,42 @@ export type MutationFixtureCreateCustomFieldParentsArgs = {
   payload: Array<InputMaybe<FixtureCreateCustomFieldParentInput>>;
 };
 
+export type MutationFixtureCreateLargeCatalogItemArgs = {
+  payload: FixtureCreateLargeCatalogItemInput;
+};
+
+export type MutationFixtureCreateLargeCatalogItemsArgs = {
+  payload: Array<InputMaybe<FixtureCreateLargeCatalogItemInput>>;
+};
+
+export type MutationFixtureCreateRelationHostDialogArgs = {
+  payload: FixtureCreateRelationHostDialogInput;
+};
+
+export type MutationFixtureCreateRelationHostDialogsArgs = {
+  payload: Array<InputMaybe<FixtureCreateRelationHostDialogInput>>;
+};
+
+export type MutationFixtureCreateRelationHostViewArgs = {
+  payload: FixtureCreateRelationHostViewInput;
+};
+
+export type MutationFixtureCreateRelationHostViewGridMultipleItemsArgs = {
+  payload: Array<InputMaybe<FixtureCreateRelationHostViewGridMultipleItemInput>>;
+};
+
+export type MutationFixtureCreateRelationHostViewsArgs = {
+  payload: Array<InputMaybe<FixtureCreateRelationHostViewInput>>;
+};
+
+export type MutationFixtureCreateSmallCatalogItemArgs = {
+  payload: FixtureCreateSmallCatalogItemInput;
+};
+
+export type MutationFixtureCreateSmallCatalogItemsArgs = {
+  payload: Array<InputMaybe<FixtureCreateSmallCatalogItemInput>>;
+};
+
 export type MutationFixtureCreateStatefulItemArgs = {
   payload: FixtureCreateStatefulItemInput;
 };
@@ -6010,6 +6452,51 @@ export type MutationFixtureDeleteCustomFieldParentByIdArgs = {
 };
 
 export type MutationFixtureDeleteCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteLargeCatalogItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteLargeCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteRelationHostDialogByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteRelationHostDialogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteRelationHostViewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteRelationHostViewGridMultipleItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteRelationHostViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteSmallCatalogItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteSmallCatalogItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6042,6 +6529,50 @@ export type MutationFixtureUpdateCustomFieldParentByIdArgs = {
 export type MutationFixtureUpdateCustomFieldParentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: FixtureUpdateCustomFieldParentsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateLargeCatalogItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateLargeCatalogItemByIdInput;
+};
+
+export type MutationFixtureUpdateLargeCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateLargeCatalogItemsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateRelationHostDialogByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateRelationHostDialogByIdInput;
+};
+
+export type MutationFixtureUpdateRelationHostDialogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateRelationHostDialogsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateRelationHostViewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateRelationHostViewByIdInput;
+};
+
+export type MutationFixtureUpdateRelationHostViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateRelationHostViewsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateSmallCatalogItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateSmallCatalogItemByIdInput;
+};
+
+export type MutationFixtureUpdateSmallCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateSmallCatalogItemsInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -7594,24 +8125,59 @@ export type Query = {
   fiscalPaginateTaxesPositions: Pagination;
   fixtureCountCustomFieldChild?: Maybe<Scalars['Int']['output']>;
   fixtureCountCustomFieldParent?: Maybe<Scalars['Int']['output']>;
+  fixtureCountLargeCatalogItem?: Maybe<Scalars['Int']['output']>;
+  fixtureCountRelationHostDialog?: Maybe<Scalars['Int']['output']>;
+  fixtureCountRelationHostView?: Maybe<Scalars['Int']['output']>;
+  fixtureCountSmallCatalogItem?: Maybe<Scalars['Int']['output']>;
   fixtureFindCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   fixtureFindCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
   fixtureFindCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
   fixtureFindCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureFindLargeCatalogItem?: Maybe<FixtureLargeCatalogItem>;
+  fixtureFindLargeCatalogItemById?: Maybe<FixtureLargeCatalogItem>;
+  fixtureFindRelationHostDialog?: Maybe<FixtureRelationHostDialog>;
+  fixtureFindRelationHostDialogById?: Maybe<FixtureRelationHostDialog>;
+  fixtureFindRelationHostView?: Maybe<FixtureRelationHostView>;
+  fixtureFindRelationHostViewById?: Maybe<FixtureRelationHostView>;
+  fixtureFindSmallCatalogItem?: Maybe<FixtureSmallCatalogItem>;
+  fixtureFindSmallCatalogItemById?: Maybe<FixtureSmallCatalogItem>;
   fixtureFindStatefulItem?: Maybe<FixtureStatefulItem>;
   fixtureFindStatefulItemById?: Maybe<FixtureStatefulItem>;
   fixtureGetCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
   fixtureGetCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureGetLargeCatalogItems: Array<Maybe<FixtureLargeCatalogItem>>;
+  fixtureGetRelationHostDialogs: Array<Maybe<FixtureRelationHostDialog>>;
+  fixtureGetRelationHostViewGridMultipleItems: Array<
+    Maybe<FixtureRelationHostViewGridMultipleItem>
+  >;
+  fixtureGetRelationHostViews: Array<Maybe<FixtureRelationHostView>>;
+  fixtureGetSmallCatalogItems: Array<Maybe<FixtureSmallCatalogItem>>;
   fixtureGetStatefulItems: Array<Maybe<FixtureStatefulItem>>;
   fixtureMaxCustomFieldChild?: Maybe<Scalars['Float']['output']>;
   fixtureMaxCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxLargeCatalogItem?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxRelationHostDialog?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxRelationHostView?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxSmallCatalogItem?: Maybe<Scalars['Float']['output']>;
   fixtureMinCustomFieldChild?: Maybe<Scalars['Float']['output']>;
   fixtureMinCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixtureMinLargeCatalogItem?: Maybe<Scalars['Float']['output']>;
+  fixtureMinRelationHostDialog?: Maybe<Scalars['Float']['output']>;
+  fixtureMinRelationHostView?: Maybe<Scalars['Float']['output']>;
+  fixtureMinSmallCatalogItem?: Maybe<Scalars['Float']['output']>;
   fixturePaginateCustomFieldChildren: Pagination;
   fixturePaginateCustomFieldParents: Pagination;
+  fixturePaginateLargeCatalogItems: Pagination;
+  fixturePaginateRelationHostDialogs: Pagination;
+  fixturePaginateRelationHostViews: Pagination;
+  fixturePaginateSmallCatalogItems: Pagination;
   fixturePaginateStatefulItems: Pagination;
   fixtureSumCustomFieldChild?: Maybe<Scalars['Float']['output']>;
   fixtureSumCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixtureSumLargeCatalogItem?: Maybe<Scalars['Float']['output']>;
+  fixtureSumRelationHostDialog?: Maybe<Scalars['Float']['output']>;
+  fixtureSumRelationHostView?: Maybe<Scalars['Float']['output']>;
+  fixtureSumSmallCatalogItem?: Maybe<Scalars['Float']['output']>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppById?: Maybe<HubApp>;
@@ -8712,6 +9278,26 @@ export type QueryFixtureCountCustomFieldParentArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryFixtureCountLargeCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureCountRelationHostDialogArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureCountRelationHostViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureCountSmallCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryFixtureFindCustomFieldChildArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8728,6 +9314,46 @@ export type QueryFixtureFindCustomFieldParentArgs = {
 };
 
 export type QueryFixtureFindCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureFindLargeCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindLargeCatalogItemByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureFindRelationHostDialogArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindRelationHostDialogByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureFindRelationHostViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindRelationHostViewByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureFindSmallCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindSmallCatalogItemByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -8752,6 +9378,31 @@ export type QueryFixtureGetCustomFieldParentsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryFixtureGetLargeCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureGetRelationHostDialogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureGetRelationHostViewGridMultipleItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureGetRelationHostViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureGetSmallCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryFixtureGetStatefulItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -8769,6 +9420,30 @@ export type QueryFixtureMaxCustomFieldParentArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryFixtureMaxLargeCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMaxRelationHostDialogArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMaxRelationHostViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMaxSmallCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryFixtureMinCustomFieldChildArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
@@ -8781,12 +9456,56 @@ export type QueryFixtureMinCustomFieldParentArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
+export type QueryFixtureMinLargeCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMinRelationHostDialogArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMinRelationHostViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMinSmallCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
 export type QueryFixturePaginateCustomFieldChildrenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 export type QueryFixturePaginateCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateLargeCatalogItemsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateRelationHostDialogsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateRelationHostViewsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateSmallCatalogItemsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8803,6 +9522,30 @@ export type QueryFixtureSumCustomFieldChildArgs = {
 };
 
 export type QueryFixtureSumCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumLargeCatalogItemArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumRelationHostDialogArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumRelationHostViewArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumSmallCatalogItemArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
@@ -28158,6 +28901,1812 @@ export type FixtureDeleteCustomFieldParentsMutation = {
       valueOptionId?: string | null;
       valueOptionIds?: Array<string> | null;
     } | null> | null;
+  } | null>;
+};
+
+export type FixtureLargeCatalogItemFieldsFragment = {
+  __typename?: 'FixtureLargeCatalogItem';
+  rowId: number;
+  code: string;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type FixturePaginateLargeCatalogItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateLargeCatalogItemsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetLargeCatalogItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetLargeCatalogItemsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type FixtureFindLargeCatalogItemByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindLargeCatalogItemByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureFindLargeCatalogItemQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindLargeCatalogItemQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureCreateLargeCatalogItemMutationVariables = Exact<{
+  payload: FixtureCreateLargeCatalogItemInput;
+}>;
+
+export type FixtureCreateLargeCatalogItemMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateLargeCatalogItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureCreateLargeCatalogItemsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateLargeCatalogItemInput>>
+    | InputMaybe<FixtureCreateLargeCatalogItemInput>;
+}>;
+
+export type FixtureCreateLargeCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateLargeCatalogItems: boolean;
+};
+
+export type FixtureUpdateLargeCatalogItemByIdMutationVariables = Exact<{
+  payload: FixtureUpdateLargeCatalogItemByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateLargeCatalogItemByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateLargeCatalogItemById?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureUpdateLargeCatalogItemsMutationVariables = Exact<{
+  payload: FixtureUpdateLargeCatalogItemsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateLargeCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateLargeCatalogItems: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type FixtureDeleteLargeCatalogItemByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteLargeCatalogItemByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteLargeCatalogItemById?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureDeleteLargeCatalogItemsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteLargeCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteLargeCatalogItems: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type FixtureRelationHostDialogFieldsFragment = {
+  __typename?: 'FixtureRelationHostDialog';
+  rowId: number;
+  code: string;
+  selectItemId?: string | null;
+  searchItemId?: string | null;
+  asyncItemId?: string | null;
+  gridItemId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  selectItem?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  searchItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  asyncItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  gridItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  multipleSelectItems?: Array<{
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+  multipleSearchItems?: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+  asyncMultipleItems?: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+};
+
+export type FixturePaginateRelationHostDialogsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateRelationHostDialogsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetRelationHostDialogsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetRelationHostDialogsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureRelationHostDialog';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureFindRelationHostDialogByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindRelationHostDialogByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureRelationHostDialog';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureFindRelationHostDialogQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindRelationHostDialogQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureRelationHostDialog';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateRelationHostDialogMutationVariables = Exact<{
+  payload: FixtureCreateRelationHostDialogInput;
+}>;
+
+export type FixtureCreateRelationHostDialogMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateRelationHostDialog?: {
+    __typename?: 'FixtureRelationHostDialog';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateRelationHostDialogsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateRelationHostDialogInput>>
+    | InputMaybe<FixtureCreateRelationHostDialogInput>;
+}>;
+
+export type FixtureCreateRelationHostDialogsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateRelationHostDialogs: boolean;
+};
+
+export type FixtureUpdateRelationHostDialogByIdMutationVariables = Exact<{
+  payload: FixtureUpdateRelationHostDialogByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateRelationHostDialogByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateRelationHostDialogById?: {
+    __typename?: 'FixtureRelationHostDialog';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureUpdateRelationHostDialogsMutationVariables = Exact<{
+  payload: FixtureUpdateRelationHostDialogsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateRelationHostDialogsMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateRelationHostDialogs: Array<{
+    __typename?: 'FixtureRelationHostDialog';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureDeleteRelationHostDialogByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteRelationHostDialogByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteRelationHostDialogById?: {
+    __typename?: 'FixtureRelationHostDialog';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureDeleteRelationHostDialogsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteRelationHostDialogsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteRelationHostDialogs: Array<{
+    __typename?: 'FixtureRelationHostDialog';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureRelationHostViewAsyncMultipleItemFieldsFragment = {
+  __typename?: 'FixtureRelationHostViewAsyncMultipleItem';
+  relationHostView?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+  } | null;
+  asyncMultipleItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+};
+
+export type FixtureRelationHostViewGridMultipleItemFieldsFragment = {
+  __typename?: 'FixtureRelationHostViewGridMultipleItem';
+  relationHostView?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+  } | null;
+  gridMultipleItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+};
+
+export type FixtureGetRelationHostViewGridMultipleItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetRelationHostViewGridMultipleItemsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureRelationHostViewGridMultipleItem';
+    relationHostViewId: string;
+    gridMultipleItemId: string;
+    relationHostView?: {
+      __typename?: 'FixtureRelationHostView';
+      id: string;
+      rowId: number;
+      code: string;
+    } | null;
+    gridMultipleItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+  } | null>;
+};
+
+export type FixtureCreateRelationHostViewGridMultipleItemsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateRelationHostViewGridMultipleItemInput>>
+    | InputMaybe<FixtureCreateRelationHostViewGridMultipleItemInput>;
+}>;
+
+export type FixtureCreateRelationHostViewGridMultipleItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateRelationHostViewGridMultipleItems: boolean;
+};
+
+export type FixtureDeleteRelationHostViewGridMultipleItemsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteRelationHostViewGridMultipleItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteRelationHostViewGridMultipleItems: Array<{
+    __typename?: 'FixtureRelationHostViewGridMultipleItem';
+    relationHostView?: {
+      __typename?: 'FixtureRelationHostView';
+      id: string;
+      rowId: number;
+      code: string;
+    } | null;
+    gridMultipleItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+  } | null>;
+};
+
+export type FixtureRelationHostViewMultipleSearchItemFieldsFragment = {
+  __typename?: 'FixtureRelationHostViewMultipleSearchItem';
+  relationHostView?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+  } | null;
+  multipleSearchItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+};
+
+export type FixtureRelationHostViewMultipleSelectItemFieldsFragment = {
+  __typename?: 'FixtureRelationHostViewMultipleSelectItem';
+  relationHostView?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+  } | null;
+  multipleSelectItem?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+};
+
+export type FixtureRelationHostViewFieldsFragment = {
+  __typename?: 'FixtureRelationHostView';
+  rowId: number;
+  code: string;
+  selectItemId?: string | null;
+  searchItemId?: string | null;
+  asyncItemId?: string | null;
+  gridItemId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  selectItem?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  searchItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  asyncItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  gridItem?: {
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null;
+  multipleSelectItems?: Array<{
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+  multipleSearchItems?: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+  asyncMultipleItems?: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+  gridMultipleItems?: Array<{
+    __typename?: 'FixtureLargeCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+  } | null> | null;
+};
+
+export type FixturePaginateRelationHostViewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateRelationHostViewsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetRelationHostViewsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetRelationHostViewsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureFindRelationHostViewByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindRelationHostViewByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureFindRelationHostViewQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindRelationHostViewQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureRelationHostView';
+    id: string;
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateRelationHostViewMutationVariables = Exact<{
+  payload: FixtureCreateRelationHostViewInput;
+}>;
+
+export type FixtureCreateRelationHostViewMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateRelationHostView?: {
+    __typename?: 'FixtureRelationHostView';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateRelationHostViewsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateRelationHostViewInput>>
+    | InputMaybe<FixtureCreateRelationHostViewInput>;
+}>;
+
+export type FixtureCreateRelationHostViewsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateRelationHostViews: boolean;
+};
+
+export type FixtureUpdateRelationHostViewByIdMutationVariables = Exact<{
+  payload: FixtureUpdateRelationHostViewByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateRelationHostViewByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateRelationHostViewById?: {
+    __typename?: 'FixtureRelationHostView';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureUpdateRelationHostViewsMutationVariables = Exact<{
+  payload: FixtureUpdateRelationHostViewsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateRelationHostViewsMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateRelationHostViews: Array<{
+    __typename?: 'FixtureRelationHostView';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureDeleteRelationHostViewByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteRelationHostViewByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteRelationHostViewById?: {
+    __typename?: 'FixtureRelationHostView';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureDeleteRelationHostViewsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteRelationHostViewsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteRelationHostViews: Array<{
+    __typename?: 'FixtureRelationHostView';
+    rowId: number;
+    code: string;
+    selectItemId?: string | null;
+    searchItemId?: string | null;
+    asyncItemId?: string | null;
+    gridItemId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    selectItem?: {
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    searchItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    asyncItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    gridItem?: {
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null;
+    multipleSelectItems?: Array<{
+      __typename?: 'FixtureSmallCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    multipleSearchItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    asyncMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+    gridMultipleItems?: Array<{
+      __typename?: 'FixtureLargeCatalogItem';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureSmallCatalogItemFieldsFragment = {
+  __typename?: 'FixtureSmallCatalogItem';
+  rowId: number;
+  code: string;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type FixturePaginateSmallCatalogItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateSmallCatalogItemsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetSmallCatalogItemsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetSmallCatalogItemsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type FixtureFindSmallCatalogItemByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindSmallCatalogItemByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureFindSmallCatalogItemQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindSmallCatalogItemQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureCreateSmallCatalogItemMutationVariables = Exact<{
+  payload: FixtureCreateSmallCatalogItemInput;
+}>;
+
+export type FixtureCreateSmallCatalogItemMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateSmallCatalogItem?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureCreateSmallCatalogItemsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateSmallCatalogItemInput>>
+    | InputMaybe<FixtureCreateSmallCatalogItemInput>;
+}>;
+
+export type FixtureCreateSmallCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateSmallCatalogItems: boolean;
+};
+
+export type FixtureUpdateSmallCatalogItemByIdMutationVariables = Exact<{
+  payload: FixtureUpdateSmallCatalogItemByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateSmallCatalogItemByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateSmallCatalogItemById?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureUpdateSmallCatalogItemsMutationVariables = Exact<{
+  payload: FixtureUpdateSmallCatalogItemsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateSmallCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateSmallCatalogItems: Array<{
+    __typename?: 'FixtureSmallCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type FixtureDeleteSmallCatalogItemByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteSmallCatalogItemByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteSmallCatalogItemById?: {
+    __typename?: 'FixtureSmallCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type FixtureDeleteSmallCatalogItemsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteSmallCatalogItemsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteSmallCatalogItems: Array<{
+    __typename?: 'FixtureSmallCatalogItem';
+    rowId: number;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
   } | null>;
 };
 
