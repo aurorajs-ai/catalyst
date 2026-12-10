@@ -370,11 +370,17 @@ _%>
   // when the module opted in — independent of m2m/i18n, so a module with
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
+  /* The backend loads only the relations a constraint names, so the record query names the
+     many-to-one of each grid-select-element too: it labels its trigger from the record. */
+  const pickerRelationEntries = relMeta
+    .filter(m => m.isPicker)
+    .map(m => `${m.relSingular}: true`);
+  const baseDetailRelationEntries = [...m2mRelationEntries, ...pickerRelationEntries];
   const detailRelationEntries = hasCustomFields
-    ? [...m2mRelationEntries, 'customFieldValues: true']
-    : m2mRelationEntries;
+    ? [...baseDetailRelationEntries, 'customFieldValues: true']
+    : baseDetailRelationEntries;
   const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
-  const needsDetailRelations = hasM2mInclude || hasCustomFields;
+  const needsDetailRelations = hasM2mInclude || pickerRelationEntries.length > 0 || hasCustomFields;
   const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 
   // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO

@@ -69,6 +69,12 @@ When a property's target label holds relation paths and its widget labels a sele
 - **THEN** the record read by the detail resolver triggers a target query with `where: { id: { in: ['t1'] } }`, `relations: { tenant: true }` and `limit: 1`
 - **AND** the record's `target` is replaced by the returned row, so its label reads `Acme SL (B123)`
 
+#### Scenario: The record query loads the grid-select-element relation
+
+- **WHEN** a module declares `widget.type: grid-select-element` on the many-to-one `gridItem`, in `detailMode: view` or `detailMode: dialog`
+- **THEN** the detail and i18n-new resolvers and the dialog-mode `fetchForEdit` send `constraint.relations` with `gridItem: true` beside the many-to-many keys
+- **AND** with a flat target display field no `with<Mod>LinkedLabels` reload is emitted for it
+
 #### Scenario: grid-select-element linked value is reloaded by id
 
 - **WHEN** a module's `grid-select-element` property `targetId` (relation `target`) targets the same aggregate and the record links target `t1`
