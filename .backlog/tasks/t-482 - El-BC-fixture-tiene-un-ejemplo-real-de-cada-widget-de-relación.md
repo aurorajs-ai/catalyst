@@ -1,11 +1,11 @@
 ---
 id: T-482
 title: El BC fixture tiene un ejemplo real de cada widget de relación
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T11:03:01Z'
-updated_date: '2026-12-10T15:59:26Z'
+updated_date: '2026-12-10T16:30:16Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -113,3 +113,15 @@ No ejecutado: la suite e2e del Test command (`test:e2e test/acceptance/fixture/`
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #836
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-10T16:30:16Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
