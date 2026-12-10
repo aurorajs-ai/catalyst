@@ -3,10 +3,11 @@ id: T-480
 title: >-
   El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado
   en el servidor
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-09T12:15:50Z'
+updated_date: '2026-12-10T08:30:20Z'
 labels:
   - tier:complex
   - lane:frontier
