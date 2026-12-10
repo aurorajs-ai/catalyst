@@ -5,11 +5,11 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import {
+  AsyncSearchSelect,
   AuroraPasswordInput,
   DatePicker,
   DateTimePicker,
   itemLabelOf,
-  SearchSelect,
   ToOptionsPipe,
   ValidationMessagePipe,
 } from '@aurora';
@@ -38,7 +38,7 @@ import {
     HlmSelectImports,
     DatePicker,
     DateTimePicker,
-    SearchSelect,
+    AsyncSearchSelect,
     AuroraPasswordInput,
     ToOptionsPipe,
   ],
@@ -51,7 +51,7 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.partner-payment-method.BusinessPartnerId') }}
             <span
@@ -61,13 +61,16 @@ import {
               *
             </span>
           </label>
-          <au-search-select
+          <au-async-search-select
             aria-required="true"
             [inputId]="'businessPartnerId'"
             [formField]="signalForm.businessPartnerId"
             [options]="businessPartnerOptions() | toOptions: '{tenant.name} ({tin})'"
+            [loading]="businessPartnerLoading()"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
+            (searchChange)="businessPartnerSearch.emit($event)"
+            (loadMore)="businessPartnerLoadMore.emit()"
           />
           @for (error of signalForm.businessPartnerId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -350,7 +353,10 @@ export class PartnerPaymentMethodFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalPartnerPaymentMethod>();
   readonly cancel = output<void>();
+  readonly businessPartnerSearch = output<string>();
+  readonly businessPartnerLoadMore = output<void>();
   readonly businessPartnerOptions = input<BusinessPartnerPortalBusinessPartner[]>([]);
+  readonly businessPartnerLoading = input<boolean>(false);
   readonly paymentMethodOptions = input<BusinessPartnerPortalPaymentMethod[]>([]);
 
   protected readonly paymentMethodItemToString = itemLabelOf(this.paymentMethodOptions);
