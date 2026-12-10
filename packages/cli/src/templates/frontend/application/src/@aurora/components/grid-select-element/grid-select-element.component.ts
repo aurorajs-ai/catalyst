@@ -4,6 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideX } from '@ng-icons/lucide';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputGroupButton } from '@spartan-ng/helm/input-group';
 import type { DataTableColumnDef, DataTableData, ServerTableState } from '../data-table/types';
 import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
 
@@ -35,7 +36,7 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
  */
 @Component({
   selector: 'au-grid-select-element',
-  imports: [NgIcon, TranslocoPipe, HlmButtonImports, GridPickDialog],
+  imports: [NgIcon, TranslocoPipe, HlmButtonImports, HlmInputGroupButton, GridPickDialog],
   providers: [provideIcons({ lucideChevronDown, lucideX }), provideBrnLabelable(GridSelectElement)],
   // `BrnFieldControl` is what actually calls `BrnField.registerLabelable()` on init (see
   // `provideBrnLabelable` above) — without it the provider is inert.
@@ -53,30 +54,30 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
       (click)="open.set(true)"
     >
       <span class="truncate">{{ triggerLabel() }}</span>
-      <!-- Chevron and clear button share one fixed slot at the end, as in the Spartan combobox:
-           the swap is instant because the trigger box never changes (hlmBtn is transition-all). -->
-      @if (!canClear()) {
-        <ng-icon
-          name="lucideChevronDown"
-          class="text-muted-foreground absolute top-1/2 right-3.5 -translate-y-1/2 text-[length:--spacing(4)]"
-        />
-      }
     </button>
 
-    @if (canClear()) {
-      <button
-        type="button"
-        class="absolute top-1/2 right-2.5 -translate-y-1/2"
-        [attr.aria-label]="'Clear' | transloco"
-        data-slot="grid-select-clear"
-        hlmBtn
-        size="icon-xs"
-        variant="ghost"
-        (click)="clear()"
-      >
-        <ng-icon name="lucideX" />
-      </button>
-    }
+    <!-- End slot copied from the Spartan combobox addon (inline-end): a flex box centers the icon,
+         never a translate, because hlmBtn's active state rewrites the translate and transition-all
+         animates the jump. Chevron and clear button swap inside it, so the trigger never changes. -->
+    <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-1">
+      @if (canClear()) {
+        <button
+          class="pointer-events-auto"
+          [attr.aria-label]="'Clear' | transloco"
+          data-slot="grid-select-clear"
+          hlmInputGroupButton
+          size="icon-xs"
+          variant="ghost"
+          (click)="clear()"
+        >
+          <ng-icon name="lucideX" />
+        </button>
+      } @else {
+        <span class="flex size-6 items-center justify-center">
+          <ng-icon name="lucideChevronDown" />
+        </span>
+      }
+    </div>
 
     <!-- Created on open, destroyed on close: each open starts at page 0 and the dialog's first
          stateChange is the host's cue to fetch it. -->
