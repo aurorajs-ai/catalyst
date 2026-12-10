@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T11:03:01Z'
-updated_date: '2026-12-10T15:45:39Z'
+updated_date: '2026-12-10T15:50:20Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,13 +44,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada uno de los nueve widgets de relación está declarado en un módulo del BC fixture, en view y en dialog cuando el generador lo permite
-- [ ] #2 catalyst generate produce el código de esos módulos sin edición a mano, y el backend y el frontend compilan
-- [ ] #3 La migración de las tablas nuevas (y pivotes de muchos-a-muchos) está generada con db:generate
-- [ ] #4 Hay datos suficientes para ver cada widget en el navegador, incluidos los asíncronos y el diálogo de grid paginado
+- [x] #1 Cada uno de los nueve widgets de relación está declarado en un módulo del BC fixture, en view y en dialog cuando el generador lo permite
+- [x] #2 catalyst generate produce el código de esos módulos sin edición a mano, y el backend y el frontend compilan
+- [x] #3 La migración de las tablas nuevas (y pivotes de muchos-a-muchos) está generada con db:generate
+- [x] #4 Hay datos suficientes para ver cada widget en el navegador, incluidos los asíncronos y el diálogo de grid paginado
 - [x] #5 Cada widget se abre y guarda en el navegador; lo que falla queda anotado en la tarea
-- [ ] #6 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #7 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #6 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #7 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -81,4 +81,17 @@ Fallos y destino:
 - Código salía el último en el formulario: el YAML de T-482 declaraba `detailSort` en las relaciones y no en `code`. Corregido aquí (`detailSort: 0` en los dos anfitriones), regenerado y comprobado en el navegador.
 
 Pendiente para el criterio #2: `relation-host-view.columns.ts` y `relation-host-dialog.columns.ts` llevan las claves de cabecera corregidas a mano (al regenerar se rechazó su `.origin`). El arreglo en origen es T-485.
+
+Resuelto el pendiente del criterio #2 (decisión del propietario, opción A, 2026-12-10): se aceptó el `.origin` de `relation-host-view.columns.ts` y `relation-host-dialog.columns.ts`. Los dos ficheros son ya la salida pura del generador. Hasta que se fusione T-485, el listado muestra el fallo real: `searchItem`, `asyncItem` y `gridItem` usan la clave `LargeCatalogItem`, sin traducir. Ningún fichero generado del fixture lleva ya edición a mano.
+
+## Evidencia de los criterios (2026-12-10)
+
+- #1: `relation-host-view.module.yaml` declara los 8 widgets de selección (select, multiple-select, search-select, multiple-search-select, async-search-select, async-multiple-search-select, grid-select-element, grid-select-multiple-elements); `relation-host-dialog.module.yaml` los mismos salvo grid-select-multiple-elements, que el generador rechaza en dialog (CONTEXT.md:24). grid-elements-manager ya existía en `custom-field-parent.module.yaml`.
+- #2: todo el fixture es salida de `catalyst generate` del CLI del worktree, sin edición a mano (columns.ts devueltos a la salida pura; formularios regenerados tras el `detailSort`). `tsc --noEmit` de backend y frontend: exit 0 tras la última regeneración.
+- #3: migración `20261210114324_add-fixture-relation-widgets` generada con `db:generate`: 11 tablas (2 destinos, 2 anfitriones, 7 pivotes).
+- #4: `fixture-catalog.seeder.ts` (con spec) siembra 12 filas de small-catalog-item y 600 de large-catalog-item; visto en el navegador («Página 1 de 60» en el diálogo de GSME).
+- #6: sin cambios. `pnpm processes:validate` y `pnpm manual:compile` pasan; fixture no tiene `processes.yaml` ni reglas en `blueprint/business-rules-index.json`.
+- #7: sin cambios. fixture no tiene carpeta de manual: es el BC de prueba del framework, no se distribuye a usuarios; los módulos anteriores del fixture tampoco tienen capítulo.
+
+No ejecutado: la suite e2e del Test command (`test:e2e test/acceptance/fixture/`) aplica migraciones a la base de datos compartida; la tarea no añade tests e2e (decisión del propietario).
 <!-- SECTION:NOTES:END -->
