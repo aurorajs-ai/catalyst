@@ -41,13 +41,13 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
   // `BrnFieldControl` is what actually calls `BrnField.registerLabelable()` on init (see
   // `provideBrnLabelable` above) — without it the provider is inert.
   hostDirectives: [BrnFieldControl],
-  host: { class: 'relative block' },
+  host: { class: 'group/grid-select relative block' },
   template: `
-    <!-- No hover background, as the Spartan combobox field: the clear button sits outside the
-         trigger, so a lighter trigger would darken again under the pointer on the clear button. -->
+    <!-- The clear button sits outside the trigger, so the trigger's own hover would end under the
+         pointer on the clear button: the group hover keeps the field lightened over the whole box. -->
     <button
       type="button"
-      class="hover:bg-background dark:hover:bg-input/30 w-full justify-start pr-10 font-normal"
+      class="not-disabled:group-hover/grid-select:bg-muted dark:not-disabled:group-hover/grid-select:bg-input/50 w-full justify-start pr-10 font-normal"
       [id]="triggerId()"
       [disabled]="disabled()"
       data-slot="grid-select-trigger"
