@@ -254,6 +254,18 @@ describe('GridSelectElement', () => {
       expect(chevron()).not.toBeNull();
     });
 
+    it('keeps the hover background of the Spartan combobox field, which never lightens', () => {
+      // The outline button lightens on hover; the clear button sits outside the trigger, so
+      // moving onto it would darken the field again. The combobox field has no hover change.
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        'button[data-slot="grid-select-trigger"]',
+      );
+      const classes = trigger.className.split(/\s+/);
+
+      expect(classes).not.toContain('dark:hover:bg-input/50');
+      expect(classes).not.toContain('hover:bg-muted');
+    });
+
     it('keeps the trigger box unchanged when the clear button comes and goes', () => {
       // hlmBtn animates every property (transition-all): any styling hook that changes with the
       // clear button animates the trigger, so the swap must not touch the trigger at all.

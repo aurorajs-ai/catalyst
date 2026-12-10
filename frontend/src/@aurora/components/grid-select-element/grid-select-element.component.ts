@@ -43,9 +43,11 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
   hostDirectives: [BrnFieldControl],
   host: { class: 'relative block' },
   template: `
+    <!-- No hover background, as the Spartan combobox field: the clear button sits outside the
+         trigger, so a lighter trigger would darken again under the pointer on the clear button. -->
     <button
       type="button"
-      class="w-full justify-start pr-10 font-normal"
+      class="hover:bg-background dark:hover:bg-input/30 w-full justify-start pr-10 font-normal"
       [id]="triggerId()"
       [disabled]="disabled()"
       data-slot="grid-select-trigger"
