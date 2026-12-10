@@ -1,195 +1,128 @@
-import { Component, computed, input, model, OnInit, output } from '@angular/core';
+import { booleanAttribute, Component, computed, input, model, output, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown } from '@ng-icons/lucide';
+import { lucideChevronDown, lucideX } from '@ng-icons/lucide';
 import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTableImports } from '@spartan-ng/helm/table';
-import { FlexRenderDirective, type Table } from '@tanstack/angular-table';
-import { useDataTable } from '../../composables/presets/use-data-table';
-import { TableSearch } from '../data-table';
-import type { DataTableColumnDef } from '../data-table/types';
+import type { DataTableColumnDef, DataTableData, ServerTableState } from '../data-table/types';
+import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
 
 /**
- * Many-to-one selector rendered as a table-dialog. Click the trigger button to
- * open a dialog containing the options as table rows; click a row to pick it.
- * Pure input/output — no `ControlValueAccessor`, no `FormControl` as input.
- * The host is responsible for loading `options` (optionally in response to
- * `searchChange` for server-side filtering).
+ * Many-to-one selector rendered as a trigger button that opens a picker dialog
+ * (`au-grid-pick-dialog`, single-pick): click a row to pick it. The component is
+ * presentational — the host owns the server-paginated `data` and reacts to
+ * `stateChange` (sort, page, search) to fetch the page the dialog shows; the
+ * dialog requests its first page when it opens. Typically the host composes
+ * `usePaginatedDataTable` and sets its atoms from `stateChange`.
  *
- * Columns use `DataTableColumnDef<T>` (the same shape as `aurora-data-table`)
- * so consumers can reuse their existing column definitions from list views.
+ * `selected` is the linked entity of the record, so the trigger label never
+ * depends on the page `data` holds. Columns use `DataTableColumnDef<T>`, the
+ * same shape as `au-data-table`.
+ *
+ * Signal Forms: bind the field with `[formField]` — `value` is a `model()`.
  *
  * @example
- * <aurora-grid-select-element
- *   [inputId]="'clientId'"
- *   [value]="form.controls.clientId.value"
- *   [options]="clients()"
- *   [columns]="clientColumns"
- *   [displayWith]="displayClient"
- *   placeholder="Select client..."
- *   (valueChange)="form.controls.clientId.setValue($event)"
- *   (searchChange)="onClientSearch($event)"
+ * <au-grid-select-element
+ *   [formField]="form.permissionId"
+ *   [data]="permissionData()"
+ *   [loading]="permissionLoading()"
+ *   [columns]="permissionColumns"
+ *   [selected]="initial()?.permission"
+ *   [displayWith]="displayPermission"
+ *   showClear
+ *   (stateChange)="onPermissionState($event)"
  * />
  */
 @Component({
-  selector: 'aurora-grid-select-element',
-  imports: [
-    NgIcon,
-    FlexRenderDirective,
-    HlmButtonImports,
-    HlmDialogImports,
-    HlmSpinnerImports,
-    HlmTableImports,
-    TableSearch,
-  ],
-  providers: [provideIcons({ lucideChevronDown }), provideBrnLabelable(GridSelectElement)],
+  selector: 'au-grid-select-element',
+  imports: [NgIcon, TranslocoPipe, HlmButtonImports, GridPickDialog],
+  providers: [provideIcons({ lucideChevronDown, lucideX }), provideBrnLabelable(GridSelectElement)],
   // `BrnFieldControl` is what actually calls `BrnField.registerLabelable()` on init (see
-  // `provideBrnLabelable` below) — without it the provider above is inert.
+  // `provideBrnLabelable` above) — without it the provider is inert.
   hostDirectives: [BrnFieldControl],
-  host: { class: 'block' },
+  host: { class: 'relative block' },
   template: `
-    <hlm-dialog>
+    <button
+      type="button"
+      class="w-full justify-between font-normal data-[clearable=true]:pr-12"
+      [attr.data-clearable]="canClear()"
+      [id]="triggerId()"
+      [disabled]="disabled()"
+      data-slot="grid-select-trigger"
+      hlmBtn
+      variant="outline"
+      (click)="open.set(true)"
+    >
+      <span class="truncate">{{ triggerLabel() }}</span>
+      <ng-icon
+        name="lucideChevronDown"
+        class="text-muted-foreground ml-2 text-[length:--spacing(4)]"
+      />
+    </button>
+
+    @if (canClear()) {
       <button
-        class="w-full justify-between font-normal"
-        [id]="triggerId()"
-        [disabled]="disabled()"
+        type="button"
+        class="absolute top-1/2 right-9 -translate-y-1/2"
+        [attr.aria-label]="'Clear' | transloco"
+        data-slot="grid-select-clear"
         hlmBtn
-        hlmDialogTrigger
-        variant="outline"
+        size="icon-xs"
+        variant="ghost"
+        (click)="clear()"
       >
-        <span class="truncate">{{ triggerLabel() }}</span>
-        <ng-icon
-          name="lucideChevronDown"
-          class="text-muted-foreground ml-2 text-[length:--spacing(4)]"
-        />
+        <ng-icon name="lucideX" />
       </button>
+    }
 
-      <hlm-dialog-content
-        *hlmDialogPortal="let ctx"
-        class="sm:max-w-2xl"
-      >
-        <hlm-dialog-header>
-          <h2 hlmDialogTitle>{{ dialogTitle() || placeholder() }}</h2>
-        </hlm-dialog-header>
-
-        <au-table-search
-          [placeholder]="searchPlaceholder()"
-          (search)="onSearchChange($event)"
-        />
-
-        <div class="max-h-[480px] overflow-auto rounded-md border">
-          <table hlmTable>
-            <thead
-              class="bg-muted sticky top-0 z-10"
-              hlmTHead
-            >
-              @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-                <tr hlmTr>
-                  @for (header of headerGroup.headers; track header.id) {
-                    <th
-                      [style.width.px]="header.getSize() !== 150 ? header.getSize() : null"
-                      [attr.colSpan]="header.colSpan"
-                      hlmTh
-                    >
-                      @if (!header.isPlaceholder) {
-                        <ng-container
-                          *flexRender="
-                            header.column.columnDef.header;
-                            props: header.getContext();
-                            let headerText
-                          "
-                        >
-                          <div [innerHTML]="headerText"></div>
-                        </ng-container>
-                      }
-                    </th>
-                  }
-                </tr>
-              }
-            </thead>
-            <tbody hlmTBody>
-              @if (loading()) {
-                <tr hlmTr>
-                  <td
-                    class="py-8 text-center"
-                    [attr.colspan]="columns().length"
-                    hlmTd
-                  >
-                    <hlm-spinner class="text-sm" />
-                  </td>
-                </tr>
-              } @else {
-                @for (row of table.getRowModel().rows; track row.id) {
-                  <tr
-                    class="hover:bg-muted/50 cursor-pointer"
-                    hlmTr
-                    (click)="onRowSelect(row.original, ctx)"
-                  >
-                    @for (cell of row.getVisibleCells(); track cell.id) {
-                      <td
-                        class="py-2 pr-0 pl-2"
-                        hlmTd
-                      >
-                        <ng-container
-                          *flexRender="
-                            cell.column.columnDef.cell;
-                            props: cell.getContext();
-                            let cellText
-                          "
-                        >
-                          <div [innerHTML]="cellText"></div>
-                        </ng-container>
-                      </td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr hlmTr>
-                    <td
-                      class="h-24 text-center"
-                      [attr.colspan]="columns().length"
-                      hlmTd
-                    >
-                      {{ emptyMessage() }}
-                    </td>
-                  </tr>
-                }
-              }
-            </tbody>
-          </table>
-        </div>
-      </hlm-dialog-content>
-    </hlm-dialog>
+    <!-- Created on open, destroyed on close: each open starts at page 0 and the dialog's first
+         stateChange is the host's cue to fetch it. -->
+    @if (open()) {
+      <au-grid-pick-dialog
+        [multi]="false"
+        [open]="true"
+        [data]="data()"
+        [columns]="columns()"
+        [loading]="loading()"
+        [title]="dialogTitle() || placeholder()"
+        [searchPlaceholder]="searchPlaceholder()"
+        [emptyMessage]="emptyMessage()"
+        (stateChange)="stateChange.emit($event)"
+        (linkRequested)="onPick($event)"
+        (closed)="open.set(false)"
+      />
+    }
   `,
 })
-export class GridSelectElement<T extends { id: string }> implements OnInit {
+export class GridSelectElement<T extends { id: string }> {
   private static idSequence = 0;
 
   // `value` is a `model()` so this component satisfies the structural
-  // `FormValueControl<string | null>` and binds via `[formField]` (Signal
-  // Forms). The legacy `[value]` + `(valueChange)` binding still works.
+  // `FormValueControl<string | null>` and binds via `[formField]` (Signal Forms).
   readonly value = model<string | null>(null);
-  readonly options = input<T[]>([]);
+  readonly data = input<DataTableData<T>>({ count: 0, total: 0, rows: [] });
   readonly columns = input.required<DataTableColumnDef<T>[]>();
+  /** The linked entity of the record: labels `value` before the user picks anything. */
+  readonly selected = input<T | null | undefined>(null);
   readonly inputId = input<string>('');
   readonly placeholder = input<string>('Select...');
   readonly loading = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   readonly dialogTitle = input<string>('');
-  readonly searchPlaceholder = input<string>('Filter...');
+  readonly searchPlaceholder = input<string | undefined>(undefined);
   readonly emptyMessage = input<string>('No results');
   readonly displayWith = input<(entity: T) => string>((e) => e.id);
+  // Opt-in clear button, for nullable relations whose value the user must be able to unset.
+  readonly showClear = input<boolean, unknown>(false, { transform: booleanAttribute });
 
-  readonly searchChange = output<string>();
+  readonly stateChange = output<ServerTableState>();
 
-  protected table!: Table<T>;
+  protected readonly open = signal(false);
 
-  // Fallback id for the trigger button when `inputId` is not supplied. `[id]` below is an
-  // Angular INPUT binding (not `[attr.id]`) on `hlmDialogTrigger`, so once bound it always drives
-  // `BrnDialogTrigger`'s `id` — the directive's own auto-generated default is never reached. An
-  // empty fallback here would render `id=""` instead of a valid id, so this mirrors the same
-  // counter pattern Spartan's own `BrnDialogTrigger` uses for its default.
+  // The pick dialog emits ids only, so the row is read from the page the user clicked on.
+  private readonly picked = signal<T | null>(null);
+
+  // Fallback id for the trigger button when `inputId` is not supplied, so it is never id-less.
   private readonly fallbackTriggerId = `aurora-grid-select-trigger-${++GridSelectElement.idSequence}`;
 
   protected readonly triggerId = computed<string>(() => this.inputId() || this.fallbackTriggerId);
@@ -197,44 +130,40 @@ export class GridSelectElement<T extends { id: string }> implements OnInit {
   /**
    * Registers this component as the ancestor `<hlm-field>`'s `BrnLabelable` (together with
    * `provideBrnLabelable(GridSelectElement)` in `providers` and `BrnFieldControl` in
-   * `hostDirectives`). This is what lets a `<label hlmFieldLabel>` inside the SAME `<hlm-field>`
-   * resolve its `for` attribute WITHOUT the author having to write a literal `for="..."`:
-   * `HlmFieldLabel` composes `HlmLabel` via the hostDirectives SHORTHAND (no `inputs`
-   * forwarding), so `BrnLabel.for` is never bindable from that outer selector, and `BrnLabel`
-   * falls back to `this._brnField?.labelableId()` — `undefined` when nothing registered here.
-   *
-   * Publishes `triggerId()` (not just `inputId()`): the trigger button's REAL rendered id is
-   * always `triggerId()` (falling back to the generated per-instance id when `inputId` is
-   * omitted — see above), so a hand-written `<hlm-field>` around this component with no
-   * `inputId` set still gets a label correctly associated to the real button, instead of a
-   * `for` that resolves to nothing (code-review finding #3).
+   * `hostDirectives`). It lets a `<label hlmFieldLabel>` inside the SAME `<hlm-field>` resolve its
+   * `for` with no literal attribute: `BrnLabel` falls back to the field's `labelableId()`, which is
+   * `undefined` when nothing registered. Publishes `triggerId()` — the trigger's REAL rendered id,
+   * including the generated fallback — so the label stays associated even without `inputId`.
    */
   readonly labelableId = computed<string | null>(() => this.triggerId());
 
   protected readonly selectedEntity = computed<T | null>(() => {
     const current = this.value();
     if (current === null) return null;
-    return this.options().find((o) => o.id === current) ?? null;
+    const picked = this.picked();
+    if (picked?.id === current) return picked;
+    const linked = this.selected();
+    return linked?.id === current ? linked : null;
   });
 
   protected readonly triggerLabel = computed<string>(() => {
-    const selected = this.selectedEntity();
-    return selected ? this.displayWith()(selected) : this.placeholder();
+    const entity = this.selectedEntity();
+    return entity ? this.displayWith()(entity) : this.placeholder();
   });
 
-  ngOnInit(): void {
-    this.table = useDataTable<T>({
-      data: () => this.options(),
-      columns: this.columns(),
-    }).table;
+  protected readonly canClear = computed<boolean>(
+    () => this.showClear() && this.value() !== null && !this.disabled(),
+  );
+
+  protected onPick(ids: string[]): void {
+    const id = ids[0];
+    this.picked.set(this.data().rows.find((row) => row.id === id) ?? null);
+    this.value.set(id);
+    this.open.set(false);
   }
 
-  protected onRowSelect(row: T, ctx: { close: () => void }): void {
-    this.value.set(row.id);
-    ctx.close();
-  }
-
-  protected onSearchChange(value: string): void {
-    this.searchChange.emit(value);
+  protected clear(): void {
+    this.picked.set(null);
+    this.value.set(null);
   }
 }

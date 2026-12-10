@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '../../story.types';
-import type { DataTableColumnDef } from '../data-table/types';
+import type { DataTableColumnDef, DataTableData, ServerTableState } from '../data-table/types';
 import { GridSelectElement } from './grid-select-element.component';
 
 interface Client {
@@ -18,6 +18,25 @@ const clients: Client[] = [
   { id: 'c3', name: 'Initech Technologies', email: 'contact@initech.com', segment: 'Enterprise' },
   { id: 'c4', name: 'Umbrella Labs', email: 'sales@umbrella.biz', segment: 'SMB' },
 ];
+
+/**
+ * Local stand-in for the host's paginate call: filters by search and slices the page the way a
+ * server would. A real host does this with `usePaginatedDataTable` and reacts to `stateChange`.
+ */
+const paginateLocal = (state: ServerTableState): DataTableData<Client> => {
+  const term = state.search.toLowerCase();
+  const matches = clients.filter((c) => c.name.toLowerCase().includes(term));
+  const { pageIndex, pageSize } = state.pagination;
+  const rows = matches.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+  return { count: rows.length, total: matches.length, rows };
+};
+
+const firstPage = paginateLocal({
+  sorting: [],
+  pagination: { pageIndex: 0, pageSize: 10 },
+  filter: null,
+  search: '',
+});
 
 const columns: DataTableColumnDef<Client>[] = [
   {
@@ -47,22 +66,27 @@ const meta: Meta<GridSelectElement<Client>> = {
     inputId: {
       control: 'text',
       description:
-        "Id applied to the trigger button. Set this to the same id an external `<label hlmFieldLabel>` would target — the component also registers itself as the ancestor `<hlm-field>`'s `BrnLabelable`, so a sibling `<label hlmFieldLabel>` with NO literal `for` resolves it automatically. When left empty, a per-instance generated id is still applied to the button (so it is never id-less), but no `labelableId` is published for the field to resolve.",
+        "Id applied to the trigger button. Set this to the same id an external `<label hlmFieldLabel>` would target — the component also registers itself as the ancestor `<hlm-field>`'s `BrnLabelable`, so a sibling `<label hlmFieldLabel>` with NO literal `for` resolves it automatically. When left empty, a per-instance generated id is applied to the button and published the same way.",
     },
     value: {
       control: 'text',
       description:
-        'Currently selected entity id. `null` means no selection. Host keeps `value` and `options` consistent — if the selected id is not in `options`, the trigger falls back to `placeholder`.',
+        'Currently selected entity id. `null` means no selection. Binds with `[formField]` (Signal Forms) or `[(value)]`.',
     },
-    options: {
+    data: {
       control: 'object',
       description:
-        'Entities to render as rows. Typically loaded by the host via `useGraphqlPaginate` + `useGraphqlGet` and paginated server-side through `searchChange`.',
+        'Server-paginated `DataTableData<T>` of the page the dialog shows. The host fetches it in response to `stateChange` and feeds it back here.',
     },
     columns: {
       control: 'object',
       description:
         '`DataTableColumnDef<T>[]` shared with the list view of the same entity. Headers and cells render via TanStack FlexRender — custom cell components are supported.',
+    },
+    selected: {
+      control: 'object',
+      description:
+        'The linked entity of the record (for example `initial().permission`). It labels `value` before the user picks anything, so the label never depends on the page `data` holds. A row picked in the dialog replaces it as label source.',
     },
     placeholder: {
       control: 'text',
@@ -79,15 +103,22 @@ const meta: Meta<GridSelectElement<Client>> = {
     },
     disabled: {
       control: 'boolean',
-      description: 'Disables the trigger button. The dialog cannot be opened while disabled.',
+      description:
+        'Disables the trigger button. The dialog cannot be opened while disabled and the clear button is hidden.',
+    },
+    showClear: {
+      control: 'boolean',
+      description:
+        'Shows a clear button next to the trigger while `value` is not null. Pressing it sets `value` to `null` without opening the dialog. Use it for nullable relations; same name and meaning as `search-select`.',
     },
     searchPlaceholder: {
       control: 'text',
-      description: 'Placeholder shown inside the internal search box (`au-table-search`).',
+      description:
+        'Placeholder of the dialog search box. When omitted the dialog renders the translated `SearchPlaceholder` key.',
     },
     emptyMessage: {
       control: 'text',
-      description: 'Text shown in a single-row cell when `options` is empty and not loading.',
+      description: 'Text shown in the dialog when `data` has no rows and is not loading.',
     },
     displayWith: {
       control: false,
@@ -97,33 +128,33 @@ const meta: Meta<GridSelectElement<Client>> = {
     valueChange: {
       action: 'valueChange',
       description:
-        'Emits the newly selected entity id (via `row.id`). The component closes the dialog after emitting.',
+        'Emits the newly selected entity id, or `null` when the clear button is pressed. The dialog closes after a pick.',
     },
-    searchChange: {
-      action: 'searchChange',
+    stateChange: {
+      action: 'stateChange',
       description:
-        'Emits the debounced search string from the internal `au-table-search`. The host reacts by loading a filtered page of `options`.',
+        'Emits `ServerTableState` (sort, page, search; `filter` is always `null`) when the dialog opens — page 0, empty search — and on every sort, page or search change while it is open. Nothing is emitted while the dialog is closed. The host fetches the matching page and updates `data`.',
     },
   },
   args: {
     inputId: 'clientId',
     value: null,
-    options: clients,
+    data: firstPage,
     columns,
     placeholder: 'Select client',
     dialogTitle: 'Pick a client',
     loading: false,
     disabled: false,
-    searchPlaceholder: 'Filter clients...',
+    showClear: false,
     emptyMessage: 'No clients found',
     displayWith: (c: Client) => c.name,
   },
   parameters: {
     aurora: {
       category: 'form',
-      when: 'Many-to-one relationship picker rendered as a modal table. Use when the consumer wants multiple columns of context to disambiguate the choice (e.g., name + email + segment). Runtime target of the YAML `webComponent.type: grid-select-element`.',
+      when: 'Many-to-one relationship picker rendered as a modal table with server-side paging, sorting and search. Use when the consumer wants multiple columns of context to disambiguate the choice (e.g., name + email + segment) over a catalog too large to preload. Runtime target of the YAML `widget.type: grid-select-element`.',
       whenNot:
-        'For a typable dropdown with server-side search, use `AsyncSearchSelect` (simpler interaction, no dialog). For many-to-many pick, use `GridSelectMultipleElements`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
+        'For a typable dropdown with a preloaded catalog, use `SearchSelect`; for server-side search without a table, use `AsyncSearchSelect`. For many-to-many pick, use `GridSelectMultipleElements`. For nested CRUD of child entities, use `GridElementsManagerComponent`.',
     },
   },
 };
@@ -136,12 +167,30 @@ export const WithPreselected: Story = {
   name: 'With preselected value',
   args: {
     value: 'c3',
+    selected: clients[2],
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Trigger renders the label of the pre-selected entity via `displayWith`. Typical edit mode. If the selected id is missing from `options`, the trigger falls back to `placeholder` until the host injects the option.',
+          'Trigger renders the label of `selected` via `displayWith`. Typical edit mode: the host passes the linked entity of the record, so the label shows even though `data` is empty until the dialog opens. If `value` matches neither the picked row nor `selected`, the trigger shows `placeholder`.',
+      },
+    },
+  },
+};
+
+export const Clearable: Story = {
+  name: 'Nullable relation (showClear)',
+  args: {
+    value: 'c3',
+    selected: clients[2],
+    showClear: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `showClear` and a non-null `value`, a clear button sits beside the trigger. Pressing it sets `value` to `null` and shows the placeholder; the dialog does not open. The generator emits `showClear` for relations that do not declare `nullable: false`.',
       },
     },
   },
@@ -150,13 +199,13 @@ export const WithPreselected: Story = {
 export const Loading: Story = {
   args: {
     loading: true,
-    options: [],
+    data: { count: 0, total: 0, rows: [] },
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Loading state inside the dialog body — a spinner replaces rows while the host fetches options. The trigger button remains interactive (the user can still open/close the dialog).',
+          'Loading state inside the dialog body — a spinner replaces rows while the host fetches the page. The trigger button remains interactive.',
       },
     },
   },
@@ -164,7 +213,7 @@ export const Loading: Story = {
 
 export const Empty: Story = {
   args: {
-    options: [],
+    data: { count: 0, total: 0, rows: [] },
     emptyMessage: 'No results — try a different search',
   },
   parameters: {
@@ -212,7 +261,7 @@ export const CustomCells: Story = {
     docs: {
       description: {
         story:
-          'TanStack `columnDef.cell` accepts a function that returns a string. The component renders the returned HTML via `[innerHTML]` inside FlexRender — same pattern as `aurora-data-table`. For component-based cells use `flexRenderComponent` (see `tag-list.component.ts`).',
+          'TanStack `columnDef.cell` accepts a function that returns a string. The component renders the returned HTML via `[innerHTML]` inside FlexRender — same pattern as `au-data-table`. For component-based cells use `flexRenderComponent` (see `tag-list.component.ts`).',
       },
     },
   },

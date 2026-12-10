@@ -1,243 +1,335 @@
 import '@angular/compiler';
-import { Component, ComponentRef, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, type ComponentRef, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import type { DataTableColumnDef } from '../data-table/types';
+import type { DataTableColumnDef, DataTableData, ServerTableState } from '../data-table/types';
+import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
 import { GridSelectElement } from './grid-select-element.component';
 
-interface Client {
+interface Permission {
   id: string;
+  code: string;
   name: string;
-  email: string;
 }
 
-const CLIENTS: Client[] = [
-  { id: 'c1', name: 'Acme', email: 'hello@acme.com' },
-  { id: 'c2', name: 'Globex', email: 'info@globex.com' },
-  { id: 'c3', name: 'Initech', email: 'contact@initech.com' },
+const PAGE_1: Permission[] = [
+  { id: 'p1', code: 'AB', name: 'Foo' },
+  { id: 'p2', code: 'CD', name: 'Bar' },
+];
+const PAGE_2: Permission[] = [{ id: 'p3', code: 'EF', name: 'Baz' }];
+
+const COLUMNS: DataTableColumnDef<Permission>[] = [
+  { id: 'code', header: 'Code', accessorKey: 'code' },
+  { id: 'name', header: 'Name', accessorKey: 'name' },
 ];
 
-const COLUMNS: DataTableColumnDef<Client>[] = [
-  { id: 'name', header: 'Name', accessorKey: 'name' },
-  { id: 'email', header: 'Email', accessorKey: 'email' },
-];
+const page = (rows: Permission[]): DataTableData<Permission> => ({
+  count: rows.length,
+  total: 3,
+  rows,
+});
+
+const displayWith = (p: Permission): string => `${p.code} - ${p.name}`;
+
+const transloco = () =>
+  TranslocoTestingModule.forRoot({
+    langs: { en: { Clear: 'Clear', Of: 'Of', RowsSelected: 'RowsSelected' } },
+    translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+    preloadLangs: true,
+  });
+
+const TRIGGER = 'button[data-slot="grid-select-trigger"]';
+const CLEAR = 'button[data-slot="grid-select-clear"]';
 
 describe('GridSelectElement', () => {
-  let fixture: ComponentFixture<GridSelectElement<Client>>;
-  let component: GridSelectElement<Client>;
-  let componentRef: ComponentRef<GridSelectElement<Client>>;
+  let fixture: ComponentFixture<GridSelectElement<Permission>>;
+  let component: GridSelectElement<Permission>;
+  let componentRef: ComponentRef<GridSelectElement<Permission>>;
+  let emitted: ServerTableState[];
+
+  const trigger = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector(TRIGGER) as HTMLButtonElement;
+  const clearButton = (): HTMLButtonElement | null => fixture.nativeElement.querySelector(CLEAR);
+  const dialog = (): GridPickDialog<Permission> | undefined =>
+    fixture.debugElement.query(By.directive(GridPickDialog))?.componentInstance;
+  const openDialog = (): void => {
+    trigger().click();
+    fixture.detectChanges();
+    fixture.detectChanges();
+  };
+  const labelText = (): string => (trigger().textContent ?? '').trim();
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [GridSelectElement],
-    });
-
-    fixture = TestBed.createComponent<GridSelectElement<Client>>(GridSelectElement);
+    TestBed.configureTestingModule({ imports: [GridSelectElement, transloco()] });
+    fixture = TestBed.createComponent<GridSelectElement<Permission>>(GridSelectElement);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
     componentRef.setInput('columns', COLUMNS);
+    componentRef.setInput('data', page(PAGE_1));
+    componentRef.setInput('displayWith', displayWith);
+    componentRef.setInput('placeholder', 'Pick one...');
+    emitted = [];
+    component.stateChange.subscribe((s) => emitted.push(s));
+    fixture.detectChanges();
   });
 
-  describe('selectedEntity computed', () => {
-    it('should be null when value is null', () => {
-      componentRef.setInput('value', null);
-      componentRef.setInput('options', CLIENTS);
-      fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).selectedEntity()).toBeNull();
+  describe('first page request', () => {
+    it('emits stateChange for page 0 with an empty search and no filter when the dialog opens', () => {
+      openDialog();
+
+      expect(emitted).toEqual([
+        { sorting: [], pagination: { pageIndex: 0, pageSize: 10 }, filter: null, search: '' },
+      ]);
     });
 
-    it('should resolve the matching entity from value + options', () => {
-      componentRef.setInput('value', 'c2');
-      componentRef.setInput('options', CLIENTS);
+    it('emits nothing while the dialog is closed', () => {
       fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).selectedEntity()).toEqual(CLIENTS[1]);
+
+      expect(emitted).toEqual([]);
+      expect(dialog()).toBeUndefined();
     });
 
-    it('should be null when value is not in options', () => {
-      componentRef.setInput('value', 'missing');
-      componentRef.setInput('options', CLIENTS);
+    it('opens again from page 0 after a close', () => {
+      openDialog();
+      dialog()?.closed.emit();
       fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).selectedEntity()).toBeNull();
-    });
-  });
+      emitted.length = 0;
 
-  describe('triggerLabel computed', () => {
-    it('should show placeholder when nothing is selected', () => {
-      componentRef.setInput('value', null);
-      componentRef.setInput('options', CLIENTS);
-      componentRef.setInput('placeholder', 'Pick one...');
-      fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).triggerLabel()).toBe('Pick one...');
-    });
+      openDialog();
 
-    it('should use displayWith to label the selected entity', () => {
-      componentRef.setInput('value', 'c1');
-      componentRef.setInput('options', CLIENTS);
-      componentRef.setInput('displayWith', (client: Client) => `${client.name} <${client.email}>`);
-      fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).triggerLabel()).toBe('Acme <hello@acme.com>');
-    });
-
-    it('should fall back to placeholder when selected id does not resolve', () => {
-      componentRef.setInput('value', 'nonexistent');
-      componentRef.setInput('options', CLIENTS);
-      componentRef.setInput('placeholder', 'Pick one...');
-      fixture.detectChanges();
-      // biome-ignore lint/suspicious/noExplicitAny: access protected computed for test
-      expect((component as any).triggerLabel()).toBe('Pick one...');
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].pagination.pageIndex).toBe(0);
     });
   });
 
-  describe('value model via onRowSelect', () => {
+  describe('stateChange forwarding', () => {
     beforeEach(() => {
-      componentRef.setInput('options', CLIENTS);
-      fixture.detectChanges();
+      openDialog();
+      emitted.length = 0;
     });
 
-    it('should set the row id and close the dialog', () => {
-      const closeSpy = vi.fn();
-      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      (component as any).onRowSelect(CLIENTS[1], { close: closeSpy });
+    it('re-emits a page change of the dialog', () => {
+      // biome-ignore lint/suspicious/noExplicitAny: read the protected table binding
+      (dialog() as any).binding.table.setPageIndex(1);
 
-      expect(component.value()).toBe('c2');
-      expect(closeSpy).toHaveBeenCalledTimes(1);
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].pagination.pageIndex).toBe(1);
+    });
+
+    it('re-emits a sort change of the dialog', () => {
+      // biome-ignore lint/suspicious/noExplicitAny: read the protected table binding
+      (dialog() as any).binding.table.setSorting([{ id: 'name', desc: true }]);
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].sorting).toEqual([{ id: 'name', desc: true }]);
+    });
+
+    it('re-emits a search of the dialog once it settles', async () => {
+      // biome-ignore lint/suspicious/noExplicitAny: invoke the protected search handler
+      (dialog() as any).onSearchEmit('foo');
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      fixture.detectChanges();
+
+      expect(emitted.at(-1)?.search).toBe('foo');
+      expect(emitted.at(-1)?.pagination.pageIndex).toBe(0);
     });
   });
 
-  describe('searchChange output via onSearchChange', () => {
-    it('should propagate the search string to the host', () => {
-      componentRef.setInput('options', CLIENTS);
+  describe('picking a row', () => {
+    it('sets value, emits valueChange and closes the dialog', () => {
+      const changes: (string | null)[] = [];
+      component.value.subscribe((v) => changes.push(v));
+      openDialog();
+
+      const rows = Array.from(document.body.querySelectorAll('tbody tr')) as HTMLElement[];
+      rows[1].click();
       fixture.detectChanges();
 
-      const emitted: string[] = [];
-      component.searchChange.subscribe((v) => emitted.push(v));
+      expect(component.value()).toBe('p2');
+      expect(changes).toEqual(['p2']);
+      expect(dialog()).toBeUndefined();
+    });
+  });
 
-      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      (component as any).onSearchChange('acme');
-      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
-      (component as any).onSearchChange('globex');
+  describe('trigger label', () => {
+    it('comes from selected when data is empty', () => {
+      componentRef.setInput('data', page([]));
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      componentRef.setInput('value', 'p1');
+      fixture.detectChanges();
 
-      expect(emitted).toEqual(['acme', 'globex']);
+      expect(labelText()).toBe('AB - Foo');
+    });
+
+    it('shows the placeholder when value is null', () => {
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      fixture.detectChanges();
+
+      expect(labelText()).toBe('Pick one...');
+    });
+
+    it('survives a data swap after a pick', () => {
+      openDialog();
+      const rows = Array.from(document.body.querySelectorAll('tbody tr')) as HTMLElement[];
+      rows[1].click();
+      fixture.detectChanges();
+
+      componentRef.setInput('data', page(PAGE_2));
+      fixture.detectChanges();
+
+      expect(labelText()).toBe('CD - Bar');
+    });
+
+    it('shows the placeholder when the id resolves from neither the pick nor selected', () => {
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      componentRef.setInput('value', 'p9');
+      fixture.detectChanges();
+
+      expect(labelText()).toBe('Pick one...');
     });
   });
 
   describe('disabled state', () => {
-    it('should mark the trigger button as disabled when disabled is true', () => {
-      componentRef.setInput('options', CLIENTS);
+    it('disables the trigger and cannot open the dialog', () => {
       componentRef.setInput('disabled', true);
       fixture.detectChanges();
 
-      const triggerButton = fixture.nativeElement.querySelector(
-        'button[hlmdialogtrigger]',
-      ) as HTMLButtonElement | null;
-      expect(triggerButton).not.toBeNull();
-      expect(triggerButton?.disabled).toBe(true);
+      expect(trigger().disabled).toBe(true);
+      trigger().click();
+      fixture.detectChanges();
+      expect(dialog()).toBeUndefined();
+      expect(emitted).toEqual([]);
     });
 
-    it('should leave the trigger button enabled by default', () => {
-      componentRef.setInput('options', CLIENTS);
+    it('leaves the trigger enabled by default', () => {
+      expect(trigger().disabled).toBe(false);
+    });
+  });
+
+  describe('template', () => {
+    it('renders no table of its own while closed', () => {
+      expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    });
+  });
+
+  describe('showClear', () => {
+    it('clears the value, emits valueChange(null), shows the placeholder and keeps the dialog closed', () => {
+      componentRef.setInput('showClear', true);
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      componentRef.setInput('value', 'p1');
+      fixture.detectChanges();
+      const changes: (string | null)[] = [];
+      component.value.subscribe((v) => changes.push(v));
+
+      expect(clearButton()).not.toBeNull();
+      expect(clearButton()?.getAttribute('aria-label')).toBe('Clear');
+      clearButton()?.click();
       fixture.detectChanges();
 
-      const triggerButton = fixture.nativeElement.querySelector(
-        'button[hlmdialogtrigger]',
-      ) as HTMLButtonElement | null;
-      expect(triggerButton).not.toBeNull();
-      expect(triggerButton?.disabled).toBe(false);
+      expect(component.value()).toBeNull();
+      expect(changes).toEqual([null]);
+      expect(labelText()).toBe('Pick one...');
+      expect(dialog()).toBeUndefined();
+      expect(emitted).toEqual([]);
+    });
+
+    it('renders no clear button without showClear', () => {
+      componentRef.setInput('value', 'p1');
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      fixture.detectChanges();
+
+      expect(clearButton()).toBeNull();
+    });
+
+    it('renders no clear button when value is null', () => {
+      componentRef.setInput('showClear', true);
+      fixture.detectChanges();
+
+      expect(clearButton()).toBeNull();
+    });
+
+    it('renders no clear button while disabled', () => {
+      componentRef.setInput('showClear', true);
+      componentRef.setInput('value', 'p1');
+      componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+
+      expect(clearButton()).toBeNull();
     });
   });
 
   describe('hlmFieldLabel wiring (BrnLabelable registration)', () => {
-    // No literal `for="..."` is authored on the label here on purpose: a static `for` attribute
-    // is never overridden by `BrnLabel`'s host binding (Angular only compiles the reactive
-    // `[attr.for]="_for()"` write when the template does NOT already set a static `for` on that
-    // element), so a literal would make this test pass regardless of registration — verified
-    // empirically by temporarily authoring a mismatched literal both with and without the fix
-    // below: it always won. This test instead exercises the actual mechanism `<hlm-field>` is
-    // designed around: `BrnLabel` computes `_for() = this.for() || this._brnField?.labelableId()`
-    // and, with no static `for`, resolves the `for` attribute ENTIRELY from the ancestor
-    // `BrnField`'s registered `BrnLabelable` — which only exists if the control inside registers
-    // itself. Without that registration, `for` is absent altogether.
+    // No literal `for` on the label on purpose: a static `for` is never overridden by `BrnLabel`,
+    // so it would make the test pass without the registration. Without `BrnLabelable`
+    // registration the `for` attribute is absent altogether.
     @Component({
       selector: 'au-grid-select-element-field-test-host',
       imports: [HlmFieldImports, GridSelectElement],
       template: `
         <div hlmField>
-          <label hlmFieldLabel>Client</label>
-          <aurora-grid-select-element
-            [inputId]="'client-select-trigger'"
+          <label hlmFieldLabel>Permission</label>
+          <au-grid-select-element
+            [inputId]="'permission-select-trigger'"
             [columns]="columns()"
-            [options]="options()"
+            [data]="data()"
           />
         </div>
       `,
     })
     class FieldTestHost {
-      readonly columns = signal<DataTableColumnDef<Client>[]>(COLUMNS);
-      readonly options = signal<Client[]>(CLIENTS);
+      readonly columns = signal<DataTableColumnDef<Permission>[]>(COLUMNS);
+      readonly data = signal<DataTableData<Permission>>(page(PAGE_1));
     }
 
     it('resolves the for attribute from the trigger button id via BrnField.labelableId', () => {
-      // The outer `beforeEach` already instantiated TestBed via `createComponent` for the plain
-      // GridSelectElement fixture — reset before configuring a different testing module here.
       TestBed.resetTestingModule();
-      TestBed.configureTestingModule({ imports: [FieldTestHost] });
+      TestBed.configureTestingModule({ imports: [FieldTestHost, transloco()] });
       const hostFixture = TestBed.createComponent(FieldTestHost);
       hostFixture.detectChanges();
 
       const label = hostFixture.nativeElement.querySelector('label') as HTMLLabelElement | null;
       const triggerButton = hostFixture.nativeElement.querySelector(
-        'button[hlmdialogtrigger]',
+        TRIGGER,
       ) as HTMLButtonElement | null;
 
       expect(label).not.toBeNull();
-      expect(triggerButton).not.toBeNull();
-      expect(triggerButton?.id).toBe('client-select-trigger');
-      expect(label?.getAttribute('for')).toBe('client-select-trigger');
+      expect(triggerButton?.id).toBe('permission-select-trigger');
       expect(label?.getAttribute('for')).toBe(triggerButton?.id);
     });
 
-    // `inputId` omitted on purpose: covers the fix for finding #3 — `labelableId` used to publish
-    // `inputId() || null`, so an omitted `inputId` published `null` even though the trigger button
-    // always renders a real, stable id (the generated `fallbackTriggerId`). A label would then
-    // resolve to no `for` at all. `labelableId` now publishes `triggerId()`, which already falls
-    // back to that same generated id, so the label stays associated regardless.
+    // `inputId` omitted: `labelableId` publishes `triggerId()`, which falls back to a generated id.
     @Component({
       selector: 'au-grid-select-element-field-test-host-no-input-id',
       imports: [HlmFieldImports, GridSelectElement],
       template: `
         <div hlmField>
-          <label hlmFieldLabel>Client</label>
-          <aurora-grid-select-element
+          <label hlmFieldLabel>Permission</label>
+          <au-grid-select-element
             [columns]="columns()"
-            [options]="options()"
+            [data]="data()"
           />
         </div>
       `,
     })
     class FieldTestHostNoInputId {
-      readonly columns = signal<DataTableColumnDef<Client>[]>(COLUMNS);
-      readonly options = signal<Client[]>(CLIENTS);
+      readonly columns = signal<DataTableColumnDef<Permission>[]>(COLUMNS);
+      readonly data = signal<DataTableData<Permission>>(page(PAGE_1));
     }
 
     it('resolves the for attribute from the generated fallback trigger id when inputId is omitted', () => {
       TestBed.resetTestingModule();
-      TestBed.configureTestingModule({ imports: [FieldTestHostNoInputId] });
+      TestBed.configureTestingModule({ imports: [FieldTestHostNoInputId, transloco()] });
       const hostFixture = TestBed.createComponent(FieldTestHostNoInputId);
       hostFixture.detectChanges();
 
       const label = hostFixture.nativeElement.querySelector('label') as HTMLLabelElement | null;
       const triggerButton = hostFixture.nativeElement.querySelector(
-        'button[hlmdialogtrigger]',
+        TRIGGER,
       ) as HTMLButtonElement | null;
 
-      expect(label).not.toBeNull();
-      expect(triggerButton).not.toBeNull();
-      expect(triggerButton?.id).toBeTruthy();
       expect(triggerButton?.id).toMatch(/^aurora-grid-select-trigger-\d+$/);
       expect(label?.getAttribute('for')).toBe(triggerButton?.id);
     });
