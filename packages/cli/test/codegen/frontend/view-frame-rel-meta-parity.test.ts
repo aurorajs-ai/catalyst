@@ -124,8 +124,10 @@ describe('frontend codegen — view-frame relMeta tracks the form component (T-1
           const data = buildTemplateData(schema);
 
           const expectedDeclared = isFormFieldRenderable(TARGET_MODULE_NAME, property);
-          const optionsInputMarker = `${REL_FIELD_NAME}Options = input<`;
-          const optionsBindingMarker = `[${REL_FIELD_NAME}Options]=`;
+          /* grid-select-element receives the picker contract (`<rel>Data`) instead of `<rel>Options`. */
+          const inputName = widgetType === WidgetType.GRID_SELECT_ELEMENT ? 'Data' : 'Options';
+          const optionsInputMarker = `${REL_FIELD_NAME}${inputName} = input<`;
+          const optionsBindingMarker = `[${REL_FIELD_NAME}${inputName}]=`;
 
           const formOut = render(TEMPLATE_FORM, data);
           expect(formOut.includes(optionsInputMarker)).to.equal(
