@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-10T08:30:20Z'
+updated_date: '2026-12-10T09:46:02Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -50,9 +50,9 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 Diferencia medida entre aurora-grid-select-element y el componente antiguo, registrada en el change con lo que se adopta y lo que se descarta
 - [ ] #2 El diálogo pagina en el servidor con use-graphql-paginate, con test que falla si la página siguiente no se pide
-- [ ] #3 La búsqueda y los filtros por columna llegan a la consulta del servidor, con test por cada uno
+- [ ] #3 La búsqueda llega a la consulta del servidor, con test; los filtros por columna quedan descartados con motivo en el change
 - [ ] #4 El widget grid-select-element.eta genera la carga paginada sin código a mano; lo que el YAML declara queda registrado en el change
-- [ ] #5 Las variantes grid-select-multiple-elements y grid-pick-dialog revisadas: adaptadas o descartadas con motivo
+- [ ] #5 Variantes revisadas: grid-pick-dialog adaptado solo en lo que necesita grid-select-element; grid-select-multiple-elements sin cambios, con motivo
 - [ ] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
 - [ ] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
