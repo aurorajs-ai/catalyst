@@ -1,6 +1,7 @@
 import '@angular/compiler';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -127,5 +128,57 @@ describe('GridSelectElement hosted by usePaginatedDataTable', () => {
         or: [{ code: { iLike: '%iam%' } }, { boundedContext: { name: { iLike: '%iam%' } } }],
       },
     });
+  });
+});
+
+/**
+ * Mirrors the generated form: the field holds `<rel>Id: string | null`, the component is bound with
+ * `[formField]`, and `submit()` emits the model as it stands.
+ */
+@Component({
+  selector: 'au-grid-select-element-form-host-test',
+  imports: [GridSelectElement, FormField],
+  template: `
+    <au-grid-select-element
+      [formField]="signalForm.subdomainId"
+      [columns]="columns"
+      [data]="emptyPage"
+      [selected]="{ id: 's1', code: 'IAM-USERS', boundedContext: { name: 'iam' } }"
+      [displayWith]="displayWith"
+      showClear
+    />
+  `,
+})
+class FormHost {
+  protected readonly columns = COLUMNS;
+  protected readonly emptyPage: DataTableData<Subdomain> = { count: 0, total: 0, rows: [] };
+  protected readonly displayWith = (row: Subdomain): string => row.code;
+  readonly model = signal<{ subdomainId: string | null }>({ subdomainId: 's1' });
+  readonly signalForm = form(this.model);
+}
+
+describe('GridSelectElement bound to a Signal Forms field', () => {
+  it('leaves null in the form model when the clear button is pressed', () => {
+    TestBed.configureTestingModule({
+      imports: [
+        FormHost,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+          preloadLangs: true,
+        }),
+      ],
+    });
+    const fixture = TestBed.createComponent(FormHost);
+    fixture.detectChanges();
+    const clear: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      'button[data-slot="grid-select-clear"]',
+    );
+
+    clear?.click();
+    fixture.detectChanges();
+
+    expect(clear).not.toBeNull();
+    expect(fixture.componentInstance.model()).toEqual({ subdomainId: null });
   });
 });

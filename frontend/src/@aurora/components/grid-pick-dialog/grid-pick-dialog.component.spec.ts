@@ -142,6 +142,36 @@ describe('GridPickDialog', () => {
       expect(linkEmitted).toEqual([]);
       expect(closeSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('emits closed when Cancel closes the dialog', async () => {
+      let closedCount = 0;
+      component.closed.subscribe(() => closedCount++);
+      const cancel = Array.from(document.body.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Cancel',
+      );
+
+      cancel?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(cancel).toBeDefined();
+      expect(closedCount).toBe(1);
+    });
+  });
+
+  describe('multi=false closes after the pick', () => {
+    it('emits closed after emitting the picked id', () => {
+      componentRef.setInput('multi', false);
+      fixture.detectChanges();
+      const events: string[] = [];
+      component.linkRequested.subscribe((ids) => events.push(`link:${ids.join(',')}`));
+      component.closed.subscribe(() => events.push('closed'));
+
+      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
+      (component as any).onRowClick({ id: 'p2', name: 'Write' });
+
+      expect(events).toEqual(['link:p2', 'closed']);
+    });
   });
 
   describe('open=false resets selection', () => {
