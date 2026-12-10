@@ -236,6 +236,24 @@ describe('GridSelectElement', () => {
       expect(emitted).toEqual([]);
     });
 
+    it('replaces the chevron with the clear button, as the Spartan combobox does', () => {
+      const chevron = (): Element | null =>
+        fixture.nativeElement.querySelector('ng-icon[name="lucideChevronDown"]');
+      componentRef.setInput('showClear', true);
+      componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
+      componentRef.setInput('value', 'p1');
+      fixture.detectChanges();
+
+      expect(clearButton()).not.toBeNull();
+      expect(chevron()).toBeNull();
+
+      clearButton()?.click();
+      fixture.detectChanges();
+
+      expect(clearButton()).toBeNull();
+      expect(chevron()).not.toBeNull();
+    });
+
     it('renders no clear button without showClear', () => {
       componentRef.setInput('value', 'p1');
       componentRef.setInput('selected', { id: 'p1', code: 'AB', name: 'Foo' });
