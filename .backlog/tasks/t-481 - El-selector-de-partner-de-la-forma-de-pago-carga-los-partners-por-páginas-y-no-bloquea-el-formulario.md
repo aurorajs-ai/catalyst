@@ -3,11 +3,11 @@ id: T-481
 title: >-
   El selector de partner de la forma de pago carga los partners por páginas y no
   bloquea el formulario
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-09T18:04:13Z'
-updated_date: '2026-12-10T07:25:34Z'
+updated_date: '2026-12-10T08:06:13Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -83,3 +83,15 @@ Evidencia de los criterios (2026-12-10, worktree T-481, app en localhost:4291 co
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #835
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-10T08:06:13Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
