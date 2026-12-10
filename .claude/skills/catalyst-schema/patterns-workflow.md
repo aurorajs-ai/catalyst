@@ -69,20 +69,17 @@
     compatibility.
 ```
 
-### Grid Select Element with Display Fields
+### Grid Select Element
 
-When a field uses `grid-select-element`, always define `displayFields` to control what
-the user sees after selecting an element in the dialog.
+`widget.type: grid-select-element` plus `relationship` is the whole declaration; the trigger label is
+the target's `front.displayField`.
 
 ```yaml
 - name: meterId
   type: id
   nullable: true
-  webComponent:
+  widget:
     type: grid-select-element
-    displayFields:
-      - model
-      - serialNumber
   relationship:
     type: many-to-one
     aggregateName: IsuMeter
@@ -91,17 +88,15 @@ the user sees after selecting an element in the dialog.
     field: meter
 ```
 
-**Display behavior:**
+**Behavior:**
 
-| `displayFields`           | Readonly input shows            |
-| ------------------------- | ------------------------------- |
-| `[model]`                 | `MX500`                         |
-| `[model, serialNumber]`   | `MX500 (SN12345)`              |
-| `[name, code, type]`      | `Acme (ACM, Supplier)`         |
-| _(not defined)_           | value of `.name` field          |
-
-**Note:** Always prefer defining `displayFields` — the `.name` fallback only works if the
-related entity has a `name` field.
+| Aspect         | Result                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Trigger label  | target `front.displayField` (identifier or template; default `name`)           |
+| Dialog columns | the target's standalone columns, no per-column filters                          |
+| Search         | every column the target marks `searchable`, relation columns included           |
+| Paging         | server-side pagination, sort and search; page size 10; first page on dialog open |
+| Clear control  | shown unless the relation declares `nullable: false`                            |
 
 ### Dialog Width for Detail Forms
 
