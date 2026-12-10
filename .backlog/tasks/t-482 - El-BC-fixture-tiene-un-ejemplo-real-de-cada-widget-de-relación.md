@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T11:03:01Z'
-updated_date: '2026-12-10T15:50:20Z'
+updated_date: '2026-12-10T15:59:26Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -56,9 +56,9 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -94,4 +94,22 @@ Resuelto el pendiente del criterio #2 (decisión del propietario, opción A, 202
 - #7: sin cambios. fixture no tiene carpeta de manual: es el BC de prueba del framework, no se distribuye a usuarios; los módulos anteriores del fixture tampoco tienen capítulo.
 
 No ejecutado: la suite e2e del Test command (`test:e2e test/acceptance/fixture/`) aplica migraciones a la base de datos compartida; la tarea no añade tests e2e (decisión del propietario).
+
+## Cierre (2026-12-10)
+
+- judgment-day con dos jueces (migración y pivotes = límite de datos): ronda 1 con 3 hallazgos verificados (cascade inerte en los 14 pivotes con `avoidConstraint: true`; `CONTEXT.md:23` describía mal las operaciones del pivote de GSME; «Removal» apuntaba a ficheros sin cableado de fixture) y 1 refutado (carrera del seeder al arrancar: misma forma que los seeders de fiscal y geografía, decidida por el propietario, sin incidente). Arreglados; regeneración byte a byte idéntica. Rejuicio: aprobado, con un hueco más en «Removal» (dos specs) corregido. `/code-review medium`: solo el hallazgo refutado del seeder.
+- Prettier (3 ficheros generados formateados) y `hr:lint-barrels` (solo avisos `[generado]`, consultivos). `pnpm test:packager`: 528/528.
+- DoD #1 sin marcar: el Test command (`test:e2e test/acceptance/fixture/`) no se ejecutó porque aplica migraciones a la base de datos compartida.
+- Commit `dfd3e2324`, PR #836.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el criterio #5 exigía un recorrido en el navegador con el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #836
 <!-- SECTION:NOTES:END -->
