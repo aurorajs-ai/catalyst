@@ -57,7 +57,7 @@ Runners (design D9): frontend `pnpm --filter aurora-front test --include='src/@a
 
 ## 9. Documentation
 
-- [ ] 9.1 Rewrite the stale docs to the real contract (P6): `.claude/skills/catalyst-schema/front-presentation.md:1-34`, `.claude/skills/catalyst-schema/SKILL.md:222-224`, `.claude/skills/catalyst-schema/patterns-workflow.md:74-103` (no `webComponent`/`displayFields`; the label is the target `front.displayField`; columns and search come from the target's standalone columns; no column filters) and `packages/cli/CLAUDE.md:247` (grid-select-element gets the picker inputs, not `<rel>Options`); mirror them into `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/`; run the `catalyst-update-skill-registry` skill; verify `grep -rn "displayFields\|webComponent" .claude/skills packages/cli/src/templates/monorepo/.claude/skills` returns nothing
+- [x] 9.1 Rewrite the stale docs to the real contract (P6): `.claude/skills/catalyst-schema/front-presentation.md:1-34`, `.claude/skills/catalyst-schema/SKILL.md:222-224`, `.claude/skills/catalyst-schema/patterns-workflow.md:74-103` (no `webComponent`/`displayFields`; the label is the target `front.displayField`; columns and search come from the target's standalone columns; no column filters) and `packages/cli/CLAUDE.md:247` (grid-select-element gets the picker inputs, not `<rel>Options`); mirror them into `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/`; run the `catalyst-update-skill-registry` skill; verify `grep -rn "displayFields\|webComponent" .claude/skills packages/cli/src/templates/monorepo/.claude/skills` returns nothing
 
 ## 10. Integration verification
 
