@@ -448,16 +448,23 @@ describe('frontend codegen — relation path display fields', () => {
   describe('form component: relational partials', () => {
     const SELECT: Widgets = {partners: WidgetType.MULTIPLE_SELECT, targetId: WidgetType.SELECT}
 
-    it('select and multiple-select render an optional-chained interpolation', () => {
+    it('multiple-select renders an optional-chained interpolation', () => {
       const out = renderTemplate(TEMPLATE_FORM, 'dotted-consumer', SELECT)
 
-      expect(out.match(/\{\{ option\.tenant\?\.name \}\} \(\{\{ option\.code \}\}\)/g)).to.have.length(2)
+      expect(out.match(/\{\{ option\.tenant\?\.name \}\} \(\{\{ option\.code \}\}\)/g)).to.have.length(1)
     })
 
-    it('the trigger label resolves from the same template', () => {
+    it('the multiple-select trigger label resolves from the same template', () => {
+      const out = renderTemplate(TEMPLATE_FORM, 'dotted-consumer', {...SELECT, partners: WidgetType.MULTIPLE_SELECT})
+
+      expect(out).to.include("itemLabelOf(this.partnerOptions, '{tenant.name} ({code})')")
+    })
+
+    it('the single select passes the template verbatim to toOptions, with no trigger label function', () => {
       const out = renderTemplate(TEMPLATE_FORM, 'dotted-consumer', SELECT)
 
-      expect(out).to.include("itemLabelOf(this.targetOptions, '{tenant.name} ({code})')")
+      expect(out).to.include("[options]=\"targetOptions() | toOptions:'{tenant.name} ({code})'\"")
+      expect(out).to.not.include('targetItemToString')
     })
 
     it('the search-select family passes the template verbatim to toOptions', () => {

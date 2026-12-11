@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   computed,
   DestroyRef,
@@ -58,6 +59,7 @@ import type { Option } from '../types';
       <hlm-combobox-input
         [inputId]="inputId()"
         [placeholder]="placeholder()"
+        [showClear]="showClear()"
       />
       <hlm-combobox-content *hlmComboboxPortal>
         <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
@@ -102,6 +104,8 @@ export class AsyncSearchSelect implements OnInit {
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
   readonly debounce = input<number>(300);
+  // Opt-in clear button, for nullable relations whose value the user must be able to unset.
+  readonly showClear = input<boolean, unknown>(false, { transform: booleanAttribute });
 
   readonly searchChange = output<string>();
   readonly loadMore = output<void>();

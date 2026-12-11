@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/data-access/index.ts"
     },
     {
-      "integrity": "sha1:fbe0ba4b42014d232050aab8c65f9022f360e3dd",
+      "integrity": "sha1:39a89cf3683ba89e19fcf9d3f61905dd5f89b40d",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-form.component.ts"
     },
     {
