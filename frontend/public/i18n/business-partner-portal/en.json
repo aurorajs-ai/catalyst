@@ -136,6 +136,7 @@
     "ApprovalNotes": "Approval Notes",
     "BusinessPartner": "Business Partner",
     "BusinessPartnerId": "Business Partner",
+    "BusinessPartnerName": "Business Partner Company",
     "CurrencyCode": "Currency",
     "DueDate": "Due Date",
     "ExternalId": "External ID",
