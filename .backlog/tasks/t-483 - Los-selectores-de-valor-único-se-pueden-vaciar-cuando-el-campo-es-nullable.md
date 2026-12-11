@@ -1,9 +1,11 @@
 ---
 id: T-483
 title: Los selectores de valor único se pueden vaciar cuando el campo es nullable
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-10T12:24:38Z'
+updated_date: '2026-12-11T10:53:26Z'
 labels:
   - tier:medium
   - lane:frontier
