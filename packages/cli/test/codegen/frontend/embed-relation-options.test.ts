@@ -105,7 +105,7 @@ describe('frontend codegen — embed-mode relation options', () => {
 
     expect(ngOnInitBody(out)).to.not.include('queryGet');
     expect(out).to.not.include('buildSortOrder');
-    expect(out).to.not.include('runInInjectionContext');
+    expect(out).to.not.match(/runInInjectionContext\(this\.injector, \(\) =>\s*queryGet/);
     expect(out).to.not.match(/import \{[^}]*\bqueryGet\b[^}]*\} from '@aurora'/);
   });
 

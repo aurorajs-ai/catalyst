@@ -419,9 +419,6 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.PartnerExtractionFields' },
-  ]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerExtractionField>({
     listConfig: PARTNER_EXTRACTION_FIELD_LIST_CONFIG,
     detailConfig: PARTNER_EXTRACTION_FIELD_DETAIL_CONFIG,
@@ -472,6 +469,11 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
         }),
       ).subscribe((rows) =>
         this.extractionFieldOptions.set(rows as BusinessPartnerPortalExtractionField[]),
+      );
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerExtractionFields' }]),
       );
     }
   }

@@ -2,7 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
@@ -327,6 +337,7 @@ export default class PartnerAddressListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -487,7 +498,6 @@ export default class PartnerAddressListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerAddresses' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerAddress>({
     listConfig: PARTNER_ADDRESS_LIST_CONFIG,
     detailConfig: PARTNER_ADDRESS_DETAIL_CONFIG,
@@ -543,6 +553,11 @@ export default class PartnerAddressListComponent implements OnInit {
         .get(query)
         .subscribe((rows) => this.administrativeAreaLevel3Options.set(rows));
       // #endregion AI customizations
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerAddresses' }]),
+      );
     }
   }
 
