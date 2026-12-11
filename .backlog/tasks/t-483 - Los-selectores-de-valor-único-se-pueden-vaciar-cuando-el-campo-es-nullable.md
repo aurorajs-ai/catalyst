@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T12:24:38Z'
-updated_date: '2026-12-11T10:53:26Z'
+updated_date: '2026-12-11T10:57:40Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -50,7 +50,7 @@ Files to touch:
 - [ ] #2 search-select generado activa showClear solo cuando el campo es nullable: true, con test de la plantilla
 - [ ] #3 async-search-select tiene la opción de vaciar el valor, con test del componente, y la plantilla la activa solo cuando el campo es nullable: true
 - [ ] #4 El espejo de async-search-select en packages/cli/src/templates/frontend/application/ es idéntico al fichero de frontend/
-- [ ] #5 En el navegador, los tres selectores de relation-host-view y relation-host-dialog se vacían, se guardan y se reabren vacíos
+- [x] #5 En el navegador, los tres selectores de relation-host-view y relation-host-dialog se vacían, se guardan y se reabren vacíos
 - [ ] #6 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
@@ -62,3 +62,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC#5 (2026-12-11): relation-host-view regenerado con --force (commit efe1e8fd8 en task/T-483); relation-host-dialog ya regenerado por T-487. En el navegador (worktree, front 4291 / back 9170), en DEMO-VIEW-1 y DEMO-DIALOG-1: los tres selectores muestran «×», se vacían, la mutación de update envía selectItemId/searchItemId/asyncItemId = null y al reabrir el registro los tres campos aparecen vacíos. AC#1–#4 ya cumplidos por T-487 (PR #839).
+<!-- SECTION:NOTES:END -->
