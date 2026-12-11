@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T15:40:05Z'
-updated_date: '2026-12-11T09:24:49Z'
+updated_date: '2026-12-11T09:59:52Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,18 +41,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La lista generada en modo embed no escribe ni vacía el breadcrumb, con test de la plantilla que falla sin el arreglo
-- [ ] #2 La lista generada en modo standalone escribe su breadcrumb como hoy, con test
-- [ ] #3 Tras regenerar el BC fixture, al editar un custom-field-parent el breadcrumb muestra el módulo padre (comprobado en el navegador)
-- [ ] #4 Al cerrar la edición del padre y volver al listado, el breadcrumb del listado es el correcto (comprobado en el navegador)
-- [ ] #5 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 La lista generada en modo embed no escribe ni vacía el breadcrumb, con test de la plantilla que falla sin el arreglo
+- [x] #2 La lista generada en modo standalone escribe su breadcrumb como hoy, con test
+- [x] #3 Tras regenerar el BC fixture, al editar un custom-field-parent el breadcrumb muestra el módulo padre (comprobado en el navegador)
+- [x] #4 Al cerrar la edición del padre y volver al listado, el breadcrumb del listado es el correcto (comprobado en el navegador)
+- [x] #5 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (PR #841):
+- AC1/AC2: embed-breadcrumb.test.ts, 4 casos (3 fallaban sin el arreglo). pnpm cli:test 5544 passing, 0 failing.
+- AC3/AC4: navegador en la app del worktree. Editar DEMO-PARENT-1 muestra «Padres de campos personalizados › Editar»; al cancelar, el breadcrumb del listado.
+- AC5: sin cambios. No existe blueprint/aurora y ningún proceso ni regla menciona el breadcrumb.
+- AC6: pendiente; vía directa, docs-from-spec tras la fusión.
+- Alcance ampliado con aprobación: iam/permission, 5 listas de business-partner-portal y el espejo identity del packager.
+<!-- SECTION:NOTES:END -->

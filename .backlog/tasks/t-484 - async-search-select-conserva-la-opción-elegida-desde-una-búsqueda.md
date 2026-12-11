@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:01:28Z'
-updated_date: '2026-12-11T09:44:28Z'
+updated_date: '2026-12-11T10:00:53Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -49,14 +49,14 @@ Files to touch:
 - [x] #4 El caso medido en T-481 sigue igual: elegir una opción y después buscar otro texto conserva la etiqueta
 - [x] #5 El espejo del CLI en packages/cli/src/templates/frontend/application/src/@aurora/components/async-search-select/ queda igual que el componente
 - [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -83,4 +83,6 @@ Criterios: #2 y #4 con tests en async-search-select.component.spec.ts (los dos f
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #838
+
+#7: sin cambios — catalyst-docs-from-spec modo B sobre PR #838: corrección de comportamiento sin cambio de API; las únicas páginas que citan el componente (configure-a-frontend-module y form-field-widths, en/es) no describen la selección ni la etiqueta.
 <!-- SECTION:NOTES:END -->
