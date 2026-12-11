@@ -65,9 +65,9 @@ Runners (design D9): frontend `pnpm --filter aurora-front test --include='src/@a
 
 - [x] 10.0 BROWSER: from the worktree run `pnpm dev` and open the printed frontend URL; on `fixture/relation-host-view` (edit page) and `fixture/relation-host-dialog` (form dialog) open the picker, go to page 2, search, pick a row, check the trigger label after save and reload, clear the value, save and check the record holds `null` (AC #9); on a GSME screen select rows on two pages and check the footer count and the Spanish labels (AC #10)
 
-- [ ] 10.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob, Bash only for scoped tests) walks every requirement and scenario of `specs/relationship-components/spec.md` and `specs/frontend-module-generator/spec.md`, classifies each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to its group before 10.2
-- [ ] 10.2 FINAL verification in FRESH context: `judgment-day` with two blind judges (orchestrator verifies every severe finding → fix → one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge also asks of every new test "would it fail if the logic it covers broke?"
-- [ ] 10.3 Run `/processes:check` and `/business-rules:check` over the branch and record the result (`sin cambios` or the ids) in T-480 (AC #7)
+- [x] 10.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob, Bash only for scoped tests) walks every requirement and scenario of `specs/relationship-components/spec.md` and `specs/frontend-module-generator/spec.md`, classifies each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to its group before 10.2
+- [x] 10.2 FINAL verification in FRESH context: `judgment-day` with two blind judges (orchestrator verifies every severe finding → fix → one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; each judge also asks of every new test "would it fail if the logic it covers broke?"
+- [x] 10.3 Run `/processes:check` and `/business-rules:check` over the branch and record the result (`sin cambios` or the ids) in T-480 (AC #7)
 - [ ] 10.4 Tick every acceptance criterion of T-480 with its evidence, run Prettier and the barrels lint on the diff, and open the PR to `main`
 
 ## Workflow follow-up
