@@ -135,7 +135,8 @@
     const relSingular = it.fmt.toCamelCase(relRaw);
     const relPascal = it.fmt.toPascalCase(relRaw);
     const targetAggregate = p.relationship.aggregateName;
-    const needsItemToString = p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT;
+    // Only multiple-select keeps the Spartan trigger (and so its itemToString); <au-select> labels itself.
+    const needsItemToString = p.widget.type === it.widgetType.MULTIPLE_SELECT;
     return {
       property: p,
       propCamel: it.fmt.toCamelCase(it.mappers.getPropertyName(p)),
@@ -175,7 +176,10 @@
   );
   const hasScalarArrayRelFields = scalarArrayRelFields.length > 0;
 
-  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  // hasSelectField: widgets still rendered with the Spartan hlm-select (multiple-select).
+  // hasAuSelectField: the single select, rendered with <au-select> from @aurora.
+  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  const hasAuSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT);
   // Directive-import predicates check the UNION of relational fields (with relationship) AND
   // scalar-array search-select fields (no relationship) — both emit the directive in the template.
   const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT) ||
@@ -316,7 +320,8 @@
 
   const auroraImports = [];
   if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
-  if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
+  if (hasAnySearchSelectField || hasAuSelectField) auroraImports.push('ToOptionsPipe');
+  if (hasAuSelectField) auroraImports.push('Select');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
@@ -425,6 +430,7 @@
   if (hasDateField) componentImports.push('DatePicker');
   if (hasDateTimeField) componentImports.push('DateTimePicker');
   if (hasStringListField) componentImports.push('StringListImports');
+  if (hasAuSelectField) componentImports.push('Select');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
@@ -432,7 +438,7 @@
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
   if (hasPasswordField || hasEncryptedField) componentImports.push('AuroraPasswordInput');
   if (hasPasswordField) componentImports.push('HlmPasswordStrength');
-  if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
+  if (hasAnySearchSelectField || hasAuSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');

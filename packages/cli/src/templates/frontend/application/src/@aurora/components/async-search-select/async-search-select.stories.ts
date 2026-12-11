@@ -43,6 +43,11 @@ const meta: Meta<AsyncSearchSelect> = {
       control: 'boolean',
       description: 'Disables the combobox trigger and prevents opening the popover.',
     },
+    showClear: {
+      control: 'boolean',
+      description:
+        'Shows a clear button that sets `value` to `null`. Opt-in: enable it only for a nullable relation whose value the user must be able to unset.',
+    },
     emptyMessage: {
       control: 'text',
       description:
@@ -75,6 +80,7 @@ const meta: Meta<AsyncSearchSelect> = {
     loading: false,
     placeholder: 'Select client...',
     disabled: false,
+    showClear: false,
     emptyMessage: 'No clients found',
     debounce: 300,
   },
@@ -83,7 +89,7 @@ const meta: Meta<AsyncSearchSelect> = {
       category: 'form',
       when: 'Many-to-one relationship picker with server-side search over a large catalog (>500 options). Runtime target of the YAML `widget.type: async-search-select`. For multi-select, see `<au-async-multiple-search-select>`.',
       whenNot:
-        'For many-to-one with a small set (<20) use `<hlm-select>`. For 20–500 options preloaded in memory use `<au-search-select>` (sync filter, no server roundtrip). For many-to-many, use the multi variants.',
+        'For many-to-one with a small set (<20) use `<au-select>`. For 20–500 options preloaded in memory use `<au-search-select>` (sync filter, no server roundtrip). For many-to-many, use the multi variants.',
     },
   },
 };
@@ -135,6 +141,23 @@ export const WithPreselected: Story = {
       description: {
         story:
           'Component initializes with a value already set (typical edit mode). The trigger shows the label of the pre-selected option via `itemToString`. The host must include the selected option in the `options` array on first load — otherwise the trigger appears empty until the user interacts.',
+      },
+    },
+  },
+};
+
+export const Clearable: Story = {
+  name: 'Clearable (nullable relation)',
+  args: {
+    value: 'c2',
+    options: fewOptions,
+    showClear: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `showClear`, the trigger shows a clear button while a value is selected. Clicking it emits `valueChange(null)`, so the host form sends `null` for the relation.',
       },
     },
   },

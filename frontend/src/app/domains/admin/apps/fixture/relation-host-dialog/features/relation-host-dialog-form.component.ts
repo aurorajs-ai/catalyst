@@ -12,6 +12,7 @@ import {
   itemLabelOf,
   MultipleSearchSelect,
   SearchSelect,
+  Select,
   ToOptionsPipe,
   ValidationMessagePipe,
   type DataTableColumnDef,
@@ -37,6 +38,7 @@ import {
     HlmFieldImports,
     HlmInputImports,
     HlmSelectImports,
+    Select,
     SearchSelect,
     MultipleSearchSelect,
     AsyncSearchSelect,
@@ -79,24 +81,13 @@ import {
           <label hlmFieldLabel>
             {{ t('fixture.relation-host-dialog.SelectItemId') }}
           </label>
-          <hlm-select
+          <au-select
+            [inputId]="'selectItemId'"
             [formField]="signalForm.selectItemId"
-            [itemToString]="selectItemItemToString"
-          >
-            <hlm-select-trigger
-              class="w-full"
-              buttonId="selectItemId"
-            >
-              <hlm-select-value placeholder="{{ t('Select') }}" />
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              @for (option of selectItemOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">
-                  {{ option.code }} - {{ option.name }}
-                </hlm-select-item>
-              }
-            </hlm-select-content>
-          </hlm-select>
+            [options]="selectItemOptions() | toOptions: '{code} - {name}'"
+            [placeholder]="t('Select')"
+            showClear
+          />
           @for (error of signalForm.selectItemId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
@@ -114,6 +105,7 @@ import {
             [options]="searchItemOptions() | toOptions: '{code} - {name}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
+            showClear
           />
           @for (error of signalForm.searchItemId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -133,6 +125,7 @@ import {
             [loading]="asyncItemLoading()"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
+            showClear
             (searchChange)="asyncItemSearch.emit($event)"
             (loadMore)="asyncItemLoadMore.emit()"
           />
@@ -295,10 +288,6 @@ export class RelationHostDialogFormComponent {
   readonly asyncMultipleItemOptions = input<FixtureLargeCatalogItem[]>([]);
   readonly asyncMultipleItemLoading = input<boolean>(false);
 
-  protected readonly selectItemItemToString = itemLabelOf(
-    this.selectItemOptions,
-    '{code} - {name}',
-  );
   protected readonly multipleSelectItemItemToString = itemLabelOf(
     this.multipleSelectItemOptions,
     '{code} - {name}',
