@@ -1,9 +1,11 @@
 ---
 id: T-484
 title: async-search-select conserva la opción elegida desde una búsqueda
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-10T14:01:28Z'
+updated_date: '2026-12-11T09:23:36Z'
 labels:
   - tier:medium
   - lane:frontier

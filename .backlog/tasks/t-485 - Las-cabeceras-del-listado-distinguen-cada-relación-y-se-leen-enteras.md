@@ -1,10 +1,11 @@
 ---
 id: T-485
 title: Las cabeceras del listado distinguen cada relación y se leen enteras
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-10T14:41:02Z'
-updated_date: '2026-12-10T15:38:32Z'
+updated_date: '2026-12-11T09:24:16Z'
 labels:
   - tier:medium
   - lane:frontier
