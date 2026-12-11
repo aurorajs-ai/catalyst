@@ -3,11 +3,11 @@ id: T-480
 title: >-
   El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado
   en el servidor
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-11T07:20:18Z'
+updated_date: '2026-12-11T08:00:42Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -128,6 +128,22 @@ created: 2026-12-10T14:59:04Z
 ---
 
 Criterio #10 añadido por decisión del propietario en sesión (2026-12-10). Evidencia del recorrido de T-482, diálogo de candidatos de grid-select-multiple-elements en relation-host-view: con LARGE-0599 marcada en la página 1 y LARGE-0588 en la página 2, el botón decía «Add selected (2)» y el pie «1 de 600 fila(s) seleccionada(s)»; el pie solo cuenta la página actual. «Cancel», «Add selected» y «Filter…» aparecen en inglés con la interfaz en español. Va en T-480 porque el enfoque A ya reescribe au-grid-pick-dialog; una tarea aparte tocaría los mismos ficheros a la vez. Amplía el criterio #5: el diálogo se adapta también en estos dos puntos, que GSME hereda.
+
+---
+
+created: 2026-12-11T08:00:41Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-11T08:00:42Z
+
+---
+
+rama task/T-480 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
 
 ---
 <!-- COMMENTS:END -->
