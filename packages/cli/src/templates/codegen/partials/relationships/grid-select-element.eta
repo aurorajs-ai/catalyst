@@ -31,6 +31,7 @@ _%>
     [displayWith]="<%= relSingular %>DisplayWith"
     [placeholder]="t('Select')"
     [dialogTitle]="t('<%= it.propLabel %>')"
+    [emptyMessage]="t('NoResults')"
     (stateChange)="<%= relSingular %>StateChange.emit($event)"
 <% if (isClearable) { -%>
     showClear

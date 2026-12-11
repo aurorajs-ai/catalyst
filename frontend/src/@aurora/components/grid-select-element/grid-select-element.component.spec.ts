@@ -104,6 +104,54 @@ describe('GridSelectElement', () => {
     });
   });
 
+  describe('stale rows on reopen', () => {
+    it('hands the dialog no rows and loading true until the host delivers a new page', () => {
+      openDialog();
+
+      expect(dialog()?.data().rows).toEqual([]);
+      expect(dialog()?.loading()).toBe(true);
+
+      componentRef.setInput('data', page(PAGE_2));
+      fixture.detectChanges();
+
+      expect(dialog()?.data().rows).toEqual(PAGE_2);
+      expect(dialog()?.loading()).toBe(false);
+    });
+
+    it('follows the host loading flag once the new page arrived', () => {
+      openDialog();
+      componentRef.setInput('data', page(PAGE_2));
+      componentRef.setInput('loading', true);
+      fixture.detectChanges();
+
+      expect(dialog()?.loading()).toBe(true);
+    });
+
+    it('hides the previous page again on the next open', () => {
+      openDialog();
+      componentRef.setInput('data', page(PAGE_2));
+      fixture.detectChanges();
+      dialog()?.closed.emit();
+      fixture.detectChanges();
+
+      openDialog();
+
+      expect(dialog()?.data().rows).toEqual([]);
+      expect(dialog()?.loading()).toBe(true);
+    });
+  });
+
+  describe('trigger ARIA', () => {
+    it('declares a dialog popup and mirrors the open state in aria-expanded', () => {
+      expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+      expect(trigger().getAttribute('aria-expanded')).toBe('false');
+
+      openDialog();
+
+      expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
   describe('stateChange forwarding', () => {
     beforeEach(() => {
       openDialog();
@@ -143,6 +191,8 @@ describe('GridSelectElement', () => {
       const changes: (string | null)[] = [];
       component.value.subscribe((v) => changes.push(v));
       openDialog();
+      componentRef.setInput('data', page(PAGE_1));
+      fixture.detectChanges();
 
       const rows = Array.from(document.body.querySelectorAll('tbody tr')) as HTMLElement[];
       rows[1].click();
@@ -173,6 +223,8 @@ describe('GridSelectElement', () => {
 
     it('survives a data swap after a pick', () => {
       openDialog();
+      componentRef.setInput('data', page(PAGE_1));
+      fixture.detectChanges();
       const rows = Array.from(document.body.querySelectorAll('tbody tr')) as HTMLElement[];
       rows[1].click();
       fixture.detectChanges();

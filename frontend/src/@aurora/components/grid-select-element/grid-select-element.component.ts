@@ -46,14 +46,16 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
     <!-- The clear button sits outside the trigger, so the trigger's own hover would end under the
          pointer on the clear button: the group hover keeps the field lightened over the whole box. -->
     <button
+      aria-haspopup="dialog"
       type="button"
       class="not-disabled:group-hover/grid-select:bg-muted dark:not-disabled:group-hover/grid-select:bg-input/50 w-full justify-start pr-10 font-normal"
+      [attr.aria-expanded]="open()"
       [id]="triggerId()"
       [disabled]="disabled()"
       data-slot="grid-select-trigger"
       hlmBtn
       variant="outline"
-      (click)="open.set(true)"
+      (click)="openDialog()"
     >
       <span class="truncate">{{ triggerLabel() }}</span>
     </button>
@@ -89,9 +91,9 @@ import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
       <au-grid-pick-dialog
         [multi]="false"
         [open]="true"
-        [data]="data()"
+        [data]="dialogData()"
         [columns]="columns()"
-        [loading]="loading()"
+        [loading]="dialogLoading()"
         [title]="dialogTitle() || placeholder()"
         [searchPlaceholder]="searchPlaceholder()"
         [emptyMessage]="emptyMessage()"
@@ -126,6 +128,20 @@ export class GridSelectElement<T extends { id: string }> {
   readonly stateChange = output<ServerTableState>();
 
   protected readonly open = signal(false);
+
+  // The `data` page the host held when the dialog opened: it is the previous visit's page (old
+  // search or page N), so the dialog must not show it while the first refetch is in flight.
+  private readonly openedWith = signal<DataTableData<T> | null>(null);
+
+  private readonly awaitingFirstPage = computed<boolean>(() => this.data() === this.openedWith());
+
+  protected readonly dialogData = computed<DataTableData<T>>(() =>
+    this.awaitingFirstPage() ? { count: 0, total: 0, rows: [] } : this.data(),
+  );
+
+  protected readonly dialogLoading = computed<boolean>(
+    () => this.awaitingFirstPage() || this.loading(),
+  );
 
   // The pick dialog emits ids only, so the row is read from the page the user clicked on.
   private readonly picked = signal<T | null>(null);
@@ -162,6 +178,11 @@ export class GridSelectElement<T extends { id: string }> {
   protected readonly canClear = computed<boolean>(
     () => this.showClear() && this.value() !== null && !this.disabled(),
   );
+
+  protected openDialog(): void {
+    this.openedWith.set(this.data());
+    this.open.set(true);
+  }
 
   protected onPick(ids: string[]): void {
     const id = ids[0];

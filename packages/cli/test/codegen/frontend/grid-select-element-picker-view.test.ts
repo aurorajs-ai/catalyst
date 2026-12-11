@@ -46,9 +46,13 @@ function templateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
   };
 }
 
-function renderView(template: string, override?: (s: ModuleDefinitionSchema) => ModuleDefinitionSchema) {
+function renderView(
+  template: string,
+  override?: (s: ModuleDefinitionSchema) => ModuleDefinitionSchema,
+  moduleName = 'picker-view',
+) {
   return withFixturesCwd(() => {
-    const loaded = loadSchema('iam', 'picker-view');
+    const loaded = loadSchema('iam', moduleName);
     const schema = override ? override(loaded) : loaded;
     return { out: render(template, templateData(schema)), schema };
   });
@@ -135,6 +139,14 @@ describe('frontend codegen — grid-select-element picker host, detailMode view'
       expect(out).to.match(/import \{[^}]*\busePaginatedDataTable\b[^}]*\} from '@aurora'/);
       expect(out).to.match(/import \{[^}]*\buseGraphqlList\b[^}]*\} from '@aurora'/);
       expect(out).to.match(/import \{[^}]*\btype ServerTableState\b[^}]*\} from '@aurora'/);
+    });
+
+    it('imports a self-referential target list config once, from the own data-access folder', () => {
+      const { out } = renderView(T_DETAIL, undefined, 'picker-self-parent');
+
+      const imports = out.match(/\bPICKER_SELF_PARENT_LIST_CONFIG\b[^\n]*from '[^']+'/g) ?? [];
+      expect(imports).to.have.lengthOf(1);
+      expect(imports[0]).to.include("'../data-access/picker-self-parent.list-config'");
     });
 
     it('sets sort, pagination and search from a state change, refetches once, and never touches the filter', () => {

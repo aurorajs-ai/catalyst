@@ -157,6 +157,7 @@ import {
             [displayWith]="gridItemDisplayWith"
             [placeholder]="t('Select')"
             [dialogTitle]="t('fixture.relation-host-view.GridItemId')"
+            [emptyMessage]="t('NoResults')"
             (stateChange)="gridItemStateChange.emit($event)"
             showClear
           />

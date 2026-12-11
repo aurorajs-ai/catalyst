@@ -205,6 +205,23 @@ describe('GridPickDialog', () => {
     });
   });
 
+  describe('footer text', () => {
+    const footerText = (): string => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+
+    it('shows the row count and no selection text in single-pick mode', () => {
+      componentRef.setInput('multi', false);
+      fixture.detectChanges();
+
+      expect(footerText()).toMatch(/\d+ Rows\b/);
+      expect(footerText()).not.toContain('RowsSelected');
+    });
+
+    it('keeps the selection text in multi mode', () => {
+      expect(footerText()).toContain('0 Of');
+      expect(footerText()).toContain('RowsSelected');
+    });
+  });
+
   describe('default labels', () => {
     const es = {
       AddSelected: 'Añadir seleccionados',

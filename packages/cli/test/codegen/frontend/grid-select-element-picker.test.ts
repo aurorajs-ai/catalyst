@@ -100,6 +100,7 @@ describe('frontend codegen — grid-select-element server-paginated picker', () 
       expect(out).to.include('[selected]="initial()?.permission"');
       expect(out).to.include('[displayWith]="permissionDisplayWith"');
       expect(out).to.include('(stateChange)="permissionStateChange.emit($event)"');
+      expect(out).to.include('[emptyMessage]="t(\'NoResults\')"');
       expect(out).to.not.include('aurora-grid-select-element');
       expect(out).to.not.include('[options]');
     });
