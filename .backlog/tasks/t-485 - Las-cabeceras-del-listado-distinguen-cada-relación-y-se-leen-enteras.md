@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:41:02Z'
-updated_date: '2026-12-11T09:44:11Z'
+updated_date: '2026-12-11T09:56:22Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -58,10 +58,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -76,6 +76,10 @@ Evidencia (2026-12-11, rama task/T-485):
 
 - AC6 (sin cambios): el único BC del diff es fixture, que no tiene processes.yaml (pnpm processes:validate: 9 ficheros válidos). pnpm br:check lista 15 reglas BR-REPORT-* solo por el glob frontend/src/@aurora/components/data-table/**; el arreglo añade un title a la cabecera y no toca tenant, selección, límites ni exportación.
 - AC7: pendiente hasta la fusión de la PR (modo B de catalyst-docs-from-spec lee la PR fusionada).
+
+- Revisión: juez ciego (judgment-day, un juez, relanzado con skills) sin hallazgos y cinco criterios presentes. /code-review medium: hallazgo verificado — automation/en.json y fixture/en.json tenían traducida solo la clave del destino; se copió la traducción a la clave del campo (MachineId, CategoryId, FromStateId, ToStateId, StateId) y al espejo del CLI. business-partner-portal tiene traducciones distintas en las dos claves: al regenerar, la cabecera pasa a la de la clave del campo (anotado en la PR).
+- DoD: pnpm cli:test 5542 passing; Prettier OK en el diff; hr:lint-barrels sin avisos en ficheros del diff (50 avisos previos en otros ficheros); packager sin deriva extra.
+- PR: https://github.com/aurorajs-ai/catalyst/pull/840 (AC7 pendiente hasta la fusión).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
