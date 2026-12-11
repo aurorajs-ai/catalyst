@@ -1,7 +1,8 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
-import { computeDevPorts, isSameDirectory } from './dev-ports.ts';
+import { buildDevPanes, computeDevPorts, isSameDirectory, readBasePorts } from './dev-ports.ts';
 
 function git(args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -15,7 +16,9 @@ const gitCommonDir = resolve(process.cwd(), git(['rev-parse', '--git-common-dir'
 const mainRoot = dirname(gitCommonDir);
 const isMainCheckout = isSameDirectory(worktreeRoot, mainRoot);
 
-const ports = computeDevPorts(worktreeRoot, mainRoot);
+const readJson = (relativePath: string) => JSON.parse(readFileSync(join(worktreeRoot, relativePath), 'utf8'));
+const basePorts = readBasePorts(readJson('frontend/angular.json'));
+const ports = computeDevPorts(worktreeRoot, mainRoot, basePorts);
 const frontendOrigin = `http://localhost:${ports.frontend}`;
 
 console.log(`[dev] backend: http://localhost:${ports.backend}   frontend: ${frontendOrigin}`);
@@ -42,9 +45,17 @@ const frontCommand = isMainCheckout
   ? 'pnpm front:dev'
   : `pnpm front:dev --port ${ports.frontend} --define AURORA_BACKEND_PORT=${ports.backend}`;
 
+const panes = buildDevPanes(readJson('package.json').scripts, frontCommand);
+
 const child = spawn(
   'concurrently',
-  ['-n', 'core,back,front', '-c', 'magenta,blue,green', 'pnpm core:dev', 'pnpm back:dev', frontCommand],
+  [
+    '-n',
+    panes.map((pane) => pane.name).join(','),
+    '-c',
+    panes.map((pane) => pane.color).join(','),
+    ...panes.map((pane) => pane.command),
+  ],
   { stdio: 'inherit', env: backendEnv },
 );
 

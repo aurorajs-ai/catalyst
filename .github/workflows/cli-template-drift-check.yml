@@ -54,6 +54,8 @@ on:
       - 'scripts/manual/**'
       - 'scripts/processes/**'
       - 'scripts/worktree/**'
+      - 'scripts/dev.ts'
+      - 'scripts/dev-ports.ts'
       - 'scripts/worktree-link.sh'
       - '.envrc'
       - '.gitignore'
