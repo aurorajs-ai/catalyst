@@ -3,11 +3,11 @@ id: T-488
 title: >-
   El resolver de edición carga la relación de un async-search-select para
   mostrar su etiqueta
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-11T09:41:35Z'
-updated_date: '2026-12-11T10:30:19Z'
+updated_date: '2026-12-11T10:50:59Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,7 +46,7 @@ Files to touch:
 - [x] #2 Al abrir DEMO-VIEW-1 y DEMO-DIALOG-1 con LARGE-0333 guardado, el campo muestra «LARGE-0333 - LARGE item 0333» (comprobado en el navegador)
 - [x] #3 Los resolvers generados de los BC instalados quedan regenerados y sin cambios ajenos a la relación
 - [x] #4 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #5 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -69,4 +69,29 @@ Evidencia (2026-12-11, rama task/T-488):
 - Revisión: judgment-day (1 juez) APPROVED tras corregir un comentario; W1 (etiqueta con ruta de relación en diálogo) y W3 (tenant sin traversableInTenantScope) sin incidente, sin código (reglas de oro 1-3); /code-review medium con los mismos dos hallazgos.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/842
+
+AC5: catalyst-docs-from-spec modo B sobre la PR #842 fusionada (613392f): sin cambios. Páginas revisadas: reference/module-yaml.md, guides/frontend/configure-a-frontend-module.md, concepts/frontend/form-field-widths.md, reference/query-statement.md (EN y ES). Hueco anterior al cambio, sin incidente: module-yaml.md:118 dice que un async-search-select con etiqueta de ruta de relación recarga su valor al abrir el registro; en modo diálogo no lo hace (W1 del juez).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised, sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #842
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T10:50:59Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
