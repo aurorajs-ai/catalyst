@@ -26,7 +26,7 @@
   "stateful-item": {
     "RowId": "RowId",
     "Code": "Code",
-    "StateId": "StateId",
+    "StateId": "State",
     "Title": "StatefulItems",
     "StatefulItem": "StatefulItem",
     "StatefulItemDetails": "StatefulItem details",

@@ -29,9 +29,7 @@ export const getCustomFieldChildStandaloneColumns = (properties?: {
       size: 220,
       minSize: 140,
       relation: { association: 'parent' },
-      label: () =>
-        translator?.translate('fixture.custom-field-child.CustomFieldParent') ??
-        'CustomFieldParent',
+      label: () => translator?.translate('fixture.custom-field-child.ParentId') ?? 'ParentId',
       sortable: true,
       searchable: true,
       filterable: true,
