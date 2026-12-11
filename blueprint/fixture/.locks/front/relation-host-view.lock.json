@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
     },
     {
-      "integrity": "sha1:5fb12896d00c97e124b5f68ff7b928dce5818032",
+      "integrity": "sha1:63322cdf47ba18d8ca66f009cc2b3092f9ccaa58",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/relation-host-view.columns.ts"
     },
     {

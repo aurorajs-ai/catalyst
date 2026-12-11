@@ -458,3 +458,40 @@ describe('DataTable — DOM: SortButton header uses !justify-end when align is "
     expect(sortButton?.classList.contains('!justify-end')).toBe(false);
   });
 });
+
+/**
+ * A header longer than its column is clipped by the `<th>` (`overflow-hidden`);
+ * the native `title` carries the full label so hovering reveals it — the same
+ * mechanism the body cells use.
+ */
+describe('DataTable — DOM: header exposes its full label as a native tooltip', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [DataTableTestHost] });
+  });
+
+  async function renderHeader(
+    colDef: Partial<DataTableColumnDef<unknown[]>>,
+  ): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(DataTableTestHost);
+    fixture.componentInstance.tableSignal.set(buildFakeTable(colDef));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+
+  it('<th> title is the column label when it is a string', async () => {
+    const el = await renderHeader({ label: 'Selector con búsqueda asíncrona' });
+    expect(el.querySelector('th')?.getAttribute('title')).toBe('Selector con búsqueda asíncrona');
+  });
+
+  it('<th> title resolves a label function', async () => {
+    const el = await renderHeader({ label: () => 'Selector con búsqueda' });
+    expect(el.querySelector('th')?.getAttribute('title')).toBe('Selector con búsqueda');
+  });
+
+  it('<th> has no title when the column declares no label', async () => {
+    const el = await renderHeader({});
+    expect(el.querySelector('th')?.hasAttribute('title')).toBe(false);
+  });
+});

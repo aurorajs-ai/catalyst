@@ -43,7 +43,7 @@ export const getRelationHostViewStandaloneColumns = (properties?: {
       minSize: 140,
       relation: { association: 'selectItem' },
       label: () =>
-        translator?.translate('fixture.relation-host-view.SmallCatalogItem') ?? 'SmallCatalogItem',
+        translator?.translate('fixture.relation-host-view.SelectItemId') ?? 'SelectItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -58,7 +58,7 @@ export const getRelationHostViewStandaloneColumns = (properties?: {
       minSize: 140,
       relation: { association: 'searchItem' },
       label: () =>
-        translator?.translate('fixture.relation-host-view.LargeCatalogItem') ?? 'LargeCatalogItem',
+        translator?.translate('fixture.relation-host-view.SearchItemId') ?? 'SearchItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -72,8 +72,7 @@ export const getRelationHostViewStandaloneColumns = (properties?: {
       size: 220,
       minSize: 140,
       relation: { association: 'asyncItem' },
-      label: () =>
-        translator?.translate('fixture.relation-host-view.LargeCatalogItem') ?? 'LargeCatalogItem',
+      label: () => translator?.translate('fixture.relation-host-view.AsyncItemId') ?? 'AsyncItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -87,8 +86,7 @@ export const getRelationHostViewStandaloneColumns = (properties?: {
       size: 220,
       minSize: 140,
       relation: { association: 'gridItem' },
-      label: () =>
-        translator?.translate('fixture.relation-host-view.LargeCatalogItem') ?? 'LargeCatalogItem',
+      label: () => translator?.translate('fixture.relation-host-view.GridItemId') ?? 'GridItemId',
       sortable: true,
       searchable: true,
       filterable: true,
