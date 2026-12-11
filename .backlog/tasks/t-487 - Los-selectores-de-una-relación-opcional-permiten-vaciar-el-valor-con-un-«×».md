@@ -1,9 +1,11 @@
 ---
 id: T-487
 title: Los selectores de una relación opcional permiten vaciar el valor con un «×»
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-10T23:39:50Z'
+updated_date: '2026-12-11T08:15:42Z'
 labels:
   - tier:medium
   - lane:frontier
