@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T23:39:50Z'
-updated_date: '2026-12-11T08:15:42Z'
+updated_date: '2026-12-11T09:54:29Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -47,19 +47,39 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una relación opcional con widget `select` muestra el «×» cuando tiene valor; al pulsarlo, el campo queda en `null` (con test)
-- [ ] #2 Una relación opcional con widget `search-select` muestra el «×» (el partial enlaza `showClear`), y una obligatoria no (con test del partial)
-- [ ] #3 `au-async-search-select` acepta `showClear` y vacía el valor a `null`; su partial lo enlaza solo en una relación opcional (con test)
-- [ ] #4 El «×» de los tres widgets comparte el hueco final, el color y el efecto al pasar el ratón del combobox de Spartan; comprobado en el navegador
-- [ ] #5 El helm de Spartan (`frontend/libs/ui/`) no cambia; si el «×» de `select` necesita un componente nuevo de Aurora, se aprueba antes como artefacto nuevo
-- [ ] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Una relación opcional con widget `select` muestra el «×» cuando tiene valor; al pulsarlo, el campo queda en `null` (con test)
+- [x] #2 Una relación opcional con widget `search-select` muestra el «×» (el partial enlaza `showClear`), y una obligatoria no (con test del partial)
+- [x] #3 `au-async-search-select` acepta `showClear` y vacía el valor a `null`; su partial lo enlaza solo en una relación opcional (con test)
+- [x] #4 El «×» de los tres widgets comparte el hueco final, el color y el efecto al pasar el ratón del combobox de Spartan; comprobado en el navegador
+- [x] #5 El helm de Spartan (`frontend/libs/ui/`) no cambia; si el «×» de `select` necesita un componente nuevo de Aurora, se aprueba antes como artefacto nuevo
+- [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit fcef2265d, rama task/T-487):
+
+- #1: componente nuevo `au-select` (`frontend/src/@aurora/components/select/`), aprobado como artefacto nuevo; `select.eta` lo renderiza con `showClear` cuando `nullable !== false`. Tests: `select.component.spec.ts` (el «×» aparece con valor, el clic deja `null`, el foco vuelve al disparador) y `packages/cli/test/codegen/frontend/relationship-clear.test.ts`. Navegador (fixture/relation-host-dialog, DEMO-DIALOG-1): el clic en «×» deja «Seleccionar», el foco en `#selectItemId` y «Guardar» habilitado.
+- #2: `search-select.eta` enlaza `showClear` solo en relación opcional; `relationship-clear.test.ts` cubre opcional y obligatoria.
+- #3: `au-async-search-select` acepta `showClear` (`async-search-select.component.spec.ts`: lo reenvía al combobox y el vaciado deja `value() === null`); `async-search-select.eta` lo enlaza solo en opcional (`relationship-clear.test.ts`).
+- #4: navegador, temas claro y oscuro: el «×» de select, search-select y grid-select-element ocupa el mismo hueco final y tiene el mismo color; en oscuro el campo conserva el realce con el puntero sobre el «×»; en claro no hay realce, igual que el trigger de Spartan. El «×» de async-search-select se ve en el mismo hueco con texto en el campo; con un valor guardado no se puede ver hasta T-488 (el resolver no carga la relación y el campo muestra «Seleccionar»).
+- #5: `git diff --stat origin/main -- frontend/libs/ui/` vacío.
+- #6: `bc:aurora` es el framework: no existe `blueprint/aurora/` (sin processes.yaml ni reglas de negocio); ninguna harness rule cubre las rutas tocadas — sin cambios.
+- #7: pendiente; vía directa: `catalyst-docs-from-spec` modo B tras la fusión.
+
+Verificación: judgment-day (un juez, ronda 1: 3 avisos; aria-required refutado — Spartan no reenvía el atributo y ya quedaba en un host sin rol; hover y foco verificados y corregidos; ronda 2 limpia). `/code-review medium`: aria-required refutado otra vez; pérdida de la comprobación en compilación del displayField en select aceptada como consecuencia de la forma aprobada y documentada en `catalyst-schema/front-presentation.md`.
+
+Tests: front `*select*.spec.ts` 137/137; `pnpm cli:test` 5547 passing; `pnpm test:packager` 528/528; `tsc --noEmit` limpio; Prettier limpio; hr:lint-barrels sin violaciones en el commit.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/839
+<!-- SECTION:NOTES:END -->
