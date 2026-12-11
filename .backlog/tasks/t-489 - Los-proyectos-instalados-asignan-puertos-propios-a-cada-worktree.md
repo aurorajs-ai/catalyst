@@ -1,11 +1,11 @@
 ---
 id: T-489
 title: Los proyectos instalados asignan puertos propios a cada worktree
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-11T20:18:13Z'
-updated_date: '2026-12-11T20:34:48Z'
+updated_date: '2026-12-11T20:49:27Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,7 +44,7 @@ Files to touch:
 - [x] #3 dev.ts no lanza el panel core:dev en un proyecto que no declara ese script
 - [x] #4 El espejo de la plantilla está regenerado y el CLAUDE.md enviado describe lo que el proyecto tiene
 - [x] #5 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -66,4 +66,29 @@ Criterios con evidencia:
 5. bc:cli no tiene catálogo de procesos ni de reglas (no existe blueprint/cli): sin cambios.
 6. Docs: pendiente; modo B de catalyst-docs-from-spec tras la fusión.
 Gates: test:dev-ports 21/21, test:packager 533/533; judgment-day 1 juez (ronda 1: 1 WARNING real corregido + hueco de test cubierto; ronda 2: APPROVED); /code-review medium: 1 hallazgo (JSONC en angular.json) refutado por YAGNI, sin incidente.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #846
+
+Docs: actualizada en aurorajs-ai/docs#37 (guía onboard-developer, EN y ES).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T20:48:55Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
