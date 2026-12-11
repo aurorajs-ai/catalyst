@@ -26,6 +26,9 @@
 - Page size is 10; pagination, sort and search run on the server. The first page is requested when the
   dialog opens.
 - A relation that does not declare `nullable: false` gets a clear control (`showClear`).
+- On a `hasTenant: true` consumer the picker relation needs `relationship.traversableInTenantScope: true`,
+  because the record query names it in `constraint.relations` and the backend rejects an undeclared
+  relation with a 400.
 
 ---
 
@@ -62,10 +65,11 @@ The generator derives the query-DSL `relations` node (`{ tenant: true }`) from t
 sends it on every option load: the resolver option query of sync and async widgets, the async
 search lists (search and load-more pages) and the relation filter source of the list (search,
 load-more and by-id lookup). A selector that labels its selected value from the record
-(`async-search-select`, and a many-to-many `multiple-search-select` / `async-multiple-search-select`)
-gets that value reloaded from the target by id with the same relations, through the same loader as
-its options, when the record opens (detail and translation guide; in dialog mode only the
-many-to-many ones): one extra request per such selector. The reload changes labels, never the
+(`async-search-select`, `grid-select-element`, and a many-to-many `multiple-search-select` /
+`async-multiple-search-select`) gets that value reloaded from the target by id with the same
+relations, through the same loader as its options, when the record opens (detail and translation
+guide in view mode; in dialog mode the edit reloads the many-to-many ones and the
+`grid-select-element` one): one extra request per such selector. The reload changes labels, never the
 linked ids. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
 object; a null relation renders an empty segment.
 

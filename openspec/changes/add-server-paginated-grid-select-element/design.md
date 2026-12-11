@@ -98,7 +98,7 @@ The host compiles the search with `buildSearchWhere` over `getSearchableColumnId
 
 ### D8 — Harness rules
 
-HR-PORTS-001: the components keep importing only `@aurora` internals; every app symbol arrives from the generated host. HR-BARRELS-005: generated hosts import the target's `LIST_CONFIG` from its data-access sub-barrel, as `listConfigPath` already computes (`__module_name__.resolvers.ts.eta:52-63`).
+HR-PORTS-001: the components keep importing only `@aurora` internals; every app symbol arrives from the generated host. HR-BARRELS-005 admits the target's module barrel and its public data-access sub-barrel. The resolvers and the dialog-mode list host import the target's `LIST_CONFIG` from the data-access sub-barrel, as `listConfigPath` already computes (`__module_name__.resolvers.ts.eta:52-63`); the view-mode detail host imports it from the module barrel, as the main-spec scenario "detail component imports target columns and list-config via the module barrel" requires. Both hosts skip a name another import block already brought in, so a self-referential picker, or an async selector and a picker over the same target, import it once.
 
 ### D9 — Test strategy and runners
 

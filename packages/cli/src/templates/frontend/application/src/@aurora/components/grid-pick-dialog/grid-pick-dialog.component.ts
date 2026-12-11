@@ -127,6 +127,7 @@ import {
           <au-table-pagination
             [table]="binding.table"
             [selectedCount]="selectedCount()"
+            [readOnly]="!multi()"
           />
         </ng-container>
       </hlm-dialog-content>
