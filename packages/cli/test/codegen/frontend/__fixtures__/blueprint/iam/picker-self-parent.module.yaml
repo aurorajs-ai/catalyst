@@ -1,0 +1,31 @@
+boundedContextName: iam
+moduleName: picker-self-parent
+moduleNames: picker-self-parents
+aggregateName: IamPickerSelfParent
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Self-referential grid-select-element picker in a detailMode view consumer: `parentId` targets
+# the module itself, so its list config is already imported from the own data-access folder.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: parentId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPickerSelfParent
+      avoidConstraint: false
+      field: parent
+      modulePath: iam/picker-self-parent
+    widget:
+      type: grid-select-element

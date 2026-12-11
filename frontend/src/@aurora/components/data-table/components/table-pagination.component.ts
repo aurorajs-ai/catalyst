@@ -43,7 +43,8 @@ import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
         @if (readOnly()) {
           {{ table().getRowCount() }} {{ t('Rows') }}
         } @else {
-          {{ table().getSelectedRowModel().rows.length }} {{ t('Of') }} {{ table().getRowCount() }}
+          {{ selectedCount() ?? table().getSelectedRowModel().rows.length }} {{ t('Of') }}
+          {{ table().getRowCount() }}
           {{ t('RowsSelected') }}
         }
       </span>
@@ -135,4 +136,9 @@ export class TablePagination<T> {
    * Use for read-only tables (e.g. report viewer) that have no row selection.
    */
   readonly readOnly = input<boolean>(false);
+  /**
+   * Overrides the selected-row count. A table that keeps its selection across pages (server
+   * pagination) passes it, because `getSelectedRowModel()` only sees the rows of the current page.
+   */
+  readonly selectedCount = input<number | undefined>(undefined);
 }

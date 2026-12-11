@@ -1,19 +1,14 @@
 # Front Presentation — How the YAML Drives the UI
 
-## Web Component — `displayFields` (for `grid-select-element`)
+## Relation widget — `grid-select-element` (server-paginated picker)
 
-When a field uses `webComponent.type: grid-select-element`, define `displayFields` to control
-which fields from the related entity are shown in the readonly input.
+`widget.type: grid-select-element` plus `relationship` is the whole declaration; it takes no extra key.
 
 ```yaml
-# ✅ CORRECT — displayFields defined
 - name: meterId
   type: id
-  webComponent:
+  widget:
     type: grid-select-element
-    displayFields:
-      - model
-      - serialNumber
   relationship:
     type: many-to-one
     aggregateName: IsuMeter
@@ -24,14 +19,16 @@ which fields from the related entity are shown in the readonly input.
 
 **Rendering rules:**
 
-- 1 field → `selected()?.field1`
-- 2+ fields → `selected() ? selected().field1 + ' (' + selected().field2 + ')' : ''`
-- Not defined → falls back to `?.name` (backward compatible)
-
-**`displayFields` values MUST be valid field names from the related module.**
-
-Not to be confused with `front.displayField` (singular, aggregate-level) below — a different
-attribute for a different widget family.
+- The trigger label is the target's `front.displayField` (identifier or template, below), taken from the
+  record's linked entity or, after a pick, from the picked row.
+- The dialog columns are the target's standalone columns. No per-column filters.
+- The search box covers every column the target marks `searchable`, relation columns included.
+- Page size is 10; pagination, sort and search run on the server. The first page is requested when the
+  dialog opens.
+- A relation that does not declare `nullable: false` gets a clear control (`showClear`).
+- On a `hasTenant: true` consumer the picker relation needs `relationship.traversableInTenantScope: true`,
+  because the record query names it in `constraint.relations` and the backend rejects an undeclared
+  relation with a 400.
 
 ---
 
@@ -39,8 +36,8 @@ attribute for a different widget family.
 
 `front.displayField`, declared on the TARGET aggregate, controls the label the six select-type
 widgets below show for one of its rows — both the option list and the trigger/summary text.
-`grid-select-element` and `grid-select-multiple-elements` do not read it (see
-`webComponent.displayFields` above). Two shapes:
+`grid-select-element` reads it for its trigger label (see above); `grid-select-multiple-elements` does
+not. Two shapes:
 
 - **Identifier** — a bare field name (`name`, `email`). Unset defaults to `name`.
 - **Template** — an interpolation pattern with one or more `{<field>}` placeholders
@@ -68,10 +65,11 @@ The generator derives the query-DSL `relations` node (`{ tenant: true }`) from t
 sends it on every option load: the resolver option query of sync and async widgets, the async
 search lists (search and load-more pages) and the relation filter source of the list (search,
 load-more and by-id lookup). A selector that labels its selected value from the record
-(`async-search-select`, and a many-to-many `multiple-search-select` / `async-multiple-search-select`)
-gets that value reloaded from the target by id with the same relations, through the same loader as
-its options, when the record opens (detail and translation guide; in dialog mode only the
-many-to-many ones): one extra request per such selector. The reload changes labels, never the
+(`async-search-select`, `grid-select-element`, and a many-to-many `multiple-search-select` /
+`async-multiple-search-select`) gets that value reloaded from the target by id with the same
+relations, through the same loader as its options, when the record opens (detail and translation
+guide in view mode; in dialog mode the edit reloads the many-to-many ones and the
+`grid-select-element` one): one extra request per such selector. The reload changes labels, never the
 linked ids. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
 object; a null relation renders an empty segment.
 
@@ -92,7 +90,7 @@ paths: the list does not load the relation. A flat-only template generates exact
 without relation paths.
 
 Out of scope: searching options by the related field (works only through a visible FK column of the
-target), `grid-select-element` (`webComponent.displayFields`), paths of two or more hops, to-many
+target), paths of two or more hops, to-many
 relations in a label, and the target's own list columns rendering the dotted label.
 
 Honored in both the form (`__module_name__-form.component.ts`) and the embedded-dialog form

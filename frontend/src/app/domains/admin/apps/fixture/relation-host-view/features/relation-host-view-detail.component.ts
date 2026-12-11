@@ -120,7 +120,8 @@ import { RelationHostViewFormComponent } from './relation-host-view-form.compone
               [searchItemOptions]="searchItemOptions()"
               [asyncItemOptions]="asyncItem.options()"
               [asyncItemLoading]="asyncItem.loading()"
-              [gridItemOptions]="gridItemOptions()"
+              [gridItemData]="gridItemPicker.table.data()"
+              [gridItemLoading]="gridItemPicker.table.loading()"
               [gridItemColumns]="gridItemColumns"
               [multipleSelectItemOptions]="multipleSelectItemOptions()"
               [multipleSearchItemOptions]="multipleSearchItemOptions()"
@@ -128,6 +129,7 @@ import { RelationHostViewFormComponent } from './relation-host-view-form.compone
               [asyncMultipleItemLoading]="asyncMultipleItem.loading()"
               (asyncItemSearch)="asyncItem.onSearch($event)"
               (asyncItemLoadMore)="asyncItem.onLoadMore()"
+              (gridItemStateChange)="gridItemPicker.setState($event)"
               (asyncMultipleItemSearch)="asyncMultipleItem.onSearch($event)"
               (asyncMultipleItemLoadMore)="asyncMultipleItem.onLoadMore()"
               (save)="onSave($event)"
@@ -312,9 +314,28 @@ export default class RelationHostViewDetailComponent {
         : options;
     })(),
   });
-  readonly gridItemOptions = signal<FixtureLargeCatalogItem[]>([]);
   readonly gridItemColumns: DataTableColumnDef<FixtureLargeCatalogItem>[] =
     getLargeCatalogItemStandaloneColumns({ translator: this.transloco });
+  private readonly gridItemList = useGraphqlList<FixtureLargeCatalogItem>(
+    LARGE_CATALOG_ITEM_LIST_CONFIG,
+  );
+  private readonly gridItemTable = usePaginatedDataTable<FixtureLargeCatalogItem>({
+    paginate: (input) => this.gridItemList.paginate(input),
+    columns: this.gridItemColumns,
+    searchableColumnIds: getSearchableColumnIds(this.gridItemColumns),
+    relations: () => getRelationsNode(this.gridItemColumns),
+  });
+  protected readonly gridItemPicker = {
+    table: this.gridItemTable,
+    /* Sets the atoms directly: the dialog already sends the page it wants, and set() fires no
+       TanStack callback, so the single refetch below is the only request. */
+    setState: (state: ServerTableState): void => {
+      this.gridItemTable.sort.set(state.sorting);
+      this.gridItemTable.pagination.set(state.pagination);
+      this.gridItemTable.search.set(state.search);
+      void this.gridItemTable.refetch();
+    },
+  };
   readonly multipleSelectItemOptions = signal<FixtureSmallCatalogItem[]>([]);
   readonly multipleSearchItemOptions = signal<FixtureLargeCatalogItem[]>([]);
   protected readonly asyncMultipleItem = useAsyncSearchList<FixtureLargeCatalogItem>({
@@ -342,7 +363,6 @@ export default class RelationHostViewDetailComponent {
           selectItemOptions?: FixtureSmallCatalogItem[];
           searchItemOptions?: FixtureLargeCatalogItem[];
           asyncItemOptions?: FixtureLargeCatalogItem[];
-          gridItemOptions?: FixtureLargeCatalogItem[];
           multipleSelectItemOptions?: FixtureSmallCatalogItem[];
           multipleSearchItemOptions?: FixtureLargeCatalogItem[];
           asyncMultipleItemOptions?: FixtureLargeCatalogItem[];
@@ -354,7 +374,6 @@ export default class RelationHostViewDetailComponent {
     }
     this.selectItemOptions.set(data?.selectItemOptions ?? []);
     this.searchItemOptions.set(data?.searchItemOptions ?? []);
-    this.gridItemOptions.set(data?.gridItemOptions ?? []);
     this.multipleSelectItemOptions.set(data?.multipleSelectItemOptions ?? []);
     this.multipleSearchItemOptions.set(data?.multipleSearchItemOptions ?? []);
     void this.gridMultipleItemPivot.init();

@@ -68,6 +68,8 @@
       targetUpperSnake,
       listConfigPath,
       isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
+      /* The picker requests pages on demand: no option list is preloaded for it. */
+      isPicker: p.widget?.type === it.widgetType.GRID_SELECT_ELEMENT,
       isM2m: p.relationship?.type === 'many-to-many',
       // Property name on the owning aggregate (plural — used as the relation
       // key when emitting the Aurora Query DSL `relations` node).
@@ -81,7 +83,12 @@
     };
   });
 
-  const hasRelational = relMeta.length > 0;
+  /* Relations whose option list the resolvers preload. The picker has none, but its linked value
+     can still be reloaded for its label (below), so it stays in relMeta. */
+  const optionMeta = relMeta.filter(m => !m.isPicker);
+  const hasRelational = optionMeta.length > 0;
+  /* Targets a resolver names: the option loaders and the linked-label reloads. */
+  const usedMeta = relMeta.filter(m => !m.isPicker || m.linkedLabelRelations.length > 0);
 
   /* Linked values whose label reads a relation of the target: the record selects only the target's
      own fields, so with<Mod>LinkedLabels reloads them from the target by id with those relations.
@@ -131,8 +138,8 @@
   // Sync option relations preload all rows via queryGet (returns T[] directly);
   // async option relations fetch only the first page via queryPaginate (host
   // loads more via searchChange).
-  const hasSyncOptionRel = relMeta.some(m => !m.isAsync);
-  const hasAsyncOptionRel = relMeta.some(m => m.isAsync);
+  const hasSyncOptionRel = optionMeta.some(m => !m.isAsync);
+  const hasAsyncOptionRel = optionMeta.some(m => m.isAsync);
 
   // ── Build imports — queryPaginate + DEFAULT_PAGE_SIZE are always used for
   // the own aggregate's first-page pagination. queryGet only when at least one
@@ -164,7 +171,7 @@
   }
 
   const aggregateTypeItems = listEmitted || usesFindById || hasLinkedLabels ? ['type ' + aggregate] : [];
-  for (const meta of relMeta) {
+  for (const meta of usedMeta) {
     if (meta.targetAggregate !== aggregate && !aggregateTypeItems.includes('type ' + meta.targetAggregate)) {
       aggregateTypeItems.push('type ' + meta.targetAggregate);
     }
@@ -210,6 +217,8 @@
     rxjsItems.add('of');
   }
   if (hasLinkedLabels) {
+    rxjsItems.add('forkJoin');
+    rxjsItems.add('map');
     rxjsItems.add('of');
     rxjsItems.add('type Observable');
   }
@@ -228,12 +237,12 @@
     importsArray.push({ items: ['get' + ownModPascal + 'StandaloneColumns'], path: '../' + modKebab + '.columns' });
   }
 
-  if (hasRelational) {
+  if (usedMeta.length > 0) {
     // Dedup target list-config imports — group symbols by barrel path so that
     // two FKs targeting the same module produce ONE import with two symbols
     // instead of two separate imports (D4 in the design).
     const barrelSymbols = new Map();
-    for (const meta of relMeta) {
+    for (const meta of usedMeta) {
       const symbol = meta.targetUpperSnake + '_LIST_CONFIG';
       const existing = barrelSymbols.get(meta.listConfigPath);
       if (existing) {
@@ -261,7 +270,7 @@ _%>
 
   function emitOptionLoaders(indent) {
     let out = '';
-    for (const meta of relMeta) {
+    for (const meta of optionMeta) {
       if (meta.isAsync) {
         // queryPaginate<T> takes an EXPLICIT caller generic (documented exception to
         // TypedDocumentNode inference — see D4/design.md), so `d.rows` is already typed
@@ -321,7 +330,7 @@ _%>
       const config = `${m.targetUpperSnake}_LIST_CONFIG`;
       out += `      ${m.key}:\n`;
       out += `        ${m.key}Ids.length > 0\n`;
-      if (m.isAsync) {
+      if (m.isAsync || m.isPicker) {
         out += `          ? queryPaginate<${m.targetAggregate}>(${config}.queryPagination, ${config}.paginationKey, {\n`;
         out += `              query: { where: { id: { in: ${m.key}Ids } }, relations: ${relations}, limit: ${m.key}Ids.length },\n`;
         out += `            }).pipe(map((d) => d.rows))\n`;
@@ -348,11 +357,11 @@ _%>
   }
 
   function emitOptionsTypeFields() {
-    return relMeta.map(m => `  ${m.relSingular}Options: ${m.targetAggregate}[];`).join('\n');
+    return optionMeta.map(m => `  ${m.relSingular}Options: ${m.targetAggregate}[];`).join('\n');
   }
 
   function emitOptionsForkJoinFields() {
-    return relMeta.map(m => `${m.relSingular}Options: ${m.relSingular}Options$`).join(', ');
+    return optionMeta.map(m => `${m.relSingular}Options: ${m.relSingular}Options$`).join(', ');
   }
 _%>
 <%_
@@ -361,11 +370,17 @@ _%>
   // when the module opted in — independent of m2m/i18n, so a module with
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
+  /* The backend loads only the relations a constraint names, so the record query names the
+     many-to-one of each grid-select-element too: it labels its trigger from the record. */
+  const pickerRelationEntries = relMeta
+    .filter(m => m.isPicker)
+    .map(m => `${m.relSingular}: true`);
+  const baseDetailRelationEntries = [...m2mRelationEntries, ...pickerRelationEntries];
   const detailRelationEntries = hasCustomFields
-    ? [...m2mRelationEntries, 'customFieldValues: true']
-    : m2mRelationEntries;
+    ? [...baseDetailRelationEntries, 'customFieldValues: true']
+    : baseDetailRelationEntries;
   const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
-  const needsDetailRelations = hasM2mInclude || hasCustomFields;
+  const needsDetailRelations = hasM2mInclude || pickerRelationEntries.length > 0 || hasCustomFields;
   const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 
   // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO
@@ -606,12 +621,22 @@ export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boo
   const langId = route.paramMap.get('langId');
   if (id && langId) {
     const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+    const injector = inject(Injector);
+<% } -%>
     return queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
 <% if (needsDetailRelations) { -%>
       constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+    }).pipe(
+      map((item) => (item ?? null) as <%= aggregate %> | null),
+      switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+    );
+<% } else { -%>
     }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
   }
   return true;
 };
@@ -630,21 +655,47 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
       Content-Language to the route :langId (iso6392) — NOT the base language. */ -%>
   const langId = route.paramMap.get('langId');
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+  const injector = inject(Injector);
+<% } -%>
   return queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
 <% if (needsDetailRelations) { -%>
     constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
+<% if (hasLinkedLabels) { -%>
+  }).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+  );
+<% } else { -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
 <% } else if (needsDetailRelations) { -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+  const injector = inject(Injector);
+<% } -%>
   return queryFindById(queryObject, objectKey, id, {
     constraint: { relations: <%= detailRelationsLiteral %> },
+<% if (hasLinkedLabels) { -%>
+  }).pipe(
+    map((item) => (item ?? null) as <%= aggregate %> | null),
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+  );
+<% } else { -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } -%>
 <% } else { -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+<% if (hasLinkedLabels) { -%>
+  const injector = inject(Injector);
+<% } -%>
   return queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as <%= aggregate %> | null),
+<% if (hasLinkedLabels) { -%>
+    switchMap((item) => <%= linkedLabelsFn %>(injector, item)),
+<% } -%>
   );
 <% } -%>
 };

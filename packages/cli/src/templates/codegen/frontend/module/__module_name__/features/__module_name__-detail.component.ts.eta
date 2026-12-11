@@ -101,9 +101,12 @@
       targetPascal,
       targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       isAsyncSingle: p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
       isGridMulti: p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      /* Relations the target label reads: a picked row is labelled from the page, so the picker loads them. */
+      displayRelationEntries: it.crossSchema.getTargetDisplayFieldRelations(p.relationship.modulePath).map(r => `${r}: true`),
       // Relations the target's `front.displayField` reads through relation path placeholders.
       relationsLiteral: (() => {
         const relations = it.crossSchema.getTargetDisplayFieldRelations(p.relationship.modulePath);
@@ -117,7 +120,9 @@
   // own data — see the resolver template's RELATIONAL_TYPES, which excludes
   // GSME). The constructor must read the scalar resolver shape unless a
   // non-GSME relation forced the composite `{ item, ...options }` wrapper.
-  const hasResolverComposite = relMeta.some(m => !m.isGridMulti);
+  /* The picker pages its target on demand, so the resolver preloads no options for it either. */
+  const hasPicker = relMeta.some(m => m.isPicker);
+  const hasResolverComposite = relMeta.some(m => !m.isGridMulti && !m.isPicker);
 
   // Manager-pattern (grid-select-multiple-elements) widgets. Each one owns a
   // useRelationshipPivot orchestrator instantiated at the shell, with the form
@@ -269,6 +274,25 @@
       if (seenCols.has(key)) continue;
       seenCols.add(key);
       importsArray.push({ items: [fnName], path: colsImportPath });
+    }
+    /* Server-paginated picker per grid-select-element: the target list config, through the target
+       module barrel; a symbol already imported (the own module on a self reference, or another picker
+       of the same target) is not imported twice. */
+    if (hasPicker) {
+      importsArray.push({
+        items: ['getRelationsNode', 'getSearchableColumnIds', 'type ServerTableState', 'useGraphqlList', 'usePaginatedDataTable'],
+        path: '@aurora',
+      });
+      const isImportedLc = (name) => importsArray.some(i => [].concat(i.items).includes(name));
+      for (const meta of relMeta) {
+        if (!meta.isPicker) continue;
+        const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+        if (isImportedLc(lcName)) continue;
+        const lcPath = meta.targetBcKebab === bcKebab
+          ? `../../${meta.targetModKebab}`
+          : `../../../${meta.targetBcKebab}/${meta.targetModKebab}`;
+        importsArray.push({ items: [lcName], path: lcPath });
+      }
     }
     // Async search refetch: composable + helpers.
     if (hasAsyncSearchRel) {
@@ -674,11 +698,32 @@ export default class <%= modPascal %>DetailComponent {
     initial: ((this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as { <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[] } | null | undefined)?.<%= meta.relSingular %>Options ?? [],
 <% } -%>
   });
+<% } else if (meta.isPicker) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
+  private readonly <%= meta.relSingular %>Table = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>Columns,
+    searchableColumnIds: getSearchableColumnIds(this.<%= meta.relSingular %>Columns),
+<% if (meta.displayRelationEntries.length > 0) { -%>
+    relations: () => ({ <%= meta.displayRelationEntries.join(', ') %>, ...getRelationsNode(this.<%= meta.relSingular %>Columns) }),
+<% } else { -%>
+    relations: () => getRelationsNode(this.<%= meta.relSingular %>Columns),
+<% } -%>
+  });
+  protected readonly <%= meta.relSingular %>Picker = {
+    table: this.<%= meta.relSingular %>Table,
+    /* Sets the atoms directly: the dialog already sends the page it wants, and set() fires no
+       TanStack callback, so the single refetch below is the only request. */
+    setState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>Table.sort.set(state.sorting);
+      this.<%= meta.relSingular %>Table.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>Table.search.set(state.search);
+      void this.<%= meta.relSingular %>Table.refetch();
+    },
+  };
 <% } else { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>([]);
-<% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
-<% } -%>
 <% } -%>
 <% } -%>
 <% } -%>
@@ -694,7 +739,7 @@ export default class <%= modPascal %>DetailComponent {
     const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as {
       item?: <%= aggregate %> | null;
 <% for (const meta of relMeta) { -%>
-<% if (!meta.isGridMulti) { -%>
+<% if (!meta.isGridMulti && !meta.isPicker) { -%>
       <%= meta.relSingular %>Options?: <%= meta.targetAggregate %>[];
 <% } -%>
 <% } -%>
@@ -703,7 +748,7 @@ export default class <%= modPascal %>DetailComponent {
       this.shell.setInitial(data.item);
     }
 <% for (const meta of relMeta) { -%>
-<% if (!meta.isAsync && !meta.isGridMulti) { -%>
+<% if (!meta.isAsync && !meta.isGridMulti && !meta.isPicker) { -%>
     this.<%= meta.relSingular %>Options.set(data?.<%= meta.relSingular %>Options ?? []);
 <% } -%>
 <% } -%>

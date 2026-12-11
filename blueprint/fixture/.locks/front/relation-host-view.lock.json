@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.list-config.ts"
     },
     {
-      "integrity": "sha1:11814746909c639a28f0679cec89c6d3cf9d5c65",
+      "integrity": "sha1:0008ba3b35c0cd46b7c35022f5082d4e085ac200",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/index.ts"
     },
     {
-      "integrity": "sha1:abd95613ab5ce0aedc9d7dc58f69326f0c173d75",
+      "integrity": "sha1:6a958d3a17a695e374db053d6e3ccb403034d67d",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-detail.component.ts"
     },
     {
-      "integrity": "sha1:abadda673a23f221311c3e161a87881b8eccb7dd",
+      "integrity": "sha1:17ed7e22add6ada9aa5b985bae26bf5edae0d113",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-form.component.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:42de6acebc4a44f49dbfdece9f2d4e59880fb903",
+      "integrity": "sha1:fdd94e54a8124fab733a46130f4fbacac80285d8",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list.component.ts"
     },
     {
