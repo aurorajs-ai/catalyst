@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T12:24:38Z'
-updated_date: '2026-12-11T10:59:14Z'
+updated_date: '2026-12-11T12:24:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -57,10 +57,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -69,4 +69,6 @@ Files to touch:
 AC#5 (2026-12-11): relation-host-view regenerado con --force (commit efe1e8fd8 en task/T-483); relation-host-dialog ya regenerado por T-487. En el navegador (worktree, front 4291 / back 9170), en DEMO-VIEW-1 y DEMO-DIALOG-1: los tres selectores muestran «×», se vacían, la mutación de update envía selectItemId/searchItemId/asyncItemId = null y al reabrir el registro los tres campos aparecen vacíos. AC#1–#4 ya cumplidos por T-487 (PR #839).
 
 AC#6: sin cambios — el diff solo toca el BC fixture (lockfile + formulario generado de relation-host-view); fixture no tiene processes.yaml ni catálogo de reglas, y no existe blueprint/aurora. AC#7: sin cambios — regeneración de una pantalla de ejemplo, sin cambio en generador, framework ni CLI; la documentación del cambio del generador la revisó T-487.
+
+PR #843. DoD#1: pnpm cli:test 5555 passing; 6 timeouts por carga (1 h de ejecución), relanzados sus 4 ficheros: 144 passing.
 <!-- SECTION:NOTES:END -->
