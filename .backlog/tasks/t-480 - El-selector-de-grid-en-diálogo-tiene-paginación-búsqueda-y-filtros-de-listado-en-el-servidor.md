@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-11T01:18:17Z'
+updated_date: '2026-12-11T07:20:18Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -48,24 +48,24 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Diferencia medida entre aurora-grid-select-element y el componente antiguo, registrada en el change con lo que se adopta y lo que se descarta
-- [ ] #2 El diálogo pagina en el servidor con use-graphql-paginate, con test que falla si la página siguiente no se pide
-- [ ] #3 La búsqueda llega a la consulta del servidor, con test; los filtros por columna quedan descartados con motivo en el change
-- [ ] #4 El widget grid-select-element.eta genera la carga paginada sin código a mano; lo que el YAML declara queda registrado en el change
-- [ ] #5 Variantes revisadas: grid-pick-dialog adaptado solo en lo que necesita grid-select-element; grid-select-multiple-elements sin cambios, con motivo
-- [ ] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
+- [x] #1 Diferencia medida entre aurora-grid-select-element y el componente antiguo, registrada en el change con lo que se adopta y lo que se descarta
+- [x] #2 El diálogo pagina en el servidor con use-graphql-paginate, con test que falla si la página siguiente no se pide
+- [x] #3 La búsqueda llega a la consulta del servidor, con test; los filtros por columna quedan descartados con motivo en el change
+- [x] #4 El widget grid-select-element.eta genera la carga paginada sin código a mano; lo que el YAML declara queda registrado en el change
+- [x] #5 Variantes revisadas: grid-pick-dialog adaptado solo en lo que necesita grid-select-element; grid-select-multiple-elements sin cambios, con motivo
+- [x] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
 - [x] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #9 Si el campo es nullable: true, grid-select-element permite vaciar el valor y el formulario envía null, con test; si es nullable: false, no aparece la opción
-- [ ] #10 El pie de au-grid-pick-dialog cuenta las filas seleccionadas en todas las páginas, igual que el botón, con test; «Cancel», «Add selected» y «Filter…» salen traducidos
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #9 Si el campo es nullable: true, grid-select-element permite vaciar el valor y el formulario envía null, con test; si es nullable: false, no aparece la opción
+- [x] #10 El pie de au-grid-pick-dialog cuenta las filas seleccionadas en todas las páginas, igual que el botón, con test; «Cancel», «Add selected» y «Filter…» salen traducidos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -79,6 +79,29 @@ Files to touch:
 2026-12-11 — AC #7: sin cambios. `bc:aurora` no tiene `blueprint/aurora/` (ni `processes.yaml` ni reglas de negocio), y el BC `fixture` que también toca el diff tampoco tiene. `processes:validate` y `manual:compile` en verde; `br:validate` con 0 errores y 0 avisos; ningún proceso ni regla cita `grid-select-element` ni `grid-pick-dialog`.
 
 2026-12-11 — Change archivado en la rama como `openspec/changes/archive/2026-12-11-add-server-paginated-grid-select-element/`; specs `frontend-module-generator` (+4 ~6 -1) y `relationship-components` (+3 ~4 -1) sincronizadas. `/business-rules:promote`: sin cambios (la propuesta declara «Business rules affected: None»). Tarea 10.4 del change (PR) queda abierta en el archivo porque la PR se abre después del archivado.
+
+2026-12-11 — Evidencia de los criterios (change archivado `A` = `openspec/changes/archive/2026-12-11-add-server-paginated-grid-select-element/`):
+- #1: `A/design.md:21-31`, tabla de diferencias con el componente de aurora-old (adoptado / descartado / añadido, con motivo).
+- #2: `grid-select-element.host.spec.ts:101-110` — la página siguiente pide `offset: 10, limit: 10` a `paginate`.
+- #3: `grid-select-element.host.spec.ts:112-130` — la búsqueda llega con `offset: 0` y un `or` de `iLike`, columna de relación incluida; filtros por columna descartados en `A/design.md:28` (D6) y `grid-pick-dialog.component.spec.ts:279` (`filter: null`).
+- #4: el partial y los hosts generados (`grid-select-element-picker*.test.ts`); lo que declara el YAML en `A/design.md:124` (P1). Fixtures `relation-host-view` y `relation-host-dialog` regenerados sin código a mano.
+- #5: `grid-pick-dialog` adaptado (modo de selección simple, pie, textos); `grid-select-multiple-elements` sin diff, motivo en `A/design.md:127` (P4).
+- #6: `node scripts/packager/publish.mjs` y `git status --porcelain packages/cli/src/templates` vacío; `diff -r` idéntico en grid-select-element, grid-pick-dialog, grid-select-multiple-elements y data-table.
+- #8: actualizada, PR de docs https://github.com/aurorajs-ai/docs/pull/35 (guía de módulo frontend y referencia del YAML, EN y ES; build y check:links en verde).
+- #9: `grid-select-element-picker.test.ts:108-116` (showClear según `nullable`) y `grid-select-element.host.spec.ts:161` (el formulario recibe `null`).
+- #10: `grid-pick-dialog.component.spec.ts:192` (pie y Apply con la selección de todas las páginas), `:253-270` (textos traducidos) y `:211-222` (modo simple).
+- DoD: frontend 312 ficheros / 4773 tests en verde; CLI 5540 en verde; Prettier sin avisos en los ficheros del diff; `hr:lint-barrels` sin violaciones nuevas (los avisos `[generado]` de los fixtures ya estaban en la base b12eae60f).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier complex por la vía SDD, con cambio de plantillas del generador y decisiones del propietario (P1–P10, D11, D12)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: otra (correcciones visuales del «×» y decisiones del propietario en sesión)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #837
 <!-- SECTION:NOTES:END -->
 
 ## Comments
