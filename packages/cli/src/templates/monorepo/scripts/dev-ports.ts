@@ -1,0 +1,113 @@
+import { createHash } from 'node:crypto';
+import { statSync } from 'node:fs';
+
+export interface DevPorts {
+  backend: number;
+  frontend: number;
+}
+
+// `ng serve`'s own default, used when the project declares no frontend port.
+const NG_SERVE_DEFAULT_PORT = 4200;
+
+// Offsets are 1..99 so a worktree never lands on the main checkout's own pair (offset 0).
+const OFFSET_MIN = 1;
+const OFFSET_RANGE = 99;
+
+/**
+ * True when both paths resolve to the same directory on disk (same device + inode), mirroring
+ * the `test -ef` comparison in scripts/worktree-link.sh. A plain string compare is not enough:
+ * the same repo can be reachable under two differently-cased paths on a case-insensitive
+ * filesystem (macOS default), which would misclassify the main checkout as a worktree.
+ */
+export function isSameDirectory(a: string, b: string): boolean {
+  const statA = statSync(a);
+  const statB = statSync(b);
+  return statA.dev === statB.dev && statA.ino === statB.ino;
+}
+
+/**
+ * Deterministic offset in [1, 99] derived from the worktree root path. Stable for the same
+ * path across runs; no free-port probing and no fallback — a collision between two worktrees
+ * surfaces as a visible EADDRINUSE, which is acceptable (project rule: no safety net over a
+ * visible failure).
+ */
+export function computePortOffset(worktreeRoot: string): number {
+  const hash = createHash('sha256').update(worktreeRoot).digest();
+  return (hash.readUInt32BE(0) % OFFSET_RANGE) + OFFSET_MIN;
+}
+
+interface AngularTarget {
+  options?: { port?: number };
+  configurations?: Record<string, { port?: number; define?: Record<string, string> }>;
+}
+
+interface AngularJson {
+  projects?: Record<string, { architect?: Record<string, AngularTarget> }>;
+}
+
+/**
+ * Extracts the main checkout's port pair from a parsed `frontend/angular.json`, which is where
+ * every project already declares them. Backend: `AURORA_BACKEND_PORT` of the `local` build
+ * configuration (the one `front:dev` serves). Frontend: the `serve` port — the `local`
+ * configuration wins over `options`, as in `ng serve --configuration local` — else 4200.
+ * A missing backend port throws: no fallback over a visible misconfiguration.
+ */
+export function readBasePorts(angularJson: AngularJson): DevPorts {
+  const projects = Object.values(angularJson.projects ?? {});
+  const backendDeclared = projects
+    .map((project) => project.architect?.build?.configurations?.local?.define?.AURORA_BACKEND_PORT)
+    .find((port) => port !== undefined);
+  if (backendDeclared === undefined) {
+    throw new Error(
+      'frontend/angular.json declares no AURORA_BACKEND_PORT in architect.build.configurations.local.define',
+    );
+  }
+  const backend = Number(backendDeclared);
+  if (!Number.isInteger(backend)) {
+    throw new Error(`AURORA_BACKEND_PORT must be an integer, got "${backendDeclared}"`);
+  }
+  const frontend =
+    projects
+      .map((project) => {
+        const serve = project.architect?.serve;
+        return serve?.configurations?.local?.port ?? serve?.options?.port;
+      })
+      .find((port) => port !== undefined) ?? NG_SERVE_DEFAULT_PORT;
+  return { backend, frontend };
+}
+
+/**
+ * Computes the dev port pair for a worktree. The main checkout (worktreeRoot and mainRoot are
+ * the same directory) keeps `base`; any other worktree gets base+N for its own deterministic
+ * offset N.
+ */
+export function computeDevPorts(worktreeRoot: string, mainRoot: string, base: DevPorts): DevPorts {
+  if (isSameDirectory(worktreeRoot, mainRoot)) {
+    return { ...base };
+  }
+  const offset = computePortOffset(worktreeRoot);
+  return {
+    backend: base.backend + offset,
+    frontend: base.frontend + offset,
+  };
+}
+
+export interface DevPane {
+  name: string;
+  color: string;
+  command: string;
+}
+
+/**
+ * Panes `pnpm dev` runs under `concurrently`. The framework watcher pane exists only where the
+ * root `package.json` declares `core:dev` (this repository); a scaffolded project has no such
+ * script, so it gets back and front only.
+ */
+export function buildDevPanes(rootScripts: Record<string, string> | undefined, frontCommand: string): DevPane[] {
+  const hasCoreDev = Boolean(rootScripts?.['core:dev']);
+  return [
+    ...(hasCoreDev ? [{ name: 'core', color: 'magenta', command: 'pnpm core:dev' }] : []),
+    { name: 'back', color: 'blue', command: 'pnpm back:dev' },
+    { name: 'front', color: 'green', command: frontCommand },
+  ];
+}
