@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-10T15:56:57Z'
+updated_date: '2026-12-11T08:13:10Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,15 +43,14 @@ LISTAS — sin dependencias abiertas
   T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
-  T-480 [In Progress] - El selector de grid en diálogo tiene paginación, búsqueda y filtros de listado en el servidor
-  T-482 [In Progress] - El BC fixture tiene un ejemplo real de cada widget de relación
+  T-483 [To Do] - Los selectores de valor único se pueden vaciar cuando el campo es nullable
+  T-484 [To Do] - async-search-select conserva la opción elegida desde una búsqueda
+  T-485 [To Do] - Las cabeceras del listado distinguen cada relación y se leen enteras
+  T-486 [To Do] - Una lista embebida en una tarjeta no cambia el breadcrumb de la página
+  T-487 [To Do] - Los selectores de una relación opcional permiten vaciar el valor con un «×»
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
   T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable  espera a: T-458
   T-460 [To Do] - Monitorización de mensajes con sistemas externos  espera a: T-458
-  T-483 [To Do] - Los selectores de valor único se pueden vaciar cuando el campo es nullable  espera a: T-482
-  T-484 [To Do] - async-search-select conserva la opción elegida desde una búsqueda  espera a: T-482
-  T-485 [To Do] - Las cabeceras del listado distinguen cada relación y se leen enteras  espera a: T-482
-  T-486 [To Do] - Una lista embebida en una tarjeta no cambia el breadcrumb de la página  espera a: T-482
 <!-- SECTION:DESCRIPTION:END -->
