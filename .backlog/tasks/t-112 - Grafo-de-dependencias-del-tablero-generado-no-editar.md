@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-11T08:13:10Z'
+updated_date: '2026-12-11T08:24:59Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -47,7 +47,7 @@ LISTAS — sin dependencias abiertas
   T-484 [To Do] - async-search-select conserva la opción elegida desde una búsqueda
   T-485 [To Do] - Las cabeceras del listado distinguen cada relación y se leen enteras
   T-486 [To Do] - Una lista embebida en una tarjeta no cambia el breadcrumb de la página
-  T-487 [To Do] - Los selectores de una relación opcional permiten vaciar el valor con un «×»
+  T-487 [In Progress] - Los selectores de una relación opcional permiten vaciar el valor con un «×»
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
