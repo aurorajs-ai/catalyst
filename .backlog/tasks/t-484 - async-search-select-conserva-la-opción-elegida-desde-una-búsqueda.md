@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:01:28Z'
-updated_date: '2026-12-11T09:41:25Z'
+updated_date: '2026-12-11T09:44:28Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -43,21 +43,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La causa está identificada y anotada en la tarea con fichero y línea
-- [ ] #2 Una opción que solo aparece en los resultados de una búsqueda queda seleccionada al elegirla y muestra su etiqueta, con un test que falla sin el arreglo
-- [ ] #3 El formulario envía el id de esa opción al guardar (comprobado en relation-host-view y relation-host-dialog del BC fixture)
-- [ ] #4 El caso medido en T-481 sigue igual: elegir una opción y después buscar otro texto conserva la etiqueta
-- [ ] #5 El espejo del CLI en packages/cli/src/templates/frontend/application/src/@aurora/components/async-search-select/ queda igual que el componente
-- [ ] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 La causa está identificada y anotada en la tarea con fichero y línea
+- [x] #2 Una opción que solo aparece en los resultados de una búsqueda queda seleccionada al elegirla y muestra su etiqueta, con un test que falla sin el arreglo
+- [x] #3 El formulario envía el id de esa opción al guardar (comprobado en relation-host-view y relation-host-dialog del BC fixture)
+- [x] #4 El caso medido en T-481 sigue igual: elegir una opción y después buscar otro texto conserva la etiqueta
+- [x] #5 El espejo del CLI en packages/cli/src/templates/frontend/application/src/@aurora/components/async-search-select/ queda igual que el componente
+- [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -70,4 +70,17 @@ Evidencia en navegador (2026-12-11, worktree, puertos 4262/9142):
 - #3 relation-host-dialog: mismo recorrido → DEMO-DIALOG-1 pasa de LARGE-0595 a LARGE-0333.
 - #4 relation-host-view: elegir LARGE-0598, escribir 0010, Escape, perder el foco → value = ...0598, texto «LARGE-0598 - LARGE item 0598», options = [LARGE-0010]. Sin guardar.
 Hallazgo aparte (no es el fallo de esta tarea): al volver a abrir el registro con un valor fuera de la primera página, el campo muestra «Seleccionar». value() = ...0333, pero route.data.item.item.asyncItem = null: el resolver de edición generado (relation-host-view.resolvers.ts:145, igual en relation-host-dialog) no pide la relación asyncItem, y la siembra de detail.component no tiene registro que añadir.
+
+Criterios: #2 y #4 con tests en async-search-select.component.spec.ts (los dos fallan sin el arreglo; 12 pasan). #5 espejo idéntico, publish.mjs sin diferencias. #6 sin cambios: no existe blueprint/aurora/ (sin procesos ni reglas). #7 pendiente tras la fusión (#docs en la PR). Revisión: judgment-day 1 juez sin hallazgos y conformidad completa; /code-review medium sin hallazgos. Barrels lint: 106 avisos previos, ninguno en el diff. Hallazgo aparte → T-488.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — criterio de comprobación en el navegador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #838
 <!-- SECTION:NOTES:END -->

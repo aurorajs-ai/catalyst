@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:41:02Z'
-updated_date: '2026-12-11T09:43:14Z'
+updated_date: '2026-12-11T09:44:11Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #3 Una cabecera cortada muestra el texto completo al pasar el ratón, en el componente data-table y en su espejo del CLI
 - [x] #4 Tras regenerar el BC fixture, los ficheros columns.ts de relation-host-view y relation-host-dialog salen sin edición a mano y con claves distintas por campo
 - [x] #5 Comprobado en el navegador: el listado de relation-host-view muestra una cabecera distinta por relación y el texto completo de las cortadas
-- [ ] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #8 En grid-elements-manager, la cabecera de la relación de custom-field-child con su padre sale traducida sin editar el JSON de i18n a mano
 <!-- AC:END -->
@@ -73,6 +73,9 @@ Evidencia (2026-12-11, rama task/T-485):
 - AC4: regenerados relation-host-view, relation-host-dialog y custom-field-child con el CLI del worktree; claves SelectItemId/SearchItemId/AsyncItemId/GridItemId, sin edición a mano.
 - AC5: navegador, /fixture/relation-host-view en el worktree: 12 cabeceras distintas; las 6 cortadas tienen title con el texto completo (p. ej. «Selector con búsqueda asíncrona»).
 - AC8: navegador, edición de custom-field-parent: la tarjeta de hijos muestra la cabecera «Padre» (clave ParentId), sin tocar el JSON de i18n.
+
+- AC6 (sin cambios): el único BC del diff es fixture, que no tiene processes.yaml (pnpm processes:validate: 9 ficheros válidos). pnpm br:check lista 15 reglas BR-REPORT-* solo por el glob frontend/src/@aurora/components/data-table/**; el arreglo añade un title a la cabecera y no toca tenant, selección, límites ni exportación.
+- AC7: pendiente hasta la fusión de la PR (modo B de catalyst-docs-from-spec lee la PR fusionada).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
