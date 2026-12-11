@@ -799,40 +799,6 @@ preferred over a simple `<hlm-select>`. The choice between `select.eta` and
 - **WHEN** the partial is included for a many-to-one relation with `widget.type: 'async-search-select'`
 - **THEN** the rendered output contains `<aurora-async-select-search>` with the relation's options/search inputs wired
 
-### Requirement: `grid-select-element.eta` partial
-
-The generator SHALL provide `src/templates/codegen/partials/relationships/grid-select-element.eta`
-that emits the `<aurora-grid-select-element>` component (many-to-one with a
-table-style selector). Bindings: `[value]/(valueChange)` for the selected FK
-id (the component does NOT accept `formControlName`); `[columns]` sourced from
-the per-relation columns input signal `<relSingularName>Columns`; `[options]`
-sourced from the per-relation options input signal `<relSingularName>Options`.
-On `(valueChange)`, the partial updates the FormControl and calls `markAsDirty()`.
-
-Form-control access in the partial uses bracket notation
-`signalForm.controls['<propCamel>']`, NOT dotted `signalForm.controls.<propCamel>`.
-The dotted notation triggers TS4111 ("Property comes from index signature, must
-use bracket access") under `strict: true` because the emitted `signalForm` is an
-untyped `FormGroup` whose `controls` is `{ [key: string]: AbstractControl }`.
-Bracket access is identical at runtime and satisfies the strict-mode rule.
-
-The element name keeps the legacy `aurora-` prefix (matching the runtime selector
-in `@aurora/components/grid-select-element/grid-select-element.component.ts`).
-Aligning it with the `au-` family used by newer Spartan-migrated components is
-a runtime refactor out of scope here.
-
-#### Scenario: grid-select-element partial emits aurora-grid-select-element
-
-- **WHEN** a partial is included for a many-to-one with `widget.type: 'grid-select-element'`
-- **THEN** the rendered output contains `<aurora-grid-select-element>` with the proper bindings
-
-#### Scenario: grid-select-element partial uses bracket access for form controls
-
-- **WHEN** a form template includes the `grid-select-element.eta` partial for a many-to-one widget
-- **THEN** the rendered HTML contains `signalForm.controls['<propCamel>']` (with quoted bracket notation)
-- **AND** does NOT contain `signalForm.controls.<propCamel>` (dotted notation)
-- **AND** the file compiles cleanly under `tsc --noEmit` without TS4111
-
 ### Requirement: `grid-select-multiple-elements.eta` partial
 
 The codegen SHALL keep the dispatch partial `partials/relationships/grid-select-multiple-elements.eta` as a stub HTML comment, because the grid-multi widget never renders through the form-body dispatch path: in `view` mode it renders as a `<section hlmCard>` manager in the detail shell, and in `dialog` mode its declaration aborts generation (per the fail-fast requirement), so the partial is never reached in any mode. The stub is kept on disk as a defensive no-op for any direct caller.
@@ -853,7 +819,7 @@ In `view`-mode aggregates the manager section MUST render with full functionalit
 
 ### Requirement: Form component receives one `<rel>Options` input per relational property
 
-The generator SHALL declare a signal-based options input on the emitted `*-form.component.ts` for every aggregate property whose `widget.type` is relational, covering BOTH the relational-property case AND the scalar-array case. For a property backed by a `relationship`, the input is named `<relSingularName>Options` (camelCase of `relationship.singularName`, or `relationship.field` for many-to-one) and typed `<TargetAggregate>[]`. For a scalar `array` property that carries a relational `widget.type` but has NO `relationship` (e.g. `scopeOptions` with `widget.type: 'multiple-search-select'`), the input is named `<propCamel>` (the camelCase property name, matching the `[options]="<propCamel>()"` binding the relationship partial already emits) and typed `Option[]`. The form remains dumb regarding data fetching — it only consumes the input signal.
+The generator SHALL declare a signal-based options input on the emitted `*-form.component.ts` for every aggregate property whose `widget.type` is relational, covering BOTH the relational-property case AND the scalar-array case, EXCEPT `grid-select-element`, which receives the picker inputs of the requirement "Form component receives the picker contract of each grid-select-element property" instead. For a property backed by a `relationship`, the input is named `<relSingularName>Options` (camelCase of `relationship.singularName`, or `relationship.field` for many-to-one) and typed `<TargetAggregate>[]`. For a scalar `array` property that carries a relational `widget.type` but has NO `relationship` (e.g. `scopeOptions` with `widget.type: 'multiple-search-select'`), the input is named `<propCamel>` (the camelCase property name, matching the `[options]="<propCamel>()"` binding the relationship partial already emits) and typed `Option[]`. The form remains dumb regarding data fetching — it only consumes the input signal.
 
 For the scalar-array-with-relational-widget case, the form's `init` projection in the model `linkedSignal` computation SHALL null-filter the array element-wise AND coalesce the null source — `(init?.<propCamel> ?? []).flatMap((v) => (v != null ? [v] : []))` — so the `Maybe<string>[]` read shape is coerced to the control's `string[]` type without violating Angular strict-mode null checks, mirroring the many-to-many `flatMap` null-guard. The `init?.` source coalesce (rather than `init.`) is required because the `linkedSignal` computation runs even when `initial()` is `null`.
 
@@ -861,6 +827,11 @@ For the scalar-array-with-relational-widget case, the form's `init` projection i
 
 - **WHEN** an aggregate has two relational FKs (e.g. `boundedContextId` with `select` and `roleId` with `select`)
 - **THEN** the emitted `*-form.component.ts` declares `readonly boundedContextOptions = input<IamBoundedContext[]>([])` AND `readonly roleOptions = input<IamRole[]>([])`
+
+#### Scenario: grid-select-element gets no options input
+
+- **WHEN** an aggregate has an FK `permissionId` with `widget.type: 'grid-select-element'`
+- **THEN** the emitted form declares no `permissionOptions` input
 
 #### Scenario: scalar-array field with a relational widget gains an Option options input
 
@@ -887,9 +858,11 @@ actually used:
   `@spartan-ng/helm/select` AND `BrnSelectImports` from `@spartan-ng/brain/select`.
 - `async-search-select` present → import the
   `AsyncSelectSearchComponent` (or its public name) from `@aurora`.
-- `grid-select-element` present → import `GridSelectElementComponent` from `@aurora`.
+- `grid-select-element` present → import `GridSelectElement` and
+  `expandDisplayFieldTemplate`, and the types `DataTableData` and `ServerTableState`,
+  from `@aurora`: the form declares the picker inputs and output of each such property.
 
-The form template SHALL NOT import `GridSelectMultipleElementsComponent`, `DataTableData`, `ManagerLoadingState`, or `ServerTableState` — these were used by the per-widget I/O contract that no longer exists. The widget renders in the detail shell, which owns these imports.
+For `grid-select-multiple-elements`, the form template SHALL NOT import `GridSelectMultipleElementsComponent` or `ManagerLoadingState`, and SHALL NOT import `DataTableData` or `ServerTableState` on its behalf: that widget renders in the detail shell, which owns these imports. Only a `grid-select-element` property brings `DataTableData` and `ServerTableState` into the form.
 
 A module without any relational `widget.type` SHALL NOT import any of
 these symbols (zero regression for non-relational modules; pivot tables stay
@@ -911,12 +884,19 @@ import-clean).
 - **THEN** the emitted form does NOT import `GridSelectMultipleElementsComponent`, `DataTableData`, `ManagerLoadingState`, or `ServerTableState`
 - **AND** the detail shell imports `GridSelectMultipleElementsComponent` and the type aliases instead
 
+#### Scenario: grid-select-element module imports the picker contract
+
+- **WHEN** a module has one many-to-one property with `widget.type: 'grid-select-element'`
+- **THEN** the emitted form imports `GridSelectElement`, `expandDisplayFieldTemplate`, `type DataTableData` and `type ServerTableState` from `@aurora`
+- **AND** it lists `GridSelectElement` in the component `imports`
+
 ### Requirement: Resolver pre-loads options for each relational property
 
 The generated route resolver SHALL pre-load the option list for every aggregate
-property with a relational `widget.type`. The resolver returns these
-under stable keys in `route.snapshot.data` (naming convention:
-`<relSingularName>Options`). The shell reads them and forwards them to the form
+property with a relational `widget.type`, EXCEPT `grid-select-element` (its picker host
+requests pages on demand) and `grid-select-multiple-elements` (its manager loads its own
+data). The resolver returns these under stable keys in `route.snapshot.data` (naming
+convention: `<relSingularName>Options`). The shell reads them and forwards them to the form
 component's matching input signals.
 
 The resolver SHALL run the option queries in parallel (e.g. via `forkJoin`)
@@ -932,6 +912,11 @@ combined emission instead of N sequential roundtrips.
 
 - **WHEN** the detail shell renders `<au-<mod>-form>`
 - **THEN** the shell binds each `<rel>Options` input from `route.snapshot.data['<relSingularName>Options']`
+
+#### Scenario: grid-select-element is not pre-loaded
+
+- **WHEN** the resolvers file is generated for a module whose only relational property `permissionId` has `widget.type: 'grid-select-element'`
+- **THEN** neither the detail nor the list resolver issues a target query for it, and no `permissionOptions` key is returned
 
 ### Requirement: Renamed relationship partials drop `-field` and `-web-component` suffixes
 
@@ -3613,7 +3598,7 @@ Aurora wrapper relationship partials (`search-select.eta`, `multiple-search-sele
 
 - **WHEN** the generator renders `search-select.eta` (or any other Aurora wrapper relationship partial)
 - **THEN** the emitted output SHALL begin with `<hlm-field class="<colSpan>">` and end with `</hlm-field>`
-- **AND** the centralized label partial SHALL appear inside `<hlm-field>` and BEFORE the wrapper element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<aurora-grid-select-element>`)
+- **AND** the centralized label partial SHALL appear inside `<hlm-field>` and BEFORE the wrapper element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<au-grid-select-element>`)
 - **AND** the wrapper's `[placeholder]` SHALL bind to a generic localized string (NOT the field name)
 
 #### Scenario: Boolean field is exempt from delegation
@@ -3722,7 +3707,7 @@ The control receiving the attribute SHALL be:
 - the datetime-picker element for `datetime-field`;
 - the `<hlm-select-trigger>` element for single-value `enum-field` and the relationship `select` partial;
 - the `<hlm-select-trigger>` inside `<hlm-select-multiple>` for multi-value `enum-field` and the relationship `multiple-select` partial;
-- the Aurora wrapper host element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<aurora-grid-select-element>`) for the corresponding relationship partials.
+- the Aurora wrapper host element (`<au-search-select>`, `<au-multiple-search-select>`, `<au-async-search-select>`, `<au-async-multiple-search-select>`, `<au-grid-select-element>`) for the corresponding relationship partials.
 
 The ARIA attribute SHALL NOT be emitted on boolean fields (`<hlm-switch>`), and SHALL NOT be emitted for a property declaring `readonly: true` (which, per `readonly-property-semantics`, is not rendered at all and carries no validators).
 
@@ -5257,13 +5242,25 @@ For an `async-search-select` or `async-multiple-search-select` property whose ta
 
 ### Requirement: The record's linked values are reloaded from the target with the relations their label needs
 
-When a property's target label holds relation paths and its widget labels a selected value from the record (`async-search-select`, or a many-to-many `multiple-search-select` / `async-multiple-search-select`), each generated record read that seeds a form SHALL reload those linked values from the TARGET by id with the derived `relations`, through that property's option loader. The reload SHALL change labels only, never linked ids. The detail constraint SHALL nest no `relations`.
+When a property's target label holds relation paths and its widget labels a selected value from the record (`async-search-select`, `grid-select-element`, or a many-to-many `multiple-search-select` / `async-multiple-search-select`), each generated record read that seeds a form SHALL reload those linked values from the TARGET by id with the derived `relations`, through that property's option loader (`queryPaginate` for `grid-select-element`, which has no option pre-load). The reload SHALL change labels only, never linked ids. The detail constraint SHALL nest no `relations`.
 
 #### Scenario: Async many-to-one linked value is reloaded by id
 
 - **WHEN** the codegen emits the resolvers of a module whose `async-search-select` property `targetId` (relation `target`) targets an aggregate with display field `'{tenant.name} ({code})'`, and the record links target `t1`
 - **THEN** the record read by the detail resolver triggers a target query with `where: { id: { in: ['t1'] } }`, `relations: { tenant: true }` and `limit: 1`
 - **AND** the record's `target` is replaced by the returned row, so its label reads `Acme SL (B123)`
+
+#### Scenario: The record query loads the grid-select-element relation
+
+- **WHEN** a module declares `widget.type: grid-select-element` on the many-to-one `gridItem`, in `detailMode: view` or `detailMode: dialog`
+- **THEN** the detail and i18n-new resolvers and the dialog-mode `fetchForEdit` send `constraint.relations` with `gridItem: true` beside the many-to-many keys
+- **AND** with a flat target display field no `with<Mod>LinkedLabels` reload is emitted for it
+
+#### Scenario: grid-select-element linked value is reloaded by id
+
+- **WHEN** a module's `grid-select-element` property `targetId` (relation `target`) targets the same aggregate and the record links target `t1`
+- **THEN** the detail resolver triggers a `queryPaginate` target query with `where: { id: { in: ['t1'] } }`, `relations: { tenant: true }` and `limit: 1`
+- **AND** the `[selected]` entity of the widget reads `Acme SL (B123)`
 
 #### Scenario: Many-to-many linked values are reloaded by id
 
@@ -5282,6 +5279,11 @@ When a property's target label holds relation paths and its widget labels a sele
 
 - **WHEN** the record links `t1`, `null` and `t2` in `partners`, links `t2` as `target`, and the target query returns only `t1`
 - **THEN** `partners` is `[<reloaded t1>, null, <original t2>]` and `target` keeps its original value
+
+#### Scenario: Dialog-mode edit reloads the values the dialog labels from the record
+
+- **WHEN** a module with `front.detailMode: dialog` has a qualifying many-to-many, a qualifying `grid-select-element` and a qualifying async to-one, and the user opens a record for edit from the list
+- **THEN** the fetched record is reloaded for the many-to-many and the `grid-select-element` only (`keys: ['partners', 'target']`) before it seeds the dialog form
 
 #### Scenario: Dialog-mode edit reloads only the many-to-many values
 
@@ -5370,3 +5372,77 @@ Every generated consumer that needs ONE field of the display field — the FK li
 
 - **WHEN** the list component of an aggregate with display field `'{tenant.name} ({tin})'` emits its delete confirmation
 - **THEN** the toast label reads the row's `tin`, not `tenant.name`
+
+### Requirement: The `grid-select-element.eta` partial emits the server-paginated picker
+
+The partial `partials/relationships/grid-select-element.eta` SHALL emit `<au-grid-select-element>` bound to the Signal Forms field `signalForm.<propCamel>`, to the form's picker inputs (`<rel>Data`, `<rel>Loading`, `<rel>Columns`), to the record's linked entity as `[selected]`, to the `<rel>DisplayWith` label function, and re-emitting `(stateChange)` through `<rel>StateChange`. It SHALL bind no `[options]`.
+
+#### Scenario: grid-select-element partial emits au-grid-select-element
+
+- **WHEN** a partial is included for a many-to-one with `widget.type: 'grid-select-element'` and relation `permission`
+- **THEN** the rendered output contains `<au-grid-select-element>` with `[data]="permissionData()"`, `[loading]="permissionLoading()"`, `[columns]="permissionColumns()"`, `[selected]="initial()?.permission"`, `[displayWith]="permissionDisplayWith"` and `(stateChange)="permissionStateChange.emit($event)"`
+- **AND** it does NOT contain `aurora-grid-select-element` nor an `[options]` binding
+
+#### Scenario: grid-select-element partial binds the Signal Forms field
+
+- **WHEN** a form template includes the `grid-select-element.eta` partial for a many-to-one widget on property `permissionId`
+- **THEN** the rendered HTML contains `[formField]="signalForm.permissionId"`
+
+#### Scenario: The trigger label expands the target display field
+
+- **WHEN** the target's `front.displayField` is `'{code} - {name}'`
+- **THEN** the form declares `permissionDisplayWith` as a function that expands `'{code} - {name}'` against the entity, so the trigger reads `AB - Foo` and never the raw id
+
+#### Scenario: A nullable relation gets the clear control
+
+- **WHEN** the property does not declare `nullable: false`
+- **THEN** the rendered `<au-grid-select-element>` carries the `showClear` attribute
+
+#### Scenario: A required relation gets no clear control
+
+- **WHEN** the property declares `nullable: false`
+- **THEN** the rendered `<au-grid-select-element>` carries no `showClear` attribute
+
+### Requirement: Form component receives the picker contract of each grid-select-element property
+
+For each property with `widget.type: 'grid-select-element'`, the emitted form and form-embed SHALL declare the inputs `<rel>Data` (`DataTableData<Target>`), `<rel>Loading` (`boolean`) and `<rel>Columns` (`DataTableColumnDef<Target>[]`), the output `<rel>StateChange` (`ServerTableState`), and the `<rel>DisplayWith` label function. The form stays dumb: it fetches nothing.
+
+#### Scenario: Form declares the picker inputs and output
+
+- **WHEN** an aggregate has an FK `permissionId` (relation `permission`, target `IamPermission`) with `widget.type: 'grid-select-element'`
+- **THEN** the form declares `permissionData`, `permissionLoading`, `permissionColumns` as inputs and `permissionStateChange` as an output
+- **AND** the form-embed of an embeddable module declares the same members
+
+### Requirement: The form's owner wires one server-paginated picker per grid-select-element property
+
+Per `grid-select-element` property, the component that owns the form's data SHALL create a server-paginated table over the target's `LIST_CONFIG` and standalone columns, with in-memory state (no URL binding) and page size `DEFAULT_PAGE_SIZE`, and bind it to the form. The owner is the detail shell in `detailMode: view` and the list component in `detailMode: dialog` (standalone and embed form). Each `stateChange` SHALL set sort, page and search and refetch once.
+
+#### Scenario: View mode wires the picker in the detail shell
+
+- **WHEN** a `detailMode: view` module has `permissionId` with `widget.type: 'grid-select-element'`
+- **THEN** the detail shell creates the paginated table over `PERMISSION_LIST_CONFIG` with `getPermissionStandaloneColumns`, and the view frame binds `[permissionData]`, `[permissionLoading]`, `[permissionColumns]` and `(permissionStateChange)` on the form
+
+#### Scenario: Dialog mode wires the picker in the list component
+
+- **WHEN** the same property belongs to a `detailMode: dialog` module with `front.embedSupport: true`
+- **THEN** the list component creates the paginated table, and both the standalone form and the form-embed inside the dialog frame receive the same bindings
+- **AND** the embed branch issues no option query for that property on init
+
+#### Scenario: A state change refetches the requested page
+
+- **WHEN** the form emits `permissionStateChange` with `pagination: { pageIndex: 1, pageSize: 10 }` and search `ab`
+- **THEN** the owner sends one paginate query with `offset: 10`, `limit: 10` and a `where` holding the search over the target's searchable columns
+
+#### Scenario: The query loads the relations the columns and the label need
+
+- **WHEN** the target's standalone columns show a relation and its `front.displayField` reads `{tenant.name}`
+- **THEN** every paginate query of the picker sends a `relations` node holding the columns' relations and `tenant: true`
+
+### Requirement: The YAML declaration of grid-select-element is the widget type and the relationship
+
+A `grid-select-element` property SHALL be declared with `widget.type: 'grid-select-element'` and its `relationship` only; the generator SHALL read no other widget key for it. The dialog's columns and searchable columns SHALL be exactly what the target module declares in its standalone columns, relation columns included; the dialog SHALL offer no column filters; the trigger label SHALL be the target's `front.displayField`.
+
+#### Scenario: Target declarations drive the dialog
+
+- **WHEN** the target module marks `code` and `name` searchable, and its FK column `boundedContext.name` is searchable because the bounded context's display field is text
+- **THEN** the picker searches over `code`, `name` and `boundedContext.name`, the last one nested as `{ boundedContext: { name: { iLike } } }`, with no key added to the consumer YAML
