@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.list-config.ts"
     },
     {
-      "integrity": "sha1:0008ba3b35c0cd46b7c35022f5082d4e085ac200",
+      "integrity": "sha1:955831832b118937cd98d8be80603d3a4a4f8d7e",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.resolvers.ts"
     },
     {

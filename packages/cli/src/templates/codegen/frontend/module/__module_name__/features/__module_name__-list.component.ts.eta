@@ -106,6 +106,8 @@
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
       isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      /* A to-one widget that labels a value off its loaded options only from the record. */
+      labelsFromRecord: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.ASYNC_SEARCH_SELECT,
       /* Relations the target label reads: a picked row is labelled from the page, so the picker loads them. */
       displayRelationEntries: it.crossSchema.getTargetDisplayFieldRelations(p.relationship.modulePath).map(r => `${r}: true`),
       // Relations the target's `front.displayField` reads through relation path placeholders.
@@ -211,11 +213,12 @@
     : m2mRelationEntries;
   const hasListRelationEntries = listRelationEntries.length > 0;
   /* The dialog edit reads the record with fetchForEdit, which also names the many-to-one of each
-     grid-select-element: the backend loads only the relations a constraint names, and the widget
-     labels its trigger from the record. The interactive list query does not need them. */
+     grid-select-element and async-search-select: the backend loads only the relations a constraint
+     names, and a stored value missing from the loaded options is labelled only from the record.
+     The interactive list query does not need them. */
   const editRelationEntries = [
     ...listRelationEntries,
-    ...relMeta.filter(m => m.isPicker).map(m => `${m.relSingular}: true`),
+    ...relMeta.filter(m => m.labelsFromRecord).map(m => `${m.relSingular}: true`),
   ];
   const hasEditRelationEntries = editRelationEntries.length > 0;
 
@@ -1130,6 +1133,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);
+<% } -%>
+<% for (const meta of relMeta.filter(m => m.isAsync && m.labelsFromRecord)) { -%>
+    this.<%= meta.relSingular %>.seed(obj<%= editReloadsLinkedLabels ? '?' : '' %>.<%= meta.relSingular %>);
 <% } -%>
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
