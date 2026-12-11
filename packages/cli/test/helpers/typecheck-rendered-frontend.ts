@@ -656,6 +656,7 @@ declare module '@aurora' {
   // that render a search-select family widget (cosmetic @Component.imports
   // entries; never type-referenced in the class body).
   export declare class SearchSelect {}
+  export declare class Select {}
   export declare class MultipleSearchSelect {}
   export declare class AsyncSearchSelect {}
   export declare class AsyncMultipleSearchSelect {}
