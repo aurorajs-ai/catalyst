@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { computeDevPorts, computePortOffset, isSameDirectory } from './dev-ports.ts';
+import { buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
+
+const BASE = { backend: 9080, frontend: 4200 };
 
 describe('computePortOffset', () => {
   it('derives a deterministic offset in [1, 99] from a fixed path', () => {
@@ -61,11 +63,11 @@ describe('computeDevPorts', () => {
   });
 
   it('returns 9080/4200 when worktreeRoot and mainRoot are the same directory', () => {
-    assert.deepEqual(computeDevPorts(mainRoot, mainRoot), { backend: 9080, frontend: 4200 });
+    assert.deepEqual(computeDevPorts(mainRoot, mainRoot, BASE), { backend: 9080, frontend: 4200 });
   });
 
   it('returns an offset pair, different from main, for a worktree path', () => {
-    const ports = computeDevPorts(worktreeRoot, mainRoot);
+    const ports = computeDevPorts(worktreeRoot, mainRoot, BASE);
     assert.notEqual(ports.backend, 9080);
     assert.notEqual(ports.frontend, 4200);
     assert.equal(ports.backend - 9080, ports.frontend - 4200);
@@ -74,13 +76,13 @@ describe('computeDevPorts', () => {
   });
 
   it('is stable for the same worktree path across calls', () => {
-    const first = computeDevPorts(worktreeRoot, mainRoot);
-    const second = computeDevPorts(worktreeRoot, mainRoot);
+    const first = computeDevPorts(worktreeRoot, mainRoot, BASE);
+    const second = computeDevPorts(worktreeRoot, mainRoot, BASE);
     assert.deepEqual(first, second);
   });
 
   it('derives both ports from computePortOffset(worktreeRoot), not from mainRoot', () => {
-    const ports = computeDevPorts(worktreeRoot, mainRoot);
+    const ports = computeDevPorts(worktreeRoot, mainRoot, BASE);
     const offset = computePortOffset(worktreeRoot);
     assert.equal(ports.backend, 9080 + offset);
     assert.equal(ports.frontend, 4200 + offset);
@@ -103,11 +105,105 @@ describe('computeDevPorts', () => {
     });
 
     it('produces a different port pair for each worktree', () => {
-      const portsA = computeDevPorts(worktreeA, mainRoot);
-      const portsB = computeDevPorts(worktreeB, mainRoot);
+      const portsA = computeDevPorts(worktreeA, mainRoot, BASE);
+      const portsB = computeDevPorts(worktreeB, mainRoot, BASE);
       assert.deepEqual(portsA, { backend: 9080 + 93, frontend: 4200 + 93 });
       assert.deepEqual(portsB, { backend: 9080 + 78, frontend: 4200 + 78 });
       assert.notDeepEqual(portsA, portsB);
     });
+  });
+});
+
+const angularJson = (backendPort: string | undefined, serve: Record<string, unknown> = {}) => ({
+  projects: {
+    frontend: {
+      architect: {
+        build: {
+          configurations: {
+            prod: {},
+            local: { define: backendPort === undefined ? {} : { AURORA_BACKEND_PORT: backendPort } },
+          },
+        },
+        serve,
+      },
+    },
+  },
+});
+
+describe('readBasePorts', () => {
+  it('reads the backend port and the frontend port declared in the local serve configuration', () => {
+    const json = angularJson('8280', { configurations: { local: { port: 4290 } } });
+    assert.deepEqual(readBasePorts(json), { backend: 8280, frontend: 4290 });
+  });
+
+  it('reads the frontend port from serve options when the local configuration has none', () => {
+    const json = angularJson('8280', { options: { port: 4291 } });
+    assert.deepEqual(readBasePorts(json), { backend: 8280, frontend: 4291 });
+  });
+
+  it('prefers the local configuration over serve options, as ng serve does', () => {
+    const json = angularJson('8280', { options: { port: 4291 }, configurations: { local: { port: 4290 } } });
+    assert.equal(readBasePorts(json).frontend, 4290);
+  });
+
+  it("defaults the frontend to 4200 (ng serve's own default) when no port is declared", () => {
+    assert.deepEqual(readBasePorts(angularJson('9080')), { backend: 9080, frontend: 4200 });
+  });
+
+  it('fails loudly when AURORA_BACKEND_PORT is not declared', () => {
+    assert.throws(() => readBasePorts(angularJson(undefined)), /AURORA_BACKEND_PORT/);
+  });
+
+  it('fails loudly when angular.json has no projects', () => {
+    assert.throws(() => readBasePorts({}), /AURORA_BACKEND_PORT/);
+  });
+});
+
+describe('computeDevPorts with a project-declared base', () => {
+  const mainRoot = mkdtempSync(join(tmpdir(), 'dev-ports-base-main-'));
+  const worktreeRoot = mkdtempSync(join(tmpdir(), 'dev-ports-base-wt-'));
+  const declared = { backend: 8280, frontend: 4290 };
+
+  after(() => {
+    rmSync(mainRoot, { recursive: true, force: true });
+    rmSync(worktreeRoot, { recursive: true, force: true });
+  });
+
+  it('gives the main checkout the declared pair', () => {
+    assert.deepEqual(computeDevPorts(mainRoot, mainRoot, declared), declared);
+  });
+
+  it('gives a worktree the declared pair plus its own offset', () => {
+    const offset = computePortOffset(worktreeRoot);
+    assert.deepEqual(computeDevPorts(worktreeRoot, mainRoot, declared), {
+      backend: 8280 + offset,
+      frontend: 4290 + offset,
+    });
+  });
+});
+
+describe('buildDevPanes', () => {
+  it('starts the core pane first, in magenta, when the root declares core:dev', () => {
+    const panes = buildDevPanes({ 'core:dev': 'pnpm --filter x start:dev' }, 'pnpm front:dev');
+    assert.deepEqual(panes, [
+      { name: 'core', color: 'magenta', command: 'pnpm core:dev' },
+      { name: 'back', color: 'blue', command: 'pnpm back:dev' },
+      { name: 'front', color: 'green', command: 'pnpm front:dev' },
+    ]);
+  });
+
+  it('starts only back and front when the root has no core:dev script', () => {
+    const panes = buildDevPanes({ 'back:dev': 'x' }, 'pnpm front:dev --port 4291');
+    assert.deepEqual(panes, [
+      { name: 'back', color: 'blue', command: 'pnpm back:dev' },
+      { name: 'front', color: 'green', command: 'pnpm front:dev --port 4291' },
+    ]);
+  });
+
+  it('treats a missing scripts record as no core:dev', () => {
+    assert.deepEqual(
+      buildDevPanes(undefined, 'pnpm front:dev').map((pane) => pane.name),
+      ['back', 'front'],
+    );
   });
 });

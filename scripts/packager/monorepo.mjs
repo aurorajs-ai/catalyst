@@ -54,6 +54,10 @@ async function copyMonorepo() {
       // The Worktree Gate in the shipped `CLAUDE.md` and the shipped dispatcher (`slots.ts`) both
       // run it to link the gitignored `backend/.keys` and `backend/.env` into a new worktree.
       'scripts/worktree-link.sh',
+      // `pnpm dev` runs `tsx scripts/dev.ts`, which gives each worktree its own port pair derived
+      // from `frontend/angular.json` (`dev-ports.ts`). Its test file stays in this repository.
+      'scripts/dev.ts',
+      'scripts/dev-ports.ts',
       '.envrc',
       '.gitignore',
       '.mcp.json',
@@ -204,7 +208,6 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // Found by `monorepo-script-paths.test.mjs`, which resolves every emitted script's referenced
   // path against the template tree instead of relying on this list staying in sync by hand — keep
   // that test as the source of truth; this list only needs to satisfy it.
-  delete pkg.scripts['dev:wt'];
   delete pkg.scripts['esm:specifiers'];
   delete pkg.scripts['release'];
   delete pkg.scripts['test:bump-version'];
@@ -214,14 +217,6 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
   delete pkg.scripts['test:dev-ports'];
-
-  // `dev` is reassigned rather than edited in place: a scaffolded app needs it, but not in the
-  // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
-  // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
-  // same reason `dev:wt` is dropped above), and it has no
-  // `core:dev` pane either (no framework watcher to start). `manual:compile` stays first, as in the
-  // root: the compiled index is gitignored and the backend reads it only at boot.
-  pkg.scripts.dev = 'pnpm manual:compile && concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
