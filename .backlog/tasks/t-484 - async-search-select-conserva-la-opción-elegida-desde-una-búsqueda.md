@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:01:28Z'
-updated_date: '2026-12-11T09:23:36Z'
+updated_date: '2026-12-11T09:41:25Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -59,3 +59,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Causa (criterio #1): frontend/src/@aurora/components/async-search-select/async-search-select.component.ts:113 (antes del arreglo) — `selectedOption` solo resolvía la opción desde `options()`. El host sustituye `options` en cada búsqueda; cuando vuelve a la primera página, la opción elegida desde una búsqueda ya no está, `selectedOption` pasa a null y el combobox recibe `[value]=null`: la etiqueta se borra. Medido en jsdom: `value()` seguía en la opción elegida y el texto del campo quedaba vacío. Arreglo: el componente recuerda la última opción elegida (`pickedOption`) y la usa si `options()` ya no la contiene.
+
+Evidencia en navegador (2026-12-11, worktree, puertos 4262/9142):
+- #3 relation-host-view: buscar 0333, elegir LARGE-0333, la etiqueta se mantiene al perder el foco; guardar → DEMO-VIEW-1 pasa de LARGE-0599 a LARGE-0333 en el listado.
+- #3 relation-host-dialog: mismo recorrido → DEMO-DIALOG-1 pasa de LARGE-0595 a LARGE-0333.
+- #4 relation-host-view: elegir LARGE-0598, escribir 0010, Escape, perder el foco → value = ...0598, texto «LARGE-0598 - LARGE item 0598», options = [LARGE-0010]. Sin guardar.
+Hallazgo aparte (no es el fallo de esta tarea): al volver a abrir el registro con un valor fuera de la primera página, el campo muestra «Seleccionar». value() = ...0333, pero route.data.item.item.asyncItem = null: el resolver de edición generado (relation-host-view.resolvers.ts:145, igual en relation-host-dialog) no pide la relación asyncItem, y la siembra de detail.component no tiene registro que añadir.
+<!-- SECTION:NOTES:END -->

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:41:02Z'
-updated_date: '2026-12-11T09:24:16Z'
+updated_date: '2026-12-11T09:43:14Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,14 +46,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla de columnas forma la clave de cabecera de una relación many-to-one con el nombre del campo, con test de la plantilla que falla sin el arreglo
-- [ ] #2 El caso has-one sigue la misma regla, con test
-- [ ] #3 Una cabecera cortada muestra el texto completo al pasar el ratón, en el componente data-table y en su espejo del CLI
-- [ ] #4 Tras regenerar el BC fixture, los ficheros columns.ts de relation-host-view y relation-host-dialog salen sin edición a mano y con claves distintas por campo
-- [ ] #5 Comprobado en el navegador: el listado de relation-host-view muestra una cabecera distinta por relación y el texto completo de las cortadas
+- [x] #1 La plantilla de columnas forma la clave de cabecera de una relación many-to-one con el nombre del campo, con test de la plantilla que falla sin el arreglo
+- [x] #2 El caso has-one sigue la misma regla, con test
+- [x] #3 Una cabecera cortada muestra el texto completo al pasar el ratón, en el componente data-table y en su espejo del CLI
+- [x] #4 Tras regenerar el BC fixture, los ficheros columns.ts de relation-host-view y relation-host-dialog salen sin edición a mano y con claves distintas por campo
+- [x] #5 Comprobado en el navegador: el listado de relation-host-view muestra una cabecera distinta por relación y el texto completo de las cortadas
 - [ ] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #8 En grid-elements-manager, la cabecera de la relación de custom-field-child con su padre sale traducida sin editar el JSON de i18n a mano
+- [x] #8 En grid-elements-manager, la cabecera de la relación de custom-field-child con su padre sale traducida sin editar el JSON de i18n a mano
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,6 +63,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-12-11, rama task/T-485):
+- AC1/AC2: __module_name__.columns.ts.eta forma la clave con toPascalCase(property.name), igual que la siembra de i18n (code-writer.ts:1485-1490). Tests nuevos en packages/cli/test/codegen/frontend/relation-column-header-key.test.ts (many-to-one con dos FK al mismo destino; has-one): rojo 2 failing antes del arreglo, verde después. pnpm cli:test: 5542 passing, 0 failing.
+- AC3: data-table.component.ts pone [attr.title]=headerTooltipFor(header) en el <th>; 3 tests en data-table.component.spec.ts (19 passed). Espejo del CLI idéntico (diff -q sin diferencias).
+- AC4: regenerados relation-host-view, relation-host-dialog y custom-field-child con el CLI del worktree; claves SelectItemId/SearchItemId/AsyncItemId/GridItemId, sin edición a mano.
+- AC5: navegador, /fixture/relation-host-view en el worktree: 12 cabeceras distintas; las 6 cortadas tienen title con el texto completo (p. ej. «Selector con búsqueda asíncrona»).
+- AC8: navegador, edición de custom-field-parent: la tarjeta de hijos muestra la cabecera «Padre» (clave ParentId), sin tocar el JSON de i18n.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
