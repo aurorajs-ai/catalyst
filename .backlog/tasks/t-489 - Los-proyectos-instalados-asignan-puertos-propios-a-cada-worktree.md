@@ -3,9 +3,9 @@ id: T-489
 title: Los proyectos instalados asignan puertos propios a cada worktree
 status: In Progress
 assignee:
-  - carlos
+  - '@carlos'
 created_date: '2026-12-11T20:18:13Z'
-updated_date: '2026-12-11T20:18:17Z'
+updated_date: '2026-12-11T20:18:27Z'
 labels:
   - tier:medium
   - lane:frontier
