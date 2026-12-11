@@ -162,11 +162,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       relation: { association: 'businessPartner', include: [{ association: 'tenant' }] },
       // The backend orders by a to-one dot-path of one relation hop at most; this one has two.
       sortable: false,
-      // A non-sortable column gets no SortButton header, so TanStack would render its id.
-      header: () =>
-        translator?.translate(
-          'business-partner-portal.purchase-invoice-header.BusinessPartnerName',
-        ) ?? 'BusinessPartnerName',
       label: () =>
         translator?.translate(
           'business-partner-portal.purchase-invoice-header.BusinessPartnerName',

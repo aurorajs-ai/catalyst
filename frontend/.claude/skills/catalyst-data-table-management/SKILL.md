@@ -64,7 +64,7 @@ export const getTagBaseColumns = (properties?: {
 | Property     | Type                       | Purpose                                                 |
 | ------------ | -------------------------- | ------------------------------------------------------- |
 | `label`      | `string \| (() => string)` | Translation key or function returning translated string |
-| `sortable`   | `boolean`                  | Auto-generates SortButton header when true              |
+| `sortable`   | `boolean`                  | SortButton header when true, plain label header if not  |
 | `filterable` | `true` + `filter`          | Included in `getFilterableColumns()`; requires `filter` |
 | `filter`     | `ColumnFilterSpec`         | Filter type of the column (see "Column Filters")        |
 | `exportable` | `boolean`                  | Included in `getExportableColumns()`                    |
@@ -72,10 +72,9 @@ export const getTagBaseColumns = (properties?: {
 
 ### CRITICAL
 
-- **`sortable: true`** is required for auto-generating `SortButton` headers. Without it, no header
-  is generated even if `label` is set. This is explicit by design.
-- **No `header` needed** for standard sortable columns. `useDataTable` calls `applySortHeaders`
-  internally.
+- **No `header` needed** for a column with a `label`. `useDataTable` calls `applySortHeaders`
+  internally: a `sortable: true` column gets a `SortButton` header, any other column gets its
+  label as plain text. A column without `label` and `header` shows its `id` (TanStack fallback).
 - **`filterable: true` requires `filter`.** `DataTableColumnDef` is typed so that a forgotten
   `filter` fails the type checker; `filterable: false` (or absent) forbids `filter`.
 
