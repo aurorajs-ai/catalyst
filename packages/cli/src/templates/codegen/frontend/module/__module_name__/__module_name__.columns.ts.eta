@@ -146,8 +146,10 @@ _%>
   // the DSL sort/filter/search mapping works: `order` keeps the dot-path in
   // `field` and `where` nests the relation object (`{ a: { b: <cond> } }`).
   const targetCamel = it.fmt.toCamelCase(property.relationship.field);
-  const targetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
-  const targetPascal = it.fmt.toPascalCase(targetMod);
+  // Header key = the FIELD name, the same key the i18n seeding writes for this
+  // property. The target module name would collapse several FKs to one target
+  // into a single shared header.
+  const fkPascal = it.fmt.toPascalCase(property.name);
   // Resolve the target aggregate display-field info via the shared lookup
   // built above (single schema load per relation): `.name` for the
   // plain-scalar branch (unchanged), or `.i18nName`/`.searchTextName` when the
@@ -164,7 +166,7 @@ _%>
   const fkIdValue = targetInfo.isEmbeddedI18n
     ? `${targetCamel}.${targetInfo.searchTextName}`
     : `${targetCamel}.${targetInfo.name}`;
-  const fkLabel = `translator?.translate('${bcKebab}.${modKebab}.${targetPascal}') ?? '${targetPascal}'`;
+  const fkLabel = `translator?.translate('${bcKebab}.${modKebab}.${fkPascal}') ?? '${fkPascal}'`;
   const fkField = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
 _%>
     {
@@ -194,8 +196,7 @@ _%>
   // builders nest `'a.b'` as the DSL relation object (`{ a: { b: <cond> } }`),
   // so search works even though the column uses an `accessorFn`.
   const hasOneTargetCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-  const hasOneTargetMod = it.mappers.getModuleNameFromPropertyRelationship(property.relationship.modulePath) ?? '';
-  const hasOneTargetPascal = it.fmt.toPascalCase(hasOneTargetMod);
+  const hasOnePascal = it.fmt.toPascalCase(property.name);
   const hasOneTargetInfo = relationTargetInfoByName.get(property.name);
   const hasOneSizing = it.filters.getColumnSizingForProperty(property, { isFkLabel: true });
   const hasOneAccessorExpr = hasOneTargetInfo.isEmbeddedI18n
@@ -211,7 +212,7 @@ _%>
       size: <%= hasOneSizing.size %>,
       minSize: <%= hasOneSizing.minSize %>,
       relation: { association: '<%= hasOneTargetCamel %>' },
-      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= hasOneTargetPascal %>') ?? '<%= hasOneTargetPascal %>',
+      label: () => translator?.translate('<%= bcKebab %>.<%= modKebab %>.<%= hasOnePascal %>') ?? '<%= hasOnePascal %>',
       sortable: true,
 <% if (hasOneTargetInfo.isTextDisplayField) { -%>
       searchable: true,

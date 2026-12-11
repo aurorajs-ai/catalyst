@@ -1,0 +1,44 @@
+boundedContextName: iam
+moduleName: relation-header-keys
+moduleNames: relation-header-keys
+aggregateName: IamRelationHeaderKeys
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: id
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: primaryTagId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: primaryTag
+      modulePath: iam/tag
+    widget:
+      type: search-select
+  - name: secondaryTagId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: secondaryTag
+      modulePath: iam/tag
+    widget:
+      type: search-select
+  - name: tagDetail
+    type: relationship
+    relationship:
+      type: one-to-one
+      aggregateName: IamTag
+      avoidConstraint: false
+      field: ''
+      modulePath: iam/tag

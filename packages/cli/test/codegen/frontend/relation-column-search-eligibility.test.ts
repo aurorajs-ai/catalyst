@@ -96,7 +96,7 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
       expect(column).to.include("filter: { type: 'relation', field: 'sectionId' }");
       expect(column).to.include('exportable: true');
       expect(column).to.include('sortable: true');
-      expect(column).to.include("label: () => translator?.translate('iam.relation-search-eligibility.SectionIdDisplay')");
+      expect(column).to.include("label: () => translator?.translate('iam.relation-search-eligibility.SectionId')");
       expect(column).to.match(
         /\/\/ NOT searchable:.*section\.id.*uuid.*\n.*Postgres has no 'uuid ~~\* text' operator/,
       );

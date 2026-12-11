@@ -43,8 +43,7 @@ export const getRelationHostDialogStandaloneColumns = (properties?: {
       minSize: 140,
       relation: { association: 'selectItem' },
       label: () =>
-        translator?.translate('fixture.relation-host-dialog.SmallCatalogItem') ??
-        'SmallCatalogItem',
+        translator?.translate('fixture.relation-host-dialog.SelectItemId') ?? 'SelectItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -59,8 +58,7 @@ export const getRelationHostDialogStandaloneColumns = (properties?: {
       minSize: 140,
       relation: { association: 'searchItem' },
       label: () =>
-        translator?.translate('fixture.relation-host-dialog.LargeCatalogItem') ??
-        'LargeCatalogItem',
+        translator?.translate('fixture.relation-host-dialog.SearchItemId') ?? 'SearchItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -75,8 +73,7 @@ export const getRelationHostDialogStandaloneColumns = (properties?: {
       minSize: 140,
       relation: { association: 'asyncItem' },
       label: () =>
-        translator?.translate('fixture.relation-host-dialog.LargeCatalogItem') ??
-        'LargeCatalogItem',
+        translator?.translate('fixture.relation-host-dialog.AsyncItemId') ?? 'AsyncItemId',
       sortable: true,
       searchable: true,
       filterable: true,
@@ -90,9 +87,7 @@ export const getRelationHostDialogStandaloneColumns = (properties?: {
       size: 220,
       minSize: 140,
       relation: { association: 'gridItem' },
-      label: () =>
-        translator?.translate('fixture.relation-host-dialog.LargeCatalogItem') ??
-        'LargeCatalogItem',
+      label: () => translator?.translate('fixture.relation-host-dialog.GridItemId') ?? 'GridItemId',
       sortable: true,
       searchable: true,
       filterable: true,

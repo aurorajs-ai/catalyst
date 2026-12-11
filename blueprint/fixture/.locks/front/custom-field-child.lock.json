@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
     },
     {
-      "integrity": "sha1:a74287040c759420e0a73d82320d3cbcfdff7fb8",
+      "integrity": "sha1:5c7a6dc7a7459634ee8e683ddc0a3cac921a59a2",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-child/custom-field-child.columns.ts"
     },
     {
