@@ -6,7 +6,8 @@ export interface DevPorts {
   frontend: number;
 }
 
-const MAIN_PORTS: DevPorts = { backend: 9080, frontend: 4200 };
+// `ng serve`'s own default, used when the project declares no frontend port.
+const NG_SERVE_DEFAULT_PORT = 4200;
 
 // Offsets are 1..99 so a worktree never lands on the main checkout's own pair (offset 0).
 const OFFSET_MIN = 1;
@@ -35,18 +36,78 @@ export function computePortOffset(worktreeRoot: string): number {
   return (hash.readUInt32BE(0) % OFFSET_RANGE) + OFFSET_MIN;
 }
 
+interface AngularTarget {
+  options?: { port?: number };
+  configurations?: Record<string, { port?: number; define?: Record<string, string> }>;
+}
+
+interface AngularJson {
+  projects?: Record<string, { architect?: Record<string, AngularTarget> }>;
+}
+
+/**
+ * Extracts the main checkout's port pair from a parsed `frontend/angular.json`, which is where
+ * every project already declares them. Backend: `AURORA_BACKEND_PORT` of the `local` build
+ * configuration (the one `front:dev` serves). Frontend: the `serve` port — the `local`
+ * configuration wins over `options`, as in `ng serve --configuration local` — else 4200.
+ * A missing backend port throws: no fallback over a visible misconfiguration.
+ */
+export function readBasePorts(angularJson: AngularJson): DevPorts {
+  const projects = Object.values(angularJson.projects ?? {});
+  const backendDeclared = projects
+    .map((project) => project.architect?.build?.configurations?.local?.define?.AURORA_BACKEND_PORT)
+    .find((port) => port !== undefined);
+  if (backendDeclared === undefined) {
+    throw new Error(
+      'frontend/angular.json declares no AURORA_BACKEND_PORT in architect.build.configurations.local.define',
+    );
+  }
+  const backend = Number(backendDeclared);
+  if (!Number.isInteger(backend)) {
+    throw new Error(`AURORA_BACKEND_PORT must be an integer, got "${backendDeclared}"`);
+  }
+  const frontend =
+    projects
+      .map((project) => {
+        const serve = project.architect?.serve;
+        return serve?.configurations?.local?.port ?? serve?.options?.port;
+      })
+      .find((port) => port !== undefined) ?? NG_SERVE_DEFAULT_PORT;
+  return { backend, frontend };
+}
+
 /**
  * Computes the dev port pair for a worktree. The main checkout (worktreeRoot and mainRoot are
- * the same directory) always gets 9080/4200; any other worktree gets 9080+N/4200+N for its own
- * deterministic offset N.
+ * the same directory) keeps `base`; any other worktree gets base+N for its own deterministic
+ * offset N.
  */
-export function computeDevPorts(worktreeRoot: string, mainRoot: string): DevPorts {
+export function computeDevPorts(worktreeRoot: string, mainRoot: string, base: DevPorts): DevPorts {
   if (isSameDirectory(worktreeRoot, mainRoot)) {
-    return { ...MAIN_PORTS };
+    return { ...base };
   }
   const offset = computePortOffset(worktreeRoot);
   return {
-    backend: MAIN_PORTS.backend + offset,
-    frontend: MAIN_PORTS.frontend + offset,
+    backend: base.backend + offset,
+    frontend: base.frontend + offset,
   };
+}
+
+export interface DevPane {
+  name: string;
+  color: string;
+  command: string;
+}
+
+/**
+ * Panes `pnpm dev` runs under `concurrently`. The framework watcher pane exists only where the
+ * root `package.json` declares `core:dev` (this repository); a scaffolded project has no such
+ * script, so it gets back and front only.
+ */
+export function buildDevPanes(rootScripts: Record<string, string> | undefined, frontCommand: string): DevPane[] {
+  const hasCoreDev = Boolean(rootScripts?.['core:dev']);
+  return [
+    ...(hasCoreDev ? [{ name: 'core', color: 'magenta', command: 'pnpm core:dev' }] : []),
+    { name: 'back', color: 'blue', command: 'pnpm back:dev' },
+    { name: 'front', color: 'green', command: frontCommand },
+  ];
 }

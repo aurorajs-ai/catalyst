@@ -262,6 +262,22 @@ describe('the emitted package.json', () => {
   });
 });
 
+describe('the emitted per-worktree dev ports machinery', () => {
+  for (const relative of ['scripts/dev.ts', 'scripts/dev-ports.ts']) {
+    it(`ships ${relative} byte-equal to this repository's own`, () => {
+      assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+      assert.equal(
+        fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+        fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+      );
+    });
+  }
+
+  it('does not ship the dev-ports test, which stays in this repository', () => {
+    assert.equal(fs.existsSync(path.join(TEMPLATE_DIR, 'scripts', 'dev-ports.test.ts')), false);
+  });
+});
+
 describe('the emitted multi-developer board files', () => {
   it("ships the graph workflow byte-equal to this repository's own", () => {
     const relative = path.join('.github', 'workflows', 'backlog-graph.yml');
