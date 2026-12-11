@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T23:39:50Z'
-updated_date: '2026-12-11T10:11:09Z'
+updated_date: '2026-12-11T10:14:23Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -53,7 +53,7 @@ Files to touch:
 - [x] #4 El «×» de los tres widgets comparte el hueco final, el color y el efecto al pasar el ratón del combobox de Spartan; comprobado en el navegador
 - [x] #5 El helm de Spartan (`frontend/libs/ui/`) no cambia; si el «×» de `select` necesita un componente nuevo de Aurora, se aprueba antes como artefacto nuevo
 - [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -93,6 +93,8 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/839
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #839
+
+#7: actualizada — https://github.com/aurorajs-ai/docs/pull/36 (guía `configure-a-frontend-module`, EN y ES: el «×» en los cuatro widgets many-to-one y la comprobación en compilación del displayField solo en multiple-select). `pnpm build` y `pnpm check:links` correctos.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

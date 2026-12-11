@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T15:40:05Z'
-updated_date: '2026-12-11T10:11:03Z'
+updated_date: '2026-12-11T10:12:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,14 +46,14 @@ Files to touch:
 - [x] #3 Tras regenerar el BC fixture, al editar un custom-field-parent el breadcrumb muestra el módulo padre (comprobado en el navegador)
 - [x] #4 Al cerrar la edición del padre y volver al listado, el breadcrumb del listado es el correcto (comprobado en el navegador)
 - [x] #5 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -77,6 +77,8 @@ Evidencia (PR #841):
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #841
+
+AC6: sin cambios. La documentación ya dice que la lista en mode="embed" se muestra sin cabecera ni breadcrumb (docs: en|es/concepts/frontend/embed-mode.md y guides/frontend/implement-grid-elements-manager.md). El arreglo restaura ese comportamiento documentado (catalyst-docs-from-spec, modo B).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
