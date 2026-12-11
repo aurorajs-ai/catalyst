@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.list-config.ts"
     },
     {
-      "integrity": "sha1:c822483e35d0c9c67a41206fa4ece527a0384cab",
+      "integrity": "sha1:40abd728997a453e2bbf976f109b16abdf733d05",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/data-access/partner-payment-method.resolvers.ts"
     },
     {
