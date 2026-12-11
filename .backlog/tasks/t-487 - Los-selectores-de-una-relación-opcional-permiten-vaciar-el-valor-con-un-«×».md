@@ -1,11 +1,11 @@
 ---
 id: T-487
 title: Los selectores de una relación opcional permiten vaciar el valor con un «×»
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T23:39:50Z'
-updated_date: '2026-12-11T09:54:29Z'
+updated_date: '2026-12-11T10:11:09Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -82,4 +82,27 @@ Verificación: judgment-day (un juez, ronda 1: 3 avisos; aria-required refutado 
 Tests: front `*select*.spec.ts` 137/137; `pnpm cli:test` 5547 passing; `pnpm test:packager` 528/528; `tsc --noEmit` limpio; Prettier limpio; hr:lint-barrels sin violaciones en el commit.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/839
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #839
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T10:11:09Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

@@ -1,11 +1,11 @@
 ---
 id: T-485
 title: Las cabeceras del listado distinguen cada relación y se leen enteras
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:41:02Z'
-updated_date: '2026-12-11T09:56:22Z'
+updated_date: '2026-12-11T10:11:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -52,7 +52,7 @@ Files to touch:
 - [x] #4 Tras regenerar el BC fixture, los ficheros columns.ts de relation-host-view y relation-host-dialog salen sin edición a mano y con claves distintas por campo
 - [x] #5 Comprobado en el navegador: el listado de relation-host-view muestra una cabecera distinta por relación y el texto completo de las cortadas
 - [x] #6 Procesos y reglas de negocio de `aurora` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #8 En grid-elements-manager, la cabecera de la relación de custom-field-child con su padre sale traducida sin editar el JSON de i18n a mano
 <!-- AC:END -->
 
@@ -80,6 +80,19 @@ Evidencia (2026-12-11, rama task/T-485):
 - Revisión: juez ciego (judgment-day, un juez, relanzado con skills) sin hallazgos y cinco criterios presentes. /code-review medium: hallazgo verificado — automation/en.json y fixture/en.json tenían traducida solo la clave del destino; se copió la traducción a la clave del campo (MachineId, CategoryId, FromStateId, ToStateId, StateId) y al espejo del CLI. business-partner-portal tiene traducciones distintas en las dos claves: al regenerar, la cabecera pasa a la de la clave del campo (anotado en la PR).
 - DoD: pnpm cli:test 5542 passing; Prettier OK en el diff; hr:lint-barrels sin avisos en ficheros del diff (50 avisos previos en otros ficheros); packager sin deriva extra.
 - PR: https://github.com/aurorajs-ai/catalyst/pull/840 (AC7 pendiente hasta la fusión).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #840
+
+- AC7 (sin cambios): catalyst-docs-from-spec modo B sobre la PR #840 fusionada. Ninguna página de docs/src/content/docs/{en,es} describe el esquema antiguo de clave ni la cabecera del data-table; guides/frontend/configure-a-frontend-module.md:94 («keys derived from the bounded context, module, and aggregate names») sigue siendo exacta. Es un arreglo que restaura el comportamiento esperado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -90,6 +103,14 @@ created: 2026-12-10T15:38:32Z
 ---
 
 Ampliada por decisión del propietario en sesión (2026-12-10) con el fallo 6 del recorrido de T-482. Medido: custom-field-child.columns.ts:33 busca la clave fixture.custom-field-child.CustomFieldParent (nombre del módulo destino), pero frontend/public/i18n/fixture/es.json solo tiene custom-field-child.ParentId (nombre del campo). La plantilla de columnas forma la clave con el destino y la de i18n con el campo; por eso la cabecera sale sin traducir en la tarjeta grid-elements-manager de la edición de custom-field-parent. Misma causa que el fallo 1 de esta tarea: el arreglo de la clave por campo lo resuelve.
+
+---
+
+created: 2026-12-11T10:10:59Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
