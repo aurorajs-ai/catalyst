@@ -49,12 +49,36 @@ describe('applySortHeaders', () => {
     expect((descriptor as { inputs?: Record<string, unknown> }).inputs?.['align']).toBeUndefined();
   });
 
-  it('does not add a header to a non-sortable column', () => {
+  it('gives a non-sortable column a plain-text header with its label, so TanStack never renders the id', () => {
     const col: DataTableColumnDef<unknown> = {
-      id: 'name',
+      id: 'customField.ac31218',
       label: 'Name',
       sortable: false,
     };
+
+    const [result] = applySortHeaders([col]);
+
+    expect(typeof result.header).toBe('function');
+    expect((result.header as () => unknown)()).toBe('Name');
+  });
+
+  it('resolves a function label of a non-sortable column on each render, so a language change re-translates it', () => {
+    let lang = 'es';
+    const col: DataTableColumnDef<unknown> = {
+      id: 'businessPartner.tenant.name',
+      label: () => (lang === 'es' ? 'Sociedad del partner' : 'Business Partner Company'),
+    };
+
+    const [result] = applySortHeaders([col]);
+    const header = result.header as () => unknown;
+
+    expect(header()).toBe('Sociedad del partner');
+    lang = 'en';
+    expect(header()).toBe('Business Partner Company');
+  });
+
+  it('does not add a header to a column without a label', () => {
+    const col: DataTableColumnDef<unknown> = { id: 'actions', sortable: false };
 
     const [result] = applySortHeaders([col]);
 
