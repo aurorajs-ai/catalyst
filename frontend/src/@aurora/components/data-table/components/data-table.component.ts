@@ -8,6 +8,7 @@ import {
   type Row,
   type Table,
 } from '@tanstack/angular-table';
+import { resolveLabel } from '../lib/column-helpers';
 import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../types';
 
 /**
@@ -84,6 +85,7 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
                   [style.left.px]="headerStickyLeftFor(header)"
                   [style.right.px]="headerStickyRightFor(header)"
                   [attr.colSpan]="header.colSpan"
+                  [attr.title]="headerTooltipFor(header)"
                   [class.sticky]="isHeaderSticky(header)"
                   [class.bg-muted]="isHeaderSticky(header)"
                   [class.z-30]="isHeaderSticky(header)"
@@ -227,6 +229,14 @@ export class DataTable<T> {
 
   protected headerStickyRightFor(header: Header<T, unknown>): number | null {
     return header.column.getIsPinned() === 'right' ? header.column.getAfter('right') : null;
+  }
+
+  /** Full label as a native tooltip: the `<th>` clips a header longer than its column. */
+  protected headerTooltipFor(header: Header<T, unknown>): string | null {
+    const label = (header.column.columnDef as DataTableColumnDef<T>).label;
+    if (label === undefined) return null;
+    const text = resolveLabel(label);
+    return text.length > 0 ? text : null;
   }
 
   protected headerWidthFor(header: Header<T, unknown>): number | null {
