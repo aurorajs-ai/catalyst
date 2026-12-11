@@ -131,11 +131,12 @@
     ? relMeta.filter(m => !m.isAsync && !m.isPicker && m.property !== embedParentFk)
     : [];
   const embedLoadsOptions = embedOptionRels.length > 0;
-  /* The dialog edit seeds the form with the fetched record. In the dialog only the many-to-many
-     search selects and the grid-select-element read a label from the record ([selected]); the async
-     to-one is seeded from its options alone. Those values whose target label reads a relation are
-     reloaded first, by the resolvers file with<Mod>LinkedLabels, narrowed to their keys when another
-     property of the module also qualifies. */
+  /* The dialog edit seeds the form with the fetched record. In the dialog the many-to-many search
+     selects and the grid-select-element read a label from the record ([selected]); the async to-one
+     reads it from its options, where onEdit seeds the fetched linked row. Only the many-to-many and
+     grid-select-element values whose target label reads a relation are reloaded first, by the
+     resolvers file with<Mod>LinkedLabels, narrowed to their keys when another property of the
+     module also qualifies. */
   const linkedLabelProps = (it.schema.aggregateProperties || [])
     .filter(p => it.crossSchema.getLinkedLabelRelations(p).length > 0);
   /* A many-to-many keeps its property name as key, a to-one its relation name (the keys of
