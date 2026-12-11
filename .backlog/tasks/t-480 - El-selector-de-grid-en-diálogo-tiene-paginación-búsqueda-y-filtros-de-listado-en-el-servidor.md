@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-10T14:59:04Z'
+updated_date: '2026-12-11T00:49:57Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -54,7 +54,7 @@ Files to touch:
 - [ ] #4 El widget grid-select-element.eta genera la carga paginada sin código a mano; lo que el YAML declara queda registrado en el change
 - [ ] #5 Variantes revisadas: grid-pick-dialog adaptado solo en lo que necesita grid-select-element; grid-select-multiple-elements sin cambios, con motivo
 - [ ] #6 Los espejos en packages/cli/src/templates/frontend/application/ son idénticos a los ficheros de frontend/
-- [ ] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #7 Procesos y reglas de negocio de aurora revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #9 Si el campo es nullable: true, grid-select-element permite vaciar el valor y el formulario envía null, con test; si es nullable: false, no aparece la opción
 - [ ] #10 El pie de au-grid-pick-dialog cuenta las filas seleccionadas en todas las páginas, igual que el botón, con test; «Cancel», «Add selected» y «Filter…» salen traducidos
@@ -67,6 +67,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10 — Decisiones del propietario registradas en el change add-server-paginated-grid-select-element (design.md):
+- AC #9: showClear en grid-select-element (D11); el partial lo emite si nullable !== false.
+- AC #10: opción A — input opcional selectedCount en au-table-pagination, enlazado por grid-pick-dialog (D12); textos por defecto con claves raíz AddSelected/Cancel/SearchPlaceholder (P10).
+- P1, P2, P3, P4, P5, P6, P9 y P10 confirmados. P9: prueba en navegador sobre fixture/relation-host-view y relation-host-dialog (T-482), regenerados en la tarea 8.3.
+
+2026-12-11 — AC #7: sin cambios. `bc:aurora` no tiene `blueprint/aurora/` (ni `processes.yaml` ni reglas de negocio), y el BC `fixture` que también toca el diff tampoco tiene. `processes:validate` y `manual:compile` en verde; `br:validate` con 0 errores y 0 avisos; ningún proceso ni regla cita `grid-select-element` ni `grid-pick-dialog`.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
