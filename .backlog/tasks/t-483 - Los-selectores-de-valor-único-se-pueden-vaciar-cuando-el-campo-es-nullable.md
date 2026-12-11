@@ -1,11 +1,11 @@
 ---
 id: T-483
 title: Los selectores de valor único se pueden vaciar cuando el campo es nullable
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T12:24:38Z'
-updated_date: '2026-12-11T12:24:21Z'
+updated_date: '2026-12-11T12:34:57Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,4 +71,27 @@ AC#5 (2026-12-11): relation-host-view regenerado con --force (commit efe1e8fd8 e
 AC#6: sin cambios — el diff solo toca el BC fixture (lockfile + formulario generado de relation-host-view); fixture no tiene processes.yaml ni catálogo de reglas, y no existe blueprint/aurora. AC#7: sin cambios — regeneración de una pantalla de ejemplo, sin cambio en generador, framework ni CLI; la documentación del cambio del generador la revisó T-487.
 
 PR #843. DoD#1: pnpm cli:test 5555 passing; 6 timeouts por carga (1 h de ejecución), relanzados sus 4 ficheros: 144 passing.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #843
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T12:34:57Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
