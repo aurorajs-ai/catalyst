@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T12:08:18Z'
-updated_date: '2026-12-11T00:49:57Z'
+updated_date: '2026-12-11T01:18:17Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -77,6 +77,8 @@ Files to touch:
 - P1, P2, P3, P4, P5, P6, P9 y P10 confirmados. P9: prueba en navegador sobre fixture/relation-host-view y relation-host-dialog (T-482), regenerados en la tarea 8.3.
 
 2026-12-11 — AC #7: sin cambios. `bc:aurora` no tiene `blueprint/aurora/` (ni `processes.yaml` ni reglas de negocio), y el BC `fixture` que también toca el diff tampoco tiene. `processes:validate` y `manual:compile` en verde; `br:validate` con 0 errores y 0 avisos; ningún proceso ni regla cita `grid-select-element` ni `grid-pick-dialog`.
+
+2026-12-11 — Change archivado en la rama como `openspec/changes/archive/2026-12-11-add-server-paginated-grid-select-element/`; specs `frontend-module-generator` (+4 ~6 -1) y `relationship-components` (+3 ~4 -1) sincronizadas. `/business-rules:promote`: sin cambios (la propuesta declara «Business rules affected: None»). Tarea 10.4 del change (PR) queda abierta en el archivo porque la PR se abre después del archivado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
