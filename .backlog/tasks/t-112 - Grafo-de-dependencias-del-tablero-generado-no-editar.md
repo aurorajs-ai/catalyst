@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-11T10:08:15Z'
+updated_date: '2026-12-11T10:16:03Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -44,7 +44,6 @@ LISTAS — sin dependencias abiertas
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-483 [To Do] - Los selectores de valor único se pueden vaciar cuando el campo es nullable
-  T-484 [In Progress] - async-search-select conserva la opción elegida desde una búsqueda
   T-485 [In Progress] - Las cabeceras del listado distinguen cada relación y se leen enteras
   T-486 [In Progress] - Una lista embebida en una tarjeta no cambia el breadcrumb de la página
   T-487 [In Progress] - Los selectores de una relación opcional permiten vaciar el valor con un «×»
