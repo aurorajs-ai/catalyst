@@ -269,4 +269,71 @@ describe('frontend codegen — grid-select-element resolvers and linked labels',
       expect(out).to.not.match(/relations: \(\) => \(\{[^}]*\b(permission|role): true/);
     });
   });
+
+  /* An async-search-select pages its options, so a stored value off the first page is labelled only
+     from the record: the record query names its many-to-one like the picker's. */
+  describe('the record query loads the relation of an async-search-select', () => {
+    it('the detail resolver names it after the picker one', () => {
+      const { out } = renderTemplate(
+        T_RESOLVERS,
+        'dotted-consumer',
+        consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT, targetId: WidgetType.GRID_SELECT_ELEMENT }),
+      );
+
+      expect(out).to.include('constraint: { relations: { partners: true, target: true, reviewer: true } },');
+    });
+
+    it('the detail resolver names it when it is the only to-one widget that needs it', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'dotted-consumer', consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT }));
+
+      expect(out).to.include('constraint: { relations: { partners: true, reviewer: true } },');
+    });
+
+    it('does not add it to the list resolver query', () => {
+      const { out } = renderTemplate(T_RESOLVERS, 'dotted-consumer', consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT }));
+      const listResolver = out.slice(out.indexOf('dottedConsumerListResolver'), out.indexOf('dottedConsumerNewResolver'));
+
+      expect(listResolver).to.include('pagination$');
+      expect(listResolver).to.not.include('reviewer: true');
+    });
+
+    it('adds no singular key for an async-multiple-search-select, already named as a many-to-many', () => {
+      const { out } = renderTemplate(
+        T_RESOLVERS,
+        'dotted-consumer',
+        consumerWithPicker({ partners: WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT }),
+      );
+
+      expect(out).to.include('constraint: { relations: { partners: true } },');
+    });
+
+    it('the dialog-mode edit fetch names it', () => {
+      const { out } = renderTemplate(T_LIST, 'dotted-consumer', consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT }));
+
+      expect(out).to.include('constraint: { relations: { partners: true, reviewer: true } },');
+      expect(out).to.not.match(/relations: \(\) => \(\{[^}]*\breviewer: true/);
+    });
+
+    it('the dialog-mode edit seeds the linked record into its options before it opens the dialog', () => {
+      const { out } = renderTemplate(T_LIST, 'dotted-consumer', consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT }));
+
+      expect(out).to.match(/\}\);\n {4}this\.reviewer\.seed\(obj\.reviewer\);\n {4}this\.dialogInitial\.set\(obj\);/);
+    });
+
+    it('the dialog-mode edit seeds from a record that the linked-label reload can return as null', () => {
+      const { out } = renderTemplate(
+        T_LIST,
+        'dotted-consumer',
+        consumerWithPicker({ reviewerId: WidgetType.ASYNC_SEARCH_SELECT, targetId: WidgetType.GRID_SELECT_ELEMENT }),
+      );
+
+      expect(out).to.include('this.reviewer.seed(obj?.reviewer);\n    this.dialogInitial.set(obj);');
+    });
+
+    it('the dialog-mode edit seeds no async-multiple-search-select, which labels its values from the record', () => {
+      const { out } = renderTemplate(T_LIST, 'dotted-consumer', consumerWithPicker({ partners: WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT }));
+
+      expect(out).to.not.match(/this\.partners?\.seed\(/);
+    });
+  });
 });

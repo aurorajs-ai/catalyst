@@ -462,10 +462,12 @@ export default class RelationHostDialogListComponent {
           multipleSelectItems: true,
           multipleSearchItems: true,
           asyncMultipleItems: true,
+          asyncItem: true,
           gridItem: true,
         },
       },
     });
+    this.asyncItem.seed(obj.asyncItem);
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

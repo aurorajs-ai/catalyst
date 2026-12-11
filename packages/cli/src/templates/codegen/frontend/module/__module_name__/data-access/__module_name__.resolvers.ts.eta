@@ -70,6 +70,8 @@
       isAsync: ASYNC_RELATIONAL_TYPES.has(p.widget?.type),
       /* The picker requests pages on demand: no option list is preloaded for it. */
       isPicker: p.widget?.type === it.widgetType.GRID_SELECT_ELEMENT,
+      /* A to-one widget that labels a value off its loaded options only from the record. */
+      labelsFromRecord: p.widget?.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget?.type === it.widgetType.ASYNC_SEARCH_SELECT,
       isM2m: p.relationship?.type === 'many-to-many',
       // Property name on the owning aggregate (plural — used as the relation
       // key when emitting the Aurora Query DSL `relations` node).
@@ -371,16 +373,17 @@ _%>
   // NEITHER still gets the relation requested (it previously called
   // queryFindById with no constraint at all).
   /* The backend loads only the relations a constraint names, so the record query names the
-     many-to-one of each grid-select-element too: it labels its trigger from the record. */
-  const pickerRelationEntries = relMeta
-    .filter(m => m.isPicker)
+     many-to-one of each grid-select-element and async-search-select too: their stored value may be
+     missing from the loaded options, and only the record labels it. */
+  const recordLabelRelationEntries = relMeta
+    .filter(m => m.labelsFromRecord)
     .map(m => `${m.relSingular}: true`);
-  const baseDetailRelationEntries = [...m2mRelationEntries, ...pickerRelationEntries];
+  const baseDetailRelationEntries = [...m2mRelationEntries, ...recordLabelRelationEntries];
   const detailRelationEntries = hasCustomFields
     ? [...baseDetailRelationEntries, 'customFieldValues: true']
     : baseDetailRelationEntries;
   const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
-  const needsDetailRelations = hasM2mInclude || pickerRelationEntries.length > 0 || hasCustomFields;
+  const needsDetailRelations = hasM2mInclude || recordLabelRelationEntries.length > 0 || hasCustomFields;
   const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 
   // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO

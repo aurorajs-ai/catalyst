@@ -112,7 +112,7 @@ export const dialogM2MDetailResolver: ResolveFn<{
   if (!id) return null;
   const { queryObject, objectKey } = DIALOG_M2M_DETAIL_CONFIG;
   const item$ = queryFindById(queryObject, objectKey, id, {
-    constraint: { relations: { tags: true, permissions: true, roles: true } },
+    constraint: { relations: { tags: true, permissions: true, roles: true, tenant: true } },
   }).pipe(map((item) => (item ?? null) as IamDialogM2m | null));
   const tenantOptions$ = queryPaginate<IamTenant>(
     TENANT_LIST_CONFIG.queryPagination,

@@ -117,12 +117,22 @@ export function useAsyncSearchList<T extends { id: string }>(config: UseAsyncSea
     }
   }
 
+  /**
+   * Prepends the linked value of a record opened after the list was built (a dialog edit): the
+   * first page may not hold it, and the select labels its value only from the options.
+   */
+  function seed(row: T | null | undefined): void {
+    if (!row) return;
+    options.update((curr) => (curr.some((option) => option.id === row.id) ? curr : [row, ...curr]));
+  }
+
   return {
     options: options.asReadonly(),
     loading: loading.asReadonly(),
     hasMore: hasMore.asReadonly(),
     onSearch,
     onLoadMore,
+    seed,
   };
 }
 

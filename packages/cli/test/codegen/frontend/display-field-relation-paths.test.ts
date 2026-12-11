@@ -132,7 +132,7 @@ describe('frontend codegen — relation path display fields', () => {
       expect(out).to.equal(readFileSync(join(SNAPSHOTS_DIR, 'resolvers-dialog-m2m-baseline.txt'), 'utf8'))
     })
 
-    it('emits no relations on the async variant of a flat module either (byte-identical baseline)', () => {
+    it('emits no nested relations on the async variant of a flat module either, only the record keys (byte-identical baseline)', () => {
       const out = renderTemplate(TEMPLATE_RESOLVERS, 'dialog-m2m', {
         permissions: WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
         roles: WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
@@ -328,7 +328,7 @@ describe('frontend codegen — relation path display fields', () => {
       const out = renderTemplate(TEMPLATE_RESOLVERS, 'dotted-consumer', ASYNC, (schema) => ({...schema, hasTenant: true}))
       const detail = detailBlock(out)
 
-      expect(detail).to.include('constraint: { relations: { partners: true } }')
+      expect(detail).to.include('constraint: { relations: { partners: true, target: true, reviewer: true } }')
       expect(detail).to.not.match(/constraint: \{ relations: \{[^\n]*\{ relations:/)
     })
 

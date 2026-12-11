@@ -146,6 +146,7 @@ export const relationHostViewDetailResolver: ResolveFn<
         multipleSelectItems: true,
         multipleSearchItems: true,
         asyncMultipleItems: true,
+        asyncItem: true,
         gridItem: true,
       },
     },
