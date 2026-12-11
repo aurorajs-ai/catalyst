@@ -1,29 +1,41 @@
 <%_
-  // Many-to-one selector rendered as a table-dialog. Uses
-  // `aurora-grid-select-element` (SPEC-06). Dumb component: NO formControlName.
-  // Requires [columns] (DataTableColumnDef<T>[]) — the form gains a per-relation
-  // input `<relSingularName>Columns` sourced by the shell from the target
-  // aggregate's get<TargetPascal>StandaloneColumns({ translator }) factory.
-  //
-  // Wrapped in <hlm-field> with the centralized label partial. [placeholder]
-  // becomes a generic localized hint; [dialogTitle] keeps the field name
-  // (titles are not placeholders). [inputId] sets the id of the dialog trigger
-  // button; its BrnLabelable exposes that id and BrnLabel host-binds it as the
-  // label attr.for.
+  /* Many-to-one picker rendered as a trigger plus a server-paginated dialog
+     (`au-grid-select-element`). Dumb component: the form declares the picker
+     inputs `<rel>Data`, `<rel>Loading`, `<rel>Columns`, the output
+     `<rel>StateChange` and the label function `<rel>DisplayWith`; the component
+     that owns the form data pages the target and feeds them back. `[selected]`
+     is the record's linked entity, so the trigger label never depends on the
+     page the dialog holds.
+
+     Wrapped in <hlm-field> with the centralized label partial. [placeholder]
+     becomes a generic localized hint; [dialogTitle] keeps the field name
+     (titles are not placeholders). [inputId] sets the id of the dialog trigger
+     button; its BrnLabelable exposes that id and BrnLabel host-binds it as the
+     label attr.for.
+
+     `showClear` is the complement of the required marker: a relation that may
+     be null can be cleared, one that declares nullable: false cannot. */
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
-  const optionsName = relSingular + 'Options';
-  const columnsName = relSingular + 'Columns';
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+  const isClearable = it.property.nullable !== false;
 _%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
-  <aurora-grid-select-element
+  <au-grid-select-element
     [inputId]="'<%= it.propCamel %>'"
     [formField]="signalForm.<%= it.propCamel %>"
-    [options]="<%= optionsName %>()"
-    [columns]="<%= columnsName %>()"
+    [data]="<%= relSingular %>Data()"
+    [loading]="<%= relSingular %>Loading()"
+    [columns]="<%= relSingular %>Columns()"
+    [selected]="initial()?.<%= relSingular %>"
+    [displayWith]="<%= relSingular %>DisplayWith"
     [placeholder]="t('Select')"
     [dialogTitle]="t('<%= it.propLabel %>')"
+    [emptyMessage]="t('NoResults')"
+    (stateChange)="<%= relSingular %>StateChange.emit($event)"
+<% if (isClearable) { -%>
+    showClear
+<% } -%>
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>

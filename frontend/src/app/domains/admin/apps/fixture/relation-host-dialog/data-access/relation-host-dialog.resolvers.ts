@@ -35,7 +35,6 @@ export const relationHostDialogListResolver: ResolveFn<{
   selectItemOptions: FixtureSmallCatalogItem[];
   searchItemOptions: FixtureLargeCatalogItem[];
   asyncItemOptions: FixtureLargeCatalogItem[];
-  gridItemOptions: FixtureLargeCatalogItem[];
   multipleSelectItemOptions: FixtureSmallCatalogItem[];
   multipleSearchItemOptions: FixtureLargeCatalogItem[];
   asyncMultipleItemOptions: FixtureLargeCatalogItem[];
@@ -97,11 +96,6 @@ export const relationHostDialogListResolver: ResolveFn<{
     LARGE_CATALOG_ITEM_LIST_CONFIG.paginationKey,
     { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  const gridItemOptions$ = queryGet(
-    LARGE_CATALOG_ITEM_LIST_CONFIG.queryGet,
-    LARGE_CATALOG_ITEM_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as FixtureLargeCatalogItem[]));
   const multipleSelectItemOptions$ = queryGet(
     SMALL_CATALOG_ITEM_LIST_CONFIG.queryGet,
     SMALL_CATALOG_ITEM_LIST_CONFIG.getKey,
@@ -123,7 +117,6 @@ export const relationHostDialogListResolver: ResolveFn<{
     selectItemOptions: selectItemOptions$,
     searchItemOptions: searchItemOptions$,
     asyncItemOptions: asyncItemOptions$,
-    gridItemOptions: gridItemOptions$,
     multipleSelectItemOptions: multipleSelectItemOptions$,
     multipleSearchItemOptions: multipleSearchItemOptions$,
     asyncMultipleItemOptions: asyncMultipleItemOptions$,
@@ -134,7 +127,6 @@ export const relationHostDialogNewResolver: ResolveFn<{
   selectItemOptions: FixtureSmallCatalogItem[];
   searchItemOptions: FixtureLargeCatalogItem[];
   asyncItemOptions: FixtureLargeCatalogItem[];
-  gridItemOptions: FixtureLargeCatalogItem[];
   multipleSelectItemOptions: FixtureSmallCatalogItem[];
   multipleSearchItemOptions: FixtureLargeCatalogItem[];
   asyncMultipleItemOptions: FixtureLargeCatalogItem[];
@@ -154,11 +146,6 @@ export const relationHostDialogNewResolver: ResolveFn<{
     LARGE_CATALOG_ITEM_LIST_CONFIG.paginationKey,
     { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  const gridItemOptions$ = queryGet(
-    LARGE_CATALOG_ITEM_LIST_CONFIG.queryGet,
-    LARGE_CATALOG_ITEM_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as FixtureLargeCatalogItem[]));
   const multipleSelectItemOptions$ = queryGet(
     SMALL_CATALOG_ITEM_LIST_CONFIG.queryGet,
     SMALL_CATALOG_ITEM_LIST_CONFIG.getKey,
@@ -178,7 +165,6 @@ export const relationHostDialogNewResolver: ResolveFn<{
     selectItemOptions: selectItemOptions$,
     searchItemOptions: searchItemOptions$,
     asyncItemOptions: asyncItemOptions$,
-    gridItemOptions: gridItemOptions$,
     multipleSelectItemOptions: multipleSelectItemOptions$,
     multipleSearchItemOptions: multipleSearchItemOptions$,
     asyncMultipleItemOptions: asyncMultipleItemOptions$,
@@ -191,7 +177,6 @@ export const relationHostDialogDetailResolver: ResolveFn<
     selectItemOptions: FixtureSmallCatalogItem[];
     searchItemOptions: FixtureLargeCatalogItem[];
     asyncItemOptions: FixtureLargeCatalogItem[];
-    gridItemOptions: FixtureLargeCatalogItem[];
     multipleSelectItemOptions: FixtureSmallCatalogItem[];
     multipleSearchItemOptions: FixtureLargeCatalogItem[];
     asyncMultipleItemOptions: FixtureLargeCatalogItem[];
@@ -202,7 +187,12 @@ export const relationHostDialogDetailResolver: ResolveFn<
   const { queryObject, objectKey } = RELATION_HOST_DIALOG_DETAIL_CONFIG;
   const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: {
-      relations: { multipleSelectItems: true, multipleSearchItems: true, asyncMultipleItems: true },
+      relations: {
+        multipleSelectItems: true,
+        multipleSearchItems: true,
+        asyncMultipleItems: true,
+        gridItem: true,
+      },
     },
   }).pipe(map((item) => (item ?? null) as FixtureRelationHostDialog | null));
   const selectItemOptions$ = queryGet(
@@ -220,11 +210,6 @@ export const relationHostDialogDetailResolver: ResolveFn<
     LARGE_CATALOG_ITEM_LIST_CONFIG.paginationKey,
     { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
   ).pipe(map((d) => d.rows));
-  const gridItemOptions$ = queryGet(
-    LARGE_CATALOG_ITEM_LIST_CONFIG.queryGet,
-    LARGE_CATALOG_ITEM_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as FixtureLargeCatalogItem[]));
   const multipleSelectItemOptions$ = queryGet(
     SMALL_CATALOG_ITEM_LIST_CONFIG.queryGet,
     SMALL_CATALOG_ITEM_LIST_CONFIG.getKey,
@@ -245,7 +230,6 @@ export const relationHostDialogDetailResolver: ResolveFn<
     selectItemOptions: selectItemOptions$,
     searchItemOptions: searchItemOptions$,
     asyncItemOptions: asyncItemOptions$,
-    gridItemOptions: gridItemOptions$,
     multipleSelectItemOptions: multipleSelectItemOptions$,
     multipleSearchItemOptions: multipleSearchItemOptions$,
     asyncMultipleItemOptions: asyncMultipleItemOptions$,

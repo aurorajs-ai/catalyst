@@ -287,7 +287,7 @@ describe('frontend codegen — required-marker on form fields', () => {
       expect(out).to.include("[placeholder]=\"t('Select')\"");
       expect(out).to.include("[dialogTitle]=\"t('iam.user.RoleId')\"");
       expect(out).to.include('[inputId]="\'roleId\'"');
-      expect(out).to.match(/<aurora-grid-select-element[\s\S]*aria-required="true"/);
+      expect(out).to.match(/<au-grid-select-element[\s\S]*aria-required="true"/);
     });
   });
 

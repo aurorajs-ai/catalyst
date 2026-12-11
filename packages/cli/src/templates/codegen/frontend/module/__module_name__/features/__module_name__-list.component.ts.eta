@@ -105,6 +105,9 @@
       targetUpperSnake: it.fmt.toUpperSnakeCase(targetMod),
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
+      isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      /* Relations the target label reads: a picked row is labelled from the page, so the picker loads them. */
+      displayRelationEntries: it.crossSchema.getTargetDisplayFieldRelations(p.relationship.modulePath).map(r => `${r}: true`),
       // Relations the target's `front.displayField` reads through relation path placeholders.
       relationsLiteral: relationsLiteralOf(p.relationship.modulePath),
     };
@@ -112,6 +115,9 @@
   const hasRelational = relMeta.length > 0;
   const dialogNeedsRelational = dialogEmitted && hasRelational;
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
+  const dialogNeedsPicker = dialogNeedsRelational && relMeta.some(m => m.isPicker);
+  /* The picker pages its target on demand: the resolver preloads no options for it. */
+  const optionRels = relMeta.filter(m => !m.isPicker);
   /* mode="embed" has no route resolver, so the sync relations load their own
      options on init, with the same queryGet shape the resolver emits. Async
      relations already self-load through useAsyncSearchList. */
@@ -120,19 +126,26 @@
      the same rule through it.filters.getEmbedParentFkProperty). */
   const embedParentFk = supportsEmbed ? it.filters.getEmbedParentFkProperty(it.schema.aggregateProperties) : undefined;
   const embedOptionRels = supportsEmbed && dialogNeedsRelational
-    ? relMeta.filter(m => !m.isAsync && m.property !== embedParentFk)
+    ? relMeta.filter(m => !m.isAsync && !m.isPicker && m.property !== embedParentFk)
     : [];
   const embedLoadsOptions = embedOptionRels.length > 0;
   /* The dialog edit seeds the form with the fetched record. In the dialog only the many-to-many
-     search selects read a label from the record ([selected]); the async to-one is seeded from its
-     options alone. Those many-to-many values whose target label reads a relation are reloaded first,
-     by the resolvers file with<Mod>LinkedLabels, narrowed to their keys when another property of the
-     module also qualifies. */
+     search selects and the grid-select-element read a label from the record ([selected]); the async
+     to-one is seeded from its options alone. Those values whose target label reads a relation are
+     reloaded first, by the resolvers file with<Mod>LinkedLabels, narrowed to their keys when another
+     property of the module also qualifies. */
   const linkedLabelProps = (it.schema.aggregateProperties || [])
     .filter(p => it.crossSchema.getLinkedLabelRelations(p).length > 0);
-  const dialogLinkedLabelKeys = linkedLabelProps
-    .filter(p => p.relationship.type === 'many-to-many')
-    .map(p => it.fmt.toCamelCase(p.name));
+  /* A many-to-many keeps its property name as key, a to-one its relation name (the keys of
+     with<Mod>LinkedLabels); the many-to-many ones come first. */
+  const dialogLinkedLabelKeys = [
+    ...linkedLabelProps
+      .filter(p => p.relationship.type === 'many-to-many')
+      .map(p => it.fmt.toCamelCase(p.name)),
+    ...linkedLabelProps
+      .filter(p => p.relationship.type !== 'many-to-many' && p.widget?.type === it.widgetType.GRID_SELECT_ELEMENT)
+      .map(p => it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p))),
+  ];
   const editReloadsLinkedLabels = dialogEmitted && !updateByIdExcluded && dialogLinkedLabelKeys.length > 0;
   const linkedLabelsFn = 'with' + modPascal + 'LinkedLabels';
   const linkedLabelsKeysArg = dialogLinkedLabelKeys.length < linkedLabelProps.length
@@ -197,6 +210,14 @@
     ? [...m2mRelationEntries, 'customFieldValues: true']
     : m2mRelationEntries;
   const hasListRelationEntries = listRelationEntries.length > 0;
+  /* The dialog edit reads the record with fetchForEdit, which also names the many-to-one of each
+     grid-select-element: the backend loads only the relations a constraint names, and the widget
+     labels its trigger from the record. The interactive list query does not need them. */
+  const editRelationEntries = [
+    ...listRelationEntries,
+    ...relMeta.filter(m => m.isPicker).map(m => `${m.relSingular}: true`),
+  ];
+  const hasEditRelationEntries = editRelationEntries.length > 0;
 
   // @angular/core imports — conditional to avoid dead imports under strict mode:
   //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (dialogEmitted)
@@ -249,6 +270,7 @@
   ];
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
+  if (dialogNeedsPicker) auroraItems.push('getRelationsNode', 'type ServerTableState', 'useGraphqlList');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
   if (hasFilterSources) auroraItems.push('useRelationFilterSource');
   if (embedLoadsOptions) auroraItems.push('buildSortOrder', 'queryGet');
@@ -334,6 +356,8 @@
   if (hasRelational) {
     const aggregateTypeAdds = [];
     for (const meta of relMeta) {
+      /* A picker target type is used only by the picker bundle, which exists in dialog mode. */
+      if (meta.isPicker && !dialogNeedsRelational) continue;
       if (meta.targetAggregate !== aggregate) {
         aggregateTypeAdds.push('type ' + meta.targetAggregate);
       }
@@ -402,6 +426,23 @@
       if (seenBarrels.has(key)) continue;
       seenBarrels.add(key);
       importsArray.push({ items: [meta.targetUpperSnake + '_LIST_CONFIG'], path: barrelPath });
+    }
+  }
+
+  /* Picker target list configs come from the target's data-access sub-barrel (HR-BARRELS-005);
+     a symbol another block already imported is not imported twice. */
+  if (dialogNeedsPicker) {
+    const isImportedLc = (name) => importsArray.some(i => [].concat(i.items).includes(name));
+    for (const meta of relMeta) {
+      if (!meta.isPicker) continue;
+      const lcName = `${meta.targetUpperSnake}_LIST_CONFIG`;
+      if (isImportedLc(lcName)) continue;
+      const targetBcKebab = it.fmt.toKebabCase(it.mappers.getBoundedContextNameFromPropertyRelationship(meta.targetModulePath) ?? '');
+      const targetModKebab = it.fmt.toKebabCase(meta.targetMod);
+      importsArray.push({
+        items: [lcName],
+        path: targetBcKebab === bcKebab ? `../../${targetModKebab}/data-access` : `../../../${targetBcKebab}/${targetModKebab}/data-access`,
+      });
     }
   }
 
@@ -695,7 +736,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
           | {
               pagination: DataTableData<<%= aggregate %>> | undefined;
               workingState: ResolvedWorkingState;
-<% for (const meta of relMeta) { -%>
+<% for (const meta of optionRels) { -%>
               <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
             }
@@ -705,7 +746,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     | {
         pagination: DataTableData<<%= aggregate %>> | undefined;
         workingState: ResolvedWorkingState;
-<% for (const meta of relMeta) { -%>
+<% for (const meta of optionRels) { -%>
         <%= meta.relSingular %>Options: <%= meta.targetAggregate %>[];
 <% } -%>
       }
@@ -730,11 +771,32 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
     initial: this.dataResolved?.<%= meta.relSingular %>Options ?? [],
   });
+<% } else if (meta.isPicker) { -%>
+  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
+  private readonly <%= meta.relSingular %>List = useGraphqlList<<%= meta.targetAggregate %>>(<%= meta.targetUpperSnake %>_LIST_CONFIG);
+  private readonly <%= meta.relSingular %>Table = usePaginatedDataTable<<%= meta.targetAggregate %>>({
+    paginate: (input) => this.<%= meta.relSingular %>List.paginate(input),
+    columns: this.<%= meta.relSingular %>Columns,
+    searchableColumnIds: getSearchableColumnIds(this.<%= meta.relSingular %>Columns),
+<% if (meta.displayRelationEntries.length > 0) { -%>
+    relations: () => ({ <%= meta.displayRelationEntries.join(', ') %>, ...getRelationsNode(this.<%= meta.relSingular %>Columns) }),
+<% } else { -%>
+    relations: () => getRelationsNode(this.<%= meta.relSingular %>Columns),
+<% } -%>
+  });
+  protected readonly <%= meta.relSingular %>Picker = {
+    table: this.<%= meta.relSingular %>Table,
+    /* Sets the atoms directly: the dialog already sends the page it wants, and set() fires no
+       TanStack callback, so the single refetch below is the only request. */
+    setState: (state: ServerTableState): void => {
+      this.<%= meta.relSingular %>Table.sort.set(state.sorting);
+      this.<%= meta.relSingular %>Table.pagination.set(state.pagination);
+      this.<%= meta.relSingular %>Table.search.set(state.search);
+      void this.<%= meta.relSingular %>Table.refetch();
+    },
+  };
 <% } else { -%>
   readonly <%= meta.relSingular %>Options = signal<<%= meta.targetAggregate %>[]>(this.dataResolved?.<%= meta.relSingular %>Options ?? []);
-<% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns: DataTableColumnDef<<%= meta.targetAggregate %>>[] = get<%= meta.targetPascal %>StandaloneColumns({ translator: this.transloco });
-<% } -%>
 <% } -%>
 <% } -%>
 <% } -%>
@@ -1053,18 +1115,18 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
 <% if (editReloadsLinkedLabels) { -%>
-<% if (hasListRelationEntries) { -%>
+<% if (hasEditRelationEntries) { -%>
     const obj = await firstValueFrom(
       <%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id, {
-        constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
+        constraint: { relations: { <%= editRelationEntries.join(', ') %> } },
       })<%= linkedLabelsKeysArg %>),
     );
 <% } else { -%>
     const obj = await firstValueFrom(<%= linkedLabelsFn %>(this.injector, await this.shell.fetchForEdit(<%= modCamel %>.id)<%= linkedLabelsKeysArg %>));
 <% } -%>
-<% } else if (hasListRelationEntries) { -%>
+<% } else if (hasEditRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
-      constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
+      constraint: { relations: { <%= editRelationEntries.join(', ') %> } },
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);

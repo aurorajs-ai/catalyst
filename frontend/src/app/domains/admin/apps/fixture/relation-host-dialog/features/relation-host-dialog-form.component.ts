@@ -7,6 +7,7 @@ import { form, FormField, maxLength, required, submit } from '@angular/forms/sig
 import {
   AsyncMultipleSearchSelect,
   AsyncSearchSelect,
+  expandDisplayFieldTemplate,
   GridSelectElement,
   itemLabelOf,
   MultipleSearchSelect,
@@ -14,6 +15,8 @@ import {
   ToOptionsPipe,
   ValidationMessagePipe,
   type DataTableColumnDef,
+  type DataTableData,
+  type ServerTableState,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -144,13 +147,19 @@ import {
           <label hlmFieldLabel>
             {{ t('fixture.relation-host-dialog.GridItemId') }}
           </label>
-          <aurora-grid-select-element
+          <au-grid-select-element
             [inputId]="'gridItemId'"
             [formField]="signalForm.gridItemId"
-            [options]="gridItemOptions()"
+            [data]="gridItemData()"
+            [loading]="gridItemLoading()"
             [columns]="gridItemColumns()"
+            [selected]="initial()?.gridItem"
+            [displayWith]="gridItemDisplayWith"
             [placeholder]="t('Select')"
             [dialogTitle]="t('fixture.relation-host-dialog.GridItemId')"
+            [emptyMessage]="t('NoResults')"
+            (stateChange)="gridItemStateChange.emit($event)"
+            showClear
           />
           @for (error of signalForm.gridItemId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -271,8 +280,16 @@ export class RelationHostDialogFormComponent {
   readonly searchItemOptions = input<FixtureLargeCatalogItem[]>([]);
   readonly asyncItemOptions = input<FixtureLargeCatalogItem[]>([]);
   readonly asyncItemLoading = input<boolean>(false);
-  readonly gridItemOptions = input<FixtureLargeCatalogItem[]>([]);
+  readonly gridItemData = input<DataTableData<FixtureLargeCatalogItem>>({
+    count: 0,
+    total: 0,
+    rows: [],
+  });
+  readonly gridItemLoading = input<boolean>(false);
   readonly gridItemColumns = input<DataTableColumnDef<FixtureLargeCatalogItem>[]>([]);
+  readonly gridItemStateChange = output<ServerTableState>();
+  protected readonly gridItemDisplayWith = (entity: FixtureLargeCatalogItem): string =>
+    expandDisplayFieldTemplate('{code} - {name}', entity);
   readonly multipleSelectItemOptions = input<FixtureSmallCatalogItem[]>([]);
   readonly multipleSearchItemOptions = input<FixtureLargeCatalogItem[]>([]);
   readonly asyncMultipleItemOptions = input<FixtureLargeCatalogItem[]>([]);

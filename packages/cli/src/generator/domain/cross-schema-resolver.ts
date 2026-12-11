@@ -279,7 +279,7 @@ export function getLinkedLabelRelations(
     property.relationship?.type === RELATIONSHIP_TYPE.MANY_TO_MANY
       ? widget === WidgetType.MULTIPLE_SEARCH_SELECT ||
         widget === WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT
-      : widget === WidgetType.ASYNC_SEARCH_SELECT;
+      : widget === WidgetType.ASYNC_SEARCH_SELECT || widget === WidgetType.GRID_SELECT_ELEMENT;
 
   return labelsFromRecord ? getTargetDisplayFieldRelations(modulePath, cwd) : [];
 }
