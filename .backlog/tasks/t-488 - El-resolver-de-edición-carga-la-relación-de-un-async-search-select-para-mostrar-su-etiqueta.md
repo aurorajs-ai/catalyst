@@ -3,9 +3,11 @@ id: T-488
 title: >-
   El resolver de edición carga la relación de un async-search-select para
   mostrar su etiqueta
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-11T09:41:35Z'
+updated_date: '2026-12-11T10:01:47Z'
 labels:
   - tier:medium
   - lane:frontier
