@@ -2,7 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/fixture/custom-field-child.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -298,6 +308,7 @@ export default class CustomFieldChildListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -470,7 +481,6 @@ export default class CustomFieldChildListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]);
   readonly shell = useAggregateShell<FixtureCustomFieldChild>({
     listConfig: CUSTOM_FIELD_CHILD_LIST_CONFIG,
     detailConfig: CUSTOM_FIELD_CHILD_DETAIL_CONFIG,
@@ -524,6 +534,11 @@ export default class CustomFieldChildListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]),
+      );
     }
   }
 

@@ -436,9 +436,6 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.LegalEntityExtractionFields' },
-  ]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityExtractionField>({
     listConfig: LEGAL_ENTITY_EXTRACTION_FIELD_LIST_CONFIG,
     detailConfig: LEGAL_ENTITY_EXTRACTION_FIELD_DETAIL_CONFIG,
@@ -488,6 +485,11 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
         }),
       ).subscribe((rows) =>
         this.extractionFieldOptions.set(rows as BusinessPartnerPortalExtractionField[]),
+      );
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.LegalEntityExtractionFields' }]),
       );
     }
   }

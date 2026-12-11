@@ -2,7 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-contact.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildWorkingStateMetadata,
@@ -308,6 +318,7 @@ export default class PartnerContactListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -407,7 +418,6 @@ export default class PartnerContactListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerContact>({
     listConfig: PARTNER_CONTACT_LIST_CONFIG,
     detailConfig: PARTNER_CONTACT_DETAIL_CONFIG,
@@ -450,6 +460,11 @@ export default class PartnerContactListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerContacts' }]),
+      );
     }
   }
 
