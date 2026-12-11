@@ -9,6 +9,7 @@ import {
   model,
   OnInit,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -110,10 +111,17 @@ export class AsyncSearchSelect implements OnInit {
 
   protected readonly loadMoreSentinel = viewChild<ElementRef<HTMLElement>>('loadMoreSentinel');
 
+  // The host replaces `options` on every search, so a picked option can leave the list (e.g. it
+  // only existed in the results of a search); its label must survive that.
+  private readonly pickedOption = signal<Option | null>(null);
+
   protected readonly selectedOption = computed<Option | null>(() => {
     const current = this.value();
     if (current === null) return null;
-    const match = this.options().find((o) => o.value === current);
+    const picked = this.pickedOption();
+    const match =
+      this.options().find((o) => o.value === current) ??
+      (picked?.value === current ? picked : undefined);
     // A copy, never the option itself: the combobox emits only when the picked option is not the
     // one it already holds (`Object.is`), and picking the current option must still reach `selected`.
     return match ? { ...match } : null;
@@ -160,6 +168,7 @@ export class AsyncSearchSelect implements OnInit {
   }
 
   protected onComboboxValueChange(option: Option | null | undefined): void {
+    this.pickedOption.set(option ?? null);
     this.value.set(option?.value ?? null);
     this.selected.emit(option?.value ?? null);
   }
