@@ -1,11 +1,11 @@
 ---
 id: T-484
 title: async-search-select conserva la opción elegida desde una búsqueda
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T14:01:28Z'
-updated_date: '2026-12-11T10:00:53Z'
+updated_date: '2026-12-11T10:04:07Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -86,3 +86,15 @@ Criterios: #2 y #4 con tests en async-search-select.component.spec.ts (los dos f
 
 #7: sin cambios — catalyst-docs-from-spec modo B sobre PR #838: corrección de comportamiento sin cambio de API; las únicas páginas que citan el componente (configure-a-frontend-module y form-field-widths, en/es) no describen la selección ni la etiqueta.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T10:04:07Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
