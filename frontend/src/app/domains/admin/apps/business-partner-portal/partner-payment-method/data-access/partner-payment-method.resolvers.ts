@@ -141,7 +141,9 @@ export const partnerPaymentMethodDetailResolver: ResolveFn<
   if (!id) return null;
   const { queryObject, objectKey } = PARTNER_PAYMENT_METHOD_DETAIL_CONFIG;
   const injector = inject(Injector);
-  const item$ = queryFindById(queryObject, objectKey, id).pipe(
+  const item$ = queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { businessPartner: true } },
+  }).pipe(
     map((item) => (item ?? null) as BusinessPartnerPortalPartnerPaymentMethod | null),
     switchMap((item) => withPartnerPaymentMethodLinkedLabels(injector, item)),
   );

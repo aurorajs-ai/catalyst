@@ -359,7 +359,10 @@ export default class AssistantUsagePolicyListComponent {
   }
 
   async onEdit(assistantUsagePolicy: ToolsAssistantUsagePolicy) {
-    const obj = await this.shell.fetchForEdit(assistantUsagePolicy.id);
+    const obj = await this.shell.fetchForEdit(assistantUsagePolicy.id, {
+      constraint: { relations: { role: true } },
+    });
+    this.role.seed(obj.role);
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/data-access/relation-host-dialog.list-config.ts"
     },
     {
-      "integrity": "sha1:d7250afc1fb9e5b16d62c1016b316826c6012711",
+      "integrity": "sha1:c2f431b0c90432d9658b5bc5a5eace787e7ad126",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/data-access/relation-host-dialog.resolvers.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:767a68ace21d357b74197ca8a09d0e8be4f2832d",
+      "integrity": "sha1:9d210a7d97b412a4aff562208f71e1d9206caa78",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-list.component.ts"
     },
     {

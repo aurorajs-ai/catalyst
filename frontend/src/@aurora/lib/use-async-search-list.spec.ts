@@ -189,6 +189,49 @@ describe('useAsyncSearchList — DSL query shapes', () => {
   });
 });
 
+describe('useAsyncSearchList — seed (the linked record of a record opened later)', () => {
+  it('prepends a row that is not among the options', () => {
+    const { list } = setup([], makeRows(3));
+
+    list.seed({ id: 'id-9', name: 'Option 9' });
+
+    expect(list.options().map((option) => option.id)).toEqual(['id-9', 'id-0', 'id-1', 'id-2']);
+  });
+
+  it('keeps the options as they are when the row is already among them', () => {
+    const { list } = setup([], makeRows(3));
+
+    list.seed({ id: 'id-1', name: 'Option 1' });
+
+    expect(list.options().map((option) => option.id)).toEqual(['id-0', 'id-1', 'id-2']);
+  });
+
+  it('keeps the options as they are for a record with no linked value', () => {
+    const { list } = setup([], makeRows(3));
+
+    list.seed(null);
+    list.seed(undefined);
+
+    expect(list.options().map((option) => option.id)).toEqual(['id-0', 'id-1', 'id-2']);
+  });
+
+  it('a later page skips the seeded row', async () => {
+    const { list } = setup([makeRows(3, 3)], makeRows(3));
+
+    list.seed({ id: 'id-4', name: 'Option 4' });
+    await list.onLoadMore();
+
+    expect(list.options().map((option) => option.id)).toEqual([
+      'id-4',
+      'id-0',
+      'id-1',
+      'id-2',
+      'id-3',
+      'id-5',
+    ]);
+  });
+});
+
 describe('useAsyncSearchList — relations', () => {
   const RELATIONS = { tenant: true } as const;
 
