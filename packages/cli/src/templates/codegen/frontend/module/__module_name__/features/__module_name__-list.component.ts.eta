@@ -233,8 +233,8 @@
   if (supportsEmbed) {
     angularCoreItems.push('computed', 'input', 'type OnInit');
   }
-  /* queryGet calls inject(Apollo) and ngOnInit is no injection context. */
-  if (embedLoadsOptions) {
+  /* ngOnInit is no injection context: queryGet (inject(Apollo)) and useBreadcrumbs run through it. */
+  if (supportsEmbed) {
     angularCoreItems.push('Injector', 'runInInjectionContext');
   } else if (editReloadsLinkedLabels) {
     angularCoreItems.push('Injector');
@@ -705,7 +705,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
-<% if (embedLoadsOptions || editReloadsLinkedLabels) { -%>
+<% if (supportsEmbed || editReloadsLinkedLabels) { -%>
   private readonly injector = inject(Injector);
 <% } -%>
 
@@ -1013,7 +1013,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 
 <% } -%>
   // composables
+<% if (!supportsEmbed) { -%>
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
+<% } -%>
 <% if (dialogEmitted) { -%>
   readonly shell = useAggregateShell<<%= aggregate %>>({
     listConfig: <%= modUpperSnake %>_LIST_CONFIG,
@@ -1099,6 +1101,11 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
         }),
       ).subscribe((rows) => this.<%= meta.relSingular %>Options.set(rows as <%= meta.targetAggregate %>[]));
 <% } -%>
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]),
+      );
     }
   }
 <% } -%>

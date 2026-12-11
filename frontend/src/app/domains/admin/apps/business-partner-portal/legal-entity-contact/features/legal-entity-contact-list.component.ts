@@ -2,7 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
@@ -310,6 +320,7 @@ export default class LegalEntityContactListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -411,7 +422,6 @@ export default class LegalEntityContactListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityContact>({
     listConfig: LEGAL_ENTITY_CONTACT_LIST_CONFIG,
     detailConfig: LEGAL_ENTITY_CONTACT_DETAIL_CONFIG,
@@ -459,6 +469,11 @@ export default class LegalEntityContactListComponent implements OnInit {
         .get({ query: { order: buildSortOrder([]) } })
         .subscribe((rows) => this.langOptions.set(rows));
       // #endregion AI customizations
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]),
+      );
     }
   }
 
