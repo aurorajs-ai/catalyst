@@ -1,9 +1,11 @@
 ---
 id: T-486
 title: Una lista embebida en una tarjeta no cambia el breadcrumb de la página
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-10T15:40:05Z'
+updated_date: '2026-12-11T09:24:49Z'
 labels:
   - tier:medium
   - lane:frontier
