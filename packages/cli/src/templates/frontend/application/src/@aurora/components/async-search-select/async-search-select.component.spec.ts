@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { HlmComboboxInput } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 import { AsyncSearchSelect } from './async-search-select.component';
 
@@ -64,6 +65,35 @@ describe('AsyncSearchSelect', () => {
       (component as any).onComboboxValueChange(null);
 
       expect(component.value()).toBeNull();
+    });
+  });
+
+  describe('showClear input', () => {
+    const comboboxInput = () =>
+      fixture.debugElement.query(By.directive(HlmComboboxInput))
+        .componentInstance as HlmComboboxInput;
+
+    it('should not offer the clear button by default', () => {
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(false);
+    });
+
+    it('should forward showClear to the combobox input so a nullable field can be emptied', () => {
+      componentRef.setInput('showClear', true);
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(true);
+    });
+
+    it('should emit null through selected and valueChange when the combobox clears', () => {
+      componentRef.setInput('value', 'x');
+      fixture.detectChanges();
+      const picked: (string | null)[] = [];
+      component.selected.subscribe((v) => picked.push(v));
+
+      fixture.debugElement.query(By.css('hlm-combobox')).triggerEventHandler('valueChange', null);
+
+      expect(component.value()).toBeNull();
+      expect(picked).toEqual([null]);
     });
   });
 

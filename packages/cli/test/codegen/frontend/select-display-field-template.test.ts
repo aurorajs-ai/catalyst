@@ -1,5 +1,5 @@
 /**
- * Frontend codegen — `select` / `multiple-select` widgets (both the
+ * Frontend codegen — `select` (`<au-select>`) / `multiple-select` widgets (both the
  * `-form.component.ts.eta` and `-form-embed.component.ts.eta` variants)
  * honor the target aggregate's `front.displayField` template instead of
  * hardcoding `option.name`.
@@ -68,44 +68,33 @@ function withFixturesCwd<T>(fn: () => T): T {
 
 describe('frontend codegen — select/multiple-select honor front.displayField', () => {
   describe('select — template-shape target (iam/tab-scoped-emission -> iam/permission)', () => {
-    it('renders the option list as a direct interpolation of the resolved template, no per-option lookup', () => {
+    it('binds <au-select> options through toOptions with the resolved template', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'tab-scoped-emission');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.include(
-          '<hlm-select-item [value]="option.id">{{ option.code }} - {{ option.name }}</hlm-select-item>',
+          `[options]="managerOptions() | toOptions:'{code} - {name}'"`,
         );
-        expect(out).to.not.include('ItemToString(option.id)');
+        expect(out).to.not.include('<hlm-select-item');
       });
     });
 
-    it('emits itemLabelOf with the resolved template', () => {
+    it('declares no itemToString for a single select and imports Select from @aurora', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'tab-scoped-emission');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
-        expect(out).to.include(
-          "protected readonly managerItemToString = itemLabelOf(this.managerOptions, '{code} - {name}');",
-        );
-      });
-    });
-
-    it('the option list and the itemToString trigger derive from the same declared template', () => {
-      withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'tab-scoped-emission');
-        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
-
-        expect(out).to.include('{{ option.code }} - {{ option.name }}');
-        expect(out).to.include(
-          "itemLabelOf(this.managerOptions, '{code} - {name}')",
-        );
+        expect(out).to.not.include('managerItemToString');
+        expect(out).to.not.include('itemLabelOf');
+        expect(out).to.match(/import \{[^}]*\bSelect\b[^}]*\} from '@aurora'/);
+        expect(out).to.match(/imports: \[[^\]]*\bSelect\b/);
       });
     });
   });
 
   describe('select — default target (iam/tag) stays on the plain option.name shape', () => {
-    it('renders {{ option.name }} in the option list, no itemToString lookup', () => {
+    it('adapts the options through toOptions with the default {name} template', () => {
       withFixturesCwd(() => {
         const property = {
           name: 'tagId',
@@ -128,10 +117,7 @@ describe('frontend codegen — select/multiple-select honor front.displayField',
           propLabel: 'iam.demo.TagId',
         });
 
-        expect(out).to.include(
-          '<hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>',
-        );
-        expect(out).to.not.include('ItemToString(option.id)');
+        expect(out).to.include(`[options]="tagOptions() | toOptions:'{name}'"`);
       });
     });
   });
@@ -171,17 +157,16 @@ describe('frontend codegen — select/multiple-select honor front.displayField',
   });
 
   describe('form-embed — select honors front.displayField (iam/embed-select-template -> iam/permission)', () => {
-    it('renders the option list as a direct interpolation and emits itemLabelOf with the template', () => {
+    it('binds <au-select> options through toOptions with the resolved template and declares no itemToString', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'embed-select-template');
         const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
 
         expect(out).to.include(
-          '<hlm-select-item [value]="option.id">{{ option.code }} - {{ option.name }}</hlm-select-item>',
+          `[options]="reviewerOptions() | toOptions:'{code} - {name}'"`,
         );
-        expect(out).to.include(
-          "protected readonly reviewerItemToString = itemLabelOf(this.reviewerOptions, '{code} - {name}');",
-        );
+        expect(out).to.not.include('reviewerItemToString');
+        expect(out).to.match(/imports: \[[^\]]*\bSelect\b/);
       });
     });
   });

@@ -96,25 +96,27 @@ relations in a label, and the target's own list columns rendering the dotted lab
 Honored in both the form (`__module_name__-form.component.ts`) and the embedded-dialog form
 (`__module_name__-form-embed.component.ts`):
 
-- **`select` / `multiple-select`** (Spartan `<hlm-select>`) — the option list is a static Angular
+- **`multiple-select`** (Spartan `<hlm-select-multiple>`) — the option list is a static Angular
   interpolation of the resolved template, generated at codegen time (`{{ option.name }} ({{ option.reference }})`
   for `'{name} ({reference})'`): each placeholder becomes its own `{{ option.<field> }}` binding, so
   Angular's strict template type-checking (`strictTemplates`) catches a field that does not exist on
   the target aggregate at compile time. The `[itemToString]` trigger label is `itemLabelOf(options, template)`
   from `@aurora/lib`, given the SAME resolved template — both render identical text for the same
   target.
-- **`search-select` / `multiple-search-select` / `async-search-select` / `async-multiple-search-select`**
-  — `ToOptionsPipe`, bound at `[options]`, given the same resolved template. The two multi variants
+- **`select` (`<au-select>`) / `search-select` / `multiple-search-select` / `async-search-select` /
+  `async-multiple-search-select`** — `ToOptionsPipe`, bound at `[options]`, given the same resolved
+  template. A field that does not exist on the target is not caught at compile time: its placeholder
+  renders empty at runtime. The two multi variants
   also bind it at `[selected]` (`initial()?.<relation> | toOptions:'<template>'`, many-to-many only),
   so the labels of ids already in the record show even when the options do not contain them.
 
 Both `templateToAngularInterpolation` (`packages/cli/src/generator/domain/display-field.ts`, generator
 side) and `expandDisplayFieldTemplate` (`@aurora/lib`, runtime side, shared by `ToOptionsPipe` and
-`itemLabelOf`) parse the same `{<field>}` / `{<relation>.<field>}` placeholder grammar. On the `select` / `multiple-select`
+`itemLabelOf`) parse the same `{<field>}` / `{<relation>.<field>}` placeholder grammar. On the `multiple-select`
 path only, a literal `{`, `}`, or `@` outside a placeholder fails generation with an error that names
 the offending template — Angular would otherwise parse it as an interpolation or a control-flow
-block. The `search-select` family passes the template to `ToOptionsPipe` as a string and runs no
-such check.
+block. `select` and the `search-select` family pass the template to `ToOptionsPipe` as a string and
+run no such check.
 
 ---
 

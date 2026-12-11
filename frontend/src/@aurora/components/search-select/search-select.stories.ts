@@ -62,7 +62,7 @@ const meta: Meta<SearchSelect> = {
       category: 'form',
       when: 'Many-to-one relationship picker for medium-sized catalogs (20–500 options). Runtime target of the YAML `widget.type: search-select`. All options preloaded by the resolver — no server roundtrip on each keystroke.',
       whenNot:
-        'For <20 options use `<hlm-select>` (no need for filter UX). For >500 use `<au-async-search-select>` (server-side search). For multi-select use `<au-multiple-search-select>`.',
+        'For <20 options use `<au-select>` (no need for filter UX). For >500 use `<au-async-search-select>` (server-side search). For multi-select use `<au-multiple-search-select>`.',
     },
   },
 };
