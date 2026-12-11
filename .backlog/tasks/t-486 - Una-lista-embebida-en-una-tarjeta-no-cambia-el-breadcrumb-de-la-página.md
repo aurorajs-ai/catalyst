@@ -1,11 +1,11 @@
 ---
 id: T-486
 title: Una lista embebida en una tarjeta no cambia el breadcrumb de la página
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-10T15:40:05Z'
-updated_date: '2026-12-11T09:59:52Z'
+updated_date: '2026-12-11T10:11:03Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -66,4 +66,27 @@ Evidencia (PR #841):
 - AC5: sin cambios. No existe blueprint/aurora y ningún proceso ni regla menciona el breadcrumb.
 - AC6: pendiente; vía directa, docs-from-spec tras la fusión.
 - Alcance ampliado con aprobación: iam/permission, 5 listas de business-partner-portal y el espejo identity del packager.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #841
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-11T10:11:03Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
