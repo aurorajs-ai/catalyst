@@ -189,5 +189,40 @@ describe('AsyncSearchSelect', () => {
       expect(picked).toEqual(['a']);
       expect(component.value()).toBe('a');
     });
+
+    const setOptions = async (options: Option[]) => {
+      componentRef.setInput('options', options);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    const inputText = () =>
+      (fixture.nativeElement.querySelector('input') as HTMLInputElement).value;
+
+    it('should keep an option that only a search returned once the host reloads other options', async () => {
+      await open();
+      // The host answers a search with an option that is not on its first page.
+      await setOptions([{ value: 'c', label: 'C' }]);
+      await pick('C');
+
+      // The host reloads its first page (search cleared): 'c' is not in it.
+      await setOptions([
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ]);
+
+      expect(component.value()).toBe('c');
+      expect(inputText()).toBe('C');
+    });
+
+    it('should keep the label of a picked option when a later search replaces the options', async () => {
+      await open();
+      await pick('A');
+
+      await setOptions([{ value: 'z', label: 'Z' }]);
+
+      expect(component.value()).toBe('a');
+      expect(inputText()).toBe('A');
+    });
   });
 });
