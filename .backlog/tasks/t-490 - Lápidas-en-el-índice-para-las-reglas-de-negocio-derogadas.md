@@ -1,10 +1,11 @@
 ---
 id: T-490
 title: Lápidas en el índice para las reglas de negocio derogadas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-12T19:28:18Z'
-updated_date: '2026-12-12T20:02:17Z'
+updated_date: '2026-12-12T20:05:41Z'
 labels:
   - tier:complex
   - lane:frontier
