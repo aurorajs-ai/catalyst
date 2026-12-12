@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: Blocked
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-03T11:33:14Z'
+updated_date: '2026-12-12T08:58:10Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -32,7 +32,10 @@ Files to touch:
 - backend/src/@app/o-auth/
 - backend/src/@api/o-auth/
 - backend/src/@aurora/modules/authentication/
-- backend/src/@aurora/modules/mcp/
+- backend/src/@app/mcp/
+- backend/src/@api/mcp/
+- backend/src/@config/mcp/
+- blueprint/packages/mcp.yaml
 - blueprint/o-auth/
 - frontend/src/app/domains/auth/sign-in/
 - packages/core-back/src/modules/type-handlers/
@@ -42,9 +45,9 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Un conector personalizado de Claude Desktop conecta a /mcp con solo la URL (CIMD), sin client_id ni secret manuales
-- [ ] #2 /mcp responde 401 con puntero a metadatos RFC 9728, y Aurora publica metadatos de servidor de autorización con offline_access y client_id_metadata_document_supported
-- [ ] #3 /mcp rechaza tokens cuyo aud no es la URL del MCP
-- [ ] #4 list_resources, describe_resource y query_resource solo exponen módulos declarados en el YAML y respetan permisos y tenant de la cuenta
+- [x] #2 /mcp responde 401 con puntero a metadatos RFC 9728, y Aurora publica metadatos de servidor de autorización con offline_access y client_id_metadata_document_supported
+- [x] #3 /mcp rechaza tokens cuyo aud no es la URL del MCP
+- [x] #4 list_resources, describe_resource y query_resource solo exponen módulos declarados en el YAML y respetan permisos y tenant de la cuenta
 - [x] #5 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #6 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
@@ -52,8 +55,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -64,6 +67,16 @@ Files to touch:
 Criterio #5 (2026-12-02): procesos sin cambios (`pnpm processes:validate` OK, `o-auth.register-application` sigue citando BR-OAUTH-AUTHCODE-006 hasta el promote). Reglas sin cambios en el catálogo (`pnpm br:validate` 0 errores); sin contradicciones no declaradas en proposal.md; añadida cita `@rule BR-OAUTH-AUTHCODE-006` en `OAuthAuthorizeHandler`.
 
 Criterio #6 (2026-12-02): manual actualizado: `blueprint/o-auth/manual/es/application.md` y `en/application.md` (límite de `code` a 255 y código = URL https del documento CIMD). `pnpm manual:compile` OK.
+
+Criterio #2 (2026-12-12): e2e `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts` — «answers 401 with resource_metadata and no error code when no token is sent» y «serves the protected-resource metadata publicly»; metadatos RFC 8414 con `offline_access` y `client_id_metadata_document_supported` en el e2e de o-auth (get-authorization-server-metadata).
+
+Criterio #3 (2026-12-12): e2e «refuses a token issued to the application (aud = client_id) with invalid_token» + `mcp.guard.spec.ts`; además el token MCP queda confinado a /mcp y a la llamada interna (AudienceConfinementService, e2e «refuses the MCP token on …» ×5), y un cliente CIMD sin `resource` recibe 400 invalid_target.
+
+Criterio #4 (2026-12-12): `create-mcp-server.spec.ts` (solo módulos declarados y legibles; no legible = desconocido, también en `targetModule`) y e2e «runs authorize -> token -> initialize -> tools/list -> query_resource», «answers a module without the read permission exactly as an unknown module», «keeps the tenant scope of the account».
+
+Criterio #1 pendiente: la ida y vuelta CIMD está probada en e2e con un documento CIMD simulado, pero falta la conexión real desde Claude Desktop contra un despliegue https.
+
+Verificación 8.5 (2026-12-12): 962 unitarios backend, 111 e2e (o-auth, mcp, authentication), 5424 cli:test, 45 login-form, 532 test:packager, br:validate 0 avisos, processes:validate OK, tsc OK. hr:lint-barrels falla solo en 38 componentes de lista generados que la rama no toca (HR-BARRELS-005, previo). judgment-day APPROVED (2 rondas + re-juicio de la corrección de `resource`), /code-review high: 1 hallazgo importante corregido (CIMD exige `resource`), 1 cita @rule añadida, resto INFO.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
