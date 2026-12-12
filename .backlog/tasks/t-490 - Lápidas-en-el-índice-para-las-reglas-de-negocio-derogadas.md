@@ -4,6 +4,7 @@ title: Lápidas en el índice para las reglas de negocio derogadas
 status: To Do
 assignee: []
 created_date: '2026-12-12T19:28:18Z'
+updated_date: '2026-12-12T20:02:17Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -11,6 +12,8 @@ labels:
   - mode:supervised
   - bc:business-rules
 dependencies: []
+documentation:
+  - .backlog/docs/doc-18 - Capa-ontológica-objetos-reglas-acciones-y-procesos.md
 priority: medium
 type: enhancement
 ordinal: 363001

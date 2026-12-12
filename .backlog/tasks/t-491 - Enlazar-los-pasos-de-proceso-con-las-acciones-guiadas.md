@@ -4,6 +4,7 @@ title: Enlazar los pasos de proceso con las acciones guiadas
 status: To Do
 assignee: []
 created_date: '2026-12-12T19:50:20Z'
+updated_date: '2026-12-12T20:02:18Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -12,6 +13,8 @@ labels:
   - bc:processes
 milestone: m-38
 dependencies: []
+documentation:
+  - .backlog/docs/doc-18 - Capa-ontológica-objetos-reglas-acciones-y-procesos.md
 priority: medium
 type: enhancement
 ordinal: 364001
