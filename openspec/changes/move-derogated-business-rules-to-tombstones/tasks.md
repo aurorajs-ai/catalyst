@@ -75,7 +75,7 @@ watches it fail before its `(green)` task writes the code.
 
 - [x] 12.1 Full suites: `pnpm test:catalog`, `pnpm test:hooks`, `pnpm test:processes`, `pnpm test:packager`, `pnpm br:generate && pnpm br:validate`, `pnpm hr:generate && pnpm hr:validate` (HR files unchanged except the timestamp); Prettier and the barrels lint on the diff
 - [x] 12.2 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-rules-catalog/spec.md` and `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence; partial or missing items go back to implementation before 12.3
-- [ ] 12.3 FINAL verification — in FRESH context, not by the implementer: `judgment-day` with two blind judges, orchestrator-verified findings, fixes, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`; each new test is judged on whether it would fail if the logic it covers broke
+- [x] 12.3 FINAL verification — in FRESH context, not by the implementer: `judgment-day` with two blind judges, orchestrator-verified findings, fixes, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`; each new test is judged on whether it would fail if the logic it covers broke
 
 ## Workflow follow-up
 
