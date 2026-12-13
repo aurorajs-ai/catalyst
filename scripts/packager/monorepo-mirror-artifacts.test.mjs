@@ -63,6 +63,13 @@ const SPEC_ANCHORS = {
     'validate.ts',
     'README.md',
   ],
+  [path.join('scripts', 'business-rules')]: [
+    'generate-index.ts',
+    'validate-catalog.ts',
+    'tombstones.ts',
+    'migrate-tombstones.ts',
+    'promote.ts',
+  ],
   [path.join('scripts', 'harness-rules')]: [
     'generate-index.ts',
     'validate-catalog.ts',
@@ -251,6 +258,15 @@ describe('the emitted package.json', () => {
       );
     });
   }
+
+  it('test:catalog runs the tests of every copied catalog subtree', () => {
+    for (const subtree of ['_catalog-runtime', 'harness-rules', 'business-rules']) {
+      assert.ok(
+        packageJson.scripts['test:catalog'].includes(`scripts/${subtree}/**/*.test.ts`),
+        `test:catalog must cover scripts/${subtree}/ — a shipped test nobody runs is inert`,
+      );
+    }
+  });
 
   it('declares fast-glob, which the copied scripts/ tree imports', () => {
     assert.ok(packageJson.devDependencies['fast-glob']);

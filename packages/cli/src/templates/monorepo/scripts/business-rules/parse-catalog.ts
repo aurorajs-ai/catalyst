@@ -23,6 +23,7 @@
  * or end of file.
  */
 import { parseCatalog as parseCatalogRuntime } from '../_catalog-runtime/parse';
+import { BR_RULE_GLOBS } from './tombstones';
 import type { FileFrontmatter, ParsedFile } from './types';
 
 // Re-exported so the rest of the BR scripts keep importing it from
@@ -38,7 +39,7 @@ export async function parseCatalog(opts: ParseOptions): Promise<ParsedFile[]> {
   // `FileFrontmatter` here the result is already typed, so no cast is needed.
   const files = await parseCatalogRuntime<FileFrontmatter>({
     repoRoot: opts.repoRoot,
-    globs: ['blueprint/*/business-rules/*.md'],
+    globs: BR_RULE_GLOBS,
   });
   return files.map((file) => ({
     filePath: file.filePath,
