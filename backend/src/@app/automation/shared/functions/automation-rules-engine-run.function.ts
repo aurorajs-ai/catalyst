@@ -112,8 +112,11 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
  * @rule BR-AUTOMATION-RULES-ENGINE-018 (line fields are evaluated per position)
  * @rule BR-AUTOMATION-RULES-ENGINE-004 (each applied action in its own savepoint; a failure does
  * not stop the others)
- * @rule BR-AUTOMATION-RULES-ENGINE-002 (the quantifier lives inside one condition; a rule still
- * needs every condition held)
+ * @rule BR-AUTOMATION-RULES-ENGINE-032 (one call is one step: collect over memoised facts that are
+ * never cleared, then apply; no condition sees an action of the same step; a rule still needs every
+ * condition held and the quantifier lives inside one condition)
+ * @rule BR-AUTOMATION-RULES-ENGINE-033 (declared `excludes` removes an action by the collection
+ * alone; the engine infers no exclusion)
  * @rule BR-AUTOMATION-RULES-ENGINE-005 (explicit error outcomes, incl. `LINE_FACT_NOT_A_LIST`)
  */
 export async function automationRulesEngineRun<TItem extends { id: string }>(

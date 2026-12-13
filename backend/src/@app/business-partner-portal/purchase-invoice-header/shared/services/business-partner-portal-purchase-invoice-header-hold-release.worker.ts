@@ -16,7 +16,7 @@ import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from '.
  *
  * `release()` is public so tests call it without a BullMQ worker.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
  */
 @Injectable()
 @Processor(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE, {

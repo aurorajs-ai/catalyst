@@ -527,7 +527,7 @@ by "Pluggable operators". Each condition SHALL find its own position: the engine
 the line conditions of one rule, so two line conditions of a rule MAY hold on different positions.
 A line field with no positions SHALL never hold, for every operator, including `NOT_EQUALS`,
 `NOT_EXISTS` and `NOT_IN`. A rule's conditions keep combining with AND (implements
-BR-AUTOMATION-RULES-ENGINE-002); a line condition is one condition with its own "some position"
+BR-AUTOMATION-RULES-ENGINE-032); a line condition is one condition with its own "some position"
 quantifier. A field not declared as a line field SHALL keep the scalar semantics of "Pluggable
 operators", whatever its resolver returns. When the resolver of a line field returns anything other
 than a list (`null` and `undefined` included), the condition's outcome SHALL be an error with the
