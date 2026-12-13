@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import type { ParsedFile } from '../_catalog-runtime';
+import { parseCatalog } from './parse-catalog';
 import { checkTombstones } from './tombstones';
 
 const HEADER = [
@@ -43,10 +44,34 @@ function aggregate(relativePath: string, rules: Array<{ id: string; state: strin
 
 const withRow = (row: string): string => `${HEADER}\n${row}\n`;
 
-test('a well-formed tombstone file without frontmatter yields no issue', () => {
+test('a well-formed tombstone file without frontmatter yields no issue and is not parsed as an aggregate', async () => {
   const root = repoWith({ hub: withRow(GOOD_ROW) });
+  writeFileSync(
+    join(root, 'blueprint', 'hub', 'business-rules', 'app.md'),
+    [
+      '---',
+      'bounded_contexts: [hub]',
+      'last_updated: 2026-01-01',
+      '---',
+      '',
+      '# Hub app',
+      '',
+      '## BR-HUB-APP-001 — Uno',
+      '',
+      '| Campo | Valor |',
+      '| ----- | ----- |',
+      '| Estado | `active` |',
+      '',
+    ].join('\n'),
+  );
 
-  assert.deepEqual(checkTombstones([], root), []);
+  const parsed = await parseCatalog({ repoRoot: root });
+
+  assert.deepEqual(
+    parsed.map((file) => file.relativePath),
+    ['blueprint/hub/business-rules/app.md'],
+  );
+  assert.deepEqual(checkTombstones(parsed, root), []);
 });
 
 test('a rule section that takes a tombstone id names both files', () => {

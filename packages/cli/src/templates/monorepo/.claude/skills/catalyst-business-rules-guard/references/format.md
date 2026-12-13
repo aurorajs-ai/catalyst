@@ -213,10 +213,12 @@ blueprint/<bounded-context>/business-rules/_tombstones.md
 | Columna     | Contenido                                                                                      |
 | ----------- | ---------------------------------------------------------------------------------------------- |
 | `ID`        | El ID de la regla. Queda reservado para siempre.                                               |
-| `Título`    | El título del heading. Un `|` dentro del título se escribe `\|`.                               |
+| `Título`    | El título del heading.                                                                         |
 | `Derogada`  | Fecha ISO `YYYY-MM-DD`.                                                                        |
 | `Cambio`    | Dónde viven el texto y el motivo: `openspec/changes/archive/<nombre>/`, `T-<n>` (tarea del Backlog) o un commit entre backticks `` `<sha>` ``. |
 | `Sucesoras` | IDs separados por coma de las reglas que la reemplazan, o `—` si se retiró sin sustituta.      |
+
+Un carácter barra vertical dentro del título se escribe `\|`.
 
 `br:generate` indexa cada fila en `byId` con `state: derogated` y un objeto `tombstone`; `br:check <ID>`
 y `br:validate:citations` la resuelven. `br:validate` falla si una sección de un archivo de agregado
