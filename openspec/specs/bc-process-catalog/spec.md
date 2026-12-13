@@ -12,21 +12,28 @@ and kept current on every development path with a human approving each change.
 A bounded context SHALL declare its processes in `blueprint/<bc>/processes.yaml`, whose only top-level key
 SHALL be `processes`, a list. Each process SHALL have exactly these keys: `id`, `goal`, `steps`, `rules`
 and `status`. `goal` SHALL be one sentence in the language of the business rules (Spanish). `steps` SHALL
-be a non-empty ordered list; each step SHALL have `screen` and MAY have `optional: true`, and no other
-key. `rules` SHALL be a list of business-rule identifiers, possibly empty. `status` SHALL be one of
-`planned`, `active` or `retired`. A bounded context without the file SHALL declare no processes.
+be a non-empty ordered list; each step SHALL have `action`, the id of a guided action of the bounded
+context, and MAY have `optional: true`, and no other key. `rules` SHALL be a list of business-rule
+identifiers, possibly empty. `status` SHALL be one of `planned`, `active` or `retired`. A bounded context
+without the file SHALL declare no processes.
 
 #### Scenario: A process with an optional step
 
-- **WHEN** `blueprint/iam/processes.yaml` declares `grant-access` with the steps `iam.role` (optional),
-  `iam.tenant` (optional) and `iam.account`
-- **THEN** the catalog is valid and the process reads as: optionally prepare a role, optionally create
+- **WHEN** `blueprint/iam/processes.yaml` declares `grant-access` with the steps `create-role` (optional),
+  `create-tenant` (optional) and `create-account`
+- **THEN** the catalog is valid and the process reads as: optionally create a role, optionally create
   a tenant, then create the account
 
 #### Scenario: An unknown key
 
 - **WHEN** a step declares `operation: create`
 - **THEN** validation fails naming the file, the process id and the unknown key
+
+#### Scenario: A step that still names a screen
+
+- **WHEN** a step declares `screen: iam.role`
+- **THEN** validation fails naming the file, the process id and the step, and the error says that
+  `screen` was replaced by `action: <id>` of the bounded context `actions.yaml`
 
 ### Requirement: A process identifier is stable and unique
 
@@ -44,23 +51,32 @@ SHALL NOT be reused for another process.
 - **WHEN** `iam` and `tools` each declare a process `review-access`
 - **THEN** validation passes, because they are cited as `iam.review-access` and `tools.review-access`
 
-### Requirement: Every reference of a process is checked
+### Requirement: Every reference of a process is checked against the action catalog
 
-Validation SHALL fail when a step `screen` is not shaped `<bc>.<module>` of the file's own bounded context,
-for a process of any status. For a process with status `active` it SHALL also fail when `/<bc>/<module>`
-is not a module url of the bounded context navigation tree; a `planned` or `retired` process is not
-checked for existence. Validation SHALL fail when a `rules` entry is not an identifier of the
-business-rules index, for any status, and when an `active` process names a `derogated` rule. Validation SHALL be deterministic and SHALL run in CI where
-the business-rules validation runs.
+Validation SHALL fail when a step `action` is not a kebab-case id, for a process of any status. For a
+process with status `active` it SHALL also fail when the `action` is not the id of a guided action of
+`blueprint/<bc>/actions.yaml` of the file's own bounded context, including when that bounded context has no
+`actions.yaml`; a `planned` or `retired` process is not checked for existence. Validation SHALL fail when a
+`rules` entry is not an identifier of the business-rules index, for any status, and when an `active`
+process names a `derogated` rule. Validation SHALL be deterministic and SHALL run in CI where the
+business-rules validation runs.
 
-#### Scenario: A screen that is not in the navigation tree
+#### Scenario: An action that the bounded context does not declare
 
-- **WHEN** a step declares `screen: iam.user` and `/iam/user` is not in `iam.navigation.ts`
-- **THEN** validation fails naming the process and the screen
+- **WHEN** an `active` process of `iam` declares `action: create-user` and `blueprint/iam/actions.yaml`
+  has no action `create-user`
+- **THEN** validation fails naming the process and the action
 
-#### Scenario: A planned process over a screen not yet in navigation
+#### Scenario: An action of another bounded context
 
-- **WHEN** a `planned` process declares `screen: iam.user` and `/iam/user` is not yet in `iam.navigation.ts`
+- **WHEN** an `active` process of `iam` declares `action: create-tax`, which only
+  `blueprint/fiscal/actions.yaml` declares
+- **THEN** validation fails naming the process and the action
+
+#### Scenario: A planned process over an action not yet declared
+
+- **WHEN** a `planned` process declares `action: create-user` and `blueprint/iam/actions.yaml` has no
+  action `create-user`
 - **THEN** validation passes
 
 #### Scenario: A derogated rule
