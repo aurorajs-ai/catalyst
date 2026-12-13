@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { applyDerogation, nextSequentialId } from './promote';
+import { applyDerogation, applyNewRuleScaffold, nextSequentialId } from './promote';
 import { parseTombstoneTable } from './tombstones';
 
 const FRONTMATTER = '---\nbounded_contexts: [hub]\nlast_updated: 2026-01-01\n---\n\n# Hub app\n\n';
@@ -142,4 +142,35 @@ test('nextSequentialId skips a prefix whose highest id is a tombstone', () => {
   };
 
   assert.equal(nextSequentialId('BR-HUB-APP', new Set(), index), 'BR-HUB-APP-020');
+});
+
+test('nueva after deroga of the only rule of an aggregate infers the prefix from the index', () => {
+  const { root, aggregate } = fixture(rule('BR-HUB-APP-001', 'Unica'));
+  const index = {
+    byId: {
+      'BR-HUB-APP-001': {
+        id: 'BR-HUB-APP-001',
+        filePath: 'blueprint/hub/business-rules/app.md',
+        state: 'active',
+        title: 'Unica',
+        aggregates: [],
+      },
+    },
+  };
+  applyDerogation(root, entry('BR-HUB-APP-001', 'Unica'), '2026-12-01-foo', '2026-12-13');
+
+  const result = applyNewRuleScaffold(
+    root,
+    { kind: 'nueva', boundedContext: 'hub', aggregate: 'app', title: 'Nueva' },
+    index,
+    new Set(),
+    '2026-12-01-foo',
+  );
+
+  assert.deepEqual(
+    result.ok && result.ruleId,
+    'BR-HUB-APP-002',
+    'the derogated id stays reserved, so the next one is 002',
+  );
+  assert.ok(readFileSync(aggregate, 'utf-8').includes('## BR-HUB-APP-002 — Nueva'));
 });

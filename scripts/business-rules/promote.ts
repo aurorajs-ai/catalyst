@@ -183,14 +183,14 @@ export function applyDerogation(
   return { status: 'derogated' };
 }
 
-function extractIdsFromFile(filePath: string): string[] {
-  const content = readFileSync(filePath, 'utf-8');
-  const matches = content.matchAll(/^##\s+(BR-[A-Z0-9-]+)\s+—/gm);
-  return Array.from(matches).map((m) => m[1]);
-}
-
-function inferIdPrefixFromFile(filePath: string): string | null {
-  const ids = extractIdsFromFile(filePath);
+/**
+ * Reads the ids from the index loaded at the start of the run, not from the
+ * file: an earlier `deroga` of the same run already removed its section.
+ */
+function inferIdPrefixFromIndex(index: CatalogIndex, repoRelativePath: string): string | null {
+  const ids = Object.values(index.byId)
+    .filter((entry) => entry.filePath === repoRelativePath)
+    .map((entry) => entry.id);
   if (ids.length === 0) return null;
   const counts: Record<string, number> = {};
   for (const id of ids) {
@@ -228,7 +228,7 @@ export function nextSequentialId(
   return `${prefix}-${next}`;
 }
 
-function applyNewRuleScaffold(
+export function applyNewRuleScaffold(
   repoRoot: string,
   action: Extract<RuleAction, { kind: 'nueva' }>,
   index: CatalogIndex,
@@ -251,7 +251,11 @@ function applyNewRuleScaffold(
     };
   }
 
-  const prefix = action.idPrefix ?? inferIdPrefixFromFile(filePath);
+  const prefix = action.idPrefix ??
+    inferIdPrefixFromIndex(
+      index,
+      `blueprint/${action.boundedContext}/business-rules/${action.aggregate}.md`,
+    );
   if (!prefix) {
     return {
       ok: false,
