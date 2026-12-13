@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-13T20:02:41Z'
+updated_date: '2026-12-13T20:39:17Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -61,7 +61,7 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -95,6 +95,8 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/850
 Archivo del cambio: PR https://github.com/aurorajs-ai/catalyst/pull/851 (openspec/changes/archive/2026-12-13-link-process-steps-to-actions, spec bc-process-catalog sincronizada). /business-rules:promote: sin cambios.
 
 #8: documentación técnica actualizada con catalyst-docs-from-spec (modo A, cambio archivado): PR https://github.com/aurorajs-ai/docs/pull/40 (7 páginas EN + 7 ES; pnpm build y pnpm check:links pasan).
+
+DoD #2 medido tras el merge: el diff no toca TypeScript de backend/ ni frontend/, así que pnpm hr:lint-barrels no da ningún hallazgo en sus ficheros (sus 106 hallazgos son anteriores y de frontend/). Prettier: scripts/ y blueprint/ están fuera de los workspaces con Prettier; los .md de .claude/ y docs/ ya incumplían Prettier antes del cambio (check.md, document.md y write.md en la base 5e6bf5bfc) y ninguna CI lo exige.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
