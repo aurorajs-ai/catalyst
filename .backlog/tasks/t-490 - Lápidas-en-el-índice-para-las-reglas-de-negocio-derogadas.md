@@ -1,11 +1,11 @@
 ---
 id: T-490
 title: Lápidas en el índice para las reglas de negocio derogadas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:28:18Z'
-updated_date: '2026-12-13T10:35:33Z'
+updated_date: '2026-12-13T13:55:57Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -77,4 +77,30 @@ Evidencias (rama task/T-490):
 - Pruebas: test:catalog 183/183, test:hooks 223/223, test:processes 27/27, test:packager 548/548.
 
 PR #847 abierta contra main: https://github.com/aurorajs-ai/catalyst/pull/847
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #847
+
+Archivado: openspec/changes/archive/2026-12-13-move-derogated-business-rules-to-tombstones; specs sincronizadas (nueva business-rules-catalog, scaffold-harness-runtime modificada). PR del archivado: https://github.com/aurorajs-ai/catalyst/pull/848
+/business-rules:promote: sin cambios (la propuesta no declara acciones sobre reglas).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-13T13:55:04Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
