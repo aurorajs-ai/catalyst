@@ -41,8 +41,8 @@ watches it fail before its `(green)` task writes the code.
 
 ## 7. Migration script (design D7)
 
-- [ ] 7.1 (red) Add `scripts/business-rules/migrate-tombstones.test.ts` with notes copied from the real catalog: date = first ISO date; change = archive path, else `T-<n>`, else `` commit `<sha>` ``; successors = other rule ids in the note; a note with no change leaves the rule in place, lists it and the run exits non-zero; a catalog without derogated sections changes nothing and exits 0; see them fail
-- [ ] 7.2 (green) Implement `scripts/business-rules/migrate-tombstones.ts` on top of the tombstone module, printing one review line per moved rule; verify 7.1 passes
+- [x] 7.1 (red) Add `scripts/business-rules/migrate-tombstones.test.ts` with notes copied from the real catalog: date = first ISO date; change = archive path, else `T-<n>`, else `` commit `<sha>` ``; successors = other rule ids in the note; a note with no change leaves the rule in place, lists it and the run exits non-zero; a catalog without derogated sections changes nothing and exits 0; see them fail
+- [x] 7.2 (green) Implement `scripts/business-rules/migrate-tombstones.ts` on top of the tombstone module, printing one review line per moved rule; verify 7.1 passes
 
 ## 8. Migrate this repository's catalog (AC #1)
 
