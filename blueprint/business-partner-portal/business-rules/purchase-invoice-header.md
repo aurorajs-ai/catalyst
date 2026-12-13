@@ -884,8 +884,8 @@ Cada campo `DISCREPANCY_<campo>` de la tabla de negocio lee la lista `stepTwoDis
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:239` — `discrepancyFields`: un campo `BOOLEAN` por campo del diccionario, de cabecera o de línea
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:291` — `storedDiscrepancies`: lee la columna persistida con las opciones de la ejecución
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:242` — `discrepancyFields`: un campo `BOOLEAN` por campo del diccionario, de cabecera o de línea
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:297` — `storedDiscrepancies`: lee la columna persistida con las opciones de la ejecución
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-discrepancy-fact.function.ts:24` — hecho escalar de discrepancia; el de línea en l.38
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-reprocess-changes.function.ts:15` — la entrada manual a `EXTRACTED` vacía la lista
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.ts:128` — el paso 2 sustituye la lista al mover a `EXTRACTED`
@@ -2979,5 +2979,69 @@ Las demás piezas (comprobación aritmética, conciliación de filas, correcció
 - **BR-BPP-PURCHASE-INVOICE-HEADER-074** — la validación del total de la factura, con signo, retenciones y suplidos: la baja NO la aplica, comprueba una condición más simple (bases restantes = subtotal y subtotal + cuotas leídas restantes = total).
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — `doubt.review.removedTaxBreakdowns`, el motivo `TAX_BREAKDOWN_REMOVAL_REJECTED` y la versión del prompt de cada lectura.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-082** — la previsualización no cambia: la baja de filas no genera un `DOUBT_ACTION`.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-087 — La tabla de negocio publica un campo por cada campo personalizado activo de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`) y un campo `DISCREPANCY_*` por cada campo del diccionario; el vocabulario se fija al arrancar
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | retro-documentada desde código existente; cubre la parte de BR-BPP-PURCHASE-INVOICE-HEADER-034 que su derogación (2026-10-24) no pasó a ninguna sucesora |
+| Trigger en | business-partner-portal/purchase-invoice-header (registro de la entidad factura en el motor de reglas, al arrancar) |
+| Efecto en  | automation/rules-engine (vocabulario de campos de la tabla de negocio) |
+
+### Enunciado
+
+Al arrancar, el backend lee una vez las definiciones activas de campos personalizados de la cabecera y de la línea de la factura y publica en la tabla de negocio, en este orden: un campo `CF_<clave>` por cada definición de cabecera, un campo `LINE_CF_<clave>` por cada definición de línea y un campo `DISCREPANCY_*` por cada campo del diccionario de extracción. La clave entra tal cual, sin pasar a mayúsculas, de modo que dos claves que solo difieren en mayúsculas son dos campos distintos; ningún campo lleva el id de la definición. El tipo del campo sigue al de la definición: TEXT y DATE se publican como `TEXT`, NUMBER como `NUMBER`, BOOLEAN como `BOOLEAN` y SELECT como `OPTIONS` con las opciones activas de la definición; MULTISELECT y ENCRYPTED no tienen campo de valor, aunque sí su campo de discrepancia. Un campo de cabecera lee el valor guardado de la factura; uno de línea es una lista con un valor por posición, en orden de `positionNumber`, `null` en la posición sin valor. Un SELECT devuelve el código de la opción guardada, o `null` si esa opción ya no está activa. Cada campo `DISCREPANCY_*` es `BOOLEAN` sin opciones: el de una fila FIXED del diccionario lleva su código en mayúsculas con `_` (`DISCREPANCY_SUPPLIER_INVOICE_NUMBER`, `DISCREPANCY_LINE_QUANTITY`) y el de una definición CUSTOM su clave tal cual (`DISCREPANCY_CF_<clave>`, `DISCREPANCY_LINE_CF_<clave>`); qué valor lee lo fija BR-BPP-PURCHASE-INVOICE-HEADER-048. Una definición creada, desactivada o cambiada después del arranque no cambia el vocabulario hasta el siguiente reinicio del backend.
+
+### Casos exhaustivos
+
+| # | Definición o fila del diccionario | Campo de valor | Campo de discrepancia |
+| - | --------------------------------- | -------------- | --------------------- |
+| 1 | Cabecera TEXT o DATE, clave `ref` | `CF_ref`, `TEXT` | `DISCREPANCY_CF_ref`, `BOOLEAN` |
+| 2 | Cabecera NUMBER | `CF_<clave>`, `NUMBER` (`100.00` vale `100`) | `DISCREPANCY_CF_<clave>` |
+| 3 | Cabecera BOOLEAN | `CF_<clave>`, `BOOLEAN`, sin opciones | `DISCREPANCY_CF_<clave>` |
+| 4 | Cabecera SELECT | `CF_<clave>`, `OPTIONS` con las opciones activas; devuelve el código de la opción guardada, `null` si ya no está activa | `DISCREPANCY_CF_<clave>` |
+| 5 | Cabecera MULTISELECT o ENCRYPTED | Ninguno | `DISCREPANCY_CF_<clave>` |
+| 6 | Línea, cualquier tipo publicado | `LINE_CF_<clave>`, una lista con un valor por posición en orden de `positionNumber` | `DISCREPANCY_LINE_CF_<clave>`, de línea |
+| 7 | Línea, factura sin posiciones | Lista vacía | Lista vacía |
+| 8 | Claves `Locator` y `locator` | Dos campos distintos | Dos campos distintos |
+| 9 | Fila FIXED de cabecera `supplierInvoiceNumber` | — | `DISCREPANCY_SUPPLIER_INVOICE_NUMBER` |
+| 10 | Fila FIXED de línea `quantity` | — | `DISCREPANCY_LINE_QUANTITY`, de línea |
+| 11 | Ninguna definición activa | Ninguno | Solo los de las filas FIXED |
+| 12 | Definición creada o desactivada con el backend arrancado | Sin cambio hasta reiniciar | Sin cambio hasta reiniciar |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:102` — `onApplicationBootstrap`: lee una vez las definiciones activas de cabecera y de línea y registra la entidad
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:78` — `fields`: valores de cabecera, valores de línea y discrepancias, en ese orden
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:97` — `headerValueField`; `lineValueField` en l.117
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:158` — `valueField`: el tipo del campo según el de la definición
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.ts:245` — `discrepancyFields`: un campo por fila FIXED y por definición activa
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/functions/business-partner-portal-purchase-invoice-rules-engine-field-code.function.ts:20` — código `CF_<clave>` / `LINE_CF_<clave>`; el de discrepancia en l.35
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'declares CF_<key>, LINE_CF_<key> and 23 discrepancy fields for 21 FIXED rows, one header and one line definition'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'orders the fields: header values, line values, then discrepancies'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'declares the 21 FIXED discrepancies and nothing else without definitions'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'never names a field after a definition id'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'keeps keys that differ only in case as distinct fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'declares a BOOLEAN custom field, header and line, without options and keeps DATE as TEXT'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'the declared vocabulary' > 'registers no value field for a %s definition but keeps its discrepancy fields'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'header custom value resolvers' > 'resolves a NUMBER as a number'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'header custom value resolvers' > 'SELECT' > 'resolves null when the stored option is no longer active'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'line custom value resolvers' > 'resolves one value per position in order, null for a position without value'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine-dictionary-fields.service.spec.ts:'line custom value resolvers' > 'resolves an empty list for an invoice without positions'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'dictionary-derived fields' > 'reads the active definitions of the HEADER and of the POSITION entity types once each at bootstrap'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — qué valor lee cada campo `DISCREPANCY_*`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — cuándo se evalúa la tabla de negocio y qué acciones ofrece.
+- **BR-BPP-EXTRACTION-FIELD-001** — el diccionario: campos fijos sembrados y campos personalizados activos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-034** — derogada; esta regla recoge su parte sobre los campos publicados.
 
 ---
