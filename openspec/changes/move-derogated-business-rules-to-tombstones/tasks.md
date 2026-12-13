@@ -28,10 +28,10 @@ watches it fail before its `(green)` task writes the code.
 
 ## 5. Citations and br:check
 
-- [ ] 5.1 (red) Add a test for the citation classification: a citation to a tombstone id is resolved, a citation to an unknown id is an orphan; see it fail (the logic is not exported yet)
-- [ ] 5.2 (green) Extract the classification of `scripts/business-rules/validate-citations.ts` into an exported pure function, run `main()` only as the entry point; verify 5.1 passes and `pnpm br:validate:citations` prints the same counts as before
-- [ ] 5.3 (red) Add a test in `scripts/_catalog-runtime/` for the rule view of `check-core.ts`: an entry with `tombstone` prints state, date, change, successors and file; an entry without it prints exactly what it prints today; see it fail
-- [ ] 5.4 (green) Implement it (export the formatter `checkRule` uses); verify 5.3 passes
+- [x] 5.1 (red) Add a test for the citation classification: a citation to a tombstone id is resolved, a citation to an unknown id is an orphan; see it fail (the logic is not exported yet)
+- [x] 5.2 (green) Extract the classification of `scripts/business-rules/validate-citations.ts` into an exported pure function, run `main()` only as the entry point; verify 5.1 passes and `pnpm br:validate:citations` prints the same counts as before
+- [x] 5.3 (red) Add a test in `scripts/_catalog-runtime/` for the rule view of `check-core.ts`: an entry with `tombstone` prints state, date, change, successors and file; an entry without it prints exactly what it prints today; see it fail
+- [x] 5.4 (green) Implement it (export the formatter `checkRule` uses); verify 5.3 passes
 
 ## 6. Promote (design D6)
 
