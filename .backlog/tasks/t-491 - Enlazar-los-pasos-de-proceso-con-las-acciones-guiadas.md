@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-13T16:51:37Z'
+updated_date: '2026-12-13T18:56:20Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -48,20 +48,36 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un paso de proceso declara 'action: <id>' y ya no acepta 'screen'
-- [ ] #2 processes:validate falla si un paso referencia un id que no existe en el actions.yaml de su BC
-- [ ] #3 Los 9 pasos sin acción tienen una acción 'open' nueva en el actions.yaml de su BC, con etiqueta en cada idioma
-- [ ] #4 Todos los processes.yaml de catalyst están migrados y pasan processes:validate y manual:compile
-- [ ] #5 La skill catalyst-processes-guard, los comandos /processes:* y docs/processes describen el paso como referencia a una acción
-- [ ] #6 La plantilla del CLI lleva el mismo cambio, así que una app lo recibe con el upgrade, y el upgrade indica cómo migrar sus processes.yaml
-- [ ] #7 Procesos y reglas de negocio de processes revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Un paso de proceso declara 'action: <id>' y ya no acepta 'screen'
+- [x] #2 processes:validate falla si un paso referencia un id que no existe en el actions.yaml de su BC
+- [x] #3 Los 9 pasos sin acción tienen una acción 'open' nueva en el actions.yaml de su BC, con etiqueta en cada idioma
+- [x] #4 Todos los processes.yaml de catalyst están migrados y pasan processes:validate y manual:compile
+- [x] #5 La skill catalyst-processes-guard, los comandos /processes:* y docs/processes describen el paso como referencia a una acción
+- [x] #6 La plantilla del CLI lleva el mismo cambio, así que una app lo recibe con el upgrade, y el upgrade indica cómo migrar sus processes.yaml
+- [x] #7 Procesos y reglas de negocio de processes revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-491, commit 0122b1474):
+- #1: scripts/processes/validate.ts STEP_KEYS = ['action', 'optional']; un paso con screen falla con «screen was replaced by action: <id>» (validate.test.ts).
+- #2: un proceso active con una acción que su BC no declara falla (validate.test.ts: BC propio, otro BC y BC sin actions.yaml); planned y retired quedan exentos por decisión del propietario.
+- #3: 9 acciones open nuevas con etiqueta es y en: open-states, open-rules-engine-entities, open-rules-engine-fields, open-rules-engine-operators, open-rules-engine-action-types, open-extraction-fields, open-sap-pull-records, open-custom-field-entities, open-custom-field-options.
+- #4: 9 processes.yaml (13 procesos) migrados; pnpm processes:validate «9 file(s)» y pnpm manual:compile «2 language(s), 726 section(s)».
+- #5: catalyst-processes-guard/SKILL.md, /processes:check, /processes:document y docs/processes/README.md describen el paso como acción; /manual:write y catalyst-user-manual usan la ruta que el dossier resuelve para cada paso.
+- #6: plantilla del CLI regenerada con el packager (pnpm test:packager 547/547) y entrada BREAKING en packages/cli/CHANGELOG.md con la migración.
+- #7: procesos: actualizados automation.shape-lifecycle, automation.author-decision-table, business-partner-portal.configure-extraction-profile, business-partner-portal.onboard-supplier, business-partner-portal.set-up-legal-entity, business-partner-portal.review-supplier-invoice, common.complete-country-geography, fiscal.configure-tax, hub.register-app, iam.grant-access, o-auth.register-application, sap-integration.extract-business-object, tools.set-up-custom-field (solo la referencia del paso). Reglas: sin cambios (pnpm br:check --branch task/T-491: 0 reglas impactadas).
+- Verificación: conformidad con la spec en contexto nuevo; judgment-day con dos jueces y re-juicio APROBADO; /code-review high (su único hallazgo, corregido). Tests: test:processes 31/31, test:manual 143/143, test:packager 547/547.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/850
+<!-- SECTION:NOTES:END -->
