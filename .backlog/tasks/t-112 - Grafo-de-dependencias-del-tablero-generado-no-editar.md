@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-12T20:19:14Z'
+updated_date: '2026-12-13T09:18:57Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,7 +40,7 @@ LISTAS — sin dependencias abiertas
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-458 [To Do] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
-  T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
+  T-467 [Blocked] - Servidor MCP de solo consulta para Claude Desktop
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-490 [In Progress] - Lápidas en el índice para las reglas de negocio derogadas
