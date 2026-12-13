@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T21:27:31Z'
+updated_date: '2026-12-13T21:28:23Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,7 +64,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -84,4 +84,6 @@ Evidencias (2026-12-13, rama task/T-493, commits c3a2ee107, 4916e977c, 67f79f858
 - Tests: backend acotado 208 ficheros, 3386 tests; frontend timeline 23/23; test:hooks 223/223; processes:validate y manual:compile ok; Prettier y barrels ok.
 - judgment-day: APPROVED (ronda 2).
 - AC #11 queda para después de la fusión.
+
+PR #852 abierta a main: https://github.com/aurorajs-ai/catalyst/pull/852
 <!-- SECTION:NOTES:END -->
