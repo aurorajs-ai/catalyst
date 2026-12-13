@@ -1,11 +1,11 @@
 ---
 id: T-490
 title: Lápidas en el índice para las reglas de negocio derogadas
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:28:18Z'
-updated_date: '2026-12-13T13:59:01Z'
+updated_date: '2026-12-13T14:06:08Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -103,6 +103,14 @@ created: 2026-12-13T13:55:04Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-13T14:06:08Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-490 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
