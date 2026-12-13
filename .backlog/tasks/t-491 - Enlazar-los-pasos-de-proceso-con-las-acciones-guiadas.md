@@ -1,11 +1,11 @@
 ---
 id: T-491
 title: Enlazar los pasos de proceso con las acciones guiadas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-13T18:56:20Z'
+updated_date: '2026-12-13T19:21:08Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -80,4 +80,29 @@ Evidencia de los criterios (rama task/T-491, commit 0122b1474):
 - Verificación: conformidad con la spec en contexto nuevo; judgment-day con dos jueces y re-juicio APROBADO; /code-review high (su único hallazgo, corregido). Tests: test:processes 31/31, test:manual 143/143, test:packager 547/547.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/850
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #850
+
+Archivo del cambio: PR https://github.com/aurorajs-ai/catalyst/pull/851 (openspec/changes/archive/2026-12-13-link-process-steps-to-actions, spec bc-process-catalog sincronizada). /business-rules:promote: sin cambios.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-13T19:20:18Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
