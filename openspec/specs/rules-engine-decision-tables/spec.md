@@ -21,7 +21,10 @@ nothing for a `NONE` operator; an absent condition cell means "any value" and pr
 An action cell holds the parameters of its column's action type; a present action cell means the row
 runs that action, an absent one means it does not. Every definition SHALL be evaluated with hit
 policy COLLECT, cut by the first matching rule whose row is flagged to stop, across all the
-definitions of the entity (implements the successor of BR-AUTOMATION-RULES-ENGINE-001).
+definitions of the entity (implements the successor of BR-AUTOMATION-RULES-ENGINE-001): the matching
+rows of every definition are collected first, against the item as it was when the evaluation
+started, and their actions are applied afterwards, so no row sees the effect of another row's
+action in the same evaluation.
 
 #### Scenario: A free rule is a one-row definition
 
@@ -57,6 +60,12 @@ definitions of the entity (implements the successor of BR-AUTOMATION-RULES-ENGIN
   and a row of the second definition also matches it
 - **THEN** only the first row's rule runs and the evaluation reports no rule of the second
   definition
+
+#### Scenario: A row does not see another row's effect in the same evaluation
+
+- **WHEN** the first row of a definition moves an item to `READY` and a later row has the condition
+  `STATE EQUALS "READY"`
+- **THEN** the later row is reported as not matched in that evaluation and the move is applied
 
 ### Requirement: Saving a definition generates its rules
 
