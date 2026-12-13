@@ -8,8 +8,8 @@ import { parse as parseYaml } from 'yaml';
 export type ProcessStatus = 'planned' | 'active' | 'retired';
 
 export interface CatalogProcessStep {
-  screen: string;
-  optional?: boolean;
+  action: string;
+  optional?: true;
 }
 
 export interface CatalogProcess {
@@ -37,8 +37,8 @@ export const parseProcesses = (text: string): CatalogProcess[] => {
   return document['processes'].flatMap((entry: unknown): CatalogProcess[] => {
     if (!isRecord(entry) || typeof entry['id'] !== 'string' || !STATUSES.includes(entry['status'] as string)) return [];
     const steps = (Array.isArray(entry['steps']) ? entry['steps'] : []).flatMap((step: unknown): CatalogProcessStep[] =>
-      isRecord(step) && typeof step['screen'] === 'string'
-        ? [step['optional'] === true ? { screen: step['screen'], optional: true } : { screen: step['screen'] }]
+      isRecord(step) && typeof step['action'] === 'string'
+        ? [step['optional'] === true ? { action: step['action'], optional: true } : { action: step['action'] }]
         : [],
     );
     const rules = (Array.isArray(entry['rules']) ? entry['rules'] : []).filter(

@@ -44,7 +44,8 @@ the folders of `frontend/public/i18n/`).
    own processes. It links the general chapters (`/manual/general.02-listados`,
    `/manual/general.03-formularios`) for search, filter, columns, export, create, edit and delete,
    and never repeats them. A process that crosses several screens is explained in the chapter of the
-   screen of its first mandatory step, under an H2 that carries the marker `<!-- process: <id> -->` for
+   screen of its first mandatory step (the screen of a step is the `route` the dossier gives it; your module
+   hosts that step when the route equals your module url), under an H2 that carries the marker `<!-- process: <id> -->` for
    each `active` process of the dossier's `processes` that it narrates (see the skill, "Processes across
    several screens"). A `planned` or `retired` process is not narrated as a process and carries no marker.
 
