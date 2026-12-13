@@ -46,11 +46,12 @@ watches it fail before its `(green)` task writes the code.
 
 ## 8. Migrate this repository's catalog (AC #1)
 
-- [ ] 8.1 Record the baseline: `totalRules`/`activeRules`/`derogatedRules`/`proposedRules`/`totalFiles` (370/245/125/0/43 expected), the sorted `byId` key set, the orphan count of `pnpm br:validate:citations`, and the byte size of `blueprint/*/business-rules/*.md`
-- [ ] 8.2 Add ``commit `b3655edbb` `` to the `### Derogación` notes of `BR-HUB-APP-009`, `-010`, `-011` and `-012` in `blueprint/hub/business-rules/app.md`; run `npx tsx scripts/business-rules/migrate-tombstones.ts`; verify it exits 0 and moves 125 rules
-- [ ] 8.3 Review the printed list against each note; correct `Sucesoras` in the seven rows whose note names two ids and in any row where the named id is a related rule, not a replacement; record the corrections in the task notes
-- [ ] 8.4 Run `pnpm br:generate && pnpm br:validate`; verify exit 0, the counters and the `byId` key set equal the 8.1 baseline, no aggregate file contains `| Estado | \`derogated\``, the citation orphan count is unchanged, and the catalog size dropped by about 1.5 MB
-- [ ] 8.5 Verify consumers: `pnpm test:hooks` (the `br-hr-regression-baseline.txt` fixture must stay byte-identical — the hooks never selected derogated rules; a diff is investigated, not regenerated blindly), `pnpm test:processes` and `pnpm processes:validate` pass
+- [x] 8.1 Record the baseline: `totalRules`/`activeRules`/`derogatedRules`/`proposedRules`/`totalFiles` (370/245/125/0/43 expected), the sorted `byId` key set, the orphan count of `pnpm br:validate:citations`, and the byte size of `blueprint/*/business-rules/*.md`
+- [x] 8.2 Add ``commit `b3655edbb` `` to the `### Derogación` notes of `BR-HUB-APP-009`, `-010`, `-011` and `-012` in `blueprint/hub/business-rules/app.md`; run `npx tsx scripts/business-rules/migrate-tombstones.ts`; verify it exits 0 and moves 125 rules
+- [x] 8.3 Review the printed list against each note; correct `Sucesoras` in the seven rows whose note names two ids and in any row where the named id is a related rule, not a replacement; record the corrections in the task notes
+  - Corrected `Sucesoras` to the single replacement named by «Reemplazada por» (the second id is a related rule): `BR-AUTOMATION-STATE-MACHINE-005` → `-010`, `BR-BPP-PURCHASE-INVOICE-HEADER-006` → `-039`, `BR-BPP-PURCHASE-INVOICE-HEADER-071` → `-081`, `BR-BPP-SUPPLIER-DOCUMENT-039` → `-041`. Kept both ids where the note names both as replacements: `BR-BPP-LEGAL-ENTITY-003`, `BR-BPP-PURCHASE-INVOICE-HEADER-034`.
+- [x] 8.4 Run `pnpm br:generate && pnpm br:validate`; verify exit 0, the counters and the `byId` key set equal the 8.1 baseline, no aggregate file contains `| Estado | \`derogated\``, the citation orphan count is unchanged, and the catalog size dropped by about 1.5 MB
+- [x] 8.5 Verify consumers: `pnpm test:hooks` (the `br-hr-regression-baseline.txt` fixture must stay byte-identical — the hooks never selected derogated rules; a diff is investigated, not regenerated blindly), `pnpm test:processes` and `pnpm processes:validate` pass
 
 ## 9. Documentation and skill (AC #5)
 

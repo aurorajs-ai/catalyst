@@ -136,46 +136,6 @@ La fila pivot `HubAppAccount` para un par (`appId`, `accountId`) se crea **de fo
 
 ---
 
-## BR-HUB-APP-ACCOUNT-003 — Alternar el favorito resetea el `sort` personal al cambiar de grupo
-
-| Campo     | Valor                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------- |
-| Estado    | `derogated`                                                                                        |
-| Severidad | `informational`                                                                                    |
-| Origen    | openspec/changes/archive/2026-06-10-add-hub-app-favorites/proposal.md                             |
-
-### Enunciado
-
-Cuando `toggle-favorite` mueve una app de un grupo a otro (favoritas ↔ no favoritas), el campo `sort` de la fila pivot se resetea a `null`. Esto coloca la app al final del nuevo grupo usando el fallback `HubApp.sort` global, evitando que el orden asignado en el grupo anterior contamine la posición en el nuevo grupo. La fila en sí no se borra — solo se actualiza `isFavorite` y `sort` se pone a `null`.
-
-### Casos exhaustivos
-
-| # | Estado previo (`isFavorite`, `sort`) | Operación          | Estado posterior (`isFavorite`, `sort`)         | Posición visual en el launchpad           |
-| - | ------------------------------------ | ------------------ | ----------------------------------------------- | ----------------------------------------- |
-| 1 | `false`, `null` (sin preferencia)    | `toggle-favorite`  | `true`, `null`                                  | Al final del grupo de favoritas (fallback global `HubApp.sort`) |
-| 2 | `true`, `2` (favorita, orden 3°)     | `toggle-favorite`  | `false`, `null`                                 | Al final del grupo de no favoritas (fallback global `HubApp.sort`) |
-| 3 | `false`, `5` (no favorita, orden 6°) | `toggle-favorite`  | `true`, `null`                                  | Al final del grupo de favoritas (fallback global `HubApp.sort`) |
-| 4 | `true`, `null`                       | `toggle-favorite`  | `false`, `null`                                 | Al final del grupo de no favoritas (sin cambio en `sort`) |
-| 5 | `false`, `3`                         | `reorder-apps([..., appId, ...])` | `false`, `índice en la lista` | Orden dictado por la nueva lista; `isFavorite` preservado |
-
-### Implementa
-
-- `backend/src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler.ts:47-51` — (histórico) `updateByIdService.main({ appId, accountId, isFavorite: !currentFavorite, sort: null })` — `sort: null` se pasaba siempre en el toggle. El campo `sort` fue eliminado del pivot en el cambio archivado.
-
-### Tests
-
-- (histórico) `backend/src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler.spec.ts:'resets sort to null when flipping isFavorite (app enters the new group at the end)'` — tests eliminados junto con el campo `sort`.
-
-### Reglas relacionadas
-
-- **BR-HUB-APP-ACCOUNT-002** — el reset de `sort` era un caso particular del update-en-lugar que esta regla define.
-
-### Derogación
-
-Derogada el 2026-06-25 a partir del cambio archivado
-`openspec/changes/archive/2026-06-25-add-hub-launchpad-personalization/`.
-Razón: el campo `sort` fue eliminado del pivot `hub_app_account` y reemplazado por `x`/`y`. La semántica de esta regla (resetear `sort` al cambiar de grupo) desaparece con el campo. El comportamiento de posicionamiento al mover entre grupos pasa a ser responsabilidad de la llamada `saveMyLaunchpadLayout` que sigue al toggle, que escribe `(x, y)` directamente. No hay regla de reemplazo pendiente: el invariante de "qué posición toma una app al entrar a un grupo nuevo" está implícito en la operación de drag-and-drop del frontend y no constituye un invariante de dominio que deba documentarse en el catálogo.
-
 ## Apuntadores hacia hub/app
 
 - La política de autorización de los endpoints de preferencias está en [`app.md`](./app.md) como **BR-HUB-APP-019** (sucesora de BR-HUB-APP-004).
