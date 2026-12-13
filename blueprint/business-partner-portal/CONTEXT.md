@@ -281,9 +281,10 @@ problema.
   los del maestro del proveedor y `SUPPLIER_EXISTS` (declarados una vez); la condicion proveedor/sociedad,
   los campos personalizados y los campos `DISCREPANCY_*` (BR-BPP-PURCHASE-INVOICE-HEADER-048) son solo de la
   tabla de negocio. Cada evaluacion y su traza se confirman en una transaccion propia. La regla final
-  «`APPROVE` sin condiciones» es configuracion del cliente, no codigo. Gotcha: tras un `HOLD` o un `REVIEW`
-  de la misma evaluacion un `APPROVE` posterior falla y la traza lo registra como accion fallida, sin
-  deshacer lo anterior.
+  «`APPROVE` sin condiciones» es configuracion del cliente, no codigo. Gotcha: `APPROVE` declara que un `HOLD` o un
+  `REVIEW` recogido en la misma evaluacion lo excluye: no se ejecuta y la traza lo registra como
+  excluido (`ACTION_EXCLUDED`), sea cual sea el orden e incluso si el propio `HOLD` falla; no se
+  deshace nada de lo anterior.
 - **Duplicados**: la operacion `force-duplicate` (permiso propio) fija `isDuplicateForced`
   (BR-BPP-PURCHASE-INVOICE-HEADER-042).
 

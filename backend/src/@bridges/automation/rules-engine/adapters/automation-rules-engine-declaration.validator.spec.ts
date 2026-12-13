@@ -176,6 +176,53 @@ describe('assertValidAutomationRulesEngineEntityDeclaration', () => {
     );
   });
 
+  describe('excludes', () => {
+    const withExcludes = (excludes: string[], stateMachines = false) => {
+      const declaration = validDeclaration();
+
+      declaration.actions[0] = { ...declaration.actions[0], excludes };
+
+      return stateMachines
+        ? {
+            ...declaration,
+            stateMachines: [
+              { field: 'stateId', readStateId: () => 's', writeStateId: async () => {} },
+            ],
+          }
+        : declaration;
+    };
+
+    it('accepts an exclusion that names another action of the entity', () => {
+      expect(() =>
+        assertValidAutomationRulesEngineEntityDeclaration(withExcludes(['FAIL'])),
+      ).not.toThrow();
+    });
+
+    it('rejects an exclusion that names an unknown code, naming entity, action and code', () => {
+      expect(() =>
+        assertValidAutomationRulesEngineEntityDeclaration(withExcludes(['HODL'])),
+      ).toThrow(/FixtureStatefulItem.*"FORWARD".*"HODL"/);
+    });
+
+    it('rejects an action that excludes itself, naming entity and action', () => {
+      expect(() =>
+        assertValidAutomationRulesEngineEntityDeclaration(withExcludes(['FORWARD'])),
+      ).toThrow(/FixtureStatefulItem.*"FORWARD"/);
+    });
+
+    it('rejects MOVE_TO_STATE when the entity declares no stateMachines', () => {
+      expect(() =>
+        assertValidAutomationRulesEngineEntityDeclaration(withExcludes(['MOVE_TO_STATE'])),
+      ).toThrow(/FixtureStatefulItem.*"FORWARD".*"MOVE_TO_STATE"/);
+    });
+
+    it('accepts MOVE_TO_STATE when the entity declares stateMachines', () => {
+      expect(() =>
+        assertValidAutomationRulesEngineEntityDeclaration(withExcludes(['MOVE_TO_STATE'], true)),
+      ).not.toThrow();
+    });
+  });
+
   it('lets the same code be a field and an action: they are different catalogs', () => {
     const declaration = validDeclaration();
     declaration.actions[0].code = 'CODE';

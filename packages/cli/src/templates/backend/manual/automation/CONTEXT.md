@@ -75,8 +75,8 @@ A consuming entity gets rules that the client authors as decision tables, withou
 consumer declares in code what is comparable (fields) and what can be done (actions). The engine
 knows no concrete field or action: the only action it provides is `MOVE_TO_STATE`, and only for an
 entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and keeps no log
-(BR-AUTOMATION-RULES-ENGINE-008). Rules accumulate and a flagged row stops the evaluation
-(BR-AUTOMATION-RULES-ENGINE-027).
+(BR-AUTOMATION-RULES-ENGINE-008). Matching rules accumulate, a flagged row ends the collection of
+rules (BR-AUTOMATION-RULES-ENGINE-027), and their actions are applied afterwards.
 
 - **Ports** (tokens exported by `BridgesModule`, adapters in `@bridges/automation/rules-engine/`):
   `AUTOMATION_RULES_ENGINE_REGISTRAR` (`registerEntity`, `registerOperator`) and
@@ -121,13 +121,18 @@ entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and 
   definition: its structure (name, condition columns, then action columns) apart from its rows,
   saved with one Save. The four definition modules have no generated frontend.
 - **Evaluation.** `evaluate(entityType, item, options)` reads the active rules of the entity on every
-  call; order, matching, stop and single pass are BR-AUTOMATION-RULES-ENGINE-027,
-  BR-AUTOMATION-RULES-ENGINE-002 and BR-AUTOMATION-RULES-ENGINE-008. The result carries
+  call and is one step with two phases: COLLECT evaluates the rules by priority against a frozen view
+  of the facts and runs no action, then APPLY runs the actions of the collected rules in order. No
+  condition sees the effect of an action of the same call; a later step is another `evaluate` call.
+  Order, matching, stop and single pass are BR-AUTOMATION-RULES-ENGINE-027,
+  BR-AUTOMATION-RULES-ENGINE-002 and BR-AUTOMATION-RULES-ENGINE-008. An action may declare the action
+  types that exclude it (`excludes`): when one of them is collected in the same call it does not run
+  and is reported `excluded`; the engine infers no exclusion. The result carries
   `stoppedAtRuleId` (`null` when no rule stopped it).
-- **Facts.** Memoization of resolved facts: BR-AUTOMATION-RULES-ENGINE-003; line fields:
-  BR-AUTOMATION-RULES-ENGINE-018; `IN` and `NOT_IN`: BR-AUTOMATION-RULES-ENGINE-019. A field an action
-  can change must be resolved from persisted state with the `options` the engine passes, not from the
-  in-memory item.
+- **Facts.** Resolved facts are memoized for the whole step and never refreshed
+  (BR-AUTOMATION-RULES-ENGINE-003); line fields: BR-AUTOMATION-RULES-ENGINE-018; `IN` and `NOT_IN`:
+  BR-AUTOMATION-RULES-ENGINE-019. A field an action can change must be resolved from persisted state
+  with the `options` the engine passes, not from the in-memory item: that is what a later step sees.
 - **Failure isolation.** Each action runs in its own savepoint of the evaluation transaction
   (BR-AUTOMATION-RULES-ENGINE-004); a code the catalog holds but the running code no longer registers
   is reported as an error (BR-AUTOMATION-RULES-ENGINE-005).

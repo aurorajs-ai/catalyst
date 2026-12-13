@@ -36,6 +36,34 @@ const TYPES_WITH_OPTIONS: readonly string[] = ['OPTIONS', 'REFERENCE'];
 
 const isBlank = (code: string): boolean => code.trim() === '';
 
+/**
+ * Every `excludes` entry names an action the entity declares (or the built-in MOVE_TO_STATE when it
+ * opts in) and never the action itself. Runs after the action loop: an exclusion may name an action
+ * declared later in the list.
+ */
+function assertValidActionExclusions(
+  declaration: AutomationRulesEngineEntityDeclaration,
+  actionCodes: ReadonlySet<string>,
+  fail: (reason: string) => never,
+): void {
+  for (const action of declaration.actions) {
+    for (const excluded of action.excludes ?? []) {
+      if (excluded === action.code) {
+        fail(`action "${action.code}" excludes itself`);
+      }
+
+      const isBuiltInMove =
+        excluded === AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE && !!declaration.stateMachines;
+
+      if (!actionCodes.has(excluded) && !isBuiltInMove) {
+        fail(
+          `action "${action.code}" excludes "${excluded}", which is not an action the entity declares`,
+        );
+      }
+    }
+  }
+}
+
 /** The state bindings opt in to MOVE_TO_STATE: at least one, each on its own state column. */
 function assertValidStateBindings(
   stateMachines: AutomationRulesEngineEntityDeclaration['stateMachines'],
@@ -159,6 +187,8 @@ export function assertValidAutomationRulesEngineEntityDeclaration(
 
     actionCodes.add(action.code);
   }
+
+  assertValidActionExclusions(declaration, actionCodes, fail);
 }
 
 /**
