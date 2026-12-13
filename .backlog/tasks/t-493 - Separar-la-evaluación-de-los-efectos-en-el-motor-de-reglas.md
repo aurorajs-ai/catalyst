@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T17:49:42Z'
+updated_date: '2026-12-13T19:03:50Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -66,3 +66,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC #6 (2026-12-13): consulta del anexo de doc-19 ejecutada de nuevo en solo lectura. Local: 0 filas. iag7 development (s15, iag7_business_partner_portal_dev): 9 posibles, 0 reales. 6 ACTION (APPROVE tras HOLD/REVIEW): todas las anteriores llevan isStopsEvaluation. 3 CONDITION (identificación, SUPPLIER_TIN): regla 10 escribe ESA28152767 (solo en la lista de la 10), regla 20 escribe ESA28047884 (en ninguna lista); la 30 contiene el CIF de su propio proveedor (ESB07947591), referencia a sí misma. Envíos: ninguna regla activa con FORWARD_PDF en local ni en iag7 development.
+<!-- SECTION:NOTES:END -->
