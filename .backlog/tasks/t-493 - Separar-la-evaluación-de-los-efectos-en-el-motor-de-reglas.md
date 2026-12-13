@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T19:03:50Z'
+updated_date: '2026-12-13T21:27:31Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -46,24 +46,24 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Dentro de un paso, ninguna condición ve los efectos de una acción del mismo paso; los efectos se aplican al terminar el paso, en orden de prioridad y cada acción en su savepoint
-- [ ] #2 isStopsEvaluation conserva su significado: corta la recolección en la primera regla cumplida que lleva la marca
-- [ ] #3 La protección de APPROVE frente a un HOLD o un REVIEW de la misma evaluación (BPP) tiene un comportamiento definido y probado que no depende del estado guardado por una regla anterior
-- [ ] #4 El puerto del evaluador (@bridges/automation/rules-engine) no cambia para los BC consumidores, o el cambio está justificado en design.md
-- [ ] #5 BR-AUTOMATION-RULES-ENGINE-002 (y BR-003 si le afecta) derogada o extendida con /business-rules:promote; citas @rule actualizadas en el código tocado
-- [ ] #6 La consulta del anexo de doc-19 se ejecuta de nuevo antes de fusionar, en local y en acme development, y confirma 0 dependencias reales
-- [ ] #7 Procesos y reglas de negocio de `automation` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #9 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #10 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Dentro de un paso, ninguna condición ve los efectos de una acción del mismo paso; los efectos se aplican al terminar el paso, en orden de prioridad y cada acción en su savepoint
+- [x] #2 isStopsEvaluation conserva su significado: corta la recolección en la primera regla cumplida que lleva la marca
+- [x] #3 La protección de APPROVE frente a un HOLD o un REVIEW de la misma evaluación (BPP) tiene un comportamiento definido y probado que no depende del estado guardado por una regla anterior
+- [x] #4 El puerto del evaluador (@bridges/automation/rules-engine) no cambia para los BC consumidores, o el cambio está justificado en design.md
+- [x] #5 BR-AUTOMATION-RULES-ENGINE-002 (y BR-003 si le afecta) derogada o extendida con /business-rules:promote; citas @rule actualizadas en el código tocado
+- [x] #6 La consulta del anexo de doc-19 se ejecuta de nuevo antes de fusionar, en local y en acme development, y confirma 0 dependencias reales
+- [x] #7 Procesos y reglas de negocio de `automation` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #9 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #10 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #11 T-492: criterio P1 marcado con esta tarea, y doc-19 §2 y §4 actualizados
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -71,4 +71,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 AC #6 (2026-12-13): consulta del anexo de doc-19 ejecutada de nuevo en solo lectura. Local: 0 filas. acme development (dev, acme_business_partner_portal_dev): 9 posibles, 0 reales. 6 ACTION (APPROVE tras HOLD/REVIEW): todas las anteriores llevan isStopsEvaluation. 3 CONDITION (identificación, SUPPLIER_TIN): regla 10 escribe ESA70000096 (solo en la lista de la 10), regla 20 escribe ESA70000054 (en ninguna lista); la 30 contiene el CIF de su propio proveedor (ESB70000104), referencia a sí misma. Envíos: ninguna regla activa con FORWARD_PDF en local ni en acme development.
+
+Evidencias (2026-12-13, rama task/T-493, commits c3a2ee107, 4916e977c, 67f79f858):
+- AC #1/#2: automation-rules-engine-run.function.ts COLLECT/APPLY; tests del run (spec :201, :467, :780) y e2e fixture 126/126.
+- AC #3: APPROVE excludes [HOLD, REVIEW] en la registración BPP; tests de exclusión en registration.spec y rules-evaluation.service.spec ('an excluded action').
+- AC #4: puerto ampliado de forma compatible (excludes opcional, estado excluded, ACTION_EXCLUDED); justificado en design.md.
+- AC #5: promote: derogadas BR-AUTOMATION-RULES-ENGINE-002 y -003 (sucesora -032), BR-BPP-PURCHASE-INVOICE-HEADER-049 (sucesora -088) y -054 (sucesora -089); nueva BR-AUTOMATION-RULES-ENGINE-033; 027 extendida. Citas @rule actualizadas. br:validate 0 errores, 0 avisos.
+- AC #7 automation: procesos sin cambios; reglas actualizados 002, 003 → 032, 027, 033.
+- AC #8 business-partner-portal: procesos actualizados business-partner-portal.review-supplier-invoice (054 → 089); reglas actualizados 049 → 088, 054 → 089.
+- AC #9 automation: manual actualizado rules-engine-definition (es, en).
+- AC #10 business-partner-portal: manual actualizado purchase-invoice-header (es, en).
+- Tests: backend acotado 208 ficheros, 3386 tests; frontend timeline 23/23; test:hooks 223/223; processes:validate y manual:compile ok; Prettier y barrels ok.
+- judgment-day: APPROVED (ronda 2).
+- AC #11 queda para después de la fusión.
 <!-- SECTION:NOTES:END -->
