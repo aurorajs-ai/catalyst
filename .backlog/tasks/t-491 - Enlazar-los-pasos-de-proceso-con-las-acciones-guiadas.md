@@ -1,11 +1,11 @@
 ---
 id: T-491
 title: Enlazar los pasos de proceso con las acciones guiadas
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-13T19:21:08Z'
+updated_date: '2026-12-13T19:31:10Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -103,6 +103,14 @@ created: 2026-12-13T19:20:18Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-13T19:31:10Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-491 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
