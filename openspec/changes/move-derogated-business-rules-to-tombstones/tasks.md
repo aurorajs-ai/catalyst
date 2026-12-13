@@ -23,8 +23,8 @@ watches it fail before its `(green)` task writes the code.
 
 ## 4. Validation (design D5)
 
-- [ ] 4.1 (red) Add tests for the BR extra checks: a rule section whose id is a tombstone → error naming both files; a rule section with `Estado` `derogated` in an aggregate file → error naming `scripts/business-rules/migrate-tombstones.ts`; a malformed row (bad id, non-ISO date, change outside the three forms, successor that is not a rule id or `—`) → error; a duplicate tombstone id → error; a well-formed tombstone file without frontmatter → no issue; see them fail
-- [ ] 4.2 (green) Implement the checks and pass them as `extraChecks` from `scripts/business-rules/validate-catalog.ts`, which also uses the glob constant; verify 4.1 passes
+- [x] 4.1 (red) Add tests for the BR extra checks: a rule section whose id is a tombstone → error naming both files; a rule section with `Estado` `derogated` in an aggregate file → error naming `scripts/business-rules/migrate-tombstones.ts`; a malformed row (bad id, non-ISO date, change outside the three forms, successor that is not a rule id or `—`) → error; a duplicate tombstone id → error; a well-formed tombstone file without frontmatter → no issue; see them fail
+- [x] 4.2 (green) Implement the checks and pass them as `extraChecks` from `scripts/business-rules/validate-catalog.ts`, which also uses the glob constant; verify 4.1 passes
 
 ## 5. Citations and br:check
 

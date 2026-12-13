@@ -7,9 +7,9 @@
  */
 import fastGlob from 'fast-glob';
 import { readFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { RULE_STATE } from '../_catalog-runtime';
-import type { CatalogIndex, IndexedRule } from '../_catalog-runtime';
+import type { CatalogIndex, IndexedRule, Issue, ParsedFile } from '../_catalog-runtime';
 
 export const TOMBSTONE_FILE_NAME = '_tombstones.md';
 
@@ -88,10 +88,7 @@ export function parseTombstoneTable(text: string): {
       successors:
         successors === NO_SUCCESSORS
           ? []
-          : successors
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean),
+          : successors.split(',').map((successor) => successor.trim()),
     });
   }
   return { rows, malformed };
@@ -160,4 +157,97 @@ export function mergeTombstones(index: CatalogIndex, files: TombstoneFile[]): Ca
     derogatedRules: index.derogatedRules + added,
     byId,
   };
+}
+
+const RULE_ID = /^BR-[A-Z0-9-]+$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ARCHIVE_CHANGE = /^openspec\/changes\/archive\/[A-Za-z0-9._-]+\/$/;
+const TASK_CHANGE = /^T-\d+$/;
+const COMMIT_CHANGE = /^[0-9a-f]{7,40}$/;
+
+const MIGRATION_SCRIPT = 'scripts/business-rules/migrate-tombstones.ts';
+
+function isValidDate(value: string): boolean {
+  return ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+function isValidChange(value: string): boolean {
+  return ARCHIVE_CHANGE.test(value) || TASK_CHANGE.test(value) || COMMIT_CHANGE.test(value);
+}
+
+function rowProblems(row: TombstoneRow): string[] {
+  const problems: string[] = [];
+  if (!RULE_ID.test(row.id)) problems.push(`id inválido: ${row.id}`);
+  if (!isValidDate(row.derogatedOn)) problems.push(`fecha inválida: ${row.derogatedOn}`);
+  if (!isValidChange(row.change)) {
+    problems.push(
+      `cambio inválido: ${row.change} (usa openspec/changes/archive/<nombre>/, T-<n> o un commit)`,
+    );
+  }
+  for (const successor of row.successors) {
+    if (!RULE_ID.test(successor)) {
+      problems.push(`sucesora inválida: '${successor}' (usa ids de regla o —)`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * The BR `extraChecks` entry: a tombstone id is never reused, an aggregate
+ * file holds no derogated rule, and every tombstone row is well-formed. It
+ * reads the tombstone files itself because the shared validator only parses
+ * the aggregate globs.
+ */
+export function checkTombstones(parsed: ParsedFile[], repoRoot: string): Issue[] {
+  const issues: Issue[] = [];
+  const tombstoneFile = new Map<string, string>();
+
+  const paths = fastGlob.sync(BR_TOMBSTONE_GLOB, { cwd: repoRoot }).sort();
+  for (const relativePath of paths) {
+    const { rows, malformed } = parseTombstoneTable(
+      readFileSync(resolve(repoRoot, relativePath), 'utf-8'),
+    );
+    for (const line of malformed) {
+      issues.push({
+        file: relativePath,
+        message: `fila malformada (línea ${line.line}, se esperan 5 columnas): ${line.text.trim()}`,
+      });
+    }
+    for (const row of rows) {
+      for (const problem of rowProblems(row)) {
+        issues.push({ file: relativePath, ruleId: row.id, message: problem });
+      }
+      const prior = tombstoneFile.get(row.id);
+      if (prior) {
+        issues.push({
+          file: relativePath,
+          ruleId: row.id,
+          message: `lápida duplicada (también en ${prior})`,
+        });
+      } else {
+        tombstoneFile.set(row.id, relativePath);
+      }
+    }
+  }
+
+  for (const file of parsed) {
+    for (const rule of file.rules) {
+      const tombstonePath = tombstoneFile.get(rule.id);
+      if (tombstonePath) {
+        issues.push({
+          file: file.relativePath,
+          ruleId: rule.id,
+          message: `el id ya es una lápida en ${tombstonePath}; un id derogado no se reutiliza (sección en ${file.relativePath})`,
+        });
+      }
+      if (rule.state === RULE_STATE.DEROGATED) {
+        issues.push({
+          file: file.relativePath,
+          ruleId: rule.id,
+          message: `una regla derogada vive como lápida, no como sección; muévela con \`npx tsx ${MIGRATION_SCRIPT}\``,
+        });
+      }
+    }
+  }
+  return issues;
 }
