@@ -128,11 +128,11 @@ The **Trace** section tells everything that happened to the invoice, newest firs
 Each entry starts with the date and time and with who caused it: the name and user of the person, **System** when nobody acted, or **User** when the person's account no longer exists. There are two kinds of entry:
 
 - **State changes.** They show the origin state, an arrow and the destination state, with the text **Automatic** if the application did it or **Manual** if a person did. The first entry of an invoice shows **Entered** instead of the origin state.
-- **Events.** They show the name of the event and, depending on the case, the rule that caused it, its result (**Succeeded** or **Failed**), its parameters and the error message if there was one.
+- **Events.** They show the name of the event and, depending on the case, the rule that caused it, its result (**Succeeded**, **Failed** or **Excluded**), its parameters and the error message if there was one.
 
 | Event | What it tells |
 | --- | --- |
-| Rule action | A configured rule ran an action on the invoice. |
+| Rule action | A configured rule ran an action on the invoice. If the result is **Excluded**, the action did not run because another action of the same evaluation excludes it: an approval does not run if a hold or a review is gathered in the same evaluation. If the hold fails, the invoice stays pending and the trace shows the hold as **Failed** and the approval as **Excluded**. |
 | Extraction handler error | Something failed while finishing reading the invoice. The invoice stays in review. |
 | Supplier Data Copied / Legal Entity Data Copied | When the supplier or legal entity was assigned, its fiscal data was copied to the invoice. |
 | Supplier Tin Mismatch / Customer Tin Without Legal Entity | The tax ids read do not agree with the master data (see [Check the tax ids](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.check-the-tax-ids)). |

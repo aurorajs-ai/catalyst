@@ -46,7 +46,8 @@ export class AutomationSaveRulesEngineDefinitionRowDto {
 
   @ApiProperty({
     type: Boolean,
-    description: 'Whether a matching rule ends the evaluation after its actions.',
+    description:
+      'Whether a matching rule ends the collection: no rule of later priority is evaluated.',
   })
   isStopsEvaluation: boolean;
 

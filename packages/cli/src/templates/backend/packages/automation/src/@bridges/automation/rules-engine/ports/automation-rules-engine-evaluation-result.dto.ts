@@ -4,7 +4,8 @@ export type AutomationRulesEngineErrorCode =
   | 'ACTION_TYPE_NOT_REGISTERED'
   | 'FACT_RESOLUTION_FAILED'
   | 'LINE_FACT_NOT_A_LIST'
-  | 'ACTION_FAILED';
+  | 'ACTION_FAILED'
+  | 'ACTION_EXCLUDED';
 
 export interface AutomationRulesEngineError {
   code: AutomationRulesEngineErrorCode;
@@ -28,7 +29,8 @@ export interface AutomationRulesEngineActionResult {
   actionTypeCode: string;
   sort: number;
   parameters: Record<string, unknown>;
-  status: 'succeeded' | 'failed';
+  /** `excluded`: never run, because a declared exclusion removed it; not a failure. */
+  status: 'succeeded' | 'failed' | 'excluded';
   output?: Record<string, unknown>;
   error?: AutomationRulesEngineError;
 }
@@ -43,13 +45,13 @@ export interface AutomationRulesEngineRuleResult {
   actions: AutomationRulesEngineActionResult[];
 }
 
-/** What `evaluate` returns: rules in the order they ran. The engine persists none of it. */
+/** What `evaluate` returns: rules in the order they were collected. The engine persists none of it. */
 export interface AutomationRulesEngineEvaluationResult {
   entityType: string;
   itemId: string;
   rules: AutomationRulesEngineRuleResult[];
   /**
-   * Id of the matched rule flagged to stop the evaluation, whose actions ran last: no later rule was
+   * Id of the matched rule flagged to stop the evaluation, the last one collected: no later rule was
    * evaluated or is reported. `null` when every active rule was evaluated.
    */
   stoppedAtRuleId: string | null;

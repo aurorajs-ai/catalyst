@@ -42,8 +42,11 @@ export type AutomationRulesEngineOptionsResolver = (
 
 /**
  * What an action handler receives. `options` carries the savepoint of THIS action, so every write
- * made through it rolls back alone when the action throws. `facts` is the run's memo: a field read
- * here is the same value the conditions saw until a rule that acted refreshes it.
+ * made through it rolls back alone when the action throws. `facts` is memoised on the first read of
+ * each field: a field a condition already read returns the value the conditions saw, never the
+ * effect of an action of the same step. A field first read by an action resolves at that moment, so
+ * it sees the effects of the actions applied before it. An action that needs the current persisted
+ * state of a field the conditions read goes through `options`.
  */
 export interface AutomationRulesEngineActionContext<TItem> {
   entityType: string;
@@ -66,9 +69,11 @@ export interface AutomationRulesEngineFieldDeclaration<TItem> {
   /** Required when `valueType` is `OPTIONS` or `REFERENCE`, forbidden otherwise. */
   options?: AutomationRulesEngineOptionsResolver;
   /**
-   * Reads the fact. A field whose value an earlier action of the same evaluation can change must be
-   * read from persisted state through `options` (they carry the run's transaction), not from the
-   * in-memory `item`, which the engine never mutates.
+   * Reads the fact. Within one step every fact is frozen: it is resolved once and no action of the
+   * step changes what a condition sees. A field whose value an action can change must be read from
+   * persisted state through `options` (they carry the run's transaction), not from the in-memory
+   * `item`, which the engine never mutates: persisted reads are what a LATER step (another
+   * `evaluate` call) sees.
    */
   resolve(item: TItem, options: RepositoryOptions): unknown;
 }
@@ -89,6 +94,12 @@ export interface AutomationRulesEngineActionDeclaration<TItem> {
   code: string;
   label: string;
   parameters?: AutomationRulesEngineActionParameterDeclaration[];
+  /**
+   * Action type codes that exclude this action: when any OTHER action of one of those types is
+   * collected in the same step, this one does not run and is reported `excluded`, whatever the
+   * outcome of the excluding action. The engine infers none; only what is declared here applies.
+   */
+  excludes?: readonly string[];
   /** Returning means the action succeeded (the output is carried back); throwing means it failed. */
   execute(
     context: AutomationRulesEngineActionContext<TItem>,

@@ -6,7 +6,7 @@ route: /automation/rules-engine-definition
 
 Aquí se componen las reglas de una entidad como tablas de decisión. Cada tabla es una definición: tiene columnas de condición («si…») y de acción («entonces…») y una fila por regla. La usa quien administra las reglas.
 
-Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condiciones se cumple siempre. Cuando una regla se cumple, se ejecutan sus acciones antes de pasar a la siguiente. Las reglas se evalúan una a una, en el orden en que aparecen: primero todas las filas de la primera definición, luego las de la segunda, y así sucesivamente. Una fila marcada **Para aquí** corta la evaluación cuando se cumple: ninguna regla posterior se evalúa.
+Una regla se cumple cuando se cumplen todas sus condiciones; una regla sin condiciones se cumple siempre. Una evaluación tiene dos fases. Primero se revisan las reglas una a una, en el orden en que aparecen (primero todas las filas de la primera definición, luego las de la segunda, y así sucesivamente) y se reúnen las que se cumplen. Después se ejecutan las acciones de esas reglas, en ese mismo orden. Por eso una regla nunca ve el efecto de las acciones de otra regla de la misma evaluación: todas deciden con los mismos datos. Una fila marcada **Para aquí** corta la evaluación cuando se cumple: ninguna regla posterior se revisa, pero las acciones de las reglas ya reunidas, la marcada incluida, sí se ejecutan. Además, una acción puede quedar excluida por otra acción reunida en la misma evaluación: no se ejecuta y se registra como **Excluida**.
 
 ## Consultar las reglas de una entidad
 
@@ -48,7 +48,7 @@ Cada fila de la sección **Reglas** es una regla de la definición. El botón **
 2. Escribe o elige el valor de cada celda de condición. Una celda vacía significa «Cualquier valor»: la fila no impone esa condición. El botón **Limpiar** vacía una celda.
 3. En cada celda de acción, rellena los parámetros de la acción. Una celda vacía significa «Sin acción».
 4. Deja activado **Activa** si la regla debe evaluarse; desactívalo para dejarla guardada sin que se aplique.
-5. Activa **Para aquí** si, cuando la regla se cumpla, no deben evaluarse las reglas siguientes. La regla marcada ejecuta todas sus acciones y después termina la evaluación.
+5. Activa **Para aquí** si, cuando la regla se cumpla, no deben evaluarse las reglas siguientes. La regla marcada ejecuta todas sus acciones y no se revisa ninguna regla posterior.
 
 El control de cada celda depende del tipo del campo o del parámetro: un cuadro de texto, un número, una lista desplegable con búsqueda, un selector **Sí** o **No**, una lista de valores (con el operador **IN** o **NOT_IN**), una lista de correos electrónicos o un interruptor cuando el operador no recibe valor.
 
@@ -56,7 +56,7 @@ Si un valor no es válido (un texto donde se espera un número, un valor que no 
 
 ## Cambiar el orden de ejecución
 
-El orden de las reglas es el orden en que aparecen: todas las filas de una definición se ejecutan antes que las de la siguiente. Para intercalar reglas, crea otra definición y colócala donde deba ejecutarse.
+El orden de las reglas es el orden en que aparecen: todas las filas de una definición van antes que las de la siguiente, tanto al revisarse como al ejecutar sus acciones. Para intercalar reglas, crea otra definición y colócala donde deba ejecutarse.
 
 - Para mover una definición, arrastra su asa (el icono de seis puntos junto al nombre) o selecciónala y usa las flechas arriba y abajo.
 - Para mover una fila dentro de una definición, arrastra su asa en la lista o usa las flechas arriba y abajo. El orden de las definiciones y el de las filas que cambias en la lista se guardan al soltar, sin pulsar **Guardar**.

@@ -155,6 +155,38 @@ describe('BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService', 
     });
   });
 
+  it('records an excluded action as a RULE_ACTION with its status and its ACTION_EXCLUDED error', async () => {
+    await service.main(
+      evaluation([
+        rule({
+          actions: [
+            action({
+              actionTypeCode: 'APPROVE',
+              status: 'excluded',
+              output: undefined,
+              error: {
+                code: 'ACTION_EXCLUDED',
+                message: 'Action "APPROVE" is excluded by "HOLD" of rule "Hold big" (rule-0)',
+              },
+            }),
+          ],
+        }),
+      ]),
+      null,
+    );
+
+    expect(createService.main).toHaveBeenCalledTimes(1);
+    expect(payloadOf(0).detail).toMatchObject({
+      actionTypeCode: 'APPROVE',
+      status: 'excluded',
+      output: null,
+      error: {
+        code: 'ACTION_EXCLUDED',
+        message: 'Action "APPROVE" is excluded by "HOLD" of rule "Hold big" (rule-0)',
+      },
+    });
+  });
+
   it('records the system as the author when no account acted', async () => {
     await service.main(evaluation([rule()]), null);
 

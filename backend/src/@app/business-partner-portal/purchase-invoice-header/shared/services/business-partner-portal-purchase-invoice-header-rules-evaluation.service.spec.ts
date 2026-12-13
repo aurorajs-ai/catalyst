@@ -30,7 +30,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
   const action = (
     actionTypeCode: string,
-    status: 'succeeded' | 'failed' = 'succeeded',
+    status: 'succeeded' | 'failed' | 'excluded' = 'succeeded',
   ): Record<string, unknown> => ({
     actionId: `a-${actionTypeCode}`,
     actionTypeCode,
@@ -612,6 +612,88 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('engine failed');
 
       expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('an excluded action', () => {
+    const excludedError = {
+      code: 'ACTION_EXCLUDED',
+      message: 'Action "APPROVE" is excluded by "HOLD" of rule "rule" (r-1)',
+    };
+    const evaluatesTo = (...actions: Record<string, unknown>[]) =>
+      evaluator.evaluate.mockImplementation(async () => {
+        sequence.push('evaluate');
+        return resultOf(...actions);
+      });
+
+    it('leaves no post-commit effect when a HOLD failed and the APPROVE was excluded', async () => {
+      const failedHold = {
+        ...action('HOLD', 'failed'),
+        parameters: { days: 3 },
+        error: { code: 'ACTION_FAILED', message: 'no edge' },
+      };
+      const excludedApprove = { ...action('APPROVE', 'excluded'), error: excludedError };
+      // The real shape of this edge case: the HOLD rolled back, so the invoice keeps its state and
+      // stays pending; the trace is the only place that explains why.
+      findInvoiceService.main.mockReset();
+      findInvoiceService.main.mockResolvedValue({
+        id: INVOICE_ID,
+        stateId: 'state-extracted',
+        state: extracted,
+      });
+      evaluatesTo(failedHold, excludedApprove);
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(recorder.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rules: [expect.objectContaining({ actions: [failedHold, excludedApprove] })],
+        }),
+        null,
+        expect.anything(),
+      );
+      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+      expect(stateEnteredService.main).not.toHaveBeenCalled();
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+    });
+
+    it('does not take an excluded DELETE, HOLD or FORWARD_PDF for one that happened', async () => {
+      findInvoiceService.main.mockReset();
+      findInvoiceService.main
+        .mockResolvedValueOnce({ id: INVOICE_ID, stateId: 'state-extracted', state: extracted })
+        .mockResolvedValueOnce({
+          id: INVOICE_ID,
+          stateId: 'state-held',
+          state: { code: 'BLOCKED', category: { code: 'WAITING' } },
+        });
+      evaluatesTo(
+        {
+          ...action('DELETE', 'excluded'),
+          output: { deletedSupplierDocument: { supplierDocumentId: 'doc-1' } },
+          error: excludedError,
+        },
+        {
+          ...action('HOLD', 'excluded'),
+          parameters: { days: 3 },
+          output: { days: 3 },
+          error: excludedError,
+        },
+        {
+          ...action('FORWARD_PDF', 'excluded'),
+          parameters: { recipients: ['a@x.test'] },
+          output: { recipients: ['a@x.test'] },
+          error: excludedError,
+        },
+      );
+
+      await service.main({ invoiceId: INVOICE_ID });
+
+      expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
+      expect(pdfForwarder.main).not.toHaveBeenCalled();
+      expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
+      expect(findInvoiceService.main).toHaveBeenCalledTimes(2);
     });
   });
 
