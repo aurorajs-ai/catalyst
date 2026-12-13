@@ -166,10 +166,10 @@ describe('buildDossier files, tasks, PRDs and rules', () => {
   });
 });
 
-const processEntry = (id: string, status: string, screen = 'tools.key-value', goal = `Goal of ${id}`): string => `  - id: ${id}
+const processEntry = (id: string, status: string, action = 'open-key-values', goal = `Goal of ${id}`): string => `  - id: ${id}
     goal: ${goal}
     steps:
-      - screen: ${screen}
+      - action: ${action}
     rules: [BR-TOOLS-KV-001]
     status: ${status}
 `;
@@ -178,6 +178,7 @@ const processesFile = (...entries: string[]): string => `processes:\n${entries.j
 
 describe('buildDossier processes', () => {
   it('holds every process of the catalog, with steps, rules and status', () => {
+    write('blueprint/tools/actions.yaml', "- id: open-key-values\n  route: /tools/key-value\n");
     write('blueprint/tools/processes.yaml', processesFile(processEntry('b-flow', 'planned'), processEntry('a-flow', 'active')));
     commit('base');
     const dossier = buildDossier({ repoRoot: repo, bc: 'tools' });
@@ -186,16 +187,25 @@ describe('buildDossier processes', () => {
         id: 'a-flow',
         goal: 'Goal of a-flow',
         status: 'active',
-        steps: [{ screen: 'tools.key-value' }],
+        steps: [{ action: 'open-key-values', route: '/tools/key-value' }],
         rules: ['BR-TOOLS-KV-001'],
       },
       {
         id: 'b-flow',
         goal: 'Goal of b-flow',
         status: 'planned',
-        steps: [{ screen: 'tools.key-value' }],
+        steps: [{ action: 'open-key-values', route: '/tools/key-value' }],
         rules: ['BR-TOOLS-KV-001'],
       },
+    ]);
+  });
+
+  it('reports a null route for a step whose action the bounded context does not declare', () => {
+    write('blueprint/tools/actions.yaml', '- id: other\n  route: /tools/other\n');
+    write('blueprint/tools/processes.yaml', processesFile(processEntry('a-flow', 'planned')));
+    commit('base');
+    assert.deepEqual(buildDossier({ repoRoot: repo, bc: 'tools' }).processes[0]?.steps, [
+      { action: 'open-key-values', route: null },
     ]);
   });
 

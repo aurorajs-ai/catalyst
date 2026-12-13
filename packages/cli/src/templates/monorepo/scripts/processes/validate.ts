@@ -1,6 +1,6 @@
 /**
  * Validates every `blueprint/<bc>/processes.yaml` (the business-process catalog of a bounded context):
- * schema first, then references to the navigation tree and to the business-rules index.
+ * schema first, then references to the guided actions of the bounded context and to the business-rules index.
  * A bounded context without the file declares nothing.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -8,7 +8,6 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { findRepoRoot } from '../_catalog-runtime/repo-root';
-import { readNavigationTree } from '../manual/compile';
 import { STATUSES } from './catalog';
 
 export interface RawProcessFile {
@@ -19,8 +18,8 @@ export interface RawProcessFile {
 }
 
 export interface ReferenceContext {
-  /** Every url of the navigation tree, e.g. `/iam/role`. */
-  navigationUrls: ReadonlySet<string>;
+  /** The ids declared in `blueprint/<bc>/actions.yaml`, per bounded context; a bounded context without the file has no entry. */
+  actionIdsByBc: ReadonlyMap<string, ReadonlySet<string>>;
   /** `byId` of `blueprint/business-rules-index.json`. */
   rulesById: Readonly<Record<string, { state?: string }>>;
 }
@@ -31,7 +30,7 @@ export interface CatalogResult {
 }
 
 const PROCESS_KEYS = ['id', 'goal', 'steps', 'rules', 'status'];
-const STEP_KEYS = ['screen', 'optional'];
+const STEP_KEYS = ['action', 'optional'];
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -92,9 +91,19 @@ export const validateSchema = (file: string, document: unknown): string[] => {
             return;
           }
           for (const key of Object.keys(step)) {
-            if (!STEP_KEYS.includes(key)) errors.push(`${stepAt}: unknown key "${key}"`);
+            if (key === 'screen') {
+              errors.push(
+                `${stepAt}: "screen" was replaced by "action: <id>", the id of a guided action of blueprint/<bc>/actions.yaml`,
+              );
+            } else if (!STEP_KEYS.includes(key)) {
+              errors.push(`${stepAt}: unknown key "${key}"`);
+            }
           }
-          if (!isNonEmptyString(step.screen)) errors.push(`${stepAt}: "screen" is required`);
+          // A step that only has the removed "screen" already got the migration error above.
+          const onlyScreen = 'screen' in step && !('action' in step);
+          if (!onlyScreen && !(isNonEmptyString(step.action) && KEBAB_CASE.test(step.action))) {
+            errors.push(`${stepAt}: "action" must be a kebab-case guided action id`);
+          }
           if ('optional' in step && typeof step.optional !== 'boolean') {
             errors.push(`${stepAt}: "optional" must be a boolean`);
           }
@@ -126,13 +135,12 @@ export const validateReferences = (files: readonly RawProcessFile[], context: Re
       }
 
       for (const step of Array.isArray(process.steps) ? process.steps : []) {
-        if (!isRecord(step) || typeof step.screen !== 'string') continue;
-        const [stepBc, module, ...rest] = step.screen.split('.');
-        const shaped = stepBc === bc && module && rest.length === 0;
-        // Only an active process must be backed by a screen that exists; a planned one precedes it
-        // and a retired one outlives it.
-        const known = shaped && (process.status !== 'active' || context.navigationUrls.has(`/${bc}/${module}`));
-        if (!known) errors.push(`${at}: screen "${step.screen}" is not a module of the "${bc}" navigation tree`);
+        if (!isRecord(step) || typeof step.action !== 'string') continue;
+        // Only an active process must be backed by an action that exists; a planned one precedes it
+        // (an action needs its screen first) and a retired one outlives it.
+        if (process.status === 'active' && !context.actionIdsByBc.get(bc)?.has(step.action)) {
+          errors.push(`${at}: action "${step.action}" is not declared in blueprint/${bc}/actions.yaml`);
+        }
       }
 
       for (const rule of Array.isArray(process.rules) ? process.rules : []) {
@@ -145,6 +153,24 @@ export const validateReferences = (files: readonly RawProcessFile[], context: Re
   }
 
   return errors;
+};
+
+/**
+ * The ids of `blueprint/<bc>/actions.yaml` per bounded context. Only reads ids: the shape of an action
+ * is validated by `manual:compile`, so a file that is not a list yields no ids here.
+ */
+export const readActionIds = (blueprintDir: string): Map<string, Set<string>> => {
+  const idsByBc = new Map<string, Set<string>>();
+  for (const entry of readdirSync(blueprintDir, { withFileTypes: true })) {
+    const path = join(blueprintDir, entry.name, 'actions.yaml');
+    if (!entry.isDirectory() || !existsSync(path)) continue;
+    const document: unknown = parseYaml(readFileSync(path, 'utf8'));
+    const ids = Array.isArray(document)
+      ? document.flatMap((action: unknown) => (isRecord(action) && typeof action.id === 'string' ? [action.id] : []))
+      : [];
+    idsByBc.set(entry.name, new Set(ids));
+  }
+  return idsByBc;
 };
 
 export const validateCatalog = (options: ReferenceContext & { blueprintDir: string }): CatalogResult => {
@@ -182,13 +208,12 @@ const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fil
 
 if (isMain) {
   const repoRoot = findRepoRoot(fileURLToPath(new URL('.', import.meta.url)));
-  const navigationUrls = new Set(
-    readNavigationTree(join(repoRoot, 'frontend/src/app/domains/admin/navigation-data.ts')).map((entry) => entry.url),
-  );
+  const blueprintDir = join(repoRoot, 'blueprint');
+  const actionIdsByBc = readActionIds(blueprintDir);
   const index = JSON.parse(readFileSync(join(repoRoot, 'blueprint/business-rules-index.json'), 'utf8')) as {
     byId: ReferenceContext['rulesById'];
   };
-  const { files, errors } = validateCatalog({ blueprintDir: join(repoRoot, 'blueprint'), navigationUrls, rulesById: index.byId });
+  const { files, errors } = validateCatalog({ blueprintDir, actionIdsByBc, rulesById: index.byId });
 
   if (errors.length > 0) {
     for (const error of errors) console.error(error);
