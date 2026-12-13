@@ -4,6 +4,7 @@ title: 'Contexto: evolución del motor de reglas hacia una base de decisión ext
 status: To Do
 assignee: []
 created_date: '2026-12-13T16:50:01Z'
+updated_date: '2026-12-13T17:48:00Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,3 +57,9 @@ Tarea de CONTEXTO: no se encola ni se trabaja. De ella salen las tareas de cada 
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13: P1 sacada a T-493 (To Do).
+<!-- SECTION:NOTES:END -->

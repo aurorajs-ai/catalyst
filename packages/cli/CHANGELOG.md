@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<module>.aurora.yaml` to `<module>.module.yaml` rename (step 2 of the command, with its
   migration commit) is removed: no known project holds a `*.aurora.yaml` module file. A project
   that still has one renames it by hand; `catalyst generate` names the missing `.module.yaml` path.
+- **BREAKING: a process step declares `action: <id>` instead of `screen: <bc>.<module>`.** In
+  `blueprint/<bc>/processes.yaml` a step is `{ action, optional? }`, where `action` is the id of a
+  guided action of `blueprint/<bc>/actions.yaml` of the same bounded context. `pnpm processes:validate`
+  rejects `screen` with an error that names the replacement, and checks the action of every `active`
+  process against that file (a `planned` or `retired` process only needs a kebab-case id). To migrate,
+  for each step take the action of `blueprint/<bc>/actions.yaml` whose route is `/<bc>/<module>`,
+  declare an `open` action (with a label for every manual language) when none exists, then run
+  `pnpm processes:validate`.
 
 ### Added
 
