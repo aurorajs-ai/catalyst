@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T21:50:09Z'
+updated_date: '2026-12-13T22:01:27Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -99,6 +99,8 @@ AC #11: T-492 criterio P1 marcado; doc-19 §2 (evaluación en dos fases, exclusi
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #852
+
+Documentación técnica (catalyst-docs-from-spec, modo A): PR aurorajs-ai/docs#41 — concepts/backend/rules-engine.md y guides/backend/register-an-entity-with-the-rules-engine.md (en, es).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
