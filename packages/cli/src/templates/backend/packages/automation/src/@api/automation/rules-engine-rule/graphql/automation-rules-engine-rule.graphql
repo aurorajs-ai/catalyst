@@ -30,7 +30,7 @@ type AutomationRulesEngineRule {
   """
   name: GraphQLString!
   """
-  Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.
+  Order of the rule among the rules of its entity. Ascending: the lowest number is collected first and its actions are applied first, and ties go by creation order (rowId). No rule sees the effect of the actions of another rule in the same evaluation: the order decides which actions are applied first and where a rule flagged to stop cuts the collection. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.
   """
   priority: GraphQLInt!
   """
@@ -38,7 +38,7 @@ type AutomationRulesEngineRule {
   """
   isActive: GraphQLBoolean!
   """
-  True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.
+  True makes a matching rule end the collection: no rule of later priority is evaluated. The collected rules, this one included, still apply their actions whatever their outcome. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.
   """
   isStopsEvaluation: GraphQLBoolean!
   """

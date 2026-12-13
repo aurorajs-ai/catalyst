@@ -194,6 +194,7 @@
     "TimelineManual": "Manual",
     "TimelineStatus.succeeded": "Succeeded",
     "TimelineStatus.failed": "Failed",
+    "TimelineStatus.excluded": "Excluded",
     "HasManualTaxAmounts": "Manual tax amounts",
     "ExtractedData": "Extracted data",
     "DocumentImageAlt": "Scanned supplier document {{number}}",

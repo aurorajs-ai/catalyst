@@ -388,19 +388,30 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
       });
     });
 
-    it.each(['EXTRACTED', 'IN_REVIEW', 'BLOCKED', 'APPROVED'])(
-      'fails from %s and writes nothing: only PROCESSING approves',
-      async (code) => {
-        stored.state = { code };
+    it('is excluded by HOLD and REVIEW collected in the same evaluation', async () => {
+      expect((await action('APPROVE')).excludes).toEqual(['HOLD', 'REVIEW']);
+    });
 
-        await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
+    it('requests the transition from the PERSISTED state id and reads the invoice once: no state guard of its own', async () => {
+      stored.stateId = 'state-in-review';
+      stored.state = { code: 'IN_REVIEW' };
 
-        expect(transitioner.transition).not.toHaveBeenCalled();
-        expect(updateInvoiceService.main).not.toHaveBeenCalled();
-      },
-    );
+      await (await action('APPROVE')).execute(context());
 
-    it('fails when the state machine rejects the edge, and writes nothing', async () => {
+      expect(findInvoiceService.main).toHaveBeenCalledTimes(1);
+      expect(transitioner.transition).toHaveBeenCalledWith(
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
+        'stateId',
+        INVOICE_ID,
+        'state-in-review',
+        'state-approved',
+        true,
+        null,
+        options,
+      );
+    });
+
+    it('fails when the state machine rejects the edge from the persisted state, and writes nothing', async () => {
       transitioner.transition.mockRejectedValue(new Error('no edge'));
 
       await expect((await action('APPROVE')).execute(context())).rejects.toThrow('no edge');
@@ -572,24 +583,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration', ()
         Object.assign(stored, payload);
         stored.state = Object.values(states).find(({ id }) => id === payload.stateId);
       });
-    });
-
-    it('HOLD then APPROVE: the invoice ends BLOCKED holding HELD and the APPROVE fails', async () => {
-      await (await action('HOLD')).execute(context({ days: 3 }));
-
-      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
-
-      expect(stored.state).toEqual(states.BLOCKED);
-      expect(stored.issues).toEqual(['HELD']);
-    });
-
-    it('REVIEW then APPROVE: the invoice ends IN_REVIEW holding RULE_REVIEW and the APPROVE fails', async () => {
-      await (await action('REVIEW')).execute(context());
-
-      await expect((await action('APPROVE')).execute(context())).rejects.toThrow(/PROCESSING/);
-
-      expect(stored.state).toEqual(states.IN_REVIEW);
-      expect(stored.issues).toEqual(['RULE_REVIEW']);
     });
 
     it('REVIEW then HOLD: the HOLD fails through the missing edge and undoes nothing', async () => {

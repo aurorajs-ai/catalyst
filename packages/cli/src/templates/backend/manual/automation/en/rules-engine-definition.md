@@ -6,7 +6,7 @@ route: /automation/rules-engine-definition
 
 Here the rules of an entity are composed as decision tables. Each table is a definition: it has condition columns ("if...") and action columns ("then...") and one row per rule. It is used by whoever administers the rules.
 
-A rule holds when all its conditions hold; a rule with no conditions always holds. When a rule holds, its actions run before moving on to the next one. Rules are evaluated one by one, in the order they appear: first all the rows of the first definition, then those of the second, and so on. A row marked **Stops here** cuts the evaluation when it holds: no later rule is evaluated.
+A rule holds when all its conditions hold; a rule with no conditions always holds. An evaluation has two phases. First the rules are checked one by one, in the order they appear (first all the rows of the first definition, then those of the second, and so on) and the ones that hold are gathered. Then the actions of those rules run, in that same order. So a rule never sees the effect of another rule's actions in the same evaluation: all of them decide on the same data. A row marked **Stops here** cuts the evaluation when it holds: no later rule is checked, but the actions of the rules already gathered, the marked one included, do run. Also, an action can be excluded by another action gathered in the same evaluation: it does not run and is recorded as **Excluded**.
 
 ## View the rules of an entity
 
@@ -48,7 +48,7 @@ Each row of the **Rules** section is a rule of the definition. The **Add row** b
 2. Type or choose the value of each condition cell. An empty cell means "Any value": the row does not impose that condition. The **Clear** button empties a cell.
 3. In each action cell, fill in the parameters of the action. An empty cell means "No action".
 4. Leave **Active** on if the rule must be evaluated; turn it off to keep it saved without applying it.
-5. Turn on **Stops here** if, when the rule holds, the following rules must not be evaluated. The marked rule runs all its actions and then ends the evaluation.
+5. Turn on **Stops here** if, when the rule holds, the following rules must not be evaluated. The marked rule runs all its actions and no later rule is checked.
 
 The control of each cell depends on the type of the field or the parameter: a text box, a number, a dropdown with search, a **Yes** or **No** selector, a list of values (with the **IN** or **NOT_IN** operator), a list of e-mail addresses, or a switch when the operator takes no value.
 
@@ -56,7 +56,7 @@ If a value is not valid (text where a number is expected, a value that is not am
 
 ## Change the execution order
 
-The order of the rules is the order they appear in: all the rows of a definition run before those of the next one. To interleave rules, create another definition and place it where it must run.
+The order of the rules is the order they appear in: all the rows of a definition come before those of the next one, both when checked and when their actions run. To interleave rules, create another definition and place it where it must run.
 
 - To move a definition, drag its handle (the six-dot icon next to the name) or select it and use the up and down arrow keys.
 - To move a row within a definition, drag its handle in the list or use the up and down arrow keys. The order of definitions and the order of rows that you change in the list are saved when you drop, without clicking **Save**.

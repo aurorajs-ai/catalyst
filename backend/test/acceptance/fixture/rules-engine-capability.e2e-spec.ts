@@ -114,7 +114,7 @@ interface RuleSpec {
   /** Authoring order: definitions are placed by ascending value, then by call order. */
   priority: number;
   isActive?: boolean;
-  /** A matching rule flagged this way ends the evaluation after its actions. */
+  /** A matching rule flagged this way ends the collection; the collected rules still apply. */
   isStopsEvaluation?: boolean;
   entityType?: string;
   conditions?: { field: string; operator: string; value?: string; values?: string[] }[];
@@ -2655,7 +2655,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
     });
 
-    describe('order and cumulative semantics', () => {
+    describe('order and step semantics', () => {
       it('runs every matching rule by ascending priority and skips the one that does not match', async () => {
         const item = await newItem();
         const matches = [{ field: 'CODE', operator: 'EQUALS', value: item.code }];
@@ -2703,7 +2703,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         ]);
       });
 
-      it('lets a later rule match on the effect of an earlier rule', async () => {
+      it('does not let a later rule match on the effect of an earlier rule in the same evaluation, and matches it in the next', async () => {
         const item = await newItem();
         await authorRule({
           name: 'a-moves',
@@ -2718,12 +2718,19 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           actions: [{ type: 'FAIL' }],
         });
 
-        const result = await evaluate(item);
+        const first = await evaluate(item);
 
-        expect(orderOf(result)).toEqual(['a-moves', 'b-sees-ready']);
-        expect(ruleOf(result, 'b-sees-ready')).toMatchObject({ isMatched: true });
-        expect(ruleOf(result, 'b-sees-ready').conditions[0]).toMatchObject({ fact: 'READY' });
-        expect(ruleOf(result, 'b-sees-ready').actions).toHaveLength(1);
+        expect(orderOf(first)).toEqual(['a-moves', 'b-sees-ready']);
+        expect(ruleOf(first, 'a-moves').actions[0]).toMatchObject({ status: 'succeeded' });
+        expect(ruleOf(first, 'b-sees-ready')).toMatchObject({ isMatched: false, actions: [] });
+        expect(ruleOf(first, 'b-sees-ready').conditions[0]).toMatchObject({ fact: 'RECEIVED' });
+        expect(await stateCodeOf(item.id)).toBe('READY');
+
+        const second = await evaluate(item);
+
+        expect(ruleOf(second, 'b-sees-ready')).toMatchObject({ isMatched: true });
+        expect(ruleOf(second, 'b-sees-ready').conditions[0]).toMatchObject({ fact: 'READY' });
+        expect(ruleOf(second, 'b-sees-ready').actions).toHaveLength(1);
       });
 
       it('does not evaluate an earlier rule again after a later rule moved the item', async () => {
@@ -2897,7 +2904,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(await storedChannel(item.id)).toBe('from-a');
       });
 
-      it('lets a later rule see the rolled-back state, not the failed action write', async () => {
+      it('keeps later rules on the frozen state in the evaluation and shows the next one the rolled-back state, not the failed write', async () => {
         const item = await newItem();
         await authorRule({
           name: 'writes-then-fails',
@@ -2921,10 +2928,16 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           conditions: [{ field: 'STORED_CHANNEL', operator: 'EQUALS', value: 'after' }],
         });
 
-        const result = await evaluate(item, PROBE_ENTITY_TYPE);
+        const first = await evaluate(item, PROBE_ENTITY_TYPE);
 
-        expect(ruleOf(result, 'sees-before').isMatched).toBe(true);
-        expect(ruleOf(result, 'sees-after').isMatched).toBe(false);
+        expect(ruleOf(first, 'sees-before').isMatched).toBe(false);
+        expect(ruleOf(first, 'sees-after').isMatched).toBe(false);
+        expect(await storedChannel(item.id)).toBe('before');
+
+        const second = await evaluate(item, PROBE_ENTITY_TYPE);
+
+        expect(ruleOf(second, 'sees-before').isMatched).toBe(true);
+        expect(ruleOf(second, 'sees-after').isMatched).toBe(false);
       });
 
       it('rolls back every write of the evaluation when the consumer transaction rolls back', async () => {
@@ -2973,7 +2986,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(probeCalls.counted).toBe(1);
       });
 
-      it('resolves the fact again for the rule after one that ran an action', async () => {
+      it('resolves the fact once per step even for the rule after one that ran an action', async () => {
         const item = await newItem();
         await authorRule({
           name: 'acts',
@@ -2991,7 +3004,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
         await evaluate(item, PROBE_ENTITY_TYPE);
 
-        expect(probeCalls.counted).toBe(2);
+        expect(probeCalls.counted).toBe(1);
       });
 
       it('reports a throwing resolver as an error, does not match its rule and evaluates the rest', async () => {

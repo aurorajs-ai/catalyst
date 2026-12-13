@@ -12,7 +12,7 @@ front:
   solidIcon: lucideScale
   displayField: name
 description: |
-  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. A rule flagged `isStopsEvaluation` ends the evaluation when it matches. OR is expressed as two rules. A rule is the generated projection of one row of a decision table: it is written only by saving its definition, never through its own create, update or delete, which are excluded from the API and the UI so a rule cannot diverge from its row. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
+  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are collected in ascending priority (ties by creation order) and their actions are applied afterwards in that order, so no rule sees the effect of another rule in the same evaluation. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. A rule flagged `isStopsEvaluation` ends the collection when it matches: no rule of later priority is evaluated, and the collected rules, that one included, still apply their actions. OR is expressed as two rules. A rule is the generated projection of one row of a decision table: it is written only by saving its definition, never through its own create, update or delete, which are excluded from the API and the UI so a rule cannot diverge from its row. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
 aggregateProperties:
   - name: id
     type: id
@@ -79,7 +79,7 @@ aggregateProperties:
     unsigned: true
     nullable: false
     description: |
-      Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.
+      Order of the rule among the rules of its entity. Ascending: the lowest number is collected first and its actions are applied first, and ties go by creation order (rowId). No rule sees the effect of the actions of another rule in the same evaluation: the order decides which actions are applied first and where a rule flagged to stop cuts the collection. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row.
   - name: isActive
     type: boolean
     nullable: false
@@ -91,7 +91,7 @@ aggregateProperties:
     nullable: false
     defaultValue: false
     description: |
-      True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.
+      True makes a matching rule end the collection: no rule of later priority is evaluated. The collected rules, this one included, still apply their actions whatever their outcome. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`.
   - name: conditions
     type: relationship
     nullable: true

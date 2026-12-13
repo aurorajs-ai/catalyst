@@ -301,6 +301,33 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       expect(seen.map((o) => o.transaction)).toEqual(consumerTransaction.savepoints);
     });
 
+    it('excludes an action whose declaration names an action type collected in the same call', async () => {
+      const approve = vi.fn(async () => {});
+      const hold = vi.fn(async () => {});
+      register(
+        declaration({
+          actions: [
+            { code: 'HOLD', label: 'Hold', execute: hold },
+            { code: 'APPROVE', label: 'Approve', excludes: ['HOLD'], execute: approve },
+          ],
+        }),
+      );
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, { name: 'Hold big', actions: [row.action(1, 'HOLD', 1)] }),
+        row.rule('r2', 2, 2, { actions: [row.action(2, 'APPROVE', 1)] }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(hold).toHaveBeenCalledTimes(1);
+      expect(approve).not.toHaveBeenCalled();
+      expect(result.rules[1].actions[0]).toMatchObject({
+        actionTypeCode: 'APPROVE',
+        status: 'excluded',
+        error: { code: 'ACTION_EXCLUDED' },
+      });
+    });
+
     it('does not abort the run when an action throws: it is reported failed and the consumer transaction goes on', async () => {
       register(
         declaration({
@@ -435,6 +462,39 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         status: 'succeeded',
         output: { toStateCode: 'READY' },
       });
+    });
+
+    it('takes the built-in move as an excluder: a consumer action excluding MOVE_TO_STATE is excluded while the move succeeds', async () => {
+      moveToStateService.main.mockResolvedValue({ toStateCode: 'READY' });
+      const execute = vi.fn(async () => {});
+      register(
+        declaration({
+          stateMachines: [binding],
+          actions: [{ code: 'NOTIFY', label: 'Notify', excludes: ['MOVE_TO_STATE'], execute }],
+        }),
+      );
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 1, {
+          actions: [
+            row.action(1, 'NOTIFY', 1),
+            row.action(2, 'MOVE_TO_STATE', 2, { stateCode: 'READY' }),
+          ],
+        }),
+      ]);
+
+      const result = await adapter.evaluate('Thing', item, {});
+
+      expect(result.rules[0].actions[0]).toMatchObject({
+        actionTypeCode: 'NOTIFY',
+        status: 'excluded',
+        error: { code: 'ACTION_EXCLUDED', message: expect.stringContaining('MOVE_TO_STATE') },
+      });
+      expect(result.rules[0].actions[1]).toMatchObject({
+        actionTypeCode: 'MOVE_TO_STATE',
+        status: 'succeeded',
+      });
+      expect(execute).not.toHaveBeenCalled();
+      expect(moveToStateService.main).toHaveBeenCalledTimes(1);
     });
 
     it('reads one run state per bound field and shares each across the moves of the run', async () => {

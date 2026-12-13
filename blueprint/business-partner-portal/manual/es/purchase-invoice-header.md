@@ -128,11 +128,11 @@ La sección **Traza** cuenta todo lo que le ha ocurrido a la factura, de lo más
 Cada entrada empieza con la fecha y hora y con quién la causó: el nombre y el usuario de la persona, **Sistema** cuando no actuó nadie, o **Usuario** cuando la cuenta de la persona ya no existe. Hay dos tipos de entrada:
 
 - **Cambios de estado.** Muestran el estado de origen, una flecha y el de destino, con el texto **Automático** si lo hizo la aplicación o **Manual** si lo hizo una persona. La primera entrada de una factura muestra **Alta** en lugar del estado de origen.
-- **Hechos.** Muestran el nombre del hecho y, según el caso, la regla que lo provocó, su resultado (**Correcta** o **Fallida**), sus parámetros y el mensaje de error si lo hubo.
+- **Hechos.** Muestran el nombre del hecho y, según el caso, la regla que lo provocó, su resultado (**Correcta**, **Fallida** o **Excluida**), sus parámetros y el mensaje de error si lo hubo.
 
 | Hecho | Qué indica |
 | --- | --- |
-| Acción de regla | Una regla configurada ejecutó una acción sobre la factura. |
+| Acción de regla | Una regla configurada ejecutó una acción sobre la factura. Si el resultado es **Excluida**, la acción no se ejecutó porque otra acción de la misma evaluación la excluye: una aprobación no se ejecuta si en la misma evaluación hay una retención o una revisión. Si la retención falla, la factura sigue pendiente y la traza muestra la retención como **Fallida** y la aprobación como **Excluida**. |
 | Error de un manejador de extracción | Algo falló al terminar de leer la factura. La factura queda en revisión. |
 | Datos del proveedor copiados / Datos de la sociedad copiados | Al asignar el proveedor o la sociedad se copiaron sus datos fiscales a la factura. |
 | CIF de proveedor no coincide / CIF de cliente sin sociedad | Los NIF leídos no concuerdan con los datos maestros (véase [Comprobar los NIF](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.comprobar-los-nif)). |

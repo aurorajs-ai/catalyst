@@ -5,7 +5,12 @@ import { PurchaseInvoiceHeaderStateBadge } from './purchase-invoice-header-state
 import { type PurchaseInvoiceTimelineEntry } from './purchase-invoice-header-timeline.view';
 
 /** Result of one rules-engine action, as the recorder stores it in the trace detail. */
-const ACTION_STATUS_COLORS: StatusColorMap = { succeeded: 'green', failed: 'red' };
+/** `excluded` is amber, never red: the action did not run, so nothing failed. */
+const ACTION_STATUS_COLORS: StatusColorMap = {
+  succeeded: 'green',
+  failed: 'red',
+  excluded: 'amber',
+};
 
 /**
  * One list, newest first, of everything that happened to an invoice: its state moves and its
