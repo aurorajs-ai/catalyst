@@ -63,8 +63,8 @@ watches it fail before its `(green)` task writes the code.
 
 ## 10. CLI template (AC #6)
 
-- [ ] 10.1 (red) Extend `scripts/packager/monorepo-mirror-artifacts.test.mjs`: the emitted `scripts/business-rules/` ships at least one `*.test.*` file and the emitted `package.json` `test:catalog` covers `scripts/business-rules/**/*.test.ts`; see it fail before publishing
-- [ ] 10.2 (green) Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/monorepo/scripts/{_catalog-runtime,business-rules}`, `.claude/` and `docs/business-rules/` match their sources, `packages/cli/src/templates/backend/business-rules/<bc>/` carries `_tombstones.md` and the slimmed files for every packaged bounded context with derogated rules, a second publish leaves `git status --porcelain -- packages/cli/src/templates` empty, and `pnpm test:packager` passes
+- [x] 10.1 (red) Extend `scripts/packager/monorepo-mirror-artifacts.test.mjs`: the emitted `scripts/business-rules/` ships at least one `*.test.*` file and the emitted `package.json` `test:catalog` covers `scripts/business-rules/**/*.test.ts`; see it fail before publishing
+- [x] 10.2 (green) Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/monorepo/scripts/{_catalog-runtime,business-rules}`, `.claude/` and `docs/business-rules/` match their sources, `packages/cli/src/templates/backend/business-rules/<bc>/` carries `_tombstones.md` and the slimmed files for every packaged bounded context with derogated rules, a second publish leaves `git status --porcelain -- packages/cli/src/templates` empty, and `pnpm test:packager` passes
 
 ## 11. Catalog reviews (AC #7, AC #8)
 

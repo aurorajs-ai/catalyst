@@ -39,7 +39,7 @@
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
-    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\"",
+    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\" \"scripts/business-rules/**/*.test.ts\"",
     "test:backlog": "node --import tsx --test \"scripts/backlog/**/*.test.ts\"",
     "test:manual": "node --import tsx --test \"scripts/manual/**/*.test.ts\"",
     "test:processes": "node --import tsx --test \"scripts/processes/**/*.test.ts\"",
