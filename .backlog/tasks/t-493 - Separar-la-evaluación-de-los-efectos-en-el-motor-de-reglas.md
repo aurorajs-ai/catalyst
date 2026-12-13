@@ -1,11 +1,11 @@
 ---
 id: T-493
 title: Separar la evaluación de los efectos en el motor de reglas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T21:45:17Z'
+updated_date: '2026-12-13T21:50:09Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -88,4 +88,27 @@ Evidencias (2026-12-13, rama task/T-493, commits c3a2ee107, 4916e977c, 67f79f858
 PR #852 abierta a main: https://github.com/aurorajs-ai/catalyst/pull/852
 
 AC #11: T-492 criterio P1 marcado; doc-19 §2 (evaluación en dos fases, exclusión declarada) y §4 (P1 hecha) actualizados.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #852
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-13T21:50:09Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
