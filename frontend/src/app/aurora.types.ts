@@ -377,7 +377,7 @@ export type AutomationRulesEngineDefinitionRow = {
   id: Scalars['ID']['output'];
   /** False switches the generated rule off: it is neither evaluated nor reported, but the row and its cells stay so the administrator can switch it back on. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing. */
+  /** True makes the generated rule end the collection once it matches: no rule of later priority is evaluated. The collected rules, the generated one included, still apply their actions whatever their outcome. A row that does not match, or is inactive, stops nothing. */
   isStopsEvaluation: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all row records. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -507,11 +507,11 @@ export type AutomationRulesEngineRule = {
   id: Scalars['ID']['output'];
   /** False takes the rule out of every evaluation: it is neither evaluated nor reported. Copied from the active flag of its row, so the client switches a rule off by switching its row off. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** True makes a matching rule end the evaluation after its actions run, whatever their outcome: no rule of later priority is evaluated. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`. */
+  /** True makes a matching rule end the collection: no rule of later priority is evaluated. The collected rules, this one included, still apply their actions whatever their outcome. A rule that does not match, or is inactive, stops nothing. Copied from the `isStopsEvaluation` flag of its row, like `isActive`. */
   isStopsEvaluation: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name of the rule shown in the admin screens and in the evaluation result. Generated from the name of its definition. */
   name: Scalars['GraphQLString']['output'];
-  /** Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row. */
+  /** Order of the rule among the rules of its entity. Ascending: the lowest number is collected first and its actions are applied first, and ties go by creation order (rowId). No rule sees the effect of the actions of another rule in the same evaluation: the order decides which actions are applied first and where a rule flagged to stop cuts the collection. Derived, never typed: every save and reorder renumbers the whole entity in steps of 10 from the position of the definition and then of the row. */
   priority: Scalars['GraphQLInt']['output'];
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all rule records. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -564,8 +564,8 @@ export type AutomationSaveRulesEngineDefinitionRowInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   /**
-   * Whether a matching rule ends the evaluation after its actions. Required: the save replaces the
-   * whole definition, so an omitted flag would silently clear it.
+   * Whether a matching rule ends the collection: no rule of later priority is evaluated. Required: the
+   * save replaces the whole definition, so an omitted flag would silently clear it.
    */
   isStopsEvaluation: Scalars['GraphQLBoolean']['input'];
 };

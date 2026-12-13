@@ -905,68 +905,9 @@ Cada campo `DISCREPANCY_<campo>` de la tabla de negocio lee la lista `stepTwoDis
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-046** — el paso 2 escribe la lista.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — la tabla de negocio que publica los campos.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — la tabla de negocio que publica los campos.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — la entrada manual a `EXTRACTED` vacía la lista.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-033** — derogada; esta regla la sustituye.
-
----
-
-## BR-BPP-PURCHASE-INVOICE-HEADER-049 — Sustituye a -034: la tabla de negocio solo se evalúa en `PROCESSING` sin issues, ofrece `REVIEW`, `HOLD`, `APPROVE`, `DELETE` y `FORWARD_PDF`, y no ofrece `MOVE_TO_STATE` ni `STATE`
-
-| Campo      | Valor |
-| ---------- | ----- |
-| Estado     | `active` |
-| Severidad  | `blocking` |
-| Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md |
-| Trigger en | business-partner-portal/purchase-invoice-header (`PROCESSING` sin issues) |
-| Efecto en  | automation/rules-engine (vocabulario de la entidad factura); business-partner-portal/purchase-invoice-header (`stateId`, `issues`) |
-
-### Enunciado
-
-La tabla de negocio se evalúa solo en `PROCESSING` y solo cuando la factura no tiene issues (sin contar `RULE_REVIEW`, que se quita antes de evaluar); es lo último del proceso. Ofrece las acciones `DELETE`, `APPROVE`, `HOLD`, `REVIEW` y `FORWARD_PDF`, sin enlace a la máquina de estados, así que no ofrece `MOVE_TO_STATE` ni el campo `STATE`; las reglas guardadas con ellos se purgaron con una migración. `APPROVE` solo mueve desde `PROCESSING`; `HOLD` y `REVIEW` mueven por aristas automáticas desde el estado persistido y escriben el issue en el mismo punto de guardado, y cada acción ve lo que escribió la anterior. Si ninguna regla la mueve, la factura se queda en `PROCESSING`.
-
-### Casos exhaustivos
-
-| # | Situación | Resultado |
-| - | --------- | --------- |
-| 1 | `PROCESSING` con algún issue distinto de `RULE_REVIEW` | No se evalúa la tabla; `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-053) |
-| 2 | `PROCESSING` sin issues, o solo con `RULE_REVIEW` | Quita `RULE_REVIEW` y evalúa la tabla |
-| 3 | `APPROVE` | `PROCESSING` → `APPROVED` (BR-BPP-PURCHASE-INVOICE-HEADER-054) |
-| 4 | `HOLD` con `days` entero > 0 | `PROCESSING` → `BLOCKED` con `HELD` (BR-BPP-PURCHASE-INVOICE-HEADER-054) |
-| 5 | `REVIEW` | `PROCESSING` → `IN_REVIEW` con `RULE_REVIEW`, conservando los demás issues |
-| 6 | `DELETE` | Borra la factura (BR-BPP-PURCHASE-INVOICE-HEADER-021) |
-| 7 | `FORWARD_PDF` | No escribe nada; el correo sale tras confirmar |
-| 8 | `HOLD` o `REVIEW` tras otra acción que ya movió la factura | Falla por la arista que falta y no deshace nada |
-| 9 | `APPROVE` tras `HOLD` o `REVIEW` | Falla: solo aprueba desde `PROCESSING` |
-| 10 | Ninguna regla mueve la factura | Se queda en `PROCESSING`; nada más la mueve |
-| 11 | Reglas guardadas con `MOVE_TO_STATE` o `STATE` | Purgadas por migración; el editor no los ofrece |
-
-### Implementa
-
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:65` — acciones `DELETE`, `APPROVE`, `HOLD`, `REVIEW` y `FORWARD_PDF`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:117` — declaración sin campo `STATE` ni enlace a la máquina de estados; `APPROVE` (l.144), `HOLD` (l.160), `REVIEW` (l.181)
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:244` — `moveFromProcessing`: arista automática desde el estado persistido y escritura del issue en el punto de guardado de la acción
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.ts:72` — quita `RULE_REVIEW` y evalúa la tabla de negocio, lo último del proceso (l.72-76)
-- `backend/src/database/migrations/drizzle/20261023203110_remove-move-to-state-and-state-field-from-invoice-business-rules/migration.sql:1` — purga de las reglas guardadas con `MOVE_TO_STATE` o `STATE`
-
-### Tests
-
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'entity and vocabulary' > 'declares no STATE field: the business table runs only in PROCESSING'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'entity and vocabulary' > 'declares exactly DELETE, APPROVE, HOLD, REVIEW and FORWARD_PDF and no stateMachine binding, so the engine offers no MOVE_TO_STATE'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'REVIEW' > 'moves the invoice to IN_REVIEW as an automatic transition and writes the stateId and RULE_REVIEW together'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'actions of one evaluation share the persisted state' > 'REVIEW then APPROVE: the invoice ends IN_REVIEW holding RULE_REVIEW and the APPROVE fails'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'actions of one evaluation share the persisted state' > 'REVIEW then HOLD: the HOLD fails through the missing edge and undoes nothing'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:'an invoice with an issue' > 'moves to IN_REVIEW writing both issues in the move, without evaluating the business table'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:'an invoice with no issue' > 'ignores RULE_REVIEW to decide, clears it before it evaluates, and leaves the others as they were'`
-- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:'an invoice with no issue' > 'leaves the invoice in PROCESSING when no rule moves it: nothing else moves it'`
-
-### Reglas relacionadas
-
-- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — campos de discrepancia de la tabla.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso que la evalúa.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-054** — `APPROVE` y `HOLD`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-021** — borrado de la factura por `DELETE`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-034** — derogada; esta regla la sustituye.
 
 ---
 
@@ -1033,7 +974,7 @@ APPROVED (READY_TO_SEND) ──encola──► trabajo de envío
 
 ### Reglas relacionadas
 
-- **BR-BPP-PURCHASE-INVOICE-HEADER-054** — `APPROVE` y la liberación del bloqueo llevan a `APPROVED`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-089** — `APPROVE` y la liberación del bloqueo llevan a `APPROVED`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-056** — Reprocesar, única salida de `ERROR`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-058** — el archivado que sigue a `SENT`.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-035** — derogada; esta regla la sustituye (con -036 y -037).
@@ -1197,7 +1138,7 @@ EXTRACTED ──encola──► trabajo de proceso
 | 5 | Dos tomas a la vez | Solo una mueve la factura |
 | 6 | Algún control encuentra issue | Corren todos igualmente; `PROCESSING` → `IN_REVIEW` con los issues en el mismo movimiento, sin evaluar la tabla de negocio |
 | 7 | Solo queda un issue de los que quita una persona | `IN_REVIEW` |
-| 8 | Sin issues (o solo `RULE_REVIEW`) | Quita `RULE_REVIEW` si estaba y evalúa la tabla de negocio (BR-BPP-PURCHASE-INVOICE-HEADER-049); no escribe si los issues no cambian |
+| 8 | Sin issues (o solo `RULE_REVIEW`) | Quita `RULE_REVIEW` si estaba y evalúa la tabla de negocio (BR-BPP-PURCHASE-INVOICE-HEADER-088); no escribe si los issues no cambian |
 | 9 | Falla el proceso | El fallo llega a BullMQ, que registra el trabajo como fallido |
 
 ### Implementa
@@ -1232,69 +1173,8 @@ EXTRACTED ──encola──► trabajo de proceso
 - **BR-BPP-PURCHASE-INVOICE-HEADER-043** — veredicto.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-042** — duplicados.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-045** — impuestos.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — tabla de negocio.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — tabla de negocio.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-052** — cómo se componen los issues.
-
----
-
-## BR-BPP-PURCHASE-INVOICE-HEADER-054 — `HOLD` pone `HELD` y pasa a `BLOCKED`; la liberación quita `HELD` y pasa a `APPROVED`; `APPROVE` solo mueve desde `PROCESSING`
-
-| Campo      | Valor |
-| ---------- | ----- |
-| Estado     | `active` |
-| Severidad  | `blocking` |
-| Origen     | openspec/changes/archive/2026-10-24-split-invoice-state-and-issues/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md |
-| Trigger en | business-partner-portal/purchase-invoice-header (acciones `HOLD` y `APPROVE` de la tabla de negocio; fin del bloqueo; liberación manual) |
-| Efecto en  | business-partner-portal/purchase-invoice-header (`stateId`, `issues`); aviso `HOLD_RELEASED` |
-
-### Enunciado
-
-La acción `HOLD` de la tabla de negocio exige un número entero de días mayor que 0, pasa la factura de `PROCESSING` a `BLOCKED` poniendo `HELD` en el mismo punto de guardado y, tras confirmar la evaluación, programa la liberación para esos días. La liberación, automática al vencer o manual con la operación «liberar bloqueo», solo actúa sobre una factura que sigue en `BLOCKED`, la pasa a `APPROVED` quitando `HELD` en el mismo movimiento y después envía el aviso `HOLD_RELEASED`; una transición manual genérica sobre una factura en `BLOCKED` se rechaza con 409. `APPROVE` solo mueve desde `PROCESSING`.
-
-### Casos exhaustivos
-
-| # | Situación | Resultado |
-| - | --------- | --------- |
-| 1 | `HOLD` con `days` entero > 0 en `PROCESSING` | `BLOCKED` con `HELD`; tras confirmar, programa la liberación con esos días |
-| 2 | `HOLD` con `days` 0, negativo, decimal, texto o vacío | La acción falla |
-| 3 | `HOLD` cuando otra acción ya movió la factura | Falla por la arista que falta; no se programa nada |
-| 4 | Vence el bloqueo con la factura en `BLOCKED` | `APPROVED` en modo automático sin cuenta, quitando `HELD`; aviso `HOLD_RELEASED` |
-| 5 | Vence el bloqueo con la factura ya fuera de `BLOCKED` | No mueve ni avisa |
-| 6 | Liberación manual en `BLOCKED` | `APPROVED` en modo manual con la cuenta del usuario, quitando `HELD`; aviso |
-| 7 | Liberación manual fuera de `BLOCKED` | 409 con la clave de traducción; no mueve nada |
-| 8 | Transición manual genérica en `BLOCKED` | 409 que remite a liberar bloqueo |
-| 9 | `APPROVE` en `PROCESSING` | `APPROVED` por arista automática sin cuenta |
-| 10 | `APPROVE` fuera de `PROCESSING` (tras `HOLD` o `REVIEW`) | Falla y no deshace nada |
-| 11 | Falla el movimiento de la liberación, o la factura no tiene sociedad | No hay aviso |
-
-### Implementa
-
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:144` — `APPROVE` solo desde `PROCESSING` (l.144-158) y `HOLD` con validación de `days` y `HELD` (l.160-179)
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:109` — `main`: programa la liberación tras confirmar (l.154-164)
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release-producer.service.ts:33` — `schedule`: trabajo retardado de liberación
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.ts:35` — liberación automática al vencer
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.ts:53` — liberador: exige `BLOCKED` (l.71), mueve a `APPROVED` quitando `HELD` (l.92-99) y avisa (l.101-114)
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.ts:29` — operación de liberación manual
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:74` — guarda 409 de la transición manual sobre `BLOCKED` (l.74-85)
-
-### Tests
-
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'HOLD' > 'moves the PERSISTED state to BLOCKED as an automatic transition, writes the stateId and HELD together and reports the days'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'APPROVE' > 'moves the PERSISTED PROCESSING state to APPROVED as an automatic transition with no account, then writes the stateId'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:'actions of one evaluation share the persisted state' > 'HOLD then APPROVE: the invoice ends BLOCKED holding HELD and the APPROVE fails'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'HOLD' > 'schedules the release AFTER the commit, with the days of the HOLD action'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:'HOLD' > 'schedules nothing when the HOLD action failed'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:'automatic release (the hold expired)' > 'moves a blocked invoice to APPROVED in AUTOMATIC mode with no account, clearing HELD in the same move, then emits HOLD_RELEASED'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:'automatic release (the hold expired)' > 'does NOT release again an invoice that is no longer in BLOCKED (released by hand before the job fired): no move, no notice'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:'manual release' > 'moves a blocked invoice in MANUAL mode with the current account, clearing HELD in the same move, then emits HOLD_RELEASED'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:'manual release' > 'rejects an invoice that is not blocked with a 409 carrying statusCode and the translation key, and moves nothing'`
-- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:'an invoice in BLOCKED' > 'rejects a manual move with a 409 that points to release-hold: nothing is moved, no notice goes out'`
-
-### Reglas relacionadas
-
-- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — la tabla de negocio que ofrece las acciones.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-050** — `APPROVED` encola el envío.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-051** — `HELD` es el único issue de `BLOCKED`.
 
 ---
 
@@ -3040,8 +2920,220 @@ Al arrancar, el backend lee una vez las definiciones activas de campos personali
 ### Reglas relacionadas
 
 - **BR-BPP-PURCHASE-INVOICE-HEADER-048** — qué valor lee cada campo `DISCREPANCY_*`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — cuándo se evalúa la tabla de negocio y qué acciones ofrece.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — cuándo se evalúa la tabla de negocio y qué acciones ofrece.
 - **BR-BPP-EXTRACTION-FIELD-001** — el diccionario: campos fijos sembrados y campos personalizados activos.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-034** — derogada; esta regla recoge su parte sobre los campos publicados.
 
 ---
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-088 — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-049: la tabla de negocio solo se evalúa en `PROCESSING` sin issues, ofrece `REVIEW`, `HOLD`, `APPROVE`, `DELETE` y `FORWARD_PDF`, no ofrece `MOVE_TO_STATE` ni `STATE`, y un `APPROVE` recogido en el mismo paso que un `HOLD` o un `REVIEW` se excluye
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md (Backlog T-493); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-049 |
+| Trigger en | business-partner-portal/purchase-invoice-header (`PROCESSING` sin issues) |
+| Efecto en | automation/rules-engine (vocabulario de la entidad factura y exclusión declarada de `APPROVE`); business-partner-portal/purchase-invoice-header (`stateId`, `issues`); business-partner-portal/purchase-invoice-trace (acción excluida) |
+
+### Enunciado
+
+Sucesora de **BR-BPP-PURCHASE-INVOICE-HEADER-049**. La tabla de negocio se evalúa solo en `PROCESSING` y solo cuando la factura no tiene issues (sin contar `RULE_REVIEW`, que se quita antes de evaluar); es lo último del proceso. Ofrece las acciones `DELETE`, `APPROVE`, `HOLD`, `REVIEW` y `FORWARD_PDF`, sin enlace a la máquina de estados, así que no ofrece `MOVE_TO_STATE` ni el campo `STATE`; las reglas guardadas con ellos se purgaron con una migración. `HOLD` y `REVIEW` mueven por aristas automáticas desde el estado guardado y escriben el issue en el mismo punto de guardado; las acciones leen el estado guardado, así que cada una ve lo que escribió la anterior, mientras que las condiciones de la tabla ven los valores congelados al empezar el paso (BR-AUTOMATION-RULES-ENGINE-032). Si ninguna regla mueve la factura, se queda en `PROCESSING`.
+
+Lo que cambia respecto de -049: `APPROVE` declara que lo excluyen `HOLD` y `REVIEW` (BR-AUTOMATION-RULES-ENGINE-033), así que un `APPROVE` recogido en el mismo paso que un `HOLD` o un `REVIEW` no se ejecuta, sea cual sea el orden de sus reglas y el resultado de la otra acción. Antes `APPROVE` fallaba solo si una acción anterior ya había movido la factura; ahora no tiene guarda propia de estado, porque la tabla solo se evalúa tras tomar `PROCESSING`; desde `BLOCKED` la máquina sí permite la arista automática a `APPROVED` (la usa la liberación), y un `HOLD` del mismo paso queda cubierto por la exclusión; desde los demás estados no hay arista automática.
+
+### Diagrama de cascada
+
+```
+PROCESSING sin issues (BR-053)
+  │
+  ▼
+automation/rules-engine: evaluate(tabla de negocio)
+  │  COLLECT: reglas cumplidas ──▶ acciones recogidas
+  │  ¿APPROVE junto a HOLD o REVIEW recogidos?
+  │        │ sí                         │ no
+  │        ▼                            ▼
+  │   APPROVE excluded             APPROVE se aplica
+  │   (ACTION_EXCLUDED)            (PROCESSING → APPROVED)
+  ▼
+APPLY: HOLD / REVIEW / APPROVE / DELETE / FORWARD_PDF
+  │  cada una en su punto de guardado, desde el estado guardado
+  ▼
+business-partner-portal/purchase-invoice-header
+  │  stateId + issues (HELD, RULE_REVIEW)
+  ▼
+business-partner-portal/purchase-invoice-trace
+     un RULE_ACTION por acción: succeeded | failed | excluded
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | `PROCESSING` con algún issue distinto de `RULE_REVIEW` | No se evalúa la tabla; `IN_REVIEW` (BR-BPP-PURCHASE-INVOICE-HEADER-053) |
+| 2 | `PROCESSING` sin issues, o solo con `RULE_REVIEW` | Quita `RULE_REVIEW` y evalúa la tabla |
+| 3 | `APPROVE` sin `HOLD` ni `REVIEW` en el paso | `PROCESSING` → `APPROVED` por arista automática sin cuenta (BR-BPP-PURCHASE-INVOICE-HEADER-089) |
+| 4 | `HOLD` con `days` entero > 0 | `PROCESSING` → `BLOCKED` con `HELD` (BR-BPP-PURCHASE-INVOICE-HEADER-089) |
+| 5 | `REVIEW` | `PROCESSING` → `IN_REVIEW` con `RULE_REVIEW`, conservando los demás issues |
+| 6 | `DELETE` | Borra la factura (BR-BPP-PURCHASE-INVOICE-HEADER-021) |
+| 7 | `FORWARD_PDF` | No escribe nada; el correo sale tras confirmar |
+| 8 | `HOLD` o `REVIEW` tras otra acción que ya movió la factura | Falla por la arista que falta y no deshace nada |
+| 9 | `APPROVE` y `HOLD` recogidos en el mismo paso, en cualquier orden de prioridad o en la misma regla | `APPROVE` no se ejecuta: estado `excluded` y error `ACTION_EXCLUDED` que nombra el `HOLD` y su regla; el `HOLD` se aplica como siempre |
+| 10 | `APPROVE` y `REVIEW` recogidos en el mismo paso | Igual que el caso 9 con `REVIEW`: la factura acaba en `IN_REVIEW` con `RULE_REVIEW` y el `APPROVE` queda `excluded` |
+| 11 | `HOLD` y `REVIEW` recogidos en el mismo paso, sin `APPROVE` | No se excluyen entre sí: se aplica el primero en el orden del paso y el segundo falla por la arista que falta (caso 8) |
+| 12 | `HOLD` que falla y `APPROVE` recogido en el mismo paso | `APPROVE` `excluded` igualmente; la factura sigue en `PROCESSING`; la traza muestra las dos acciones (BR-BPP-PURCHASE-INVOICE-HEADER-089) |
+| 13 | `APPROVE` con el estado guardado distinto de `PROCESSING` y sin `HOLD` ni `REVIEW` en el paso | No ocurre en el flujo: la tabla solo se evalúa tras tomar `PROCESSING` (BR-BPP-PURCHASE-INVOICE-HEADER-053). La acción no lleva guarda propia: desde `BLOCKED` la máquina sí permite la arista automática a `APPROVED` (la usa la liberación), y desde los demás estados no hay arista automática y falla sin escribir |
+| 14 | Una acción excluida | No cuenta como hecha: no programa liberación, no envía el aviso de estado, no reenvía el PDF ni borra el fichero de un documento |
+| 15 | Una acción excluida en la traza | Se registra como `RULE_ACTION` con `status: excluded`, sin `output` y con el error `ACTION_EXCLUDED` y su mensaje |
+| 16 | Una regla de la tabla condiciona sobre un campo que una acción del mismo paso cambia | La condición ve el valor anterior a la acción (BR-AUTOMATION-RULES-ENGINE-032) |
+| 17 | Ninguna regla mueve la factura | Se queda en `PROCESSING`; ninguna otra acción de la tabla la mueve y solo el barrido por tiempo (BR-BPP-PURCHASE-INVOICE-HEADER-055) la pasa a `ERROR` si se atasca |
+| 18 | Reglas guardadas con `MOVE_TO_STATE` o `STATE` | Purgadas por migración; el editor no los ofrece |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:69` — acciones `DELETE`, `APPROVE`, `HOLD`, `REVIEW` y `FORWARD_PDF`.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:124` — declaración sin campo `STATE` ni enlace a la máquina de estados; `APPROVE` (`:150`) con `excludes: [HOLD, REVIEW]` (`:155`) y sin guarda de estado, `HOLD` (`:158`), `REVIEW` (`:179`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:245` — `moveFromProcessing`: arista automática desde el estado guardado y escritura del issue en el punto de guardado de la acción.
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.ts:86` — si hay algún issue distinto de `RULE_REVIEW` pasa a `IN_REVIEW`; si no, quita `RULE_REVIEW` (`:94`) y evalúa la tabla de negocio, lo último del proceso (`:97`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:218` — `hasSucceeded` y los lectores de `heldDays`, documentos borrados y PDF reenviados solo toman acciones `succeeded`, así que una `excluded` no produce efecto posterior a la confirmación.
+- `backend/src/@app/business-partner-portal/purchase-invoice-trace/shared/services/business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.ts:30` — un `RULE_ACTION` por acción con su `status` (`:46`), `output` y `error`.
+- `backend/src/database/migrations/drizzle/20261023203110_remove-move-to-state-and-state-field-from-invoice-business-rules/migration.sql:1` — purga de las reglas guardadas con `MOVE_TO_STATE` o `STATE`.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:200` — `'entity and vocabulary' > 'declares no STATE field: the business table runs only in PROCESSING'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:206` — `'entity and vocabulary' > 'declares exactly DELETE, APPROVE, HOLD, REVIEW and FORWARD_PDF and no stateMachines binding, so the engine offers no MOVE_TO_STATE'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:391` — `'APPROVE' > 'is excluded by HOLD and REVIEW collected in the same evaluation'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:395` — `'APPROVE' > 'requests the transition from the PERSISTED state id and reads the invoice once: no state guard of its own'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:414` — `'APPROVE' > 'fails when the state machine rejects the edge from the persisted state, and writes nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:488` — `'HOLD' > 'fails, through the missing edge, when the invoice already left PROCESSING (a REVIEW ran first)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:509` — `'REVIEW' > 'moves the invoice to IN_REVIEW as an automatic transition and writes the stateId and RULE_REVIEW together'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:588` — `'actions of one evaluation share the persisted state' > 'REVIEW then HOLD: the HOLD fails through the missing edge and undoes nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:662` — `'an excluded action' > 'does not take an excluded DELETE, HOLD or FORWARD_PDF for one that happened'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-trace/shared/services/business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.spec.ts:158` — `'records an excluded action as a RULE_ACTION with its status and its ACTION_EXCLUDED error'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:228` — `'an invoice with an issue' > 'moves to IN_REVIEW writing both issues in the move, without evaluating the business table'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:309` — `'an invoice with no issue' > 'ignores RULE_REVIEW to decide, clears it before it evaluates, and leaves the others as they were'`
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing.service.spec.ts:319` — `'an invoice with no issue' > 'leaves the invoice in PROCESSING when no rule moves it: nothing else moves it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1015` — `'excludes an action whose excluding action sits in a LATER rule (priority is irrelevant)'` (el motor aplica la exclusión que la tabla declara)
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-049** — derogada; esta regla la sustituye. Se conserva todo salvo el caso «`APPROVE` tras `HOLD` o `REVIEW` falla»: ahora se excluye.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — el proceso que toma `PROCESSING` y evalúa la tabla; solo esa vía la evalúa.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-089** — `HOLD`, la liberación y `APPROVE`, incluido el caso del `HOLD` que falla.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-048** — campos de discrepancia de la tabla.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-021** — borrado de la factura por `DELETE`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-055** — el barrido por tiempo de las facturas atascadas en `PROCESSING`.
+- **BR-AUTOMATION-RULES-ENGINE-033** — la exclusión declarada que usa `APPROVE`.
+- **BR-AUTOMATION-RULES-ENGINE-032** — el paso en dos fases: las condiciones ven hechos congelados y las acciones se aplican después de recoger.
+
+**Severidad `blocking`**: una aprobación que se aplicara junto a una retención o a una revisión mandaría al ERP una factura que una regla del cliente quiso retener, y sin la exclusión un `HOLD` que falla dejaba la factura en `PROCESSING` con el `APPROVE` aprobándola.
+
+---
+
+## BR-BPP-PURCHASE-INVOICE-HEADER-089 — Sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-054: `HOLD` pone `HELD` y pasa a `BLOCKED`; la liberación quita `HELD` y pasa a `APPROVED`; `APPROVE` declara que lo excluyen `HOLD` y `REVIEW` y mueve por la arista automática desde el estado guardado; si el `HOLD` falla y el `APPROVE` se excluye, la factura sigue en `PROCESSING` y la traza muestra las dos
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/specs/business-partner-portal-purchase-invoice-lifecycle/spec.md (Backlog T-493); sustituye a BR-BPP-PURCHASE-INVOICE-HEADER-054 |
+| Trigger en | business-partner-portal/purchase-invoice-header (acciones `HOLD` y `APPROVE` de la tabla de negocio; fin del bloqueo; liberación manual) |
+| Efecto en | business-partner-portal/purchase-invoice-header (`stateId`, `issues`); business-partner-portal/purchase-invoice-trace (acciones `failed` y `excluded`); aviso `HOLD_RELEASED` |
+
+### Enunciado
+
+Sucesora de **BR-BPP-PURCHASE-INVOICE-HEADER-054**. La acción `HOLD` de la tabla de negocio exige un número entero de días mayor que 0, pasa la factura de `PROCESSING` a `BLOCKED` poniendo `HELD` en el mismo punto de guardado y, tras confirmar la evaluación, programa la liberación para esos días. La liberación, automática al vencer o manual con la operación «liberar bloqueo», solo actúa sobre una factura que sigue en `BLOCKED`, la pasa a `APPROVED` quitando `HELD` en el mismo movimiento y después envía el aviso `HOLD_RELEASED`; una transición manual genérica sobre una factura en `BLOCKED` se rechaza con 409.
+
+`APPROVE` mueve la factura a `APPROVED` por la arista automática desde el estado guardado, sin cuenta, y declara que lo excluyen `HOLD` y `REVIEW` (BR-AUTOMATION-RULES-ENGINE-033): un `APPROVE` recogido en el mismo paso que un `HOLD` o un `REVIEW` no se ejecuta, también cuando la otra acción falla. Si el `HOLD` falla, su punto de guardado se deshace y el `APPROVE` queda excluido: la factura sigue en `PROCESSING`, sin `HELD` y sin movimiento a `APPROVED`, y la traza guarda el `HOLD` como `failed` con su error y el `APPROVE` como `excluded` con `ACTION_EXCLUDED`; no se programa liberación ni se envía aviso de estado.
+
+### Diagrama de cascada
+
+```
+automation/rules-engine: evaluate(tabla de negocio) sobre PROCESSING
+  │  recogidas: HOLD (regla «Retener importes altos») y APPROVE
+  │  APPROVE declara excludes [HOLD, REVIEW] ──▶ queda excluded
+  ▼
+APPLY
+  ├─ HOLD ok ──▶ stateId = BLOCKED + issue HELD (mismo savepoint)
+  │                │ tras confirmar
+  │                ▼
+  │            programa la liberación (días del HOLD)
+  │                │ vence el bloqueo / liberación manual
+  │                ▼
+  │            BLOCKED → APPROVED, quita HELD ──▶ aviso HOLD_RELEASED
+  │
+  └─ HOLD falla ──▶ savepoint deshecho: la factura sigue en PROCESSING
+                     ├─ traza: HOLD failed (ACTION_FAILED)
+                     └─ traza: APPROVE excluded (ACTION_EXCLUDED)
+                        sin liberación programada ni aviso de estado
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | `HOLD` con `days` entero > 0 en `PROCESSING` | `BLOCKED` con `HELD`; tras confirmar, programa la liberación con esos días |
+| 2 | `HOLD` con `days` 0, negativo, decimal, texto o vacío | La acción falla (sin test propio; sale del código de la acción) |
+| 3 | `HOLD` cuando otra acción ya movió la factura | Falla por la arista que falta; no se programa nada |
+| 4 | Vence el bloqueo con la factura en `BLOCKED` | `APPROVED` en modo automático sin cuenta, quitando `HELD`; aviso `HOLD_RELEASED` |
+| 5 | Vence el bloqueo con la factura ya fuera de `BLOCKED` | No mueve ni avisa |
+| 6 | Liberación manual en `BLOCKED` | `APPROVED` en modo manual con la cuenta del usuario, quitando `HELD`; aviso |
+| 7 | Liberación manual fuera de `BLOCKED` | 409 con la clave de traducción; no mueve nada |
+| 8 | Transición manual genérica en `BLOCKED` | 409 que remite a liberar bloqueo |
+| 9 | `APPROVE` solo, en `PROCESSING` | `APPROVED` por arista automática sin cuenta, desde el estado guardado |
+| 10 | `APPROVE` recogido con un `HOLD` o un `REVIEW` en el mismo paso, en cualquier orden de prioridad | `APPROVE` `excluded` con `ACTION_EXCLUDED` que nombra la acción y la regla excluyentes; no se ejecuta y no escribe; antes de -089 fallaba al aplicarse tras ellos y se aprobaba si el `HOLD` había fallado |
+| 11 | `HOLD` que falla y `APPROVE` en el mismo paso | `HOLD` `failed` con su error, sin escritura; `APPROVE` `excluded`; la factura sigue en `PROCESSING`; la traza guarda las dos acciones |
+| 12 | Caso 11 | Sin `HELD`, sin movimiento a `APPROVED`, sin liberación programada, sin aviso de estado, sin PDF reenviado ni fichero borrado |
+| 13 | `APPROVE` con el estado guardado distinto de `PROCESSING` y sin `HOLD` ni `REVIEW` en el paso | No ocurre en el flujo: la tabla solo se evalúa tras tomar `PROCESSING` (BR-BPP-PURCHASE-INVOICE-HEADER-053). La acción no lleva guarda propia: desde `BLOCKED` la máquina sí permite la arista automática a `APPROVED` (la usa la liberación), y desde los demás estados no hay arista automática y falla sin escribir |
+| 14 | Un `HOLD` `excluded` o `failed`, o un `HOLD` posterior que encuentra la factura ya `BLOCKED` | No programa liberación por sí mismo: solo cuenta el `HOLD` `succeeded` que movió la factura y la dejó `BLOCKED` |
+| 15 | Falla el movimiento de la liberación, o la factura no tiene sociedad | No hay aviso |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:150` — `APPROVE`: `excludes: [HOLD, REVIEW]` (`:155`) y movimiento a `APPROVED` con `moveFromProcessing`, sin guarda de estado propia (`:156`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:158` — `HOLD`: valida `days` entero > 0 (`:164-171`), mueve a `BLOCKED` poniendo `HELD` (`:174`) y devuelve los días.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.ts:245` — `moveFromProcessing`: arista automática desde el estado guardado y escritura del estado y del issue en el punto de guardado de la acción.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts:110` — `main`: programa la liberación tras confirmar solo si un `HOLD` `succeeded` dejó la factura en `BLOCKED` (`:128-135`, `:153-165`); una acción `failed` o `excluded` no produce efecto posterior (`:218`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release-producer.service.ts:35` — `schedule`: trabajo retardado de liberación.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-release.worker.ts:42` — liberación automática al vencer.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.ts:56` — liberador: exige `BLOCKED` (`:75`), mueve a `APPROVED` quitando `HELD` (`:93-109`) y avisa (`:113`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/release-hold/business-partner-portal-release-hold-purchase-invoice-header.handler.ts:31` — operación de liberación manual.
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts:79` — guarda 409 de la transición manual sobre `BLOCKED` (`:79-93`).
+- `backend/src/@app/business-partner-portal/purchase-invoice-trace/shared/services/business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.ts:30` — registra cada acción, la `failed` y la `excluded` incluidas, con su `status` y su `error`.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:442` — `'HOLD' > 'moves the PERSISTED state to BLOCKED as an automatic transition, writes the stateId and HELD together and reports the days'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:488` — `'HOLD' > 'fails, through the missing edge, when the invoice already left PROCESSING (a REVIEW ran first)'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:361` — `'APPROVE' > 'moves the PERSISTED PROCESSING state to APPROVED as an automatic transition with no account, then writes the stateId'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:391` — `'APPROVE' > 'is excluded by HOLD and REVIEW collected in the same evaluation'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-engine.registration.spec.ts:414` — `'APPROVE' > 'fails when the state machine rejects the edge from the persisted state, and writes nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:523` — `'HOLD' > 'schedules the release AFTER the commit, with the days of the HOLD action'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:563` — `'HOLD' > 'schedules with the days of the HOLD that moved the invoice when a later HOLD found it already BLOCKED'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:577` — `'HOLD' > 'schedules nothing when the HOLD action failed'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:629` — `'an excluded action' > 'leaves no post-commit effect when a HOLD failed and the APPROVE was excluded'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:662` — `'an excluded action' > 'does not take an excluded DELETE, HOLD or FORWARD_PDF for one that happened'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-trace/shared/services/business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.spec.ts:158` — `'records an excluded action as a RULE_ACTION with its status and its ACTION_EXCLUDED error'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1089` — `'reports a failed HOLD and an excluded APPROVE together, with no write of either left'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:72` — `'automatic release (the hold expired)' > 'moves a blocked invoice to APPROVED in AUTOMATIC mode with no account, clearing HELD in the same move, then emits HOLD_RELEASED'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:99` — `'automatic release (the hold expired)' > 'does NOT release again an invoice that is no longer in BLOCKED (released by hand before the job fired): no move, no notice'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:120` — `'manual release' > 'moves a blocked invoice in MANUAL mode with the current account, clearing HELD in the same move, then emits HOLD_RELEASED'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-hold-releaser.service.spec.ts:144` — `'manual release' > 'rejects an invoice that is not blocked with a 409 carrying statusCode and the translation key, and moves nothing'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.spec.ts:360` — `'an invoice in BLOCKED' > 'rejects a manual move with a 409 that points to release-hold: nothing is moved, no notice goes out'`
+
+### Reglas relacionadas
+
+- **BR-BPP-PURCHASE-INVOICE-HEADER-054** — derogada; esta regla la sustituye. Se conserva la mecánica de `HOLD` y de la liberación; cambia `APPROVE`: antes solo movía desde `PROCESSING` y fallaba tras un `HOLD` o un `REVIEW` aplicados, ahora lo excluye la declaración.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — la tabla de negocio que ofrece las acciones y su vocabulario.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-053** — la tabla solo se evalúa tras tomar `PROCESSING`, que es lo que hace innecesaria una guarda de estado en `APPROVE`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-050** — `APPROVED` encola el envío.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-051** — `HELD` es el único issue de `BLOCKED`.
+- **BR-AUTOMATION-RULES-ENGINE-033** — la exclusión declarada que aplica a `APPROVE`.
+
+**Severidad `blocking`**: un `APPROVE` que se aplicara tras un `HOLD` fallido aprobaría una factura que una regla del cliente quiso retener, y la traza no explicaría por qué; la exclusión por declaración cubre el orden y el fallo que la guarda de estado no veía.
+
+**Diferencias título vs. código**: coincide. El caso 2 sale del código de la acción y no tiene test propio. El caso 14 sale de la condición del servicio de evaluación; lo cubren los tests de `:563`, `:577` y `:662`.
+

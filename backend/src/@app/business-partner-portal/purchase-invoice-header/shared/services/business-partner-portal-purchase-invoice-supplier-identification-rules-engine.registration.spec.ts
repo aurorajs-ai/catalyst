@@ -284,10 +284,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineR
   });
 
   describe('ordering inside the table', () => {
-    // The engine runs rules in ascending priority and evaluates each AFTER the actions of the ones
-    // before it; it never refreshes the item. So a later identification rule sees what an earlier
-    // ASSOCIATE_TO_SUPPLIER wrote only when its fields resolve from persisted state.
-    it('every supplier-dependent condition sees, through the SAME stale item, the supplier an earlier ASSOCIATE_TO_SUPPLIER wrote', async () => {
+    // One evaluation collects every rule before any action runs, so no rule sees the effect of an
+    // action of the same evaluation. These fields resolve from persisted state, so a LATER evaluation
+    // (the next step) sees the association an ASSOCIATE_TO_SUPPLIER wrote, even through a stale item.
+    it('every supplier-dependent condition sees, through the SAME stale item, the supplier a previous ASSOCIATE_TO_SUPPLIER wrote', async () => {
       const item = staleItem();
       const supplierDependent = [
         'SUPPLIER_EXISTS',

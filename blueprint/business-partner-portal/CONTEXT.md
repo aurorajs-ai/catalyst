@@ -162,7 +162,7 @@ Transiciones de la configuracion inicial (`...state-machine.registration.ts:145-
 - **Procesar**: al entrar en `EXTRACTED` se encola el job de procesamiento (id `process-<invoiceId>`,
   BR-BPP-PURCHASE-INVOICE-HEADER-053). Los controles y la tabla de negocio se describen en
   *Purchase Invoice Identification*.
-- **Retencion**: BR-BPP-PURCHASE-INVOICE-HEADER-054.
+- **Retencion**: BR-BPP-PURCHASE-INVOICE-HEADER-089.
 - **Reprocesar** es una sola operacion (mutacion GraphQL y endpoint REST, permiso propio
   `businessPartnerPortal.purchaseInvoiceHeader.reprocess`; BR-BPP-PURCHASE-INVOICE-HEADER-056). No corre
   los controles de `PROCESSING`: eso lo hace el job que encola la entrada en `EXTRACTED`. Reintentar un
@@ -277,13 +277,14 @@ problema.
   (`BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration`): sin maquina de
   estados, su unica accion es `ASSOCIATE_TO_SUPPLIER` (equivalencia de CIF).
 - **Tabla de negocio** (`BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration`): acciones y
-  limites en BR-BPP-PURCHASE-INVOICE-HEADER-049 y -054. Las dos tablas comparten los campos de factura,
+  limites en BR-BPP-PURCHASE-INVOICE-HEADER-088 y -089. Las dos tablas comparten los campos de factura,
   los del maestro del proveedor y `SUPPLIER_EXISTS` (declarados una vez); la condicion proveedor/sociedad,
   los campos personalizados y los campos `DISCREPANCY_*` (BR-BPP-PURCHASE-INVOICE-HEADER-048) son solo de la
   tabla de negocio. Cada evaluacion y su traza se confirman en una transaccion propia. La regla final
-  «`APPROVE` sin condiciones» es configuracion del cliente, no codigo. Gotcha: tras un `HOLD` o un `REVIEW`
-  de la misma evaluacion un `APPROVE` posterior falla y la traza lo registra como accion fallida, sin
-  deshacer lo anterior.
+  «`APPROVE` sin condiciones» es configuracion del cliente, no codigo. Gotcha: `APPROVE` declara que un `HOLD` o un
+  `REVIEW` recogido en la misma evaluacion lo excluye: no se ejecuta y la traza lo registra como
+  excluido (`ACTION_EXCLUDED`), sea cual sea el orden e incluso si el propio `HOLD` falla; no se
+  deshace nada de lo anterior.
 - **Duplicados**: la operacion `force-duplicate` (permiso propio) fija `isDuplicateForced`
   (BR-BPP-PURCHASE-INVOICE-HEADER-042).
 
@@ -558,7 +559,7 @@ espanol. Ademas de **Guardar**, en solo lectura ofrece estos botones, cada uno v
 | **Reprocesar** / **Reprocess**               | la operacion `reprocess` (BR-BPP-PURCHASE-INVOICE-HEADER-056)               |
 | **Aceptar duplicada** / **Accept duplicate** | la operacion `force-duplicate` (BR-BPP-PURCHASE-INVOICE-HEADER-042)         |
 | **Aceptar revision** / **Accept review**     | la operacion `accept-review`, solo en `IN_REVIEW` con `DOUBTFUL_DOCUMENT`, sin `EXTRACTION_FAILED` y con proveedor asignado (BR-BPP-PURCHASE-INVOICE-HEADER-075) |
-| **Liberar retención** / **Release hold**     | la operacion `release-hold` (BR-BPP-PURCHASE-INVOICE-HEADER-054)            |
+| **Liberar retención** / **Release hold**     | la operacion `release-hold` (BR-BPP-PURCHASE-INVOICE-HEADER-089)            |
 
 La pantalla no decide el estado destino ni comprueba roles ni permisos: cada operacion la protege el
 backend y una negativa se muestra como el error traducido, con la factura como estaba. Mientras una accion

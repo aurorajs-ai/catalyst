@@ -205,7 +205,9 @@ migration.
 Both rules-engine entities SHALL offer the same comparable fields over the invoice's own columns, the
 columns of the assigned supplier in the master and `SUPPLIER_EXISTS` (`true` with a supplier, null
 without one), with the same codes, labels and value types, each read from the PERSISTED invoice
-through the evaluation's options, so a later rule sees what an earlier action wrote. Those fields
+through the evaluation's options, so a later evaluation (the business table after the
+identification table) sees what the earlier one wrote; within one evaluation every rule sees the
+invoice as it was when that evaluation started. Those fields
 SHALL be declared once and shared by both entities. The business entity SHALL additionally keep the
 condition "the supplier belongs to the legal entity of the invoice", one field per active
 custom-field definition of the header, one line field per active custom-field definition of the line,
@@ -221,8 +223,16 @@ offered as a `BOOLEAN` field with no options.
 
 #### Scenario: A later identification rule sees an earlier association
 
-- **WHEN** an identification rule associates a supplier and a later identification rule reads `SUPPLIER_EXISTS` or a supplier-master field
-- **THEN** the later rule sees the supplier the association stored
+- **WHEN** an identification rule associates a supplier and a later identification rule of the same
+  evaluation reads `SUPPLIER_EXISTS` or a supplier-master field
+- **THEN** the later rule sees the invoice as it was before the association, and the association is
+  applied after every identification rule was evaluated
+
+#### Scenario: The business table sees the association of the identification table
+
+- **WHEN** the identification table associates a supplier and the business table is evaluated next
+  in `PROCESSING`
+- **THEN** the business rules see the supplier the association stored
 
 #### Scenario: Business-only fields stay in the business table
 
