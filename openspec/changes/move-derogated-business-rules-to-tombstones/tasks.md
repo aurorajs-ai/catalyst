@@ -17,9 +17,9 @@ watches it fail before its `(green)` task writes the code.
 
 ## 3. Generator and human index
 
-- [ ] 3.1 (red) Add a test in `scripts/_catalog-runtime/` for `buildHumanIndex`: with tombstones, live rules stay in the catalog table and tombstones go to a separate «Lápidas» table (id, title, date, change, successors, link); without tombstones the output is byte-identical to the current one (HR case); see it fail
-- [ ] 3.2 (green) Adapt `buildHumanIndex` in `scripts/_catalog-runtime/build-index.ts`; verify 3.1 passes
-- [ ] 3.3 Wire `scripts/business-rules/parse-catalog.ts` to the glob constant (excluding `_tombstones.md`) and `scripts/business-rules/generate-index.ts` to parse the tombstone files and merge them after `buildIndex`; verify `pnpm br:generate` on the current catalog (no tombstone file yet) leaves `blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md` unchanged except `generatedAt`, that it succeeds in a temporary repo root with no `blueprint/*/business-rules/` (index `totalRules` 0), and that `pnpm hr:generate` leaves both HR files unchanged except the timestamp
+- [x] 3.1 (red) Add a test in `scripts/_catalog-runtime/` for `buildHumanIndex`: with tombstones, live rules stay in the catalog table and tombstones go to a separate «Lápidas» table (id, title, date, change, successors, link); without tombstones the output is byte-identical to the current one (HR case); see it fail
+- [x] 3.2 (green) Adapt `buildHumanIndex` in `scripts/_catalog-runtime/build-index.ts`; verify 3.1 passes
+- [x] 3.3 Wire `scripts/business-rules/parse-catalog.ts` to the glob constant (excluding `_tombstones.md`) and `scripts/business-rules/generate-index.ts` to parse the tombstone files and merge them after `buildIndex`; verify `pnpm br:generate` on the current catalog (no tombstone file yet) leaves `blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md` unchanged except `generatedAt`, that it succeeds in a temporary repo root with no `blueprint/*/business-rules/` (index `totalRules` 0), and that `pnpm hr:generate` leaves both HR files unchanged except the timestamp
 
 ## 4. Validation (design D5)
 

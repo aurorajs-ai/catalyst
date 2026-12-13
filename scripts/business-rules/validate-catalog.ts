@@ -17,11 +17,12 @@
  *   2 — only warnings
  */
 import { runCatalogValidation, runCatalogMain } from '../_catalog-runtime';
+import { BR_RULE_GLOBS } from './tombstones';
 
 async function main(): Promise<void> {
   const exitCode = await runCatalogValidation({
     schema: 'docs/business-rules/_schema.json',
-    globs: ['blueprint/*/business-rules/*.md'],
+    globs: BR_RULE_GLOBS,
     extraChecks: [],
   });
   process.exit(exitCode);
