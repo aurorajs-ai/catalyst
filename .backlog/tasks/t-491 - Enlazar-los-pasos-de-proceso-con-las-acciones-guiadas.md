@@ -1,10 +1,11 @@
 ---
 id: T-491
 title: Enlazar los pasos de proceso con las acciones guiadas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-12T20:02:18Z'
+updated_date: '2026-12-13T16:51:37Z'
 labels:
   - tier:complex
   - lane:frontier
