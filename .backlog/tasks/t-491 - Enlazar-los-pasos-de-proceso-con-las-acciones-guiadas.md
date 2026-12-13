@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:50:20Z'
-updated_date: '2026-12-13T20:00:08Z'
+updated_date: '2026-12-13T20:02:41Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -55,14 +55,14 @@ Files to touch:
 - [x] #5 La skill catalyst-processes-guard, los comandos /processes:* y docs/processes describen el paso como referencia a una acción
 - [x] #6 La plantilla del CLI lleva el mismo cambio, así que una app lo recibe con el upgrade, y el upgrade indica cómo migrar sus processes.yaml
 - [x] #7 Procesos y reglas de negocio de processes revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -93,6 +93,8 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/850
 - **Fuente:** PR #850
 
 Archivo del cambio: PR https://github.com/aurorajs-ai/catalyst/pull/851 (openspec/changes/archive/2026-12-13-link-process-steps-to-actions, spec bc-process-catalog sincronizada). /business-rules:promote: sin cambios.
+
+#8: documentación técnica actualizada con catalyst-docs-from-spec (modo A, cambio archivado): PR https://github.com/aurorajs-ai/docs/pull/40 (7 páginas EN + 7 ES; pnpm build y pnpm check:links pasan).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
