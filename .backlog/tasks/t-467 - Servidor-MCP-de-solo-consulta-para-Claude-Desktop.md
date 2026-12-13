@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: In Progress
+status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-12T08:58:10Z'
+updated_date: '2026-12-13T09:06:04Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -83,6 +83,14 @@ Verificación 8.5 (2026-12-12): 962 unitarios backend, 111 e2e (o-auth, mcp, aut
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-12-03T11:33:14Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-467/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-12-13T09:06:04Z
 
 ---
 
