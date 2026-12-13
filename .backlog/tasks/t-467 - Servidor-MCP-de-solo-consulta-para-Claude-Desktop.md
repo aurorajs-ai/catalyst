@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: Blocked
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-13T09:06:04Z'
+updated_date: '2026-12-13T22:59:52Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -44,7 +44,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un conector personalizado de Claude Desktop conecta a /mcp con solo la URL (CIMD), sin client_id ni secret manuales
+- [x] #1 Un conector personalizado de Claude Desktop conecta a /mcp con solo la URL (CIMD), sin client_id ni secret manuales
 - [x] #2 /mcp responde 401 con puntero a metadatos RFC 9728, y Aurora publica metadatos de servidor de autorización con offline_access y client_id_metadata_document_supported
 - [x] #3 /mcp rechaza tokens cuyo aud no es la URL del MCP
 - [x] #4 list_resources, describe_resource y query_resource solo exponen módulos declarados en el YAML y respetan permisos y tenant de la cuenta
@@ -77,6 +77,8 @@ Criterio #4 (2026-12-12): `create-mcp-server.spec.ts` (solo módulos declarados 
 Criterio #1 pendiente: la ida y vuelta CIMD está probada en e2e con un documento CIMD simulado, pero falta la conexión real desde Claude Desktop contra un despliegue https.
 
 Verificación 8.5 (2026-12-12): 962 unitarios backend, 111 e2e (o-auth, mcp, authentication), 5424 cli:test, 45 login-form, 532 test:packager, br:validate 0 avisos, processes:validate OK, tsc OK. hr:lint-barrels falla solo en 38 componentes de lista generados que la rama no toca (HR-BARRELS-005, previo). judgment-day APPROVED (2 rondas + re-juicio de la corrección de `resource`), /code-review high: 1 hallazgo importante corregido (CIMD exige `resource`), 1 cita @rule añadida, resto INFO.
+
+Criterio #1 (2026-12-13): conexión real desde claude.ai. Backend del worktree tras un túnel cloudflared (`MCP_RESOURCE_URL=https://<túnel>.trycloudflare.com/mcp`, `OAUTH_CIMD_ALLOWED_HOSTS=claude.ai`). Primer intento: 400 y log `Rejected unregistered CIMD client_id "https://claude.ai/oauth/mcp-oauth-client-metadata"` (flujo previsto en design D5). Documento CIMD de Claude: `redirect_uris = ["https://claude.ai/api/mcp/auth_callback"]`, `token_endpoint_auth_method = none`. Alta manual de aplicación (NONE) + cliente AUTHORIZATION_CODE + pivote; segundo intento: inicio de sesión en el frontend local, token emitido con `audience = <túnel>/mcp` (fila en o_auth_access_token) y Claude ejecutó describe_resource y query_resource sobre fixture/stateful-item (0 filas, tabla vacía en local). Sin client_id ni secret manuales en el conector. URL CIMD real de Claude: `https://claude.ai/oauth/mcp-oauth-client-metadata`.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
