@@ -2,8 +2,8 @@ processes:
   - id: configure-tax
     goal: Una persona administradora añade un impuesto al catálogo fiscal, con su grupo y las posiciones fiscales para las que es elegible.
     steps:
-      - { screen: fiscal.tax-group, optional: true }
-      - { screen: fiscal.position, optional: true }
-      - { screen: fiscal.tax }
+      - { action: create-tax-group, optional: true }
+      - { action: create-fiscal-position, optional: true }
+      - { action: create-tax }
     rules: []
     status: active

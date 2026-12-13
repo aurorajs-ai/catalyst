@@ -2,8 +2,8 @@ processes:
   - id: register-application
     goal: Una aplicación queda registrada con su cliente para que pueda iniciar sesión o pedir tokens a través de OAuth.
     steps:
-      - { screen: o-auth.application }
-      - { screen: o-auth.client }
+      - { action: create-oauth-application }
+      - { action: create-oauth-client }
     rules:
       - BR-OAUTH-APPLICATION-002
       - BR-OAUTH-APPLICATION-003
