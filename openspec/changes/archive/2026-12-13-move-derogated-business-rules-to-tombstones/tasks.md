@@ -69,7 +69,7 @@ watches it fail before its `(green)` task writes the code.
 ## 11. Catalog reviews (AC #7, AC #8)
 
 - [x] 11.1 Run `/processes:check` and `/business-rules:check` over the branch diff; record in T-490 AC #7 the outcome `sin cambios | actualizados <ids>`
-- [ ] 11.2 Review the technical documentation with the `catalyst-docs-from-spec` skill over T-490 and the diff; record in T-490 AC #8 the outcome `sin cambios | actualizada <PR de docs>`
+- [x] 11.2 Review the technical documentation with the `catalyst-docs-from-spec` skill over T-490 and the diff; record in T-490 AC #8 the outcome `sin cambios | actualizada <PR de docs>`
 
 ## 12. Verification
 
