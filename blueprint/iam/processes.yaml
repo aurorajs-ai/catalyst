@@ -2,9 +2,9 @@ processes:
   - id: grant-access
     goal: Un administrador da acceso a una persona para que entre en la aplicación y solo vea lo que sus roles le permiten.
     steps:
-      - { screen: iam.role, optional: true }
-      - { screen: iam.tenant, optional: true }
-      - { screen: iam.account }
+      - { action: create-role, optional: true }
+      - { action: create-tenant, optional: true }
+      - { action: create-account }
     rules:
       - BR-IAM-ROLE-004
       - BR-IAM-ACCOUNT-007

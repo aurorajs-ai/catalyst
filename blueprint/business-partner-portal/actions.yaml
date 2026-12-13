@@ -36,3 +36,8 @@
   route: /business-partner-portal/extraction-template-field
   kind: create
   label: { es: Añadir un campo a la plantilla, en: Add a field to the template }
+
+- id: open-extraction-fields
+  route: /business-partner-portal/extraction-field
+  kind: open
+  label: { es: Abrir el diccionario de extracción, en: Open the extraction dictionary }

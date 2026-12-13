@@ -420,7 +420,7 @@ export const navigationData = () => ({
 
   describe('process markers', () => {
     const processEntry = (id: string, status: string): string =>
-      `  - id: ${id}\n    goal: Goal of ${id}\n    steps:\n      - screen: alpha.widget\n    rules: []\n    status: ${status}\n`;
+      `  - id: ${id}\n    goal: Goal of ${id}\n    steps:\n      - action: open-widgets\n    rules: []\n    status: ${status}\n`;
     const catalog = (...entries: string[]): string => `processes:\n${entries.join('')}`;
     const withMarkers = (...ids: string[]): string =>
       chapter(

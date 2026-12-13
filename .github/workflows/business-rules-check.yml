@@ -67,7 +67,7 @@ jobs:
       - name: Validate catalog (frontmatter, IDs, metadata)
         run: pnpm br:validate
 
-      - name: Validate process catalogs (schema, screens, rules)
+      - name: Validate process catalogs (schema, actions, rules)
         run: pnpm processes:validate
 
       - name: Compile the manual (marker coverage per language)

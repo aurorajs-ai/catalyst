@@ -1,7 +1,7 @@
 # Process catalog
 
 > Current-state catalog of the business processes of each bounded context: the business ends
-> it reaches and the screens that lead to each one, as identifiers. Complementary to the manual (narrative) and to the business rules
+> it reaches and the guided actions that lead to each one, as identifiers. Complementary to the manual (narrative) and to the business rules
 > (laws).
 
 ## Where each piece lives
@@ -17,7 +17,7 @@
 
 | Command | Function |
 | --- | --- |
-| `pnpm processes:validate` | Validates every catalog (schema, ids, screens, rule references). |
+| `pnpm processes:validate` | Validates every catalog (schema, ids, actions, rule references). |
 | `pnpm manual:compile` | Checks the manual marker of every `active` process. |
 | `/processes:check [args]` | Judges whether a branch, pull request or working tree changes a process. |
 | `/processes:document <bc>` | Drafts the catalog of a bounded context and migrates its `CONTEXT.md`. |
