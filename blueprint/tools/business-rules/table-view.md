@@ -198,52 +198,6 @@ Una cuenta edita y elimina solo las vistas que posee, y quien tenga `iam.sudo` a
 
 ---
 
-## BR-TOOLS-TABLE-VIEW-004 — Hay una sola vista predeterminada personal por cuenta y tabla, y solo guarda columnas
-
-| Campo      | Valor                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| Estado     | `derogated`                                                                                    |
-| Severidad  | `blocking`                                                                                     |
-| Origen     | `openspec/changes/archive/2026-12-01-add-server-side-table-views/proposal.md`                  |
-
-### Enunciado
-
-Guardar las columnas por defecto de un `tableId` crea o reemplaza la única vista predeterminada personal de la cuenta para ese `tableId`, escribiendo solo su disposición de columnas; dos guardados concurrentes no producen dos vistas predeterminadas porque el id se deriva de forma determinista de la cuenta y el `tableId`. La vista predeterminada nunca se comparte y ninguna otra operación convierte una vista en predeterminada ni una predeterminada en normal.
-
-### Casos exhaustivos
-
-| #  | Escenario                                                                                          | Resultado                                                          |
-| -- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 1  | Primer guardado de columnas de `iam.tag.list`                                                      | Una vista personal, sin tenant, `isDefault = true`, nombre `default`, con esas columnas |
-| 2  | Segundo guardado de la misma cuenta y `tableId`                                                    | La misma vista (mismo id) con las columnas nuevas; no hay segunda predeterminada |
-| 3  | El `filter` o `sort` ya presentes en la fila                                                       | Se conservan; solo se reemplazan las columnas                      |
-| 4  | Dos guardados concurrentes de la misma cuenta y `tableId`                                          | Exactamente una fila: el id determinista y el `INSERT ... ON CONFLICT (id) DO UPDATE` los hacen converger |
-| 5  | Otra cuenta, o otro `tableId`                                                                      | Id distinto: una predeterminada por cuenta y tabla                 |
-| 6  | El propietario intenta compartir su vista predeterminada                                           | `400` (`toolsTableViewDefaultNotShareable`)                        |
-| 7  | Crear o editar con `isDefault` en el payload                                                       | Ignorado: `create-own` escribe `isDefault: false` y `update-own` no lee el campo |
-| 8  | Guardar sin el permiso de lectura del `tableId`                                                    | `403`; no se escribe                                               |
-| 9  | `columns` que no es una disposición de columnas válida                                             | `400` (se valida como la parte `columns` de un estado de vista)    |
-
-### Implementa
-
-- `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.ts:90` — la predeterminada no puede compartirse.
-- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.ts:53` — `isDefault: false` en toda creación normal.
-
-### Tests
-
-- `backend/src/@app/tools/table-view/application/update-own/tools-update-own-table-view.handler.spec.ts` — `'never turns the default view into a shared one'`, `'ignores a tableId, owner or default flag in the payload'`.
-- `backend/src/@app/tools/table-view/application/create-own/tools-create-own-table-view.handler.spec.ts` — `'takes the owner from the token whatever the payload says and never writes isDefault'`.
-
-### Reglas relacionadas
-
-- **BR-TOOLS-TABLE-VIEW-002** — la predeterminada queda fuera de lo compartible.
-- **BR-TOOLS-TABLE-VIEW-005** — al borrar la cuenta, su predeterminada se borra con sus vistas personales.
-
----
-
-### Derogación
-
-Derogada el 2026-12-02 a partir del cambio archivado `openspec/changes/archive/2026-12-02-add-table-views-manager/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-TOOLS-TABLE-VIEW-005 — Al eliminar una cuenta se borran sus vistas personales y sus vistas compartidas quedan sin propietario
 
 | Campo      | Valor                                                                                          |

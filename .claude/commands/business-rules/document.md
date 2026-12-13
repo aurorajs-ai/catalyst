@@ -57,7 +57,7 @@ Use this when:
 
 4. **Draft each rule** following the canonical template in
    `.claude/skills/catalyst-business-rules-guard/references/format.md`:
-   - ID: `BR-<BC-CORTO>-<AGG-CORTO>-<NNN>` (next sequential per aggregate; never reuse a derogated identifier).
+   - ID: `BR-<BC-CORTO>-<AGG-CORTO>-<NNN>` (next sequential per aggregate, counting the ids in `blueprint/<bc>/business-rules/_tombstones.md`; never reuse a derogated identifier).
    - Title in Spanish, short and specific.
    - Metadata table (Tipo, Estado, Severidad, Origen). New retro-documented rules: `Estado: active`, `Origen: retro-documentada desde código existente`.
    - Enunciado in Spanish.

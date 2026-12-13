@@ -12,6 +12,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fastGlob from 'fast-glob';
 import { findRepoRoot } from './parse-catalog';
 import type { CatalogIndex } from './types';
@@ -19,7 +20,7 @@ import type { CatalogIndex } from './types';
 const CITATION_PATTERN = /@rule\s+(BR-[A-Z0-9-]+)/g;
 const STALE_AGE_DAYS = 30;
 
-interface Citation {
+export interface Citation {
   ruleId: string;
   filePath: string;
   line: number;
@@ -56,6 +57,23 @@ async function findCitations(repoRoot: string): Promise<Citation[]> {
   return citations;
 }
 
+/**
+ * A citation is resolved when its id is in `byId`, which holds tombstones too:
+ * code that still cites a derogated rule is not an orphan.
+ */
+export function classifyCitations(
+  citations: Citation[],
+  index: CatalogIndex,
+): { orphans: Citation[]; cited: Set<string> } {
+  const orphans: Citation[] = [];
+  const cited = new Set<string>();
+  for (const c of citations) {
+    if (!index.byId[c.ruleId]) orphans.push(c);
+    else cited.add(c.ruleId);
+  }
+  return { orphans, cited };
+}
+
 function loadIndex(repoRoot: string): CatalogIndex | null {
   const path = resolve(repoRoot, 'blueprint/business-rules-index.json');
   if (!existsSync(path)) return null;
@@ -79,12 +97,7 @@ async function main(): Promise<void> {
   }
 
   const citations = await findCitations(repoRoot);
-  const orphans: Citation[] = [];
-  const cited = new Set<string>();
-  for (const c of citations) {
-    if (!index.byId[c.ruleId]) orphans.push(c);
-    else cited.add(c.ruleId);
-  }
+  const { orphans, cited } = classifyCitations(citations, index);
 
   const zombies: Array<{ ruleId: string; ageDays: number }> = [];
   for (const rule of Object.values(index.byId)) {
@@ -119,8 +132,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error('✗ validate-citations falló:');
-  console.error(err.message ?? err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('✗ validate-citations falló:');
+    console.error(err.message ?? err);
+    process.exit(1);
+  });
+}

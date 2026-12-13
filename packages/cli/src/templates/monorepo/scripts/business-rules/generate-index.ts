@@ -20,6 +20,7 @@ import {
   TOTAL_FILES_MODE,
 } from '../_catalog-runtime';
 import type { ReadFieldsResult } from '../_catalog-runtime';
+import { loadTombstoneFiles, mergeTombstones } from './tombstones';
 import type { FileFrontmatter } from './types';
 
 /**
@@ -54,13 +55,14 @@ function ensureDir(filePath: string): void {
 async function main(): Promise<void> {
   const repoRoot = findRepoRoot();
   const parsed = await parseCatalog({ repoRoot });
-  const index = buildIndex<FileFrontmatter>({
+  const aggregateIndex = buildIndex<FileFrontmatter>({
     parsed,
     readFields: brReadFields,
     // BR has no scope-based portability filter: every parsed file participates.
     isFileInstalled: () => true,
     totalFilesMode: TOTAL_FILES_MODE.ALL_PARSED,
   });
+  const index = mergeTombstones(aggregateIndex, await loadTombstoneFiles(repoRoot));
 
   const indexJsonPath = resolve(repoRoot, 'blueprint/business-rules-index.json');
   ensureDir(indexJsonPath);

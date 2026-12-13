@@ -67,6 +67,7 @@ export type {
   ParsedRule,
   ParsedFile,
   IndexedRule,
+  RuleTombstone,
   CatalogPathEntry,
   CatalogIndex,
   SkillTrigger,

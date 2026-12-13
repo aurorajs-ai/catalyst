@@ -202,7 +202,11 @@ export function buildHumanIndex(index: CatalogIndex, opts: HumanIndexOptions): s
   lines.push('| ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |');
   lines.push('| -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |');
   const sorted = Object.values(index.byId).sort((a, b) => a.id.localeCompare(b.id));
-  for (const rule of sorted) {
+  const liveRules = sorted.filter((rule) => !rule.tombstone);
+  const tombstones = sorted.flatMap((rule) =>
+    rule.tombstone ? [{ rule, tombstone: rule.tombstone }] : [],
+  );
+  for (const rule of liveRules) {
     const boundedContexts = rule.bounded_contexts.join(', ');
     const aggregates = rule.aggregates.map((aggregate) => aggregate.split('/').pop()).join(', ');
     lines.push(
@@ -210,5 +214,19 @@ export function buildHumanIndex(index: CatalogIndex, opts: HumanIndexOptions): s
     );
   }
   lines.push('');
+  if (tombstones.length > 0) {
+    lines.push('## Lápidas');
+    lines.push('');
+    lines.push('| ID | Título | Derogada | Cambio | Sucesoras | Archivo |');
+    lines.push('| -- | ------ | -------- | ------ | --------- | ------- |');
+    for (const { rule, tombstone } of tombstones) {
+      const { derogatedOn, change, successors } = tombstone;
+      const title = rule.title.replace(/\|/g, '\\|');
+      lines.push(
+        `| \`${rule.id}\` | ${title} | ${derogatedOn} | \`${change}\` | ${successors.join(', ') || '—'} | [link](../../${rule.filePath}) |`,
+      );
+    }
+    lines.push('');
+  }
   return lines.join('\n');
 }

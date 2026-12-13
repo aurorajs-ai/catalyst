@@ -36,8 +36,8 @@ Ejemplos:
 - `<BOUNDED-CONTEXT>` y `<AGGREGATE>` pueden ser el nombre completo o una abreviatura coherente. Lo
   importante: estables y únicos dentro del proyecto.
 - `<NNN>` es un número secuencial, zero-padded a 3 dígitos, único dentro del agregado.
-- **No se reutilizan IDs**. Cuando una regla se deroga, su ID queda permanentemente asignado a la
-  entrada derogada. Las reglas siguientes usan IDs nuevos.
+- **No se reutilizan IDs**. Cuando una regla se deroga, su ID queda permanentemente asignado a su
+  lápida (ver «Lápidas de reglas derogadas»). Las reglas siguientes usan IDs nuevos.
 
 ---
 
@@ -130,7 +130,7 @@ Cada regla sigue este orden estricto:
 
 | Campo      | Valor                                                                  |
 | ---------- | ---------------------------------------------------------------------- |
-| Estado     | `active` \| `derogated` \| `proposed`                                  |
+| Estado     | `active` \| `proposed`                                                 |
 | Severidad  | `blocking` \| `informational`                                          |
 | Origen     | retro-documentada \| openspec/changes/archive/<archive-name>/spec.md   |
 | Trigger en | <agregado origen, opcional, en formato bc/aggregate>                   |
@@ -179,13 +179,52 @@ efecto
 
 - **BR-XXX-YYY-NNN** — <relación>
 
-### Derogación
-<!-- SOLO si Estado: derogated. Añadida por /business-rules:promote o a mano. -->
-
-Derogada el <YYYY-MM-DD> a partir del cambio archivado
-`openspec/changes/archive/<name>/`. Reemplazada por **BR-NEW-NNN**.
-Razón breve: <motivo>.
 ```
+
+La sección de una regla derogada no se queda en el archivo del agregado: se mueve a su lápida.
+
+---
+
+## Lápidas de reglas derogadas
+
+Una regla derogada **sale del archivo del agregado** y queda como una fila de
+
+```
+blueprint/<bounded-context>/business-rules/_tombstones.md
+```
+
+- Un archivo por bounded context: `<bc>` es el directorio del archivo donde vivía la regla (una regla
+  con dos BCs en el frontmatter va a la lápida del BC de su archivo).
+- Sin frontmatter. Una cabecera corta y una tabla; el guion bajo inicial lo distingue de un agregado.
+- El texto completo de la regla no se conserva en el catálogo: se recupera con
+  `git log -S "## <ID> —" -- blueprint/<bc>/business-rules/` y en el cambio que la derogó.
+
+```markdown
+# Lápidas de hub
+
+> Reglas derogadas de este bounded context. Su identificador no se reutiliza. El texto completo está en
+> el historial de git y en el cambio que la derogó.
+
+| ID | Título | Derogada | Cambio | Sucesoras |
+| --- | --- | --- | --- | --- |
+| BR-HUB-APP-009 | <título de la regla> | 2026-06-12 | `b3655edbb` | BR-HUB-APP-014 |
+```
+
+| Columna     | Contenido                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `ID`        | El ID de la regla. Queda reservado para siempre.                                               |
+| `Título`    | El título del heading.                                                                         |
+| `Derogada`  | Fecha ISO `YYYY-MM-DD`.                                                                        |
+| `Cambio`    | Dónde viven el texto y el motivo: `openspec/changes/archive/<nombre>/`, `T-<n>` (tarea del Backlog) o un commit entre backticks `` `<sha>` ``. |
+| `Sucesoras` | IDs separados por coma de las reglas que la reemplazan, o `—` si se retiró sin sustituta.      |
+
+Un carácter barra vertical dentro del título se escribe `\|`.
+
+`br:generate` indexa cada fila en `byId` con `state: derogated` y un objeto `tombstone`; `br:check <ID>`
+y `br:validate:citations` la resuelven. `br:validate` falla si una sección de un archivo de agregado
+toma un ID de lápida, si una regla del archivo está en `Estado: derogated`, o si una fila está mal
+formada. Un proyecto con reglas derogadas dentro de sus archivos las mueve una sola vez con
+`npx tsx scripts/business-rules/migrate-tombstones.ts`.
 
 ---
 
@@ -254,7 +293,6 @@ Plantilla cross-BC (apuntador desde otro bounded context):
     `[ASUNCIÓN]` no resueltos.
   - `### Tests`: cuando hay tests linkeables.
   - `### Reglas relacionadas`: cuando hay reglas con relación semántica.
-  - `### Derogación`: cuando `Estado: derogated`.
 
 ---
 
@@ -267,7 +305,7 @@ Cada regla declara dos dimensiones en su tabla de metadatos:
 | Valor       | Significado                                                             |
 | ----------- | ----------------------------------------------------------------------- |
 | `active`    | Implementada y vigente.                                                 |
-| `derogated` | Reemplazada o retirada. Su ID queda permanentemente tomado.             |
+| `derogated` | Reemplazada o retirada. Solo existe como lápida; su ID queda tomado.    |
 | `proposed`  | Documentada pero aún no implementada. Excepción al post-implementation. |
 
 ### Severidad
