@@ -35,9 +35,9 @@ watches it fail before its `(green)` task writes the code.
 
 ## 6. Promote (design D6)
 
-- [ ] 6.1 (red) Add `scripts/business-rules/promote.test.ts` over fixture files: `deroga` removes the section (including a rule at the end of the file, no dangling `---`, and a rule followed by a non-rule `## ` pointer section that must survive) and appends the row to `_tombstones.md`, creating the file with its header when absent, with today's date, the archive path and `—`; an id that is already a tombstone changes nothing and is reported; the next id of a prefix whose highest id is a tombstone skips it; see them fail
-- [ ] 6.2 (green) Implement the remove/append functions in `scripts/business-rules/tombstones.ts`, use them from `scripts/business-rules/promote.ts`, and run `main()` only as the entry point; verify 6.1 passes and `npx tsx scripts/business-rules/promote.ts <archive> --dry-run` still reports as before
-- [ ] 6.3 Update `.claude/commands/business-rules/promote.md`: the `deroga` step writes the tombstone, and the continuation (5.b) fills `Sucesoras` with the confirmed successor id; verify by reading it against D6
+- [x] 6.1 (red) Add `scripts/business-rules/promote.test.ts` over fixture files: `deroga` removes the section (including a rule at the end of the file, no dangling `---`, and a rule followed by a non-rule `## ` pointer section that must survive) and appends the row to `_tombstones.md`, creating the file with its header when absent, with today's date, the archive path and `—`; an id that is already a tombstone changes nothing and is reported; the next id of a prefix whose highest id is a tombstone skips it; see them fail
+- [x] 6.2 (green) Implement the remove/append functions in `scripts/business-rules/tombstones.ts`, use them from `scripts/business-rules/promote.ts`, and run `main()` only as the entry point; verify 6.1 passes and `npx tsx scripts/business-rules/promote.ts <archive> --dry-run` still reports as before
+- [x] 6.3 Update `.claude/commands/business-rules/promote.md`: the `deroga` step writes the tombstone, and the continuation (5.b) fills `Sucesoras` with the confirmed successor id; verify by reading it against D6
 
 ## 7. Migration script (design D7)
 

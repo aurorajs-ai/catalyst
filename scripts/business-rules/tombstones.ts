@@ -251,3 +251,72 @@ export function checkTombstones(parsed: ParsedFile[], repoRoot: string): Issue[]
   }
   return issues;
 }
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Removes the `## <id> — …` section from an aggregate file: from its heading
+ * to the next `## ` heading (the boundary the parser uses) or the end of the
+ * file. A rule at the end of the file also drops the `---` separator that
+ * preceded it. Returns null when the id has no section in the file.
+ */
+export function removeRuleSection(content: string, ruleId: string): string | null {
+  const heading = new RegExp(`^##\\s+${escapeRegex(ruleId)}\\s+—[^\\n]*$`, 'm').exec(content);
+  if (!heading) return null;
+  const start = heading.index;
+  const afterHeading = start + heading[0].length;
+  const next = /^##\s/m.exec(content.slice(afterHeading));
+  const end = next ? afterHeading + next.index : content.length;
+  const before = content.slice(0, start);
+  if (end === content.length) return before.replace(/\n\n---\n*$/, '\n');
+  return before + content.slice(end);
+}
+
+function formatChange(change: string): string {
+  return COMMIT_CHANGE.test(change) ? `\`${change}\`` : change;
+}
+
+export function formatTombstoneRow(row: TombstoneRow): string {
+  const title = row.title.replace(/\|/g, '\\|');
+  const successors = row.successors.join(', ') || NO_SUCCESSORS;
+  return `| ${row.id} | ${title} | ${row.derogatedOn} | ${formatChange(row.change)} | ${successors} |`;
+}
+
+function tombstoneHeader(boundedContext: string): string {
+  return [
+    `# Lápidas de ${boundedContext}`,
+    '',
+    '> Reglas derogadas de este bounded context. Su identificador no se reutiliza. El texto completo está en',
+    '> el historial de git y en el cambio que la derogó.',
+    '',
+    '| ID | Título | Derogada | Cambio | Sucesoras |',
+    '| --- | --- | --- | --- | --- |',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Returns the tombstone file content with the rows added after the last table
+ * row; `existing` is null when the file does not exist yet, and the header is
+ * written first.
+ */
+export function appendTombstoneRows(
+  existing: string | null,
+  boundedContext: string,
+  rows: TombstoneRow[],
+): string {
+  const base = existing ?? tombstoneHeader(boundedContext);
+  const lines = base.split('\n');
+  let lastTableLine = -1;
+  lines.forEach((line, i) => {
+    if (line.trim().startsWith('|')) lastTableLine = i;
+  });
+  const formatted = rows.map(formatTombstoneRow);
+  if (lastTableLine === -1) {
+    return `${base.trimEnd()}\n\n${formatted.join('\n')}\n`;
+  }
+  lines.splice(lastTableLine + 1, 0, ...formatted);
+  return lines.join('\n');
+}
