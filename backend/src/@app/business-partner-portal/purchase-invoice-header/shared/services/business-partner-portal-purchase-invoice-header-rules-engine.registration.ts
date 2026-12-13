@@ -98,6 +98,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     private readonly dictionaryFields: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService,
   ) {}
 
+  /** @rule BR-BPP-PURCHASE-INVOICE-HEADER-087 */
   async onApplicationBootstrap(): Promise<void> {
     // Read once, here: the registration cannot be repeated in the process.
     const definitions: DictionaryDefinitions = {
