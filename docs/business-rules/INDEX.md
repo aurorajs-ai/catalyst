@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-13T09:51:10.123Z`
-- Reglas totales: **370**
-  - Activas: 245
+- Generado: `2026-12-13T16:17:52.969Z`
+- Reglas totales: **371**
+  - Activas: 246
   - Derogadas: 125
   - Propuestas: 0
 - Archivos: 43
@@ -96,6 +96,7 @@
 | `BR-BPP-PURCHASE-INVOICE-HEADER-084` | Extiende -018: el importe de cada línea de la revisión lo calcula el servidor desde cantidad, precio unitario y un único descuento (porcentaje o importe); una línea guardada que no cambia conserva sus importes y una petición con los dos descuentos, o con ninguno, se rechaza con 400 | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-24 | [link](../../blueprint/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-085` | Extiende -011, -018, -074 y -084: la revisión (previsualización y guardado) calcula los valores de línea a 4 decimales y la cuota de línea a 4 decimales; la base de cada fila del desglose es la suma sin redondear de sus líneas redondeada una vez a céntimos, su cuota automática es esa suma × porcentaje / 100 redondeada a céntimos, el subtotal es la suma de los grupos por tipo cada uno redondeado una vez y el total es el subtotal más las cuotas del desglose con su signo | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-24 | [link](../../blueprint/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-PURCHASE-INVOICE-HEADER-086` | Sustituye a -081 y extiende -080 y -083: la revisión de la duda del paso 2 puede proponer quitar filas del desglose que no son un impuesto (`removedTaxBreakdowns`) y el código las borra, en la base y en `extractedData.taxBreakdowns`, solo si sin ellas las filas restantes cuadran con el subtotal y el total dentro de la tolerancia, todo o nada; el prompt pasa a `step-two-v8` | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-24 | [link](../../blueprint/business-partner-portal/business-rules/purchase-invoice-header.md) |
+| `BR-BPP-PURCHASE-INVOICE-HEADER-087` | La tabla de negocio publica un campo por cada campo personalizado activo de cabecera (`CF_<clave>`) y de línea (`LINE_CF_<clave>`) y un campo `DISCREPANCY_*` por cada campo del diccionario; el vocabulario se fija al arrancar | business-partner-portal | purchase-invoice-header, business-partner | `active` | `blocking` | 2026-11-24 | [link](../../blueprint/business-partner-portal/business-rules/purchase-invoice-header.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-12-03 | [link](../../blueprint/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-12-03 | [link](../../blueprint/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-12-03 | [link](../../blueprint/business-partner-portal/business-rules/supplier-document.md) |
