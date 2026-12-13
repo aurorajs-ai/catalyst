@@ -68,13 +68,13 @@ watches it fail before its `(green)` task writes the code.
 
 ## 11. Catalog reviews (AC #7, AC #8)
 
-- [ ] 11.1 Run `/processes:check` and `/business-rules:check` over the branch diff; record in T-490 AC #7 the outcome `sin cambios | actualizados <ids>`
+- [x] 11.1 Run `/processes:check` and `/business-rules:check` over the branch diff; record in T-490 AC #7 the outcome `sin cambios | actualizados <ids>`
 - [ ] 11.2 Review the technical documentation with the `catalyst-docs-from-spec` skill over T-490 and the diff; record in T-490 AC #8 the outcome `sin cambios | actualizada <PR de docs>`
 
 ## 12. Verification
 
-- [ ] 12.1 Full suites: `pnpm test:catalog`, `pnpm test:hooks`, `pnpm test:processes`, `pnpm test:packager`, `pnpm br:generate && pnpm br:validate`, `pnpm hr:generate && pnpm hr:validate` (HR files unchanged except the timestamp); Prettier and the barrels lint on the diff
-- [ ] 12.2 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-rules-catalog/spec.md` and `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence; partial or missing items go back to implementation before 12.3
+- [x] 12.1 Full suites: `pnpm test:catalog`, `pnpm test:hooks`, `pnpm test:processes`, `pnpm test:packager`, `pnpm br:generate && pnpm br:validate`, `pnpm hr:generate && pnpm hr:validate` (HR files unchanged except the timestamp); Prettier and the barrels lint on the diff
+- [x] 12.2 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-rules-catalog/spec.md` and `specs/scaffold-harness-runtime/spec.md` and classifies each as implemented, partial or missing with evidence (file:line and the covering test); checked boxes are not evidence; partial or missing items go back to implementation before 12.3
 - [ ] 12.3 FINAL verification — in FRESH context, not by the implementer: `judgment-day` with two blind judges, orchestrator-verified findings, fixes, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`; each new test is judged on whether it would fail if the logic it covers broke
 
 ## Workflow follow-up
