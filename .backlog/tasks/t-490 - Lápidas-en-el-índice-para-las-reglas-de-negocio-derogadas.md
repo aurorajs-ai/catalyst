@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-12T19:28:18Z'
-updated_date: '2026-12-13T13:55:57Z'
+updated_date: '2026-12-13T13:59:01Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -50,7 +50,7 @@ Files to touch:
 - [x] #5 format.md y la skill catalyst-business-rules-guard describen la lápida como la convención vigente
 - [x] #6 La plantilla del CLI lleva el mismo cambio, así que una app lo recibe con el upgrade
 - [x] #7 Procesos y reglas de negocio de business-rules revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -91,6 +91,8 @@ PR #847 abierta contra main: https://github.com/aurorajs-ai/catalyst/pull/847
 
 Archivado: openspec/changes/archive/2026-12-13-move-derogated-business-rules-to-tombstones; specs sincronizadas (nueva business-rules-catalog, scaffold-harness-runtime modificada). PR del archivado: https://github.com/aurorajs-ai/catalyst/pull/848
 /business-rules:promote: sin cambios (la propuesta no declara acciones sobre reglas).
+
+AC8: actualizada — PR de docs https://github.com/aurorajs-ai/docs/pull/39 (catalyst-docs-from-spec, modo A). 8 páginas EN/ES: maintain-business-rules, install-and-upgrade-packages, business-rule-anatomy, business-rules-architecture. pnpm build y check:links en verde.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
