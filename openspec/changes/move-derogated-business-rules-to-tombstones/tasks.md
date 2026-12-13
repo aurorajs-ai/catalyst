@@ -6,7 +6,7 @@ watches it fail before its `(green)` task writes the code.
 
 ## 1. Test runner
 
-- [ ] 1.1 Extend the root `package.json` `test:catalog` script with `"scripts/business-rules/**/*.test.ts"`; verify `pnpm test:catalog` still passes (no BR test exists yet, the glob matches nothing and the run stays green)
+- [x] 1.1 Extend the root `package.json` `test:catalog` script with `"scripts/business-rules/**/*.test.ts"`; verify `pnpm test:catalog` still passes (no BR test exists yet, the glob matches nothing and the run stays green)
 
 ## 2. Tombstone module: parse and index (design D1, D3, D4)
 
