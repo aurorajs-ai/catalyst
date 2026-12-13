@@ -55,11 +55,11 @@ watches it fail before its `(green)` task writes the code.
 
 ## 9. Documentation and skill (AC #5)
 
-- [ ] 9.1 `.claude/skills/catalyst-business-rules-guard/references/format.md`: replace the `### Derogación` template with a «Lápidas» section (file, columns, three `Cambio` forms, `\|` escaping, how to recover the full text with `git log -S "## <ID> —"`); drop `derogated` from the per-rule `Estado` values of an aggregate file
-- [ ] 9.2 `references/workflow.md`: Workflow A step 5.a (`deroga` writes the tombstone; 5.b fills successors) and C.2 (manual derogation = remove the section + add the row); `references/audit.md` if its counters text changes
-- [ ] 9.3 `.claude/skills/catalyst-business-rules-guard/SKILL.md`: the tombstone as an inviolable convention (derogated rules live only in `_tombstones.md`; ids never reused)
-- [ ] 9.4 `.claude/commands/business-rules/{document,audit}.md` where they describe derogated rules; `docs/business-rules/README.md` (orientation line in the file table only — HR-DOCS-001), `ARCHITECTURE.md` (generator, validator, promote flow, index shape) and `MIGRATION.md` (run `migrate-tombstones.ts` once after upgrading); verify `pnpm br:validate` and a grep for `### Derogación` in skill/commands/docs leave only historical mentions
-- [ ] 9.5 Run the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`) after the SKILL.md edit; verify `.claude/skills/REGISTRY.md` is consistent
+- [x] 9.1 `.claude/skills/catalyst-business-rules-guard/references/format.md`: replace the `### Derogación` template with a «Lápidas» section (file, columns, three `Cambio` forms, `\|` escaping, how to recover the full text with `git log -S "## <ID> —"`); drop `derogated` from the per-rule `Estado` values of an aggregate file
+- [x] 9.2 `references/workflow.md`: Workflow A step 5.a (`deroga` writes the tombstone; 5.b fills successors) and C.2 (manual derogation = remove the section + add the row); `references/audit.md` if its counters text changes
+- [x] 9.3 `.claude/skills/catalyst-business-rules-guard/SKILL.md`: the tombstone as an inviolable convention (derogated rules live only in `_tombstones.md`; ids never reused)
+- [x] 9.4 `.claude/commands/business-rules/{document,audit}.md` where they describe derogated rules; `docs/business-rules/README.md` (orientation line in the file table only — HR-DOCS-001), `ARCHITECTURE.md` (generator, validator, promote flow, index shape) and `MIGRATION.md` (run `migrate-tombstones.ts` once after upgrading); verify `pnpm br:validate` and a grep for `### Derogación` in skill/commands/docs leave only historical mentions
+- [x] 9.5 Run the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`) after the SKILL.md edit; verify `.claude/skills/REGISTRY.md` is consistent
 
 ## 10. CLI template (AC #6)
 

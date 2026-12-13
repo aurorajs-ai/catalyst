@@ -277,6 +277,25 @@ Si todo verde, el sistema está instalado correctamente.
 
 ---
 
+## Actualizar un catálogo existente a lápidas
+
+Si tu catálogo ya tiene reglas con `Estado: derogated` dentro de los archivos de agregado, tras
+actualizar los scripts `pnpm br:validate` falla y nombra cada regla. Muévelas a sus lápidas una sola
+vez:
+
+```bash
+npx tsx scripts/business-rules/migrate-tombstones.ts
+pnpm br:generate && pnpm br:validate
+```
+
+El script lee fecha, cambio y sucesoras de la nota `### Derogación` de cada regla y escribe
+`blueprint/<bc>/business-rules/_tombstones.md`. Una regla cuya nota no nombra el cambio (ruta de
+archive, `T-<n>` o commit) se queda en su sitio, se lista y el script sale con 1: añade el cambio a la
+nota y relanza. Revisa la lista impresa: la sucesora extraída es un borrador (una nota que nombra dos
+ids puede citar una regla relacionada, no la sustituta).
+
+---
+
 ## Detección de tensiones semánticas
 
 El sistema NO incluye un job nocturno automatizado para detectar

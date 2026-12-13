@@ -145,6 +145,12 @@ con secciones; un parser markdown + sets de validación es más natural.
 }
 ```
 
+**Reglas derogadas (lápidas)**: una regla derogada no vive en el archivo de su agregado sino como una
+fila de `blueprint/<bc>/business-rules/_tombstones.md`. El índice las incluye en `byId` con
+`state: "derogated"`, `filePath` apuntando a la lápida y un objeto `tombstone`
+(`derogatedOn`, `change`, `successors`); no entran en `byBoundedContext`, `byAggregate`, `byKeyword`
+ni `byPath`. `totalRules` y `derogatedRules` las cuentan; `totalFiles` solo cuenta archivos de agregado.
+
 **Quién lo consume**:
 
 - `audit.ts` (sección Salud + sección Drift).
@@ -194,13 +200,15 @@ sobrescriben.
 | Script | Responsabilidad | Invocado por |
 |---|---|---|
 | `types.ts` | Interfaces compartidas (`ParsedRule`, `IndexedRule`, `CatalogIndex`, etc.). | Todos los demás. |
-| `parse-catalog.ts` | Walks `blueprint/*/business-rules/*.md`, parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
-| `generate-index.ts` | Construye `business-rules-index.json` + `INDEX.md` desde el output de parse-catalog. Falla en IDs duplicados o frontmatter inválido. | `pnpm br:generate`, pre-commit, CI. |
-| `validate-catalog.ts` | Valida frontmatter contra `_schema.json` (Ajv), IDs únicos, metadata válida (Estado/Severidad ∈ sets legales), paths de `Implementa` (warnings si no existen). | `pnpm br:validate`, CI. |
-| `validate-citations.ts` | Recorre `backend/src/` y `frontend/src/` con fast-glob buscando `@rule BR-...`, cruza con índice. Reporta huérfanas (cita inexistente) y zombis (regla activa >30d sin citas). | `pnpm br:validate:citations`, audit. |
+| `parse-catalog.ts` | Walks `blueprint/*/business-rules/*.md` (menos `_tombstones.md`), parsea frontmatter (gray-matter) y body (regex sobre `## <ID> — <título>` + tabla metadata). Coerciona `last_updated` a string ISO. | Todos los demás. |
+| `generate-index.ts` | Construye `business-rules-index.json` + `INDEX.md` desde el output de parse-catalog y añade las lápidas (`tombstones.ts`); `INDEX.md` las lista en una tabla «Lápidas» aparte. Falla en IDs duplicados (también entre una lápida y una regla) o frontmatter inválido. | `pnpm br:generate`, pre-commit, CI. |
+| `validate-catalog.ts` | Valida frontmatter contra `_schema.json` (Ajv), IDs únicos, metadata válida (Estado/Severidad ∈ sets legales), paths de `Implementa` (warnings si no existen), y las lápidas: filas bien formadas, ningún id de lápida reutilizado y ninguna regla `derogated` dentro de un archivo de agregado. | `pnpm br:validate`, CI. |
+| `validate-citations.ts` | Recorre `backend/src/` y `frontend/src/` con fast-glob buscando `@rule BR-...`, cruza con índice. Reporta huérfanas (cita a un id que no está ni como regla ni como lápida) y zombis (regla activa >30d sin citas). | `pnpm br:validate:citations`, audit. |
 | `audit.ts` | Reporte estructural en 4 secciones (A Salud, B Drift, C Asunciones, D Cross-BC pointers). Output humano + `--json`. Exit codes 0/2. **No expuesto** como `pnpm br:*`: el output útil es el integrado (estructural + sección E semántica) que solo el slash command produce al continuar la sesión. | `/business-rules:audit` (invoca `npx tsx scripts/business-rules/audit.ts` como Step 1, luego Claude continúa). |
-| `promote.ts` | Lee `proposal.md` archivado, parsea `## Business rules affected`, aplica acciones (mantiene/deroga/extiende/Nuevas crean scaffold con `[VERIFICAR]` y state `proposed`). Regenera índice. Soporta `--dry-run`. **No expuesto** como `pnpm br:*`: el flujo del developer pasa por `/business-rules:promote`, que invoca este script como Step 1 y Claude continúa la sesión rellenando bodies de reglas nuevas (Step 2). | `/business-rules:promote` (invoca `npx tsx scripts/business-rules/promote.ts`). |
+| `promote.ts` | Lee `proposal.md` archivado, parsea `## Business rules affected`, aplica acciones (mantiene/deroga/extiende/Nuevas crean scaffold con `[VERIFICAR]` y state `proposed`); `deroga` quita la sección de la regla y añade su fila a `_tombstones.md`. Regenera índice. Soporta `--dry-run`. **No expuesto** como `pnpm br:*`: el flujo del developer pasa por `/business-rules:promote`, que invoca este script como Step 1 y Claude continúa la sesión rellenando bodies de reglas nuevas (Step 2). | `/business-rules:promote` (invoca `npx tsx scripts/business-rules/promote.ts`). |
 | `document.ts` | Bootstrap retroactivo. Valida agregado, lista fuentes a consultar, crea scaffold con frontmatter. **No genera reglas autónomamente**; las propone el LLM en sesión interactiva. **No expuesto** como `pnpm br:*` por la misma razón que `promote.ts` y `audit.ts`. | `/business-rules:document` (invoca `npx tsx scripts/business-rules/document.ts`). |
+| `tombstones.ts` | Módulo de las lápidas: parser de `_tombstones.md`, unión con el índice, comprobaciones de `br:validate` y quitar/añadir secciones y filas (lo usan `promote.ts` y `migrate-tombstones.ts`). | Los demás scripts. |
+| `migrate-tombstones.ts` | Mueve a lápidas las reglas `derogated` que aún estén en archivos de agregado, leyendo fecha, cambio y sucesoras de su nota `### Derogación`. Una sola vez por proyecto; **no expuesto** como `pnpm br:*`. | `npx tsx scripts/business-rules/migrate-tombstones.ts`. |
 | `check.ts` | Validación dirigida. 4 modos: por agregado, por regla, por branch/PR (`gh`/git diff), por working tree (`git status --porcelain`). Glob matching contra `byPath`. | `pnpm br:check`. |
 
 **Stack de dependencias**: `gray-matter` (frontmatter), `ajv` + `ajv-formats`
@@ -538,7 +546,7 @@ Developer ejecuta /business-rules:promote
    │
    │  (a) promote.ts (Node, sin LLM):
    │       - mantiene BR-X → no-op
-   │       - deroga BR-Y → cambia state, añade nota de derogación
+   │       - deroga BR-Y → quita su sección y añade su fila a _tombstones.md
    │       - Nuevas → crea scaffold con ID secuencial real, state=proposed,
    │                  body con [VERIFICAR]
    │       Regenera índice.
@@ -549,6 +557,7 @@ Developer ejecuta /business-rules:promote
    │         - Redacta body real (Enunciado, Casos, Implementa, Tests).
    │         - Pide confirmación al usuario.
    │         - Sustituye los [VERIFICAR] por contenido real y cambia state a active.
+   │         - Rellena `Sucesoras` en la lápida de cada regla derogada.
    │       Regenera índice (o lo hace la pre-commit al commitear).
    ▼
 Catálogo actualizado: nuevas reglas en state=active con body real,
@@ -607,8 +616,8 @@ Cliente recibe explicación con referencia "según BR-PROD-HEADER-002, ..."
 Developer detecta que BR-PROD-EVENT-005 ya no refleja la realidad
    │
    │  Edita blueprint/hub/business-rules/<agg>.md:
-   │   1. Cambia Estado a `derogated`
-   │   2. Añade sección ### Derogación con fecha + razón
+   │   1. Quita la sección de la regla antigua
+   │   2. Añade su fila a _tombstones.md con fecha, cambio y sucesora
    │   3. Crea nueva regla BR-PROD-EVENT-XXX (siguiente seq) con la nueva semántica
    │
    │  pnpm br:generate
@@ -616,7 +625,7 @@ Developer detecta que BR-PROD-EVENT-005 ya no refleja la realidad
    │
    │  git commit (pre-commit hook regenera índice si lo olvidó)
    ▼
-Catálogo evoluciona; el ID 005 queda permanentemente derogado y nunca se reusa
+Catálogo evoluciona; el ID 005 queda permanentemente en su lápida y nunca se reusa
 ```
 
 ### Escenario E — Audit (estructural + semántico, integrados en el slash command)
@@ -757,7 +766,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 
 **Cuando se elimina un BC**:
 
-- Sus reglas pasan a `state: derogated` con nota explicativa.
+- Sus reglas pasan a lápidas (`_tombstones.md`) con fecha y cambio.
 - Los IDs siguen quemados (no reusables).
 - El audit eventualmente reportará reglas zombi en ese BC; el resolutor
   decide si se eliminan los archivos o se mantienen como histórico.
