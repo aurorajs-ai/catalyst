@@ -40,6 +40,9 @@ const isBlank = (code: string): boolean => code.trim() === '';
  * Every `excludes` entry names an action the entity declares (or the built-in MOVE_TO_STATE when it
  * opts in) and never the action itself. Runs after the action loop: an exclusion may name an action
  * declared later in the list.
+ *
+ * @rule BR-AUTOMATION-RULES-ENGINE-033 (an exclusion is declared, never inferred, and names an
+ * action of the same entity)
  */
 function assertValidActionExclusions(
   declaration: AutomationRulesEngineEntityDeclaration,

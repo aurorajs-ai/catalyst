@@ -48,118 +48,6 @@ paths:
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-002 — Una regla se cumple cuando se cumplen todas sus condiciones y una regla sin condiciones se cumple siempre; las reglas se procesan una a una: se evalúan sus condiciones y, si se cumple, se ejecutan sus acciones antes de pasar a la siguiente regla, de modo que una regla posterior ve los efectos de las anteriores y el orden de prioridad es semántico.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Una regla se cumple solo si todas sus condiciones dan `held`; una condición `not-held` o `error` impide el cumplimiento, y una regla sin condiciones se cumple siempre. Se evalúan todas las condiciones de la regla (sin cortocircuito) para poder informarlas. Cada regla se procesa completa (condiciones y, si se cumple, acciones) antes de pasar a la siguiente, así que la siguiente lee ya los efectos persistidos de las acciones anteriores (siempre que su hecho se resuelva contra la base de datos, no contra el elemento en memoria).
-
-### Diagrama de cascada
-
-```
-para cada regla (prioridad asc, rowId asc)
-  │
-  ▼
-evaluar TODAS sus condiciones (sin cortocircuito)
-  │
-  ▼
-¿todas held? ── no ──▶ regla no cumplida, sin acciones ──▶ siguiente regla
-  │ sí
-  ▼
-ejecutar sus acciones (una a una, cada una en su savepoint)
-  │
-  ▼
-¿se ejecutó alguna? ── sí ──▶ vaciar la memoria de hechos (BR-003)
-  │
-  ▼
-siguiente regla (lee los efectos de las anteriores)
-```
-
-### Casos exhaustivos
-
-| # | Condiciones de la regla                              | Regla anterior                          | Resultado                                                                                       |
-| - | ---------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1 | Todas `held`                                         | —                                       | `isMatched = true`; se ejecutan sus acciones                                                    |
-| 2 | Alguna `not-held`                                    | —                                       | `isMatched = false`; sin acciones                                                               |
-| 3 | Alguna `error` (campo u operador no inscritos, o resolutor que lanza) | —                     | `isMatched = false`; sin acciones (ver BR-005)                                                  |
-| 4 | Ninguna condición                                    | —                                       | `isMatched = true` siempre (`every` sobre lista vacía)                                          |
-| 5 | Varias condiciones y la primera no se cumple         | —                                       | Se evalúan e informan todas igualmente (sin cortocircuito)                                      |
-| 6 | Condición sobre un hecho que una regla anterior cambió | Se cumplió y su acción lo cambió      | Se cumple con el valor cambiado: la memoria se vació tras la regla anterior                     |
-| 7 | Regla A (prioridad 1) cumple y mueve el elemento de `RECEIVED` a `READY`; regla B (prioridad 2) exige `STATE EQUALS "READY"` | A ejecutó acciones | B se cumple y sus acciones corren después de las de A |
-| 8 | Condición sobre un hecho no cambiado por nadie       | Regla anterior sin acciones ejecutadas  | Se usa el valor memorizado (no se vuelve a resolver)                                            |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:174` — `'processes one rule at a time: the next rule is evaluated after the actions of the previous one'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:191` — `'evaluates and reports every condition of a rule, with no short-circuit'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:213` — `'matches a rule that has no conditions'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:223` — `'reports the resolved fact, the operator, the value and the outcome of each condition'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:268` — `'clears the memo after a rule that ran an action, so a later rule matches on the changed value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:478` — `'does not run any action of a rule that did not match, and reports it with no actions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1170` — `'lets a later rule match on the effect of an earlier rule'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1216` — `'matches a rule with no conditions and ignores an inactive one'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-027** — el orden por prioridad que hace semántico este procesado.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos que se vacía tras cada regla que actuó.
-- **BR-AUTOMATION-RULES-ENGINE-008** — la contrapartida: una regla anterior no se reevalúa aunque una acción posterior cambie sus hechos.
-
-**Severidad `blocking`**: si las reglas se evaluaran todas primero y se ejecutaran después, una regla no vería el efecto de las anteriores y el orden de prioridad dejaría de significar nada.
-
-## BR-AUTOMATION-RULES-ENGINE-003 — Cada hecho se memoriza durante la evaluación y la memoria se vacía tras cada regla que ejecutó al menos una acción, haya fallado o no; un hecho resuelto de nuevo tras una acción fallida ve el estado anterior a ella, porque su punto de guardado se deshizo.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Mientras ninguna acción actúe, el resolutor de un campo se llama como máximo una vez por evaluación, aunque lo lean varias condiciones, reglas o acciones, y todos ven el mismo valor (o el mismo fallo, que también se memoriza). Tras cada regla que ejecutó al menos un manejador de acción, haya terminado bien o mal, se vacía toda la memoria, de modo que el siguiente lector resuelve de nuevo y ve el estado persistido. Si la acción falló, su savepoint se deshizo y la nueva resolución ve el estado anterior a ella.
-
-### Casos exhaustivos
-
-| # | Situación                                                                                   | Resultado                                                                                           |
-| - | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1 | Tres condiciones de dos reglas leen el mismo campo y ninguna regla actúa                    | El resolutor corre exactamente una vez                                                              |
-| 2 | Lectores concurrentes del mismo campo (condición y acción a la vez)                          | Comparten la misma promesa: una sola resolución                                                     |
-| 3 | La regla A ejecutó una acción con éxito y la regla B lee un campo que ya leyó A             | Se vacía la memoria: el resolutor corre de nuevo para B                                             |
-| 4 | La regla A ejecutó una acción que escribió y lanzó; la regla B condiciona sobre lo escrito | Se vacía igualmente; B ve el valor anterior a A porque el savepoint se deshizo                      |
-| 5 | La regla se cumplió pero no ejecutó ninguna acción (sin acciones)                           | No se vacía la memoria                                                                              |
-| 6 | La regla no se cumplió                                                                      | No se vacía la memoria                                                                              |
-| 7 | La regla solo tenía una acción de un tipo no inscrito (no llegó a ejecutarse ningún manejador) | No se vacía la memoria (`ranAction` queda a `false`)                                             |
-| 8 | El resolutor de un campo lanza                                                              | Cada condición que lee ese campo es `error` (`FACT_RESOLUTION_FAILED`); el fallo se memoriza; las demás reglas se evalúan con normalidad |
-| 9 | Tras vaciar la memoria, un campo cuyo resolutor lanzó                                       | Se resuelve de nuevo (el fallo memorizado no sobrevive al vaciado)                                  |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:256` — `'resolves a shared field once while no rule acts'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:268` — `'clears the memo after a rule that ran an action, so a later rule matches on the changed value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:287` — `'clears the memo after a rule whose action FAILED, and the fresh read sees the rolled-back state'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:309` — `'does not clear the memo for a rule that ran no action'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:343` — `'does not clear the memo for a rule whose only action type is not registered (nothing ran)'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:355` — `'marks every condition that reads a throwing resolver as an error, memoises the failure and leaves other rules alone'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1286` — `'lets a later rule see the rolled-back state, not the failed action write'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1341` — `'resolves a shared fact once while no action runs'` (describe `facts`)
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1362` — `'resolves the fact again for the rule after one that ran an action'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1383` — `'reports a throwing resolver as an error, does not match its rule and evaluates the rest'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-002** — la memoria vaciada es lo que permite a una regla ver los efectos de la anterior.
-- **BR-AUTOMATION-RULES-ENGINE-004** — el savepoint que se deshace al fallar una acción.
-- **BR-AUTOMATION-RULES-ENGINE-008** — una regla ya evaluada no se reevalúa, aunque la memoria se vacíe después.
-
-**Severidad `blocking`**: sin vaciar la memoria una regla decidiría con hechos obsoletos; si se vaciara siempre se resolvería un hecho por condición y se perdería la coherencia de lectura dentro de una regla.
-
 ## BR-AUTOMATION-RULES-ENGINE-004 — Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación.
 
 | Campo     | Valor                                                                  |
@@ -199,7 +87,7 @@ Cada acción se ejecuta dentro de su propio savepoint de la transacción de la e
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-003** — tras una acción fallida la memoria se vacía y la relectura ve el estado previo al fallo.
+- **BR-AUTOMATION-RULES-ENGINE-032** — la memoria de hechos no se vacía dentro de un paso: una acción fallida no cambia lo que la recogida ya leyó.
 - **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción no inscrito también se informa como `failed`, pero sin savepoint porque no se ejecuta nada.
 - **BR-AUTOMATION-RULES-ENGINE-009** — `MOVE_TO_STATE` escribe historial y `stateId` en el savepoint de la acción, así que un fallo los deshace juntos.
 
@@ -246,7 +134,7 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo conserva los códigos que el código deja de declarar; de ahí que esta situación sea posible.
-- **BR-AUTOMATION-RULES-ENGINE-002** — una condición en `error` impide que la regla se cumpla.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una condición en `error` impide que la regla se cumpla.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción `failed` no detiene las demás.
 
 **Severidad `blocking`**: saltar en silencio una condición o una acción haría que una regla pareciera correcta mientras no hace lo que su configuración dice.
@@ -284,8 +172,8 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-027** — qué reglas y en qué orden se ejecutan en cada pasada.
-- **BR-AUTOMATION-RULES-ENGINE-002** — una regla posterior sí ve los efectos de las anteriores; una anterior no se reevalúa.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras actuar, pero eso no reabre reglas ya evaluadas.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una regla posterior no ve los efectos de las anteriores dentro del mismo paso, y una anterior no se reevalúa.
+- **BR-AUTOMATION-RULES-ENGINE-032** — los hechos se leen una vez por paso y la memoria no se vacía al actuar; una nueva llamada empieza otro paso con la memoria limpia.
 
 **Severidad `blocking`**: reevaluar reglas o encadenar evaluaciones podría ciclar o duplicar efectos (envíos, movimientos de estado) sin que el consumidor lo controlara; que el motor deduplicara en silencio negaría la re-evaluación manual que el consumidor decide pedir.
 
@@ -405,7 +293,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-027** — el evaluador ejecuta por prioridad ascendente; esta regla es quien produce esas prioridades para las reglas generadas.
-- **BR-AUTOMATION-RULES-ENGINE-002** — el orden de prioridad es semántico: una regla posterior ve los efectos de las anteriores.
+- **BR-AUTOMATION-RULES-ENGINE-032** — el orden de prioridad fija el orden de recogida y de aplicación de las acciones, no lo que ve cada condición: ninguna ve las acciones del mismo paso.
 - **BR-AUTOMATION-RULES-ENGINE-012** — las reglas a las que se asigna la prioridad.
 - **BR-AUTOMATION-RULES-ENGINE-013** — la renumeración va en la misma transacción que la escritura.
 
@@ -545,7 +433,7 @@ Sin e2e: el fixture no declara ningún campo de línea (decisión D10 del cambio
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-002** — las condiciones de una regla siguen combinándose con AND; una condición de línea es una condición con su propio cuantificador «alguna posición».
+- **BR-AUTOMATION-RULES-ENGINE-032** — las condiciones de una regla siguen combinándose con AND; una condición de línea es una condición con su propio cuantificador «alguna posición».
 - **BR-AUTOMATION-RULES-ENGINE-005** — el hecho que no es lista es un resultado de error explícito, igual que un campo u operador sin inscribir.
 - **BR-AUTOMATION-RULES-ENGINE-019** — `IN` y `NOT_IN` se aplican a cada posición por esta regla.
 - **BR-AUTOMATION-RULES-ENGINE-020** — el registro guarda `isLine` en el catálogo; la evaluación lo lee de la declaración en memoria.
@@ -685,7 +573,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 - **BR-AUTOMATION-RULES-ENGINE-012** — derogada por esta regla: la celda solo llevaba `value`.
 - **BR-AUTOMATION-RULES-ENGINE-027** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT, hasta la primera marcada para parar que se cumple.
 - **BR-AUTOMATION-RULES-ENGINE-028** — la regla generada también copia de su fila la marca «parar aquí».
-- **BR-AUTOMATION-RULES-ENGINE-002** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
 - **BR-AUTOMATION-RULES-ENGINE-013** — el guardado completo es una transacción.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad que lleva cada regla generada.
 - **BR-AUTOMATION-RULES-ENGINE-016** — la comparación de celdas para el permiso de filas incluye también `values`.
@@ -1027,15 +915,15 @@ El corte depende solo de que la regla marcada se cumpla, nunca del resultado de 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-001** — derogada por esta regla: la evaluación no se detenía nunca y su nota de severidad prohibía cortar.
-- **BR-AUTOMATION-RULES-ENGINE-002** — el orden es semántico porque cada regla se evalúa tras las acciones de las anteriores; el corte solo quita las reglas posteriores, no cambia cómo se procesa una regla alcanzada.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras la regla que cortó si ejecutó alguna acción; después ninguna regla la lee.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción fallida se deshace sola y no termina la evaluación por sí misma; lo que la termina es la marca de una regla cumplida, haya fallado o no.
 - **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una re-evaluación vuelve a ejecutar las acciones de las reglas que se cumplen y que la evaluación alcanza; esta regla fija hasta dónde alcanza.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad derivada en dos niveles es la que hace que el corte cruce las definiciones de la entidad.
 - **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición; si la regla marcada se cumple por una posición, corta igual.
 - **BR-AUTOMATION-RULES-ENGINE-028** — de dónde sale la marca: se declara en la fila y el guardado la copia a la regla.
+- **BR-AUTOMATION-RULES-ENGINE-032** — esta regla fija qué reglas se recogen y dónde corta la recogida; la 032 fija que recoger no ejecuta nada y que las acciones recogidas se aplican después, en orden.
+- **BR-AUTOMATION-RULES-ENGINE-033** — una exclusión declarada quita acciones ya recogidas; no cambia dónde corta esta regla.
 
-**Severidad `blocking`**: el orden decide qué efectos ve cada regla posterior y la marca decide cuáles se ejecutan; si el corte no ocurriera, una regla que retiene un elemento no impediría que las posteriores (un envío de correo, por ejemplo) actuaran sobre él, y si el corte dependiera del resultado de las acciones, un fallo transitorio de la acción de retención dejaría actuar a las reglas posteriores sin ningún error visible.
+**Severidad `blocking`**: el orden decide en qué secuencia se recogen y se aplican las acciones y la marca decide cuáles se recogen; si el corte no ocurriera, una regla que retiene un elemento no impediría que las posteriores (un envío de correo, por ejemplo) actuaran sobre él, y si el corte dependiera del resultado de las acciones, un fallo transitorio de la acción de retención dejaría actuar a las reglas posteriores sin ningún error visible.
 
 **Diferencias título vs. código**: coincide. Matiz: el corte se decide en la función pura del run, que no conoce las definiciones; que cruce las tablas de decisión se debe a que el adaptador le pasa todas las reglas activas de la entidad con la prioridad global derivada (BR-014), y lo cubre el e2e `:2752`. El caso 16 (dos reglas marcadas que se cumplen) sale del `break` de `:290` y no tiene test propio. El caso 19 sale de que `stoppedAtRuleId` es local a cada llamada; ningún test encadena dos entidades.
 
@@ -1343,3 +1231,198 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 - **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
 
 **Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si moviera la máquina de otro campo, dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-032 — Sustituye a BR-AUTOMATION-RULES-ENGINE-002 y -003: una llamada a `evaluate` es un paso en dos fases; primero se recogen, por prioridad ascendente y `rowId`, las reglas que se cumplen contra una vista fija de los hechos (cada hecho se resuelve como máximo una vez y la memoria no se vacía en el paso), hasta la primera cumplida con «parar aquí» incluida; después se aplican las acciones de las reglas recogidas en orden de prioridad, `sort` y `rowId`, cada una en su punto de guardado; ninguna condición ve el efecto de una acción del mismo paso.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/proposal.md (Backlog T-493); sustituye a BR-AUTOMATION-RULES-ENGINE-002 y BR-AUTOMATION-RULES-ENGINE-003 |
+| Trigger en | automation/rules-engine (llamada a `evaluate` de un consumidor) |
+| Efecto en | agregado del consumidor (lo que escriben las acciones aplicadas, cada una en su punto de guardado) |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-002** y **BR-AUTOMATION-RULES-ENGINE-003**. Una llamada a `evaluate` es un paso con dos fases. En COLLECT el motor recorre las reglas activas por `priority` ascendente y, a igual prioridad, por `rowId`, evalúa todas las condiciones de cada una (sin cortocircuito) y no ejecuta ninguna acción; una regla se cumple cuando todas sus condiciones dan `held`, y una regla sin condiciones se cumple siempre. COLLECT termina al recoger la primera regla cumplida con la marca «parar aquí» (BR-027). Los hechos se memorizan en su primera lectura, sea valor o fallo, y la memoria no se vacía en todo el paso, así que ninguna condición ve el efecto de una acción del mismo paso.
+
+En APPLY el motor ejecuta las acciones de las reglas recogidas en el orden de recogida y, dentro de cada regla, por `sort` y `rowId`, una a una, cada una en su punto de guardado, salvo las que una exclusión declarada retira (BR-033). Un campo que ninguna condición leyó y que una acción lee por primera vez se resuelve en ese momento y ve las escrituras de las acciones anteriores del paso. Un paso posterior es otra llamada a `evaluate` del consumidor, que sí ve los efectos persistidos del primero. La pasada es única: ninguna regla se evalúa dos veces ni ninguna acción dispara otra evaluación.
+
+### Diagrama de cascada
+
+```
+evaluate(item)
+  │
+  ▼
+COLLECT: por regla (prioridad asc, rowId asc)
+  │   evaluar TODAS sus condiciones contra hechos congelados
+  │   (la memoria no se vacía; ninguna acción corre)
+  │   ¿cumplida y «parar aquí»? ── sí ──▶ recogerla y cortar
+  ▼
+exclusiones declaradas (BR-033), decididas solo con lo recogido
+  │
+  ▼
+APPLY: por regla recogida, por acción (sort, rowId)
+  │   savepoint propio ──▶ éxito: se conserva ─ fallo: se deshace solo
+  ▼
+resultado (reglas recogidas, acciones, stoppedAtRuleId)
+  │
+  ▼ (otra llamada del consumidor)
+siguiente paso: lee el estado persistido por este
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Todas las condiciones de la regla `held` | `isMatched = true`; la regla se recoge y sus acciones se aplican en APPLY |
+| 2 | Alguna condición `not-held` | `isMatched = false`; sin acciones |
+| 3 | Alguna condición `error` (campo u operador no inscritos, o resolutor que lanza) | `isMatched = false`; sin acciones (BR-005) |
+| 4 | Regla sin condiciones | Se cumple siempre |
+| 5 | Varias condiciones y la primera no se cumple | Se evalúan e informan todas igualmente (sin cortocircuito) |
+| 6 | Reglas A (prioridad 1) y B (prioridad 2) que se cumplen | Se evalúan todas las condiciones de A y de B antes de que corra la primera acción de A |
+| 7 | A (prioridad 1) mueve el elemento de `RECEIVED` a `READY` y B (prioridad 2) exige `STATE EQUALS "READY"` | B se informa como no cumplida con el hecho `RECEIVED` y sus acciones no corren; el movimiento de A se aplica; una segunda llamada a `evaluate` sí cumple B sobre `READY` |
+| 8 | Tres condiciones de dos reglas leen el mismo campo y ninguna acción lo escribe | El resolutor corre exactamente una vez |
+| 9 | Una acción de A escribe el campo que B y otras condiciones leen | El resolutor sigue corriendo una sola vez; B y las demás ven el valor congelado, no la escritura de A |
+| 10 | A ejecuta una acción que escribe y lanza; B condiciona sobre lo escrito y C sobre el valor anterior | B no se cumple y C sí; el hecho congelado es el anterior a la acción y su escritura se deshizo con su punto de guardado; la siguiente llamada ve el estado deshecho |
+| 11 | Una acción lee con `facts.get` un campo que ninguna condición leyó, tras una acción que escribió ese campo | Se resuelve en ese momento y ve la escritura de la acción anterior; el resolutor corre una vez |
+| 12 | Una acción lee con `facts.get` un campo que las condiciones ya leyeron, tras otra acción que lo escribió | Ve el valor congelado de las condiciones, no la escritura |
+| 13 | El resolutor de un campo lanza | Cada condición que lee ese campo es `error` (`FACT_RESOLUTION_FAILED`); el fallo se memoriza y las demás reglas se evalúan con normalidad |
+| 14 | Reglas con distinta prioridad, o con la misma prioridad y distinto `rowId`, y acciones con distinto `sort` o igual `sort` y distinto `rowId` | Las acciones se aplican por regla recogida (prioridad, `rowId`) y dentro de ella por (`sort`, `rowId`), una a una y nunca en paralelo |
+| 15 | Tres acciones A, B y C aplicadas en un paso | Cada una corre en un punto de guardado propio y ninguna corre fuera de uno; el manejador recibe las opciones de ese punto |
+| 16 | La acción B de una regla con A, B y C lanza | A `succeeded`; B `failed` (`ACTION_FAILED`) y se deshace sola; C se aplica y se informa; las reglas recogidas siguientes también se aplican |
+| 17 | Acción de un tipo que el código ya no inscribe | `failed` con `ACTION_TYPE_NOT_REGISTERED`, sin punto de guardado; las demás acciones se aplican (BR-005) |
+| 18 | Regla marcada «parar aquí» cumplida | Se recoge y se aplican sus acciones; las reglas posteriores ni se evalúan ni aparecen; `stoppedAtRuleId` es su id (BR-027) |
+| 19 | R0 (prioridad 5) se cumple, R1 (prioridad 10, marcada) se cumple y R2 (prioridad 20) se cumpliría | Se aplican las acciones de R0 y de R1: el corte detiene la recogida, no las acciones ya recogidas; R2 no aparece |
+| 20 | Regla marcada cumplida cuya acción falla, o sin acciones | Corta igual: el corte depende de la condición, no del resultado de las acciones |
+| 21 | Regla marcada que no se cumple, o con una condición en error | No corta; `stoppedAtRuleId` es `null` |
+| 22 | Regla no cumplida | Aparece en el resultado con `actions: []` y no ejecuta nada |
+| 23 | Una regla ya evaluada y una acción posterior cambia sus hechos | No se vuelve a evaluar en el paso (BR-008) |
+| 24 | El consumidor aporta su transacción, o no | Si la aporta, el paso se une a ella sin abrir otra; si no, abre una propia; si la transacción del consumidor revierte después, ninguna escritura de ninguna acción persiste |
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:168` — `'processes rules by ascending priority and, on a tie, by ascending rowId, whatever the input order'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:182` — `'runs the actions of a rule by ascending sort and, on a tie, by ascending rowId'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:201` — `'evaluates every condition of every rule before the first action runs'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:217` — `'applies the actions by rule (priority, rowId) and then by action (sort, rowId)'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:235` — `'runs every applied action in a savepoint of its own and none outside one'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:255` — `'evaluates and reports every condition of a rule, with no short-circuit'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:277` — `'matches a rule that has no conditions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:455` — `'resolves a shared field once while no rule acts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:467` — `'does not let a later rule match on the effect of an earlier rule in the same call'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:487` — `'resolves a shared field once per call even when a rule acts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:504` — `'keeps the frozen fact after a rule whose action FAILED'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:525` — `'gives an action the fact the conditions saw, not the write of an earlier action'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:544` — `'resolves at the moment an action first reads a fact no condition read, seeing the earlier write'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:564` — `'does not re-evaluate an earlier rule when a later action changes its facts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:584` — `'marks every condition that reads a throwing resolver as an error, memoises the failure and leaves other rules alone'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:615` — `'runs every action in its own savepoint and hands that savepoint to the handler as options'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:663` — `'reports a failing action as failed with its message and still runs the next ones, keeping earlier effects'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:709` — `'does not run any action of a rule that did not match, and reports it with no actions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:780` — `'applies the rules collected before the stop, the flagged one and none after it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:833` — `'stops at a matched flagged rule whose action fails, reporting the failure rolled back through its savepoint'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1147` — `'reports an unregistered action type as failed, naming it, while the other actions still run'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:208` — `'joins the consumer transaction when given, opening none of its own'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:241` — `'opens its own transaction otherwise and runs everything inside it'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:274` — `'runs every action in its own savepoint of the run transaction and hands it over as options'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:331` — `'does not abort the run when an action throws: it is reported failed and the consumer transaction goes on'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2706` — `'does not let a later rule match on the effect of an earlier rule in the same evaluation, and matches it in the next'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2736` — `'does not evaluate an earlier rule again after a later rule moved the item'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2881` — `'rolls back only the failing action between two succeeding ones'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2907` — `'keeps later rules on the frozen state in the evaluation and shows the next one the rolled-back state, not the failed write'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2943` — `'rolls back every write of the evaluation when the consumer transaction rolls back'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2968` — `'resolves a shared fact once while no action runs'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2989` — `'resolves the fact once per step even for the rule after one that ran an action'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:3010` — `'reports a throwing resolver as an error, does not match its rule and evaluates the rest'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-002** y **BR-AUTOMATION-RULES-ENGINE-003** — derogadas; esta regla las sustituye. Lo que cambia: una regla ya no ve los efectos de las anteriores dentro del paso (antes los veía porque cada regla se evaluaba y ejecutaba antes de pasar a la siguiente) y la memoria de hechos ya no se vacía tras una regla que actuó. Lo que se conserva: una regla se cumple con todas sus condiciones `held`, sin cortocircuito, y una regla sin condiciones se cumple siempre; el resolutor corre como máximo una vez por hecho; el fallo de un resolutor se memoriza.
+- **BR-AUTOMATION-RULES-ENGINE-027** — se extiende: sigue fijando qué reglas se recogen, en qué orden y dónde corta la marca «parar aquí»; esta regla fija que la recogida no ejecuta nada y que las acciones de lo recogido se aplican después, incluidas las de la regla que cortó.
+- **BR-AUTOMATION-RULES-ENGINE-004** — cada acción aplicada corre en su punto de guardado y un fallo se deshace solo sin impedir las demás; ahora ocurre en APPLY y afecta también a las acciones de las reglas recogidas siguientes.
+- **BR-AUTOMATION-RULES-ENGINE-005** — un campo, operador o tipo de acción no inscrito se informa como error explícito: en COLLECT para campos y operadores, en APPLY para tipos de acción.
+- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una regla ya evaluada no se vuelve a evaluar; con la vista fija de los hechos el caso es más fuerte, porque ninguna acción cambia lo que las condiciones ven.
+- **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición dentro de COLLECT, contra el mismo hecho congelado.
+- **BR-AUTOMATION-RULES-ENGINE-031** — `MOVE_TO_STATE` escribe en el punto de guardado de su acción y lleva un estado de ejecución compartido entre los movimientos del paso, de modo que un segundo movimiento parte de donde dejó el primero aunque las condiciones sigan viendo el estado congelado.
+- **BR-AUTOMATION-RULES-ENGINE-033** — la exclusión declarada entre tipos de acción que se decide entre COLLECT y APPLY.
+
+**Severidad `blocking`**: si una condición viera el efecto de una acción del mismo paso, el resultado dependería del orden en que el consumidor declaró sus acciones y un fallo en el punto de guardado de una acción cambiaría qué reglas se cumplen sin ningún error visible; si las acciones corrieran antes de terminar la recogida, la exclusión declarada (BR-033) no podría decidirse sobre el conjunto completo.
+
+**Diferencias título vs. código**: coincide. Matiz: el caso 11 es el único punto en que un hecho se resuelve después de que una acción haya actuado, porque ninguna condición lo había leído; el caso 24 (transacción) lo cubre el adaptador, no la función pura del run.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-033 — Exclusión declarada entre tipos de acción: una acción cuyo tipo declara `excludes` no se ejecuta si en el mismo paso se recogió otra acción de un tipo que esa lista nombra, sea cual sea el resultado de esa otra acción; se informa con estado `excluded` y error `ACTION_EXCLUDED`, nombrando las acciones y reglas que la excluyen; el motor no deduce ninguna exclusión, y el registro rechaza al arrancar un `excludes` que nombra la propia acción o un tipo que la entidad no ofrece.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/proposal.md (Backlog T-493) |
+| Trigger en | automation/rules-engine (paso de `evaluate`, entre la recogida y la aplicación) |
+| Efecto en | agregado del consumidor (la acción excluida no escribe nada); resultado de la evaluación (`status: excluded`, `ACTION_EXCLUDED`) |
+
+### Enunciado
+
+El consumidor declara en una acción `excludes`, la lista de códigos de tipo de acción que la excluyen: si en el mismo paso se recoge otra acción de uno de esos tipos, la acción no se ejecuta y se informa con estado `excluded` y error `ACTION_EXCLUDED`, cuyo mensaje nombra cada tipo excluyente con su regla (nombre e id). La exclusión se decide solo con las acciones de las reglas recogidas, antes de aplicar la primera, así que no depende del resultado de la acción excluyente (aunque falle, excluye), de la prioridad de su regla ni de que la propia excluyente quede a su vez excluida. El motor no deduce ninguna exclusión: solo se aplica lo que el consumidor declara.
+
+El registro valida cada `excludes` al arrancar: rechaza una acción que se nombra a sí misma y un código que no es una acción declarada por la entidad ni `MOVE_TO_STATE` de una entidad con `stateMachines`. El error nombra la entidad y la acción, y se lanza en el arranque, nunca en la evaluación.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | `APPROVE` declara `excludes: ['HOLD']`; una regla anterior recoge `HOLD` y otra posterior `APPROVE` | `HOLD` se ejecuta; `APPROVE` no corre, `excluded` con `ACTION_EXCLUDED`, sin `output`; el mensaje nombra `HOLD`, la regla y su id |
+| 2 | Igual, pero la regla con `HOLD` tiene prioridad posterior a la de `APPROVE` | `APPROVE` queda `excluded` igualmente: la prioridad no cuenta; `HOLD` se ejecuta |
+| 3 | `HOLD` y `APPROVE` en la misma regla | `HOLD` `succeeded`, `APPROVE` `excluded` |
+| 4 | Exclusión mutua: `A` excluye a `B` y `B` a `A`, ambas recogidas | Las dos quedan `excluded`, cada una nombrando a la otra; ninguna corre |
+| 5 | La acción excluyente falla (por ejemplo `HOLD` lanza) | `HOLD` `failed` con `ACTION_FAILED` y su punto de guardado deshecho; `APPROVE` `excluded` igualmente; no queda escritura de ninguna de las dos |
+| 6 | La declaración nombra un tipo que no se recogió | No se excluye nada; la acción se ejecuta |
+| 7 | Ninguna acción declara `excludes` | No se excluye nada: el motor no deduce exclusiones |
+| 8 | La regla de la acción excluyente queda tras el corte de «parar aquí» | No se recogió, así que no excluye; la acción se ejecuta |
+| 9 | La regla de la acción excluyente no se cumple | No aporta acciones al conjunto recogido, así que no excluye (sale de `run.function.ts:316-318`; sin test propio) |
+| 10 | Dos acciones del mismo tipo recogidas | No se excluyen entre sí: un tipo no puede nombrarse a sí mismo en `excludes` |
+| 11 | Una acción excluida | No corre su manejador ni abre punto de guardado; su `output` no existe; un lector que comprueba `status === 'succeeded'` la trata como no ocurrida |
+| 12 | Entidad con `stateMachines` y `NOTIFY` declara `excludes: ['MOVE_TO_STATE']`; se recogen `NOTIFY` y `MOVE_TO_STATE` | `NOTIFY` `excluded` nombrando `MOVE_TO_STATE`; el movimiento se ejecuta y tiene éxito; el movimiento incorporado no declara `excludes` |
+| 13 | Un tipo recogido que el código ya no inscribe | Nunca queda excluido y falla con `ACTION_TYPE_NOT_REGISTERED`; ninguna declaración válida puede nombrarlo en `excludes`, porque el arranque rechaza un código no declarado (sale de `run.function.ts:216-226`; sin test propio) |
+| 14 | Arranque: una acción nombra su propio código en `excludes` | Error `Invalid rules engine declaration for "<entidad>": action "<acción>" excludes itself`; no se escribe nada en el catálogo |
+| 15 | Arranque: `excludes` nombra un código que la entidad no declara | Error que nombra entidad, acción y código; la validación corre tras recorrer todas las acciones, así que un código declarado más adelante en la lista no es desconocido |
+| 16 | Arranque: `excludes: ['MOVE_TO_STATE']` en una entidad sin `stateMachines` | Rechazado: la entidad no ofrece ese tipo |
+| 17 | Arranque: `excludes: ['MOVE_TO_STATE']` en una entidad con `stateMachines` | Aceptado |
+| 18 | Arranque: `excludes` nombra otra acción de la entidad | Aceptado |
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:994` — `'excludes an action when an earlier rule collected an action its declaration names'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1015` — `'excludes an action whose excluding action sits in a LATER rule (priority is irrelevant)'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1028` — `'excludes inside one rule'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1036` — `'excludes both actions of a mutual exclusion, each naming the other'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1054` — `'excludes nothing when the declaration names no collected type'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1062` — `'excludes nothing when no action declares excludes'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1077` — `'lets a rule cut by the stop exclude nothing'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1089` — `'reports a failed HOLD and an excluded APPROVE together, with no write of either left'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:304` — `'excludes an action whose declaration names an action type collected in the same call'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:467` — `'takes the built-in move as an excluder: a consumer action excluding MOVE_TO_STATE is excluded while the move succeeds'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:195` — `'accepts an exclusion that names another action of the entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:201` — `'rejects an exclusion that names an unknown code, naming entity, action and code'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:207` — `'rejects an action that excludes itself, naming entity and action'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:213` — `'rejects MOVE_TO_STATE when the entity declares no stateMachines'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:219` — `'accepts MOVE_TO_STATE when the entity declares stateMachines'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:662` — `'does not take an excluded DELETE, HOLD or FORWARD_PDF for one that happened'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-032** — el paso en dos fases: la exclusión se decide con lo que COLLECT recogió y antes de que APPLY ejecute la primera acción; sin esa separación no habría conjunto completo sobre el que decidirla.
+- **BR-AUTOMATION-RULES-ENGINE-027** — el corte de «parar aquí» fija qué reglas se recogen; una regla cortada no excluye (caso 8).
+- **BR-AUTOMATION-RULES-ENGINE-004** — un fallo se deshace solo en su punto de guardado; una acción excluida no abre ninguno.
+- **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción no inscrito se informa como `failed`; una acción excluida es otro estado y no un fallo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — primera declaración real: la tabla de negocio de la factura ofrece `APPROVE` con `excludes: ['HOLD', 'REVIEW']`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-089** — el caso límite de esa declaración: un `HOLD` que falla y un `APPROVE` excluido.
+
+**Severidad `blocking`**: si el motor dejara pasar una acción que el consumidor declaró incompatible con otra recogida en el mismo paso, el consumidor ejecutaría las dos (una aprobación junto a una retención, por ejemplo) sin ningún error visible; si la exclusión dependiera del resultado de la excluyente, un fallo transitorio de la retención dejaría pasar la aprobación.
+
+**Diferencias título vs. código**: coincide. Los casos 9 y 13 salen del código del run y no tienen test propio.
+

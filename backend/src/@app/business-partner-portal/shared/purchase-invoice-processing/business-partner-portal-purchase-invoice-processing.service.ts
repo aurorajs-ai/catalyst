@@ -33,7 +33,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTaxValidationService } from '../pur
  * the invoice in `PROCESSING` for the sweep; the job is not retried.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-088
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-052
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080
  */

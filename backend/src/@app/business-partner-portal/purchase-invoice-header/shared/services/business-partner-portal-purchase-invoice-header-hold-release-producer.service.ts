@@ -20,7 +20,7 @@ const errorMessage = (error: unknown): string =>
  * hold that rolled back. A failed enqueue is logged, never thrown: the invoice stays BLOCKED and
  * the manual release still frees it.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService {

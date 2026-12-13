@@ -125,12 +125,12 @@ rules (BR-AUTOMATION-RULES-ENGINE-027), and their actions are applied afterwards
   of the facts and runs no action, then APPLY runs the actions of the collected rules in order. No
   condition sees the effect of an action of the same call; a later step is another `evaluate` call.
   Order, matching, stop and single pass are BR-AUTOMATION-RULES-ENGINE-027,
-  BR-AUTOMATION-RULES-ENGINE-002 and BR-AUTOMATION-RULES-ENGINE-008. An action may declare the action
-  types that exclude it (`excludes`): when one of them is collected in the same call it does not run
+  BR-AUTOMATION-RULES-ENGINE-032 and BR-AUTOMATION-RULES-ENGINE-008. An action may declare the action
+  types that exclude it (`excludes`, BR-AUTOMATION-RULES-ENGINE-033): when one of them is collected in the same call it does not run
   and is reported `excluded`; the engine infers no exclusion. The result carries
   `stoppedAtRuleId` (`null` when no rule stopped it).
-- **Facts.** Resolved facts are memoized for the whole step and never refreshed
-  (BR-AUTOMATION-RULES-ENGINE-003); line fields: BR-AUTOMATION-RULES-ENGINE-018; `IN` and `NOT_IN`:
+- **Facts.** Resolved facts are memoized for the whole step and never cleared or
+  refreshed within it (BR-AUTOMATION-RULES-ENGINE-032); line fields: BR-AUTOMATION-RULES-ENGINE-018; `IN` and `NOT_IN`:
   BR-AUTOMATION-RULES-ENGINE-019. A field an action can change must be resolved from persisted state
   with the `options` the engine passes, not from the in-memory item: that is what a later step sees.
 - **Failure isolation.** Each action runs in its own savepoint of the evaluation transaction
