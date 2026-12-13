@@ -31,12 +31,15 @@ en una sola pasada.
 │     /business-rules:promote — coordina dos sub-pasos:                     │
 │       5.a Script :promote (Node):                                         │
 │           - Para `mantiene BR-X`: no-op.                                  │
-│           - Para `deroga BR-Y`: state→derogated + sección ###Derogación.  │
+│           - Para `deroga BR-Y`: quita la sección y añade su fila a       │
+│             `_tombstones.md` (Sucesoras `—`).                             │
 │           - Para `extiende BR-Z`: no-op del script (recordatorio manual). │
 │           - Para `Nuevas`: scaffold con ID secuencial real, state=        │
 │             proposed, body con [VERIFICAR].                               │
 │           Regenera índice.                                                │
 │       5.b Claude (continuación, misma sesión):                            │
+│           Para cada `deroga` de 5.a: rellena `Sucesoras` de su lápida     │
+│           con el ID de la regla nueva que la reemplaza (con el usuario). │
 │           Para cada regla creada en 5.a:                                  │
 │           - Lee proposal.md archivado, código del agregado, tests,        │
 │             CONTEXT.md.                                                   │
@@ -160,7 +163,7 @@ semántico, derogations puntuales fuera de OpenSpec, modificaciones manuales del
 Editar el `.md` del agregado a mano:
 
 1. Asignar un ID nuevo siguiendo el prefijo del último spec creado del agregado (no reusar
-   derogados).
+   derogados ni lápidas).
 2. Pegar la plantilla canónica (ver `format.md`).
 3. Rellenar enunciado, tabla de casos, `Implementa`, `Tests`.
 4. Marcar `[VERIFICAR]` o `[ASUNCIÓN]` solo en casos concretos que dudes.
@@ -174,20 +177,21 @@ Las reglas **no se editan en su semántica**. Para retirar o reemplazar una regl
 1. Localizar la regla:
    pnpm br:check BR-PROD-EVENT-005
 
-2. En el archivo, abrir la regla y modificar la metadata:
-     | Estado | `derogated`                                          |
-     | Origen | retro-documentada (derogada por BR-PROD-EVENT-007)   |
+2. Quitar del archivo del agregado la sección completa de la regla (desde su
+   `## BR-PROD-EVENT-005 — …` hasta el siguiente `## `; si era la última, también el
+   `---` que la separaba).
 
-3. Añadir sección "### Derogación" al final del cuerpo:
-     ### Derogación
-     Derogada el 2026-06-15 por **BR-PROD-EVENT-007**.
-     Razón: <motivo en una frase>.
+3. Añadir su fila a `blueprint/<bc>/business-rules/_tombstones.md` (crear el archivo con la
+   cabecera de `format.md`, «Lápidas de reglas derogadas», si no existe):
+     | BR-PROD-EVENT-005 | <título> | 2026-06-15 | T-123 | BR-PROD-EVENT-007 |
+   `Cambio` es el cambio archivado, la tarea del Backlog o el commit donde está el motivo;
+   `Sucesoras` es `—` si se retira sin sustituta.
 
 4. (Si hay regla sustituta) crearla con un ID nuevo (no reusar 005):
      ## BR-PROD-EVENT-007 — <Nuevo título>
      ...
      ### Reglas relacionadas
-     - BR-PROD-EVENT-005 (derogada por esta regla).
+     - BR-PROD-EVENT-005 (derogada por esta regla; su lápida está en `_tombstones.md`).
 
 5. Regenerar:
    pnpm br:generate && pnpm br:validate
@@ -217,8 +221,9 @@ nuevo. Sigue C.2 + C.1.
 - Cambiar enunciado en su significado.
 - Cambiar severidad (`blocking` ↔ `informational`).
 
-> **No se borra la regla derogada en ningún workflow**. Permanece visible para que las
-> citaciones históricas en código y commits sigan siendo unívocas.
+> **El ID de una regla derogada nunca desaparece**: su lápida lo mantiene reservado y resoluble
+> para que las citaciones históricas en código y commits sigan siendo unívocas. El texto
+> completo queda en git (`git log -S "## <ID> —"`).
 
 ---
 

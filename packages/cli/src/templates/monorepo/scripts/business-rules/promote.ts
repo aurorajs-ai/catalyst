@@ -5,8 +5,9 @@
  * `## Business rules affected` section, and applies the declared actions:
  *
  *   - `mantiene BR-...`  → no-op (rule is referenced but unchanged)
- *   - `deroga BR-...`    → flip rule state to `derogated`, append a derogation
- *                          note that points back to the archive
+ *   - `deroga BR-...`    → remove the rule's section from its aggregate file and
+ *                          append its tombstone row to `_tombstones.md`, pointing
+ *                          back to the archive (successors left as `—`)
  *   - `extiende BR-...`  → leave the rule active, mention the extension in its
  *                          "Reglas relacionadas" section
  *   - new `BR-...-NEW-N` → emit guidance for the user to add the new rule
@@ -28,9 +29,12 @@
  *     npx tsx scripts/business-rules/promote.ts 2026-05-03-foo --dry-run # preview
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { findRepoRoot } from './parse-catalog';
+import { TOMBSTONE_FILE_NAME, appendTombstoneRows, removeRuleSection } from './tombstones';
+import type { RuleTombstone } from '../_catalog-runtime';
 
 type RuleAction =
   | { kind: 'mantiene'; id: string; title: string }
@@ -126,6 +130,7 @@ interface CatalogIndex {
       state: string;
       title: string;
       aggregates: string[];
+      tombstone?: RuleTombstone;
     }
   >;
 }
@@ -136,52 +141,46 @@ function loadIndex(repoRoot: string): CatalogIndex | null {
   return JSON.parse(readFileSync(path, 'utf-8')) as CatalogIndex;
 }
 
-function applyDerogation(
-  filePath: string,
-  ruleId: string,
+type DerogationResult =
+  | { status: 'derogated' }
+  | { status: 'already-derogated' }
+  | { status: 'not-found' };
+
+/**
+ * Derogates a rule by moving it out of its aggregate file into the
+ * `_tombstones.md` of the same directory. The successor is not known here (the
+ * proposal does not carry the id promote assigns to the replacing rule), so
+ * the row says `—` and the promote continuation fills it in.
+ */
+export function applyDerogation(
+  repoRoot: string,
+  entry: Pick<CatalogIndex['byId'][string], 'id' | 'title' | 'filePath' | 'tombstone'>,
   archiveName: string,
   today: string,
-): boolean {
-  let content = readFileSync(filePath, 'utf-8');
-  const ruleHeadingRe = new RegExp(
-    `^##\\s+${escapeRegex(ruleId)}\\s+—[^\\n]*$`,
-    'm',
+): DerogationResult {
+  if (entry.tombstone) return { status: 'already-derogated' };
+  const aggregatePath = resolve(repoRoot, entry.filePath);
+  const trimmed = removeRuleSection(readFileSync(aggregatePath, 'utf-8'), entry.id);
+  if (trimmed === null) return { status: 'not-found' };
+
+  const tombstonePath = resolve(dirname(aggregatePath), TOMBSTONE_FILE_NAME);
+  const boundedContext = entry.filePath.split('/')[1];
+  const existing = existsSync(tombstonePath) ? readFileSync(tombstonePath, 'utf-8') : null;
+  writeFileSync(
+    tombstonePath,
+    appendTombstoneRows(existing, boundedContext, [
+      {
+        id: entry.id,
+        title: entry.title,
+        derogatedOn: today,
+        change: `openspec/changes/archive/${archiveName}/`,
+        successors: [],
+      },
+    ]),
+    'utf-8',
   );
-  const match = content.match(ruleHeadingRe);
-  if (!match || match.index === undefined) return false;
-  const startIdx = match.index;
-  const headingEnd = startIdx + match[0].length;
-  const restAfterHeading = content.slice(headingEnd);
-  const nextHeadingMatch = restAfterHeading.match(/^##\s/m);
-  const sectionEnd =
-    nextHeadingMatch && nextHeadingMatch.index !== undefined
-      ? headingEnd + nextHeadingMatch.index
-      : content.length;
-
-  let section = content.slice(startIdx, sectionEnd);
-
-  const stateLineRe = /^(\|\s*Estado\s*\|\s*)`active`/m;
-  const proposedLineRe = /^(\|\s*Estado\s*\|\s*)`proposed`/m;
-  if (stateLineRe.test(section)) {
-    section = section.replace(stateLineRe, '$1`derogated`');
-  } else if (proposedLineRe.test(section)) {
-    section = section.replace(proposedLineRe, '$1`derogated`');
-  } else {
-    return false;
-  }
-
-  if (!/###\s+Derogación/i.test(section)) {
-    const note = `\n### Derogación\n\nDerogada el ${today} a partir del cambio archivado \`openspec/changes/archive/${archiveName}/\`. La regla se conserva como entrada histórica; su identificador no se reutiliza.\n`;
-    section = section.trimEnd() + '\n' + note;
-  }
-
-  content = content.slice(0, startIdx) + section + content.slice(sectionEnd);
-  writeFileSync(filePath, content, 'utf-8');
-  return true;
-}
-
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  writeFileSync(aggregatePath, trimmed, 'utf-8');
+  return { status: 'derogated' };
 }
 
 function extractIdsFromFile(filePath: string): string[] {
@@ -211,7 +210,7 @@ function inferIdPrefixFromFile(filePath: string): string | null {
   return best;
 }
 
-function nextSequentialId(
+export function nextSequentialId(
   prefix: string,
   reservedIds: Set<string>,
   index: CatalogIndex,
@@ -424,8 +423,6 @@ async function main(): Promise<void> {
       continue;
     }
 
-    const filePath = resolve(repoRoot, indexEntry.filePath);
-
     if (action.kind === 'mantiene' || action.kind === 'extiende') {
       summary.applied.push({
         kind: action.kind,
@@ -439,25 +436,32 @@ async function main(): Promise<void> {
     }
 
     if (action.kind === 'deroga') {
+      if (indexEntry.tombstone) {
+        summary.skipped.push({
+          id: action.id,
+          reason: `ya derogada (lápida en ${indexEntry.filePath})`,
+        });
+        continue;
+      }
       if (dryRun) {
         summary.applied.push({
           kind: 'deroga',
           id: action.id,
-          note: `(dry run) marcaría como derogated en ${indexEntry.filePath}`,
+          note: `(dry run) movería la regla a la lápida de ${indexEntry.filePath}`,
         });
         continue;
       }
-      const ok = applyDerogation(filePath, action.id, archiveName, today);
-      if (ok) {
+      const result = applyDerogation(repoRoot, indexEntry, archiveName, today);
+      if (result.status === 'derogated') {
         summary.applied.push({
           kind: 'deroga',
           id: action.id,
-          note: `marcada derogated en ${indexEntry.filePath}`,
+          note: `movida a lápida desde ${indexEntry.filePath}; completa «Sucesoras» con el id de la regla que la reemplaza`,
         });
       } else {
         summary.skipped.push({
           id: action.id,
-          reason: 'no se pudo localizar/modificar la fila Estado',
+          reason: 'no se pudo localizar la sección de la regla',
         });
       }
     }
@@ -518,8 +522,10 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((err) => {
-  console.error('✗ promote falló:');
-  console.error(err.message ?? err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('✗ promote falló:');
+    console.error(err.message ?? err);
+    process.exit(1);
+  });
+}
