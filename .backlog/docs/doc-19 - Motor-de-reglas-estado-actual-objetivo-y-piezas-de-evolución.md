@@ -25,10 +25,11 @@ Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a
 
 **Evaluación** (`backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts`):
 - Reglas por prioridad ascendente y `rowId`. Condiciones solo con Y, sin O. Se evalúan todas, sin cortocircuito (líneas 130–197).
-- Campo de línea: la condición se cumple si ALGUNA posición la cumple (línea 188).
-- **Encadenamiento (BR-AUTOMATION-RULES-ENGINE-002):** las acciones de una regla se ejecutan antes de evaluar la siguiente; la siguiente ve sus efectos. El orden de prioridad es semántico (líneas 93–99, 258–288).
-- Cada acción en su propio *savepoint* (líneas 208–237). Tras ejecutar acciones se vacía la memoria de hechos (BR-003).
-- `isStopsEvaluation`: la primera regla cumplida con esa marca detiene la evaluación (línea 288).
+- Campo de línea: la condición se cumple si ALGUNA posición la cumple (línea 196).
+- **Paso en dos fases (BR-AUTOMATION-RULES-ENGINE-032, desde T-493, PR #852):** una llamada a `evaluate` es un paso. COLLECT evalúa las condiciones de las reglas contra hechos memorizados, sin ejecutar acciones (líneas 286–317); APPLY ejecuta después las acciones de las reglas recogidas, en orden (líneas 319–347). Ninguna condición ve el efecto de una acción del mismo paso; la memoria de hechos no se vacía dentro del paso (línea 73). Un paso posterior es otra llamada del consumidor.
+- Cada acción aplicada en su propio *savepoint* (`applyAction`, línea 209).
+- `isStopsEvaluation`: la primera regla cumplida con esa marca corta la recogida; las acciones de las reglas ya recogidas se aplican (línea 313, BR-027).
+- **Exclusión declarada (BR-AUTOMATION-RULES-ENGINE-033):** una acción declara `excludes`; si se recoge en el paso una acción de un tipo excluyente, no se ejecuta y queda `excluded` con `ACTION_EXCLUDED` (líneas 254–281, 329–339). BPP: `APPROVE` excluye `HOLD` y `REVIEW`.
 - El evaluador está detrás de un puerto (`backend/src/@bridges/automation/rules-engine/`): cambiar la evaluación por dentro no toca a los BC consumidores.
 
 **Lo que no hay:**
@@ -56,7 +57,7 @@ Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a
 
 | Id | Pieza | Qué resuelve | Hoy | Depende de |
 | --- | --- | --- | --- | --- |
-| **P1** | **Separar evaluación y efectos** (pasos: dentro de un paso se evalúa sin efectos; los efectos se aplican entre pasos) | Resultado predecible; base de P4, A, F y G | Encadenamiento BR-002 | — (cambia BR-002) |
+| **P1** | **Separar evaluación y efectos** (pasos: dentro de un paso se evalúa sin efectos; los efectos se aplican entre pasos) | Resultado predecible; base de P4, A, F y G | **Hecha** (T-493, PR #852): paso en dos fases (BR-032) y exclusión declarada (BR-033); deroga BR-002 y BR-003 | — |
 | P2 | Registro de decisión con instantánea de hechos y referencia al contenido/versión de la tabla usada | Explicar cada decisión; historial legible cuando lleguen las versiones | El registro no guarda hechos | — |
 | P3 | Operadores de comparación y rango para NUMBER | `>`, `<`, «entre» | Solo igualdad y pertenencia | — |
 | P4 | Análisis de conflictos al guardar una tabla | Reglas solapadas o contradictorias | Nada | P1 |

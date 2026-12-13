@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-13T17:47:55Z'
-updated_date: '2026-12-13T21:28:23Z'
+updated_date: '2026-12-13T21:45:17Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,7 +56,7 @@ Files to touch:
 - [x] #8 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #9 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #10 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #11 T-492: criterio P1 marcado con esta tarea, y doc-19 §2 y §4 actualizados
+- [x] #11 T-492: criterio P1 marcado con esta tarea, y doc-19 §2 y §4 actualizados
 <!-- AC:END -->
 
 ## Definition of Done
@@ -86,4 +86,6 @@ Evidencias (2026-12-13, rama task/T-493, commits c3a2ee107, 4916e977c, 67f79f858
 - AC #11 queda para después de la fusión.
 
 PR #852 abierta a main: https://github.com/aurorajs-ai/catalyst/pull/852
+
+AC #11: T-492 criterio P1 marcado; doc-19 §2 (evaluación en dos fases, exclusión declarada) y §4 (P1 hecha) actualizados.
 <!-- SECTION:NOTES:END -->
