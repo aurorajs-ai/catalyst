@@ -47,6 +47,7 @@ import { AuthenticationModule } from '@aurora/modules/authentication/authenticat
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { RequestContextModule } from '@aurora/modules/request-context/index.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -85,6 +86,8 @@ const fullyAuthorizedAccount = {
     CacheModule.register({ isGlobal: true }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     AuthenticationModule,
+    // This suite composes its own modules (no CoreModule): it declares the middleware the guard needs.
+    RequestContextModule,
   ],
   controllers: [
     StorageAccountCopyFileManagerController,

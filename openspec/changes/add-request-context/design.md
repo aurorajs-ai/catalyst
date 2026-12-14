@@ -16,7 +16,8 @@ contract. This section records only the measured state that shapes the approach.
   `createNestApplication()`; 58 of them import `AppModule`, the other two
   (`acceptance/tools/custom-field-permissions.e2e-spec.ts`,
   `acceptance/storage-account/storage-account-file-manager-rest.e2e-spec.ts`) compose their own modules
-  (the first imports `AuthenticationModule`). Anything registered only in `main.ts` is invisible to
+  (the first imports `AuthenticationModule`; both now import `RequestContextModule` themselves, since
+  they do not go through `CoreModule`). Anything registered only in `main.ts` is invisible to
   them.
 - **The actor is set by the guard.** `AuthenticationJwtGuard`
   (`backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`)
@@ -124,8 +125,12 @@ exactly that one point.
 
 `backend/src/@aurora/modules/request-context/` holds `requestContextMiddleware` (a plain Express
 function) and `RequestContextModule`, whose `configure(consumer)` applies it to every route.
-`AuthenticationModule` imports `RequestContextModule`, because its guard cannot work without an open
-context; the dependency is stated where it exists.
+`CoreModule.forRoot` imports `RequestContextModule`, like `GraphQLConfigModule`: mounting an app-wide
+entry middleware is a composition concern of the `@aurora` composition root. `AuthenticationModule`
+cannot import it, because HR-MODGRAPH-001 restricts its `imports` to `PassportModule`; the guard needs
+only the static core-back facade, not a provider of the module. If a composition lacks the middleware,
+the guard's `setIdentity` throws visibly (no fallback); a test module that composes its own modules
+imports `RequestContextModule` itself.
 
 - *Refinement of the brief (main.ts → module):* registering with `app.use` in `main.ts` would leave the
   60 end-to-end files without a context, so every `@Auth` endpoint under test would throw from
