@@ -1,11 +1,11 @@
 ---
 id: T-494
 title: Registro de decisión del motor de reglas con instantánea de hechos
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-14T08:35:52Z'
-updated_date: '2026-12-14T11:08:21Z'
+updated_date: '2026-12-14T11:51:36Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -61,15 +61,15 @@ Files to touch:
 - [x] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #7 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #10 T-492: criterio P2 marcado con esta tarea, y doc-19 §2 y §4 actualizados
+- [x] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 T-492: criterio P2 marcado con esta tarea, y doc-19 §2 y §4 actualizados
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -91,4 +91,31 @@ Archivo y promoción (2026-12-14), en la misma rama antes de la PR: cambio archi
 - Validadores: br:validate 0 errores / 0 avisos, processes:validate, manual:compile, test:packager 547/0, test:hooks 223/0, backend 80 ficheros / 1275 tests, tsc 0 errores.
 
 PR #854 abierta a main (commit 45a6554fd). Pendiente tras la fusión: #9 (catalyst-docs-from-spec, el cambio toca .claude/) y #10 (T-492 criterio P2, doc-19 §2 y §4).
+
+PR #854 fusionada (2026-12-14, 385dd5094). #10: T-492 criterio P2 marcado con T-494; doc-19 §2 (registro de decisión en Evaluación, fuera de «Lo que no hay») y §4 (P2 Hecha) actualizados.
+
+#9: documentación técnica actualizada — PR de docs aurorajs-ai/docs#42 (concepts/backend/rules-engine y guides/backend/register-an-entity-with-the-rules-engine, en y es; pnpm build 226 páginas, check:links sin enlaces rotos).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con artefacto arquitectónico nuevo (módulo rules-engine-decision) que exigía consentimiento humano
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #854
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-14T11:50:23Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
