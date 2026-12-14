@@ -17,7 +17,11 @@ import {
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError, InvalidRequestError } from '../../../domain/errors/index.js';
+import {
+  InvalidGrantError,
+  InvalidRequestError,
+  InvalidTargetError,
+} from '../../../domain/errors/index.js';
 import type {
   OAuthCreateTokenAuthorizationCodeInput,
   OAuthCreateTokenResponse,
@@ -34,11 +38,15 @@ import { oAuthVerifyPkceS256 } from '../../../shared/pkce/o-auth-verify-pkce-s25
  *   - Code must exist and not be expired (invalid_grant).
  *   - clientId bound to the code must match the authenticated client (invalid_grant).
  *   - redirect_uri must exactly match the value stored at authorize time (invalid_grant).
+ *   - resource (RFC 8707), when presented, must equal the code's resource (invalid_target, code not consumed);
+ *     a resource-bound code yields a token whose `aud` is that resource.
  *   - PKCE S256: BASE64URL(SHA256(code_verifier)) must equal code_challenge (invalid_request).
  *   - Atomic single-use: conditional UPDATE WHERE is_used = false; 0 rows → invalid_grant.
  *
  * Token response follows RFC 6749 §5.1:
  *   { access_token, token_type: 'Bearer', expires_in, refresh_token }
+ *
+ * @rule BR-OAUTH-AUTHCODE-003 — exact clientId and redirect_uri binding at exchange; the resource binding extends it.
  */
 @Injectable()
 export class OAuthCreateTokenAuthorizationCodeService {
@@ -80,6 +88,12 @@ export class OAuthCreateTokenAuthorizationCodeService {
     // 4. Validate binding: clientId + redirect_uri must exactly match (D5).
     if (authCode.clientId !== client.id) throw new InvalidGrantError();
     if (authCode.redirectUri !== payload.redirectUri) throw new InvalidGrantError();
+
+    // 4b. RFC 8707: a resource presented at exchange must be the one the code was bound to.
+    // Refused BEFORE the code is consumed, so a client that asked for the wrong resource can retry.
+    if (payload.resource !== undefined && payload.resource !== (authCode.resource ?? undefined)) {
+      throw new InvalidTargetError();
+    }
 
     // 5. Verify PKCE S256. RFC 7636 §4.6 requires `invalid_grant` at the token endpoint
     // for a verifier mismatch. The helper throws `InvalidRequestError` on any failure;
@@ -123,6 +137,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
       sub: account.id,
       jti: accessTokenId,
       clientId: payload.clientId,
+      audience: authCode.resource ?? undefined,
     });
     const refresh = await this.jwtSigner.signRefresh();
 
@@ -148,6 +163,7 @@ export class OAuthCreateTokenAuthorizationCodeService {
       id: accessTokenId,
       clientId: client.id,
       accountId: account.id,
+      audience: authCode.resource ?? null,
       isRevoked: false,
       expiresAt: access.expiresAt,
     });

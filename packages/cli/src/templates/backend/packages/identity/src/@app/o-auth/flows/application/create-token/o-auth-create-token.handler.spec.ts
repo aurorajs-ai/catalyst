@@ -107,6 +107,19 @@ describe('OAuthCreateTokenHandler (composite)', () => {
       });
     });
 
+    it('forwards the resource indicator to the refresh sub-handler', async () => {
+      await handler.main({
+        grantType: 'REFRESH_TOKEN',
+        ...CTX,
+        refreshToken: 'opaque-current',
+        resource: 'https://erp.example/mcp',
+      });
+
+      expect(refreshService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ resource: 'https://erp.example/mcp' }),
+      );
+    });
+
     it('throws InvalidRequestError when refreshToken is missing', async () => {
       await expect(handler.main({ grantType: 'REFRESH_TOKEN', ...CTX })).rejects.toBeInstanceOf(
         InvalidRequestError,
@@ -147,6 +160,19 @@ describe('OAuthCreateTokenHandler (composite)', () => {
         userAgent: 'jest/test',
       });
       expect(refreshService.main).not.toHaveBeenCalled();
+    });
+
+    it('forwards the resource indicator to the authorization-code sub-service', async () => {
+      await handler.main({
+        grantType: 'AUTHORIZATION_CODE',
+        ...CTX,
+        ...AUTH_CODE_INPUT,
+        resource: 'https://erp.example/mcp',
+      });
+
+      expect(authCodeService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ resource: 'https://erp.example/mcp' }),
+      );
     });
 
     it('returns whatever the sub-service returns', async () => {

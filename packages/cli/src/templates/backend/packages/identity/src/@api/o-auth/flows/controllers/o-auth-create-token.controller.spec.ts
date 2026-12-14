@@ -268,6 +268,33 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       );
     });
 
+    it('forwards the resource form parameter, omits it when absent and never lets a repeated one match', async () => {
+      await buildModule();
+
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'opaque-current',
+        resource: 'https://erp.example/mcp',
+      });
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'opaque-current',
+      });
+
+      await callMain(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'opaque-current',
+        resource: ['https://erp.example/mcp', 'https://erp.example/mcp'],
+      });
+
+      const [withResource] = (handler.main as Mock).mock.calls[0];
+      const [without] = (handler.main as Mock).mock.calls[1];
+      const [repeated] = (handler.main as Mock).mock.calls[2];
+      expect(withResource.resource).toBe('https://erp.example/mcp');
+      expect(without.resource).toBeUndefined();
+      expect(repeated.resource).not.toBe('https://erp.example/mcp');
+    });
+
     it('maps grant_type=client_credentials to canonical CLIENT_CREDENTIALS', async () => {
       await buildModule();
 

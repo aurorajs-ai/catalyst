@@ -244,19 +244,34 @@ describe('OAuthHubSessionService', () => {
   describe('findLiveSession', () => {
     const FUTURE = (): string => new Date(Date.now() + 60_000).toISOString();
 
-    it('returns the session when the cookie is valid and its row is live', async () => {
+    it('returns the session, with the row creation time, when the cookie is valid and its row is live', async () => {
+      const createdAt = '2026-12-02T08:00:00.000Z';
       findSessionById.main.mockResolvedValue({
         id: STUB_SESSION_ID,
         accountId: STUB_ACCOUNT_ID,
         isRevoked: false,
         expiresAt: FUTURE(),
+        createdAt,
       });
 
       await expect(service.findLiveSession(STUB_TOKEN)).resolves.toEqual({
         sessionId: STUB_SESSION_ID,
         accountId: STUB_ACCOUNT_ID,
+        createdAt: new Date(createdAt),
       });
       expect(findSessionById.main).toHaveBeenCalledWith(STUB_SESSION_ID);
+    });
+
+    it('reports a null creation time when the row has none', async () => {
+      findSessionById.main.mockResolvedValue({
+        id: STUB_SESSION_ID,
+        accountId: STUB_ACCOUNT_ID,
+        isRevoked: false,
+        expiresAt: FUTURE(),
+        createdAt: null,
+      });
+
+      await expect(service.findLiveSession(STUB_TOKEN)).resolves.toMatchObject({ createdAt: null });
     });
 
     it('returns null without reading the row when the cookie fails verification', async () => {

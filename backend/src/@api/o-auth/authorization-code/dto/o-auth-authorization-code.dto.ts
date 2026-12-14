@@ -80,6 +80,13 @@ export class OAuthAuthorizationCodeDto {
   @ApiProperty({
     type: String,
     description:
+      "Resource indicator (RFC 8707) accepted at the authorization endpoint: the MCP resource URL the resulting access token is audience-bound to. NULL when the request carried no resource, so the token keeps the client_id as its audience. Compared with the token request's resource at exchange.",
+  })
+  resource?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Expiration timestamp for the authorization code. Codes are very short-lived (typically 60 seconds) to minimize the window for interception. After expiration, the code cannot be exchanged.',
   })
   expiresAt: string;

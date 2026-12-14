@@ -1,7 +1,7 @@
 # Aurora Catalyst Backend
 
-NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../blueprint/` via
-the `catalyst` CLI.
+NestJS 12 + Drizzle + PostgreSQL + GraphQL + REST. Generated from YAML schemas in `../blueprint/`
+via the `catalyst` CLI.
 
 ## Database
 
@@ -109,6 +109,15 @@ To run this backend as the identity authority:
    # Where /o-auth/authorize sends a user without a hub session (defaults shown)
    OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:4200
    OAUTH_SIGN_IN_PATH=/auth/sign-in
+
+   # MCP resource and CIMD clients (all optional; undeclared, none of it exists)
+   MCP_RESOURCE_URL=                       # Public URL of the MCP endpoint (e.g. https://erp.example/mcp). Declaring it
+                                           # enables GET /.well-known/oauth-authorization-server, makes /authorize accept
+                                           # `resource` equal to it and signs that value as the token `aud`.
+                                           # An account also needs the `mcp.access` permission (a role, through IAM) to use it.
+   OAUTH_CIMD_ALLOWED_HOSTS=               # Comma-separated hostnames whose Client ID Metadata Document may be fetched at
+                                           # /authorize. Empty or unset: no CIMD client can authorize.
+   OAUTH_CIMD_MAX_AUTH_AGE_SECONDS=60      # A CIMD client is only authorized by a session created this recently
 
    # Origins allowed to call POST /o-auth/sign-in (comma-separated; unset = the backend's own origin)
    APP_CORS_ORIGIN=http://localhost:4200

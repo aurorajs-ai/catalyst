@@ -55,6 +55,7 @@ export class OAuthCreateTokenHandler {
         clientSecret: input.clientSecret,
         clientAuthMethod: input.clientAuthMethod,
         refreshToken,
+        resource: input.resource,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
       });
@@ -74,6 +75,7 @@ export class OAuthCreateTokenHandler {
         code,
         redirectUri,
         codeVerifier,
+        resource: input.resource,
         ipAddress: input.ipAddress,
         userAgent: input.userAgent,
       });

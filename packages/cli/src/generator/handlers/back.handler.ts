@@ -205,6 +205,23 @@ export function validateTenantRequiresOAuth(
   );
 }
 
+/**
+ * A module declaring `hasMcp: true` is read through its generated `paginate` query: the MCP module entry
+ * names that operation. Excluding it from the api or the app layer leaves the entry pointing at nothing,
+ * so generation aborts before any file is written. Pure function over the schema, called FIRST in
+ * `generateBackModule`.
+ */
+export function validateMcpRequiresPaginate(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (schema.hasMcp !== true) return;
+  if (!isOperationExcluded(schema, 'paginate', 'api') && !isOperationExcluded(schema, 'paginate', 'app')) return;
+
+  throw new Error(
+    `[mcp-requires-paginate ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasMcp: true and excludes 'paginate'. The MCP server reads the module through its paginate query, which would not exist. Remove 'paginate' from the aggregate's excludedOperations in *.module.yaml, or drop hasMcp, and regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
@@ -237,6 +254,9 @@ export async function generateBackModule(
   // module with hasOAuth: false emits @CurrentAccount() with no @Auth(...)
   // guard to populate it — every request would 500. Same hoisting rationale.
   validateTenantRequiresOAuth(schema);
+
+  // 0a-5. hasMcp: true needs the paginate query the MCP entry names. Same hoisting rationale.
+  validateMcpRequiresPaginate(schema);
 
   // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
   // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
