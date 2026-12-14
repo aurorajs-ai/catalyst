@@ -1,6 +1,5 @@
 import type { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 import {
   BusinessPartnerPortalDeleteSupplierDocumentByIdService,
   type BusinessPartnerPortalDeletedSupplierDocumentFile,
@@ -56,10 +55,11 @@ export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvalu
 
 /**
  * The two rules-engine tables of an invoice, each evaluated by its own entry method: `identifySupplier()`
- * for the supplier-identification table and `main()` for the business table. Each execution and the
- * trace of what it did commit in ONE transaction of its own (the recorder writes through the same
- * repository options), so the identification commits before the business evaluation starts and
- * nothing slow ever has to run inside a transaction between them.
+ * for the supplier-identification table and `main()` for the business table. Each evaluation, and the
+ * decision the engine records of it, commit in ONE transaction of its own, so the identification
+ * commits before the business evaluation starts and nothing slow ever has to run inside a
+ * transaction between them. The service writes no record of its own: what the rules did and why is
+ * the engine's decision, which the invoice reads through its `decisions` navigation.
  *
  * Only `main()` has post-commit effects, because only business actions can produce them: after the
  * commit the state the invoice ended in announces itself, so a notice never describes a move that
@@ -69,8 +69,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvalu
  * identification entry method with its checks and the business one last.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-090
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-092
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
@@ -79,7 +79,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     private readonly findInvoiceService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
     @Inject(AUTOMATION_RULES_ENGINE_EVALUATOR)
     private readonly evaluator: IAutomationRulesEngineEvaluator,
-    private readonly recorder: BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     private readonly stateEnteredService: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
     private readonly holdReleaseProducer: BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerService,
     private readonly pdfForwarder: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService,
@@ -94,7 +93,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     invoiceId: string;
     handlerMeta?: InvoiceHandlerMeta;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvaluation> {
-    const { result } = await this.evaluateAndRecord(
+    const { result } = await this.evaluate(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
       invoiceId,
       handlerMeta,
@@ -114,7 +113,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
     invoiceId: string;
     handlerMeta?: InvoiceHandlerMeta;
   }): Promise<BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluation> {
-    const { result, before, accountId } = await this.evaluateAndRecord(
+    const { result, before, accountId } = await this.evaluate(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE,
       invoiceId,
       handlerMeta,
@@ -174,12 +173,13 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
   }
 
   /**
-   * Reads the invoice, evaluates `entityType` on it and records the trace in ONE transaction.
+   * Reads the invoice and evaluates `entityType` on it in ONE transaction, which the engine's
+   * decision joins.
    * `before` is the invoice as read when the evaluation started, with its state and category, which
    * the business entry method compares with the state the invoice ends in. `toItem` shapes what the
    * engine receives from it; the identification table gets the invoice unchanged.
    */
-  private async evaluateAndRecord(
+  private async evaluate(
     entityType: string,
     invoiceId: string,
     handlerMeta?: InvoiceHandlerMeta,
@@ -200,15 +200,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
         entityType,
         toItem(before),
         txHandlerMeta.repositoryOptions!,
+        { accountId },
       );
 
-      // A succeeded DELETE removed the invoice together with its traces (BR-BPP-PURCHASE-INVOICE-HEADER-022):
-      // recording now would insert rows for an invoice that no longer exists. The deletion is audited only
-      // when the caller passes auditing; the identification step does not, so it leaves no record.
-      if (!this.hasSucceeded(evaluated, ACTION.DELETE)) {
-        await this.recorder.main(evaluated, accountId, txHandlerMeta);
-      }
-
+      // After a succeeded DELETE the decision is still written: `itemId` is a soft reference, so the
+      // record of what the rules did outlives the invoice. The deletion itself is audited only when the
+      // caller passes auditing; the identification step does not, so it leaves no record of it.
       return evaluated;
     })) as AutomationRulesEngineEvaluationResult;
 

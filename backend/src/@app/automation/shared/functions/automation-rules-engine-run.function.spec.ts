@@ -82,6 +82,8 @@ const rule = (
 ): AutomationRulesEngineRunRule => ({
   id: `rule-${rowId}`,
   rowId,
+  definitionId: 'definition-1',
+  definitionRowId: `definition-row-${rowId}`,
   name,
   priority,
   conditions,
@@ -284,7 +286,7 @@ describe('automationRulesEngineRun', () => {
       expect(h.handlers.NOTIFY).toHaveBeenCalledTimes(1);
     });
 
-    it('reports the resolved fact, the operator, the value and the outcome of each condition', async () => {
+    it('reports the operator, the value and the outcome of each condition', async () => {
       const h = harness({ CODE: 'A-1' });
       h.field('CODE');
 
@@ -297,7 +299,6 @@ describe('automationRulesEngineRun', () => {
           operatorCode: 'NOT_EQUALS',
           value: 'A-1',
           values: null,
-          fact: 'A-1',
           outcome: 'not-held',
         },
       ]);
@@ -424,10 +425,10 @@ describe('automationRulesEngineRun', () => {
           operatorCode: 'IN',
           value: null,
           values: ['B', 'Z'],
-          fact: ['A', 'B'],
           outcome: 'held',
         },
       ]);
+      expect(result.facts).toEqual({ SKU: ['A', 'B'] });
     });
 
     it('hands the operator the whole operand, not a single value', async () => {
@@ -478,7 +479,7 @@ describe('automationRulesEngineRun', () => {
       ]);
 
       expect(result.rules.map((r) => r.isMatched)).toEqual([true, false]);
-      expect(result.rules[1].conditions[0].fact).toBe('RECEIVED');
+      expect(result.facts.STATE).toBe('RECEIVED');
       expect(h.handlers.MOVE).toHaveBeenCalledTimes(1);
       expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
       expect(h.store.STATE).toBe('READY');
@@ -497,7 +498,7 @@ describe('automationRulesEngineRun', () => {
       ]);
 
       expect(h.resolverCalls.CODE).toBe(1);
-      expect(result.rules[1].conditions[0].fact).toBe('A-1');
+      expect(result.facts.CODE).toBe('A-1');
       expect(result.rules[1].isMatched).toBe(true);
     });
 
@@ -729,9 +730,12 @@ describe('automationRulesEngineRun', () => {
         entityType: 'Thing',
         itemId: 'item-1',
         stoppedAtRuleId: null,
+        facts: {},
         rules: [
           {
             ruleId: 'rule-20',
+            definitionId: 'definition-1',
+            definitionRowId: 'definition-row-20',
             ruleName: 'R',
             priority: 7,
             isMatched: true,
@@ -906,13 +910,12 @@ describe('automationRulesEngineRun', () => {
         rule('first', 1, [condition('STATE', 'NOT_EQUALS', 'RECEIVED', 4)], [], 4),
       ]);
 
-      const held = (id: number, value: string, fact: string, outcome: 'held' | 'not-held') => ({
+      const held = (id: number, value: string, outcome: 'held' | 'not-held') => ({
         conditionId: `condition-${id}`,
         fieldCode: 'STATE',
         operatorCode: id === 4 ? 'NOT_EQUALS' : 'EQUALS',
         value,
         values: null,
-        fact,
         outcome,
       });
 
@@ -920,21 +923,26 @@ describe('automationRulesEngineRun', () => {
         entityType: 'Thing',
         itemId: 'item-1',
         stoppedAtRuleId: null,
+        facts: { STATE: 'RECEIVED' },
         rules: [
           {
             ruleId: 'rule-4',
+            definitionId: 'definition-1',
+            definitionRowId: 'definition-row-4',
             ruleName: 'first',
             priority: 1,
             isMatched: false,
-            conditions: [held(4, 'RECEIVED', 'RECEIVED', 'not-held')],
+            conditions: [held(4, 'RECEIVED', 'not-held')],
             actions: [],
           },
           {
             ruleId: 'rule-2',
+            definitionId: 'definition-1',
+            definitionRowId: 'definition-row-2',
             ruleName: 'tie-a',
             priority: 2,
             isMatched: true,
-            conditions: [held(3, 'RECEIVED', 'RECEIVED', 'held')],
+            conditions: [held(3, 'RECEIVED', 'held')],
             actions: [
               {
                 actionId: 'action-22',
@@ -948,10 +956,12 @@ describe('automationRulesEngineRun', () => {
           },
           {
             ruleId: 'rule-3',
+            definitionId: 'definition-1',
+            definitionRowId: 'definition-row-3',
             ruleName: 'tie-b',
             priority: 2,
             isMatched: true,
-            conditions: [held(2, 'RECEIVED', 'RECEIVED', 'held')],
+            conditions: [held(2, 'RECEIVED', 'held')],
             actions: [
               {
                 actionId: 'action-21',
@@ -964,10 +974,12 @@ describe('automationRulesEngineRun', () => {
           },
           {
             ruleId: 'rule-1',
+            definitionId: 'definition-1',
+            definitionRowId: 'definition-row-1',
             ruleName: 'late',
             priority: 5,
             isMatched: false,
-            conditions: [held(1, 'READY', 'RECEIVED', 'not-held')],
+            conditions: [held(1, 'READY', 'not-held')],
             actions: [],
           },
         ],
@@ -1157,6 +1169,102 @@ describe('automationRulesEngineRun', () => {
       expect(result.rules[0].actions[0].error?.message).toContain('OLD_ACTION');
       expect(result.rules[0].actions[1].status).toBe('succeeded');
       expect(h.handlers.NOTIFY).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('facts of the step', () => {
+    it('holds every field a condition or an action resolved, and nothing else', async () => {
+      const h = harness({ CODE: 'A-1', CHANNEL: 'EMAIL', STATE: 'RECEIVED', UNUSED: 'x' });
+      h.field('CODE');
+      h.field('CHANNEL');
+      h.field('STATE');
+      h.field('UNUSED');
+      h.handlers.READ_STATE = async (context) => {
+        await context.facts.get('STATE');
+      };
+
+      const result = await h.run([
+        rule(
+          'R',
+          1,
+          [condition('CODE', 'EQUALS', 'A-1'), condition('CHANNEL', 'EXISTS')],
+          [action('READ_STATE')],
+        ),
+      ]);
+
+      expect(result.facts).toEqual({ CODE: 'A-1', CHANNEL: 'EMAIL', STATE: 'RECEIVED' });
+    });
+
+    it('leaves no entry for a field whose resolver throws', async () => {
+      const h = harness();
+      h.field('CODE', () => {
+        throw new Error('boom');
+      });
+
+      const result = await h.run([rule('R', 1, [condition('CODE', 'EXISTS')])]);
+
+      expect(result.rules[0].conditions[0].error?.code).toBe('FACT_RESOLUTION_FAILED');
+      expect(result.facts).toEqual({});
+      expect('CODE' in result.facts).toBe(false);
+    });
+
+    it('stores the list of positions of a line field', async () => {
+      const h = harness();
+      h.field('SKU', () => ['A', 'B'], true);
+
+      const result = await h.run([rule('R', 1, [listCondition('SKU', 'IN', ['B'])])]);
+
+      expect(result.facts.SKU).toEqual(['A', 'B']);
+    });
+
+    it('stores a field resolved to undefined as null so the key survives serialization', async () => {
+      const h = harness();
+      h.field('CHANNEL', () => undefined);
+
+      const result = await h.run([rule('R', 1, [condition('CHANNEL', 'NOT_EXISTS')])]);
+
+      expect(result.facts).toEqual({ CHANNEL: null });
+      expect(JSON.parse(JSON.stringify(result.facts))).toEqual({ CHANNEL: null });
+    });
+
+    it('holds a fact first read by an action with the value it saw at that moment', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+      h.handlers.MOVE = async () => {
+        h.store.STATE = 'READY';
+      };
+      h.handlers.LOOK = async (context) => {
+        await context.facts.get('STATE');
+      };
+
+      const result = await h.run([
+        rule('A', 1, [], [action('MOVE')]),
+        rule('B', 2, [], [action('LOOK')]),
+      ]);
+
+      expect(result.facts).toEqual({ STATE: 'READY' });
+    });
+
+    it('does not put the fact on the condition results', async () => {
+      const h = harness({ CODE: 'A-1' });
+      h.field('CODE');
+
+      const result = await h.run([rule('R', 1, [condition('CODE', 'EXISTS')])]);
+
+      expect('fact' in result.rules[0].conditions[0]).toBe(false);
+    });
+  });
+
+  describe('definition reference', () => {
+    it('copies the definition and definition row ids of the run rule into its result', async () => {
+      const h = harness();
+
+      const result = await h.run([
+        { ...rule('R', 1, [], [], 5), definitionId: 'def-9', definitionRowId: 'row-9' },
+      ]);
+
+      expect(result.rules[0].definitionId).toBe('def-9');
+      expect(result.rules[0].definitionRowId).toBe('row-9');
     });
   });
 });

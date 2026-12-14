@@ -54,7 +54,6 @@ export const getPurchaseInvoiceTraceStandaloneColumns = (properties?: {
       filter: {
         type: 'enum',
         options: [
-          'RULE_ACTION',
           'EXTRACTION_HANDLER_ERROR',
           'SUPPLIER_DATA_COPIED',
           'LEGAL_ENTITY_DATA_COPIED',

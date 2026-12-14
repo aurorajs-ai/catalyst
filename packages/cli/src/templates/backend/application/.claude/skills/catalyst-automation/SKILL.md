@@ -155,7 +155,7 @@ code, name, color, `categoryCode`, `isInitial`) of the machine of that `entityTy
 The client configures rules (conditions plus actions) as decision tables (see "Decision
 tables" below); one `evaluate` call collects the matching rules, ending at one flagged to stop, and then applies their actions; the consumer declares in code what is comparable (fields, each with a value type)
 and what can be done (actions, each with typed parameters). The engine knows
-no concrete field or action, persists no result and keeps no log. The only action it provides is
+no concrete field or action, and records every evaluation as a decision row. The only action it provides is
 `MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
 `backend/src/@bridges/automation/rules-engine/ports/`, provided globally by `BridgesModule`; the
 evaluation core is the pure function `automationRulesEngineRun` in
@@ -375,24 +375,57 @@ about definitions. A "free" rule is a one-row definition.
 ### Evaluate — `AUTOMATION_RULES_ENGINE_EVALUATOR`
 
 ```ts
-const result = await this.evaluator.evaluate(entityType, item, options);
+const result = await this.evaluator.evaluate(entityType, item, options, { accountId });
 ```
 
 - `options.transaction` present: the run joins the consumer's transaction. Absent: the engine opens its
   own. Either way every action runs in its own savepoint.
 - The active rules are read on every call (no cache), so a client edit applies to the next evaluation.
 - Evaluating an `entityType` nobody registered in this process throws.
-- The result is `{ entityType, itemId, rules[], stoppedAtRuleId }`, rules in the order they were
-  collected; `stoppedAtRuleId` is the id of the matching flagged rule that ended the collection, `null`
+- `accountId` (required `AutomationRulesEngineEvaluationContext`) is the account that caused the
+  evaluation, `null` when the system acted; pass it explicitly, the engine infers none.
+- The result is `{ entityType, itemId, facts, rules[], stoppedAtRuleId }`, rules in the order they were
+  collected; `facts` maps each field code resolved in the step (by a condition or an action) to its
+  value, absent when its resolution failed, `null` when it resolved to nothing; `stoppedAtRuleId` is the id of the matching flagged rule that ended the collection, `null`
   when it ran to the end. Each rule carries
-  `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` | `error`, the `fact`) and its
+  `definitionId`, `definitionRowId`, `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` |
+  `error`; the fact of a condition is in `facts` by its field code) and its
   `actions[]` (`status`: `succeeded` | `failed` | `excluded`, `output`, `error`; `excluded` means the
   action never ran, it is not a failure). Error codes:
   `FIELD_NOT_REGISTERED`, `OPERATOR_NOT_REGISTERED`, `ACTION_TYPE_NOT_REGISTERED`,
   `FACT_RESOLUTION_FAILED`, `LINE_FACT_NOT_A_LIST`, `ACTION_FAILED`, `ACTION_EXCLUDED`.
-- **The engine persists nothing.** If the consumer needs a trace, the consumer logs the returned result.
+- **The engine records every call** as one decision row (see "Decision record"); the consumer writes
+  no log of the result.
 - Every call runs the actions of every matching rule it reaches again; making an action idempotent is
   the action's concern.
+
+### Decision record
+
+Every `evaluate` call writes ONE row of `automation/rules-engine-decision`, with the run's options
+(the consumer's transaction, or the engine's own; never an action savepoint), after the last action:
+it commits or rolls back with the actions it describes. It is written always (no rule matched, no
+active rule, an action deleted the item) and a failed insert fails the evaluation: nothing catches it.
+
+- **Stores:** `entityId` (FK to the entity catalog), `itemId` (soft reference, no FK: the item may be
+  deleted and its decisions stay), `accountId` (from the context, `avoidConstraint`), `contentHash`
+  (SHA-256 of a canonical form of the active rules loaded: ids, evaluation order (rank), stop flag, condition
+  field/operator/operands, action type/order/parameters; row ids of conditions and actions and the
+  rule name do not count, so saving a definition again with the same content keeps it),
+  `stoppedAtRuleId` (no relationship: the rule may be deleted later), `facts` (map field code to the
+  value resolved in the step) and `rules` (frozen snapshot of every evaluated rule with its
+  conditions, operands and outcomes and its actions with parameters, status, output and error;
+  condition and action ids are absent because every save recreates them).
+- **Does NOT store:** effects outside the database (an e-mail, a PDF forward) or their corrections.
+  A decision says an action `succeeded` when its handler returned; what happened to that effect
+  afterwards stays the consumer's to record.
+- **Read only:** the generated queries (GraphQL and REST, permission `automation.rulesEngineDecision.get`);
+  the API has no create, update or delete and the engine never edits a row. Filter by entity and item
+  (`where: { itemId: { eq } }`, `relations: { entity: true }`, order by `rowId`).
+- **From a consumer:** declare a cross-BC navigation by `itemId` like `stateHistories`
+  (`decisions: { many: automationRulesEngineDecision, from: id, to: itemId }` in the consumer package
+  manifest, mirrored by a one-to-many `key: itemId`, `avoidConstraint: true` property in the consumer
+  YAML) and read it through the item. A decision has no screen in `automation`.
+- Facts can hold business data: never declare a secret as a rules field.
 
 ### The action context
 

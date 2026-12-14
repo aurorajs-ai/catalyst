@@ -4,7 +4,7 @@ title: 'Contexto: evolución del motor de reglas hacia una base de decisión ext
 status: To Do
 assignee: []
 created_date: '2026-12-13T16:50:01Z'
-updated_date: '2026-12-14T08:35:58Z'
+updated_date: '2026-12-14T11:46:56Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -36,7 +36,7 @@ Tarea de CONTEXTO: no se encola ni se trabaja. De ella salen las tareas de cada 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 P1 — Separar evaluación y efectos (pasos); cambia BR-002: tarea <id> fusionada | descartada <motivo>
-- [ ] #2 P2 — Registro de decisión con instantánea de hechos y referencia al contenido de la tabla: tarea <id> | descartada
+- [x] #2 P2 — Registro de decisión con instantánea de hechos y referencia al contenido de la tabla: tarea <id> | descartada
 - [ ] #3 P3 — Operadores de comparación y rango para NUMBER: tarea <id> | descartada
 - [ ] #4 P4 — Análisis de conflictos al guardar una tabla (depende de P1): tarea <id> | descartada
 - [ ] #5 A — Decisión pura con columnas de salida (depende de P1): tarea <id> | descartada
@@ -66,4 +66,6 @@ Tarea de CONTEXTO: no se encola ni se trabaja. De ella salen las tareas de cada 
 P1: T-493 fusionada (PR #852, 2026-12-13).
 
 2026-12-14: P2 sacada a T-494 (To Do).
+
+P2: T-494 fusionada (PR #854, 2026-12-14).
 <!-- SECTION:NOTES:END -->

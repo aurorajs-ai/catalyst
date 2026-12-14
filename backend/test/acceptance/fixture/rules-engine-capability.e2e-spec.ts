@@ -90,6 +90,7 @@ const PERMISSIONS = [
   'automation.rulesEngineField.get',
   'automation.rulesEngineField.update',
   'automation.rulesEngineEntity.get',
+  'automation.rulesEngineDecision.get',
   STRUCTURE_PERMISSION,
   ROWS_PERMISSION,
 ];
@@ -385,6 +386,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       (SELECT id FROM automation_rules_engine_entity WHERE entity_type = ${PROBE_ENTITY_TYPE})
       OR (code = 'OLD_ACTION' AND entity_id IN
       (SELECT id FROM automation_rules_engine_entity WHERE entity_type = ${ENTITY_TYPE}))`);
+    await db.execute(sql`DELETE FROM automation_rules_engine_decision WHERE entity_id IN
+      (SELECT id FROM automation_rules_engine_entity WHERE entity_type = ${PROBE_ENTITY_TYPE})`);
     await db.execute(
       sql`DELETE FROM automation_rules_engine_entity WHERE entity_type = ${PROBE_ENTITY_TYPE}`,
     );
@@ -400,6 +403,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     );
 
     await db.execute(sql`DELETE FROM automation_state_machine_history WHERE item_id IN (${list})`);
+    await db.execute(sql`DELETE FROM automation_rules_engine_decision WHERE item_id IN (${list})`);
     await db.execute(sql`DELETE FROM fixture_stateful_item WHERE id IN (${list})`);
     itemIds.length = 0;
   };
@@ -675,7 +679,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     item: { id: string },
     entityType = ENTITY_TYPE,
     options: RepositoryOptions = {},
-  ) => evaluator.evaluate(entityType, item, options);
+    accountId: string | null = ACCOUNT_ID,
+  ) => evaluator.evaluate(entityType, item, options, { accountId });
 
   /** The results of the rules this suite named, in the order they ran. */
   const mine = (result: AutomationRulesEngineEvaluationResult) =>
@@ -2524,6 +2529,132 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       expect(await automaticHistoryCount(item.id)).toBe(1);
     });
 
+    describe('decision record', () => {
+      const decisionsOf = async (itemId: string) => {
+        const res = await restAs(token, 'post', '/automation/rules-engine-decisions/get', {
+          query: {
+            where: { itemId: { eq: itemId } },
+            order: [{ field: 'rowId', dir: 'asc' }],
+            relations: { entity: true },
+          },
+        }).expect(200);
+
+        return res.body as {
+          entity: { entityType: string };
+          accountId: string | null;
+          contentHash: string;
+          facts: Record<string, unknown>;
+          rules: {
+            ruleName: string;
+            isMatched: boolean;
+            conditions: { fieldCode: string; outcome: string }[];
+            actions: { actionTypeCode: string; status: string }[];
+          }[];
+        }[];
+      };
+
+      const endToEnd = async () => {
+        const item = await newItem();
+        const rule = await authorRule({
+          name: 'recorded',
+          priority: 1,
+          conditions: [{ field: 'CODE', operator: 'EQUALS', value: item.code }],
+          actions: [
+            { type: 'FORWARD', parameters: { recipients: RECIPIENTS }, sort: 1 },
+            { type: 'FAIL', sort: 2 },
+          ],
+        });
+
+        return { item, rule };
+      };
+
+      it('records the facts, the evaluated rules and a 64-character content hash of an evaluation', async () => {
+        const { item } = await endToEnd();
+
+        await evaluate(item);
+
+        const [decision, ...others] = await decisionsOf(item.id);
+        const recorded = decision.rules.find((rule) => rule.ruleName === ruleName('recorded'));
+
+        expect(others).toEqual([]);
+        expect(decision.entity.entityType).toBe(ENTITY_TYPE);
+        expect(decision.accountId).toBe(ACCOUNT_ID);
+        expect(decision.facts.CODE).toBe(item.code);
+        expect(recorded?.isMatched).toBe(true);
+        expect(recorded?.conditions.map((condition) => condition.outcome)).toEqual(['held']);
+        expect(recorded?.actions.map((action) => [action.actionTypeCode, action.status])).toEqual([
+          ['FORWARD', 'succeeded'],
+          ['FAIL', 'failed'],
+        ]);
+        expect(decision.contentHash).toMatch(/^[0-9a-f]{64}$/);
+      });
+
+      it('keeps the hash when a definition is saved again with the same content and changes it when an operand is edited', async () => {
+        const { item, rule } = await endToEnd();
+
+        await evaluate(item);
+        const [recordedBefore] = await decisionsOf(item.id);
+        await saveOk(rule.payload);
+        await evaluate(item);
+
+        const edited = {
+          ...rule.payload,
+          rows: rule.payload.rows.map((row) => ({
+            ...row,
+            cells: row.cells.map((cell) =>
+              cell.value === item.code ? { ...cell, value: `${item.code}-edited` } : cell,
+            ),
+          })),
+        };
+
+        await saveOk(edited);
+        await evaluate(item);
+
+        const [first, resaved, afterEdit] = await decisionsOf(item.id);
+
+        // The snapshot survives the edit: the first decision still holds what was true when it ran.
+        expect(first.rules).toEqual(recordedBefore.rules);
+        expect(first.facts).toEqual(recordedBefore.facts);
+        expect(resaved.contentHash).toBe(first.contentHash);
+        expect(afterEdit.contentHash).not.toBe(first.contentHash);
+        expect(afterEdit.rules.find((r) => r.ruleName === ruleName('recorded'))?.isMatched).toBe(
+          false,
+        );
+      });
+
+      it('records a decision with no matched rule and a null account when the system acted', async () => {
+        const item = await newItem();
+
+        await evaluate(item, ENTITY_TYPE, {}, null);
+
+        const [decision] = await decisionsOf(item.id);
+
+        expect(decision.accountId).toBeNull();
+        expect(
+          decision.rules.some((rule) => rule.isMatched && rule.ruleName.startsWith(RUN_PREFIX)),
+        ).toBe(false);
+      });
+
+      it('exposes no write operation on a decision over GraphQL or REST', async () => {
+        const id = randomUUID();
+
+        for (const operation of [
+          `automationCreateRulesEngineDecision(payload: {})`,
+          `automationCreateRulesEngineDecisions(payload: [])`,
+          `automationUpdateRulesEngineDecisionById(payload: {})`,
+          `automationUpsertRulesEngineDecision(payload: {})`,
+          `automationDeleteRulesEngineDecisionById(id: "${id}")`,
+        ]) {
+          const res = await graphql(`mutation { ${operation} { id } }`);
+
+          expect(res.body.errors?.[0]?.message).toContain('Cannot query field');
+        }
+
+        await restAs(token, 'post', '/automation/rules-engine-decision/create', {}).expect(404);
+        await restAs(token, 'delete', `/automation/rules-engine-decision/delete/${id}`).expect(404);
+      });
+    });
+
     describe('operators', () => {
       const operatorRules = async () => {
         const conditions: [string, string, string, string?][] = [
@@ -2550,10 +2681,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         const result = await evaluate(await newItem('5'));
 
         expect(matchedLabels(result)).toEqual(['exists', 'equals-5', 'not-equals-6']);
-        expect(ruleOf(result, 'equals-5').conditions[0]).toMatchObject({
-          fact: '5',
-          outcome: 'held',
-        });
+        const equals = ruleOf(result, 'equals-5').conditions[0];
+        expect(equals).toMatchObject({ outcome: 'held' });
+        expect(result.facts[equals.fieldCode]).toBe('5');
       });
 
       it.each([
@@ -2608,16 +2738,17 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
           values: [listed.code, `${RUN_PREFIX}other`],
         });
 
-        const matching = ruleOf(await evaluate(listed), 'in-list');
-        const notMatching = ruleOf(await evaluate(unlisted), 'in-list');
+        const listedResult = await evaluate(listed);
+        const unlistedResult = await evaluate(unlisted);
+        const matching = ruleOf(listedResult, 'in-list');
+        const notMatching = ruleOf(unlistedResult, 'in-list');
 
         expect(matching.isMatched).toBe(true);
-        expect(matching.conditions[0]).toMatchObject({ fact: listed.code, outcome: 'held' });
+        expect(matching.conditions[0]).toMatchObject({ outcome: 'held' });
+        expect(listedResult.facts[matching.conditions[0].fieldCode]).toBe(listed.code);
         expect(notMatching.isMatched).toBe(false);
-        expect(notMatching.conditions[0]).toMatchObject({
-          fact: unlisted.code,
-          outcome: 'not-held',
-        });
+        expect(notMatching.conditions[0]).toMatchObject({ outcome: 'not-held' });
+        expect(unlistedResult.facts[notMatching.conditions[0].fieldCode]).toBe(unlisted.code);
       });
 
       it('applies a newly registered operator without any change to the evaluator', async () => {
@@ -2723,13 +2854,13 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
         expect(orderOf(first)).toEqual(['a-moves', 'b-sees-ready']);
         expect(ruleOf(first, 'a-moves').actions[0]).toMatchObject({ status: 'succeeded' });
         expect(ruleOf(first, 'b-sees-ready')).toMatchObject({ isMatched: false, actions: [] });
-        expect(ruleOf(first, 'b-sees-ready').conditions[0]).toMatchObject({ fact: 'RECEIVED' });
+        expect(first.facts[ruleOf(first, 'b-sees-ready').conditions[0].fieldCode]).toBe('RECEIVED');
         expect(await stateCodeOf(item.id)).toBe('READY');
 
         const second = await evaluate(item);
 
         expect(ruleOf(second, 'b-sees-ready')).toMatchObject({ isMatched: true });
-        expect(ruleOf(second, 'b-sees-ready').conditions[0]).toMatchObject({ fact: 'READY' });
+        expect(second.facts[ruleOf(second, 'b-sees-ready').conditions[0].fieldCode]).toBe('READY');
         expect(ruleOf(second, 'b-sees-ready').actions).toHaveLength(1);
       });
 

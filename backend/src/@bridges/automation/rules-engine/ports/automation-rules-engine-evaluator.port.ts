@@ -13,16 +13,26 @@
  *
  * `options.transaction`, when present, is the transaction the run joins; otherwise the engine opens
  * its own. Every action runs in its own savepoint, so a failing action is rolled back alone.
+ *
+ * The engine records every call as ONE decision row (facts, every evaluated rule with its conditions
+ * and actions, a content hash of the rules loaded) inside that same transaction, after the actions
+ * are applied: it commits or rolls back with them, and an insert that fails fails the evaluation.
+ * The consumer writes no record of its own; it reads the decisions by entity and item.
+ *
  * Throws when no registration declared `entityType` in this process.
  */
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import type { AutomationRulesEngineItem } from './automation-rules-engine-declaration.dto.js';
-import type { AutomationRulesEngineEvaluationResult } from './automation-rules-engine-evaluation-result.dto.js';
+import type {
+  AutomationRulesEngineEvaluationContext,
+  AutomationRulesEngineEvaluationResult,
+} from './automation-rules-engine-evaluation-result.dto.js';
 
 export interface IAutomationRulesEngineEvaluator {
   evaluate<TItem extends AutomationRulesEngineItem>(
     entityType: string,
     item: TItem,
     options: RepositoryOptions,
+    context: AutomationRulesEngineEvaluationContext,
   ): Promise<AutomationRulesEngineEvaluationResult>;
 }
