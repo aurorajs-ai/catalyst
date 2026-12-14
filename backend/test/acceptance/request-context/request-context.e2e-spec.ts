@@ -13,12 +13,17 @@
 vi.hoisted(() => {
   process.env.OAUTH_STRATEGY = 'none';
   process.env.REDIS_DB = '15';
+  // The probe below extends the schema; do not rewrite the committed `src/@api/graphql.ts` for it.
+  process.env.GRAPHQL_CREATE_DEFINITIONS = 'false';
 });
 
 import { Auth } from '@aurora/decorators/index.js';
 import { RequestContext } from '@aurorajs.dev/core-back';
 import { Controller, Get, INestApplication, Module } from '@nestjs/common';
+import { Query, Resolver } from '@nestjs/graphql';
 import { Test, TestingModule } from '@nestjs/testing';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
@@ -41,13 +46,44 @@ class RequestContextProbeController {
   }
 }
 
-@Module({ controllers: [RequestContextProbeController] })
+/** Test-only endpoint WITHOUT `@Auth`: no guard runs, so nobody writes an identity. */
+@Controller('request-context-public-probe')
+class RequestContextPublicProbeController {
+  @Get()
+  read(): Record<string, unknown> {
+    return { actor: RequestContext.actor };
+  }
+}
+
+/** Test-only GraphQL probe: reads the context after an `await`, as a real resolver would. */
+@Resolver()
+class RequestContextProbeResolver {
+  @Auth()
+  @Query('requestContextProbe')
+  async read(): Promise<Record<string, unknown>> {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return { actor: RequestContext.actor, correlationId: RequestContext.correlationId };
+  }
+}
+
+@Module({
+  controllers: [RequestContextProbeController, RequestContextPublicProbeController],
+  providers: [RequestContextProbeResolver],
+})
 class RequestContextProbeModule {}
+
+/**
+ * The app loads `./**\/*.graphql` from the backend root, so the probe's schema is written there
+ * for the duration of this suite only: a committed file would extend the real schema of every
+ * running backend.
+ */
+const PROBE_SCHEMA = join(process.cwd(), 'test/acceptance/request-context/probe-schema.graphql');
 
 describe('request context (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
+    writeFileSync(PROBE_SCHEMA, 'type Query {\n  requestContextProbe: JSON\n}\n');
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule, RequestContextProbeModule],
     }).compile();
@@ -57,6 +93,7 @@ describe('request context (e2e)', () => {
   });
 
   afterAll(async () => {
+    rmSync(PROBE_SCHEMA, { force: true });
     await app.close();
   });
 
@@ -127,5 +164,25 @@ describe('request context (e2e)', () => {
       .expect(200);
 
     expect(res.headers['x-correlation-id']).toMatch(UUID);
+  });
+
+  it('GraphQL: a resolver reads the sent correlation id and the anonymous actor after an await', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('x-correlation-id', 'gql-probe_7')
+      .send({ query: '{ requestContextProbe }' })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+    expect(res.body.data.requestContextProbe).toEqual({
+      actor: { kind: 'anonymous', id: 'anonymous' },
+      correlationId: 'gql-probe_7',
+    });
+  });
+
+  it('REST: an endpoint without @Auth reads a null actor', async () => {
+    const res = await request(app.getHttpServer()).get('/request-context-public-probe').expect(200);
+
+    expect(res.body.actor).toBeNull();
   });
 });
