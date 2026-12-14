@@ -12,7 +12,7 @@ front:
   outlineIcon: lucideTableProperties
   solidIcon: lucideTableProperties
 description: |
-  Module storing the saved views of a list: a named combination of filter, sort and column layout that an account keeps for one table, personal or shared with a tenant. Rows are written only through the owner operations (list the visible views, create, update and delete an own view, set the active view), all bound to the account of the token; every generated write is excluded and the administration screen is read-only, so the ownership rules cannot be bypassed from it. Visibility is a hand-written rule, not the generated tenant scope: an account sees its own personal views and the shared views of its direct tenants and their ancestors, and only with the read permission of the list, derived from the tableId. The YAML declares no tenant scope on purpose and none is inferred. Part of the `tools` BC.
+  Module storing the saved views of a list: a named combination of filter, sort and column layout that an account keeps for one table, personal or shared with a tenant. Rows are written only through the owner operations (list the visible views, create, update and delete an own view, set the active view), all bound to the account of the token; every generated write and every generated read of the API and the UI is excluded (there is no administration screen), so views are read only through the owner operations and the ownership rules cannot be bypassed. Visibility is a hand-written rule, not the generated tenant scope: an account sees its own personal views and the shared views of its direct tenants and their ancestors, and only with the read permission of the list, derived from the tableId. The YAML declares no tenant scope on purpose and none is inferred. Part of the `tools` BC.
 aggregateProperties:
   - name: id
     type: id
@@ -115,3 +115,31 @@ excludedOperations:
   - updateAndIncrement
   - updateById
   - upsert
+  - operation: find
+    layers:
+      - api
+      - ui
+  - operation: findById
+    layers:
+      - api
+      - ui
+  - operation: get
+    layers:
+      - api
+      - ui
+  - operation: paginate
+    layers:
+      - api
+      - ui
+  - operation: count
+    layers:
+      - api
+  - operation: max
+    layers:
+      - api
+  - operation: min
+    layers:
+      - api
+  - operation: sum
+    layers:
+      - api
