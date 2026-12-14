@@ -7,7 +7,7 @@ import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/busi
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_READER,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
@@ -21,6 +21,17 @@ import { getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 // mover -> state-entered -> producer -> mover: only the real classes can prove DI resolves it.
 describe('mover, state-entered and the step 2, processing and send producers (DI cycle)', () => {
@@ -101,7 +112,9 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
 
     const moduleRef = await compile();
 
-    await moduleRef.get(BusinessPartnerPortalExtractionStepTwoProducerService).enqueue('inv-1');
+    await inContext(() =>
+      moduleRef.get(BusinessPartnerPortalExtractionStepTwoProducerService).enqueue('inv-1'),
+    );
 
     expect(stateReader.findStateByCode).toHaveBeenCalledWith(
       expect.any(String),
@@ -138,7 +151,9 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
     });
     const moduleRef = await compile();
 
-    await moduleRef.get(BusinessPartnerPortalPurchaseInvoiceSendProducerService).enqueue('inv-1');
+    await inContext(() =>
+      moduleRef.get(BusinessPartnerPortalPurchaseInvoiceSendProducerService).enqueue('inv-1'),
+    );
 
     expect(stateReader.findStateByCode).toHaveBeenCalledWith(
       expect.any(String),
@@ -173,13 +188,15 @@ describe('mover, state-entered and the step 2, processing and send producers (DI
     });
     const moduleRef = await compile();
 
-    await moduleRef
-      .get(BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService)
-      .moveTo('inv-1', 'EXTRACTED');
+    await inContext(() =>
+      moduleRef
+        .get(BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService)
+        .moveTo('inv-1', 'EXTRACTED'),
+    );
 
     expect(processingQueue.add).toHaveBeenCalledWith(
       expect.any(String),
-      { invoiceId: 'inv-1' },
+      { invoiceId: 'inv-1', __requestContext: expect.any(Object) },
       { jobId: 'process-inv-1' },
     );
   });

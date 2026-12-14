@@ -8,6 +8,7 @@
  * ConfigService once per drainQueue() tick and threads it into every pull()
  * call in the batch. No DB / SapConnection lookup is performed.
  */
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import type { Mock } from 'vitest';
 import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
@@ -50,6 +51,41 @@ describe('SapEventMeshScheduler', () => {
     for (const call of consumer.pull.mock.calls) {
       expect(call[0]).toBe('conn-1');
     }
+  });
+
+  // -------------------------------------------------------------------------
+  // context: the tick runs under its declared system actor, one correlation id per tick
+  // -------------------------------------------------------------------------
+
+  it('(context) runs each tick under its declared system actor when called with no context open', async () => {
+    configService.get.mockReturnValue(null);
+    const observed: unknown[] = [];
+    consumer.pull.mockImplementation(async () => {
+      observed.push({
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      });
+      return false;
+    });
+
+    await scheduler.drainQueue();
+    await scheduler.drainQueue();
+
+    expect(observed).toEqual([
+      {
+        actor: { kind: 'system', id: 'sap-integration.event-mesh-poll' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+      {
+        actor: { kind: 'system', id: 'sap-integration.event-mesh-poll' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+    ]);
+    const [first, second] = observed as { correlationId: string }[];
+    expect(first.correlationId).not.toBe(second.correlationId);
   });
 
   // -------------------------------------------------------------------------

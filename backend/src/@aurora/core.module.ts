@@ -15,7 +15,12 @@ import {
   DrizzleConfigModuleOptions,
 } from '@aurorajs.dev/core-back';
 import { DynamicModule, Module } from '@nestjs/common';
-import { CriteriaConfigModule, GraphQLConfigModule, MailerCLientModule } from './modules/index.js';
+import {
+  CriteriaConfigModule,
+  GraphQLConfigModule,
+  MailerCLientModule,
+  RequestContextModule,
+} from './modules/index.js';
 import { SharedModule } from './shared.module.js';
 
 /**
@@ -44,6 +49,7 @@ export class CoreModule {
         DrizzleConfigModule.forRoot(options),
         GraphQLConfigModule,
         MailerCLientModule.forRootAsync(),
+        RequestContextModule,
         SharedModule,
       ],
       controllers: [

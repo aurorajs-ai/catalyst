@@ -75,6 +75,7 @@ import { AuthenticationModule } from '@aurora/modules/authentication/authenticat
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { RequestContextModule } from '@aurora/modules/request-context/index.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -106,6 +107,8 @@ const permsFor = (prefix: string) => [
 // No custom-field permission at all — every write AND read must reject.
 const accountNone = {
   id: 'e2e-account-none',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access'] },
 };
 // Holds ONLY its own aggregate's permissions. Used both as the "accept" account for its own
@@ -113,14 +116,20 @@ const accountNone = {
 // the other two aggregates' tests.
 const accountGroup = {
   id: 'e2e-account-group',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', ...permsFor(GROUP_PREFIX)] },
 };
 const accountDefinition = {
   id: 'e2e-account-definition',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', ...permsFor(DEFINITION_PREFIX)] },
 };
 const accountOption = {
   id: 'e2e-account-option',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', ...permsFor(OPTION_PREFIX)] },
 };
 // Holds ONLY the aggregate's READ (`.get`) permission. Exercises intra-aggregate
@@ -130,14 +139,20 @@ const accountOption = {
 // holds `.get`).
 const accountGroupGetOnly = {
   id: 'e2e-account-group-get-only',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', `${GROUP_PREFIX}.get`] },
 };
 const accountDefinitionGetOnly = {
   id: 'e2e-account-definition-get-only',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', `${DEFINITION_PREFIX}.get`] },
 };
 const accountOptionGetOnly = {
   id: 'e2e-account-option-get-only',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: ['tools.access', `${OPTION_PREFIX}.get`] },
 };
 
@@ -159,6 +174,8 @@ const noopHandler = () => ({ main: vi.fn().mockResolvedValue({ id: 'stub' }) });
     CacheModule.register({ isGlobal: true }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     AuthenticationModule,
+    // This suite composes its own modules (no CoreModule): it declares the middleware the guard needs.
+    RequestContextModule,
   ],
   controllers: [
     ToolsCreateCustomFieldGroupController,

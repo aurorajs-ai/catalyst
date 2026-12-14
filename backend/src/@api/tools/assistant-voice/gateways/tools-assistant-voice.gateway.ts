@@ -17,11 +17,12 @@ import {
   type AuthenticatedAccount,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
+import { authenticatedAccountToRequestIdentity } from '@aurora/modules/authentication/infrastructure/guards/index.js';
 import {
   AccessTokenLivenessService,
   AudienceConfinementService,
 } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
-import { Arr } from '@aurorajs.dev/core-back';
+import { Arr, RequestContext } from '@aurorajs.dev/core-back';
 import { Inject, Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
@@ -31,6 +32,7 @@ import {
   SubscribeMessage,
   WebSocketGateway,
 } from '@nestjs/websockets';
+import { randomUUID } from 'node:crypto';
 
 /**
  * `socket.io` types are not resolvable from `backend/src` (transitive dependency of
@@ -278,7 +280,8 @@ export class ToolsAssistantVoiceGateway
   /**
    * Common frame of every phrase: takes the per-socket lock synchronously (two messages arriving
    * together cannot both pass), re-asserts the token and the permission, runs the step and maps
-   * any failure to a code. A failed step ends that turn, never the session.
+   * any failure to a code. A failed step ends that turn, never the session. The step runs inside a
+   * new request context (actor = the reasserted account, one correlation id per turn).
    *
    * @rule BR-TOOLS-ASSISTANT-USAGE-010
    */
@@ -298,7 +301,16 @@ export class ToolsAssistantVoiceGateway
         this.endSession(client, verdict.endedReason);
         return;
       }
-      await step(verdict.account);
+      // One context per turn, with a correlation id generated for it. The impersonator is always
+      // `null` on this channel: the handshake keeps no `act` claim and the cached account carries
+      // none (known limitation, nothing reads it yet).
+      await RequestContext.run(
+        {
+          correlationId: randomUUID(),
+          ...authenticatedAccountToRequestIdentity(verdict.account),
+        },
+        () => step(verdict.account),
+      );
     } catch (error) {
       const code = toolsAssistantErrorCode(error);
       if (code) {

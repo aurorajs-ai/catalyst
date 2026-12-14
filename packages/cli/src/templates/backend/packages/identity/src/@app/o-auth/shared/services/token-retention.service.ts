@@ -1,4 +1,4 @@
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
@@ -90,6 +90,7 @@ export class TokenRetentionService {
   }
 
   @Cron('0 3 * * *', { name: 'token-retention', timeZone: 'UTC' })
+  @WithSystemContext('o-auth.token-retention')
   async purge(): Promise<{
     access: number;
     refresh: number;
