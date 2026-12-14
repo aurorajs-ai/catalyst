@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-14T09:10:30Z'
+updated_date: '2026-12-14T12:15:44Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -83,6 +83,17 @@ Criterio #1 (2026-12-13): conexión real desde claude.ai. Backend del worktree t
 Permiso `mcp.access` (2026-12-14, aprobado por el responsable): el guard del MCP exige `mcp.access` tras la audiencia; sin él responde 403 sin `WWW-Authenticate` (un 401 haría que el cliente MCP repitiera el OAuth en bucle). Declarado con `BoundedContextDeclaration` en `backend/src/@app/mcp/mcp.seed.ts` (precedente `storage-account`), `roleIds: []`; el rol Administrador del arranque lo recibe como todos los permisos. Spec mcp-server (requisito nuevo), design D12, proposal (regla nueva), tasks grupo 9. Tests: guard spec (rojo 3 fallos → verde), e2e mcp-server 16/16 (cuenta sin permiso = 403 en initialize y tools/call), client-id-metadata-document 11/11, test:packager 532/532, tsc OK, `openspec validate --strict` OK. /security-review: sin vulnerabilidades. judgment-day (2 jueces): 1 hallazgo de documentación (el rol Administrador lo recibe) verificado y corregido en D12, mcp.seed.ts y README; APPROVED.
 
 PR (2026-12-14): https://github.com/aurorajs-ai/catalyst/pull/853. Fusionado origin/main (conflicto solo en backend/src/project.composition.ts, imports de ambos lados). Tras la fusión: 8990 unitarios, 112 e2e, cli:test 5596 (1 fallo inestable en la primera ejecución, 0 en la segunda), test:packager 553, br:validate 0/0, processes:validate OK, login-form 45, tsc y db:check OK. Pendiente tras el archivado: criterio #7 y /business-rules:promote.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #853
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -101,6 +112,14 @@ created: 2026-12-13T09:06:04Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-467/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-12-14T12:15:44Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
