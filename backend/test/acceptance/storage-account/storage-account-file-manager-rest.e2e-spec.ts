@@ -74,6 +74,8 @@ const copyPermission = permissionNamed('storageAccount.fileManager.copy');
 /** Account holding ALL THREE permissions this suite exercises. */
 const fullyAuthorizedAccount = {
   id: 'e2e-storage-account-rest-authorized',
+  dTenants: [] as string[],
+  impersonatedBy: null as string | null,
   dPermissions: { all: [uploadPermission, getPermission, copyPermission] },
 };
 
@@ -102,7 +104,12 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
   let authorizedToken: string;
   let publicRootAbsolutePath: string;
 
-  function buildApp(account: { id: string; dPermissions: { all: string[] } }) {
+  function buildApp(account: {
+    id: string;
+    dTenants: string[];
+    impersonatedBy: string | null;
+    dPermissions: { all: string[] };
+  }) {
     return (
       Test.createTestingModule({ imports: [StorageAccountRestTestModule] })
         .overrideProvider(ACCOUNT_LOADER)
@@ -289,6 +296,8 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
   it('a get-base64 request without the required permission is rejected (Forbidden)', async () => {
     const uploadOnlyAccount = {
       id: 'e2e-storage-account-rest-upload-only',
+      dTenants: [] as string[],
+      impersonatedBy: null as string | null,
       dPermissions: { all: [uploadPermission] },
     };
     const moduleRef = await buildApp(uploadOnlyAccount);

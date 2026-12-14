@@ -1,11 +1,13 @@
-import { Api } from '@aurorajs.dev/core-back';
+import { Api, REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
 import { createAnonymousAccount } from '../../domain/anonymous-account.js';
 import { InvalidTokenError } from '../../domain/errors/index.js';
+import type { AuthenticatedAccount } from '../../domain/ports/account-loader.port.js';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
+import { authenticatedAccountToRequestIdentity } from './authenticated-account-to-request-identity.js';
 
 @Injectable()
 export class AuthenticationJwtGuard extends AuthGuard('jwt') {
@@ -23,7 +25,14 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
       // AuthorizationPermissionsGuard (unchanged) handles permission checks:
       // dPermissions.all=[] lets through public endpoints and rejects @Auth('x') with 403.
       const request = Api.getRequestFromExecutionContext<{ user?: unknown }>(context);
-      request.user = createAnonymousAccount();
+      const anonymousAccount = createAnonymousAccount();
+      request.user = anonymousAccount;
+      // The request-context middleware opened the context; the guard only fills the identity.
+      RequestContext.setIdentity({
+        actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.ANONYMOUS, id: anonymousAccount.id },
+        impersonatedBy: null,
+        tenants: [],
+      });
       return true;
     }
 
@@ -75,6 +84,10 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
         error_description: description,
       });
     }
+    // Success path only: a 401 writes nothing. The account on `request.user` stays the source of
+    // truth; the context takes a copy. GraphQL runs the guard once per protected root field of the
+    // same request, always with the same account, so a repeated write is idempotent.
+    RequestContext.setIdentity(authenticatedAccountToRequestIdentity(user as AuthenticatedAccount));
     return user;
   }
 }
