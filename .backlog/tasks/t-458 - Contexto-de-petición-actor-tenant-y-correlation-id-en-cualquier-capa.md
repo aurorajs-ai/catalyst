@@ -1,9 +1,11 @@
 ---
 id: T-458
 title: 'Contexto de petición: actor, tenant y correlation-id en cualquier capa'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-27T18:55:21Z'
+updated_date: '2026-12-14T09:20:10Z'
 labels:
   - tier:complex
   - lane:frontier
