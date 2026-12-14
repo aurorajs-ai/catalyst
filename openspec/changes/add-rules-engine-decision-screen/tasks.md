@@ -41,7 +41,7 @@
 
 ## 5. Verification before the pull request
 
-- [ ] 5.1 Regenerate the CLI mirror of the `automation` package: `node scripts/packager/publish.mjs`; `git status --porcelain packages/cli/src/templates` lists only the expected `automation` files. Verify: `pnpm test:packager` passes and rerunning the packager leaves the tree clean.
+- [x] 5.1 Regenerate the CLI mirror of the `automation` package: `node scripts/packager/publish.mjs`; `git status --porcelain packages/cli/src/templates` lists only the expected `automation` files. Verify: `pnpm test:packager` passes and rerunning the packager leaves the tree clean.
 - [ ] 5.2 `automation`: `/processes:check` and `/business-rules:check` over the branch; record `sin cambios | actualizados <ids>` in T-496 (AC #4; expected `sin cambios`: proposal declares no process and only `mantiene` BR-AUTOMATION-RULES-ENGINE-035).
 - [ ] 5.3 `automation` manual: review with `catalyst-user-manual` (task, diff and chapter) against the final diff; record `actualizado rules-engine-decision` in T-496 (AC #5).
 - [ ] 5.4 Technical documentation: review with `catalyst-docs-from-spec` (task and diff); the docs PR #42 states the decision record has no browse screen, so the expected outcome is an update of that sentence. Record `sin cambios | actualizada <docs PR>` in T-496 (AC #6).

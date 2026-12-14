@@ -7,6 +7,10 @@ import {
   rulesEngineActionTypeDetailResolver,
   rulesEngineActionTypeListResolver,
 } from './rules-engine-action-type/data-access';
+import {
+  rulesEngineDecisionDetailResolver,
+  rulesEngineDecisionListResolver,
+} from './rules-engine-decision/data-access';
 import { rulesEngineDefinitionPanelResolver } from './rules-engine-definition/data-access';
 import {
   rulesEngineEntityDetailResolver,
@@ -195,5 +199,17 @@ export const automationRoutes: Routes = [
       import('./state-machine-state/features/state-machine-state-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: stateMachineStateDetailResolver },
+  },
+  {
+    path: 'rules-engine-decision',
+    loadComponent: () =>
+      import('./rules-engine-decision/features/rules-engine-decision-list.component'),
+    resolve: { pagination: rulesEngineDecisionListResolver },
+  },
+  {
+    path: 'rules-engine-decision/:id',
+    loadComponent: () =>
+      import('./rules-engine-decision/features/rules-engine-decision-detail.component'),
+    resolve: { item: rulesEngineDecisionDetailResolver },
   },
 ];
