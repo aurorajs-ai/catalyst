@@ -18,6 +18,9 @@
 <% } else if (it.entry.rules) { -%>
     rules: { minLength: <%= it.entry.rules.minLength %> },
 <% } -%>
+<% if (it.entry.description !== undefined) { -%>
+    description: <%~ it.fmt.toSingleQuotedLiteral(it.entry.description) %>,
+<% } -%>
 <% if (it.entry.readOnly) { -%>
     readOnly: true,
 <% } -%>

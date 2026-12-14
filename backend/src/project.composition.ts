@@ -21,7 +21,10 @@ import {
   FixtureCustomFieldParentFieldSchema,
 } from '@app/fixture/custom-field-parent/domain/index.js';
 import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
-import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
+import {
+  FixtureStatefulItemFieldSchema,
+  FixtureStatefulItemMcpModule,
+} from '@app/fixture/stateful-item/domain/index.js';
 import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations.js';
 import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain/index.js';
 import type { FieldSchema } from '@aurorajs.dev/core-back';
@@ -75,6 +78,14 @@ export const projectFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureStatefulItem: FixtureStatefulItemFieldSchema,
   LacremShipment: LacremShipmentFieldSchema,
 };
+
+/**
+ * MCP module entries (`hasMcp: true`) of your modules, spread last into `auroraMcpModules`.
+ * `catalyst generate` registers and removes them.
+ */
+export const projectMcpModules: Array<
+  Record<'aggregateName' | 'description' | 'id' | 'paginateOperation' | 'permission', string>
+> = [FixtureStatefulItemMcpModule];
 
 /** Entries spread last into the matching array of `BridgesModule`. */
 export const projectBridges: Required<Pick<ModuleMetadata, 'imports' | 'providers' | 'exports'>> = {

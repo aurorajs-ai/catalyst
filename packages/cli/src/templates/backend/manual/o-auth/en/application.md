@@ -11,7 +11,7 @@ This screen follows the common behavior of lists and forms: see [Lists](/manual/
 ## Create an application
 
 1. Click **New Application**.
-2. Type the **Code** (required, up to 64 characters). It is the public identifier of the application and it cannot be repeated. Lowercase with hyphens is recommended, for example `my-app`.
+2. Type the **Code** (required, up to 255 characters). It is the public identifier of the application and it cannot be repeated. Lowercase with hyphens is recommended, for example `my-app`. If the application identifies itself with a metadata document that it publishes, the code is the `https` address of that document.
 3. Type the **Name** (required, up to 128 characters).
 4. Choose the **Token endpoint auth method** (required). See the table in the next section.
 5. If you chose **Client secret (HTTP Basic)**, type a **Secret**, or click **Generate password** so the screen proposes one. Note it down right then: it is never shown again.

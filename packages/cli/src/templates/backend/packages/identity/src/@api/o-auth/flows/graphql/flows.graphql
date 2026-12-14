@@ -31,7 +31,5 @@ type Mutation {
   self-impersonation; refuses (404/400) an unusable target. Delegates to the impersonate-token
   composite handler.
   """
-  oAuthCreateImpersonateToken(
-    payload: OAuthCreateImpersonateTokenInput!
-  ): OAuthImpersonateTokens!
+  oAuthCreateImpersonateToken(payload: OAuthCreateImpersonateTokenInput!): OAuthImpersonateTokens!
 }

@@ -8,6 +8,10 @@ import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../dom
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
 import { ACCESS_TOKEN_TYP, readActorId, TOKEN_ISSUER } from '../../../domain/token-format.js';
 import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
+import {
+  AudienceConfinementService,
+  INTERNAL_CALL_HEADER,
+} from '../audience-confinement.service.js';
 import { readBearerTokenTyp } from '../bearer-token-header.js';
 
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
@@ -19,6 +23,7 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
   constructor(
     configService: ConfigService,
     private readonly accessTokenLiveness: AccessTokenLivenessService,
+    private readonly audienceConfinement: AudienceConfinementService,
   ) {
     const mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
 
@@ -64,6 +69,17 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
       throw new InvalidTokenError('The token lacks the sub or jti claim.');
     }
 
+    // The audience rule is the choke point of every HTTP route (GraphQL, REST): a token issued to
+    // the MCP resource is valid only at the MCP endpoint and for the internal loopback call.
+    const audience = typeof payload.aud === 'string' ? payload.aud : null;
+    this.audienceConfinement.assertAllowed({
+      audience,
+      // `originalUrl`, not `path`: Apollo mounts /graphql as a middleware, so `req.path` there is
+      // relative to the mount ('/'). The query string is not part of the route.
+      path: req.originalUrl?.split('?')[0],
+      internalSecret: req.headers?.[INTERNAL_CALL_HEADER],
+    });
+
     // Row, expiry, account and active checks: one shared implementation, also used at the
     // WebSocket handshake.
     const account = await this.accessTokenLiveness.assertLive(tokenId, accountId);
@@ -72,7 +88,6 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
     // the cache entry is keyed by account id alone and shared by every token of that account
     // (cache purity, D3 of add-account-impersonation).
     const actorId = readActorId(payload);
-    const audience = typeof payload.aud === 'string' ? payload.aud : null;
 
     // F5: ALWAYS return a copy, never the cached object by reference — a downstream mutation of
     // `req.user` would otherwise corrupt the entry every future request for this account reads.

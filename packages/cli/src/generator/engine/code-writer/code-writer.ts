@@ -1765,26 +1765,33 @@ export class CodeWriter {
   /**
    * Registers the module's aggregate field schema (and the custom-field-value satellite when
    * `hasCustomFields`) in `projectFieldSchemas` of the backend `project.composition.ts`, which the
-   * generated `aurora-field-schemas.ts` spreads last. Idempotent by aggregate name.
+   * generated `aurora-field-schemas.ts` spreads last, and keeps its MCP entry in `projectMcpModules`
+   * aligned with `hasMcp`. Idempotent by aggregate name.
    */
   async registerModuleInProjectFieldSchemas(
     schema: Pick<
       ModuleDefinitionSchema,
-      'aggregateName' | 'boundedContextName' | 'hasCustomFields' | 'moduleName'
+      'aggregateName' | 'boundedContextName' | 'hasCustomFields' | 'hasMcp' | 'moduleName'
     >,
   ): Promise<void> {
     // A package-owned bounded context registers only the aggregates its manifest leaves out: the
-    // generated `aurora-field-schemas.ts` already holds every declared one.
+    // generated `aurora-field-schemas.ts` already holds every declared one. Its MCP entry is still
+    // the project's call (`hasMcp` in the project's copy of the module YAML), so it is synced below.
     const owner = this.packageOwnedBoundedContexts.get(toKebabCase(schema.boundedContextName));
     const declaredByOwner = owner?.backend.aggregates[toKebabCase(schema.boundedContextName)]?.some(
       (aggregate) => aggregate.name === toKebabCase(schema.moduleName),
     );
-    if (declaredByOwner) return;
 
     const { originalText, sourceFile } = this.openProjectComposition('project.composition.ts');
-    const registryObj = this.getProjectObject(sourceFile, 'projectFieldSchemas');
-
-    const registeredEntries = upsertFieldSchemaEntries(sourceFile, registryObj, schema);
+    const registeredEntries = declaredByOwner
+      ? []
+      : upsertFieldSchemaEntries(
+          sourceFile,
+          this.getProjectObject(sourceFile, 'projectFieldSchemas'),
+          schema,
+        );
+    const mcpChange = this.syncMcpModuleEntry(sourceFile, schema);
+    if (mcpChange) registeredEntries.push(mcpChange);
     if (registeredEntries.length === 0) return;
 
     await this.saveAndTrack(
@@ -1793,6 +1800,40 @@ export class CodeWriter {
       'registerModuleInProjectFieldSchemas',
       `the "${registeredEntries.join(', ')}" projectFieldSchemas entry(ies)`,
     );
+  }
+
+  /**
+   * Keeps `projectMcpModules` aligned with the module's `hasMcp` flag: upserts the module's MCP entry
+   * (and its import) when flagged, removes both when not. A composition without the export is an error
+   * for a flagged module and a no-op for an unflagged one. Returns what changed, `undefined` when nothing.
+   */
+  private syncMcpModuleEntry(
+    sourceFile: SourceFile,
+    schema: Pick<ModuleDefinitionSchema, 'aggregateName' | 'boundedContextName' | 'hasMcp' | 'moduleName'>,
+  ): string | undefined {
+    const symbol = `${schema.aggregateName}McpModule`;
+    const importPath = `@app/${toKebabCase(schema.boundedContextName)}/${toKebabCase(schema.moduleName)}/domain/index.js`;
+
+    if (schema.hasMcp === true) {
+      const entries = this.getProjectArray(sourceFile, 'projectMcpModules');
+      if (entries.getElements().some((element) => element.getText() === symbol)) return undefined;
+
+      ImportDriver.createImportItems(sourceFile, importPath, [symbol]);
+      entries.addElement(symbol);
+
+      return `the "${symbol}" projectMcpModules entry`;
+    }
+
+    const entries = sourceFile
+      .getVariableDeclaration('projectMcpModules')
+      ?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression);
+    const index = entries?.getElements().findIndex((element) => element.getText() === symbol) ?? -1;
+    if (!entries || index === -1) return undefined;
+
+    entries.removeElement(index);
+    ImportDriver.removeUnusedNamedImport(sourceFile, importPath, symbol);
+
+    return `removed the "${symbol}" projectMcpModules entry`;
   }
 
   /**

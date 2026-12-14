@@ -195,6 +195,8 @@ async function editPackageJson() {
   delete pkg.dependencies['@bull-board/api'];
   delete pkg.dependencies['@nestjs/bullmq'];
   delete pkg.dependencies['bullmq'];
+  // MCP SDK: the `mcp` package declares it, so only a project that installs the package carries it.
+  delete pkg.dependencies['@modelcontextprotocol/sdk'];
 
   // test/load and its config do not ship (see the exclusions above)
   delete pkg.scripts['test:load'];

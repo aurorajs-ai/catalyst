@@ -6,8 +6,9 @@
 #   - this workflow: what the mirror emits SERVES — the backend of `new`, then both stacks after each
 #     `add`, and the backend module graph loads. The packages install in this order, each on top of
 #     the previous ones because each requires them: identity, reporting, dashboard, queue-manager,
-#     common, storage-account, automation, fiscal, sap-integration, then the framework solution
-#     business-partner-portal. `storage-account` has no frontend half, so it gets no frontend build.
+#     common, storage-account, automation, fiscal, sap-integration, mcp, then the framework solution
+#     business-partner-portal. `storage-account` and `mcp` have no frontend half, so they get no
+#     frontend build.
 #   - business-partner-portal is not in the CLI tarball: a project fetches it from its private
 #     repository, which this job cannot read. The job publishes the solution tree from this checkout
 #     with the packager, turns it into a local git repository tagged with the CLI version and runs
@@ -278,6 +279,18 @@ jobs:
       - name: Build the frontend with sap-integration installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
+
+      - name: Install the mcp package with catalyst add
+        working-directory: ${{ runner.temp }}/app
+        run: $CATALYST_BIN add mcp < /dev/null
+
+      - name: Build the backend with mcp installed
+        working-directory: ${{ runner.temp }}/app
+        run: pnpm --filter aurora-back build
+
+      - name: Load the compiled backend module graph with mcp installed
+        working-directory: ${{ runner.temp }}/app/backend
+        run: node -e "await import('./dist/src/app.module.js')"
 
       # The solution repository is built from this checkout under `$RUNNER_TEMP`, so nothing is written
       # in the working tree. The tag is the CLI version because `catalyst add --from` clones the tag

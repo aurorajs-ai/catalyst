@@ -6,6 +6,7 @@
 export * from './domain/index.js';
 
 // 2 - export types
+export type { OAuthAuthorizationServerMetadata } from './application/get-authorization-server-metadata/o-auth-get-authorization-server-metadata.handler.js';
 export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handler.js';
 
 // 3 - import services
@@ -17,10 +18,13 @@ import { OAuthRevokeAccountSessionsService } from './application/revoke-token/se
 import { OAuthRevokeTokenService } from './application/revoke-token/services/o-auth-revoke-token.service.js';
 import { OAuthHubSessionService } from './application/session/o-auth-hub-session.service.js';
 import { OAuthCompleteSignInService } from './application/sign-in/services/o-auth-complete-sign-in.service.js';
+import { OAUTH_CIMD_DOCUMENT_FETCHER } from './domain/ports/index.js';
+import { OAuthCimdHttpDocumentFetcherAdapter } from './infrastructure/o-auth-cimd-http-document-fetcher.adapter.js';
 
 // 4 - import handlers
 import { OAuthAuthorizeHandler } from './application/authorize/o-auth-authorize.handler.js';
 import { OAuthCreateTokenHandler } from './application/create-token/o-auth-create-token.handler.js';
+import { OAuthGetAuthorizationServerMetadataHandler } from './application/get-authorization-server-metadata/o-auth-get-authorization-server-metadata.handler.js';
 import { OAuthGetJwksHandler } from './application/get-jwks/o-auth-get-jwks.handler.js';
 import { OAuthCreateImpersonateTokenHandler } from './application/impersonate-token/o-auth-create-impersonate-token.handler.js';
 import { OAuthRevokeTokenHandler } from './application/revoke-token/o-auth-revoke-token.handler.js';
@@ -34,6 +38,7 @@ export const OAuthFlowsHandlers = [
   OAuthConfirmTwoFactorEnrollmentHandler,
   OAuthCreateImpersonateTokenHandler,
   OAuthCreateTokenHandler,
+  OAuthGetAuthorizationServerMetadataHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
   OAuthSignInHandler,
@@ -50,6 +55,7 @@ export const OAuthFlowsServices = [
   OAuthHubSessionService,
   OAuthRevokeAccountSessionsService,
   OAuthRevokeTokenService,
+  { provide: OAUTH_CIMD_DOCUMENT_FETCHER, useClass: OAuthCimdHttpDocumentFetcherAdapter },
 ];
 // 5 - export services
 export {
@@ -69,6 +75,7 @@ export {
   OAuthConfirmTwoFactorEnrollmentHandler,
   OAuthCreateImpersonateTokenHandler,
   OAuthCreateTokenHandler,
+  OAuthGetAuthorizationServerMetadataHandler,
   OAuthGetJwksHandler,
   OAuthRevokeTokenHandler,
   OAuthSignInHandler,

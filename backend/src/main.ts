@@ -83,8 +83,18 @@ async function bootstrap(): Promise<void> {
   // set timezone application from .env APP_TIMEZONE on dayjs
   setTimeZoneApplication(configService, dayjs);
 
+  // The MCP endpoint (package `mcp`) and its RFC 9728 metadata live at the path of
+  // MCP_RESOURCE_URL, outside `/api`. Strings only, so a project without the package is unaffected.
+  // Same derivation as `resolveMcpConfiguration` in `@app/mcp`.
+  const mcpResourceUrl = configService.get<string>('MCP_RESOURCE_URL')?.trim();
+  const mcpPath = mcpResourceUrl ? new URL(mcpResourceUrl).pathname.replace(/^\//, '') : '';
   app.setGlobalPrefix('api', {
-    exclude: ['graphql', '.well-known/jwks.json'],
+    exclude: [
+      'graphql',
+      '.well-known/jwks.json',
+      '.well-known/oauth-authorization-server',
+      ...(mcpPath ? [mcpPath, `.well-known/oauth-protected-resource/${mcpPath}`] : []),
+    ],
   });
 
   // CORS. When APP_CORS_ORIGIN is set (comma-separated allowlist), enable credentialed CORS so the

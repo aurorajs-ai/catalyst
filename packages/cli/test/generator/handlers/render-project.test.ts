@@ -359,6 +359,48 @@ describe('renderProject', () => {
       expect(fs.existsSync(project('blueprint', 'iam'))).to.equal(false);
     });
 
+    describe('hasMcp of a package module, read from the copied module YAML', () => {
+      const fieldSchemas = (): string =>
+        fs.readFileSync(project('backend/src/@config/drizzle/aurora-field-schemas.ts'), 'utf8');
+      const tools = (): ReturnType<typeof loadTemplatePackageManifests> =>
+        loadTemplatePackageManifests(templates).filter(({ name }) => name === 'tools');
+      const render = (files: Record<string, string>): void =>
+        renderProject(
+          templatesWithFixtureSidecar(templates, tempDir, 'module-definitions', files),
+          project(),
+          '2.1.0',
+          'demo',
+          tools(),
+          lockedNames(tools()),
+        );
+
+      it('registers the MCP entry of a flagged package module and of no other', () => {
+        render({
+          'tools/assistant-usage.module.yaml': 'boundedContextName: tools\nmoduleName: assistant-usage\nhasMcp: true\n',
+          'tools/assistant-conversation.module.yaml': 'boundedContextName: tools\nmoduleName: assistant-conversation\nhasMcp: false\n',
+        });
+
+        expect(fieldSchemas()).to.match(
+          /import \{[^}]*ToolsAssistantUsageMcpModule[^}]*\} from '@app\/tools\/assistant-usage\/domain\/index\.js';/,
+        );
+        expect(fieldSchemas()).to.contain('const packageMcpModules = [ToolsAssistantUsageMcpModule];');
+        expect(fieldSchemas()).to.contain('...packageMcpModules.filter(');
+        expect(fieldSchemas()).to.not.contain('ToolsAssistantConversationMcpModule');
+      });
+
+      it('registers nothing when no package module declares the flag', () => {
+        render({ 'tools/assistant-usage.module.yaml': 'boundedContextName: tools\nmoduleName: assistant-usage\n' });
+
+        expect(fieldSchemas()).to.contain('export const auroraMcpModules = [...projectMcpModules];');
+      });
+
+      it('fails naming the module when the flag is not a literal boolean', () => {
+        expect(() =>
+          render({ 'tools/assistant-usage.module.yaml': 'boundedContextName: tools\nmoduleName: assistant-usage\nhasMcp: "yes"\n' }),
+        ).to.throw(/hasMcp[\s\S]*tools\/assistant-usage|tools\/assistant-usage[\s\S]*hasMcp/);
+      });
+    });
+
     it('reads a framework solution from its own clone, never from the CLI templates', () => {
       const repository = 'https://example.com/org/portal.repo';
       const root = join(tempDir, 'portal-tree');

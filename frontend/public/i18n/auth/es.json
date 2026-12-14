@@ -13,6 +13,7 @@
     "BackgroundAlt": "Fondo de inicio de sesión",
     "Headline": "Inicia sesión en tu cuenta",
     "Subheadline": "Introduce tu correo electrónico para iniciar sesión",
+    "RequestingHost": "Acceso solicitado por {{ host }}",
     "EmailLabel": "Correo electrónico",
     "EmailPlaceholder": "admin@example.com",
     "PasswordLabel": "Contraseña",

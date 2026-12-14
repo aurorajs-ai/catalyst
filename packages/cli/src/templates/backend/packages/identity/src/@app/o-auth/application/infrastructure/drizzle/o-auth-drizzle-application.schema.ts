@@ -9,7 +9,7 @@ export const oAuthApplicationTable = pgTable(
   {
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
-    code: varchar('code', { length: 64 }).notNull(),
+    code: varchar('code', { length: 255 }).notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     tokenEndpointAuthMethod: varchar('token_endpoint_auth_method')
       .notNull()

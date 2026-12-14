@@ -6,6 +6,7 @@ import { authenticationStrategyProvider } from './infrastructure/factory/authent
 import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider.js';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider.js';
 import { AccessTokenLivenessService } from './infrastructure/strategies/access-token-liveness.service.js';
+import { AudienceConfinementService } from './infrastructure/strategies/audience-confinement.service.js';
 import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/index.js';
 import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter.js';
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy.js';
@@ -36,6 +37,8 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  *     indirectly by controllers that read the hub_session cookie.
  *   - `AccessTokenLivenessService` — the access-token row + account check, consumed by
  *     `LocalProviderAdapter` and by WebSocket gateways at their handshake.
+ *   - `AudienceConfinementService` — confines an `MCP_RESOURCE_URL`-audience token to the MCP endpoint
+ *     and the internal loopback call; owns the per-process secret the `mcp` package sends.
  *   - `AuthenticationCacheInvalidatorAdapter` — exported as a concrete class (zero-leak variant);
  *     `BridgesModule` maps `ACCOUNT_CACHE_INVALIDATOR` → this instance via `useExisting`.
  *     CACHE_MANAGER is global (SharedModule), so no extra imports are needed here.
@@ -53,6 +56,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     AuthenticationBootWarning,
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
+    AudienceConfinementService,
     ...authenticationLocalProviders,
   ],
   exports: [
@@ -60,6 +64,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     HUB_SESSION_MANAGER,
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
+    AudienceConfinementService,
   ],
 })
 export class AuthenticationModule {}

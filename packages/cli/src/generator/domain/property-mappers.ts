@@ -556,6 +556,8 @@ export type FieldSchemaEntry =
   | {
       createOnly?: boolean;
       decimals?: [number, number];
+      /** YAML description; set only for the aggregate's own entries of a module declaring `hasMcp: true`. */
+      description?: string;
       enumOptions?: string[];
       kind: 'scalar';
       maxLength?: number;
@@ -593,6 +595,8 @@ const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'encrypted', 'secret'
  */
 export interface FieldSchemaOwnerContext {
   boundedContextName?: string;
+  /** The module declares `hasMcp: true`: its own scalar entries carry the YAML description. */
+  hasMcp?: boolean;
   moduleName?: string;
 }
 
@@ -637,6 +641,7 @@ export function buildFieldSchemaEntries(
         }
 
         out.push({
+          ...describeForMcp(prop, owner),
           kind: 'scalar',
           name: `${prop.relationship.singularName}Ids`,
           nullable: false,
@@ -651,7 +656,7 @@ export function buildFieldSchemaEntries(
       continue;
     }
 
-    out.push(makeScalarEntry(prop, i18nStrategy));
+    out.push({ ...makeScalarEntry(prop, i18nStrategy), ...describeForMcp(prop, owner) });
     if (isShape1 && prop.relationship) {
       out.push({
         cardinality: cardinalityOfShape1(prop.relationship.type),
@@ -666,6 +671,11 @@ export function buildFieldSchemaEntries(
   assertNoNameCollisions(out);
 
   return out;
+}
+
+/** The `description` key of an entry, only when the owning module declares `hasMcp: true`. */
+function describeForMcp(prop: Property, owner?: FieldSchemaOwnerContext): { description?: string } {
+  return owner?.hasMcp && prop.description !== undefined ? { description: prop.description } : {};
 }
 
 function assertNoNameCollisions(entries: FieldSchemaEntry[]): void {
