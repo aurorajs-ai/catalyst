@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE,
@@ -28,6 +29,8 @@ export class BusinessPartnerPortalMailboxIngestionWorker extends WorkerHost {
   async process(
     job: Job<BusinessPartnerPortalMailboxIngestionJobPayload>,
   ): Promise<BusinessPartnerPortalMailboxIngestionOutcome> {
-    return this.ingestionService.ingest(job.data.legalEntityId);
+    return RequestContext.runFromJob(job.data, async () => {
+      return this.ingestionService.ingest(job.data.legalEntityId);
+    });
   }
 }

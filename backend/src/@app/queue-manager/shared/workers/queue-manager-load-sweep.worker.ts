@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import {
   QUEUE_MANAGER_LOAD_SWEEP_CONCURRENCY,
   QUEUE_MANAGER_LOAD_SWEEP_QUEUE,
@@ -17,8 +18,10 @@ export class QueueManagerLoadSweepWorker extends WorkerHost {
     super();
   }
 
-  async process(): Promise<void> {
-    await this.sweep.main();
+  async process(job: Job): Promise<void> {
+    await RequestContext.runFromJob(job.data, async () => {
+      await this.sweep.main();
+    });
   }
 
   @OnWorkerEvent('failed')

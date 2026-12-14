@@ -2,6 +2,7 @@ import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -9,6 +10,13 @@ import type { Mock } from 'vitest';
 import { SapPullStageError } from '../services/sap-pull-delta.js';
 import { sapPullLockKey } from './sap-pull-lock.js';
 import { SapPullJobPayload, SapPullWorker } from './sap-pull-worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 const SOURCE_ID = 'src-1';
 const CODE = 'BusinessPartner';
@@ -54,10 +62,51 @@ function build(options: { lockAcquired?: boolean } = {}): Harness {
 
 const job = (attemptsMade = 0): Job<SapPullJobPayload> =>
   ({
-    data: { sourceId: SOURCE_ID },
+    data: { sourceId: SOURCE_ID, __requestContext: JOB_ENVELOPE },
     attemptsMade,
     opts: { attempts: 3 },
-  }) as Job<SapPullJobPayload>;
+  }) as never;
+
+describe('SapPullWorker.process() — request context', () => {
+  it('runs the extraction and the doorbell inside the context of the job envelope', async () => {
+    const h = build();
+    const observed: unknown[] = [];
+    const read = () => ({
+      correlationId: RequestContext.correlationId,
+      actor: RequestContext.actor,
+      tenants: [...RequestContext.tenants],
+    });
+    h.extractor.extract.mockImplementation(async () => {
+      observed.push(read());
+    });
+    h.eventEmitter.emit.mockImplementation(() => {
+      observed.push(read());
+    });
+
+    await h.worker.process(job());
+
+    const expected = {
+      correlationId: 'corr-job',
+      actor: { kind: 'account', id: 'account-job' },
+      tenants: ['tenant-job'],
+    };
+    expect(observed).toEqual([expected, expected]);
+  });
+
+  it('rejects a job without envelope: no lock, no client, no extraction', async () => {
+    const h = build();
+
+    await expect(
+      h.worker.process({
+        data: { sourceId: SOURCE_ID },
+        attemptsMade: 0,
+      } as Job<SapPullJobPayload>),
+    ).rejects.toThrow(RequestContextEnvelopeMissingError);
+
+    expect(h.db.$client.connect).not.toHaveBeenCalled();
+    expect(h.extractor.extract).not.toHaveBeenCalled();
+  });
+});
 
 describe('SapPullWorker.process()', () => {
   it('takes the per-source session lock on a dedicated client with the derived two-int key', async () => {

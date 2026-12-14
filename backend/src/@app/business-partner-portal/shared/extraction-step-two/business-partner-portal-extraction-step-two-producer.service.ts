@@ -3,7 +3,7 @@ import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/gra
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid, type WrapperType } from '@aurorajs.dev/core-back';
+import { RequestContext, type WrapperType, uuid } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
@@ -49,14 +49,17 @@ export class BusinessPartnerPortalExtractionStepTwoProducerService {
   ) {}
 
   async enqueue(invoiceId: string): Promise<void> {
+    // Outside the try: a missing context is a wiring bug and must throw, not be logged as a Redis error.
+    const jobData = RequestContext.toJobData({
+      invoiceId,
+    } satisfies BusinessPartnerPortalExtractionStepTwoJobPayload);
+
     try {
       // The instant in the jobId: a completed job is retained, so a bare invoice id would swallow
       // a later reprocess. BullMQ forbids ':' in custom ids.
-      await this.queue.add(
-        BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_JOB_NAME,
-        { invoiceId } satisfies BusinessPartnerPortalExtractionStepTwoJobPayload,
-        { jobId: `${invoiceId}-${Date.now()}` },
-      );
+      await this.queue.add(BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_JOB_NAME, jobData, {
+        jobId: `${invoiceId}-${Date.now()}`,
+      });
     } catch (error) {
       this.logger.error(
         `The step 2 job of purchase invoice ${invoiceId} could not be enqueued: ${errorOf(error).message}`,
