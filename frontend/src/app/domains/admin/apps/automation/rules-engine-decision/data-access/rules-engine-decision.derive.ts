@@ -57,3 +57,126 @@ export const restrictItemIdFilterToExactMatch = (
     }),
   ) as WhereClause;
 };
+
+/** A recorded value as text: lists keep all their elements, objects are serialized. */
+const formatValue = (value: unknown): string => {
+  if (value === null || value === undefined) return '';
+  if (Array.isArray(value)) return value.map(formatValue).join(', ');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+};
+
+const errorMessageOf = (error: unknown): string | null =>
+  isRecord(error) && typeof error['message'] === 'string' ? error['message'] : null;
+
+export interface DecisionFact {
+  fieldCode: string;
+  /** The value as text; null when the fact was stored as null. */
+  value: string | null;
+  hasValue: boolean;
+}
+
+export interface DecisionCondition {
+  fieldCode: string;
+  operatorCode: string;
+  /** The value, or the values of a list operator joined by a comma. */
+  operand: string;
+  /** The fact the condition read; null when it is absent from the facts or was stored as null. */
+  fact: string | null;
+  /** False when the field is absent from the facts ("not resolved"). */
+  hasFact: boolean;
+  outcome: string;
+  errorMessage: string | null;
+}
+
+export interface DecisionActionParameter {
+  name: string;
+  value: string;
+}
+
+export interface DecisionAction {
+  actionTypeCode: string;
+  sort: number | null;
+  parameters: DecisionActionParameter[];
+  status: string;
+  errorMessage: string | null;
+}
+
+export interface DecisionRule {
+  ruleId: string | null;
+  ruleName: string;
+  priority: number | null;
+  isMatched: boolean;
+  /** True on the one rule the evaluation stopped at. */
+  isStoppedAt: boolean;
+  conditions: DecisionCondition[];
+  actions: DecisionAction[];
+}
+
+/** Every fact the step resolved, as a field code with its value. */
+export const projectFacts = (facts: unknown): DecisionFact[] =>
+  isRecord(facts)
+    ? Object.entries(facts).map(([fieldCode, value]) => ({
+        fieldCode,
+        value: value === null || value === undefined ? null : formatValue(value),
+        hasValue: value !== null && value !== undefined,
+      }))
+    : [];
+
+const projectCondition = (
+  condition: Record<string, unknown>,
+  facts: Record<string, unknown>,
+): DecisionCondition => {
+  const fieldCode = asText(condition['fieldCode']);
+  const hasFact = Object.hasOwn(facts, fieldCode);
+  const fact = facts[fieldCode];
+  const values = condition['values'];
+  return {
+    fieldCode,
+    operatorCode: asText(condition['operatorCode']),
+    operand:
+      Array.isArray(values) && values.length > 0
+        ? formatValue(values)
+        : formatValue(condition['value']),
+    fact: hasFact && fact !== null && fact !== undefined ? formatValue(fact) : null,
+    hasFact,
+    outcome: asText(condition['outcome']),
+    errorMessage: errorMessageOf(condition['error']),
+  };
+};
+
+const projectAction = (action: Record<string, unknown>): DecisionAction => ({
+  actionTypeCode: asText(action['actionTypeCode']),
+  sort: typeof action['sort'] === 'number' ? action['sort'] : null,
+  parameters: isRecord(action['parameters'])
+    ? Object.entries(action['parameters']).map(([name, value]) => ({
+        name,
+        value: formatValue(value),
+      }))
+    : [],
+  status: asText(action['status']),
+  errorMessage: errorMessageOf(action['error']),
+});
+
+/** Every evaluated rule of the decision in recorded order, matched or not. */
+export const projectRules = (decision: {
+  facts: unknown;
+  rules: unknown;
+  stoppedAtRuleId?: string | null;
+}): DecisionRule[] => {
+  const facts = isRecord(decision.facts) ? decision.facts : {};
+  return asRecords(decision.rules).map((rule) => {
+    const ruleId = typeof rule['ruleId'] === 'string' ? rule['ruleId'] : null;
+    return {
+      ruleId,
+      ruleName: asText(rule['ruleName']),
+      priority: typeof rule['priority'] === 'number' ? rule['priority'] : null,
+      isMatched: rule['isMatched'] === true,
+      isStoppedAt: ruleId !== null && ruleId === (decision.stoppedAtRuleId ?? null),
+      conditions: asRecords(rule['conditions']).map((condition) =>
+        projectCondition(condition, facts),
+      ),
+      actions: asRecords(rule['actions']).map(projectAction),
+    };
+  });
+};
