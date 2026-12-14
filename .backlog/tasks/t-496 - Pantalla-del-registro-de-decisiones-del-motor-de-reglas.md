@@ -1,11 +1,11 @@
 ---
 id: T-496
 title: Pantalla del registro de decisiones del motor de reglas
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-14T18:31:05Z'
-updated_date: '2026-12-14T23:21:19Z'
+updated_date: '2026-12-14T23:24:02Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -81,4 +81,29 @@ Evidencia de los criterios (rama task/T-496, cambio OpenSpec add-rules-engine-de
 PR: https://github.com/aurorajs-ai/catalyst/pull/858
 
 Tras archivar add-rules-engine-decision-screen: /business-rules:promote — sin cambios (la propuesta solo declara «mantiene» BR-AUTOMATION-RULES-ENGINE-035). PR #858 fusionada el 2026-12-14.
+
+Documentación técnica (AC #6): PR aurorajs-ai/docs#45.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #858
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-14T23:24:02Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
