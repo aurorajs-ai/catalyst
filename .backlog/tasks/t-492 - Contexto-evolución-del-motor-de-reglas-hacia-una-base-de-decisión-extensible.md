@@ -4,7 +4,7 @@ title: 'Contexto: evolución del motor de reglas hacia una base de decisión ext
 status: To Do
 assignee: []
 created_date: '2026-12-13T16:50:01Z'
-updated_date: '2026-12-13T21:45:16Z'
+updated_date: '2026-12-14T08:35:58Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,4 +64,6 @@ Tarea de CONTEXTO: no se encola ni se trabaja. De ella salen las tareas de cada 
 2026-12-13: P1 sacada a T-493 (To Do).
 
 P1: T-493 fusionada (PR #852, 2026-12-13).
+
+2026-12-14: P2 sacada a T-494 (To Do).
 <!-- SECTION:NOTES:END -->

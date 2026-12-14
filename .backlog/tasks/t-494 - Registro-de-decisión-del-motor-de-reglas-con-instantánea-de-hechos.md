@@ -1,0 +1,74 @@
+---
+id: T-494
+title: Registro de decisión del motor de reglas con instantánea de hechos
+status: In Progress
+assignee:
+  - '@carlos'
+created_date: '2026-12-14T08:35:52Z'
+updated_date: '2026-12-14T08:37:26Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:automation
+  - bc:business-partner-portal
+milestone: m-38
+dependencies: []
+documentation:
+  - >-
+    .backlog/docs/doc-19 -
+    Motor-de-reglas-estado-actual-objetivo-y-piezas-de-evolución.md
+priority: medium
+type: enhancement
+ordinal: 367001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el motor no guarda el resultado de una evaluación, así que cada BC consumidor construye su propio registro. BPP lo hizo con la traza RULE_ACTION: una fila por acción ejecutada, sin los hechos de entrada, sin las reglas no cumplidas y sin referencia a la tabla usada. No se puede explicar con hechos por qué se cumplió o no una regla.
+Evidencia: automation-rules-engine-evaluation-result.dto.ts («The engine persists none of it»); traza RULE_ACTION en blueprint/business-partner-portal/purchase-invoice-trace.module.yaml, escrita por business-partner-portal-purchase-invoice-trace-rules-engine-recorder.service.ts y leída por la línea de tiempo de la factura y por el reenvío de PDF. doc-19 §2 y §4.
+Hecho cuando: el motor guarda cada decisión con su instantánea de hechos y la referencia a la tabla, y BPP lee ese registro en lugar de su traza RULE_ACTION.
+
+Pieza P2 de la tarea de contexto T-492. Sin solape con la auditoría de m-35 (T-459 guarda qué cambió; P2 guarda por qué decidió el motor); el correlation-id de T-458 puede unir ambos registros más adelante, no es una dependencia.
+
+Test command: pnpm --filter aurora-back test src/@app/automation/ src/@bridges/automation/ src/@app/business-partner-portal/purchase-invoice-trace/ src/@app/business-partner-portal/purchase-invoice-header/
+
+Files to touch:
+- blueprint/automation/
+- backend/src/@app/automation/
+- backend/src/@api/automation/
+- backend/src/@bridges/automation/rules-engine/
+- blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
+- blueprint/business-partner-portal/business-rules/
+- backend/src/@app/business-partner-portal/purchase-invoice-trace/
+- backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-pdf-forwarder.service.ts
+- backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.ts
+- backend/src/@api/business-partner-portal/purchase-invoice-trace/
+- frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-trace/
+- frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-timeline.view.ts
+- openspec/changes/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Cada evaluación guarda los hechos de entrada, el resultado de cada condición (también de las reglas no cumplidas), las acciones con su estado y una referencia al contenido de la tabla usada
+- [ ] #2 El registro es del motor (automation), no de un BC consumidor, y se consulta por entidad e item
+- [ ] #3 La traza RULE_ACTION de BPP queda sustituida por el registro del motor: la línea de tiempo de la factura y el reenvío de PDF leen del registro nuevo, y el recorder de BPP desaparece
+- [ ] #4 Si hace falta un módulo nuevo en automation, pasa la Architectural Artifact Gate con consentimiento explícito del humano
+- [ ] #5 Procesos y reglas de negocio de `automation` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #7 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #10 T-492: criterio P2 marcado con esta tarea, y doc-19 §2 y §4 actualizados
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
