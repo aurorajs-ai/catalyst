@@ -25,19 +25,19 @@
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/table-view.columns.ts"
     },
     {
-      "integrity": "sha1:a493ea29d2063d85afe1f4c209d112b6f0f6027c",
+      "integrity": "sha1:14b71c224e5564b8a887aaee4f8e9a6e0cf9a216",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.detail-config.ts"
     },
     {
-      "integrity": "sha1:8d0e77ad556446882738b1ee87356cfb0f04edb5",
+      "integrity": "sha1:0aea79d1732d32488a354abd6bd8934d48e79307",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.graphql.ts"
     },
     {
-      "integrity": "sha1:eeac4b46f0b2260e3e73a8d52dd0bbf1509ad342",
+      "integrity": "sha1:44c464f9aa4b05038fcbb6eab36131e09a66cb09",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.list-config.ts"
     },
     {
-      "integrity": "sha1:0448266187cd855540c4ccc00d5b966e4989b5e9",
+      "integrity": "sha1:86f76c2f857ee71438ce78c4bd3cf7b336352f05",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.resolvers.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-list.component.ts"
     },
     {
-      "integrity": "sha1:53ddfe91a2ff1b234be7f79f678d2ddd4247e282",
+      "integrity": "sha1:33eb7e0b6b4c500210cff21a39d97c56c405ea44",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/index.ts"
     },
     {

@@ -17,11 +17,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { toolsParseMigrationSql } from '../../../src/@app/tools/migration/shared/functions/tools-parse-migration-sql.function.js';
 import { AppModule } from '../../../src/app.module.js';
 import {
   createAccessTokenFixture,
@@ -213,6 +215,138 @@ describe('tools table views (e2e)', () => {
     rmSync(tmpKeysDir, { recursive: true, force: true });
     await app?.close();
   }, 30_000);
+
+  describe('no administration screen and no generic read API', () => {
+    const REMOVED_GRAPHQL_FIELDS = [
+      'toolsPaginateTableViews',
+      'toolsGetTableViews',
+      'toolsFindTableView',
+      'toolsFindTableViewById',
+      'toolsCountTableView',
+      'toolsMaxTableView',
+      'toolsMinTableView',
+      'toolsSumTableView',
+    ];
+
+    it.each(REMOVED_GRAPHQL_FIELDS)('the GraphQL field %s does not exist', async (field) => {
+      const res = await gql(SUDO, `query { ${field} { __typename } }`);
+
+      expect(res.body.errors?.[0]?.message).toContain(`Cannot query field "${field}"`);
+      expect(res.body.data).toBeUndefined();
+    });
+
+    it.each([
+      '/tools/table-views/paginate',
+      '/tools/table-views/get',
+      '/tools/table-view/find',
+      `/tools/table-view/find/${randomUUID()}`,
+      '/tools/table-view/count',
+      '/tools/table-view/max',
+      '/tools/table-view/min',
+      '/tools/table-view/sum',
+    ])('POST %s answers 404', async (route) => {
+      const res = await request(app.getHttpServer())
+        .post(route)
+        .set('Authorization', `Bearer ${tokens.get(SUDO)}`)
+        .send({});
+
+      // The router's own message: a surviving handler throwing NotFoundException would differ.
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBe(`Cannot POST ${route}`);
+    });
+  });
+
+  describe('migration 0006 deletes the table-view CRUD permissions', () => {
+    const OLD_NAMES = ['access', 'get', 'create', 'update', 'upsert', 'delete'].map(
+      (action) => `tools.tableView.${action}`,
+    );
+    const ROLLBACK = new Error('rollback-sentinel');
+    const migrationPath = fileURLToPath(
+      new URL(
+        '../../../src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql',
+        import.meta.url,
+      ),
+    );
+
+    // The whole body runs in ONE transaction that always rolls back: the shared database is left
+    // untouched, including the real permission rows the migration deletes.
+    it('removes the six names and their role assignments, keeps share, and is idempotent', async () => {
+      const { upScript } = toolsParseMigrationSql(
+        readFileSync(migrationPath, 'utf8'),
+        migrationPath,
+      );
+      const roleId = randomUUID();
+
+      await expect(
+        db.transaction(async (tx) => {
+          const [{ bounded_context_id }] = (
+            await tx.execute<{ bounded_context_id: string }>(
+              sql`SELECT bounded_context_id FROM iam_permission WHERE name = ${SHARE_PERMISSION}`,
+            )
+          ).rows;
+
+          for (const name of OLD_NAMES) {
+            await tx.execute(sql`
+              INSERT INTO iam_permission (id, name, bounded_context_id, created_at)
+              VALUES (${randomUUID()}, ${name}, ${bounded_context_id}, NOW())
+              ON CONFLICT (name) DO NOTHING
+            `);
+          }
+          await tx.execute(sql`
+            INSERT INTO iam_role (id, name, code, is_master, created_at)
+            VALUES (${roleId}, ${`e2e-table-view-${roleId}`}, ${`e2e-${roleId}`}, false, NOW())
+          `);
+          for (const name of ['tools.tableView.get', SHARE_PERMISSION]) {
+            await tx.execute(sql`
+              INSERT INTO iam_permission_role (permission_id, role_id)
+              SELECT id, ${roleId} FROM iam_permission WHERE name = ${name}
+            `);
+          }
+
+          await tx.execute(sql.raw(upScript));
+
+          const remaining = await tx.execute<{ name: string }>(
+            sql`SELECT name FROM iam_permission WHERE name IN (${sql.join(
+              OLD_NAMES.map((name) => sql`${name}`),
+              sql`, `,
+            )})`,
+          );
+          expect(remaining.rows).toEqual([]);
+
+          const pivot = await tx.execute<{ name: string }>(sql`
+            SELECT p.name FROM iam_permission_role pr
+            JOIN iam_permission p ON p.id = pr.permission_id
+            WHERE pr.role_id = ${roleId}
+          `);
+          expect(pivot.rows).toEqual([{ name: SHARE_PERMISSION }]);
+
+          await tx.execute(sql.raw(upScript));
+
+          const remainingAfterSecondRun = await tx.execute<{ name: string }>(
+            sql`SELECT name FROM iam_permission WHERE name IN (${sql.join(
+              OLD_NAMES.map((name) => sql`${name}`),
+              sql`, `,
+            )})`,
+          );
+          expect(remainingAfterSecondRun.rows).toEqual([]);
+
+          const pivotAfterSecondRun = await tx.execute<{ name: string }>(sql`
+            SELECT p.name FROM iam_permission_role pr
+            JOIN iam_permission p ON p.id = pr.permission_id
+            WHERE pr.role_id = ${roleId}
+          `);
+          expect(pivotAfterSecondRun.rows).toEqual([{ name: SHARE_PERMISSION }]);
+
+          const share = await tx.execute<{ name: string }>(
+            sql`SELECT name FROM iam_permission WHERE name = ${SHARE_PERMISSION}`,
+          );
+          expect(share.rows).toHaveLength(1);
+
+          throw ROLLBACK;
+        }),
+      ).rejects.toBe(ROLLBACK);
+    });
+  });
 
   it('seeds the tools.tableView.share permission at boot (task 4.4)', async () => {
     const res = await db.execute<{ name: string }>(

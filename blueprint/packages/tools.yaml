@@ -62,6 +62,7 @@ backend:
     - src/@bridges/providers/tools-mailbox-sender.bridge.ts
     - src/@bridges/providers/tools-file-storage-writer.bridge.ts
     - test/acceptance/tools
+    - src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql
 frontend:
   routes: [tools]
   navigation: { navMain: [tools] }
