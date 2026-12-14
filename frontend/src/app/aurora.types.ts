@@ -8362,7 +8362,6 @@ export type Query = {
   storageAccountGetBase64FilesFileManager?: Maybe<Array<Maybe<StorageAccountFileManagerBase64>>>;
   toolsCountAssistantConversation?: Maybe<Scalars['Int']['output']>;
   toolsCountAssistantUsage?: Maybe<Scalars['Int']['output']>;
-  toolsCountTableView?: Maybe<Scalars['Int']['output']>;
   toolsFindAssistantConversation?: Maybe<ToolsAssistantConversation>;
   toolsFindAssistantConversationById?: Maybe<ToolsAssistantConversation>;
   toolsFindAssistantUsage?: Maybe<ToolsAssistantUsage>;
@@ -8387,8 +8386,6 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
-  toolsFindTableView?: Maybe<ToolsTableView>;
-  toolsFindTableViewById?: Maybe<ToolsTableView>;
   toolsGetAssistantConversations: Array<Maybe<ToolsAssistantConversation>>;
   toolsGetAssistantStatusAssistantUsage: ToolsAssistantStatus;
   toolsGetAssistantUsagePolicies: Array<Maybe<ToolsAssistantUsagePolicy>>;
@@ -8404,14 +8401,11 @@ export type Query = {
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
   toolsGetSecretTemplateFileStorage: ToolsFileStorageSecretTemplate;
   toolsGetSecretTemplateMailbox: ToolsMailboxSecretTemplate;
-  toolsGetTableViews: Array<Maybe<ToolsTableView>>;
   toolsGetVisibleTableView: Array<Maybe<ToolsTableView>>;
   toolsMaxAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMaxAssistantUsage?: Maybe<Scalars['Float']['output']>;
-  toolsMaxTableView?: Maybe<Scalars['Float']['output']>;
   toolsMinAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsMinAssistantUsage?: Maybe<Scalars['Float']['output']>;
-  toolsMinTableView?: Maybe<Scalars['Float']['output']>;
   toolsPaginateAssistantConversations: Pagination;
   toolsPaginateAssistantUsagePolicies: Pagination;
   toolsPaginateAssistantUsages: Pagination;
@@ -8424,10 +8418,8 @@ export type Query = {
   toolsPaginateMailboxes: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
-  toolsPaginateTableViews: Pagination;
   toolsSumAssistantConversation?: Maybe<Scalars['Float']['output']>;
   toolsSumAssistantUsage?: Maybe<Scalars['Float']['output']>;
-  toolsSumTableView?: Maybe<Scalars['Float']['output']>;
 };
 
 export type QueryAutomationFindRulesEngineActionArgs = {
@@ -10060,11 +10052,6 @@ export type QueryToolsCountAssistantUsageArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryToolsCountTableViewArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsFindAssistantConversationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10185,16 +10172,6 @@ export type QueryToolsFindProcedureByIdArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type QueryToolsFindTableViewArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryToolsFindTableViewByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type QueryToolsGetAssistantConversationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -10264,11 +10241,6 @@ export type QueryToolsGetSecretTemplateMailboxArgs = {
   provider: Scalars['GraphQLString']['input'];
 };
 
-export type QueryToolsGetTableViewsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsGetVisibleTableViewArgs = {
   tableId: Scalars['GraphQLString']['input'];
 };
@@ -10285,12 +10257,6 @@ export type QueryToolsMaxAssistantUsageArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryToolsMaxTableViewArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  field: Scalars['String']['input'];
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsMinAssistantConversationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
@@ -10298,12 +10264,6 @@ export type QueryToolsMinAssistantConversationArgs = {
 };
 
 export type QueryToolsMinAssistantUsageArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  field: Scalars['String']['input'];
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryToolsMinTableViewArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
@@ -10369,11 +10329,6 @@ export type QueryToolsPaginateProceduresArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-export type QueryToolsPaginateTableViewsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
 export type QueryToolsSumAssistantConversationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
@@ -10381,12 +10336,6 @@ export type QueryToolsSumAssistantConversationArgs = {
 };
 
 export type QueryToolsSumAssistantUsageArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  field: Scalars['String']['input'];
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-export type QueryToolsSumTableViewArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   field: Scalars['String']['input'];
   query?: InputMaybe<QueryStatementInput>;
@@ -38290,88 +38239,6 @@ export type ToolsTableViewFieldsFragment = {
   activeViewId?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-};
-
-export type ToolsPaginateTableViewsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ToolsPaginateTableViewsQuery = {
-  __typename?: 'Query';
-  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
-};
-
-export type ToolsGetTableViewsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ToolsGetTableViewsQuery = {
-  __typename?: 'Query';
-  objects: Array<{
-    __typename?: 'ToolsTableView';
-    id: string;
-    rowId: number;
-    tableId: string;
-    name: string;
-    ownerAccountId?: string | null;
-    isShared: boolean;
-    tenantId?: string | null;
-    isDefault: boolean;
-    state: any;
-    activeViewId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null>;
-};
-
-export type ToolsFindTableViewByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ToolsFindTableViewByIdQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ToolsTableView';
-    id: string;
-    rowId: number;
-    tableId: string;
-    name: string;
-    ownerAccountId?: string | null;
-    isShared: boolean;
-    tenantId?: string | null;
-    isDefault: boolean;
-    state: any;
-    activeViewId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
-};
-
-export type ToolsFindTableViewQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-export type ToolsFindTableViewQuery = {
-  __typename?: 'Query';
-  object?: {
-    __typename?: 'ToolsTableView';
-    id: string;
-    rowId: number;
-    tableId: string;
-    name: string;
-    ownerAccountId?: string | null;
-    isShared: boolean;
-    tenantId?: string | null;
-    isDefault: boolean;
-    state: any;
-    activeViewId?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
 };
 
 export type ToolsGetVisibleTableViewQueryVariables = Exact<{
