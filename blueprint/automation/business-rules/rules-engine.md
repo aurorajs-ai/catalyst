@@ -12,7 +12,7 @@ aggregates:
   - automation/rules-engine-mailbox
   - automation/rules-engine-destination-code
   - automation/rules-engine-destination-code-mailbox
-last_updated: 2026-11-07
+last_updated: 2026-12-14
 keywords:
   - motor de reglas
   - rules engine
@@ -155,53 +155,6 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción `failed` no detiene las demás.
 
 **Severidad `blocking`**: saltar en silencio una condición o una acción haría que una regla pareciera correcta mientras no hace lo que su configuración dice.
-
-## BR-AUTOMATION-RULES-ENGINE-008 — Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que se cumplen, sea cual sea lo que hicieran evaluaciones anteriores: el motor no guarda qué ejecutó ni deduplica, y lee la configuración en cada llamada (sin caché), así que una regla editada entre dos evaluaciones se aplica a la segunda. Dentro de una evaluación la pasada es única: cada regla se evalúa una sola vez, una acción no dispara una nueva evaluación y una regla anterior no se reevalúa aunque una acción posterior cambie sus hechos. El resultado devuelto no se persiste: registrarlo es cosa del consumidor.
-
-### Casos exhaustivos
-
-| # | Situación                                                                                                | Resultado                                                                                               |
-| - | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 1 | El mismo elemento se evalúa dos veces y una regla que se cumple tiene una acción                         | La acción se ejecuta una vez por evaluación (dos en total) y cada resultado la informa                  |
-| 2 | Entre dos evaluaciones se desactiva o edita una regla                                                    | La segunda evaluación usa la configuración nueva (se lee en cada llamada)                               |
-| 3 | La regla B (prioridad 1) exige `STATE EQUALS "READY"`; el elemento está en `RECEIVED` y la regla A (prioridad 2) lo mueve a `READY` | B se informa una sola vez, como no cumplida, y sus acciones no corren en esa evaluación |
-| 4 | Una acción cambia el elemento                                                                            | No se lanza otra evaluación: el motor no escucha eventos ni reentra                                     |
-| 5 | Una regla ya procesada                                                                                   | No vuelve a procesarse en la misma llamada: el bucle recorre cada regla una sola vez                    |
-| 6 | Acciones que se ejecutaron en una evaluación anterior                                                    | El motor no las recuerda; ningún registro propio impide repetirlas                                      |
-| 7 | Consumidor que necesita traza                                                                            | Debe registrar el resultado devuelto; el motor no escribe historial                                     |
-
-### Implementa
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:222` — un único bucle `for` sobre las reglas ordenadas: cada una se evalúa una vez; no hay segundo recorrido ni reentrada.
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:253` — devuelve el resultado completo; no escribe nada propio.
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:70` — lee reglas y condiciones en cada llamada (sin caché), por lo que una edición se aplica a la siguiente evaluación.
-- `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-evaluator.port.ts:1` — el contrato del puerto documenta la pasada única y que ninguna acción dispara una nueva evaluación.
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:323` — `'does not re-evaluate an earlier rule when a later action changes its facts'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1193` — `'does not evaluate an earlier rule again after a later rule moved the item'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1233` — `'re-runs the actions on every call and reads the configuration again each time'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-027** — qué reglas y en qué orden se ejecutan en cada pasada.
-- **BR-AUTOMATION-RULES-ENGINE-032** — una regla posterior no ve los efectos de las anteriores dentro del mismo paso, y una anterior no se reevalúa.
-- **BR-AUTOMATION-RULES-ENGINE-032** — los hechos se leen una vez por paso y la memoria no se vacía al actuar; una nueva llamada empieza otro paso con la memoria limpia.
-
-**Severidad `blocking`**: reevaluar reglas o encadenar evaluaciones podría ciclar o duplicar efectos (envíos, movimientos de estado) sin que el consumidor lo controlara; que el motor deduplicara en silencio negaría la re-evaluación manual que el consumidor decide pedir.
-
-**Diferencias título vs. código**: el título afirma que «el motor no guarda historial»; es cierto del propio motor (no hay tabla de ejecuciones). Los casos 4, 6 y 7 son ausencias de mecanismo: se derivan del código del run y del adaptador, y solo el 3 y el 1/2 tienen test.
 
 ## BR-AUTOMATION-RULES-ENGINE-013 — Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada.
 
@@ -1062,7 +1015,7 @@ El corte depende solo de que la regla marcada se cumpla, nunca del resultado de 
 
 - **BR-AUTOMATION-RULES-ENGINE-001** — derogada por esta regla: la evaluación no se detenía nunca y su nota de severidad prohibía cortar.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción fallida se deshace sola y no termina la evaluación por sí misma; lo que la termina es la marca de una regla cumplida, haya fallado o no.
-- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una re-evaluación vuelve a ejecutar las acciones de las reglas que se cumplen y que la evaluación alcanza; esta regla fija hasta dónde alcanza.
+- **BR-AUTOMATION-RULES-ENGINE-034** — la pasada es única y una re-evaluación vuelve a ejecutar las acciones de las reglas que se cumplen y que la evaluación alcanza; esta regla fija hasta dónde alcanza.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad derivada en dos niveles es la que hace que el corte cruce las definiciones de la entidad.
 - **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición; si la regla marcada se cumple por una posición, corta igual.
 - **BR-AUTOMATION-RULES-ENGINE-028** — de dónde sale la marca: se declara en la fila y el guardado la copia a la regla.
@@ -1555,7 +1508,7 @@ siguiente paso: lee el estado persistido por este
 - **BR-AUTOMATION-RULES-ENGINE-027** — se extiende: sigue fijando qué reglas se recogen, en qué orden y dónde corta la marca «parar aquí»; esta regla fija que la recogida no ejecuta nada y que las acciones de lo recogido se aplican después, incluidas las de la regla que cortó.
 - **BR-AUTOMATION-RULES-ENGINE-004** — cada acción aplicada corre en su punto de guardado y un fallo se deshace solo sin impedir las demás; ahora ocurre en APPLY y afecta también a las acciones de las reglas recogidas siguientes.
 - **BR-AUTOMATION-RULES-ENGINE-005** — un campo, operador o tipo de acción no inscrito se informa como error explícito: en COLLECT para campos y operadores, en APPLY para tipos de acción.
-- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una regla ya evaluada no se vuelve a evaluar; con la vista fija de los hechos el caso es más fuerte, porque ninguna acción cambia lo que las condiciones ven.
+- **BR-AUTOMATION-RULES-ENGINE-034** — la pasada es única y una regla ya evaluada no se vuelve a evaluar; con la vista fija de los hechos el caso es más fuerte, porque ninguna acción cambia lo que las condiciones ven.
 - **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición dentro de COLLECT, contra el mismo hecho congelado.
 - **BR-AUTOMATION-RULES-ENGINE-031** — `MOVE_TO_STATE` escribe en el punto de guardado de su acción y lleva un estado de ejecución compartido entre los movimientos del paso, de modo que un segundo movimiento parte de donde dejó el primero aunque las condiciones sigan viendo el estado congelado.
 - **BR-AUTOMATION-RULES-ENGINE-033** — la exclusión declarada entre tipos de acción que se decide entre COLLECT y APPLY.
@@ -1641,10 +1594,121 @@ El registro valida cada `excludes` al arrancar: rechaza una acción que se nombr
 - **BR-AUTOMATION-RULES-ENGINE-027** — el corte de «parar aquí» fija qué reglas se recogen; una regla cortada no excluye (caso 8).
 - **BR-AUTOMATION-RULES-ENGINE-004** — un fallo se deshace solo en su punto de guardado; una acción excluida no abre ninguno.
 - **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción no inscrito se informa como `failed`; una acción excluida es otro estado y no un fallo.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — primera declaración real: la tabla de negocio de la factura ofrece `APPROVE` con `excludes: ['HOLD', 'REVIEW']`.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-089** — el caso límite de esa declaración: un `HOLD` que falla y un `APPROVE` excluido.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-091** — primera declaración real: la tabla de negocio de la factura ofrece `APPROVE` con `excludes: ['HOLD', 'REVIEW']`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-092** — el caso límite de esa declaración: un `HOLD` que falla y un `APPROVE` excluido.
 
 **Severidad `blocking`**: si el motor dejara pasar una acción que el consumidor declaró incompatible con otra recogida en el mismo paso, el consumidor ejecutaría las dos (una aprobación junto a una retención, por ejemplo) sin ningún error visible; si la exclusión dependiera del resultado de la excluyente, un fallo transitorio de la retención dejaría pasar la aprobación.
 
 **Diferencias título vs. código**: coincide. Los casos 9 y 13 salen del código del run y no tienen test propio.
 
+---
+
+## BR-AUTOMATION-RULES-ENGINE-034 — Sustituye a BR-AUTOMATION-RULES-ENGINE-008: re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no deduplica ni lee su registro para decidir; la evaluación es de una sola pasada
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-12-14-add-rules-engine-decision-record/specs/rules-engine/spec.md` (Backlog T-494); sustituye a BR-AUTOMATION-RULES-ENGINE-008 |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-008**. Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que se cumplen, sea cual sea lo que hicieran evaluaciones anteriores: el motor no deduplica, no lee las decisiones que registró antes (BR-AUTOMATION-RULES-ENGINE-035) para decidir nada y lee la configuración en cada llamada (sin caché), así que una regla editada entre dos evaluaciones se aplica a la segunda. Dentro de una evaluación la pasada es única: cada regla se evalúa una sola vez, una acción no dispara una nueva evaluación y una regla anterior no se reevalúa aunque una acción posterior cambie sus hechos.
+
+Lo que cambia respecto de -008: el motor ya no «no guarda historial». El registro de cada llamada es del motor, no del consumidor, pero es solo un registro: no interviene en qué reglas se evalúan ni en qué acciones se ejecutan.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | El mismo elemento se evalúa dos veces y una regla que se cumple tiene una acción | La acción se ejecuta una vez por evaluación (dos en total) y cada resultado la informa |
+| 2 | La primera evaluación registró la acción como `succeeded` y se evalúa de nuevo | Las acciones de toda regla que se cumple vuelven a ejecutarse: la decisión anterior no se consulta |
+| 3 | Entre dos evaluaciones se desactiva o edita una regla | La segunda evaluación usa la configuración nueva (se lee en cada llamada) |
+| 4 | La regla B (prioridad 1) exige `STATE EQUALS "READY"`; el elemento está en `RECEIVED` y la regla A (prioridad 2) lo mueve a `READY` | B se informa una sola vez, como no cumplida, y sus acciones no corren en esa evaluación |
+| 5 | Una acción cambia el elemento | No se lanza otra evaluación: el motor no escucha eventos ni reentra |
+| 6 | Una regla ya procesada | No vuelve a procesarse en la misma llamada: el bucle recorre cada regla una sola vez |
+
+### Implementa
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:313` — un único bucle `for` sobre las reglas ordenadas: cada una se evalúa una vez; no hay segundo recorrido ni reentrada.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:80` — lee reglas y condiciones en cada llamada (sin caché) y no lee decisiones anteriores.
+- `backend/src/@bridges/automation/rules-engine/ports/automation-rules-engine-evaluator.port.ts:1` — el contrato del puerto documenta la pasada única y que ninguna acción dispara una nueva evaluación.
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:565` — `'does not re-evaluate an earlier rule when a later action changes its facts'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2867` — `'does not evaluate an earlier rule again after a later rule moved the item'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2983` — `'re-runs the actions on every call and reads the configuration again each time'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-027** — qué reglas y en qué orden se ejecutan en cada pasada.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una regla posterior no ve los efectos de las anteriores dentro del mismo paso, y una anterior no se reevalúa.
+- **BR-AUTOMATION-RULES-ENGINE-035** — el registro de cada llamada, que no condiciona la siguiente.
+
+**Severidad `blocking`**: reevaluar reglas o encadenar evaluaciones podría ciclar o duplicar efectos (envíos, movimientos de estado) sin que el consumidor lo controlara; que el motor deduplicara en silencio a partir de sus decisiones negaría la re-evaluación manual que el consumidor decide pedir.
+
+**Diferencias título vs. código**: coincide. Los casos 5 y 6 son ausencias de mecanismo: se derivan del código del run y del adaptador; el caso 2 lo cubre la ausencia de lectura de decisiones en el adaptador y el caso 1 el test e2e.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-035 — El motor registra una decisión por cada llamada a `evaluate`, en la transacción de la evaluación y después de aplicar las acciones, sin excepción por consumidor
+
+| Campo     | Valor |
+| --------- | ----- |
+| Estado    | `active` |
+| Severidad | `blocking` |
+| Origen    | `openspec/changes/archive/2026-12-14-add-rules-engine-decision-record/specs/rules-engine/spec.md` (Backlog T-494) |
+| Efecto en | automation/rules-engine-decision (una fila por llamada) |
+
+### Enunciado
+
+Cada llamada a `evaluate` escribe exactamente una fila de decisión, después de aplicar las acciones y con las opciones de la propia evaluación (la transacción del consumidor si la pasa, la del motor si no), de modo que la decisión se confirma o se deshace junto con las acciones que describe. Se escribe siempre, también cuando ninguna regla se cumple o la entidad no tiene reglas activas, y sin excepción por consumidor. Guarda la entidad, el elemento, la cuenta que el consumidor pasó (o ninguna), la regla en la que se cortó la recogida, los hechos resueltos en el paso, una copia congelada de todas las reglas evaluadas (con sus condiciones y acciones, sus resultados y sus errores) y el hash del contenido de las reglas activas usadas. El motor nunca edita ni borra una decisión ni la lee para decidir (BR-AUTOMATION-RULES-ENGINE-034); los clientes solo la leen, por entidad y elemento. Borrar el elemento evaluado no borra sus decisiones.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Un elemento se evalúa dos veces | Dos filas, cada una describe su llamada |
+| 2 | Ninguna regla se cumple | Una fila con todas las reglas evaluadas como no cumplidas y ninguna acción |
+| 3 | La entidad no tiene reglas activas | Una fila sin reglas y con los hechos vacíos |
+| 4 | El consumidor evalúa dentro de su transacción y esta se deshace | No persiste ninguna escritura de acción ni la decisión |
+| 5 | Una acción borra el elemento evaluado | La decisión se escribe igualmente y se conserva (`itemId` es una referencia blanda) |
+| 6 | Una acción falla o se excluye | La decisión guarda esa acción como `failed` (con su error) o `excluded` (con `ACTION_EXCLUDED`) |
+| 7 | Una regla guardada se edita o se borra después | La decisión conserva la regla como se evaluó (copia congelada) |
+| 8 | Se guarda de nuevo una definición con el mismo contenido (condiciones y acciones recreadas con ids nuevos) | El hash del contenido no cambia; si cambia un operando, un parámetro, el orden de evaluación o la marca de corte, el hash cambia; una regla inactiva no cuenta |
+| 9 | Falla la inserción de la decisión | La evaluación falla: nada captura el error |
+| 10 | Un cliente intenta crear, actualizar o borrar una decisión por la API | GraphQL responde que el campo no existe y REST responde 404 |
+| 11 | Un campo cuya resolución falla, o que nadie leyó | No aparece en los hechos |
+
+### Implementa
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:158` — tras `automationRulesEngineRun`, llama a `recordDecision` con las opciones de la ejecución.
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.ts:171` — `recordDecision`: lee la fila de la entidad por `entityType` e inserta una decisión con la cuenta, el hash, la regla del corte, los hechos y la copia de las reglas sin ids de condición ni de acción.
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.ts:97` — `settled()`: los hechos resueltos en el paso; el resultado los devuelve (`:372`).
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-content-hash.function.ts:1` — hash SHA-256 de la forma canónica de las reglas activas cargadas.
+- `backend/src/@app/automation/rules-engine-decision/` — módulo generado de solo lectura de las decisiones (sin operaciones de creación, actualización ni borrado en la API).
+
+### Tests
+
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:682` — `'inserts ONE decision with the entity, item, account, hash, stop, facts and rules snapshot'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:783` — `'writes after the last action has run'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:812` — `'writes a decision with no rule and no facts when the entity has no active rule'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:820` — `'stores the failed and the excluded actions with their errors'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:850` — `'rejects the evaluation when the insert fails, without catching it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-content-hash.function.spec.ts:61` — `'does not change when conditions and actions arrive with new ids and row ids'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2571` — `'records the facts, the evaluated rules and a 64-character content hash of an evaluation'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2592` — `'keeps the hash when a definition is saved again with the same content and changes it when an operand is edited'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2638` — `'exposes no write operation on a decision over GraphQL or REST'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-034** — la re-evaluación no consulta lo registrado.
+- **BR-AUTOMATION-RULES-ENGINE-032** — los hechos del paso que la decisión guarda.
+- **BR-AUTOMATION-RULES-ENGINE-027** — la regla en la que se cortó la recogida, que la decisión guarda.
+- **BR-AUTOMATION-RULES-ENGINE-004** — cada acción en su punto de guardado; la decisión se escribe fuera de ellos, después de aplicar.
+- **BR-AUTOMATION-RULES-ENGINE-033** — la acción excluida que la decisión guarda como `excluded`.
+
+**Severidad `blocking`**: sin un registro uniforme y atómico con las acciones, un consumidor no podría explicar qué hizo el motor ni por qué una regla no se cumplió, y un registro fuera de la transacción describiría efectos que luego se deshicieron.
+
+**Diferencias título vs. código**: coincide. Los casos 3 y 4 los cubren los tests del adaptador y los casos 5 y 9 el adaptador y el e2e del portal; el caso 11 sale del código de `settled()`.

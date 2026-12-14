@@ -1,0 +1,430 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2dd19e0d-c0b7-430a-bb3c-aa3765fc12df",
+  "prevIds": [
+    "b765a915-3ce5-4307-94e1-75fb396afe93"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "automation_rules_engine_decision"
+      ],
+      "writes": [
+        "s|tbl|public.automation_rules_engine_decision",
+        "n|tbl|public.automation_rules_engine_decision",
+        "e|tbl|public.automation_rules_engine_decision",
+        "n|rel|public.automation_rules_engine_decision",
+        "n|type|public.automation_rules_engine_decision",
+        "n|rel|public.automation_rules_engine_decision_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "automation_rules_engine_decision",
+        "automation_rules_engine_decision_row_id"
+      ],
+      "writes": [
+        "s|idx|public.automation_rules_engine_decision_row_id",
+        "n|idx|public.automation_rules_engine_decision_row_id",
+        "e|idx|public.automation_rules_engine_decision_row_id",
+        "n|rel|public.automation_rules_engine_decision_row_id"
+      ],
+      "reads": [
+        "n|tbl|public.automation_rules_engine_decision",
+        "n|sch|public",
+        "n|col|public.automation_rules_engine_decision.row_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "automation_rules_engine_decision",
+        "automation_rules_engine_decision_entity_id"
+      ],
+      "writes": [
+        "s|idx|public.automation_rules_engine_decision_entity_id",
+        "n|idx|public.automation_rules_engine_decision_entity_id",
+        "e|idx|public.automation_rules_engine_decision_entity_id",
+        "n|rel|public.automation_rules_engine_decision_entity_id"
+      ],
+      "reads": [
+        "n|tbl|public.automation_rules_engine_decision",
+        "n|sch|public",
+        "n|col|public.automation_rules_engine_decision.entity_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "automation_rules_engine_decision",
+        "automation_rules_engine_decision_item_id"
+      ],
+      "writes": [
+        "s|idx|public.automation_rules_engine_decision_item_id",
+        "n|idx|public.automation_rules_engine_decision_item_id",
+        "e|idx|public.automation_rules_engine_decision_item_id",
+        "n|rel|public.automation_rules_engine_decision_item_id"
+      ],
+      "reads": [
+        "n|tbl|public.automation_rules_engine_decision",
+        "n|sch|public",
+        "n|col|public.automation_rules_engine_decision.item_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "automation_rules_engine_decision"
+      ],
+      "writes": [
+        "s|fk|public.automation_rules_engine_decision.automation_rules_engine_decision_AkwKD4cW3UNw_fkey",
+        "n|fk|public.automation_rules_engine_decision.automation_rules_engine_decision_AkwKD4cW3UNw_fkey",
+        "e|fk|public.automation_rules_engine_decision.automation_rules_engine_decision_AkwKD4cW3UNw_fkey",
+        "n|con|public.automation_rules_engine_decision.automation_rules_engine_decision_AkwKD4cW3UNw_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.automation_rules_engine_decision",
+        "n|sch|public",
+        "n|tbl|public.automation_rules_engine_entity",
+        "n|sch|public",
+        "n|col|public.automation_rules_engine_decision.entity_id",
+        "n|col|public.automation_rules_engine_entity.id",
+        "e|uniqueness|public.automation_rules_engine_entity.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "automation_rules_engine_decision",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "row_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "automation_rules_engine_decision_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "content_hash",
+        "type": "varchar(64)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "stopped_at_rule_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "facts",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "rules",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "automation_rules_engine_decision_row_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "row_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "automation_rules_engine_decision_entity_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "automation_rules_engine_decision_item_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "automation_rules_engine_decision_AkwKD4cW3UNw_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "automation_rules_engine_entity",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "automation_rules_engine_decision",
+        "name": "automation_rules_engine_decision_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

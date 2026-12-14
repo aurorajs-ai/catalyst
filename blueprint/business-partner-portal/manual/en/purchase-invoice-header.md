@@ -125,14 +125,18 @@ If the file cannot be previewed, the panel says "This file cannot be previewed. 
 
 The **Trace** section tells everything that happened to the invoice, newest first. If nothing has happened yet, "Nothing has happened to this invoice yet." appears.
 
-Each entry starts with the date and time and with who caused it: the name and user of the person, **System** when nobody acted, or **User** when the person's account no longer exists. There are two kinds of entry:
+Each entry starts with the date and time and with who caused it: the name and user of the person, **System** when nobody acted, or **User** when the person's account no longer exists. There are three kinds of entry:
 
 - **State changes.** They show the origin state, an arrow and the destination state, with the text **Automatic** if the application did it or **Manual** if a person did. The first entry of an invoice shows **Entered** instead of the origin state.
-- **Events.** They show the name of the event and, depending on the case, the rule that caused it, its result (**Succeeded**, **Failed** or **Excluded**), its parameters and the error message if there was one.
+- **Rule decisions.** Each time the rules are evaluated on the invoice, one entry tells what they decided. Its title says which rules were evaluated (**Invoice rules** or **Supplier identification rules**). Below it comes each action the rules ran: the rule, the action, its result (**Succeeded**, **Failed** or **Excluded**), its parameters and the error message if there was one. If no rule matched, the entry says "No rule matched." and lists no action.
+- **Events.** They show the name of the event.
+
+If the result of an action is **Excluded**, the action did not run because another action of the same evaluation excludes it: an approval does not run if a hold or a review is gathered in the same evaluation. If the hold fails, the invoice stays pending and the entry shows the hold as **Failed** and the approval as **Excluded**.
+
+Every rule decision has a **Why** link, closed at first. Click it, or reach it with the keyboard and press Enter, to see every rule that was evaluated, whether it matched or not. For each rule you see its conditions: the field, the comparison, the value it was compared with, the value the invoice had (or "could not be read" if it could not be obtained) and the outcome of the condition (**Held**, **Not held** or **Error**, with the error message). The decision stays as it was when the rules ran: if the rules or the invoice change later, past entries do not change.
 
 | Event | What it tells |
 | --- | --- |
-| Rule action | A configured rule ran an action on the invoice. If the result is **Excluded**, the action did not run because another action of the same evaluation excludes it: an approval does not run if a hold or a review is gathered in the same evaluation. If the hold fails, the invoice stays pending and the trace shows the hold as **Failed** and the approval as **Excluded**. |
 | Extraction handler error | Something failed while finishing reading the invoice. The invoice stays in review. |
 | Supplier Data Copied / Legal Entity Data Copied | When the supplier or legal entity was assigned, its fiscal data was copied to the invoice. |
 | Supplier Tin Mismatch / Customer Tin Without Legal Entity | The tax ids read do not agree with the master data (see [Check the tax ids](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.check-the-tax-ids)). |

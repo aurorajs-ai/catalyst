@@ -6,12 +6,18 @@
  * navigations the invoice detail depends on:
  * - `stateHistories`: declared in the header YAML as a cross-BC one-to-many onto the automation
  *   state history (soft reference `itemId`), loaded through `constraint.relations`.
- * - `traces`: the trace rows the module owns.
+ * - `decisions`: declared in the header YAML as a cross-BC one-to-many onto the rules engine
+ *   decisions (soft reference `itemId`): what the rules did and why, written by the engine.
+ * - `traces`: the trace rows the module owns. The rules engine leaves none of them.
  *
  * Everything it creates (invoice, history rows, account, role) is removed in `afterAll`, keyed to
  * this run's own ids — the dev database is shared with other worktrees.
  */
-import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
+import { AutomationCreateRulesEngineDecisionService } from '@app/automation/rules-engine-decision/application/create/automation-create-rules-engine-decision.service.js';
+import { AutomationGetRulesEngineDecisionsService } from '@app/automation/rules-engine-decision/application/get/automation-get-rules-engine-decisions.service.js';
+import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.service.js';
+import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION, type HandlerMeta } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
@@ -35,6 +41,7 @@ const ROLE_ID = randomUUID();
 const ACCOUNT_ID = randomUUID();
 const BUSINESS_PARTNER_ID = randomUUID(); // no FK on business_partner_id: a bare id is enough
 const INVOICE_ID = randomUUID();
+const DELETED_INVOICE_ID = randomUUID(); // deleted by a test: only its decision row must outlive it
 
 const PERMISSIONS = [
   'businessPartnerPortal.purchaseInvoiceHeader.get',
@@ -106,7 +113,10 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
       sql`DELETE FROM business_partner_portal_purchase_invoice_trace WHERE purchase_invoice_header_id = ${INVOICE_ID}`,
     );
     await db.execute(
-      sql`DELETE FROM automation_state_machine_history WHERE item_id = ${INVOICE_ID}`,
+      sql`DELETE FROM automation_state_machine_history WHERE item_id IN (${INVOICE_ID}, ${DELETED_INVOICE_ID})`,
+    );
+    await db.execute(
+      sql`DELETE FROM automation_rules_engine_decision WHERE item_id IN (${INVOICE_ID}, ${DELETED_INVOICE_ID})`,
     );
     await db.execute(
       sql`DELETE FROM business_partner_portal_purchase_invoice_header WHERE id = ${INVOICE_ID}`,
@@ -158,10 +168,10 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
               accountId
               createdAt
               fromState {
-                name
+                nameI18n
               }
               toState {
-                name
+                nameI18n
               }
             }
           }
@@ -182,77 +192,214 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
       isAutomatic: false,
       accountId: ACCOUNT_ID,
       fromState: null,
-      toState: { name: expect.any(String) },
+      toState: { nameI18n: expect.any(Object) },
     });
   });
 
-  describe('traces', () => {
-    const FIND_WITH_TRACES = `
+  const FIND_WITH_TRACES = `
+    query ($id: ID, $constraint: QueryStatementInput) {
+      businessPartnerPortalFindPurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
+        id
+        traces {
+          id
+          eventType
+          accountId
+          detail
+          createdAt
+        }
+      }
+    }
+  `;
+
+  describe('decisions', () => {
+    const FIND_WITH_DECISIONS = `
       query ($id: ID, $constraint: QueryStatementInput) {
         businessPartnerPortalFindPurchaseInvoiceHeaderById(id: $id, constraint: $constraint) {
           id
-          traces {
+          decisions {
             id
-            eventType
             accountId
-            detail
-            createdAt
+            contentHash
+            stoppedAtRuleId
+            facts
+            rules
+            entity {
+              entityType
+            }
           }
         }
       }
     `;
+    const DECISIONS_CONSTRAINT = {
+      relations: {
+        decisions: { order: [{ field: 'rowId', dir: 'asc' }], relations: { entity: true } },
+      },
+    };
 
-    const recordRulesEngineRun = (accountId: string | null) =>
-      moduleRef
-        .get(BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService, { strict: false })
-        .main(
-          {
-            entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
-            itemId: INVOICE_ID,
-            rules: [
-              {
-                ruleId: randomUUID(),
-                ruleName: 'E2E rule',
-                priority: 1,
-                isMatched: true,
-                conditions: [],
-                actions: [
-                  {
-                    actionId: randomUUID(),
-                    actionTypeCode: 'REVIEW',
-                    sort: 1,
-                    parameters: {},
-                    status: 'succeeded',
-                    output: { toStateCode: 'IN_REVIEW' },
-                  },
-                  {
-                    actionId: randomUUID(),
-                    actionTypeCode: 'SEND_NOTICE',
-                    sort: 2,
-                    parameters: {},
-                    status: 'failed',
-                    error: { code: 'ACTION_FAILED', message: 'mailbox not found' },
-                  },
-                ],
-              },
-            ],
-            stoppedAtRuleId: null,
-          },
-          accountId,
-        );
-
-    it('resolves an empty traces list for an invoice nobody traced yet', async () => {
-      const res = await graphql(FIND_WITH_TRACES, {
+    const decisionsOfInvoice = async () => {
+      const res = await graphql(FIND_WITH_DECISIONS, {
         id: INVOICE_ID,
-        constraint: { relations: { traces: true } },
+        constraint: DECISIONS_CONSTRAINT,
       });
 
       expect(res.body.errors).toBeUndefined();
-      expect(res.body.data.businessPartnerPortalFindPurchaseInvoiceHeaderById.traces).toEqual([]);
+
+      return res.body.data.businessPartnerPortalFindPurchaseInvoiceHeaderById.decisions as Row[];
+    };
+
+    /** The engine writes this row on every `evaluate`; the test writes it through the same service. */
+    const recordDecision = async (
+      accountId: string | null,
+      ruleName: string,
+      itemId: string = INVOICE_ID,
+    ) => {
+      const entityId = (
+        await rows(
+          sql`SELECT id FROM automation_rules_engine_entity WHERE entity_type = 'BusinessPartnerPortalPurchaseInvoiceHeader'`,
+        )
+      )[0].id as string;
+
+      await moduleRef.get(AutomationCreateRulesEngineDecisionService, { strict: false }).main(
+        {
+          id: randomUUID(),
+          entityId,
+          itemId,
+          accountId,
+          contentHash: 'a'.repeat(64),
+          stoppedAtRuleId: null,
+          facts: { DISCREPANCY_SUPPLIER_INVOICE_NUMBER: false },
+          rules: [
+            {
+              ruleId: randomUUID(),
+              definitionId: randomUUID(),
+              definitionRowId: randomUUID(),
+              ruleName,
+              priority: 10,
+              isMatched: true,
+              conditions: [
+                {
+                  fieldCode: 'DISCREPANCY_SUPPLIER_INVOICE_NUMBER',
+                  operatorCode: 'EQUALS',
+                  value: 'false',
+                  values: null,
+                  outcome: 'held',
+                },
+              ],
+              actions: [
+                {
+                  actionTypeCode: 'REVIEW',
+                  sort: 1,
+                  parameters: {},
+                  status: 'succeeded',
+                  output: { toStateCode: 'IN_REVIEW' },
+                },
+                {
+                  actionTypeCode: 'SEND_NOTICE',
+                  sort: 2,
+                  parameters: {},
+                  status: 'failed',
+                  error: { code: 'ACTION_FAILED', message: 'mailbox not found' },
+                },
+              ],
+            },
+          ],
+        },
+        {} as HandlerMeta,
+      );
+    };
+
+    it('resolves an empty decisions list for an invoice nobody evaluated yet', async () => {
+      expect(await decisionsOfInvoice()).toEqual([]);
     });
 
-    it('loads the rows the recorder wrote, one per action, through the traces navigation', async () => {
-      await recordRulesEngineRun(ACCOUNT_ID);
+    it('loads the decisions of the invoice, in insertion order, through the decisions navigation', async () => {
+      await recordDecision(ACCOUNT_ID, 'E2E rule');
+      await recordDecision(null, 'E2E rule again');
+
+      const decisions = await decisionsOfInvoice();
+
+      expect(decisions).toHaveLength(2);
+      expect(decisions[0]).toMatchObject({
+        accountId: ACCOUNT_ID,
+        contentHash: 'a'.repeat(64),
+        stoppedAtRuleId: null,
+        facts: { DISCREPANCY_SUPPLIER_INVOICE_NUMBER: false },
+        entity: { entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader' },
+        rules: [
+          {
+            ruleName: 'E2E rule',
+            isMatched: true,
+            actions: [
+              { actionTypeCode: 'REVIEW', status: 'succeeded' },
+              { actionTypeCode: 'SEND_NOTICE', status: 'failed', error: { code: 'ACTION_FAILED' } },
+            ],
+          },
+        ],
+      });
+      expect(decisions[1]).toMatchObject({ accountId: null });
+    });
+
+    it('keeps the decisions of an invoice that was deleted through the delete service', async () => {
+      const deletedInvoiceId = DELETED_INVOICE_ID;
+      const created = await graphql(
+        `
+          mutation ($payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput!) {
+            businessPartnerPortalCreatePurchaseInvoiceHeader(payload: $payload) {
+              id
+            }
+          }
+        `,
+        {
+          payload: {
+            id: deletedInvoiceId,
+            businessPartnerId: BUSINESS_PARTNER_ID,
+            invoiceDate: '2026-09-01',
+            subtotal: 100,
+            taxAmount: 21,
+            hasManualTaxAmounts: false,
+            totalAmount: 121,
+            paidAmount: 0,
+            currencyCode: 'EUR',
+          },
+        },
+      );
+      expect(created.body.errors).toBeUndefined();
+      await recordDecision(ACCOUNT_ID, 'Survives the invoice', deletedInvoiceId);
+      const decisionsOf = () =>
+        moduleRef
+          .get(AutomationGetRulesEngineDecisionsService, { strict: false })
+          .main({ where: { itemId: { eq: deletedInvoiceId } } });
+      expect(await decisionsOf()).toHaveLength(1);
+
+      await moduleRef
+        .get(BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService, { strict: false })
+        .main(deletedInvoiceId);
+
+      expect(
+        await rows(
+          sql`SELECT id FROM business_partner_portal_purchase_invoice_header WHERE id = ${deletedInvoiceId}`,
+        ),
+      ).toEqual([]);
+      expect(await decisionsOf()).toHaveLength(1);
+    });
+  });
+
+  describe('traces', () => {
+    const writeTrace = (accountId: string | null) =>
+      moduleRef.get(BusinessPartnerPortalCreatePurchaseInvoiceTraceService, { strict: false }).main(
+        {
+          id: randomUUID(),
+          purchaseInvoiceHeaderId: INVOICE_ID,
+          eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SUPPLIER_TIN_MISMATCH,
+          accountId,
+          detail: { readTin: 'B123', supplierTin: 'B456' },
+        },
+        {} as HandlerMeta,
+      );
+
+    it('loads the rows other flows wrote through the traces navigation', async () => {
+      await writeTrace(ACCOUNT_ID);
+      await writeTrace(null);
 
       const res = await graphql(FIND_WITH_TRACES, {
         id: INVOICE_ID,
@@ -263,90 +410,12 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
       const traces = res.body.data.businessPartnerPortalFindPurchaseInvoiceHeaderById.traces;
       expect(traces).toHaveLength(2);
       expect(traces[0]).toMatchObject({
-        eventType: 'RULE_ACTION',
+        eventType: 'SUPPLIER_TIN_MISMATCH',
         accountId: ACCOUNT_ID,
-        detail: {
-          ruleName: 'E2E rule',
-          actionTypeCode: 'REVIEW',
-          status: 'succeeded',
-          parameters: {},
-          output: { toStateCode: 'IN_REVIEW' },
-        },
+        detail: { readTin: 'B123', supplierTin: 'B456' },
       });
       expect(traces[0].createdAt).toEqual(expect.any(String));
-      expect(traces[1].detail).toMatchObject({
-        actionTypeCode: 'SEND_NOTICE',
-        status: 'failed',
-        error: { code: 'ACTION_FAILED' },
-      });
-    });
-
-    it('stores a null account when the system acted', async () => {
-      await recordRulesEngineRun(null);
-
-      const res = await graphql(FIND_WITH_TRACES, {
-        id: INVOICE_ID,
-        constraint: { relations: { traces: true } },
-      });
-
-      const accountIds =
-        res.body.data.businessPartnerPortalFindPurchaseInvoiceHeaderById.traces.map(
-          (trace: { accountId: string | null }) => trace.accountId,
-        );
-      expect(accountIds.filter((id: string | null) => id === null)).toHaveLength(2);
-    });
-
-    it('rolls the rows back with the caller transaction', async () => {
-      const before = (
-        await rows(
-          sql`SELECT count(*)::int AS n FROM business_partner_portal_purchase_invoice_trace WHERE purchase_invoice_header_id = ${INVOICE_ID}`,
-        )
-      )[0].n;
-
-      await expect(
-        db.transaction(async (transaction) => {
-          await moduleRef
-            .get(BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService, {
-              strict: false,
-            })
-            .main(
-              {
-                entityType: 'BusinessPartnerPortalPurchaseInvoiceHeader',
-                itemId: INVOICE_ID,
-                rules: [
-                  {
-                    ruleId: randomUUID(),
-                    ruleName: 'Rolled back',
-                    priority: 1,
-                    isMatched: true,
-                    conditions: [],
-                    actions: [
-                      {
-                        actionId: randomUUID(),
-                        actionTypeCode: 'REVIEW',
-                        sort: 1,
-                        parameters: {},
-                        status: 'succeeded',
-                      },
-                    ],
-                  },
-                ],
-                stoppedAtRuleId: null,
-              },
-              null,
-              { repositoryOptions: { transaction } } as HandlerMeta,
-            );
-          throw new Error('rollback');
-        }),
-      ).rejects.toThrow('rollback');
-
-      expect(
-        (
-          await rows(
-            sql`SELECT count(*)::int AS n FROM business_partner_portal_purchase_invoice_trace WHERE purchase_invoice_header_id = ${INVOICE_ID}`,
-          )
-        )[0].n,
-      ).toBe(before);
+      expect(traces[1].accountId).toBeNull();
     });
   });
 

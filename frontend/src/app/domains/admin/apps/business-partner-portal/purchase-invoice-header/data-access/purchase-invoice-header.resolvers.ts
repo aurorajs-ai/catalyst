@@ -82,7 +82,7 @@ export const purchaseInvoiceHeaderListResolver: ResolveFn<{
 // the linked document. Selecting the sub-fields in the GraphQL document is
 // NOT enough: only `constraint.relations` makes the backend build the
 // Drizzle `with`, otherwise `item.supplierDocument` comes back null.
-// The state history and the trace are one-to-many navigations the columns never declare, so
+// The state history, the trace and the decisions are one-to-many navigations the columns never declare, so
 // they are added by hand; the history is read together with the states it moves between.
 // Both carry the account that acted and, through it, the user whose name the timeline shows.
 const author = { account: { relations: { user: true } } } as const;
@@ -98,6 +98,8 @@ export const purchaseInvoiceHeaderReviewRelations = () =>
     taxBreakdowns: true,
     stateHistories: { relations: { fromState: true, toState: true, ...author } },
     traces: { relations: author },
+    // What the rules engine decided and why: one row per evaluation, read-only.
+    decisions: { relations: { entity: true, ...author } },
   }) as const;
 // #endregion
 

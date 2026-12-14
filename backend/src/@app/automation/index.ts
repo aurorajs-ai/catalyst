@@ -14,6 +14,11 @@ import {
   AutomationRulesEngineConditionServices,
 } from './rules-engine-condition/index.js';
 import {
+  AutomationDrizzleRulesEngineDecisionRepository,
+  AutomationRulesEngineDecisionHandlers,
+  AutomationRulesEngineDecisionServices,
+} from './rules-engine-decision/index.js';
+import {
   AutomationDrizzleRulesEngineDefinitionCellRepository,
   AutomationRulesEngineDefinitionCellHandlers,
   AutomationRulesEngineDefinitionCellServices,
@@ -106,6 +111,7 @@ export const AutomationHandlers = [
   ...AutomationRulesEngineDefinitionColumnHandlers,
   ...AutomationRulesEngineDefinitionRowHandlers,
   ...AutomationRulesEngineDefinitionCellHandlers,
+  ...AutomationRulesEngineDecisionHandlers,
 ];
 export const AutomationServices = [
   ...AutomationStateMachineMachineServices,
@@ -125,6 +131,7 @@ export const AutomationServices = [
   ...AutomationRulesEngineDefinitionColumnServices,
   ...AutomationRulesEngineDefinitionRowServices,
   ...AutomationRulesEngineDefinitionCellServices,
+  ...AutomationRulesEngineDecisionServices,
 ];
 export const AutomationRepositories = [
   AutomationDrizzleStateMachineMachineRepository,
@@ -144,4 +151,5 @@ export const AutomationRepositories = [
   AutomationDrizzleRulesEngineDefinitionColumnRepository,
   AutomationDrizzleRulesEngineDefinitionRowRepository,
   AutomationDrizzleRulesEngineDefinitionCellRepository,
+  AutomationDrizzleRulesEngineDecisionRepository,
 ];

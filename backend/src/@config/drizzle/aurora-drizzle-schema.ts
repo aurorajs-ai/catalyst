@@ -77,6 +77,12 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamAccount.id,
     }),
   },
+  automationRulesEngineDecision: {
+    account: r.one.iamAccount({
+      from: r.automationRulesEngineDecision.accountId,
+      to: r.iamAccount.id,
+    }),
+  },
   automationStateMachineHistory: {
     account: r.one.iamAccount({
       from: r.automationStateMachineHistory.accountId,
@@ -236,6 +242,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
       to: r.automationStateMachineHistory.itemId,
     }),
+    decisions: r.many.automationRulesEngineDecision({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+      to: r.automationRulesEngineDecision.itemId,
+    }),
   },
   businessPartnerPortalPurchaseInvoicePositionTax: {
     tax: r.one.fiscalTax({
@@ -295,6 +305,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...oAuthRelations.oAuthCredential.relations,
       ...crossBcRelations.oAuthCredential.relations,
+    },
+  },
+  automationRulesEngineDecision: {
+    ...automationRelations.automationRulesEngineDecision,
+    relations: {
+      ...automationRelations.automationRulesEngineDecision.relations,
+      ...crossBcRelations.automationRulesEngineDecision.relations,
     },
   },
   automationStateMachineHistory: {
