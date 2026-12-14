@@ -4573,14 +4573,6 @@ export interface IQuery {
     toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsGetProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
     toolsPaginateProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    toolsFindTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
-    toolsFindTableViewById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
-    toolsGetTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
-    toolsPaginateTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    toolsCountTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsSumTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsMaxTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsMinTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     toolsGetVisibleTableView(tableId: GraphQLString): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;

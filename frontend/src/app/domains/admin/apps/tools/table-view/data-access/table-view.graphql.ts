@@ -8,16 +8,8 @@ import {
   type ToolsCreateOwnTableViewMutationVariables,
   type ToolsDeleteOwnTableViewMutation,
   type ToolsDeleteOwnTableViewMutationVariables,
-  type ToolsFindTableViewByIdQuery,
-  type ToolsFindTableViewByIdQueryVariables,
-  type ToolsFindTableViewQuery,
-  type ToolsFindTableViewQueryVariables,
-  type ToolsGetTableViewsQuery,
-  type ToolsGetTableViewsQueryVariables,
   type ToolsGetVisibleTableViewQuery,
   type ToolsGetVisibleTableViewQueryVariables,
-  type ToolsPaginateTableViewsQuery,
-  type ToolsPaginateTableViewsQueryVariables,
   type ToolsSetActiveTableViewMutation,
   type ToolsSetActiveTableViewMutationVariables,
   type ToolsTableViewFieldsFragment,
@@ -43,58 +35,6 @@ export const toolsTableViewFields: TypedDocumentNode<ToolsTableViewFieldsFragmen
 `;
 
 // default methods
-export const paginationQuery: TypedDocumentNode<
-  ToolsPaginateTableViewsQuery,
-  ToolsPaginateTableViewsQueryVariables
-> = gql`
-  query ToolsPaginateTableViews($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    pagination: toolsPaginateTableViews(query: $query, constraint: $constraint) {
-      total
-      rows
-      count
-    }
-  }
-`;
-
-export const getQuery: TypedDocumentNode<
-  ToolsGetTableViewsQuery,
-  ToolsGetTableViewsQueryVariables
-> = gql`
-  query ToolsGetTableViews($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    objects: toolsGetTableViews(query: $query, constraint: $constraint) {
-      id
-      ...ToolsTableViewFields
-    }
-  }
-  ${toolsTableViewFields}
-`;
-
-export const findByIdQuery: TypedDocumentNode<
-  ToolsFindTableViewByIdQuery,
-  ToolsFindTableViewByIdQueryVariables
-> = gql`
-  query ToolsFindTableViewById($id: ID, $constraint: QueryStatementInput) {
-    object: toolsFindTableViewById(id: $id, constraint: $constraint) {
-      id
-      ...ToolsTableViewFields
-    }
-  }
-  ${toolsTableViewFields}
-`;
-
-export const findQuery: TypedDocumentNode<
-  ToolsFindTableViewQuery,
-  ToolsFindTableViewQueryVariables
-> = gql`
-  query ToolsFindTableView($query: QueryStatementInput, $constraint: QueryStatementInput) {
-    object: toolsFindTableView(query: $query, constraint: $constraint) {
-      id
-      ...ToolsTableViewFields
-    }
-  }
-  ${toolsTableViewFields}
-`;
-
 // Queries additionalApis
 export const getVisibleTableViewQuery: TypedDocumentNode<
   ToolsGetVisibleTableViewQuery,
