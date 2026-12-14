@@ -4,6 +4,7 @@
  */
 
 import { expect } from 'chai';
+import { runInNewContext } from 'node:vm';
 
 import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
 import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.js';
@@ -74,12 +75,10 @@ describe('generateBackendComposition: MCP entries of package modules', () => {
     const assembly = files[FILE].slice(files[FILE].indexOf('const packageMcpModules')).replace('export ', '');
 
     // The emitted assembly is plain JavaScript: run it against stand-in entries.
-    const evaluate = new Function(
-      'IamAccountMcpModule',
-      'projectMcpModules',
-      `${assembly}\nreturn auroraMcpModules;`,
-    ) as (packageEntry: object, projectEntries: object[]) => Array<{ id: string }>;
-    const result = evaluate({ id: 'iam/account' }, [{ id: 'iam/account' }, { id: 'fixture/item' }]);
+    const result = runInNewContext(`${assembly}\nauroraMcpModules;`, {
+      IamAccountMcpModule: { id: 'iam/account' },
+      projectMcpModules: [{ id: 'iam/account' }, { id: 'fixture/item' }],
+    }) as Array<{ id: string }>;
 
     expect(result.map((entry) => entry.id)).to.deep.equal(['iam/account', 'fixture/item']);
   });
