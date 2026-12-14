@@ -16,7 +16,7 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_AUTHORIZE_TTL_MS ?? 60
  *
  * Pure transport layer:
  *   - Reads RFC query parameters (client_id, redirect_uri, response_type, state, scope,
- *     code_challenge, code_challenge_method).
+ *     code_challenge, code_challenge_method, resource).
  *   - Reads the hub_session cookie (httpOnly, RS256 JWT) and extracts accountId. If absent,
  *     invalid or its session row is not live, passes accountId=null to the handler (handler
  *     decides redirect to sign-in).
@@ -48,15 +48,14 @@ export class OAuthAuthorizeController {
     @Query('scope') scope: string | undefined,
     @Query('code_challenge') codeChallenge: string,
     @Query('code_challenge_method') codeChallengeMethod: string,
+    @Query('resource') resource: string | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
     // Extract the hub_session cookie accountId (null if absent, invalid, or its session row is
     // revoked, missing or expired).
     const rawCookie = oAuthParseHubSessionCookie(req.headers['cookie']);
-    const accountId = rawCookie
-      ? ((await this.sessionService.findLiveSession(rawCookie))?.accountId ?? null)
-      : null;
+    const session = rawCookie ? await this.sessionService.findLiveSession(rawCookie) : null;
 
     const result = await this.handler.main({
       clientId: clientId ?? '',
@@ -66,7 +65,9 @@ export class OAuthAuthorizeController {
       scope,
       codeChallenge: codeChallenge ?? '',
       codeChallengeMethod: codeChallengeMethod ?? '',
-      accountId,
+      resource,
+      accountId: session?.accountId ?? null,
+      sessionCreatedAt: session?.createdAt ?? null,
       authorizeUrl: req.originalUrl,
     });
 

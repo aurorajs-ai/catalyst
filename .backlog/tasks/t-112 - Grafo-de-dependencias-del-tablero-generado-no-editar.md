@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-14T12:01:42Z'
+updated_date: '2026-12-14T12:27:54Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,10 +40,10 @@ LISTAS — sin dependencias abiertas
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-458 [In Progress] - Contexto de petición: actor, tenant y correlation-id en cualquier capa
-  T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
+  T-495 [In Progress] - Quitar la pantalla de administración de vistas de tabla y su API de lectura
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436

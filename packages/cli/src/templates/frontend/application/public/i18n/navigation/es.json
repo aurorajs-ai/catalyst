@@ -8,6 +8,7 @@
     "SwapRefusedNotice": "No se pudo iniciar la suplantación: ya hay otra sesión suplantada activa. Sigues en tu propia sesión.",
     "NoStashedSessionNotice": "No queda ninguna sesión a la que volver, así que se ha cerrado tu sesión. Vuelve a iniciar sesión.",
     "Errors": {
+      "AudienceRefused": "No se pudo iniciar la suplantación: la sesión actual se emitió para el servidor MCP y no puede usarse para suplantar una cuenta.",
       "Chain": "No se pudo iniciar la suplantación: ya estás suplantando una cuenta. Finaliza la suplantación actual antes de iniciar otra.",
       "PermissionRefreshFailed": "No se pudo iniciar la suplantación: no se han podido actualizar los permisos de esta cuenta. Vuelve a intentarlo en unos instantes.",
       "Self": "No puedes suplantar tu propia cuenta.",

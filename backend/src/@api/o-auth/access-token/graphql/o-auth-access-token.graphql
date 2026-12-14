@@ -20,6 +20,10 @@ type OAuthAccessToken {
   """
   accountId: ID
   """
+  Audience (aud) the JWT was signed for, recorded so a refresh can issue the next token for the same audience: the MCP resource URL for a token issued for that resource. NULL when the token's audience is its client_id.
+  """
+  audience: GraphQLString
+  """
   Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change.
   """
   isRevoked: GraphQLBoolean!
@@ -45,6 +49,7 @@ input OAuthCreateAccessTokenInput {
   id: ID!
   clientId: ID!
   accountId: ID
+  audience: GraphQLString
   isRevoked: GraphQLBoolean!
   expiresAt: GraphQLISODateTime
   refreshToken: OAuthCreateRefreshTokenInput
@@ -54,6 +59,7 @@ input OAuthUpdateAccessTokenByIdInput {
   id: ID!
   clientId: ID
   accountId: ID
+  audience: GraphQLString
   isRevoked: GraphQLBoolean
   expiresAt: GraphQLISODateTime
   refreshToken: OAuthUpdateRefreshTokenByIdInput
@@ -63,6 +69,7 @@ input OAuthUpdateAccessTokensInput {
   id: ID
   clientId: ID
   accountId: ID
+  audience: GraphQLString
   isRevoked: GraphQLBoolean
   expiresAt: GraphQLISODateTime
   refreshToken: OAuthUpdateRefreshTokensInput

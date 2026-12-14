@@ -71,6 +71,9 @@ export class OAuthCreateTokenController {
       code: typeof body.code === 'string' ? body.code : undefined,
       redirectUri: typeof body.redirect_uri === 'string' ? body.redirect_uri : undefined,
       codeVerifier: typeof body.code_verifier === 'string' ? body.code_verifier : undefined,
+      // RFC 8707 resource indicator (authorization_code and refresh_token grants). A repeated
+      // parameter arrives as an array: stringified so it can never equal a single resource.
+      resource: body.resource === undefined ? undefined : String(body.resource),
       ipAddress: req.ip ?? null,
       userAgent: userAgent ?? null,
     };

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACCESS_TOKEN_STATE_READER, ACCOUNT_LOADER } from '../../domain/ports/index.js';
 import { AccessTokenLivenessService } from '../strategies/access-token-liveness.service.js';
+import { AudienceConfinementService } from '../strategies/audience-confinement.service.js';
 import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
@@ -119,6 +120,7 @@ describe('LocalProviderAdapter — none mode skips readFileSync', () => {
       providers: [
         LocalProviderAdapter,
         AccessTokenLivenessService,
+        AudienceConfinementService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },
@@ -154,6 +156,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
       providers: [
         LocalProviderAdapter,
         AccessTokenLivenessService,
+        AudienceConfinementService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },

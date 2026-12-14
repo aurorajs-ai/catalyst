@@ -67,6 +67,7 @@ describe('OAuthAuthorizeController', () => {
       undefined,
       'challenge',
       'S256',
+      undefined,
       req as Request,
       res as unknown as Response,
     );
@@ -79,6 +80,7 @@ describe('OAuthAuthorizeController', () => {
     mockSessionService.findLiveSession.mockResolvedValue({
       sessionId: 'session-uuid',
       accountId: 'account-uuid',
+      createdAt: null,
     });
     mockHandler.main.mockResolvedValue({
       kind: 'code',
@@ -96,6 +98,7 @@ describe('OAuthAuthorizeController', () => {
       undefined,
       'challenge',
       'S256',
+      undefined,
       req as Request,
       res as unknown as Response,
     );
@@ -123,6 +126,7 @@ describe('OAuthAuthorizeController', () => {
       undefined,
       'challenge',
       'S256',
+      undefined,
       makeReq('hub_session=copied.cookie.value') as Request,
       makeRes() as unknown as Response,
     );
@@ -131,10 +135,12 @@ describe('OAuthAuthorizeController', () => {
     expect(mockHandler.main).toHaveBeenCalledWith(expect.objectContaining({ accountId: null }));
   });
 
-  it('passes the account id of a live session to the handler', async () => {
+  it('passes the account id and creation time of a live session to the handler', async () => {
+    const createdAt = new Date('2026-12-02T08:00:00.000Z');
     mockSessionService.findLiveSession.mockResolvedValue({
       sessionId: 'session-uuid',
       accountId: 'account-uuid',
+      createdAt,
     });
     mockHandler.main.mockResolvedValue({
       kind: 'code',
@@ -149,12 +155,13 @@ describe('OAuthAuthorizeController', () => {
       undefined,
       'challenge',
       'S256',
+      undefined,
       makeReq('hub_session=live.cookie.value') as Request,
       makeRes() as unknown as Response,
     );
 
     expect(mockHandler.main).toHaveBeenCalledWith(
-      expect.objectContaining({ accountId: 'account-uuid' }),
+      expect.objectContaining({ accountId: 'account-uuid', sessionCreatedAt: createdAt }),
     );
   });
 
@@ -169,11 +176,33 @@ describe('OAuthAuthorizeController', () => {
       undefined,
       'challenge',
       'S256',
+      undefined,
       makeReq() as Request,
       makeRes() as unknown as Response,
     );
 
     expect(mockSessionService.findLiveSession).not.toHaveBeenCalled();
     expect(mockHandler.main).toHaveBeenCalledWith(expect.objectContaining({ accountId: null }));
+  });
+
+  it('forwards the resource query parameter to the handler', async () => {
+    mockHandler.main.mockResolvedValue({ kind: 'redirect', signInUrl: 'http://x/sign-in' });
+
+    await controller.main(
+      'app',
+      'http://localhost:4200/callback',
+      'code',
+      'state123',
+      undefined,
+      'challenge',
+      'S256',
+      'https://erp.example/mcp',
+      makeReq() as Request,
+      makeRes() as unknown as Response,
+    );
+
+    expect(mockHandler.main).toHaveBeenCalledWith(
+      expect.objectContaining({ resource: 'https://erp.example/mcp' }),
+    );
   });
 });

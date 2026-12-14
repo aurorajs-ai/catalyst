@@ -124,6 +124,10 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 6.3.0 — add-read-only-mcp-server (T-467). The MCP server reads the optional `description` of a
+  // `FieldSchemaScalar`, a property core-back declares since 6.3.0; below it the backend with the
+  // `mcp` package does not compile (TS2339).
+  //
   // 6.0.0 — reject-relations-undeclared-in-field-schema (T-357). `translateStatement` rejects a
   // relation that the FieldSchema does not declare, and the generated FieldSchema of an
   // `i18nStrategy: table` module declares its companion relation to satisfy that check. The floor
@@ -189,12 +193,14 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.0.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.3.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
   delete pkg.dependencies['@nestjs/bullmq'];
   delete pkg.dependencies['bullmq'];
+  // MCP SDK: the `mcp` package declares it, so only a project that installs the package carries it.
+  delete pkg.dependencies['@modelcontextprotocol/sdk'];
 
   // test/load and its config do not ship (see the exclusions above)
   delete pkg.scripts['test:load'];

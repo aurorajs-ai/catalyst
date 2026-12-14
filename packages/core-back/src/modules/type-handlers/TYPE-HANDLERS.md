@@ -153,6 +153,7 @@ Each field can have:
 | `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                                                                  |
 | `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below                    |
 | `createOnly`  | `boolean`           | Client writes it once, at creation, never after — see "The `readOnly` and `createOnly` flags" below |
+| `description` | `string`            | Meaning of the field from the YAML; emitted only for `hasMcp: true` modules; read by the MCP server |
 
 ### TypeHandler
 

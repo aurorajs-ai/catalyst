@@ -24,6 +24,8 @@ import { environment } from 'environments/environment';
 import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
+import es from '../../../../../public/i18n/auth/es.json';
+
 import { LoginForm, isSafeContinueUrl, resolveContinueNavigationTarget } from './login-form';
 
 const makeActivatedRoute = (queryParams: Record<string, string> = {}) => ({
@@ -641,5 +643,61 @@ describe('LoginForm — second factor template', () => {
     );
     expect(errors).toContain('auth.signIn.errors.ChallengeExpired');
     expect(errors).not.toContain('auth.signIn.errors.PasswordRequired');
+  });
+});
+
+describe('LoginForm — requesting host notice', () => {
+  const cimdContinue = (clientId: string) =>
+    `${API_ORIGIN}/api/o-auth/authorize?response_type=code&client_id=${encodeURIComponent(clientId)}&state=xyz`;
+
+  const render = async (continueUrl: string) => {
+    TestBed.configureTestingModule({
+      imports: [
+        LoginForm,
+        TranslocoTestingModule.forRoot({
+          langs: { es: { auth: es } },
+          translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
+        }),
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: { signIn: vi.fn() } },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: continueUrl }) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LoginForm);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  const notice = (fixture: Awaited<ReturnType<typeof render>>) =>
+    fixture.debugElement.query(By.css('[data-testid="requesting-host-notice"]'));
+
+  it('names the host of an https client_id, in Spanish, and nothing else of the URL', async () => {
+    const fixture = await render(cimdContinue('https://claude.ai/oauth/mcp-client.json'));
+
+    const text = notice(fixture).nativeElement.textContent.trim();
+    expect(text).toBe('Acceso solicitado por claude.ai');
+    expect(text).not.toContain('mcp-client');
+  });
+
+  it('shows no notice for a plain client_id', async () => {
+    const fixture = await render(cimdContinue('aurora'));
+
+    expect(notice(fixture)).toBeNull();
+  });
+
+  it('shows no notice for a non-https URL client_id', async () => {
+    const fixture = await render(cimdContinue('http://claude.ai/client.json'));
+
+    expect(notice(fixture)).toBeNull();
+  });
+
+  it('shows no notice when the continue carries no client_id', async () => {
+    const fixture = await render(`${API_ORIGIN}/api/o-auth/authorize?response_type=code`);
+
+    expect(notice(fixture)).toBeNull();
   });
 });

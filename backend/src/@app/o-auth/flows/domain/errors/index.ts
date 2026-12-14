@@ -1,3 +1,5 @@
+export * from './cimd-document-refused.error.js';
+export * from './impersonation-audience-refused.error.js';
 export * from './impersonation-chain.error.js';
 export * from './impersonation-permission-refresh-failed.error.js';
 export * from './impersonation-self.error.js';
@@ -10,6 +12,7 @@ export * from './invalid-client.error.js';
 export * from './invalid-code.error.js';
 export * from './invalid-grant.error.js';
 export * from './invalid-request.error.js';
+export * from './invalid-target.error.js';
 export * from './o-auth-second-factor-refusal.function.js';
 export * from './token-issuance-unavailable.error.js';
 export * from './two-factor-locked.error.js';

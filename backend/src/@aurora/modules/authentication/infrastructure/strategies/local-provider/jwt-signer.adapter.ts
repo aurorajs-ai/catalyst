@@ -123,7 +123,13 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   }
 
   async signAccess(
-    payload: { sub: string; jti: string; clientId: string; act?: { sub: string } },
+    payload: {
+      sub: string;
+      jti: string;
+      clientId: string;
+      audience?: string;
+      act?: { sub: string };
+    },
     options?: { ttlSeconds?: number },
   ): Promise<SignedToken> {
     if (!this.jwtService) {
@@ -148,7 +154,7 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     const token = await this.jwtService.signAsync(claims, {
       expiresIn: ttlSeconds,
       jwtid: payload.jti,
-      audience: payload.clientId,
+      audience: payload.audience ?? payload.clientId,
       header: { alg: 'RS256', typ: ACCESS_TOKEN_TYP, kid: this.keyId },
     });
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
@@ -191,9 +197,13 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     return { sessionId: verified.jti, accountId: verified.sub };
   }
 
-  verifyAccessToken(
-    token: string,
-  ): { jti: string; accountId: string; clientId: string | null; actorId: string | null } | null {
+  verifyAccessToken(token: string): {
+    jti: string;
+    accountId: string;
+    clientId: string | null;
+    audience: string | null;
+    actorId: string | null;
+  } | null {
     const verified = this.verifyOfType(token, ACCESS_TOKEN_TYP);
     if (!verified || typeof verified.sub !== 'string' || typeof verified.jti !== 'string') {
       return null;
@@ -203,6 +213,7 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
       jti: verified.jti,
       accountId: verified.sub,
       clientId,
+      audience: typeof verified.aud === 'string' ? verified.aud : null,
       actorId: readActorId(verified),
     };
   }

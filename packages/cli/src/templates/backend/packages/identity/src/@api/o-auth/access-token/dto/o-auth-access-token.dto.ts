@@ -44,6 +44,13 @@ export class OAuthAccessTokenDto {
   accountId?: string;
 
   @ApiProperty({
+    type: String,
+    description:
+      "Audience (aud) the JWT was signed for, recorded so a refresh can issue the next token for the same audience: the MCP resource URL for a token issued for that resource. NULL when the token's audience is its client_id.",
+  })
+  audience?: string;
+
+  @ApiProperty({
     type: Boolean,
     description:
       'Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change.',
