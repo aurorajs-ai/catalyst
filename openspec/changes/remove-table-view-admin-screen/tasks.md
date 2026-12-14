@@ -22,8 +22,8 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 Update `backend/.claude/skills/catalyst-tools/SKILL.md` § table-view ("The generated writes are excluded; the administration screen only reads (`tools.tableView.get`)") and the `table-view` row of `blueprint/tools/CONTEXT.md` to the present state: no administration screen, no generic read API, the only module permission is `tools.tableView.share`, and the migration that removes the old rows; verify `rg -n "administration screen|tools.tableView.get" backend/.claude/skills/catalyst-tools/SKILL.md blueprint/tools/CONTEXT.md` returns nothing stale
-- [ ] 4.2 Regenerate `.claude/skills/REGISTRY.md` following `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify `pnpm test:skills-index` passes
+- [x] 4.1 Update `backend/.claude/skills/catalyst-tools/SKILL.md` § table-view ("The generated writes are excluded; the administration screen only reads (`tools.tableView.get`)") and the `table-view` row of `blueprint/tools/CONTEXT.md` to the present state: no administration screen, no generic read API, the only module permission is `tools.tableView.share`, and the migration that removes the old rows; verify `rg -n "administration screen|tools.tableView.get" backend/.claude/skills/catalyst-tools/SKILL.md blueprint/tools/CONTEXT.md` returns nothing stale
+- [x] 4.2 Regenerate `.claude/skills/REGISTRY.md` following `.claude/skills/catalyst-update-skill-registry/SKILL.md`; verify `pnpm test:skills-index` passes
 
 ## 5. Package mirror and CI gates
 
