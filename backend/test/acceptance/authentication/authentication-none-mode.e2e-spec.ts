@@ -18,6 +18,7 @@ import {
 } from '@aurora/modules/authentication/infrastructure/guards/index.js';
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { RequestContextModule } from '@aurora/modules/request-context/index.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Controller, Get, INestApplication, Module, SetMetadata, UseGuards } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -66,6 +67,8 @@ class TestProtectedController {
     CacheModule.register({ isGlobal: true }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     AuthenticationModule,
+    // This suite composes its own modules (no CoreModule): it declares the middleware the guard needs.
+    RequestContextModule,
   ],
   controllers: [TestPublicController, TestProtectedController],
   providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } }],

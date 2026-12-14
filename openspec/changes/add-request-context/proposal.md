@@ -102,7 +102,7 @@ None
   `@WithSystemContext`, `README.md`; exported from the domain barrel. Needs a core-back release before
   scaffolded projects can use it.
 - `backend/src/@aurora/modules/request-context/` (new): Express middleware and the Nest module that
-  registers it; imported by `AuthenticationModule`.
+  registers it; imported by `CoreModule.forRoot`.
 - `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`.
 - Ten BullMQ workers, ten enqueue sites (eight `queue.add`, two `upsertJobScheduler`) and six
   `@Cron`/`@Interval` methods across `business-partner-portal`, `sap-integration`, `queue-manager`,
