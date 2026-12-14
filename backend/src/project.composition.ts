@@ -32,7 +32,10 @@ import { FixtureRelationHostViewMultipleSearchItemFieldSchema } from '@app/fixtu
 import { FixtureRelationHostViewMultipleSelectItemFieldSchema } from '@app/fixture/relation-host-view-multiple-select-item/domain/index.js';
 import { FixtureRelationHostViewFieldSchema } from '@app/fixture/relation-host-view/domain/index.js';
 import { FixtureSmallCatalogItemFieldSchema } from '@app/fixture/small-catalog-item/domain/index.js';
-import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
+import {
+  FixtureStatefulItemFieldSchema,
+  FixtureStatefulItemMcpModule,
+} from '@app/fixture/stateful-item/domain/index.js';
 import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations.js';
 import { NorthwindShipmentFieldSchema } from '@app/northwind/shipment/domain/index.js';
 import type { FieldSchema } from '@aurorajs.dev/core-back';
@@ -99,6 +102,14 @@ export const projectFieldSchemas: Record<string, FieldSchema[]> = {
     FixtureRelationHostDialogMultipleSearchItemFieldSchema,
   FixtureRelationHostDialogAsyncMultipleItem: FixtureRelationHostDialogAsyncMultipleItemFieldSchema,
 };
+
+/**
+ * MCP module entries (`hasMcp: true`) of your modules, spread last into `auroraMcpModules`.
+ * `catalyst generate` registers and removes them.
+ */
+export const projectMcpModules: Array<
+  Record<'aggregateName' | 'description' | 'id' | 'paginateOperation' | 'permission', string>
+> = [FixtureStatefulItemMcpModule];
 
 /** Entries spread last into the matching array of `BridgesModule`. */
 export const projectBridges: Required<Pick<ModuleMetadata, 'imports' | 'providers' | 'exports'>> = {

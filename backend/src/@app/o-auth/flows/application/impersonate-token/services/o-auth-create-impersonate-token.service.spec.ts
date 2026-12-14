@@ -8,8 +8,10 @@ import type { Mock } from 'vitest';
 import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors/index.js';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  ImpersonationAudienceRefusedError,
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationUnavailableError,
@@ -21,6 +23,7 @@ const TARGET_ID = 'target-0000-0000-0000-000000000001';
 const REQUESTER_ID = 'requester-000-0000-0000-00000000002';
 const CLIENT_ID = 'client-1111-1111-1111-111111111111';
 const AUDIENCE = 'HUB';
+const MCP_URL = 'https://erp.example/mcp';
 
 const buildTargetAccount = (overrides: Record<string, unknown> = {}) => ({
   id: TARGET_ID,
@@ -64,6 +67,10 @@ describe('OAuthCreateImpersonateTokenService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthCreateImpersonateTokenService,
+        {
+          provide: ConfigService,
+          useValue: { get: (key: string) => (key === 'MCP_RESOURCE_URL' ? MCP_URL : undefined) },
+        },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
         { provide: JWT_SIGNER, useValue: jwtSigner },
         { provide: OAuthCreateAccessTokenService, useValue: createAccessToken },
@@ -79,6 +86,22 @@ describe('OAuthCreateImpersonateTokenService', () => {
   // `Logger.prototype.error` no-op into every test that runs afterwards.
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('refuses a requester whose token was issued to the MCP resource, before signing anything', async () => {
+    await expect(service.main(buildInput({ requesterAudience: MCP_URL }))).rejects.toBeInstanceOf(
+      ImpersonationAudienceRefusedError,
+    );
+
+    expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+    expect(createAccessToken.main).not.toHaveBeenCalled();
+    expect(createCredential.main).not.toHaveBeenCalled();
+  });
+
+  it('still issues for a requester of any other audience', async () => {
+    await expect(service.main(buildInput({ requesterAudience: 'HUB' }))).resolves.toMatchObject({
+      tokenType: 'Bearer',
+    });
   });
 
   it('loads the target with { refreshPermissions: true }', async () => {

@@ -427,13 +427,47 @@ function fieldSchemaEntries(
   return entries;
 }
 
-/** `aurora-field-schemas.ts`: every declared aggregate, so the masked-property guard walks it all. */
-export function generateFieldSchemas(manifests: PackageManifest[]): string {
+/** Breaks a one-line array declaration across lines past 100 columns, as the scaffold's Prettier prints it. */
+function arrayDeclaration(prefix: string, elements: string[]): string {
+  const inline = `${prefix}[${elements.join(', ')}];`;
+
+  if (inline.length <= 100) return inline;
+
+  return `${prefix}[\n${elements.map((element) => `${INDENT}${element},\n`).join('')}];`;
+}
+
+/**
+ * `auroraMcpModules`: the package entries first, minus any the project also registers in
+ * `projectMcpModules` (a package module flagged `hasMcp` in the project's copy of its YAML), so an id
+ * is listed once. Without package entries it is just the project's.
+ */
+function mcpModulesDeclaration(symbols: string[]): string {
+  if (symbols.length === 0) return arrayDeclaration('export const auroraMcpModules = ', ['...projectMcpModules']);
+
+  return `${arrayDeclaration('const packageMcpModules = ', symbols)}
+
+export const auroraMcpModules = [
+${INDENT}...packageMcpModules.filter((entry) => !projectMcpModules.some((own) => own.id === entry.id)),
+${INDENT}...projectMcpModules,
+];`;
+}
+
+/**
+ * `aurora-field-schemas.ts`: every declared aggregate, so the masked-property guard walks it all.
+ * `mcpModules` holds the `<bc>/<module>` keys of the package modules declaring `hasMcp: true`, resolved
+ * by the caller from the module YAMLs (this function stays pure); their MCP entries precede the project's.
+ */
+export function generateFieldSchemas(
+  manifests: PackageManifest[],
+  mcpModules: ReadonlySet<string> = new Set(),
+): string {
   const imports = new ImportBlock();
+  const mcpSymbols: string[] = [];
   let registry = '';
 
   imports.add('@aurorajs.dev/core-back', 'FieldSchema');
   imports.add('../../project.composition.js', 'projectFieldSchemas');
+  imports.add('../../project.composition.js', 'projectMcpModules');
 
   for (const manifest of orderPackageManifests(manifests)) {
     for (const [boundedContext, aggregates] of Object.entries(
@@ -446,6 +480,13 @@ export function generateFieldSchemas(manifests: PackageManifest[]): string {
           imports.add(specifier, symbol);
           registry += property(INDENT, key, symbol);
         }
+
+        if (mcpModules.has(`${boundedContext}/${aggregate.name}`)) {
+          const symbol = `${aggregateName(boundedContext, aggregate.name)}McpModule`;
+
+          imports.add(specifier, symbol);
+          mcpSymbols.push(symbol);
+        }
       }
     }
   }
@@ -454,8 +495,16 @@ export function generateFieldSchemas(manifests: PackageManifest[]): string {
 ${FIELD_SCHEMAS_DOC}export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
 ${registry}${INDENT}...projectFieldSchemas,
 };
+
+${MCP_MODULES_DOC}${mcpModulesDeclaration(mcpSymbols)}
 `;
 }
+
+const MCP_MODULES_DOC = `/**
+ * Assembly point of the MCP module entries (\`hasMcp: true\`) the MCP server lists: the entries of your
+ * own modules, registered by \`catalyst generate\` in \`projectMcpModules\` of \`project.composition.ts\`.
+ */
+`;
 
 /** The package whose presence turns the authentication guards on and removes the local defaults. */
 const IDENTITY_PACKAGE = 'identity';
@@ -553,6 +602,7 @@ export function generateAuthenticationComposition(manifests: PackageManifest[]):
 /** Every backend composition file for the package set, keyed by its path relative to `backend/`. */
 export function generateBackendComposition(
   manifests: PackageManifest[],
+  mcpModules: ReadonlySet<string> = new Set(),
 ): BackendCompositionFiles {
   return {
     'src/@bridges/bridges.module.ts': generateBridgesModule(manifests),
@@ -561,7 +611,7 @@ export function generateBackendComposition(
       generateAuthenticationComposition(manifests),
     'src/@config/bullmq/index.ts': generateQueueBarrel(manifests),
     'src/@config/drizzle/aurora-drizzle-schema.ts': generateDrizzleSchema(manifests),
-    'src/@config/drizzle/aurora-field-schemas.ts': generateFieldSchemas(manifests),
+    'src/@config/drizzle/aurora-field-schemas.ts': generateFieldSchemas(manifests, mcpModules),
     'src/app.module.ts': generateAppModule(manifests),
   };
 }

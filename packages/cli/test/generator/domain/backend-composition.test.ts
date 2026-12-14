@@ -113,6 +113,12 @@ const FIELD_SCHEMAS_DOC = `/**
  */
 `;
 
+const MCP_MODULES_DOC = `/**
+ * Assembly point of the MCP module entries (\`hasMcp: true\`) the MCP server lists: the entries of your
+ * own modules, registered by \`catalyst generate\` in \`projectMcpModules\` of \`project.composition.ts\`.
+ */
+`;
+
 function bridgesModule(topImports: string, moduleBody: string): string {
   return `${GENERATED_FILES_WITH_DEVELOPER_COUNTERPART}${topImports}
 ${BRIDGES_DOC}@Global()
@@ -259,11 +265,13 @@ export const auroraDrizzleRelations = {
     it('generates aurora-field-schemas.ts', () => {
       expect(files['src/@config/drizzle/aurora-field-schemas.ts']).to.equal(
         `${GENERATED_FILES_WITH_DEVELOPER_COUNTERPART}import { FieldSchema } from '@aurorajs.dev/core-back';
-import { projectFieldSchemas } from '../../project.composition.js';
+import { projectFieldSchemas, projectMcpModules } from '../../project.composition.js';
 
 ${FIELD_SCHEMAS_DOC}export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ...projectFieldSchemas,
 };
+
+${MCP_MODULES_DOC}export const auroraMcpModules = [...projectMcpModules];
 `,
       );
     });
@@ -383,7 +391,7 @@ import {
 } from '@app/reporting/report-favorite/domain/index.js';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
-import { projectFieldSchemas } from '../../project.composition.js';
+import { projectFieldSchemas, projectMcpModules } from '../../project.composition.js';
 
 ${FIELD_SCHEMAS_DOC}export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   IamAccount: IamAccountFieldSchema,
@@ -393,6 +401,8 @@ ${FIELD_SCHEMAS_DOC}export const auroraFieldSchemas: Record<string, FieldSchema[
   ReportingReportFavoriteCustomFieldValue: ReportingReportFavoriteCustomFieldValueFieldSchema,
   ...projectFieldSchemas,
 };
+
+${MCP_MODULES_DOC}export const auroraMcpModules = [...projectMcpModules];
 `,
       );
     });

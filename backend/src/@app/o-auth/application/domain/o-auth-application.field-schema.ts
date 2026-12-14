@@ -20,7 +20,7 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
     name: 'code',
     type: 'varchar',
     nullable: false,
-    maxLength: 64,
+    maxLength: 255,
     rules: { minLength: 1 },
   },
   {

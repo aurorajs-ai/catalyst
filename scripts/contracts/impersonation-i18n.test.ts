@@ -3,19 +3,19 @@
  *
  * Runner: `node --import tsx --test "scripts/contracts/**\/*.test.ts"` (pnpm test:contracts).
  *
- * Why this exists: each of the seven `Impersonation*Error` classes under
+ * Why this exists: each of the eight `Impersonation*Error` classes under
  * `backend/src/@app/o-auth/flows/domain/errors/impersonation-*.error.ts` throws a body carrying
- * `translation: 'navigation.Impersonation.Errors.<Name>'`. The matching seven keys live in
+ * `translation: 'navigation.Impersonation.Errors.<Name>'`. The matching eight keys live in
  * `frontend/public/i18n/navigation/{en,es}.json` under `Impersonation.Errors`. Both sides are
  * currently pinned only by literal strings in their OWN tests: the backend's
  * `impersonation.errors.spec.ts` asserts each class's `translation` equals a literal (still
  * green if that literal has a typo), and the frontend's `apollo.factory.spec.ts` asserts the
- * catalog resolves its seven keys (validates the catalog, not the thrower). A typo on the
+ * catalog resolves its eight keys (validates the catalog, not the thrower). A typo on the
  * backend side would reach the user as a raw i18n key with no test failing anywhere — the exact
  * failure class a user reported live (`toast.error(undefined)` from the same root cause).
  *
  * This test reads BOTH sides from disk — no NestJS import, a focused regex over the source text
- * is enough and keeps this test framework-free — and asserts they name the exact same seven
+ * is enough and keeps this test framework-free — and asserts they name the exact same eight
  * keys, in both directions: every thrown key must resolve in the catalog, and every catalog key
  * under `Impersonation.Errors` must be thrown by some class (a key that stops being used is dead
  * copy, not just an unused-but-harmless entry).
@@ -42,7 +42,7 @@ interface BackendKey {
  * Every `translation:` string literal declared by an `impersonation-*.error.ts` class file.
  * Matches by filename convention (`impersonation-<name>.error.ts`) so it picks up neither the
  * sibling `impersonation.errors.spec.ts` (no hyphen after `impersonation`) nor the barrel
- * `index.ts`, and would automatically pick up an eighth class if one is added.
+ * `index.ts`, and would automatically pick up a further class if one is added.
  */
 function extractBackendTranslationKeys(): BackendKey[] {
   const files = fs
@@ -87,11 +87,11 @@ describe('impersonation error translations — backend ↔ frontend i18n contrac
   const es = loadCatalog(NAV_ES_PATH);
   const thrownNames = new Set(backendKeys.map(({ key }) => key.slice(`${SCOPE_PREFIX}Impersonation.Errors.`.length)));
 
-  it('extracts exactly seven translation keys from the backend error classes', () => {
+  it('extracts exactly eight translation keys from the backend error classes', () => {
     assert.equal(
       backendKeys.length,
-      7,
-      `expected 7 impersonation error classes, found ${backendKeys.length}: ${backendKeys.map((k) => k.file).join(', ')}`,
+      8,
+      `expected 8 impersonation error classes, found ${backendKeys.length}: ${backendKeys.map((k) => k.file).join(', ')}`,
     );
   });
 
@@ -117,14 +117,14 @@ describe('impersonation error translations — backend ↔ frontend i18n contrac
     }
   });
 
-  it("navigation/en.json's Impersonation.Errors node has exactly seven keys", () => {
+  it("navigation/en.json's Impersonation.Errors node has exactly eight keys", () => {
     const names = Object.keys(impersonationErrorsNode(en));
-    assert.equal(names.length, 7, `expected 7 keys under Impersonation.Errors in en.json, found ${names.length}: ${names.join(', ')}`);
+    assert.equal(names.length, 8, `expected 8 keys under Impersonation.Errors in en.json, found ${names.length}: ${names.join(', ')}`);
   });
 
-  it("navigation/es.json's Impersonation.Errors node has exactly seven keys", () => {
+  it("navigation/es.json's Impersonation.Errors node has exactly eight keys", () => {
     const names = Object.keys(impersonationErrorsNode(es));
-    assert.equal(names.length, 7, `expected 7 keys under Impersonation.Errors in es.json, found ${names.length}: ${names.join(', ')}`);
+    assert.equal(names.length, 8, `expected 8 keys under Impersonation.Errors in es.json, found ${names.length}: ${names.join(', ')}`);
   });
 
   it('every en.json Impersonation.Errors key is thrown by some backend error class (no dead copy)', () => {

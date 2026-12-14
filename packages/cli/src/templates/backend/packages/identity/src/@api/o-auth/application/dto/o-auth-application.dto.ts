@@ -25,7 +25,7 @@ export class OAuthApplicationDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client).',
+      'Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client). For an application registered as a Client ID Metadata Document client it is the https URL of that document, which is why the column admits 255 characters.',
   })
   code: string;
 
