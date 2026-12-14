@@ -98,6 +98,13 @@ export const automationNavigation: NavItem[] = [
             icon: 'lucideZap',
             permission: 'automation.rulesEngineActionType.access',
           },
+          {
+            title: 'RulesEngineDecisions',
+            translation: 'navigation.RulesEngineDecisions',
+            url: '/automation/rules-engine-decision',
+            icon: 'lucideScale',
+            permission: 'automation.rulesEngineDecision.access',
+          },
         ],
       },
     ],

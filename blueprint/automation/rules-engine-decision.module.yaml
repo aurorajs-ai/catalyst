@@ -60,6 +60,8 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     nullable: false
+    widget:
+      isListHidden: true
     description: |
       SHA-256 (64 hexadecimal characters) of a canonical serialization of the active rules the evaluation loaded: rule, definition and definition row ids, priority, stop flag, and each condition's field, operator and operands and each action's type, order and parameters. Equal content gives an equal hash whatever the row ids of conditions and actions or the order the rules were read, and the rule name does not count. It identifies the content of the decision table that ran, without storing a version.
   - name: stoppedAtRuleId
@@ -70,11 +72,15 @@ aggregateProperties:
   - name: facts
     type: jsonb
     nullable: false
+    widget:
+      isListHidden: true
     description: |
       Map from field code to the value of every field resolved during the step, by a condition or by an action (a line field holds the list of its positions). A field whose resolution failed does not appear, and a field resolved to nothing is stored as null. Deliberate frozen snapshot, not synced with anything (category 2 of the JSONB rule: the record of what was true when the decision was taken): later changes of the data do not change it, and that drift is the purpose of the record. It holds codes and values, never foreign aggregate ids to be resolved.
   - name: rules
     type: jsonb
     nullable: false
+    widget:
+      isListHidden: true
     description: |
       Array with one element per evaluated rule, in evaluation order, each with ruleId, definitionId, definitionRowId, ruleName, priority, isMatched, its conditions (fieldCode, operatorCode, value, values, outcome, error) and its actions (actionTypeCode, sort, parameters, status, output, error). Deliberate frozen snapshot, not synced with anything (category 2 of the JSONB rule): later edits of the rules do not change it, and that drift is the feature. The rule, definition and definition row ids are references for reading, never resolved by a join. Condition and action ids are deliberately absent: every save of a definition recreates them, so they would point nowhere after the next save. The fact each condition read is in facts, found by its fieldCode.
   - name: createdAt
