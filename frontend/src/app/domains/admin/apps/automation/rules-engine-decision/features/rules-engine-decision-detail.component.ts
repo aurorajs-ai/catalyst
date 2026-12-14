@@ -426,7 +426,7 @@ export default class RulesEngineDecisionDetailComponent {
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.RulesEngineDecisions', link: '/automation/rules-engine-decision' },
-    { translation: `${KEY}.RulesEngineDecision` },
+    { translation: 'navigation.RulesEngineDecision' },
   ]);
 
   /** The translation key of a recorded code, or null for one this screen does not know. */
