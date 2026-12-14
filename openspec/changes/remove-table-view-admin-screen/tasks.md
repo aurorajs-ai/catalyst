@@ -32,9 +32,9 @@
 
 ## 6. Verification
 
-- [ ] 6.1 SPEC CONFORMITY: in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for the scoped e2e command) walks every requirement and scenario of `specs/tools-table-views/spec.md` and classifies each as implemented, partial or missing with file:line and covering test; partial or missing items return to their group before 6.2
-- [ ] 6.2 SECURITY REVIEW: run `/security-review` over the change's diff in FRESH context (it removes public endpoints and `@Auth` permissions and adds a data migration on `iam_permission`); fix confirmed findings before 6.3
-- [ ] 6.3 FINAL verification: `judgment-day` in FRESH context with two blind judges (the change crosses an authorization and data boundary), orchestrator verifies every severe finding, fix, one scoped re-judge; add `/code-review high` because the diff touches `packages/`
+- [x] 6.1 SPEC CONFORMITY: in FRESH context, a read-only verifier (Read/Grep/Glob plus Bash for the scoped e2e command) walks every requirement and scenario of `specs/tools-table-views/spec.md` and classifies each as implemented, partial or missing with file:line and covering test; partial or missing items return to their group before 6.2
+- [x] 6.2 SECURITY REVIEW: run `/security-review` over the change's diff in FRESH context (it removes public endpoints and `@Auth` permissions and adds a data migration on `iam_permission`); fix confirmed findings before 6.3
+- [x] 6.3 FINAL verification: `judgment-day` in FRESH context with two blind judges (the change crosses an authorization and data boundary), orchestrator verifies every severe finding, fix, one scoped re-judge; add `/code-review high` because the diff touches `packages/`
 
 ## Workflow follow-up
 
