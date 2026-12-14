@@ -3,7 +3,7 @@ import {
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
 import { SapIntegrationFindSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { SAP_PULL_CONCURRENCY, SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -56,55 +56,57 @@ export class SapPullWorker extends WorkerHost {
   }
 
   async process(job: Job<SapPullJobPayload>): Promise<void> {
-    const { sourceId } = job.data;
-    const lockKey = sapPullLockKey(sourceId);
+    await RequestContext.runFromJob(job.data, async () => {
+      const { sourceId } = job.data;
+      const lockKey = sapPullLockKey(sourceId);
 
-    const client = await this.db.$client.connect();
-    let unlockError: Error | undefined;
-    try {
-      const lock = await client.query('SELECT pg_try_advisory_lock($1, $2) AS acquired', lockKey);
-
-      if (lock.rows[0]?.acquired !== true) {
-        this.logger.debug(`Pull source "${sourceId}" is being extracted elsewhere — skipping.`);
-        return;
-      }
-
-      let extractionError: unknown;
-      let failed = false;
+      const client = await this.db.$client.connect();
+      let unlockError: Error | undefined;
       try {
-        await this.extractor.extract(sourceId);
-      } catch (error) {
-        failed = true;
-        extractionError = error;
-      }
+        const lock = await client.query('SELECT pg_try_advisory_lock($1, $2) AS acquired', lockKey);
 
-      // The doorbell carries no claim of success: rows stored before a failure are valid.
-      // A doorbell failure must not skip the unlock below, so it surfaces only after it.
-      let doorbellError: unknown;
-      let doorbellFailed = false;
-      try {
-        const source = await this.findSourceById.main(sourceId);
-        if (source) this.eventEmitter.emit(sapPullPendingEvent(source.businessObjectCode));
-      } catch (error) {
-        doorbellFailed = true;
-        doorbellError = error;
-      }
+        if (lock.rows[0]?.acquired !== true) {
+          this.logger.debug(`Pull source "${sourceId}" is being extracted elsewhere — skipping.`);
+          return;
+        }
 
-      // Not a `finally` that throws: an unlock failure must never replace the extraction error.
-      try {
-        await client.query('SELECT pg_advisory_unlock($1, $2)', lockKey);
-      } catch (error) {
-        unlockError = error instanceof Error ? error : new Error(String(error));
-      }
+        let extractionError: unknown;
+        let failed = false;
+        try {
+          await this.extractor.extract(sourceId);
+        } catch (error) {
+          failed = true;
+          extractionError = error;
+        }
 
-      if (failed) throw extractionError;
-      if (doorbellFailed) throw doorbellError;
-      if (unlockError) throw unlockError;
-    } finally {
-      // Releasing WITH an error destroys the connection: a pooled session that may still hold
-      // the lock would make every other instance see the source as busy forever.
-      client.release(unlockError);
-    }
+        // The doorbell carries no claim of success: rows stored before a failure are valid.
+        // A doorbell failure must not skip the unlock below, so it surfaces only after it.
+        let doorbellError: unknown;
+        let doorbellFailed = false;
+        try {
+          const source = await this.findSourceById.main(sourceId);
+          if (source) this.eventEmitter.emit(sapPullPendingEvent(source.businessObjectCode));
+        } catch (error) {
+          doorbellFailed = true;
+          doorbellError = error;
+        }
+
+        // Not a `finally` that throws: an unlock failure must never replace the extraction error.
+        try {
+          await client.query('SELECT pg_advisory_unlock($1, $2)', lockKey);
+        } catch (error) {
+          unlockError = error instanceof Error ? error : new Error(String(error));
+        }
+
+        if (failed) throw extractionError;
+        if (doorbellFailed) throw doorbellError;
+        if (unlockError) throw unlockError;
+      } finally {
+        // Releasing WITH an error destroys the connection: a pooled session that may still hold
+        // the lock would make every other instance see the source as busy forever.
+        client.release(unlockError);
+      }
+    });
   }
 
   /**

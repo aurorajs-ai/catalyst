@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { QUEUE_MANAGER_LOAD_SWEEP_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
@@ -16,7 +17,10 @@ export class QueueManagerLoadSweepScheduler implements OnApplicationBootstrap {
     await this.queue.upsertJobScheduler(
       'queue-manager:load-sweep',
       { pattern: '*/5 * * * *' },
-      { name: 'load-sweep' },
+      {
+        name: 'load-sweep',
+        data: RequestContext.toScheduledJobData({}, 'queue-manager.load-sweep'),
+      },
     );
   }
 }

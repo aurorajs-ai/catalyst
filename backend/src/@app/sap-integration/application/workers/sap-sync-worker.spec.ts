@@ -17,6 +17,7 @@
  *    'failed', so job.attemptsMade is already the real count (1-indexed) when the
  *    hook fires. No adjustment needed — pass job.attemptsMade directly.
  */
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import type {
   SapEvent,
   SapEventProjector,
@@ -112,6 +113,71 @@ function buildWorker(
 // ---------------------------------------------------------------------------
 // Suite: dispatch()
 // ---------------------------------------------------------------------------
+
+describe('SapSyncWorker — process() request context', () => {
+  const ENVELOPE = {
+    correlationId: 'corr-job',
+    actor: { kind: 'account', id: 'account-job' },
+    impersonatedBy: null,
+    tenants: ['tenant-job'],
+  } as const;
+  const EVENT_TYPE = 'sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1';
+
+  const build = () => {
+    const projector = makeProjector([EVENT_TYPE]);
+    const sap = { fetch: vi.fn().mockResolvedValue({ BusinessPartner: '1000667' }) };
+    const eventLog = {
+      markProcessed: vi.fn().mockResolvedValue(undefined),
+      markDeadLettered: vi.fn().mockResolvedValue(undefined),
+    };
+    const syncState = { updateSyncState: vi.fn().mockResolvedValue(undefined) };
+    const worker = buildWorker(makeRegistry([projector]), sap, eventLog, syncState);
+    return { worker, projector, sap };
+  };
+
+  const jobOf = (data: Record<string, unknown>) =>
+    ({
+      data,
+      attemptsMade: 0,
+      id: 'job-1',
+      opts: { attempts: 3 },
+    }) as unknown as Job<SapSyncJobPayload>;
+
+  it('projects the event inside the context of the job envelope', async () => {
+    const { worker, projector } = build();
+    const observed: unknown[] = [];
+    vi.mocked(projector.project).mockImplementation(async () => {
+      observed.push({
+        correlationId: RequestContext.correlationId,
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+      });
+    });
+
+    await worker.process(
+      jobOf({ event: makeEvent(EVENT_TYPE), connectionId: null, __requestContext: ENVELOPE }),
+    );
+
+    expect(observed).toEqual([
+      {
+        correlationId: 'corr-job',
+        actor: { kind: 'account', id: 'account-job' },
+        tenants: ['tenant-job'],
+      },
+    ]);
+  });
+
+  it('rejects a job without envelope: nothing is fetched nor projected', async () => {
+    const { worker, projector, sap } = build();
+
+    await expect(
+      worker.process(jobOf({ event: makeEvent(EVENT_TYPE), connectionId: null })),
+    ).rejects.toThrow(RequestContextEnvelopeMissingError);
+
+    expect(sap.fetch).not.toHaveBeenCalled();
+    expect(projector.project).not.toHaveBeenCalled();
+  });
+});
 
 describe('SapSyncWorker — dispatch()', () => {
   let sap: { fetch: Mock };

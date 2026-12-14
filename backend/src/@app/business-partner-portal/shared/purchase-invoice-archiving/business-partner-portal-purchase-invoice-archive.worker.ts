@@ -15,6 +15,7 @@ import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-pa
 import {
   DRIZZLE_CONNECTION,
   HandlerMeta,
+  RequestContext,
   uuid,
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
@@ -87,51 +88,53 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
   }
 
   async process(job: Job<BusinessPartnerPortalPurchaseInvoiceArchiveJobPayload>): Promise<void> {
-    const { invoiceId } = job.data;
-    const invoice = await this.readInvoice(invoiceId);
+    await RequestContext.runFromJob(job.data, async () => {
+      const { invoiceId } = job.data;
+      const invoice = await this.readInvoice(invoiceId);
 
-    if (!invoice || !this.isSent(invoice)) {
-      this.logger.log(`Purchase invoice ${invoiceId} is not in the sent state — skipping.`);
-      return;
-    }
-
-    const payload = await this.payloadService.main(invoice);
-
-    let acknowledgement: Awaited<ReturnType<typeof this.archiver.archive>>;
-    try {
-      acknowledgement = await this.archiver.archive(payload);
-    } catch (error) {
-      if (
-        error instanceof BusinessPartnerPortalPurchaseInvoiceArchiveError &&
-        error.isConfigurationError
-      ) {
-        await this.noticeIncompleteConfiguration(invoice);
-        throw new BusinessPartnerPortalPurchaseInvoiceArchiveUnrecoverableError(error);
+      if (!invoice || !this.isSent(invoice)) {
+        this.logger.log(`Purchase invoice ${invoiceId} is not in the sent state — skipping.`);
+        return;
       }
 
-      throw error;
-    }
+      const payload = await this.payloadService.main(invoice);
 
-    // The trace is written inside the move's transaction: a failure of either rolls the move back
-    // too, so a retry starts from a sent invoice and uploads the same path again. A success after
-    // earlier failures clears `ARCHIVE_FAILED` in the same move.
-    await this.stateMover.moveTo(
-      invoiceId,
-      STATE.ARCHIVED,
-      undefined,
-      (handlerMeta) =>
-        this.createTraceService.main(
-          {
-            id: uuid(),
-            purchaseInvoiceHeaderId: invoiceId,
-            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVED,
-            accountId: null,
-            detail: { remotePath: acknowledgement.remotePath },
-          },
-          handlerMeta,
-        ),
-      { issueChanges: { remove: [ISSUE.ARCHIVE_FAILED] } },
-    );
+      let acknowledgement: Awaited<ReturnType<typeof this.archiver.archive>>;
+      try {
+        acknowledgement = await this.archiver.archive(payload);
+      } catch (error) {
+        if (
+          error instanceof BusinessPartnerPortalPurchaseInvoiceArchiveError &&
+          error.isConfigurationError
+        ) {
+          await this.noticeIncompleteConfiguration(invoice);
+          throw new BusinessPartnerPortalPurchaseInvoiceArchiveUnrecoverableError(error);
+        }
+
+        throw error;
+      }
+
+      // The trace is written inside the move's transaction: a failure of either rolls the move back
+      // too, so a retry starts from a sent invoice and uploads the same path again. A success after
+      // earlier failures clears `ARCHIVE_FAILED` in the same move.
+      await this.stateMover.moveTo(
+        invoiceId,
+        STATE.ARCHIVED,
+        undefined,
+        (handlerMeta) =>
+          this.createTraceService.main(
+            {
+              id: uuid(),
+              purchaseInvoiceHeaderId: invoiceId,
+              eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVED,
+              accountId: null,
+              detail: { remotePath: acknowledgement.remotePath },
+            },
+            handlerMeta,
+          ),
+        { issueChanges: { remove: [ISSUE.ARCHIVE_FAILED] } },
+      );
+    });
   }
 
   /**

@@ -1,10 +1,18 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import { AUTOMATION_STATE_MACHINE_READER } from '@bridges/automation/state-machine/index.js';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker } from './business-partner-portal-purchase-invoice-header-hold-release.worker.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService } from './business-partner-portal-purchase-invoice-header-hold-releaser.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from './business-partner-portal-purchase-invoice-header-state-mover.service.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 // The worker runs the REAL releaser over a fake store, so the double-release guard is the one under test.
 describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker', () => {
@@ -64,7 +72,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker', () => {
   });
 
   it('process() releases the invoice of the job in AUTOMATIC mode and emits HOLD_RELEASED', async () => {
-    await worker.process({ data: { invoiceId: INVOICE_ID } } as never);
+    await worker.process({
+      data: { invoiceId: INVOICE_ID, __requestContext: JOB_ENVELOPE },
+    } as never);
 
     expect(stateMover.main).toHaveBeenCalledWith(
       expect.objectContaining({ invoiceId: INVOICE_ID, toStateId: READY_ID, isAutomatic: true }),
@@ -100,5 +110,41 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker', () => {
 
     await expect(worker.release(INVOICE_ID)).rejects.toThrow('database down');
     expect(noticeService.notify).not.toHaveBeenCalled();
+  });
+
+  describe('request context', () => {
+    it('runs the release inside the context of the job envelope', async () => {
+      const observed: unknown[] = [];
+      stateMover.main.mockImplementation(async ({ toStateId }: { toStateId: string }) => {
+        observed.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
+        stored.stateId = toStateId;
+        return { invoice: { ...stored } };
+      });
+
+      await worker.process({
+        data: { invoiceId: INVOICE_ID, __requestContext: JOB_ENVELOPE },
+      } as never);
+
+      expect(observed).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
+    it('rejects a job without envelope and releases nothing', async () => {
+      await expect(worker.process({ data: { invoiceId: INVOICE_ID } } as never)).rejects.toThrow(
+        RequestContextEnvelopeMissingError,
+      );
+
+      expect(stateMover.main).not.toHaveBeenCalled();
+      expect(stored.stateId).toBe(HELD_ID);
+    });
   });
 });

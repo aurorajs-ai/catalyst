@@ -1,6 +1,6 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -28,7 +28,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * A failed enqueue is not swallowed in a log line only: it is traced as `ARCHIVE_FAILED` (kind
  * `ENQUEUE`) so a person sees why the invoice stays in the sent state. Nothing moves and nothing is
- * deleted. The sent event already fired, so this never throws.
+ * deleted. A failed enqueue never throws; only a missing request context does.
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceArchiveProducerService {
@@ -44,6 +44,10 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveProducerService {
 
   async enqueue(invoiceId: string): Promise<void> {
     const jobId = `archive-${invoiceId}`;
+    // Outside the try: a missing context is a wiring bug and must throw, not be logged as a Redis error.
+    const jobData = RequestContext.toJobData({
+      invoiceId,
+    } satisfies BusinessPartnerPortalPurchaseInvoiceArchiveJobPayload);
 
     try {
       const existing = await this.queue.getJob(jobId);
@@ -52,11 +56,9 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveProducerService {
         await existing.remove();
       }
 
-      await this.queue.add(
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_JOB_NAME,
-        { invoiceId } satisfies BusinessPartnerPortalPurchaseInvoiceArchiveJobPayload,
-        { jobId },
-      );
+      await this.queue.add(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_JOB_NAME, jobData, {
+        jobId,
+      });
     } catch (error) {
       this.logger.error(
         `The archive job of purchase invoice ${invoiceId} could not be enqueued: ${errorOf(error).message}`,
