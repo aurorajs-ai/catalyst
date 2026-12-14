@@ -179,5 +179,6 @@
   "SmallCatalogItems": "Catálogo pequeño",
   "LargeCatalogItems": "Catálogo grande",
   "RelationHostViews": "Anfitriones de relación (vista)",
-  "RelationHostDialogs": "Anfitriones de relación (diálogo)"
+  "RelationHostDialogs": "Anfitriones de relación (diálogo)",
+  "RulesEngineDecisions": "RulesEngineDecisions"
 }

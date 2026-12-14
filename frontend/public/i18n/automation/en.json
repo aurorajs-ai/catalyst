@@ -276,5 +276,20 @@
     "LeaveMessage": "The edits to this definition have not been saved. If you leave, they are lost.",
     "LeaveStay": "Keep editing",
     "LeaveConfirm": "Leave without saving"
+  },
+  "rules-engine-decision": {
+    "RowId": "RowId",
+    "EntityId": "EntityId",
+    "ItemId": "ItemId",
+    "AccountId": "AccountId",
+    "ContentHash": "ContentHash",
+    "StoppedAtRuleId": "StoppedAtRuleId",
+    "Facts": "Facts",
+    "Rules": "Rules",
+    "Title": "RulesEngineDecisions",
+    "RulesEngineDecision": "RulesEngineDecision",
+    "RulesEngineDecisionDetails": "RulesEngineDecision details",
+    "RulesEngineDecisionDetailsDescription": "Fill in the rules engine decision information.",
+    "NoRulesEngineDecisionsFound": "No rules engine decisions found."
   }
 }

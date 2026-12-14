@@ -179,5 +179,6 @@
   "SmallCatalogItems": "Small catalog items",
   "LargeCatalogItems": "Large catalog items",
   "RelationHostViews": "Relation hosts (view)",
-  "RelationHostDialogs": "Relation hosts (dialog)"
+  "RelationHostDialogs": "Relation hosts (dialog)",
+  "RulesEngineDecisions": "RulesEngineDecisions"
 }
