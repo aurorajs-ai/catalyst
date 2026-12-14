@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:89c938cfba5682fb46d76857baa9499507d81ef1",
+      "integrity": "sha1:34283f811b86069c3d69b0890e39f4c6e487b400",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list.component.ts"
     },
     {

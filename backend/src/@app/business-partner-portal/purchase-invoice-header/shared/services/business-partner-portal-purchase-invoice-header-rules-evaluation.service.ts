@@ -70,7 +70,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationEvalu
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {

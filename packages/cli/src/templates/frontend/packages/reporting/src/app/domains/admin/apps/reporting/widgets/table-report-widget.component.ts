@@ -8,9 +8,9 @@
  * sort, filter, or pagination control, so only `<au-data-table>` is mounted:
  * the toolbar pieces (`au-column-toggle`, `au-table-export`, `au-table-pagination`)
  * the report viewer composes around it are simply never rendered here, and
- * every column is built with `sortable: false` so its header renders as plain
- * text instead of a clickable `SortButton` (`applySortHeaders` in
- * `column-helpers.ts` only adds one when `col.sortable` is true).
+ * every column is built with `sortable: false` so `applySortHeaders` in
+ * `column-helpers.ts` renders its header as plain text instead of a clickable
+ * `SortButton`.
  *
  * `useStaticDataTable` needs no injection context (its atoms are plain signal
  * state, unlike `usePaginatedDataTable`'s `useTableData` which injects
@@ -38,13 +38,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import type { DataTableColumnDef, DataTableResult, RefreshableWidget } from '@aurora';
-import {
-  buildReportColumns,
-  DataTable,
-  isTooLargeResult,
-  resolveLabel,
-  useStaticDataTable,
-} from '@aurora';
+import { buildReportColumns, DataTable, isTooLargeResult, useStaticDataTable } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { TableWidgetConfig } from './report-widget-config.types';
@@ -238,17 +232,8 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
             .slice(0, cfg.mapping.limit)
             .map((row) => selectedColumns.map((col) => row[originalIndexByKey.get(col.key)!]));
 
-          // `sortable: false` alone would leave the header BLANK: with no `sortable`
-          // header, `applySortHeaders` skips wrapping it in a `SortButton`, but
-          // `buildReportColumns` never sets a plain `header` either (only `label`,
-          // consumed BY `applySortHeaders`) — so a sortable-false column needs its
-          // own plain-text header here, or TanStack falls back to the column id.
           const columns: DataTableColumnDef<unknown[]>[] = buildReportColumns(selectedColumns).map(
-            (col) =>
-              Object.assign({}, col, {
-                sortable: false,
-                header: () => resolveLabel(col.label ?? col.id ?? ''),
-              }),
+            (col) => Object.assign({}, col, { sortable: false }),
           );
 
           this.tableBinding.set(

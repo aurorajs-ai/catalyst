@@ -10,12 +10,14 @@ Aquí se registra, para cada partner, con qué formas de pago de [Formas de pago
 
 Para buscar, filtrar, ordenar, elegir columnas y exportar, consulta [Listados](/manual/general.02-listados).
 
+Al filtrar por partner, cada partner aparece con su nombre legal seguido de su NIF/CIF entre paréntesis.
+
 La lista muestra una fila por forma de pago asignada, con el **NIF/CIF** del partner, su **Forma de pago**, **Etiqueta**, **Titular de la cuenta**, **Banco**, **Moneda**, **Fecha de caducidad**, **Principal**, **Activo**, **Notas** y **Último uso**. La lista no muestra el **Número de cuenta**, el **Número de ruta bancaria**, el **IBAN** ni el **Código SWIFT**. Si no hay ninguna, aparece «No se encontraron formas de pago del partner.».
 
 ## Asignar una forma de pago a un partner
 
 1. Pulsa **Nuevo Forma de pago del partner**.
-2. En **Partner**, elige al partner. La lista de partners se identifica por su NIF/CIF, así que conviene que el partner lo tenga informado.
+2. En **Partner**, elige al partner. Cada partner aparece con su nombre legal seguido de su NIF/CIF entre paréntesis, así que conviene que el partner tenga el NIF/CIF informado.
 3. En **Forma de pago**, elige una del catálogo.
 4. Rellena los datos que pida esa forma. Consulta en [Formas de pago](/manual/business-partner-portal.payment-method) si **Requiere número de cuenta** o **Requiere datos de ruta bancaria**, y rellena entonces **Número de cuenta**, **Número de ruta bancaria**, **IBAN** y **Código SWIFT** según corresponda. Completa también **Titular de la cuenta** y **Banco**.
 5. Opcionalmente, escribe una **Etiqueta** que la identifique (por ejemplo, «Cuenta principal en euros»), la **Moneda** con su código de tres letras, la **Fecha de caducidad** y **Notas**.

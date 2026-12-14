@@ -53,7 +53,7 @@ A state is a business end when it passes these three tests:
 A business end may be the entry of another process (`plan-campaign` ends where `record-production`
 starts): the work changes hands or moment at that point.
 
-The format below declares the path of a process as screens. Work the system does with no person
+The format below declares the path of a process as guided actions. Work the system does with no person
 (a scheduled job, a service account) enters the catalog and the manual by its visible effect, never
 by its mechanism:
 
@@ -67,14 +67,14 @@ The catalog is the current-state owner of that sequence. One owner per question:
 
 | Question | Owner |
 | --- | --- |
-| Which goals exist, over which screens, in which order | `blueprint/<bc>/processes.yaml` |
+| Which goals exist, over which actions, in which order | `blueprint/<bc>/processes.yaml` |
 | How the user does it (fields, buttons, screenshots) | The manual (`blueprint/<bc>/manual/`) |
 | A law that limits it (condition, branch, limit, cascade) | A business rule (`blueprint/<bc>/business-rules/`) |
 | Why the code is shaped as it is (orchestration, gotchas) | `blueprint/<bc>/CONTEXT.md` (developer prose only) |
 
 Test for each sentence you are about to put in a process:
 
-- Describes a screen and its position in the path → process step.
+- Describes an action of a screen and its position in the path → process step.
 - Describes how the screen looks or what to click → manual.
 - Starts with «if / cannot / only when / at most» → business rule, cited from `rules`; never a branch
   or a step of the process.
@@ -84,16 +84,16 @@ Test for each sentence you are about to put in a process:
 
 `blueprint/<bc>/processes.yaml`. The only top-level key is `processes`; a BC without the file declares no
 processes. Each process has exactly the keys `id`, `goal`, `steps`, `rules`, `status`; each step has
-`screen` and optionally `optional: true`, nothing else (an unknown key fails validation).
+`action` and optionally `optional: true`, nothing else (an unknown key fails validation).
 
 ```yaml
 processes:
   - id: grant-access
     goal: Una persona entra en la aplicación y solo ve lo que su rol permite.
     steps:
-      - { screen: iam.role, optional: true }
-      - { screen: iam.tenant, optional: true }
-      - { screen: iam.account }
+      - { action: create-role, optional: true }
+      - { action: create-tenant, optional: true }
+      - { action: create-account }
     rules: [BR-IAM-ROLE-004, BR-IAM-ACCOUNT-007]
     status: active
 ```
@@ -103,17 +103,20 @@ processes:
   changes it. The id of a `retired` process is never reused.
 - `goal`: one sentence in Spanish (the language of the business rules). Identifiers in English,
   content in Spanish: do not harmonize.
-- `steps`: non-empty, ordered; list order is the order. `screen` is `<bc>.<module>` and must exist as
-  `/<bc>/<module>` in the BC navigation tree while the process is `active`; a `planned` or `retired`
-  process keeps the `<bc>.<module>` shape of its own BC but its screen need not exist. A screen of another BC (where the result shows up) is
-  narrated in the manual, never declared as a step. A step names a screen only: do not bind it to a YAML
-  operation (`create`, an `additionalApis` path); that was rejected in the design for lack of an
-  incident.
+- `steps`: non-empty, ordered; list order is the order. `action` is the kebab-case id of a guided action of
+  `blueprint/<bc>/actions.yaml` of the same BC (see `catalyst-user-manual`); the kind of the step (open or
+  create) is the `kind` of that action, so a step carries no verb of its own. While the process is `active`
+  the id must be declared in that file (a BC without it has no ids); a `planned` or `retired` process only
+  needs the kebab-case id, because an action requires an existing screen and a `planned` process precedes
+  it. A step that needs an action no screen of the BC declares yet is drafted by declaring that action in
+  `actions.yaml` (an `open` action with a label for every language of the bounded context's manual). An action of another BC (where the result
+  shows up) is narrated in the manual, never declared as a step. Do not bind a step to a YAML operation
+  (`create`, an `additionalApis` path); that was rejected in the design for lack of an incident.
 - `rules`: business-rule ids (possibly `[]`) that limit the process. They must exist in
   `blueprint/business-rules-index.json` for every status; an `active` process may not cite a `derogated`
   rule (a `retired` one may cite a rule derogated after it). A rule that only describes presentation
   (layout, order, tabs) limits no path and is not cited.
-- A process needs at least one screen; a BC without navigation screens declares no processes.
+- A process needs at least one action; a BC without guided actions declares no `active` processes.
 
 ## Lifecycle
 
@@ -123,7 +126,7 @@ processes:
 | `active` | Shipped; the manual narrates it | The pull request of the piece that ships it flips it; the marker enters the manual in the same change |
 | `retired` | No longer exists | The pull request that removes it from the product; keep the entry so its id is never reused |
 
-- Never mark `active` a process that no screen of the navigation tree supports.
+- Never mark `active` a process that references an action `actions.yaml` does not declare.
 - `planned` needs no marker in the manual; `retired` must have none.
 
 ## Relation to business rules (one-way)
@@ -181,7 +184,7 @@ is no `proposed` state.
 | `/processes:document <bc>` | Drafts the catalog of a BC from its evidence and migrates its `CONTEXT.md` |
 
 ```bash
-pnpm processes:validate   # schema, unique ids, screens in navigation (active), rules in the index
+pnpm processes:validate   # schema, unique ids, actions in actions.yaml (active), rules in the index
 pnpm manual:compile       # marker coverage per language
 pnpm manual:dossier <bc>  # the dossier holds the BC processes
 pnpm test:processes       # validator tests
@@ -195,7 +198,7 @@ pnpm test:processes       # validator tests
 1. Putting a condition or a branch in a process. It is a law: a rule cites it, the process cites the rule.
 2. Copying a rule statement, a field list or a button sequence into a process or its `goal`.
 3. Changing an `id` or reusing a `retired` one.
-4. Marking `active` without a supporting screen or without the marker in every language.
+4. Marking `active` without a declared action or without the marker in every language.
 5. Listing every conceivable flow up front. Add a process when a business end exists or is
    decided in a PRD.
 6. Citing a process from a business rule.

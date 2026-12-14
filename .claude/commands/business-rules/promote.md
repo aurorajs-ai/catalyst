@@ -36,7 +36,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
    - Locates the `## Business rules affected` section.
    - For each declared action:
      - `mantiene BR-...` → no-op (the rule is referenced but unchanged).
-     - `deroga BR-...` → flips `Estado` to `derogated`, appends a derogation note pointing to the archive.
+     - `deroga BR-...` → removes the rule's section from its aggregate file and appends its tombstone row to `blueprint/<bc>/business-rules/_tombstones.md` (today's date, the archive as `Cambio`, `—` as `Sucesoras`). An id that is already a tombstone is reported and left alone.
      - `extiende BR-...` → leaves the rule active; reports a reminder to update "Reglas relacionadas" manually.
      - new rules declared as `- en \`<bc>/<aggregate>\` — <title>` → creates a scaffold inside the destination `blueprint/<bc>/business-rules/<aggregate>.md` with: real sequential ID, `Estado: proposed`, body sections marked `[VERIFICAR]`.
    - Regenerates `blueprint/business-rules-index.json` and `docs/business-rules/INDEX.md`.
@@ -65,7 +65,9 @@ This is the bridge between OpenSpec (where the change describes what rules are t
 
    d. **Confirm with the user** before writing each rule body. Do not write to the file silently; show the user the proposed body and ask for confirmation or amendments.
 
-   e. After all rules are completed, run `pnpm br:generate && pnpm br:validate` (the pre-commit hook will also do this on commit).
+   e. For every `deroga` the script moved to a tombstone, set `Sucesoras` in its `_tombstones.md` row to the id of the new rule that replaces it (the id promote just assigned; confirm it with the user). Leave `—` only when the rule was retired without a replacement. The script cannot know the successor, so this step is yours.
+
+   f. After all rules are completed, run `pnpm br:generate && pnpm br:validate` (the pre-commit hook will also do this on commit).
 
 4. **Cross-aggregate / cross-BC pointers**
 
@@ -82,7 +84,7 @@ This is the bridge between OpenSpec (where the change describes what rules are t
 **Guardrails**
 
 - Always run `--dry-run` first when the archive declares multiple rules or any derogation.
-- The script never deletes a rule entry. Derogated rules remain visible with their identifier permanently taken; this is intentional for historical citation traceability.
+- A derogated rule leaves its aggregate file but never disappears: its tombstone row keeps the identifier permanently taken and resolvable for historical citations. The full text stays in git (`git log -S "## <ID> —"`).
 - If the script reports `(no encontrada en el catálogo)` for an existing-rule action, double-check the identifier in `proposal.md` is correctly typed and matches an entry in `blueprint/business-rules-index.json`.
 - New rule entries should never reuse a derogated rule's identifier (the script handles this automatically by always picking the next sequential).
 - Do NOT leave rules in `Estado: proposed` with `[VERIFICAR]` markers in the committed catalog unless there is a deliberate reason (e.g., documenting an intent that has not been implemented yet, like a known gap product wants closed). The whole point of step 3 is to bring each rule to `active` with real body in the same session.

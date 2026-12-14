@@ -63,6 +63,13 @@ const SPEC_ANCHORS = {
     'validate.ts',
     'README.md',
   ],
+  [path.join('scripts', 'business-rules')]: [
+    'generate-index.ts',
+    'validate-catalog.ts',
+    'tombstones.ts',
+    'migrate-tombstones.ts',
+    'promote.ts',
+  ],
   [path.join('scripts', 'harness-rules')]: [
     'generate-index.ts',
     'validate-catalog.ts',
@@ -252,6 +259,15 @@ describe('the emitted package.json', () => {
     });
   }
 
+  it('test:catalog runs the tests of every copied catalog subtree', () => {
+    for (const subtree of ['_catalog-runtime', 'harness-rules', 'business-rules']) {
+      assert.ok(
+        packageJson.scripts['test:catalog'].includes(`scripts/${subtree}/**/*.test.ts`),
+        `test:catalog must cover scripts/${subtree}/ — a shipped test nobody runs is inert`,
+      );
+    }
+  });
+
   it('declares fast-glob, which the copied scripts/ tree imports', () => {
     assert.ok(packageJson.devDependencies['fast-glob']);
   });
@@ -262,9 +278,49 @@ describe('the emitted package.json', () => {
   });
 });
 
+describe('the emitted per-worktree dev ports machinery', () => {
+  for (const relative of ['scripts/dev.ts', 'scripts/dev-ports.ts']) {
+    it(`ships ${relative} byte-equal to this repository's own`, () => {
+      assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+      assert.equal(
+        fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+        fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+      );
+    });
+  }
+
+  it('does not ship the dev-ports test, which stays in this repository', () => {
+    assert.equal(fs.existsSync(path.join(TEMPLATE_DIR, 'scripts', 'dev-ports.test.ts')), false);
+  });
+});
+
 describe('the emitted multi-developer board files', () => {
   it("ships the graph workflow byte-equal to this repository's own", () => {
     const relative = path.join('.github', 'workflows', 'backlog-graph.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  // A project validates its catalogs on pull requests with the same workflow this repository uses;
+  // without it a broken `actions.yaml` route only surfaced in the deploy build (globex PR #38).
+  it("ships the catalog-check workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'business-rules-check.yml');
+
+    assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
+    assert.equal(
+      fs.readFileSync(path.join(TEMPLATE_DIR, relative), 'utf8'),
+      fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8'),
+    );
+  });
+
+  // A `*.schema.ts` without its migration compiles and passes the tests, and fails only against the
+  // deploy database; the drift check stops it at the pull request (T-478).
+  it("ships the schema drift check workflow byte-equal to this repository's own", () => {
+    const relative = path.join('.github', 'workflows', 'schema-drift-check.yml');
 
     assert.ok(fs.existsSync(path.join(TEMPLATE_DIR, relative)), `${relative} must be in the template`);
     assert.equal(

@@ -19,6 +19,7 @@ import {
   CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -58,11 +59,11 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
 import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { reprocessPurchaseInvoice } from '../data-access/purchase-invoice-review.fetcher';
@@ -75,6 +76,7 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -104,11 +106,20 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -118,6 +129,7 @@ import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"

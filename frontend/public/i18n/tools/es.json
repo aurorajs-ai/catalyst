@@ -394,6 +394,7 @@
     "TableView": "Vista de tabla",
     "TableViewDetails": "Detalles de la vista de tabla",
     "TableViewDetailsDescription": "Vista guardada de un listado: filtro, orden y columnas.",
-    "NoTableViewsFound": "No hay vistas de tabla guardadas."
+    "NoTableViewsFound": "No hay vistas de tabla guardadas.",
+    "ActiveViewId": "Vista activa"
   }
 }

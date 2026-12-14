@@ -74,6 +74,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
     private readonly fieldsService: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineFieldsService,
   ) {}
 
+  /** @rule BR-BPP-PURCHASE-INVOICE-HEADER-087 */
   fields(
     definitions: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryDefinitions,
   ): Field[] {
@@ -90,6 +91,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
    * or `false`), SELECT is OPTIONS over the definition's active options; DATE has no engine type of
    * its own and compares as TEXT. MULTISELECT and ENCRYPTED have no comparable form and are not
    * registered.
+   *
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-087
    */
   private headerValueField(definition: ToolsCustomFieldDefinitionSnapshot): Field[] {
     const read = async (item: Item, options: RepositoryOptions) =>
@@ -237,6 +240,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFiel
    * `stepTwoDiscrepancies` column through the options of the run.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-048
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-087
    */
   private discrepancyFields(
     definitions: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryDefinitions,

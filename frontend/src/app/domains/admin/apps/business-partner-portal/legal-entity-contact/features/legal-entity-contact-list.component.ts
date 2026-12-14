@@ -2,13 +2,24 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -47,9 +58,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { LANG_LIST_CONFIG } from '../../../common/lang';
+import { LANG_LIST_CONFIG } from '../../../common/lang/data-access';
 import { getLangStandaloneColumns } from '../../../common/lang/lang.columns';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from '../data-access/legal-entity-contact.list-config';
@@ -68,6 +79,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -106,11 +118,22 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -135,6 +158,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -150,7 +174,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.legal-entity-contact.NoLegalEntityContactsFound')
         "
@@ -296,6 +320,7 @@ export default class LegalEntityContactListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -397,7 +422,6 @@ export default class LegalEntityContactListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityContact>({
     listConfig: LEGAL_ENTITY_CONTACT_LIST_CONFIG,
     detailConfig: LEGAL_ENTITY_CONTACT_DETAIL_CONFIG,
@@ -445,6 +469,11 @@ export default class LegalEntityContactListComponent implements OnInit {
         .get({ query: { order: buildSortOrder([]) } })
         .subscribe((rows) => this.langOptions.set(rows));
       // #endregion AI customizations
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.LegalEntityContacts' }]),
+      );
     }
   }
 

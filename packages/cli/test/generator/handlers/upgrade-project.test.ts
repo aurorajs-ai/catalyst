@@ -427,4 +427,56 @@ describe('upgradeProject — catalyst upgrade through aurora/scaffold', () => {
       expect(git(project, 'rev-parse', 'aurora/scaffold')).to.equal(tip);
     });
   });
+
+  describe('declared pipeline set', () => {
+    const SET = 'pipeline/github/coolify';
+    const WORKFLOW_V1 = ['name: deploy', 'a: 1', 'b: 2', 'c: 3', 'd: 4', 'e: 5', 'f: 6', 'g: 7', 'h: 8', ''].join('\n');
+
+    /** The project declares the set in its lockfile and merges its v1 files, as `catalyst pipeline` does. */
+    function declarePipeline(): void {
+      createInstalledProject();
+      writeTree(templates, {
+        [`${SET}/.github/workflows/deploy.yml`]: WORKFLOW_V1,
+        [`${SET}/backend/Dockerfile`]: 'FROM node:v1\n',
+      });
+      fs.appendFileSync(join(project, 'aurora.lock.yaml'), 'pipeline: github/coolify\n');
+      git(project, 'commit', '-qam', 'chore: declare the pipeline set');
+      expect(upgrade({ cliVersion: OLD_VERSION }).status).to.equal('merged');
+    }
+
+    it('brings a template fix into a pipeline file the project never changed', () => {
+      declarePipeline();
+      writeTree(templates, { [`${SET}/backend/Dockerfile`]: 'FROM node:v2\n' });
+
+      expect(upgrade().status).to.equal('merged');
+
+      expect(fs.readFileSync(join(project, 'backend/Dockerfile'), 'utf8')).to.equal('FROM node:v2\n');
+      expect(readProjectLockfile(project)?.pipeline).to.equal('github/coolify');
+    });
+
+    it('keeps a project edit and a template edit of different hunks of the same file', () => {
+      declarePipeline();
+      const workflow = join(project, '.github/workflows/deploy.yml');
+      fs.writeFileSync(workflow, WORKFLOW_V1.replace('a: 1', 'a: project'));
+      git(project, 'commit', '-qam', 'chore: project edit');
+      writeTree(templates, { [`${SET}/.github/workflows/deploy.yml`]: WORKFLOW_V1.replace('h: 8', 'h: template') });
+
+      expect(upgrade().status).to.equal('merged');
+
+      expect(fs.readFileSync(workflow, 'utf8')).to.equal(WORKFLOW_V1.replace('a: 1', 'a: project').replace('h: 8', 'h: template'));
+    });
+
+    it('renders no pipeline file for a lockfile without the field, even when the project commits a workflow', () => {
+      createInstalledProject();
+      writeTree(templates, { [`${SET}/.github/workflows/deploy.yml`]: WORKFLOW_V1 });
+      writeTree(project, { '.github/workflows/deploy.yml': 'project own\n' });
+      git(project, 'add', '-A');
+      git(project, 'commit', '-qm', 'chore: own workflow');
+
+      upgrade();
+
+      expect(git(project, 'ls-tree', '-r', '--name-only', 'aurora/scaffold')).to.not.match(/deploy\.yml|Dockerfile/);
+      expect(fs.readFileSync(join(project, '.github/workflows/deploy.yml'), 'utf8')).to.equal('project own\n');
+    });
+  });
 });

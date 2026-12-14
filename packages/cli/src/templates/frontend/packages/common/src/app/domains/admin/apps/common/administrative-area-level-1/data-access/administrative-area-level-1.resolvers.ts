@@ -20,7 +20,7 @@ import {
 } from '@aurora';
 import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { COUNTRY_LIST_CONFIG } from '../../country';
+import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_DETAIL_CONFIG } from './administrative-area-level-1.detail-config';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from './administrative-area-level-1.list-config';

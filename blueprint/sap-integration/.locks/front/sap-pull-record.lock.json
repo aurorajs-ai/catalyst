@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:95ce43341ddae6edd6377baf4e3c362736ee53e2",
+      "integrity": "sha1:655a72a4b5a0a7a089e5f529890f9eaa0de5d3aa",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-record/features/sap-pull-record-list.component.ts"
     },
     {

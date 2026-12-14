@@ -71,6 +71,7 @@ The list of meta-properties that live in YAML is non-trivial; consult [`catalyst
 | Human-readable label of a record | `front.displayField` |
 | Edit screen (full route vs dialog) | `front.detailMode: view | dialog` |
 | Whether the aggregate can be embedded inside another | `front.embedSupport: true` |
+| Keep a module out of the sidebar (managed from its parent) | `front.hideFromNavigation: true` |
 | Relationship rendering (combobox, grid select, async search) | `<property>.widget.type` |
 | Field length, nullability, validators | property attributes |
 | Pivot / many-to-many membership UX | (currently disabled — see CLAUDE.md) |
@@ -241,7 +242,7 @@ catalyst keys                              # Generate RSA private/public key pai
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
 catalyst add <package-name>                # Add an Aurora package and its `requires` through the aurora/scaffold vendor branch (see "Packages")
 catalyst upgrade                           # Merge the current scaffold and the locked packages through aurora/scaffold (see "Packages")
-catalyst pipeline                          # Copy a pipeline set (workflow, Dockerfiles); sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
+catalyst pipeline                          # Record a pipeline set (workflow, Dockerfiles) in aurora.lock.yaml and merge it via aurora/scaffold, like `add`; sets: `packages/cli/src/templates/pipeline/README.md`; Coolify guide: `packages/cli/README.md`
 catalyst ai setup                          # Sync AI provider config (CLAUDE.md/AGENTS.md)
 ```
 
@@ -357,7 +358,7 @@ the **whole bounded context**:
 | File | Holds |
 | --- | --- |
 | `backend/src/@app/<bc>/<bc>.seed.ts` | permissions of every module in the BC |
-| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC |
+| `frontend/.../apps/<bc>/<bc>.navigation.ts` | sidebar entries of every module in the BC, except those with `front.hideFromNavigation: true` |
 | `frontend/.../apps/<bc>/<bc>-icons.providers.ts` | icons of every module in the BC |
 
 Regenerating **one** module rewrites all three from a partial view — the generator only knows
@@ -403,6 +404,7 @@ A package is declared by one manifest, `blueprint/packages/<package>.yaml`. What
 | --- | --- |
 | `aurora.lock.yaml` at the project root is the only record of the installed packages and of the CLI version that rendered `aurora/scaffold` | `add` and `upgrade` refuse without it. A project without one is adopted by hand once: `packages/cli/README.md`, `# Adopt an installed project` |
 | `add` resolves `requires` and installs every missing package in one render and one `git merge` | It refuses when the running CLI differs from the lockfile version: run `catalyst upgrade` first |
+| `aurora.lock.yaml` may declare `pipeline: <ci-platform>/<hosting-platform>` (for example `github/coolify`), the pipeline set the project installed | `add` and `upgrade` render that set's files with the scaffold and the packages, so a template fix reaches the project through the merge. Without the field no pipeline file is rendered, whatever files the project holds: the CLI never infers a set |
 | Both commands render the scaffold plus the whole package set and merge it | Developer edits survive the three-way merge; overlapping lines are a conflict to resolve, then `git add` and `git commit` |
 | `catalyst add` has no `--force` | Restore a pristine file with `git checkout aurora/scaffold -- <path>`; undo with `git merge --abort` (conflict) or `git reset --hard ORIG_HEAD` (completed merge) |
 | Composition files (`app.module.ts`, bridges, Drizzle aggregators, routes, navigation, widget and port providers) are generated whole and carry `@aurora-catalyst-generated` | Never register your own wiring in them. `catalyst generate` and the developer use `backend/src/project.composition.ts` and `frontend/src/app/project.composition.ts`, which no render rewrites |

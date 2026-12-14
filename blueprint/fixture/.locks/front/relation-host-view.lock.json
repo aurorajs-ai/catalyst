@@ -1,0 +1,189 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/es.json"
+    },
+    {
+      "integrity": "sha1:7d741521d7db029e85486ee22435354e90708cf8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:63322cdf47ba18d8ca66f009cc2b3092f9ccaa58",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/relation-host-view.columns.ts"
+    },
+    {
+      "integrity": "sha1:a09d5ac625422f110815aa6adbd169f711f0b861",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:242e5f1e1ecce9ac98656ca6dc2af16801d416fa",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.graphql.ts"
+    },
+    {
+      "integrity": "sha1:9efe058768a646730ef085c23aa23a6785c2a2b3",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.list-config.ts"
+    },
+    {
+      "integrity": "sha1:955831832b118937cd98d8be80603d3a4a4f8d7e",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/relation-host-view.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:3a092255944384e4534dcaae5061daceff0a82c6",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:6a958d3a17a695e374db053d6e3ccb403034d67d",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:b1b9cec6d7a07749452df8a89d97bf7d4886f5b0",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-form.component.ts"
+    },
+    {
+      "integrity": "sha1:a2dfb0a4b4e329f8b3a3892188e58485d50a29a3",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:fdd94e54a8124fab733a46130f4fbacac80285d8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list.component.ts"
+    },
+    {
+      "integrity": "sha1:172430320538bc4311a65d9696207883d0faa2a3",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/index.ts"
+    },
+    {
+      "integrity": "sha1:84c0f4de387059be31ae059ffdeb4b45c862fbc7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/index.ts"
+    },
+    {
+      "integrity": "sha1:b325720d5512c10bdb6185a4fd3b4b62332e7328",
+      "path": "frontend/src/app/domains/admin/apps/fixture/index.ts"
+    },
+    {
+      "integrity": "sha1:7d741521d7db029e85486ee22435354e90708cf8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:cf9e2b99d1ad34e46d4f8cc188d6fe062a524d03",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-select-item/data-access/relation-host-view-multiple-select-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3cbdfd9524eb25f76643a1640b85b8b6cab3a17b",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-select-item/data-access/relation-host-view-multiple-select-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:d8d51e2d3257d463f6212087aa59ad681e09a853",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-select-item/data-access/relation-host-view-multiple-select-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:57a867fd94df5bb1caec955205b69b0f0ef03877",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-select-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:7d741521d7db029e85486ee22435354e90708cf8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:4430969b6421885d83af569a2efc01376b3b0eb6",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-search-item/data-access/relation-host-view-multiple-search-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3e363c70da3b80183fdc45e3ea48b311802040fb",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-search-item/data-access/relation-host-view-multiple-search-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:2283fdb3d054f28758998e4d15a48959deed86bf",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-search-item/data-access/relation-host-view-multiple-search-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:4ba29f357abab619506ff6e10ee0f4425bbacf52",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-multiple-search-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:7d741521d7db029e85486ee22435354e90708cf8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:e2bc49668a61838889f92e23b8423b7afae66646",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-async-multiple-item/data-access/relation-host-view-async-multiple-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:58e9c54f4110bb45d13eefc501862dcd68582b88",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-async-multiple-item/data-access/relation-host-view-async-multiple-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:a6887e0850949b9f084635b43d3e7d1390966aca",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-async-multiple-item/data-access/relation-host-view-async-multiple-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:b4e8afdd6fea05e4a93bdbad0bf0d51ab88c58ea",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-async-multiple-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:7d741521d7db029e85486ee22435354e90708cf8",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:c8699a7a0e689c70ab31b5144b83b48d12eff5bd",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-grid-multiple-item/data-access/relation-host-view-grid-multiple-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:e2e9e781190e1892e6887ce6cae599911a781cd1",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-grid-multiple-item/data-access/relation-host-view-grid-multiple-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:9a81d1ace8cc8e5ed5bba832fcbfa38bb73f8c78",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-grid-multiple-item/data-access/relation-host-view-grid-multiple-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:e1797ca098193228aea4190029c0af03d1ae3db2",
+      "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view-grid-multiple-item/data-access/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

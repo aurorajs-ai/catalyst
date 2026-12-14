@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c361918ba6b814f912155bf4f00733947322fb85",
+      "integrity": "sha1:bd494d80d6292cd8de9c7290372f6f5d6c86e8d9",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax-group/features/tax-group-list.component.ts"
     },
     {

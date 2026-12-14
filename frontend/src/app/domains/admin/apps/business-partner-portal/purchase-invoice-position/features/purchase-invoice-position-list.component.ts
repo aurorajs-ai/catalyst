@@ -11,6 +11,7 @@ import {
   CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -45,7 +46,7 @@ import {
   type BusinessPartnerPortalPurchaseInvoicePosition,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header/data-access';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../../purchase-invoice-header/purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../data-access/purchase-invoice-position.list-config';
 import { getPurchaseInvoicePositionStandaloneColumns } from '../purchase-invoice-position.columns';
@@ -57,6 +58,7 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -85,11 +87,20 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -99,6 +110,7 @@ import { PurchaseInvoicePositionListActionsCell } from './purchase-invoice-posit
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"

@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -44,12 +45,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../administrative-area-level-1/administrative-area-level-1.columns';
-import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../administrative-area-level-2';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1/data-access';
 import { getAdministrativeAreaLevel2StandaloneColumns } from '../../administrative-area-level-2/administrative-area-level-2.columns';
-import { COUNTRY_LIST_CONFIG } from '../../country';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../administrative-area-level-2/data-access';
 import { getCountryStandaloneColumns } from '../../country/country.columns';
+import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
 import { getAdministrativeAreaLevel3StandaloneColumns } from '../administrative-area-level-3.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../data-access/administrative-area-level-3.list-config';
 import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-level-3-list-actions-cell.component';
@@ -61,6 +62,7 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -90,11 +92,20 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -119,6 +130,7 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -134,7 +146,7 @@ import { AdministrativeAreaLevel3ListActionsCell } from './administrative-area-l
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('common.administrative-area-level-3.NoAdministrativeAreasLevel3Found')"
         data-tour="common.administrative-area-level-3.table"
       />

@@ -23,6 +23,7 @@ export * from './password-input';
 //   import { PdfViewer } from '@aurora/components/pdf-viewer';
 export * from './progress-uploader';
 export * from './search-select';
+export * from './select';
 export * from './status-badge';
 export * from './string-list';
 export * from './types';

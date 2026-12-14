@@ -32,7 +32,7 @@ export interface AutomationRulesEngineRunRule {
   rowId: number;
   name: string;
   priority: number;
-  /** A matched rule with this flag ends the evaluation once its actions have run. */
+  /** A matched rule with this flag ends the collection: the actions of the rules collected up to it still apply. */
   isStopsEvaluation: boolean;
   conditions: AutomationRulesEngineRunCondition[];
   actions: AutomationRulesEngineRunAction[];
@@ -53,7 +53,7 @@ export interface AutomationRulesEngineRunInput<TItem extends { id: string }> {
   ): Pick<AutomationRulesEngineOperatorDeclaration, 'evaluate'> | undefined;
   findAction(
     code: string,
-  ): Pick<AutomationRulesEngineActionDeclaration<TItem>, 'execute'> | undefined;
+  ): Pick<AutomationRulesEngineActionDeclaration<TItem>, 'execute' | 'excludes'> | undefined;
   /** Runs `callback` in a savepoint: a throw rolls back to it and is rethrown. */
   runInSavepoint<T>(callback: (savepointOptions: RepositoryOptions) => Promise<T>): Promise<T>;
 }
@@ -64,8 +64,11 @@ const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : JSON.stringify(error);
 
 /**
- * The run's almanac (design D2/D6): memoises each resolved fact, value or failure, until `clear`.
- * Concurrent readers of one field share the same resolution.
+ * The step's almanac (design D2/D6): memoises each fact, value or failure, on its FIRST read and
+ * never clears it, so a field a condition read is frozen for every later reader. Nothing is
+ * pre-resolved: a field first read by an action during APPLY resolves at that moment, against the
+ * run's options, so it sees the effects of the actions applied before it in the step. Concurrent
+ * readers of one field share the same resolution.
  */
 function createAlmanac(read: (fieldCode: string) => unknown) {
   const memo = new Map<string, Promise<unknown>>();
@@ -81,34 +84,39 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
 
       return fact;
     },
-    clear(): void {
-      memo.clear();
-    },
   };
 }
 
 /**
  * Evaluation algorithm of the rules engine (design D6/D7), free of Nest and of the database so it is
- * unit-tested directly. COLLECT in rule order: rules are taken one at a time by ascending priority
- * (ties by `rowId`); every condition of a rule is evaluated; a matching rule runs its actions one
- * at a time, each in its own savepoint, before the next rule is looked at. The almanac is cleared
- * after every rule that executed an action, so later rules see the persisted effects. Single pass:
- * a rule already evaluated is never evaluated again.
+ * unit-tested directly. One call is one step with two phases. COLLECT: rules are taken by ascending
+ * priority (ties by `rowId`) and every condition of each is evaluated against one frozen view of the
+ * facts (the almanac is never cleared and no action runs), so no condition sees the effect of an
+ * action of the same step. APPLY: the actions of the collected rules run in collection order, each
+ * in its own savepoint, except the actions a declared `excludes` removes (decided on the collection
+ * alone, before the first action runs, so the outcome of the excluding action is irrelevant; the
+ * engine infers no exclusion). Single pass: a rule already evaluated is never evaluated again.
  *
- * The collection ends at the first MATCHED rule flagged `isStopsEvaluation`: it runs its actions,
- * whatever their outcome and even with none, and no later rule is evaluated or reported;
- * `stoppedAtRuleId` names it (`null` when nothing stopped). A flagged rule that does not match, or
- * whose condition errors, stops nothing.
+ * The collection ends at the first MATCHED rule flagged `isStopsEvaluation`: that rule is collected
+ * (its actions apply, whatever their outcome and even with none) and no later rule is evaluated or
+ * reported; `stoppedAtRuleId` names it (`null` when nothing stopped). A flagged rule that does not
+ * match, or whose condition errors, stops nothing.
  *
  * A condition on a line field holds when SOME position of the resolved list satisfies its operator;
  * every condition applies the quantifier on its own, so two of them need not match on the same
  * position. A line field that does not resolve to a list is an error, never a guessed result.
  *
- * @rule BR-AUTOMATION-RULES-ENGINE-027 (cumulative collection, cut at the first matched rule flagged
- * to stop)
+ * @rule BR-AUTOMATION-RULES-ENGINE-027 (collection, then apply: rules are collected cumulatively and
+ * the collection is cut at the first matched rule flagged to stop; the actions of every collected
+ * rule then apply)
  * @rule BR-AUTOMATION-RULES-ENGINE-018 (line fields are evaluated per position)
- * @rule BR-AUTOMATION-RULES-ENGINE-002 (the quantifier lives inside one condition; a rule still
- * needs every condition held)
+ * @rule BR-AUTOMATION-RULES-ENGINE-004 (each applied action in its own savepoint; a failure does
+ * not stop the others)
+ * @rule BR-AUTOMATION-RULES-ENGINE-032 (one call is one step: collect over memoised facts that are
+ * never cleared, then apply; no condition sees an action of the same step; a rule still needs every
+ * condition held and the quantifier lives inside one condition)
+ * @rule BR-AUTOMATION-RULES-ENGINE-033 (declared `excludes` removes an action by the collection
+ * alone; the engine infers no exclusion)
  * @rule BR-AUTOMATION-RULES-ENGINE-005 (explicit error outcomes, incl. `LINE_FACT_NOT_A_LIST`)
  */
 export async function automationRulesEngineRun<TItem extends { id: string }>(
@@ -198,61 +206,87 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
     };
   };
 
-  /** `ranAction` tells whether a handler actually executed (an unregistered type did not). */
-  const runActions = async (
-    actions: AutomationRulesEngineRunAction[],
-  ): Promise<{ results: AutomationRulesEngineActionResult[]; ranAction: boolean }> => {
-    const results: AutomationRulesEngineActionResult[] = [];
-    let ranAction = false;
+  /** Applies one collected action in its own savepoint; a throw is rolled back and reported. */
+  const applyAction = async (
+    action: AutomationRulesEngineRunAction,
+  ): Promise<AutomationRulesEngineActionResult> => {
+    const base = {
+      actionId: action.id,
+      actionTypeCode: action.actionTypeCode,
+      sort: action.sort,
+      parameters: action.parameters,
+    };
+    const handler = input.findAction(action.actionTypeCode);
 
-    for (const action of [...actions].sort((a, b) => a.sort - b.sort || byRowId(a, b))) {
-      const base = {
-        actionId: action.id,
-        actionTypeCode: action.actionTypeCode,
-        sort: action.sort,
-        parameters: action.parameters,
+    if (!handler) {
+      return {
+        ...base,
+        status: 'failed',
+        error: {
+          code: 'ACTION_TYPE_NOT_REGISTERED',
+          message: `Action type "${action.actionTypeCode}" is not registered for entity "${entityType}"`,
+        },
       };
-      const handler = input.findAction(action.actionTypeCode);
-
-      if (!handler) {
-        results.push({
-          ...base,
-          status: 'failed',
-          error: {
-            code: 'ACTION_TYPE_NOT_REGISTERED',
-            message: `Action type "${action.actionTypeCode}" is not registered for entity "${entityType}"`,
-          },
-        });
-        continue;
-      }
-
-      ranAction = true;
-
-      try {
-        const output = await input.runInSavepoint((savepointOptions) =>
-          handler.execute({
-            entityType,
-            item,
-            parameters: action.parameters,
-            options: savepointOptions,
-            facts,
-          }),
-        );
-
-        results.push({ ...base, status: 'succeeded', ...(output ? { output } : {}) });
-      } catch (error) {
-        results.push({
-          ...base,
-          status: 'failed',
-          error: { code: 'ACTION_FAILED', message: messageOf(error) },
-        });
-      }
     }
 
-    return { results, ranAction };
+    try {
+      const output = await input.runInSavepoint((savepointOptions) =>
+        handler.execute({
+          entityType,
+          item,
+          parameters: action.parameters,
+          options: savepointOptions,
+          facts,
+        }),
+      );
+
+      return { ...base, status: 'succeeded', ...(output ? { output } : {}) };
+    } catch (error) {
+      return {
+        ...base,
+        status: 'failed',
+        error: { code: 'ACTION_FAILED', message: messageOf(error) },
+      };
+    }
   };
 
-  const rules: AutomationRulesEngineRuleResult[] = [];
+  /**
+   * Message of the action excluded by the other collected actions its declaration names, or
+   * `undefined` when none applies. Two actions of one type never exclude each other through it.
+   */
+  const exclusionMessageOf = (
+    action: AutomationRulesEngineRunAction,
+    collectedActions: readonly {
+      action: AutomationRulesEngineRunAction;
+      rule: AutomationRulesEngineRunRule;
+    }[],
+  ): string | undefined => {
+    const excludes = input.findAction(action.actionTypeCode)?.excludes;
+
+    if (!excludes?.length) {
+      return undefined;
+    }
+
+    const excluders = collectedActions.filter((other) =>
+      excludes.includes(other.action.actionTypeCode),
+    );
+
+    if (!excluders.length) {
+      return undefined;
+    }
+
+    return `Action "${action.actionTypeCode}" is excluded by ${excluders
+      .map(
+        ({ action: other, rule }) =>
+          `"${other.actionTypeCode}" of rule "${rule.name}" (${rule.id})`,
+      )
+      .join(', ')}`;
+  };
+
+  const collected: {
+    rule: AutomationRulesEngineRunRule;
+    result: AutomationRulesEngineRuleResult;
+  }[] = [];
   let stoppedAtRuleId: string | null = null;
 
   for (const rule of [...input.rules].sort((a, b) => a.priority - b.priority || byRowId(a, b))) {
@@ -263,26 +297,17 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
     }
 
     const isMatched = conditions.every((condition) => condition.outcome === 'held');
-    let actions: AutomationRulesEngineActionResult[] = [];
 
-    if (isMatched) {
-      const executed = await runActions(rule.actions);
-
-      actions = executed.results;
-
-      // Whether the action succeeded or failed, what the next rule reads may have changed.
-      if (executed.ranAction) {
-        almanac.clear();
-      }
-    }
-
-    rules.push({
-      ruleId: rule.id,
-      ruleName: rule.name,
-      priority: rule.priority,
-      isMatched,
-      conditions,
-      actions,
+    collected.push({
+      rule,
+      result: {
+        ruleId: rule.id,
+        ruleName: rule.name,
+        priority: rule.priority,
+        isMatched,
+        conditions,
+        actions: [],
+      },
     });
 
     if (isMatched && rule.isStopsEvaluation) {
@@ -291,5 +316,37 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
     }
   }
 
-  return { entityType, itemId: item.id, rules, stoppedAtRuleId };
+  const collectedActions = collected
+    .filter(({ result }) => result.isMatched)
+    .flatMap(({ rule }) => rule.actions.map((action) => ({ action, rule })));
+
+  for (const { rule, result } of collected) {
+    if (!result.isMatched) {
+      continue;
+    }
+
+    for (const action of [...rule.actions].sort((a, b) => a.sort - b.sort || byRowId(a, b))) {
+      const exclusionMessage = exclusionMessageOf(action, collectedActions);
+
+      result.actions.push(
+        exclusionMessage
+          ? {
+              actionId: action.id,
+              actionTypeCode: action.actionTypeCode,
+              sort: action.sort,
+              parameters: action.parameters,
+              status: 'excluded',
+              error: { code: 'ACTION_EXCLUDED', message: exclusionMessage },
+            }
+          : await applyAction(action),
+      );
+    }
+  }
+
+  return {
+    entityType,
+    itemId: item.id,
+    rules: collected.map(({ result }) => result),
+    stoppedAtRuleId,
+  };
 }

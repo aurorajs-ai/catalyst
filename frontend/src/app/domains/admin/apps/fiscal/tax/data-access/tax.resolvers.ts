@@ -25,9 +25,9 @@ import {
   type FiscalTaxGroup,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
-import { TAX_GROUP_LIST_CONFIG } from '../../tax-group';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { TAX_GROUP_LIST_CONFIG } from '../../tax-group/data-access';
 import { getTaxStandaloneColumns } from '../tax.columns';
 import { TAX_DETAIL_CONFIG } from './tax.detail-config';
 import { TAX_LIST_CONFIG } from './tax.list-config';

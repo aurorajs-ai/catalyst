@@ -188,7 +188,11 @@ Weak signals:
 - Every question carries the route of the screen it is about, so the contract measures the best case
   (the user asks from the right screen). Form questions carry the form route
   (`/tools/key-value/new`, `/tools/key-value/edit/1`), which ranks as its screen. With a route, the
-  search sends the open screen's sections first, matched or not, then the other hits by relevance.
+  search sends the open screen's matched sections first, then the two best hits of other screens,
+  then the open screen's unmatched sections, then the other hits by relevance. The two reserved hits
+  let a question about another screen reach its answer from a long chapter: measured offline
+  (2026-12-03), every question reaches its expected sections with 2 or 3 reserved hits, and
+  `here-delete-tenant` does not with 4.
 - The `here-*` questions point at the screen without naming it («¿Cómo borro uno?», «¿Qué se hace
   aquí?»), so only the route says which screen they are about. The section that answers them shares
   no word with the question («borro», «aquí»), so it reaches the model only because the search sends
@@ -207,9 +211,9 @@ Weak signals:
   section of that other screen. A lexical search cannot tell whether a question is about the open
   screen or another one, and the order favors the open screen. No question of the contract covers
   this case.
-- Actions come from the `blueprint/<bc>/actions.yaml` files (the compiled manual attaches them to the
-  sections of their screen), so this README does not list them. An action is expected only when the
-  question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
+- Actions come from the `blueprint/<bc>/actions.yaml` files (the compiled manual attaches them to
+  the sections of their screen), so this README does not list them. An action is expected only when
+  the question asks to do what the action opens: `create-steps`, `create-register`, `secret-how`,
   `nav-service-account`, `process-grant-access` and `process-new-user` expect `create-key-value` or
   `create-account`, and `out-invoices` expects `open-purchase-invoices` (the screen that answers its
   `PARTIAL`). A question that asks to understand a field or a value (`type-json`, `type-boolean`,

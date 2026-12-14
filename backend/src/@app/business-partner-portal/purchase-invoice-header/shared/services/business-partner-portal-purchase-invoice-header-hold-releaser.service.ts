@@ -41,7 +41,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserResult {
  * fires afterwards finds nothing to do and the release happens, and is announced, only once.
  * Automatic mode skips silently; manual mode tells the person with a 409.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {

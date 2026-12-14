@@ -11,7 +11,7 @@ import { loadTemplatePackageManifests } from '../../../src/generator/domain/pack
 import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
 import { renderProject } from '../../../src/generator/handlers/render-project.js';
-import { writeTree } from './scaffold-fixtures.js';
+import { templatesWithFixturePipeline, writeTree } from './scaffold-fixtures.js';
 
 /** Every file under `root` keyed by relative path, with its content. */
 function snapshot(root: string): Map<string, string> {
@@ -451,6 +451,38 @@ describe('renderProject', () => {
       expect(
         fs.existsSync(project('blueprint/portal/from-cli.module.yaml')),
       ).to.equal(false);
+    });
+  });
+
+  describe('declared pipeline set', () => {
+    const SET = {
+      'github/coolify/.github/workflows/deploy.yml': 'workflow\n',
+      'github/coolify/backend/Dockerfile': 'backend image\n',
+      'README.md': 'not part of any set\n',
+    };
+    const fixture = (): string => templatesWithFixturePipeline(templates, join(tempDir, 'templates'), SET);
+
+    it('copies the declared set at project paths, dot-directory intact, and keeps the field in the lockfile', () => {
+      renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), 'github/coolify');
+
+      expect(fs.readFileSync(project('.github', 'workflows', 'deploy.yml'), 'utf8')).to.equal('workflow\n');
+      expect(fs.readFileSync(project('backend', 'Dockerfile'), 'utf8')).to.equal('backend image\n');
+      expect(fs.existsSync(project('README.md'))).to.equal(false);
+      expect(fs.readFileSync(project('aurora.lock.yaml'), 'utf8')).to.contain('pipeline: github/coolify');
+    });
+
+    it('renders no pipeline file when the lockfile declares no set', () => {
+      renderProject(fixture(), project(), '2.1.0', 'demo', [], []);
+
+      expect(fs.existsSync(project('.github', 'workflows', 'deploy.yml'))).to.equal(false);
+      expect(fs.existsSync(project('backend', 'Dockerfile'))).to.equal(false);
+      expect(fs.readFileSync(project('aurora.lock.yaml'), 'utf8')).to.not.contain('pipeline');
+    });
+
+    it('throws naming a declared set the CLI does not ship', () => {
+      expect(() =>
+        renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), 'gitlab/coolify'),
+      ).to.throw(/gitlab\/coolify/);
     });
   });
 });

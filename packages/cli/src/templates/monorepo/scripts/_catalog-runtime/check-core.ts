@@ -216,21 +216,41 @@ function checkAggregate(index: CatalogIndex, aggregate: string, messages: CheckM
   for (const id of ids) printRule(index.byId[id]);
 }
 
+/**
+ * The lines `br:check <id>` / `hr:check <id>` print for one rule. A tombstone
+ * has no aggregates, paths or severity, so it prints where its history lives.
+ */
+export function ruleViewLines(rule: IndexedRule): string[] {
+  const head = [`${rule.id} — ${rule.title}\n`, `  state:      ${rule.state}`];
+  if (rule.tombstone) {
+    const { derogatedOn, change, successors } = rule.tombstone;
+    return [
+      ...head,
+      `  Derogada:   ${derogatedOn}`,
+      `  Cambio:     ${change}`,
+      `  Sucesoras:  ${successors.join(', ') || '—'}`,
+      `  File: ${rule.filePath}`,
+    ];
+  }
+  return [
+    ...head,
+    `  severity:   ${rule.severity}`,
+    `  BCs:        ${rule.bounded_contexts.join(', ')}`,
+    `  Aggregates: ${rule.aggregates.join(', ')}`,
+    `  Paths:`,
+    ...rule.paths.map((path) => `    - ${path}`),
+    `  Last updated: ${rule.last_updated}`,
+    `  File: ${rule.filePath}`,
+  ];
+}
+
 function checkRule(index: CatalogIndex, ruleId: string): void {
   const rule = index.byId[ruleId];
   if (!rule) {
     console.error(`✗ Regla no encontrada: ${ruleId}`);
     process.exit(1);
   }
-  console.log(`${rule.id} — ${rule.title}\n`);
-  console.log(`  state:      ${rule.state}`);
-  console.log(`  severity:   ${rule.severity}`);
-  console.log(`  BCs:        ${rule.bounded_contexts.join(', ')}`);
-  console.log(`  Aggregates: ${rule.aggregates.join(', ')}`);
-  console.log(`  Paths:`);
-  for (const path of rule.paths) console.log(`    - ${path}`);
-  console.log(`  Last updated: ${rule.last_updated}`);
-  console.log(`  File: ${rule.filePath}`);
+  for (const line of ruleViewLines(rule)) console.log(line);
 }
 
 function checkPaths(index: CatalogIndex, paths: string[], messages: CheckMessages): void {

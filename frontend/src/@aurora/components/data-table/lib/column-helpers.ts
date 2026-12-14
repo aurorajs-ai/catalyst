@@ -49,8 +49,10 @@ export function resolveLabel(label: string | (() => string)): string {
  */
 export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTableColumnDef<T>[] {
   return columns.map((col) => {
-    if (col.header || !col.sortable || !col.label) return col;
+    if (col.header || !col.label) return col;
     const labelFn = typeof col.label === 'function' ? col.label : () => col.label as string;
+    // Without a header TanStack renders the column id, so a non-sortable column gets its label as text.
+    if (!col.sortable) return Object.assign({}, col, { header: () => labelFn() });
     return Object.assign({}, col, {
       header: () =>
         flexRenderComponent(SortButton, {

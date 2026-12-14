@@ -415,6 +415,11 @@ La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo p
 lo siguen gobernando HR-BRIDGES-001 (cross-BC SOLO vía un port en `@bridges/`) y HR-MODULES-001.
 Usar la forma barrel NUNCA autoriza un import cross-BC que esas reglas prohíben.
 
+Tampoco garantiza la ausencia de ciclos: dos imports con forma válida pueden cerrar un ciclo de
+imports en ejecución (NG0919 en el frontend). La forma la revisa `pnpm hr:lint-barrels`; los ciclos
+del frontend, `pnpm --filter aurora-front cycles`, que el `pre-commit` ejecuta y que bloquea el
+commit. Cuando un barrel raíz cierra un ciclo, la salida es el sub-barrel acotado (caso 2).
+
 ### Casos exhaustivos
 
 | #   | Situación                                                                                                            | ¿Permitido? | Acción correcta                                                                            |

@@ -43,7 +43,7 @@ const MONOREPO_ONLY_SCRIPTS = [
   // monorepo-script-paths.test.mjs, which is what actually caught these. The `hr:*` scripts and
   // `test:catalog` are NOT monorepo-only any more: their subtrees ship, and
   // monorepo-mirror-artifacts.test.mjs asserts they survive.
-  'dev:wt',
+  'test:dev-ports',
   'release',
   'test:bump-version',
   'test:contracts',
@@ -128,24 +128,24 @@ describe('the package.json the packager emits into the CLI template', () => {
 
     assert.ok(packageJson.scripts['back:dev'], 'the backend dev script must survive');
     assert.ok(packageJson.scripts['front:dev'], 'the frontend dev script must survive');
-    assert.match(packageJson.scripts.dev, /back:dev/);
-    assert.match(packageJson.scripts.dev, /front:dev/);
   });
 
-  it('compiles the manual before dev starts, so the backend never boots on a stale index', async () => {
+  it('emits dev and dev:wt exactly as the root declares them, so a worktree gets its own ports', async () => {
+    // `dev` links the worktree's gitignored artifacts, compiles the manual (the backend reads the
+    // compiled index only at boot) and starts `scripts/dev.ts`, which derives the port pair.
     const { packageJson } = await emitTemplate();
+    const rootPackageJson = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
 
-    assert.match(packageJson.scripts.dev, /^pnpm manual:compile && /);
-  });
-
-  it('strips the worktree link step from dev, which runs it only in this repository', async () => {
-    // The scaffolded `dev` is reassigned without this repository's per-worktree machinery; in a
-    // scaffolded app `scripts/worktree-link.sh` runs from the Worktree Gate and the dispatcher,
-    // never from `dev`. Driven in isolation here, so the break shows up without regenerating the
-    // committed mirror first.
-    const { packageJson } = await emitTemplate();
-
-    assert.doesNotMatch(packageJson.scripts.dev, /worktree-link/);
+    assert.equal(packageJson.scripts.dev, rootPackageJson.scripts.dev);
+    assert.match(packageJson.scripts.dev, /worktree-link\.sh/);
+    assert.match(packageJson.scripts.dev, /manual:compile/);
+    assert.match(packageJson.scripts.dev, /tsx scripts\/dev\.ts/);
+    assert.equal(packageJson.scripts['dev:wt'], rootPackageJson.scripts['dev:wt']);
+    assert.doesNotMatch(
+      packageJson.scripts.dev,
+      /core:dev/,
+      'the core pane is decided inside dev.ts from the presence of the script, never in `dev`',
+    );
   });
 
   it('keeps the harness scripts, whose subtrees now ship', async () => {

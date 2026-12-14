@@ -25,9 +25,9 @@ import {
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
-import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
+import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../../purchase-invoice-header/data-access';
 import { getSupplierDocumentStandaloneColumns } from '../supplier-document.columns';
 import { SUPPLIER_DOCUMENT_DETAIL_CONFIG } from './supplier-document.detail-config';
 import { SUPPLIER_DOCUMENT_LIST_CONFIG } from './supplier-document.list-config';
@@ -84,7 +84,7 @@ export const supplierDocumentNewResolver: ResolveFn<{
   const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    { query: { order: buildSortOrder([]), relations: { tenant: true } } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
   const legalEntityOptions$ = queryGet(
     LEGAL_ENTITY_LIST_CONFIG.queryGet,
@@ -120,7 +120,7 @@ export const supplierDocumentDetailResolver: ResolveFn<
   const businessPartnerOptions$ = queryGet(
     BUSINESS_PARTNER_LIST_CONFIG.queryGet,
     BUSINESS_PARTNER_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    { query: { order: buildSortOrder([]), relations: { tenant: true } } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalBusinessPartner[]));
   const legalEntityOptions$ = queryGet(
     LEGAL_ENTITY_LIST_CONFIG.queryGet,

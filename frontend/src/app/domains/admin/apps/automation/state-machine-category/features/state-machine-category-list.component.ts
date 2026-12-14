@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -39,7 +40,7 @@ import {
   type AutomationStateMachineMachine,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine';
+import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine/data-access';
 import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_CATEGORY_LIST_CONFIG } from '../data-access/state-machine-category.list-config';
 import { getStateMachineCategoryStandaloneColumns } from '../state-machine-category.columns';
@@ -51,6 +52,7 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -79,11 +81,20 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -93,6 +104,7 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -108,7 +120,7 @@ import { StateMachineCategoryListActionsCell } from './state-machine-category-li
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('automation.state-machine-category.NoStateMachineCategoriesFound')"
         data-tour="automation.state-machine-category.table"
       />

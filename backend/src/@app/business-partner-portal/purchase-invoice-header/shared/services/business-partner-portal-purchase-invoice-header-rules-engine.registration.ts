@@ -6,17 +6,20 @@
  *   by the fields service), the T-136 condition "the supplier belongs to the legal entity of the
  *   invoice", and the fields that follow the extraction field dictionary (custom values and
  *   discrepancies, built by the dictionary-fields service). Every value is read from PERSISTED
- *   state through the run's options: the engine never refreshes the item, so a rule sees what an
- *   earlier action wrote only this way. There is no `STATE` field: the table runs only in
- *   `PROCESSING`.
+ *   state through the run's options: the engine never refreshes the item, and within one step every
+ *   fact is frozen, so this is what a LATER step (this table runs after the identification one)
+ *   sees. There is no `STATE` field: the table runs only after the `PROCESSING` claim.
  * - Actions: `DELETE`, `APPROVE`, `HOLD`, `REVIEW` and `FORWARD_PDF`. No `stateMachines` binding is
  *   declared, so the engine offers no free `MOVE_TO_STATE` that could skip the flow: each action
  *   moves the invoice itself through the edges out of `PROCESSING`. `APPROVE` moves to `APPROVED`
- *   and fails from any other state; `HOLD` sets `HELD` and moves to `BLOCKED`, its `days` parameter
- *   configured per rule; `REVIEW` sets `RULE_REVIEW` and moves to `IN_REVIEW`; `FORWARD_PDF` only
- *   reports its `recipients` and its optional `subject` and `body`.
+ *   and is excluded by a `HOLD` or a `REVIEW` collected in the same step, whatever their outcome;
+ *   it keeps no state guard because the table runs only after the `PROCESSING` claim (design
+ *   Decision 5). `HOLD` sets `HELD` and moves to `BLOCKED`, its `days` parameter configured per
+ *   rule; `REVIEW` sets `RULE_REVIEW` and moves to `IN_REVIEW`; `FORWARD_PDF` only reports its
+ *   `recipients` and its optional `subject` and `body`.
  * - `ASSOCIATE_TO_SUPPLIER` is NOT here: it belongs to the supplier-identification table, which
- *   `PROCESSING` evaluates BEFORE this one, so these rules already see the supplier it chose.
+ *   `PROCESSING` evaluates BEFORE this one, in its own step, so these rules see the supplier it
+ *   chose.
  *
  * Every action writes through the `options` of its savepoint and sends nothing, and enqueues
  * nothing: the notice a state entry implies, the deferred release of a hold and the forwarded PDF
@@ -98,6 +101,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     private readonly dictionaryFields: BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineDictionaryFieldsService,
   ) {}
 
+  /** @rule BR-BPP-PURCHASE-INVOICE-HEADER-087 */
   async onApplicationBootstrap(): Promise<void> {
     // Read once, here: the registration cannot be repeated in the process.
     const definitions: DictionaryDefinitions = {
@@ -114,8 +118,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-054
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-088
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
    */
   private declaration(
     definitions: DictionaryDefinitions,
@@ -146,19 +150,10 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
         {
           code: ACTION.APPROVE,
           label: 'Approve',
-          execute: async ({ item, options }) => {
-            const { state } = await this.fieldsService.persisted(item.id, options);
-
-            // The machine alone would allow BLOCKED -> APPROVED: only PROCESSING approves, so an
-            // APPROVE after a HOLD or a REVIEW of the same evaluation fails and undoes nothing.
-            if (state?.code !== STATE.PROCESSING) {
-              throw new Error(
-                `APPROVE moves an invoice only from ${STATE.PROCESSING}: invoice ${item.id} is in ${state?.code}`,
-              );
-            }
-
-            return await this.moveFromProcessing(item.id, STATE.APPROVED, options);
-          },
+          // The seeded machine has BLOCKED -> APPROVED (hold expiry), so the machine alone would not
+          // stop an APPROVE after a HOLD or a REVIEW: the exclusion does, in the same step.
+          excludes: [ACTION.HOLD, ACTION.REVIEW],
+          execute: ({ item, options }) => this.moveFromProcessing(item.id, STATE.APPROVED, options),
         },
         {
           code: ACTION.HOLD,
@@ -221,7 +216,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
     ];
   }
 
-  /** The T-136 condition, fed with the persisted ids so it too sees what an earlier action wrote. */
+  /** The T-136 condition, fed with the persisted ids so it too reads persisted state, like every field. */
   private supplierAssignedToLegalEntity(): AutomationRulesEngineFieldDeclaration<Item> {
     const condition = this.supplierLegalEntityCondition.field();
 
@@ -240,11 +235,12 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
   /**
    * Moves the invoice through an automatic edge from its PERSISTED state and writes the new state,
-   * with the issue the action sets, in the savepoint of the action. The machine rejects an edge the
-   * invoice cannot take (an action after another one already moved it), and the failure rolls back
-   * only this action.
+   * with the issue the action sets, in the savepoint of the action. The business table runs only
+   * after the `PROCESSING` claim, so every action starts from `PROCESSING` unless an action applied
+   * before it already moved the invoice; the machine rejects an edge the invoice cannot take, and
+   * the failure rolls back only this action.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-049
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-088
    */
   private async moveFromProcessing(
     invoiceId: string,

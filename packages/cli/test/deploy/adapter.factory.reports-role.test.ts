@@ -38,7 +38,7 @@ function io(content: string, calls: string[] = []): CoolifyInputsIo {
     },
     env: {},
     generateDeployKey: (identity) => deployKeyFromSeed(Buffer.alloc(32, 1), identity),
-    readOauth: () => ({ generated: false, privateKey: 'k', publicKey: 'p' }),
+    readOauth: () => ({ privateKey: 'k', publicKey: 'p' }),
     resolveKeyFile: () => '/k',
   };
 }

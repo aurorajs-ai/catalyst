@@ -1,0 +1,138 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/iam/dialog-m-2-m.module.yaml
+ */
+import { PERMISSION_LIST_CONFIG } from '../../permission/data-access';
+import { ROLE_LIST_CONFIG } from '../../role/data-access';
+import { TAG_LIST_CONFIG } from '../../tag/data-access';
+import { TENANT_LIST_CONFIG } from '../../tenant/data-access';
+import { getDialogM2MStandaloneColumns } from '../dialog-m-2-m.columns';
+import { DIALOG_M2M_DETAIL_CONFIG } from './dialog-m-2-m.detail-config';
+import { DIALOG_M2M_LIST_CONFIG } from './dialog-m-2-m.list-config';
+import { type ResolveFn } from '@angular/router';
+import { buildFilterWhere, buildSearchWhere, buildSortOrder, buildWorkingStateMetadata, DEFAULT_PAGE_SIZE, getRelationsNode, getSearchableColumnIds, queryFindById, queryGet, queryPaginate, resolveListWorkingState, type DataTableData, type ResolvedWorkingState } from '@aurora';
+import { type IamDialogM2m, type IamPermission, type IamRole, type IamTag, type IamTenant } from '@src/src/app/aurora.types';
+import { forkJoin, map, of } from 'rxjs';
+export const dialogM2MListResolver: ResolveFn<{
+  pagination: DataTableData<IamDialogM2m> | undefined;
+  workingState: ResolvedWorkingState;
+  tenantOptions: IamTenant[];
+  tagOptions: IamTag[];
+  permissionOptions: IamPermission[];
+  roleOptions: IamRole[];
+}> = (route) => {
+  const { queryPagination, paginationKey } = DIALOG_M2M_LIST_CONFIG;
+  const columns = getDialogM2MStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'iam.dialogM2M.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where = searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const relations = getRelationsNode(columns);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+    relations,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<IamDialogM2m>(queryPagination, paginationKey, {
+        query,
+        constraint: where
+          ? { where, relations: { tags: true, permissions: true, roles: true } }
+          : { relations: { tags: true, permissions: true, roles: true } },
+      });
+  const tenantOptions$ = queryGet(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTenant[]));
+  const tagOptions$ = queryGet(
+    TAG_LIST_CONFIG.queryGet,
+    TAG_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTag[]));
+  const permissionOptions$ = queryPaginate<IamPermission>(
+    PERMISSION_LIST_CONFIG.queryPagination,
+    PERMISSION_LIST_CONFIG.paginationKey,
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+  ).pipe(map((d) => d.rows));
+  const roleOptions$ = queryGet(
+    ROLE_LIST_CONFIG.queryGet,
+    ROLE_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamRole[]));
+  return forkJoin({ pagination: pagination$, workingState: of(workingState), tenantOptions: tenantOptions$, tagOptions: tagOptions$, permissionOptions: permissionOptions$, roleOptions: roleOptions$ });
+};
+
+export const dialogM2MNewResolver: ResolveFn<{
+  tenantOptions: IamTenant[];
+  tagOptions: IamTag[];
+  permissionOptions: IamPermission[];
+  roleOptions: IamRole[];
+}> = () => {
+  const tenantOptions$ = queryGet(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTenant[]));
+  const tagOptions$ = queryGet(
+    TAG_LIST_CONFIG.queryGet,
+    TAG_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTag[]));
+  const permissionOptions$ = queryPaginate<IamPermission>(
+    PERMISSION_LIST_CONFIG.queryPagination,
+    PERMISSION_LIST_CONFIG.paginationKey,
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+  ).pipe(map((d) => d.rows));
+  const roleOptions$ = queryGet(
+    ROLE_LIST_CONFIG.queryGet,
+    ROLE_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamRole[]));
+  return forkJoin({ tenantOptions: tenantOptions$, tagOptions: tagOptions$, permissionOptions: permissionOptions$, roleOptions: roleOptions$ });
+};
+
+export const dialogM2MDetailResolver: ResolveFn<{
+  item: IamDialogM2m | null;
+  tenantOptions: IamTenant[];
+  tagOptions: IamTag[];
+  permissionOptions: IamPermission[];
+  roleOptions: IamRole[];
+} | null> = (route) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+  const { queryObject, objectKey } = DIALOG_M2M_DETAIL_CONFIG;
+  const item$ = queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { tags: true, permissions: true, roles: true } },
+  }).pipe(map((item) => (item ?? null) as IamDialogM2m | null));
+  const tenantOptions$ = queryGet(
+    TENANT_LIST_CONFIG.queryGet,
+    TENANT_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTenant[]));
+  const tagOptions$ = queryGet(
+    TAG_LIST_CONFIG.queryGet,
+    TAG_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamTag[]));
+  const permissionOptions$ = queryPaginate<IamPermission>(
+    PERMISSION_LIST_CONFIG.queryPagination,
+    PERMISSION_LIST_CONFIG.paginationKey,
+    { query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order: buildSortOrder([]) } },
+  ).pipe(map((d) => d.rows));
+  const roleOptions$ = queryGet(
+    ROLE_LIST_CONFIG.queryGet,
+    ROLE_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as IamRole[]));
+  return forkJoin({ item: item$, tenantOptions: tenantOptions$, tagOptions: tagOptions$, permissionOptions: permissionOptions$, roleOptions: roleOptions$ });
+};

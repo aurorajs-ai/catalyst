@@ -8,7 +8,7 @@ export class ToolsTableViewDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent saves converge on one row.',
+      'Unique identifier of the view. UUID v4 format, generated automatically on creation. The default view of an account and table is the exception: its id is derived deterministically from both, so concurrent writes converge on one row.',
   })
   id: string;
 
@@ -57,7 +57,7 @@ export class ToolsTableViewDto {
   @ApiProperty({
     type: Boolean,
     description:
-      'Whether the view is the automatic personal view of the owner for the tableId, saved by the column toggle with the column layout only. Never writable through create or update; only the save-default-columns operation sets it.',
+      'Whether the view is the automatic personal view of the owner for the tableId, holding only the pointer to the active view of the account. Never writable through create or update; only the set-active operation sets it.',
   })
   isDefault: boolean;
 
@@ -67,6 +67,13 @@ export class ToolsTableViewDto {
       "The view's working state in the URL form of the list: `filter` (the base64url filter tree, at most 2000 characters), `sort` (`col` or `-col`, at most 255 characters) and `columns` (visibility, order and pinning of the column toggle). Never search, page or page size: a state with any other key is rejected. Frozen record, not auto-synced with the list: the server does not know the list's columns, so the frontend passes a saved filter and sort through the working-state parser before using them.",
   })
   state: any;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Only meaningful on the default view: the id of the view the account last chose for this tableId, so a new session starts from it. A plain id with no relationship on purpose: a view can stop being visible without being deleted (unshared, moved), so the client resolves the pointer against the visible views and falls back to the default view; a foreign key would cover only one of those cases. Null means «Vista predeterminada».',
+  })
+  activeViewId?: string;
 
   @ApiProperty({
     type: String,

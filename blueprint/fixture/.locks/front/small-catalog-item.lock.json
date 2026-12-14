@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/es.json"
+    },
+    {
+      "integrity": "sha1:c6e11402728d1d67f0bd2d28be0d58de65e6ec15",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:fe25287fe6853332f0175099c47f0fcf5b06ce69",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/small-catalog-item.columns.ts"
+    },
+    {
+      "integrity": "sha1:80429ab0fbbad5fe21db230cca7dc9dfa8d26f02",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/data-access/small-catalog-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:b5cb9d60c8325351a829af8a1f7f144b9db5f631",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/data-access/small-catalog-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:4f841cc7dadfb9bb4c8053d93bd1d9ad25df32ad",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/data-access/small-catalog-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:fb3e019b8664a00afbaa5ca335b188283c683340",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/data-access/small-catalog-item.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:9d3da3f6461a50cfdb5d2e5cb6c846bae263f742",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:bbad4722cac076f7dd193b313c94756810421119",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:554084ca4cc43342c0e2c49f326fc2f713ae797b",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-form.component.ts"
+    },
+    {
+      "integrity": "sha1:c6c55af81e294755634e90ad7db3465d9a4659e5",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:a7f55446f4d79698ea6678a5ac93738b804b7e2a",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-list.component.ts"
+    },
+    {
+      "integrity": "sha1:b3582a0a9c71350bb4519a8b2c1a258902f68a69",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e8729b71e0e630447560d207b20a0fb28b79fb29",
+      "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/index.ts"
+    },
+    {
+      "integrity": "sha1:b325720d5512c10bdb6185a4fd3b4b62332e7328",
+      "path": "frontend/src/app/domains/admin/apps/fixture/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

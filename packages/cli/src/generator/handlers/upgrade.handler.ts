@@ -14,6 +14,7 @@ import {
   lockedPackageNames,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
+  type ProjectLockfile,
 } from '../domain/project-lockfile.js';
 import {
   currentHead,
@@ -192,6 +193,8 @@ export interface RenderAndMergeOptions {
   manifests: PackageManifest[];
   /** Template root of each package fetched from its repository, by name; the rest read `templatesDir`. */
   packageRoots?: ReadonlyMap<string, string>;
+  /** The pipeline set the lockfile declares (`<ci>/<hosting>`); the rendering holds its files, and none when absent. */
+  pipeline?: string;
   /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
   postMergeSteps?: PostMergeSteps;
   projectDir: string;
@@ -212,7 +215,7 @@ export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeRe
   const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    renderProject(templatesDir, renderedDir, cliVersion, projectFolderName(projectDir), manifests, locked, options.packageRoots);
+    renderProject(templatesDir, renderedDir, cliVersion, projectFolderName(projectDir), manifests, locked, options.packageRoots, options.pipeline);
 
     const beforeHead = currentHead(projectDir);
     const beforeScaffoldTip = scaffoldTip(projectDir);
@@ -260,8 +263,26 @@ export interface UpgradeProjectOptions {
   templatesDir: string;
 }
 
+/** Fails, before any write, when the lockfile locks a package that no manifest of the running CLI (or fetched source) carries. */
+export function assertLockedPackagesShipped(
+  lockfile: ProjectLockfile,
+  catalog: PackageManifest[],
+  cliVersion: string,
+): void {
+  const unshipped = lockedPackageNames(lockfile).filter(
+    (name) => !catalog.some((manifest) => manifest.name === name),
+  );
+
+  if (unshipped.length > 0) {
+    throw new Error(
+      `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
+    );
+  }
+}
+
 /**
- * `catalyst upgrade`: renders the scaffold plus every package the lockfile lists, with the running
+ * `catalyst upgrade`: renders the scaffold, the pipeline set the lockfile declares (none when it
+ * declares none) plus every package the lockfile lists, with the running
  * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
  * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent.
  * A project without the lockfile, without `aurora/scaffold`, with uncommitted changes to tracked
@@ -287,15 +308,8 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
     const set = loadPackageSet(templatesDir, [...fetched.rootByName.values()]);
     const catalog = set.map((entry) => entry.manifest);
     const lockedNames = lockedPackageNames(lockfile);
-    const unshipped = lockedNames.filter(
-      (name) => !catalog.some((manifest) => manifest.name === name),
-    );
 
-    if (unshipped.length > 0) {
-      throw new Error(
-        `${PROJECT_LOCKFILE_FILE} locks ${unshipped.map((name) => `"${name}"`).join(', ')}, which catalyst-cli ${cliVersion} no longer ships: nothing was changed. See "Install a framework solution from its repository" in the catalyst-cli README for a framework solution, or "Leave a package the CLI no longer ships" for a package the project takes over.`,
-      );
-    }
+    assertLockedPackagesShipped(lockfile, catalog, cliVersion);
 
     const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
 
@@ -307,6 +321,7 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
       log: options.log,
       manifests,
       packageRoots: fetched.rootByName,
+      pipeline: lockfile.pipeline,
       postMergeSteps: options.postMergeSteps,
       projectDir,
       templatesDir,

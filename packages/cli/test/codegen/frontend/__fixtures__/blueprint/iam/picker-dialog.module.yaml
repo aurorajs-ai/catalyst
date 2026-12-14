@@ -1,0 +1,59 @@
+boundedContextName: iam
+moduleName: picker-dialog
+moduleNames: picker-dialogs
+aggregateName: IamPickerDialog
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+excludedOperations:
+  - upsert
+front:
+  displayField: name
+  embedSupport: true
+  detailMode: dialog
+# Server-paginated grid-select-element picker in a detailMode dialog consumer that supports embed:
+# `permissionId` is the FIRST many-to-one, so it is the embed parent FK (the form-embed declares no
+# input for it); `roleId` is the relation the embed form renders. `tenantId` is a sync
+# search-select next to them, to prove the option loaders stay for the widgets that keep them.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: grid-select-element
+  - name: roleId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamRole
+      avoidConstraint: false
+      field: role
+      modulePath: iam/role
+    widget:
+      type: grid-select-element
+  - name: tenantId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamTenant
+      avoidConstraint: false
+      field: tenant
+      modulePath: iam/tenant
+    widget:
+      type: search-select

@@ -185,6 +185,11 @@ declare module '@angular/core' {
   }
   export declare function output<T = void>(): OutputEmitterRef<T>;
   export declare function viewChild<T>(locator: abstract new (...args: any[]) => T): Signal<T | undefined>;
+  export declare class Injector {}
+  export declare function runInInjectionContext<T>(injector: Injector, fn: () => T): T;
+  export interface OnInit {
+    ngOnInit(): void;
+  }
 }
 `;
 
@@ -249,6 +254,7 @@ declare module 'rxjs' {
     sources: T,
   ): Observable<{ [K in keyof T]: T[K] extends Observable<infer U> ? U : never }>;
   export declare function map<T, R>(fn: (value: T, index: number) => R): (source: Observable<T>) => Observable<R>;
+  export declare function switchMap<T, R>(fn: (value: T, index: number) => Observable<R>): (source: Observable<T>) => Observable<R>;
   export declare function firstValueFrom<T>(source: Observable<T>): Promise<T>;
   export declare function lastValueFrom<T>(source: Observable<T>): Promise<T>;
 }
@@ -357,6 +363,7 @@ declare module '@tanstack/angular-table' {
     row: { original: TData };
   }
   export declare function injectFlexRenderContext<T>(): T;
+  export declare function flexRenderComponent(component: unknown, options?: unknown): unknown;
 }
 `;
 
@@ -396,6 +403,10 @@ declare module '@ng-icons/core' {
 declare module '@ng-icons/lucide' {
   export declare const lucideLanguages: unknown;
   export declare const lucideCircleHelp: unknown;
+  export declare const lucidePlus: unknown;
+}
+declare module '@spartan-ng/helm/dialog' {
+  export declare const HlmDialogImports: unknown[];
 }
 declare module '@spartan-ng/helm/tooltip' {
   export declare const HlmTooltipImports: unknown[];
@@ -494,7 +505,9 @@ declare module '@aurora' {
     // the i18n detail shell is the only consumer of shell.list today).
     list: {
       deleteById(id: string, headers?: Record<string, string>): Observable<unknown>;
+      paginate(input: unknown): Observable<DataTableData<T>>;
     };
+    fetchForEdit: (id: string, variables?: unknown) => Promise<T | null>;
     initial: () => T | null;
     setInitial: (value: T | null) => void;
     /* headers? mirrors the real consumer signature (point 3a of the i18n
@@ -580,12 +593,40 @@ declare module '@aurora' {
     key: TKey,
     variables?: FetchVariables,
   ): Observable<TData[TKey]>;
-  export declare function getRelationsNode(columns: unknown): unknown;
+  export declare function getRelationsNode(columns: unknown): Record<string, unknown> | undefined;
 
   export interface DataTableData<T> {
+    count: number;
     rows: T[];
     total: number;
   }
+  export interface ServerTableState {
+    readonly sorting: unknown[];
+    readonly pagination: { pageIndex: number; pageSize: number };
+    readonly filter: unknown;
+    readonly search: string;
+  }
+  export declare function expandDisplayFieldTemplate(template: string, item: Record<string, unknown>): string;
+  export interface PaginatedDataTable<T> {
+    data: Signal<DataTableData<T>>;
+    loading: Signal<boolean>;
+    sort: { set(value: unknown[]): void };
+    pagination: { set(value: { pageIndex: number; pageSize: number }): void };
+    search: { set(value: string): void };
+    refetch(): Promise<void>;
+    seed(data: DataTableData<T>): void;
+  }
+  export declare function usePaginatedDataTable<T>(config: {
+    defaultPageSize?: number;
+    [key: string]: unknown;
+    paginate: (input: unknown) => Observable<DataTableData<T>>;
+    columns: DataTableColumnDef<T>[];
+    searchableColumnIds: string[];
+    relations?: () => unknown;
+  }): PaginatedDataTable<T>;
+  export declare function useGraphqlList<T>(config: unknown): {
+    paginate(input: unknown): Observable<DataTableData<T>>;
+  };
   export interface CellContext<T> {
     getValue<V = unknown>(): V;
   }
@@ -597,7 +638,7 @@ declare module '@aurora' {
     minSize?: number;
     relation?: { association: string };
     label?: () => string;
-    header?: () => string;
+    header?: string | (() => unknown);
     sortable?: boolean;
     searchable?: boolean;
     filterable?: boolean;
@@ -615,10 +656,27 @@ declare module '@aurora' {
   // that render a search-select family widget (cosmetic @Component.imports
   // entries; never type-referenced in the class body).
   export declare class SearchSelect {}
+  export declare class Select {}
   export declare class MultipleSearchSelect {}
   export declare class AsyncSearchSelect {}
   export declare class AsyncMultipleSearchSelect {}
   export declare class GridSelectElement {}
+  // List component chrome: cosmetic \`@Component.imports\` entries and the working-state helpers.
+  export declare class ColumnToggle {}
+  export declare class DataTable {}
+  export declare class DataTableViews {}
+  export declare class HeadSelection {}
+  export declare class RowSelection {}
+  export declare class TableExport {}
+  export declare class TableFilters {}
+  export declare class TablePagination {}
+  export declare class TableSearch {}
+  export declare function getExportableColumns(columns: unknown): unknown[];
+  export declare function getFilterableColumns(columns: unknown): unknown[];
+  export declare function getToggleableColumns(columns: unknown): unknown[];
+  export declare function listContainerClass(mode: string): string;
+  export declare function useRelationFilterSource<T>(config: unknown): unknown;
+  export declare function useUrlWorkingState(config: unknown): unknown;
   export declare class ToOptionsPipe {
     transform(...args: unknown[]): unknown;
   }

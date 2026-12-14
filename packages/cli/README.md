@@ -12,6 +12,7 @@ A new CLI generated with oclif
 * [Commands](#commands)
 * [Command Topics](#command-topics)
 * [Adopt an installed project](#adopt-an-installed-project)
+* [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
 * [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
 * [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
@@ -44,7 +45,7 @@ $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
 running command...
 $ catalyst (--version)
-@aurorajs.dev/catalyst-cli/5.2.1 darwin-arm64 node-v26.13.0
+@aurorajs.dev/catalyst-cli/6.2.0 darwin-arm64 node-v26.13.0
 $ catalyst --help [COMMAND]
 USAGE
   $ catalyst COMMAND
@@ -68,7 +69,7 @@ USAGE
 * [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
-* [`catalyst pipeline`](docs/pipeline.md) - Generate a deploy workflow and its supporting files from templates (interactive).
+* [`catalyst pipeline`](docs/pipeline.md) - Install a deploy workflow and its supporting files through the "aurora/scaffold" branch (interactive).
 * [`catalyst plugins`](docs/plugins.md) - List installed plugins.
 * [`catalyst provision`](docs/provision.md) - Provision Aurora project infrastructure (DNS + Hosting + CI/CD)
 * [`catalyst sheets`](docs/sheets.md) - Bidirectional sync between Aurora YAML schemas and Google Sheets
@@ -166,6 +167,17 @@ Below, `V` is that version. Use the package names `catalyst add` accepted in `V`
 8. Resolve each conflict taking the generated side, and move the project's own registrations (modules, providers, routes, navigation) into `project.composition.ts` of each stack. Then `git add`, `git commit` and run the post-merge steps the command printed (on conflict it names them without running them), and commit the tracked output they change. The order of entries inside a generated file is not a registration: a reordering the project made there is lost. To discard the attempt: `git merge --abort`.
 9. Push both branches: `git push origin main aurora/scaffold`.
 10. Remove the scratch project: `rm -rf ../base`.
+
+# Adopt existing pipeline files
+
+A project that already holds the files of a pipeline set (`.github/workflows/deploy.yml`, the Dockerfiles) has no `pipeline` field in `aurora.lock.yaml`, so `catalyst upgrade` renders none of them and a template fix never reaches it. The CLI never infers the set from the files present: the lockfile declares it. Adopt it once:
+
+1. If the lockfile is behind, run `catalyst upgrade` first: `catalyst pipeline` refuses when the running CLI differs from `cliVersion`.
+2. Run `catalyst pipeline` and choose the set. It records `pipeline: github/coolify` in the lockfile, commits the set on `aurora/scaffold` and merges it. `aurora/scaffold` has no base for these files yet, so git merges them as two additions of the same path: a file identical to the set merges cleanly, a file that differs conflicts once.
+3. On conflicts the command exits non-zero and leaves the merge in progress. Resolve each file (keep the project's edits where they are intended), then `git add` and `git commit`. To discard the attempt: `git merge --abort`.
+4. Push both branches: `git push origin main aurora/scaffold`.
+
+From then on `catalyst upgrade` merges the set's changes three-way. To restore a file to the set's rendering: `git checkout aurora/scaffold -- <path>`.
 
 # Package kinds and solutions
 
@@ -408,7 +420,7 @@ The key the deploy step uses can only start a deployment (see "The deploy trigge
 
 ### The self-hosted runner
 
-With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, regenerate the workflow with `catalyst pipeline --force` if the project still has the earlier single-job-per-half workflow, which ignores `<ENV>_DEPLOY_RUNNER`.
+With `runner: true`, `provision` installs the official `actions/runner` release (a version the CLI pins and verifies by checksum) for the deploy identity `<project>.<env>`, registers it in `project.repo` with the name and label `<project>-<env>`, and runs it as a systemd service that starts at boot. It then sets the GitHub variable `<ENV>_DEPLOY_RUNNER` to `["self-hosted","<project>-<env>"]`. Switching `runner` off (or removing it) and running `provision` again stops the service, removes its account and directory from the server, deregisters it from GitHub and deletes the variable: the next deploy job runs on `ubuntu-latest` again. Environments outside the run are never touched. The runner updates itself from GitHub: the version the CLI pins is only the install version. After declaring or removing `runner`, run `catalyst upgrade` to receive the current workflow if the project declares the pipeline set in `aurora.lock.yaml` (an earlier single-job-per-half workflow ignores `<ENV>_DEPLOY_RUNNER`); a project that holds the files without declaring the set adopts it first, as in "Adopt existing pipeline files".
 
 Each half of the workflow is two jobs. The build job (checkout, install, tests, image build and push) always runs on a hosted runner. The deploy job holds only the SSH deploy step, takes no repository permission, and runs on the runners that `<ENV>_DEPLOY_RUNNER` names, or on `ubuntu-latest` when the variable is absent. The runner therefore runs no third-party code.
 
@@ -486,7 +498,7 @@ They are never written to `aurora.yaml`, a file or a log. `gh` must be authentic
 
 ## The encrypted file
 
-`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from, or generated into, `<back.dir>/oauth-{private,public}.key`), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-{private,public}.key`; when either file is missing and the backend application already holds `OAUTH_PRIVATE_KEY`, the run stops without writing a file or a variable, because a new pair would make every stored secret undecryptable, so run it from the checkout that holds the pair or copy the pair there; when the environment holds no key yet, the pair is generated into those files and uploaded), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 
@@ -564,9 +576,9 @@ In cases 1 and 2 write `https://<back.domain>` and `https://<front.domain>` in `
 catalyst new my-project && cd my-project && catalyst add identity   # once
 pnpm db:generate --name init   # the backend's first migration, which the add identity banner requires
 # declare aurora.yaml, create the age key and .sops.yaml, write backend/.env.prod
-catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow)
+catalyst pipeline          # GitHub is the only CI platform, so it asks only for the hosting platform: choose coolify (Dockerfiles + the workflow); the merge commits them
 (cd backend && catalyst env encrypt --env prod --config ../aurora.yaml)
-git add -A && git commit -m "ci: add the Coolify pipeline"
+git add -A && git commit -m "chore: encrypt the prod environment"
 git remote add origin git@github.com:my-org/my-project.git   # the repository declared in project.repo
 git push -u origin main
 export CATALYST_GHCR_TOKEN=ghp_...

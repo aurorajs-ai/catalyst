@@ -59,3 +59,25 @@ export function commitRepositoryTree(
 
   return `file://${directory}`;
 }
+
+/**
+ * A templates directory that links every entry of `templates` except `pipeline/`, which becomes a
+ * fixture holding `sets` (relative path under `pipeline/` -> content). Calling it again on the same
+ * `directory` with other content simulates a newer CLI whose set changed.
+ */
+export function templatesWithFixturePipeline(
+  templates: string,
+  directory: string,
+  sets: Record<string, string>,
+): string {
+  fs.rmSync(directory, { force: true, recursive: true });
+  fs.mkdirSync(directory, { recursive: true });
+
+  for (const entry of fs.readdirSync(templates)) {
+    if (entry !== 'pipeline') fs.symlinkSync(join(templates, entry), join(directory, entry));
+  }
+
+  writeTree(join(directory, 'pipeline'), sets);
+
+  return directory;
+}

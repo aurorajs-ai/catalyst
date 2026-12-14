@@ -182,57 +182,6 @@ El canje exige PKCE S256: `BASE64URL(SHA256(code_verifier))` debe igualar el `co
 
 ---
 
-## BR-OAUTH-AUTHCODE-005 — `/authorize`: validación de petición y redirect_uri sin open-redirect
-
-| Campo     | Valor                                                                          |
-| --------- | ------------------------------------------------------------------------------ |
-| Estado    | `derogated`                                                                       |
-| Severidad | `blocking`                                                                     |
-| Origen    | openspec/changes/archive/2026-06-08-add-oauth-authorization-code-flow/spec.md  |
-
-### Enunciado
-
-En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`; `state` debe ser no vacío; PKCE (`code_challenge` + `code_challenge_method=S256`) es obligatorio; y el `redirect_uri` presentado debe coincidir **exactamente** con el registrado en el `OAuthClient` (absoluto `http(s)`, sin fragmento `#`). Cliente desconocido o `redirect_uri` inválido se rechazan con **400 SIN redirigir** (defensa anti open-redirect: el error nunca se comunica vía el redirect cuando el propio redirect es el problema).
-
-### Casos exhaustivos
-
-| # | Condición en `/authorize`                               | Resultado                          |
-| - | ------------------------------------------------------- | ---------------------------------- |
-| 1 | petición válida + sesión presente                       | emite código + redirige con `?code=&state=` |
-| 2 | `response_type` != `code`                               | `BadRequestException` (400)        |
-| 3 | `state` vacío                                           | `BadRequestException` (400)        |
-| 4 | falta `code_challenge` o método != `S256`               | `InvalidRequestError` (400)        |
-| 5 | cliente desconocido                                     | `BadRequestException` (400), **sin redirect** |
-| 6 | `redirect_uri` no coincide con el registrado            | `BadRequestException` (400), **sin redirect** |
-| 7 | `redirect_uri` registrado relativo o con fragmento `#`  | `BadRequestException` (400), **sin redirect** |
-| 8 | petición válida pero sin sesión                         | 302 a `/auth/sign-in?continue=<authorizeUrl>` |
-
-### Implementa
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:46-50` — `response_type` debe ser `code`.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:53-55` — `state` no vacío.
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:58-63` — PKCE obligatorio (`code_challenge` presente + método `S256`).
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:71-96` — resuelve el cliente SIN secret y valida `redirect_uri` exacto, absoluto `http(s)` y sin fragmento; mismatch → `BadRequestException` sin redirect.
-
-### Tests
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when response_type is not "code"'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when state is empty'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (HTTP 400, not 401) when client is unknown — resolver throws InvalidRequestError'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when redirect_uri does not match client'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallenge is missing'`
-
-### Reglas relacionadas
-
-- **BR-OAUTH-AUTHCODE-003** — el binding de `redirect_uri` validado aquí se reconfirma en el canje.
-- **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
-
-### Derogación
-
-Derogada el 2026-10-02 a partir del cambio archivado `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-
----
-
 ## BR-OAUTH-AUTHCODE-006 — `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005)
 
 | Campo     | Valor                                                                                          |

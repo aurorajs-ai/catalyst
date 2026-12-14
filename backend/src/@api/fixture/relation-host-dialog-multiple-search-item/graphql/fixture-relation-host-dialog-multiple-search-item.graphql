@@ -1,0 +1,24 @@
+# @aurora-catalyst-generated
+# @source blueprint/fixture/relation-host-dialog-multiple-search-item.module.yaml
+
+type FixtureRelationHostDialogMultipleSearchItem {
+  relationHostDialogId: ID!
+  relationHostDialog: FixtureRelationHostDialog
+  multipleSearchItemId: ID!
+  multipleSearchItem: FixtureLargeCatalogItem
+}
+
+input FixtureCreateRelationHostDialogMultipleSearchItemInput {
+  relationHostDialogId: ID!
+  multipleSearchItemId: ID!
+}
+
+input FixtureUpdateRelationHostDialogMultipleSearchItemByIdInput {
+  relationHostDialogId: ID!
+  multipleSearchItemId: ID!
+}
+
+input FixtureUpdateRelationHostDialogMultipleSearchItemsInput {
+  relationHostDialogId: ID
+  multipleSearchItemId: ID
+}

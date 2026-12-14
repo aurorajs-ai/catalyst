@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/features/rules-engine-entity-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:88af52859ecef862db18bf8272c0bb24c3ee366a",
+      "integrity": "sha1:45590a2b86026fcbeafe5dba1de75b841c304d60",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-entity/features/rules-engine-entity-list.component.ts"
     },
     {

@@ -2,7 +2,17 @@
  * @aurora-catalyst-generated
  * @source blueprint/fixture/custom-field-child.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -11,6 +21,7 @@ import {
   CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -50,8 +61,8 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent';
 import { getCustomFieldParentStandaloneColumns } from '../../custom-field-parent/custom-field-parent.columns';
+import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent/data-access';
 import {
   getCustomFieldChildEmbedColumns,
   getCustomFieldChildStandaloneColumns,
@@ -69,6 +80,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -104,11 +116,22 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -132,6 +155,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -284,6 +308,7 @@ export default class CustomFieldChildListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -456,7 +481,6 @@ export default class CustomFieldChildListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]);
   readonly shell = useAggregateShell<FixtureCustomFieldChild>({
     listConfig: CUSTOM_FIELD_CHILD_LIST_CONFIG,
     detailConfig: CUSTOM_FIELD_CHILD_DETAIL_CONFIG,
@@ -510,6 +534,11 @@ export default class CustomFieldChildListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.CustomFieldChildren' }]),
+      );
     }
   }
 

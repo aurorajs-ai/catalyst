@@ -173,4 +173,13 @@ describe('PurchaseInvoiceHeaderTimeline trace status', () => {
   it('renders no status badge when the event has no status', () => {
     expect(statusBadgeOf(null)).toBeNull();
   });
+
+  it('paints an excluded action amber: it did not run, so it is not the red of a failure', () => {
+    const excluded = statusBadgeOf('excluded')?.querySelector('span')?.className ?? '';
+    const failed = statusBadgeOf('failed')?.querySelector('span')?.className ?? '';
+
+    expect(excluded).toContain('amber');
+    expect(excluded).not.toContain('red');
+    expect(failed).toContain('red');
+  });
 });

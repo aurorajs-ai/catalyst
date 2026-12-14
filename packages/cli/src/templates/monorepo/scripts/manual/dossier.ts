@@ -11,7 +11,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { parseProcesses, type CatalogProcess } from '../processes/catalog';
+import { parse as parseYaml } from 'yaml';
+import { parseProcesses, type CatalogProcess, type CatalogProcessStep } from '../processes/catalog';
 
 /** Pseudo-module for files and tasks that belong to the bounded context but to no module. */
 const BC_MODULE = '_bc';
@@ -45,7 +46,16 @@ export interface Dossier {
   tasks: Record<string, DossierTask[]>;
   prds: DossierPrd[];
   rules: Record<string, DossierRule[]>;
-  processes: CatalogProcess[];
+  processes: DossierProcess[];
+}
+
+/** A process step with the screen route of its guided action; null when the bounded context does not declare the action. */
+export interface DossierProcessStep extends CatalogProcessStep {
+  route: string | null;
+}
+
+export interface DossierProcess extends Omit<CatalogProcess, 'steps'> {
+  steps: DossierProcessStep[];
 }
 
 export interface BuildDossierOptions {
@@ -172,9 +182,29 @@ const readRules = (repoRoot: string, bc: string): ParsedRule[] => {
     .flatMap((name) => parseRules(name.slice(0, -3), readFileSync(join(absolute, name), 'utf8')));
 };
 
-const readProcesses = (repoRoot: string, bc: string): CatalogProcess[] => {
+/** Route of every guided action declared in `blueprint/<bc>/actions.yaml`, by action id. */
+const readActionRoutes = (repoRoot: string, bc: string): Map<string, string> => {
+  const absolute = join(repoRoot, `blueprint/${bc}/actions.yaml`);
+  const routes = new Map<string, string>();
+  if (!existsSync(absolute)) return routes;
+  const document: unknown = parseYaml(readFileSync(absolute, 'utf8'));
+  if (!Array.isArray(document)) return routes;
+  for (const action of document as unknown[]) {
+    if (typeof action !== 'object' || action === null) continue;
+    const { id, route } = action as Record<string, unknown>;
+    if (typeof id === 'string' && typeof route === 'string') routes.set(id, route);
+  }
+  return routes;
+};
+
+const readProcesses = (repoRoot: string, bc: string): DossierProcess[] => {
   const absolute = join(repoRoot, `blueprint/${bc}/processes.yaml`);
-  return existsSync(absolute) ? parseProcesses(readFileSync(absolute, 'utf8')) : [];
+  if (!existsSync(absolute)) return [];
+  const routes = readActionRoutes(repoRoot, bc);
+  return parseProcesses(readFileSync(absolute, 'utf8')).map((process) => ({
+    ...process,
+    steps: process.steps.map((step) => ({ ...step, route: routes.get(step.action) ?? null })),
+  }));
 };
 
 const buildPrds = (tasks: TaskRecord[]): DossierPrd[] => {

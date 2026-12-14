@@ -17,6 +17,7 @@ import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
 
@@ -93,17 +94,18 @@ const COLUMNS_EXCLUDED = schemaOf({
   excludedFiles: ['src/app/domains/admin/apps/iam/tag/tag.columns.ts'],
 });
 
-/* The list resolves each FK target from the blueprint on disk, so it renders from the fixtures. */
-const renderList = (schema: ModuleDefinitionSchema): string => {
+/* The list and the resolvers resolve each relation target from the blueprint on disk, so they render from the fixtures. */
+const renderFromFixtures = (template: string, schema: ModuleDefinitionSchema): string => {
   const previous = process.cwd();
   process.chdir(join(dirname(fileURLToPath(import.meta.url)), '__fixtures__'));
   try {
-    return render(LIST_TEMPLATE, buildTemplateData(schema));
+    return render(template, buildTemplateData(schema));
   } finally {
     process.chdir(previous);
   }
 };
-const renderResolvers = (schema: ModuleDefinitionSchema): string => render(RESOLVERS_TEMPLATE, buildTemplateData(schema));
+const renderList = (schema: ModuleDefinitionSchema): string => renderFromFixtures(LIST_TEMPLATE, schema);
+const renderResolvers = (schema: ModuleDefinitionSchema): string => renderFromFixtures(RESOLVERS_TEMPLATE, schema);
 
 function listResolverBlock(out: string, mod: string): string {
   const match = out.match(new RegExp(`export const ${mod}ListResolver[\\s\\S]*?\\n};`));
@@ -250,8 +252,51 @@ describe('frontend codegen — list component: table identity and URL working st
     it('the table shows its loading state while the deferred filter waits', () => {
       expect(renderList(CUSTOM_FIELDS)).to.include('[loading]="paginated.loading() || urlState.pending()"');
       expect(renderList(CUSTOM_FIELDS_EMBED)).to.include('[loading]="paginated.loading() || urlState.pending()"');
-      expect(renderList(TAG)).to.include('[loading]="paginated.loading()"');
-      expect(renderList(TAG)).to.not.include('urlState.pending()');
+    });
+  });
+
+  describe('views manager (au-data-table-views)', () => {
+    it('the loading state waits for the active view in every module, custom fields or not', () => {
+      for (const schema of [TAG, EMBED, CUSTOM_FIELDS]) {
+        expect(renderList(schema), schema.moduleName).to.include('[loading]="paginated.loading() || urlState.pending()"');
+      }
+      expect(renderList(TAG)).to.not.include('[loading]="paginated.loading()"');
+    });
+
+    it('a standalone-only list emits the manager beside the search, bound to its binding and column toggle', () => {
+      const out = renderList(TAG);
+
+      expect(out).to.match(/<au-column-toggle\s+#columnToggle\b/);
+      expect(out).to.match(
+        /<au-data-table-views[^>]*\[tableId\]="tableId"[^>]*\[workingState\]="urlState"[^>]*\[columnToggle\]="columnToggle"[^>]*\[columns\]="filterableColumns\(\)"/,
+      );
+      expect(out).to.not.match(/<au-data-table-views[^>]*\[relationSources\]/);
+      expect(out).to.not.match(/@if \(mode\(\) === 'standalone'\) \{\s*<au-data-table-views/);
+      expect(out.indexOf('<au-table-search')).to.be.lessThan(out.indexOf('<au-data-table-views'));
+      expect(out).to.match(/import \{[^}]*DataTableViews[^}]*\} from '@aurora'/);
+      expect(out).to.match(/imports: \[[^\]]*DataTableViews,/);
+    });
+
+    it('an embed-capable list renders the manager only in standalone mode', () => {
+      const out = renderList(EMBED);
+      const at = out.indexOf('<au-data-table-views');
+
+      expect(at).to.be.greaterThan(-1);
+      expect(out.slice(0, at)).to.match(/@if \(mode\(\) === 'standalone'\) \{\s*$/);
+      expect(out).to.match(/<au-data-table-views[^>]*\[tableId\]="tableId\(\)"/);
+    });
+
+    it('passes the relation filter sources only when the list has relation filters', () => {
+      const previous = process.cwd();
+      process.chdir(join(dirname(fileURLToPath(import.meta.url)), '__fixtures__'));
+      try {
+        const schema = loadSchema('iam', 'typed-filters');
+        const out = render(LIST_TEMPLATE, buildTemplateData(schema));
+
+        expect(out).to.match(/<au-data-table-views[^>]*\[relationSources\]="relationFilterSources"/);
+      } finally {
+        process.chdir(previous);
+      }
     });
   });
 });

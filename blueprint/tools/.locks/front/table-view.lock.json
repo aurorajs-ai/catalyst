@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.detail-config.ts"
     },
     {
-      "integrity": "sha1:4bcd9cd685bc4d0b4a92dfc7b373f03e9c55b9d1",
+      "integrity": "sha1:8d0e77ad556446882738b1ee87356cfb0f04edb5",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/data-access/table-view.graphql.ts"
     },
     {
@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-detail.component.ts"
     },
     {
-      "integrity": "sha1:d0788e736c63c152e8a9a9b35ac356ded30f6ce2",
+      "integrity": "sha1:bb9160f8ddba680d92f62b299a8c75b93660eda4",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-form.component.ts"
     },
     {
-      "integrity": "sha1:f9ec3a77a6f82ceeb8e54314ad55e3045c8e2a9e",
+      "integrity": "sha1:7e486fc22e29f1aa63af1ed8e724939ea4c982fc",
       "path": "frontend/src/app/domains/admin/apps/tools/table-view/features/table-view-list.component.ts"
     },
     {

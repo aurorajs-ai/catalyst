@@ -41,8 +41,9 @@ describe('GridPickDialog', () => {
       imports: [
         GridPickDialog,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: { defaultLang: 'en' },
+          langs: { en: { Of: 'Of', RowsSelected: 'RowsSelected', AddSelected: 'AddSelected' } },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+          preloadLangs: true,
         }),
       ],
     });
@@ -141,6 +142,36 @@ describe('GridPickDialog', () => {
       expect(linkEmitted).toEqual([]);
       expect(closeSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('emits closed when Cancel closes the dialog', async () => {
+      let closedCount = 0;
+      component.closed.subscribe(() => closedCount++);
+      const cancel = Array.from(document.body.querySelectorAll('button')).find(
+        (button) => button.textContent?.trim() === 'Cancel',
+      );
+
+      cancel?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(cancel).toBeDefined();
+      expect(closedCount).toBe(1);
+    });
+  });
+
+  describe('multi=false closes after the pick', () => {
+    it('emits closed after emitting the picked id', () => {
+      componentRef.setInput('multi', false);
+      fixture.detectChanges();
+      const events: string[] = [];
+      component.linkRequested.subscribe((ids) => events.push(`link:${ids.join(',')}`));
+      component.closed.subscribe(() => events.push('closed'));
+
+      // biome-ignore lint/suspicious/noExplicitAny: invoke protected handler
+      (component as any).onRowClick({ id: 'p2', name: 'Write' });
+
+      expect(events).toEqual(['link:p2', 'closed']);
+    });
   });
 
   describe('open=false resets selection', () => {
@@ -154,6 +185,93 @@ describe('GridPickDialog', () => {
       // biome-ignore lint/suspicious/noExplicitAny: read protected atom
       const ids = (component as any).binding.selection.ids() as Set<string>;
       expect(ids.size).toBe(0);
+    });
+  });
+
+  describe('cross-page selection count', () => {
+    it('shows the selection of every page in the footer and in Apply', () => {
+      // biome-ignore lint/suspicious/noExplicitAny: access protected binding
+      const binding = (component as any).binding;
+      binding.selection.setIds(['p1', 'p2']);
+      componentRef.setInput('data', dataPage(PERMISSIONS_PAGE_2));
+      fixture.detectChanges();
+      binding.selection.setIds(['p1', 'p2', 'p4']);
+      fixture.detectChanges();
+
+      // The dialog content is portalled into the overlay container, outside the fixture element.
+      const text = (document.body.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text).toContain('3 Of 9 RowsSelected');
+      expect(text).toMatch(/AddSelected\s*\(3\)/);
+    });
+  });
+
+  describe('footer text', () => {
+    const footerText = (): string => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+
+    it('shows the row count and no selection text in single-pick mode', () => {
+      componentRef.setInput('multi', false);
+      fixture.detectChanges();
+
+      expect(footerText()).toMatch(/\d+ Rows\b/);
+      expect(footerText()).not.toContain('RowsSelected');
+    });
+
+    it('keeps the selection text in multi mode', () => {
+      expect(footerText()).toContain('0 Of');
+      expect(footerText()).toContain('RowsSelected');
+    });
+  });
+
+  describe('default labels', () => {
+    const es = {
+      AddSelected: 'Añadir seleccionados',
+      Cancel: 'Cancelar',
+      SearchPlaceholder: 'Filtrar...',
+    };
+
+    const renderIn = (labels: Record<string, string>, bound: Record<string, string> = {}) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [
+          GridPickDialog,
+          TranslocoTestingModule.forRoot({
+            langs: { es: labels },
+            translocoConfig: { defaultLang: 'es', availableLangs: ['es'] },
+            preloadLangs: true,
+          }),
+        ],
+      });
+      const f = TestBed.createComponent<GridPickDialog<Permission>>(GridPickDialog);
+      f.componentRef.setInput('columns', COLUMNS);
+      f.componentRef.setInput('data', dataPage(PERMISSIONS_PAGE_1));
+      f.componentRef.setInput('open', true);
+      for (const [k, v] of Object.entries(bound)) f.componentRef.setInput(k, v);
+      f.detectChanges();
+      return f;
+    };
+
+    it('renders the translated root keys when no label is bound', () => {
+      renderIn(es);
+      const text = (document.body.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text).toContain('Cancelar');
+      const search = document.body.querySelector('input[placeholder="Filtrar..."]');
+      expect(search).not.toBeNull();
+    });
+
+    it('renders the translated Apply label when a selection exists', () => {
+      const f = renderIn(es);
+      // biome-ignore lint/suspicious/noExplicitAny: access protected binding
+      (f.componentInstance as any).binding.selection.setIds(['p1']);
+      f.detectChanges();
+      const text = (document.body.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text).toContain('Añadir seleccionados (1)');
+    });
+
+    it('lets a bound label win over the translation', () => {
+      renderIn(es, { cancelLabel: 'Cerrar' });
+      const text = (document.body.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text).toContain('Cerrar');
+      expect(text).not.toContain('Cancelar');
     });
   });
 

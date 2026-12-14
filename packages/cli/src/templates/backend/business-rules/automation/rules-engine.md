@@ -48,165 +48,6 @@ paths:
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-001 — La evaluación es acumulativa (COLLECT / RULE ORDER): se ejecutan las acciones de todas las reglas activas que se cumplen, por prioridad numérica ascendente y, a igual prioridad, por `rowId`; nunca en paralelo.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-El evaluador toma las reglas activas de la entidad y ejecuta las acciones de **todas** las que se cumplen (no se detiene en la primera), ordenadas por `priority` ascendente y, a igual prioridad, por `rowId` ascendente. Dentro de una regla, las acciones se ejecutan por `sort` ascendente y, a igual `sort`, por `rowId`. Todo es secuencial: ni las reglas, ni las condiciones, ni las acciones se lanzan en paralelo. Una regla inactiva no se evalúa ni aparece en el resultado.
-
-### Casos exhaustivos
-
-| # | Situación                                                                 | Resultado                                                                                              |
-| - | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 1 | Dos reglas activas que se cumplen, prioridades 20 y 10                    | Se ejecutan las acciones de la de prioridad 10 y después las de la de 20                               |
-| 2 | Reglas activas que se cumplen y otra que no                               | Se ejecutan las acciones de todas las que se cumplen; la que no se cumple se informa sin acciones      |
-| 3 | Dos reglas con la misma prioridad                                         | Va primero la de `rowId` menor, sea cual sea su nombre o el orden de entrada                           |
-| 4 | Las reglas llegan al motor en cualquier orden                             | El motor las ordena: el orden de entrada no influye                                                    |
-| 5 | Acciones de una regla con `sort` distinto                                 | Por `sort` ascendente                                                                                  |
-| 6 | Acciones de una regla con el mismo `sort`                                 | Por `rowId` ascendente                                                                                 |
-| 7 | Regla inactiva (`isActive = false`) que cumpliría sus condiciones         | No se evalúa, no ejecuta acciones y no aparece en el resultado (el filtro va en la lectura de reglas)  |
-| 8 | Reglas y acciones                                                         | Se procesan una a una con `await`; nunca hay dos acciones ni dos reglas en vuelo a la vez              |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:141` — `'processes rules by ascending priority and, on a tie, by ascending rowId, whatever the input order'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:155` — `'runs the actions of a rule by ascending sort and, on a tie, by ascending rowId'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:174` — `'processes one rule at a time: the next rule is evaluated after the actions of the previous one'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:121` — `'loads only the active rules of the entity, with their conditions, operators, fields and action types'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:384` — `'turns the loaded rows into an ordered, complete result'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1119` — `'runs every matching rule by ascending priority and skips the one that does not match'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1137` — `'breaks a priority tie by creation order, whatever the names say'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1145` — `'runs the actions of a rule by ascending sort, then creation order'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1216` — `'matches a rule with no conditions and ignores an inactive one'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-002** — el orden es semántico porque cada regla se evalúa tras las acciones de las anteriores.
-- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única: nada se reevalúa ni se re-dispara.
-
-**Severidad `blocking`**: el orden decide qué efectos ve cada regla posterior; alterarlo (o cortar en la primera regla que se cumple) cambia el comportamiento del dominio sin ningún error visible.
-
-### Derogación
-
-Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-stop-processing-flag/`. Reemplazada por **BR-AUTOMATION-RULES-ENGINE-027**. Razón: la evaluación deja de ser incondicionalmente acumulativa: una regla que se cumple con la marca «parar aquí» (`isStopsEvaluation`) termina la evaluación tras ejecutar sus acciones. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-## BR-AUTOMATION-RULES-ENGINE-002 — Una regla se cumple cuando se cumplen todas sus condiciones y una regla sin condiciones se cumple siempre; las reglas se procesan una a una: se evalúan sus condiciones y, si se cumple, se ejecutan sus acciones antes de pasar a la siguiente regla, de modo que una regla posterior ve los efectos de las anteriores y el orden de prioridad es semántico.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Una regla se cumple solo si todas sus condiciones dan `held`; una condición `not-held` o `error` impide el cumplimiento, y una regla sin condiciones se cumple siempre. Se evalúan todas las condiciones de la regla (sin cortocircuito) para poder informarlas. Cada regla se procesa completa (condiciones y, si se cumple, acciones) antes de pasar a la siguiente, así que la siguiente lee ya los efectos persistidos de las acciones anteriores (siempre que su hecho se resuelva contra la base de datos, no contra el elemento en memoria).
-
-### Diagrama de cascada
-
-```
-para cada regla (prioridad asc, rowId asc)
-  │
-  ▼
-evaluar TODAS sus condiciones (sin cortocircuito)
-  │
-  ▼
-¿todas held? ── no ──▶ regla no cumplida, sin acciones ──▶ siguiente regla
-  │ sí
-  ▼
-ejecutar sus acciones (una a una, cada una en su savepoint)
-  │
-  ▼
-¿se ejecutó alguna? ── sí ──▶ vaciar la memoria de hechos (BR-003)
-  │
-  ▼
-siguiente regla (lee los efectos de las anteriores)
-```
-
-### Casos exhaustivos
-
-| # | Condiciones de la regla                              | Regla anterior                          | Resultado                                                                                       |
-| - | ---------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1 | Todas `held`                                         | —                                       | `isMatched = true`; se ejecutan sus acciones                                                    |
-| 2 | Alguna `not-held`                                    | —                                       | `isMatched = false`; sin acciones                                                               |
-| 3 | Alguna `error` (campo u operador no inscritos, o resolutor que lanza) | —                     | `isMatched = false`; sin acciones (ver BR-005)                                                  |
-| 4 | Ninguna condición                                    | —                                       | `isMatched = true` siempre (`every` sobre lista vacía)                                          |
-| 5 | Varias condiciones y la primera no se cumple         | —                                       | Se evalúan e informan todas igualmente (sin cortocircuito)                                      |
-| 6 | Condición sobre un hecho que una regla anterior cambió | Se cumplió y su acción lo cambió      | Se cumple con el valor cambiado: la memoria se vació tras la regla anterior                     |
-| 7 | Regla A (prioridad 1) cumple y mueve el elemento de `RECEIVED` a `READY`; regla B (prioridad 2) exige `STATE EQUALS "READY"` | A ejecutó acciones | B se cumple y sus acciones corren después de las de A |
-| 8 | Condición sobre un hecho no cambiado por nadie       | Regla anterior sin acciones ejecutadas  | Se usa el valor memorizado (no se vuelve a resolver)                                            |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:174` — `'processes one rule at a time: the next rule is evaluated after the actions of the previous one'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:191` — `'evaluates and reports every condition of a rule, with no short-circuit'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:213` — `'matches a rule that has no conditions'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:223` — `'reports the resolved fact, the operator, the value and the outcome of each condition'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:268` — `'clears the memo after a rule that ran an action, so a later rule matches on the changed value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:478` — `'does not run any action of a rule that did not match, and reports it with no actions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1170` — `'lets a later rule match on the effect of an earlier rule'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1216` — `'matches a rule with no conditions and ignores an inactive one'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-027** — el orden por prioridad que hace semántico este procesado.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos que se vacía tras cada regla que actuó.
-- **BR-AUTOMATION-RULES-ENGINE-008** — la contrapartida: una regla anterior no se reevalúa aunque una acción posterior cambie sus hechos.
-
-**Severidad `blocking`**: si las reglas se evaluaran todas primero y se ejecutaran después, una regla no vería el efecto de las anteriores y el orden de prioridad dejaría de significar nada.
-
-## BR-AUTOMATION-RULES-ENGINE-003 — Cada hecho se memoriza durante la evaluación y la memoria se vacía tras cada regla que ejecutó al menos una acción, haya fallado o no; un hecho resuelto de nuevo tras una acción fallida ve el estado anterior a ella, porque su punto de guardado se deshizo.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Mientras ninguna acción actúe, el resolutor de un campo se llama como máximo una vez por evaluación, aunque lo lean varias condiciones, reglas o acciones, y todos ven el mismo valor (o el mismo fallo, que también se memoriza). Tras cada regla que ejecutó al menos un manejador de acción, haya terminado bien o mal, se vacía toda la memoria, de modo que el siguiente lector resuelve de nuevo y ve el estado persistido. Si la acción falló, su savepoint se deshizo y la nueva resolución ve el estado anterior a ella.
-
-### Casos exhaustivos
-
-| # | Situación                                                                                   | Resultado                                                                                           |
-| - | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1 | Tres condiciones de dos reglas leen el mismo campo y ninguna regla actúa                    | El resolutor corre exactamente una vez                                                              |
-| 2 | Lectores concurrentes del mismo campo (condición y acción a la vez)                          | Comparten la misma promesa: una sola resolución                                                     |
-| 3 | La regla A ejecutó una acción con éxito y la regla B lee un campo que ya leyó A             | Se vacía la memoria: el resolutor corre de nuevo para B                                             |
-| 4 | La regla A ejecutó una acción que escribió y lanzó; la regla B condiciona sobre lo escrito | Se vacía igualmente; B ve el valor anterior a A porque el savepoint se deshizo                      |
-| 5 | La regla se cumplió pero no ejecutó ninguna acción (sin acciones)                           | No se vacía la memoria                                                                              |
-| 6 | La regla no se cumplió                                                                      | No se vacía la memoria                                                                              |
-| 7 | La regla solo tenía una acción de un tipo no inscrito (no llegó a ejecutarse ningún manejador) | No se vacía la memoria (`ranAction` queda a `false`)                                             |
-| 8 | El resolutor de un campo lanza                                                              | Cada condición que lee ese campo es `error` (`FACT_RESOLUTION_FAILED`); el fallo se memoriza; las demás reglas se evalúan con normalidad |
-| 9 | Tras vaciar la memoria, un campo cuyo resolutor lanzó                                       | Se resuelve de nuevo (el fallo memorizado no sobrevive al vaciado)                                  |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:256` — `'resolves a shared field once while no rule acts'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:268` — `'clears the memo after a rule that ran an action, so a later rule matches on the changed value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:287` — `'clears the memo after a rule whose action FAILED, and the fresh read sees the rolled-back state'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:309` — `'does not clear the memo for a rule that ran no action'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:343` — `'does not clear the memo for a rule whose only action type is not registered (nothing ran)'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:355` — `'marks every condition that reads a throwing resolver as an error, memoises the failure and leaves other rules alone'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1286` — `'lets a later rule see the rolled-back state, not the failed action write'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1341` — `'resolves a shared fact once while no action runs'` (describe `facts`)
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1362` — `'resolves the fact again for the rule after one that ran an action'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1383` — `'reports a throwing resolver as an error, does not match its rule and evaluates the rest'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-002** — la memoria vaciada es lo que permite a una regla ver los efectos de la anterior.
-- **BR-AUTOMATION-RULES-ENGINE-004** — el savepoint que se deshace al fallar una acción.
-- **BR-AUTOMATION-RULES-ENGINE-008** — una regla ya evaluada no se reevalúa, aunque la memoria se vacíe después.
-
-**Severidad `blocking`**: sin vaciar la memoria una regla decidiría con hechos obsoletos; si se vaciara siempre se resolvería un hecho por condición y se perdería la coherencia de lectura dentro de una regla.
-
 ## BR-AUTOMATION-RULES-ENGINE-004 — Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación.
 
 | Campo     | Valor                                                                  |
@@ -246,7 +87,7 @@ Cada acción se ejecuta dentro de su propio savepoint de la transacción de la e
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-003** — tras una acción fallida la memoria se vacía y la relectura ve el estado previo al fallo.
+- **BR-AUTOMATION-RULES-ENGINE-032** — la memoria de hechos no se vacía dentro de un paso: una acción fallida no cambia lo que la recogida ya leyó.
 - **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción no inscrito también se informa como `failed`, pero sin savepoint porque no se ejecuta nada.
 - **BR-AUTOMATION-RULES-ENGINE-009** — `MOVE_TO_STATE` escribe historial y `stateId` en el savepoint de la acción, así que un fallo los deshace juntos.
 
@@ -293,130 +134,10 @@ El catálogo nunca borra lo que el código deja de inscribir (BR-011), así que 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo conserva los códigos que el código deja de declarar; de ahí que esta situación sea posible.
-- **BR-AUTOMATION-RULES-ENGINE-002** — una condición en `error` impide que la regla se cumpla.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una condición en `error` impide que la regla se cumpla.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción `failed` no detiene las demás.
 
 **Severidad `blocking`**: saltar en silencio una condición o una acción haría que una regla pareciera correcta mientras no hace lo que su configuración dice.
-
-## BR-AUTOMATION-RULES-ENGINE-006 — El registro asegura en cada arranque la entidad, sus campos, sus tipos de acción y los operadores: crea lo que falta y no actualiza ni elimina lo existente; el cliente no crea ni elimina filas del catálogo.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                            |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-| Efecto en | automation/rules-engine-entity, -field, -action-type, -operator        |
-
-### Enunciado
-
-`IAutomationRulesEngineRegistrar` asegura el catálogo en cada arranque: busca por código y crea lo que falta (entidad, campos, tipos de acción y, aparte, operadores). Nunca actualiza ni elimina una fila existente (el adaptador no inyecta servicios de update ni de delete), así que una etiqueta editada por el cliente sobrevive y un código que el consumidor deja de declarar permanece en el catálogo. Una declaración inválida o un segundo registro de la misma entidad u operador en el mismo proceso falla el arranque antes de escribir. El cliente no puede crear ni eliminar filas del catálogo: esas operaciones no existen en la API; solo puede editar la etiqueta.
-
-### Casos exhaustivos
-
-| # | Situación                                                                                 | Resultado                                                                                                      |
-| - | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 1 | Primer arranque de una entidad                                                            | En UNA transacción: se crean la entidad, sus campos y sus tipos de acción (con `MOVE_TO_STATE` si enlaza `stateMachine`) |
-| 2 | Arranque posterior, todo lo declarado ya existe                                           | No escribe nada                                                                                                |
-| 3 | Arranque posterior, el cliente cambió una etiqueta                                        | Se conserva; no hay servicio de update                                                                         |
-| 4 | Arranque posterior, el consumidor añade un campo o una acción                             | Se crea solo lo que falta, bajo la entidad existente                                                           |
-| 5 | Arranque posterior, el consumidor deja de declarar un campo o acción                      | La fila permanece en el catálogo (ver BR-005)                                                                  |
-| 6 | Declaración con `entityType`, código de campo o de acción vacío o en blanco               | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito                         |
-| 7 | Declaración con código de campo o de acción duplicado                                     | Mismo `Error`; nada escrito (el mismo código puede ser campo y acción: son catálogos distintos)               |
-| 8 | Acción del consumidor con el código reservado `MOVE_TO_STATE`                             | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`)                                  |
-| 9 | Segundo registro de la misma `entityType` o del mismo código de operador en el proceso    | `Error` antes de escribir; el primero se conserva                                                              |
-| 10 | Fallo de escritura del catálogo                                                          | La transacción se revierte y el registro en memoria no se rellena                                              |
-| 11 | Operador: fila inexistente / existente                                                    | Se crea con `requiresValue` / no se escribe nada; en ambos casos el registro en memoria se rellena             |
-| 12 | Cliente: crear en entidad, campo, operador o tipo de acción (GraphQL y REST)              | La operación no existe (`create` excluido en capas `api` y `ui`; GraphQL responde `Cannot query field`, REST 404) |
-| 13 | Cliente: eliminar una de esas filas                                                       | La operación no existe (`deleteById` y `delete` excluidos)                                                     |
-| 14 | Cliente: editar la etiqueta (`updateById`)                                                | Procede; los códigos y `entityId` son `createOnly`, y `requiresValue` del operador es `readOnly`               |
-
-### Tests
-
-Vigentes en **BR-AUTOMATION-RULES-ENGINE-011**: los casos de esta entrada, salvo el que afirmaba que nunca se actualiza lo existente, siguen cubiertos allí.
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
-- **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
-- **BR-AUTOMATION-RULES-ENGINE-005** — la consecuencia de conservar códigos que el código ya no declara.
-
-**Severidad `blocking`**: sobrescribir el catálogo en cada arranque destruiría las etiquetas del cliente; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
-
-**Diferencias título vs. código**: el registro de operadores no usa transacción (es una sola fila), a diferencia del de entidad. La inmutabilidad frente al cliente descansa en `excludedOperations` de las YAML, no en un guard escrito a mano; los dos `it.each` del e2e la prueban por GraphQL y REST.
-
-### Derogación
-
-Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`). Reemplazada por **BR-AUTOMATION-RULES-ENGINE-011**. Razón: el registro deja de ser «solo crea»: reescribe en cada arranque los metadatos que son del código (`valueType` del campo, `parameters` del tipo de acción) cuando la declaración cambia, sin tocar nunca la etiqueta ni borrar. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-
-## BR-AUTOMATION-RULES-ENGINE-007 — Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-| Efecto en | automation/rules-engine-condition, automation/rules-engine-action      |
-
-### Enunciado
-
-Los handlers de create y de update de condición y de acción juzgan la fila tal como quedará tras la escritura (el payload se superpone a lo persistido) y rechazan con una `BadRequestException` traducida, antes de escribir, tres incumplimientos: un campo de otra entidad distinta de la de la regla, un valor ausente cuando el operador lo exige, y un valor presente cuando no lo admite (cadena vacía cuenta como ausente); y un tipo de acción de otra entidad. Un id inexistente de regla, campo u operador lo rechaza la clave foránea.
-
-### Casos exhaustivos
-
-| # | Operación                                                                       | Resultado                                                                                                                  |
-| - | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Crear o actualizar una condición con un campo de OTRA entidad                   | `BadRequestException` `automation.error.rulesEngineConditionFieldForeign` (params `fieldId`, `ruleId`); nada escrito       |
-| 2 | Operador que exige valor, valor `undefined`, `null` o `''`                      | `automation.error.rulesEngineConditionValueRequired` (param `operatorCode`)                                                |
-| 3 | Operador que no admite valor, valor no vacío                                    | `automation.error.rulesEngineConditionValueForbidden` (param `operatorCode`)                                               |
-| 4 | Operador que no admite valor, valor `undefined`, `null` o `''`                  | Procede                                                                                                                    |
-| 5 | Condición válida (campo de la entidad y valor coherente)                        | Se delega al servicio y se devuelve la fila persistida                                                                     |
-| 6 | Update que borra el valor mientras el operador sigue exigiéndolo                | Rechazado como caso 2 (se compara con la fila resultante: payload sobre lo persistido)                                     |
-| 7 | Update que cambia a un operador sin valor dejando el valor guardado             | Rechazado como caso 3                                                                                                      |
-| 8 | Update que cambia a un operador sin valor y limpia el valor en el mismo update  | Procede                                                                                                                    |
-| 9 | Crear o actualizar una acción con un tipo de acción de OTRA entidad             | `BadRequestException` `automation.error.rulesEngineActionTypeForeign` (params `actionTypeId`, `ruleId`); nada escrito      |
-| 10 | Update de acción que no toca el tipo                                           | Se juzga con el tipo persistido; procede si es coherente                                                                   |
-| 11 | Update de condición o acción inexistente                                       | `NotFoundException`                                                                                                        |
-| 12 | Regla, campo u operador inexistente                                            | La guarda no lo rechaza (compara `undefined` con `undefined`); lo rechaza la clave foránea al escribir                     |
-| 13 | Cambiar la regla de una condición o acción ya creada                           | No se puede: `ruleId` es `createOnly` (si no, la comprobación de entidad podría quedar invalidada)                         |
-
-### Tests
-
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:80` — `'rejects a field that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:93` — `it.each` `'rejects a missing value (%j) for an operator that takes one'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:116` — `'rejects a value'` (operador que no admite valor)
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:127` — `it.each` `'accepts an absent value (%j)'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:134` — `'delegates a valid condition to the service and returns the persisted row'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:86` — `'throws NotFoundException when the condition does not exist'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:94` — `'rejects a field that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:107` — `'rejects clearing the value while the operator still takes one'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:119` — `'rejects switching to an operator with no value while the stored value remains'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:131` — `'accepts switching to an operator with no value when the value is cleared in the same update'`
-- `backend/src/@app/automation/rules-engine-condition/application/update/automation-update-rules-engine-condition-by-id.handler.spec.ts:145` — `'delegates only the changed fields (Obj.diffAtomic delta) of a valid update'`
-- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:59` — `'rejects an action type that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:79` — `'delegates a valid action to the service and returns the persisted row'`
-- `backend/src/@app/automation/rules-engine-action/application/update/automation-update-rules-engine-action-by-id.handler.spec.ts:66` — `'throws NotFoundException when the action does not exist'`
-- `backend/src/@app/automation/rules-engine-action/application/update/automation-update-rules-engine-action-by-id.handler.spec.ts:74` — `'rejects an action type that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-action/application/update/automation-update-rules-engine-action-by-id.handler.spec.ts:91` — `'delegates only the changed fields (Obj.diffAtomic delta) of a valid update'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:882` — `'rejects a condition on a field of another entity with a translated error and persists nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:898` — `'rejects updating a condition to a field of another entity and keeps the row'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:938` — `'rejects an operator that takes a value saved without one'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:953` — `'rejects an operator that takes no value saved with one'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:969` — `'rejects an action of a type that belongs to another entity'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
-- **BR-AUTOMATION-STATE-MACHINE-006** — mismo patrón: guarda en el handler, rechazo traducido, comparación contra la fila persistida.
-- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si, pese a la guarda, el código ya no inscribe el campo, operador o acción.
-- **BR-AUTOMATION-RULES-ENGINE-015** — extiende esta regla: las mismas guardas (campo y tipo de acción de la entidad, valor si y solo si el operador lo exige) se aplican al guardar una definición, con la misma función `assertAutomationRulesEngineCondition`, y se añade la comprobación de tipos de valores y parámetros. Las condiciones y acciones se escriben ahora solo desde la definición (**BR-AUTOMATION-RULES-ENGINE-012**).
-
-**Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un valor mal formado cambia el significado de la condición.
-
-**Diferencias título vs. código**: la regla se impone en los handlers (create y update), no en la base de datos; el registro del catálogo y cualquier escritura directa por servicios no pasan por ellos. Los casos 12 y 13 salen del código y las YAML, no tienen test propio.
-
-### Derogación
-
-Derogada el 2026-10-18 a partir del cambio archivado `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/`. Reemplazada por **BR-AUTOMATION-RULES-ENGINE-017**. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 
 ## BR-AUTOMATION-RULES-ENGINE-008 — Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos.
 
@@ -451,290 +172,13 @@ Cada llamada a `evaluate` ejecuta de nuevo las acciones de todas las reglas que 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-027** — qué reglas y en qué orden se ejecutan en cada pasada.
-- **BR-AUTOMATION-RULES-ENGINE-002** — una regla posterior sí ve los efectos de las anteriores; una anterior no se reevalúa.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras actuar, pero eso no reabre reglas ya evaluadas.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una regla posterior no ve los efectos de las anteriores dentro del mismo paso, y una anterior no se reevalúa.
+- **BR-AUTOMATION-RULES-ENGINE-032** — los hechos se leen una vez por paso y la memoria no se vacía al actuar; una nueva llamada empieza otro paso con la memoria limpia.
 
 **Severidad `blocking`**: reevaluar reglas o encadenar evaluaciones podría ciclar o duplicar efectos (envíos, movimientos de estado) sin que el consumidor lo controlara; que el motor deduplicara en silencio negaría la re-evaluación manual que el consumidor decide pedir.
 
 **Diferencias título vs. código**: el título afirma que «el motor no guarda historial»; es cierto del propio motor (no hay tabla de ejecuciones). Los casos 4, 6 y 7 son ausencias de mecanismo: se derivan del código del run y del adaptador, y solo el 3 y el 1/2 tienen test.
 
-## BR-AUTOMATION-RULES-ENGINE-009 — La acción pasar a estado X usa una transición automática de la máquina de estados y no hace nada si el elemento ya está en X.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                            |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-| Trigger en | automation/rules-engine-action (tipo `MOVE_TO_STATE`)                 |
-| Efecto en | automation/state-machine-history — una fila automática por movimiento; consumidor — su `stateId` |
-
-### Enunciado
-
-`MOVE_TO_STATE` es la única acción propia del motor y solo existe para las entidades cuya declaración enlaza `stateMachine`. Lee `stateCode` de los parámetros, lo resuelve con el lector de la máquina de estados y mueve el elemento con el transicionador como transición automática (modo automático, sin cuenta) desde el estado almacenado; si el elemento ya está en el destino, tiene éxito sin llamar a la máquina ni al consumidor. Tras mover, pide al consumidor que escriba su `stateId` por su propia vía, en el mismo savepoint que la fila de historial. Un `stateCode` inválido, un estado inexistente o una arista automática que la máquina rechaza hacen fallar la acción. Dos movimientos en una evaluación parten cada uno del estado que dejó el anterior.
-
-### Casos exhaustivos
-
-| # | Situación                                                                                | Resultado                                                                                                                  |
-| - | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Elemento en `RECEIVED`, destino `READY`, existe la arista automática                     | Acción `succeeded` con `{ fromStateId, toStateId, toStateCode }`; `stateId` pasa a `READY`; una fila de historial automática |
-| 2 | La máquina no tiene arista automática desde el estado al destino                         | Acción `failed` con el rechazo de la máquina (BR-AUTOMATION-STATE-MACHINE-003); el elemento sigue en `RECEIVED`; sin historial |
-| 3 | El elemento ya está en el estado destino                                                 | `succeeded` con `{ isUnchanged: true }`; no se llama a la máquina ni al consumidor; sin historial                          |
-| 4 | `stateCode` ausente, `null`, vacío o no cadena                                           | La acción falla (`MOVE_TO_STATE requires the parameter "stateCode"...`) sin consultar la máquina                           |
-| 5 | `stateCode` que la máquina no tiene                                                      | La acción falla (`State "X" does not exist for entity "..."`) sin transicionar ni escribir                                 |
-| 6 | La máquina acepta pero el consumidor falla al escribir su `stateId`                      | La acción falla, el savepoint deshace la fila de historial y el estado de la ejecución no avanza                           |
-| 7 | Dos acciones `MOVE_TO_STATE` en una evaluación                                           | La segunda parte del estado que dejó la primera (el estado de la ejecución avanza tras cada movimiento exitoso)            |
-| 8 | Entidad cuya declaración no enlaza `stateMachine`                                        | `MOVE_TO_STATE` no está disponible: una fila de ese tipo se informa como tipo de acción no inscrito (BR-005)               |
-| 9 | Movimiento aceptado                                                                      | Siempre automático: `isAutomatic = true`, `account = null`; los roles de la arista no se consultan                         |
-| 10 | Consumidor que declara una acción propia con el código `MOVE_TO_STATE`                  | Rechazado al arrancar (código reservado, BR-011)                                                                           |
-
-### Tests
-
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:69` — `'resolves the code, transitions automatically with no account from the current state, then writes the state'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:94` — `'fails on an unknown state code without transitioning, writing or moving the run state'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:104` — `'fails when the machine rejects the transition, without writing the state or moving the run state'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:114` — `'does not move the run state when the consumer fails to write the new state'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:123` — `'succeeds with isUnchanged and calls neither the machine nor the consumer when already in the target state'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:134` — `'starts a second move from the state the first one left'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-move-to-state.service.spec.ts:147` — `it.each` `'fails without calling the machine when the stateCode parameter is %j'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:334` — `'delegates to the engine service with the consumer binding, the action savepoint and ONE run state shared by every move'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:369` — `'reports a MOVE_TO_STATE row as an unregistered action type when the entity declares no state binding'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1488` — `'moves the item as an automatic transition and writes one history row'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1508` — `'fails the action when the machine has no automatic edge and leaves the item alone'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1522` — `'succeeds without a history row when the item is already in the target state'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1538` — `'fails the action for a state code the machine does not have'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1548` — `'starts each of two moves in one evaluation from the state the previous one left'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:693` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-STATE-MACHINE-003** — la arista automática debe existir; el modo automático ignora los roles y no registra cuenta.
-- **BR-AUTOMATION-STATE-MACHINE-004** — el movimiento deja una fila de historial en la misma transacción (aquí, el savepoint de la acción).
-- **BR-AUTOMATION-STATE-MACHINE-007** — el `stateId` del consumidor solo cambia a través del puerto; el motor lo escribe por la vinculación del consumidor, no por la API genérica.
-- **BR-AUTOMATION-RULES-ENGINE-004** — un fallo del movimiento deshace su savepoint y no detiene las demás acciones.
-- **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
-
-**Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.
-
-### Derogación
-
-Derogada el 2026-11-07 (Backlog T-368). Reemplazada por **BR-AUTOMATION-RULES-ENGINE-031**. Razón: una entidad puede tener varias máquinas de estado, una por campo; `MOVE_TO_STATE` ya no usa un `stateCode` suelto sobre una única máquina `stateMachine` sino `field:code` sobre los enlaces `stateMachines`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-
-## BR-AUTOMATION-RULES-ENGINE-010 — Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                            |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-01-add-rules-engine/proposal.md`                |
-
-### Enunciado
-
-Todas las acciones reciben en su contexto un resolutor de destinos con dos formas: `findByCode(code)`, que devuelve el código, su nombre y sus buzones distintos (nombre y correo) ordenados por `rowId`, o `null` si el código no existe; y `findByField(fieldCode)`, que lee el hecho de ese campo con la memoria de la ejecución, toma su forma de texto como código y resuelve como `findByCode`; un hecho que no existe (nulo, vacío, lista vacía) o que no es cadena, número o booleano resuelve a `null` sin consultar. El resolutor lee con las opciones del savepoint de la acción y solo está disponible a través del contexto de la acción.
-
-### Casos exhaustivos
-
-| # | Situación                                                                            | Resultado                                                                                              |
-| - | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| 1 | `findByCode` con un código con varios buzones                                        | Devuelve código, nombre y los buzones distintos (sin duplicados por `id`) ordenados por `rowId`        |
-| 2 | `findByCode` con un código sin buzones                                               | Devuelve el código con lista de buzones vacía                                                          |
-| 3 | `findByCode` con un código inexistente                                               | Devuelve `null`                                                                                        |
-| 4 | `findByField` con un campo cuyo hecho es `1`                                         | Resuelve el código `1` (texto del hecho) y devuelve sus buzones                                        |
-| 5 | `findByField` con un hecho que no existe (`null`, `undefined`, `''`, `[]`)           | Devuelve `null` sin consultar el código                                                                |
-| 6 | `findByField` con un hecho que no es cadena, número ni booleano (objeto o lista con elementos) | Devuelve `null` sin consultar                                                                |
-| 7 | `findByField` con un hecho que existe pero no coincide con ningún código             | Devuelve `null`                                                                                        |
-| 8 | `findByField` y la memoria de hechos                                                 | Lee a través de la memoria de la ejecución: el campo se resuelve una vez y se refresca tras actuar una regla |
-| 9 | Búsqueda del código                                                                  | Coincidencia exacta de `code`, con las opciones (transacción) de la acción                             |
-
-### Tests
-
-Tests eliminados con el código: `automation-rules-engine-destination-resolver.service.spec.ts`, el caso del evaluador que pasaba el resolutor al contexto y los casos de destinos del e2e de la capacidad del motor.
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-003** — `findByField` lee a través de la memoria de hechos de la ejecución.
-- **BR-AUTOMATION-RULES-ENGINE-004** — las lecturas del resolutor ocurren dentro del savepoint de la acción.
-
-**Severidad `blocking`**: el resultado decide a qué buzones se dirige una acción; devolver un destinatario equivocado (o lanzar donde debería resolver a nada) cambia el comportamiento del dominio sin error visible.
-
-**Diferencias título vs. código**: coincide. Matiz: el resolutor no se expone como puerto propio, solo a través del contexto de la acción, y un `findByField` sobre un hecho no textual (objeto, lista no vacía) también resuelve a `null`, caso que el título no menciona.
-
-### Derogación
-
-Derogada el 2026-10-07 (Backlog T-246, cambio `add-rules-engine-decision-tables`). Razón: los buzones y los códigos de destino eran un concepto de un cliente dentro del núcleo genérico del motor; los destinatarios pasan a ser un parámetro tipado de la acción, escrito en la propia fila. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-
-## BR-AUTOMATION-RULES-ENGINE-011 — El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType`, `parameters`) son del código y el registro los reescribe.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md` |
-| Efecto en | automation/rules-engine-entity, -field, -action-type, -operator        |
-
-### Enunciado
-
-El registro asegura en cada arranque las filas del catálogo (`rules-engine-entity`, `-field`, `-action-type`, `-operator`): crea las que faltan y nunca borra ninguna. El identificador (`entityType`, `code`) se fija al crear y no lo cambia nadie. La etiqueta es del cliente: solo él la edita y el registro nunca la pisa. Los metadatos que declara el código (`valueType` del campo, `parameters` del tipo de acción) son del código: el registro los reescribe cuando la declaración cambia y el cliente no puede editarlos.
-
-Además: una declaración inválida o un segundo registro de la misma entidad u operador en el mismo proceso falla el arranque antes de escribir; y el cliente no puede crear ni eliminar filas del catálogo, porque esas operaciones no existen en la API.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                         | Resultado                                                                                                                                  |
-| -- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1  | Primer arranque de una entidad                                                                    | En UNA transacción se crean la entidad, sus campos (con su `valueType`) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
-| 2  | Arranque posterior, todo lo declarado existe y los metadatos coinciden                            | No escribe nada                                                                                                                            |
-| 3  | Arranque posterior, el `valueType` declarado de un campo difiere del guardado                     | Actualiza esa fila con solo `{ id, valueType }`; nada más                                                                                   |
-| 4  | Arranque posterior, los `parameters` declarados de un tipo de acción difieren de los guardados    | Actualiza esa fila con solo `{ id, parameters }`; nada más                                                                                  |
-| 5  | Arranque posterior, el tipo de acción ya no declara parámetros y la fila los tenía                | Reescribe `parameters` a `NULL`                                                                                                            |
-| 6  | Arranque posterior, `MOVE_TO_STATE` guardado sin sus parámetros / con ellos                       | Se reescriben sus `parameters` / no se escribe nada                                                                                        |
-| 7  | La etiqueta guardada de una entidad, un campo o un tipo de acción difiere de la declarada (el cliente la editó) | Se conserva: la etiqueta nunca entra en la diferencia ni se actualiza la entidad existente                                           |
-| 8  | Arranque posterior, el consumidor añade un campo o una acción                                     | Se crea solo lo que falta, bajo la entidad existente                                                                                       |
-| 9  | Arranque posterior, el consumidor deja de declarar un campo o acción                              | La fila permanece, sin tocar y con sus últimos metadatos (ver BR-005)                                                                      |
-| 10 | Localización de lo existente                                                                      | La entidad se busca por `entityType` y sus campos y tipos de acción por `code` dentro de esa entidad; un código nuevo es una fila nueva    |
-| 11 | Las escrituras de metadatos y las creaciones                                                      | Van en la misma transacción y con el mismo manejador                                                                                       |
-| 12 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco         | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito                                                     |
-| 13 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado         | Mismo `Error`; nada escrito (el mismo código puede ser campo y acción, y dos acciones pueden repetir un código de parámetro)                |
-| 14 | Acción del consumidor con el código reservado `MOVE_TO_STATE`                                     | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`)                                                              |
-| 15 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo             | Mismo `Error`; nada escrito (`OPTIONS` y `REFERENCE` exigen resolutor; `TEXT`, `NUMBER` y `EMAIL_LIST` lo prohíben)                         |
-| 16 | Segundo registro de la misma `entityType` o del mismo código de operador en el proceso            | `Error` antes de escribir; el primero se conserva                                                                                          |
-| 17 | Fallo de escritura del catálogo                                                                   | La transacción se revierte y el registro en memoria no se rellena                                                                          |
-| 18 | Operador inexistente / existente                                                                  | Se crea con `requiresValue` / no se escribe nada (el registro no actualiza operadores); en ambos casos se rellena el registro en memoria  |
-| 19 | Operador con código vacío o ya registrado                                                         | `Error` antes de escribir                                                                                                                  |
-| 20 | Cliente: crear en entidad, campo, operador o tipo de acción (GraphQL y REST)                      | La operación no existe (`create` excluido en capas `api` y `ui`; GraphQL responde `Cannot query field`, REST 404)                          |
-| 21 | Cliente: eliminar una de esas filas                                                               | La operación no existe (`deleteById` y `delete` excluidos)                                                                                 |
-| 22 | Cliente: editar la etiqueta (`updateById`)                                                        | Procede; `entityType`, `code` y `entityId` son `createOnly`                                                                                |
-| 23 | Cliente: enviar `valueType`, `parameters` o `requiresValue` en un `updateById`                    | Rechazado con error que nombra el campo (`readOnly`); la fila conserva lo que escribió el código                                           |
-
-### Tests
-
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:142` — `'creates the entity, its fields and its action types in ONE transaction, all on the same handle'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:194` — `'stores the declared parameters without their resolvers'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:203` — `'adds the MOVE_TO_STATE action type only when the declaration binds a state machine'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:260` — `'writes nothing when every row already exists, and never updates a client-edited label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:277` — `'reads the existing fields and action types of THE found entity'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:290` — `'creates only the codes that are missing, under the existing entity'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:310` — `'keeps in the catalog a code the declaration no longer lists, creating nothing for it'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:344` — `'rewrites only the value type of a field whose declared type changed, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:360` — `'rewrites only the parameters of an action type whose declaration changed, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:378` — `'clears the stored parameters when the declaration no longer has any'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:389` — `'writes the metadata on the same transaction handle as the creates'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:412` — `'syncs the MOVE_TO_STATE parameters of a row stored without them'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:427` — `'writes nothing when MOVE_TO_STATE already holds its parameters'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:443` — `'writes nothing and registers nothing for an invalid declaration'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:454` — `'rejects a second registration of the same entityType before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:465` — `'does not fill the registry when the catalog write fails'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:475` — `'ensures the operator row with its requiresValue and fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:493` — `'creates nothing when the row exists, but still fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:503` — `'rejects an empty code and a second registration of the same code before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:63` — `'rejects a duplicated field code naming the entity and the code'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:90` — `'rejects a consumer action coded MOVE_TO_STATE, which the engine reserves'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:143` — `it.each` `'rejects a missing or unknown field value type (%j) naming the entity and the field'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:155` — `it.each` `'rejects a %s field without a resolver naming the entity and the field'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:231` — `'rejects a duplicated parameter code naming entity, action and code'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:58` — `'rejects a second registration of the same entityType naming it, keeping the first'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the four PRD operators through the registrar token, once each'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:849` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:521` — `'persists the declared value types of the fields and the typed parameters of the actions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:553` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:567` — `'registers the four PRD operators through the same path with their value flags'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:915` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:649` — `'syncs the code-owned metadata on reboot without touching a label or a dropped code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:709` — `'writes nothing to the catalog on a reboot when the metadata is unchanged'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:775` — `'fails the boot for the same entity type registered twice in one process'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:781` — `'fails the boot naming the entity and the code, before any write, on a duplicate field code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:803` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:823` — `it.each` `'exposes no create or delete operation for the %s catalog over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:837` — `'rejects a client that sends a value type or parameters, and keeps what the code wrote'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:872` — `it.each` `'exposes no REST route to %s/%s'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-006** — derogada por esta regla: antes el registro nunca actualizaba lo existente.
-- **BR-AUTOMATION-RULES-ENGINE-005** — la consecuencia de conservar códigos que el código ya no declara.
-- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
-- **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
-
-**Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente ante tipos de valor y parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
-
-**Diferencias título vs. código**: coincide para campos y tipos de acción. Matiz: el operador no sincroniza metadatos; si su `requiresValue` declarado cambiara, el registro no lo reescribe (ni su etiqueta), pese a ser `readOnly` para el cliente. El registro de operadores tampoco usa transacción (es una sola fila). La inmutabilidad frente al cliente descansa en `excludedOperations`, `createOnly` y `readOnly` de las YAML, no en un guard escrito a mano.
-
----
-
-### Derogación
-
-Derogada el 2026-10-19 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-## BR-AUTOMATION-RULES-ENGINE-012 — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición; las reglas, condiciones y acciones solo se escriben desde su definición.
-
-| Campo     | Valor                                                                                                                   |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Estado    | `derogated`                                                                                                                |
-| Severidad | `blocking`                                                                                                              |
-| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`                                      |
-| Efecto en | automation/rules-engine-definition, -definition-column, -definition-row, -definition-cell, -rule, -condition, -action   |
-
-### Enunciado
-
-Guardar una definición hace que las reglas persistidas de esa definición sean exactamente sus filas: una regla por fila, con una condición por cada celda de condición presente y una acción por cada celda de acción presente. Una celda de condición ausente significa «cualquier valor» y no genera condición. Las reglas, condiciones y acciones no se escriben por ninguna otra vía: sus operaciones de escritura no existen en la API y solo el plan de escritura del guardado llama a sus servicios.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                  | Resultado                                                                                                                                                                                              |
-| -- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1  | Guardar una fila nueva                                                                     | Se crea una regla con id nuevo, la entidad de la definición, el nombre de la definición, el `isActive` de la fila, `definitionId`, `definitionRowId` y la prioridad derivada (BR-014)                  |
-| 2  | Guardar una fila ya existente                                                              | La regla conserva su id; sus condiciones y acciones se borran y se recrean desde las celdas; `name`, `priority` e `isActive` se actualizan solo si difieren                                           |
-| 3  | Quitar una fila del payload                                                                | Se borran su regla con sus condiciones y acciones, antes que la propia fila (la clave foránea apunta a la fila), y sus celdas                                                                          |
-| 4  | Celda de condición presente                                                                | Una condición con el campo y el operador de su columna y el valor de la celda (`null` si el operador no admite valor)                                                                                  |
-| 5  | Celda de condición ausente                                                                 | Ninguna condición: «cualquier valor». Una regla sin condiciones se cumple siempre (BR-002). Una celda guardada que el payload ya no trae se borra                                                      |
-| 6  | Celda de acción presente                                                                   | Una acción con el tipo de acción de su columna, los parámetros de la celda y `sort` igual a la posición de su columna entre las columnas de acción, de modo que las acciones se ejecutan en el orden de las columnas |
-| 7  | Celda de acción ausente                                                                    | Esa fila no ejecuta esa acción                                                                                                                                                                         |
-| 8  | Fila guardada como inactiva                                                                | Su regla queda inactiva: la evaluación ni la ejecuta ni la informa (BR-001)                                                                                                                            |
-| 9  | Renombrar la definición                                                                    | Todas sus reglas generadas toman el nuevo nombre                                                                                                                                                       |
-| 10 | Quitar una columna del payload                                                             | Se borran la columna y sus celdas; ninguna regla vuelve a generar condiciones ni acciones de esa columna                                                                                               |
-| 11 | Guardar con una `entityId` distinta de la de una definición ya guardada                    | `BadRequestException` `automation.error.rulesEngineDefinitionEntityChanged` (param `definitionId`); nada escrito                                                                                       |
-| 12 | Borrar una definición                                                                      | Equivale a guardarla sin columnas ni filas: el plan borra reglas, condiciones, acciones, celdas, filas y columnas, y después la definición                                                             |
-| 13 | Crear, actualizar o borrar una regla, condición o acción desde GraphQL o REST              | No existe: GraphQL responde `Cannot query field` y REST 404; las lecturas siguen disponibles. Las YAML excluyen esas operaciones y fijan `definitionRowId` como único y `createOnly`                    |
-| 14 | Evaluar las reglas generadas                                                               | Son reglas ordinarias: el evaluador no conoce las definiciones y aplica COLLECT (BR-001) y BR-002 sin cambios                                                                                          |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:195` — `'creates one rule per row mapped as design D2 says, with the derived priority'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:214` — `'creates one condition per present condition cell and one action per present action cell'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:273` — `'recreates the conditions and actions of every kept rule, as design D2 states'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:311` — `'updates the definition name and the name of every rule it generated'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:321` — `'updates the active flag of the row and of its rule, and the rule priority'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:386` — `'lists the rule of a removed row, with its children, for deletion before the row'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:400` — `'deletes a removed column with its cells and stops generating its conditions and actions'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:414` — `'deletes a stored cell that the payload leaves out: absent means any value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-write-plan.function.spec.ts:448` — `'numbers the actions by the position of their column among the action columns'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-write-plan-executor.service.spec.ts:198` — `'applies the groups in the order the foreign keys require'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:293` — `'rejects a payload that moves the definition to another entity, writing nothing'`
-- `backend/src/@app/automation/rules-engine-definition/application/delete/automation-delete-rules-engine-definition-by-id.handler.spec.ts:151` — `'plans the removal of every rule with its children, every cell, row and column, and nothing else'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1434` — `'saves a definition and the next evaluation uses the rule it generated'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1476` — `'generates one rule per row with its conditions, its actions in column order and its active flag'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1545` — `'keeps the rule of an edited row and replaces its conditions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1558` — `'removes the rule of a removed row and the cells of a removed column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1589` — `'lets a client read a generated rule with its definition, row, conditions and actions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1721` — `'rejects a save that moves a stored definition to another entity and changes nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2278` — `it.each` `'exposes no write operation on %s over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2294` — `it.each` `'exposes no write route on %s over REST'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-001** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT.
-- **BR-AUTOMATION-RULES-ENGINE-002** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
-- **BR-AUTOMATION-RULES-ENGINE-007** — las mismas guardas de campo, tipo de acción y valor se aplican al guardar la definición (ver BR-015).
-- **BR-AUTOMATION-RULES-ENGINE-013** — el guardado completo es una transacción.
-- **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad que lleva cada regla generada.
-
-**Severidad `blocking`**: si una regla, condición o acción pudiera escribirse por otra vía, dejaría de coincidir con las filas de su definición y el panel mostraría una configuración distinta de la que el evaluador ejecuta.
-
-**Diferencias título vs. código**: coincide. Matiz: la «puerta única» descansa en las `excludedOperations` de las YAML y en que los servicios de aplicación solo los llama el ejecutor del plan; no hay ningún guard que impida a otro código inyectar esos servicios. La eliminación de una definición reutiliza el mismo plan con un payload vacío.
-
----
-
-### Derogación
-
-Derogada el 2026-10-19 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-013 — Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada.
 
 | Campo     | Valor                                                                                       |
@@ -849,7 +293,7 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-027** — el evaluador ejecuta por prioridad ascendente; esta regla es quien produce esas prioridades para las reglas generadas.
-- **BR-AUTOMATION-RULES-ENGINE-002** — el orden de prioridad es semántico: una regla posterior ve los efectos de las anteriores.
+- **BR-AUTOMATION-RULES-ENGINE-032** — el orden de prioridad fija el orden de recogida y de aplicación de las acciones, no lo que ve cada condición: ninguna ve las acciones del mismo paso.
 - **BR-AUTOMATION-RULES-ENGINE-012** — las reglas a las que se asigna la prioridad.
 - **BR-AUTOMATION-RULES-ENGINE-013** — la renumeración va en la misma transacción que la escritura.
 
@@ -859,89 +303,6 @@ La prioridad de cada regla generada es `10 × posición` de su fila en la lista 
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-015 — Los valores de condición y los parámetros de acción se validan contra el tipo que declara el código (número, lista de correos, valor permitido de la columna, código existente en las opciones) antes de escribir.
-
-| Campo     | Valor                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------- |
-| Estado    | `derogated`                                                                                    |
-| Severidad | `blocking`                                                                                  |
-| Origen    | `openspec/changes/archive/2026-10-08-add-rules-engine-decision-tables/proposal.md`          |
-| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell                    |
-
-### Enunciado
-
-Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo o su parámetro (`TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`), a los valores permitidos de su columna y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. El primer incumplimiento se rechaza con una `BadRequestException` traducida y no se escribe nada.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                              | Resultado                                                                                                                                                                                  |
-| -- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1  | Celda de condición sobre campo `NUMBER` con valor que no es un número finito                            | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value`)                                                                                                        |
-| 2  | Celda de condición sobre campo `NUMBER` con un número finito                                           | Procede                                                                                                                                                                                    |
-| 3  | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor que no está en la lista          | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`)                                                                                                       |
-| 4  | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código                                                                                     |
-| 5  | Valor de celda de condición de más de 255 caracteres                                                   | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`)                                                                                                                         |
-| 6  | Valor ausente con un operador que lo exige, o presente con uno que no lo admite                         | Lo rechaza la guarda de BR-007 (`rulesEngineConditionValueRequired` / `rulesEngineConditionValueForbidden`); aquí se reutiliza la misma función                                           |
-| 7  | Valores permitidos en una columna cuyo operador no admite valor o cuyo campo es `OPTIONS` o `REFERENCE` | `automation.error.rulesEngineDefinitionAllowedValuesForbidden`                                                                                                                             |
-| 8  | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto                          | `automation.error.rulesEngineDefinitionAllowedValuesInvalid`                                                                                                                               |
-| 9  | Parámetro requerido ausente (`undefined`, `null` o cadena vacía)                                       | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite                                                     |
-| 10 | Clave de parámetro que el tipo de acción no declara                                                    | `automation.error.rulesEngineDefinitionParameterUnknown`                                                                                                                                   |
-| 11 | Parámetro `TEXT` que no es una cadena                                                                  | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`)                                                                                                                    |
-| 12 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale)                            | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
-| 13 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos                     | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
-| 14 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
-| 15 | Parámetros de una celda de acción que no son un objeto                                                 | `automation.error.rulesEngineDefinitionParametersInvalid`                                                                                                                                  |
-| 16 | Valor en una celda de acción, o parámetros en una celda de condición                                   | `automation.error.rulesEngineDefinitionCellKindMismatch`                                                                                                                                   |
-| 17 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged`                                                       |
-| 18 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna        | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated`                                                                                                           |
-| 19 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas                        | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated`                                                                                                                   |
-| 20 | Orden de las comprobaciones                                                                            | Primero todo lo que no necesita consultas; los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
-| 21 | El cliente (panel) valida lo que puede ver                                                             | `validateDraft` refleja estas comprobaciones salvo la existencia de un código de opción, que decide solo el servidor                                                                        |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:130` — `'accepts a valid definition'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:137` — `'rejects a blank name and a name longer than 128 characters'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:228` — `'rejects allowed values on an operator that takes no value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:237` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:249` — `'rejects allowed values that are empty, blank or duplicated'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:356` — `'rejects a value that is not a number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:376` — `'accepts a finite number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:386` — `'rejects a value outside the allowed list, naming the column and the value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:407` — `'rejects a value longer than the stored column'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:414` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:446` — `'rejects a missing required parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:465` — `'rejects an unknown parameter key'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:477` — `'rejects parameters that are not an object'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:497` — `'requires a NUMBER parameter to be a finite number'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:507` — `'requires a TEXT parameter to be a string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:515` — `'rejects an invalid email, naming the parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:523` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:550` — `'rejects a REFERENCE code the resolver does not return'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:573` — `'asks the resolvers nothing before the cheap checks have passed'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:364` — `'rejects an invalid payload with a translated 400 before the first write'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1669` — `'rejects a value outside the allowed values of its column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1679` — `'rejects a condition value that is not an option of an OPTIONS field'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1689` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:511` — `describe('validateDraft')`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-007** — la guarda de campo de la entidad y de valor exigido o prohibido por el operador; este guardado la reutiliza y añade la comprobación de tipos.
-- **BR-AUTOMATION-RULES-ENGINE-011** — los tipos de valor y los parámetros que declara el código y que el registro guarda en el catálogo.
-- **BR-AUTOMATION-RULES-ENGINE-012** — las celdas validadas son las que generan condiciones y acciones.
-- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
-- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
-
-**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación o enviaría la acción a un destinatario inválido.
-
-**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-012).
-
----
-
-### Derogación
-
-Derogada el 2026-10-19 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-016 — Cambiar la estructura de una definición exige el permiso de estructura y cambiar sus filas exige el permiso de filas.
 
 | Campo     | Valor                                                                                       |
@@ -1023,59 +384,6 @@ Un guardado se acepta solo si la cuenta tiene el permiso de cada parte que cambi
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-017 — Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.
-
-| Campo     | Valor                                                                  |
-| --------- | ---------------------------------------------------------------------- |
-| Estado    | `derogated`                                                               |
-| Severidad | `blocking`                                                             |
-| Origen    | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/proposal.md` |
-| Efecto en | automation/rules-engine-condition, automation/rules-engine-action      |
-
-### Enunciado
-
-Sucesora de **BR-AUTOMATION-RULES-ENGINE-007**; el invariante no cambia, pero los handlers de update-by-id de condición y de acción están retirados (nada los consumía), así que la regla vale para las escrituras que quedan: los handlers de create y el guardado de definiciones (**BR-AUTOMATION-RULES-ENGINE-015**, que reutiliza la misma función de guarda). Los handlers de create de condición y de acción rechazan con una `BadRequestException` traducida, antes de escribir, tres incumplimientos: un campo de otra entidad distinta de la de la regla, un valor ausente cuando el operador lo exige, y un valor presente cuando no lo admite (cadena vacía cuenta como ausente); y un tipo de acción de otra entidad. Un id inexistente de regla, campo u operador lo rechaza la clave foránea.
-
-### Casos exhaustivos
-
-| # | Operación                                                                       | Resultado                                                                                                                  |
-| - | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 | Crear una condición con un campo de OTRA entidad                                | `BadRequestException` `automation.error.rulesEngineConditionFieldForeign` (params `fieldId`, `ruleId`); nada escrito       |
-| 2 | Operador que exige valor, valor `undefined`, `null` o `''`                      | `automation.error.rulesEngineConditionValueRequired` (param `operatorCode`)                                                |
-| 3 | Operador que no admite valor, valor no vacío                                    | `automation.error.rulesEngineConditionValueForbidden` (param `operatorCode`)                                               |
-| 4 | Operador que no admite valor, valor `undefined`, `null` o `''`                  | Procede                                                                                                                    |
-| 5 | Condición válida (campo de la entidad y valor coherente)                        | Se delega al servicio y se devuelve la fila persistida                                                                     |
-| 6 | Crear una acción con un tipo de acción de OTRA entidad                          | `BadRequestException` `automation.error.rulesEngineActionTypeForeign` (params `actionTypeId`, `ruleId`); nada escrito      |
-| 7 | Regla, campo u operador inexistente                                             | La guarda no lo rechaza (compara `undefined` con `undefined`); lo rechaza la clave foránea al escribir                     |
-
-### Tests
-
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:80` — `'rejects a field that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:93` — `it.each` `'rejects a missing value (%j) for an operator that takes one'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:116` — `'rejects a value'` (operador que no admite valor)
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:127` — `it.each` `'accepts an absent value (%j)'`
-- `backend/src/@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.handler.spec.ts:134` — `'delegates a valid condition to the service and returns the persisted row'`
-- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:59` — `'rejects an action type that belongs to another entity than the rule'`
-- `backend/src/@app/automation/rules-engine-action/application/create/automation-create-rules-engine-action.handler.spec.ts:79` — `'delegates a valid action to the service and returns the persisted row'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-007** — regla derogada que esta sucede (retirados los handlers de update-by-id de condición y de acción).
-- **BR-AUTOMATION-RULES-ENGINE-011** — el catálogo de campos, operadores (con `requiresValue`) y tipos de acción contra el que se comprueban estas filas.
-- **BR-AUTOMATION-STATE-MACHINE-006** — mismo patrón: guarda en el handler, rechazo traducido, comparación contra la fila persistida.
-- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si, pese a la guarda, el código ya no inscribe el campo, operador o acción.
-- **BR-AUTOMATION-RULES-ENGINE-015** — extiende esta regla: las mismas guardas se aplican al guardar una definición, con la misma función `assertAutomationRulesEngineCondition`, y se añade la comprobación de tipos de valores y parámetros. Las condiciones y acciones se escriben ahora solo desde la definición (**BR-AUTOMATION-RULES-ENGINE-012**).
-
-**Severidad `blocking`**: una condición sobre un campo de otra entidad o una acción de otro tipo se guardaría sin que ninguna clave foránea lo impida y fallaría después en cada evaluación; un valor mal formado cambia el significado de la condición.
-
-**Diferencias título vs. código**: la regla se impone en los handlers de create, no en la base de datos; el registro del catálogo y cualquier escritura directa por servicios no pasan por ellos. El caso 7 sale del código, no tiene test propio.
-
-### Derogación
-
-Derogada el 2026-10-19 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
-
----
-
 ## BR-AUTOMATION-RULES-ENGINE-018 — Un campo de línea declarado se evalúa posición a posición: una condición de línea se cumple cuando al menos una posición la cumple, cada condición busca su propia posición y una lista sin posiciones no la cumple nunca.
 
 | Campo     | Valor                                                                                                |
@@ -1125,7 +433,7 @@ Sin e2e: el fixture no declara ningún campo de línea (decisión D10 del cambio
 
 ### Reglas relacionadas
 
-- **BR-AUTOMATION-RULES-ENGINE-002** — las condiciones de una regla siguen combinándose con AND; una condición de línea es una condición con su propio cuantificador «alguna posición».
+- **BR-AUTOMATION-RULES-ENGINE-032** — las condiciones de una regla siguen combinándose con AND; una condición de línea es una condición con su propio cuantificador «alguna posición».
 - **BR-AUTOMATION-RULES-ENGINE-005** — el hecho que no es lista es un resultado de error explícito, igual que un campo u operador sin inscribir.
 - **BR-AUTOMATION-RULES-ENGINE-019** — `IN` y `NOT_IN` se aplican a cada posición por esta regla.
 - **BR-AUTOMATION-RULES-ENGINE-020** — el registro guarda `isLine` en el catálogo; la evaluación lo lee de la declaración en memoria.
@@ -1194,121 +502,6 @@ Sin e2e: el fixture no declara ningún campo de línea (decisión D10 del cambio
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-020 — El registro asegura en cada arranque el catálogo del motor: crea lo que falta y nunca borra; el identificador se fija al crear, la etiqueta es del cliente y los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` del operador) son del código y el registro los reescribe.
-
-| Campo     | Valor                                                                                                |
-| --------- | ---------------------------------------------------------------------------------------------------- |
-| Estado    | `derogated`                                                                                             |
-| Severidad | `blocking`                                                                                           |
-| Origen    | `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/proposal.md`    |
-| Efecto en | automation/rules-engine-entity, -field, -action-type, -operator                                      |
-
-### Enunciado
-
-Sucesora de **BR-AUTOMATION-RULES-ENGINE-011**; todo lo que esa regla fijaba sigue vigente y cambia el alcance de los metadatos del código: ahora también lo son el `isLine` del campo y el `valueKind` del operador (que sustituye a `requiresValue`). El registro asegura en cada arranque las filas del catálogo (`rules-engine-entity`, `-field`, `-action-type`, `-operator`): crea las que faltan y nunca borra ninguna. El identificador (`entityType`, `code`) se fija al crear. La etiqueta es del cliente y el registro nunca la pisa. Los metadatos que declara el código (`valueType` e `isLine` del campo, `parameters` del tipo de acción, `valueKind` del operador) son del código: el registro los reescribe cuando la declaración cambia y el cliente no puede editarlos. A diferencia de 011, el operador ya sincroniza su metadato: un `valueKind` distinto del guardado se reescribe.
-
-Además: una declaración inválida (incluido un operador sin `valueKind` o con uno desconocido) o un segundo registro de la misma entidad u operador en el mismo proceso falla el arranque antes de escribir; y el cliente no puede crear ni eliminar filas del catálogo, porque esas operaciones no existen en la API.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                                   | Resultado                                                                                                                                         |
-| -- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1  | Primer arranque de una entidad                                                                              | En UNA transacción se crean la entidad, sus campos (con `valueType` e `isLine`, `false` si no lo declaran) y sus tipos de acción (con sus `parameters`, `NULL` si no declaran), más `MOVE_TO_STATE` con sus parámetros si enlaza `stateMachine` |
-| 2  | Arranque posterior, todo lo declarado existe y los metadatos coinciden                                      | No escribe nada (un `isLine` no declarado frente a un `false` guardado coincide)                                                                  |
-| 3  | El `valueType` declarado de un campo difiere del guardado                                                   | Actualiza esa fila con solo `{ id, valueType }`; nada más                                                                                         |
-| 4  | El `isLine` declarado de un campo difiere del guardado (pasa a `true`, o un campo guardado como de línea deja de declararlo) | Actualiza esa fila con solo `{ id, isLine }`; nunca la etiqueta                                                                                   |
-| 5  | Los `parameters` declarados de un tipo de acción difieren de los guardados, o ya no declara ninguno         | Actualiza con solo `{ id, parameters }`; sin parámetros declarados los reescribe a `NULL`                                                         |
-| 6  | `MOVE_TO_STATE` guardado sin sus parámetros / con ellos                                                     | Se reescriben sus `parameters` / no se escribe nada                                                                                               |
-| 7  | Operador inexistente                                                                                        | Se crea con su `valueKind`; se rellena el registro en memoria                                                                                      |
-| 8  | Operador existente con un `valueKind` distinto del declarado                                                | Se actualiza con solo `{ id, valueKind }` (11 no actualizaba operadores); se rellena el registro en memoria                                       |
-| 9  | Operador existente con el mismo `valueKind`                                                                 | No se escribe nada; se rellena el registro en memoria                                                                                              |
-| 10 | La etiqueta guardada de una entidad, un campo, un tipo de acción o un operador difiere de la declarada (el cliente la editó) | Se conserva: la etiqueta nunca entra en la diferencia                                                                                             |
-| 11 | El consumidor añade un campo o una acción                                                                   | Se crea solo lo que falta, bajo la entidad existente                                                                                              |
-| 12 | El consumidor deja de declarar un campo o acción                                                            | La fila permanece, sin tocar y con sus últimos metadatos (ver BR-005)                                                                             |
-| 13 | Localización de lo existente                                                                                | La entidad por `entityType`; campos y tipos de acción por `code` dentro de esa entidad; un código nuevo es una fila nueva                         |
-| 14 | Las escrituras de metadatos de campos y tipos de acción, y las creaciones                                   | Van en la misma transacción y con el mismo manejador; el registro de un operador no usa transacción (es una sola fila)                           |
-| 15 | Declaración con `entityType`, código de campo, de acción o de parámetro vacío o en blanco                   | `Error` plano `Invalid rules engine declaration for "<entityType>": ...`; nada escrito                                                            |
-| 16 | Declaración con código de campo, de acción o de parámetro (dentro de su acción) duplicado                   | Mismo `Error`; nada escrito                                                                                                                       |
-| 17 | Acción del consumidor con el código reservado `MOVE_TO_STATE`                                               | Mismo `Error`; nada escrito (`MOVE_TO_STATE` solo se opta con `stateMachine`)                                                                      |
-| 18 | Campo o parámetro con tipo ausente o desconocido, u opciones incoherentes con el tipo                       | Mismo `Error`; nada escrito. `isLine` no tiene validación: un campo de línea puede ser de cualquier tipo y sigue exigiendo resolutor de opciones si es `OPTIONS` o `REFERENCE` |
-| 19 | Operador con código vacío, con `valueKind` ausente o desconocido (distinto de `NONE`, `SINGLE`, `LIST`)     | `Error` plano `Invalid rules engine operator declaration: ...` antes de escribir                                                                  |
-| 20 | Segundo registro de la misma `entityType` o del mismo código de operador en el proceso                      | `Error` antes de escribir; el primero se conserva                                                                                                 |
-| 21 | Fallo de escritura del catálogo de una entidad                                                              | La transacción se revierte y el registro en memoria no se rellena                                                                                  |
-| 22 | Cliente: crear o eliminar en entidad, campo, operador o tipo de acción (GraphQL y REST)                      | La operación no existe (`create` excluido en capas `api` y `ui`; `delete` y `deleteById` excluidos; GraphQL responde `Cannot query field`, REST 404) |
-| 23 | Cliente: editar la etiqueta (`updateById`)                                                                  | Procede; `entityType`, `code` y `entityId` son `createOnly`                                                                                       |
-| 24 | Cliente: enviar `valueType`, `isLine`, `parameters` o `valueKind` en un `updateById`                         | Rechazado con error que nombra el campo (`readOnly`); la fila conserva lo que escribió el código                                                  |
-
-### Tests
-
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:150` — `'creates the entity, its fields and its action types in ONE transaction, all on the same handle'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:202` — `'creates a field with its isLine flag, false when undeclared'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:221` — `'stores the declared parameters without their resolvers'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:230` — `'adds the MOVE_TO_STATE action type only when the declaration binds a state machine'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:287` — `'writes nothing when every row already exists, and never updates a client-edited label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:304` — `'reads the existing fields and action types of THE found entity'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:317` — `'creates only the codes that are missing, under the existing entity'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:337` — `'keeps in the catalog a code the declaration no longer lists, creating nothing for it'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:371` — `'rewrites only the value type of a field whose declared type changed, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:387` — `'rewrites only isLine of a field declared as a line field, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:398` — `'rewrites isLine back to false when a stored line field is declared without the flag'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:411` — `'writes nothing when a stored line field is declared as a line field again'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:424` — `'rewrites only the parameters of an action type whose declaration changed, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:442` — `'clears the stored parameters when the declaration no longer has any'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:453` — `'writes the metadata on the same transaction handle as the creates'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:476` — `'syncs the MOVE_TO_STATE parameters of a row stored without them'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:491` — `'writes nothing when MOVE_TO_STATE already holds its parameters'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:507` — `'writes nothing and registers nothing for an invalid declaration'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:518` — `'rejects a second registration of the same entityType before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:529` — `'does not fill the registry when the catalog write fails'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:539` — `'ensures the operator row with its valueKind and fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:557` — `'writes nothing when the row exists with the declared valueKind, but still fills the registry'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:572` — `'rewrites only the valueKind of an existing operator whose declaration changed, never its label'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-registrar.adapter.spec.ts:589` — `'rejects an empty code and a second registration of the same code before any write'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:42` — `'accepts a line field, with or without options, and a field without isLine'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:97` — `'rejects a duplicated field code naming the entity and the code'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:124` — `'rejects a consumer action coded MOVE_TO_STATE, which the engine reserves'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:177` — `it.each` `'rejects a missing or unknown field value type (%j) naming the entity and the field'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:189` — `it.each` `'rejects a %s field without a resolver naming the entity and the field'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:265` — `'rejects a duplicated parameter code naming entity, action and code'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:315` — `it.each` `'accepts valueKind %s'`
-- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:321` — `it.each` `'rejects a missing or unknown valueKind (%j) naming the operator'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:58` — `'rejects a second registration of the same entityType naming it, keeping the first'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-registry.service.spec.ts:66` — `'rejects a second registration of the same operator code naming it, keeping the first'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:36` — `'registers exactly the six built-in operators through the registrar token, once each'`
-- `backend/src/@app/automation/shared/services/automation-rules-engine-built-in-operators.registration.spec.ts:50` — `'declares the value kind of each operator: none, a single value or a list'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:855` — `'holds the fixture entity with its fields, its actions and MOVE_TO_STATE'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:864` — `'persists the declared value types of the fields and the typed parameters of the actions'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:896` — `'holds only what an entity declared, with MOVE_TO_STATE only when it opted in'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:910` — `'registers the six built-in operators through the same path with their value kinds'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:928` — `'re-registering on a later boot creates nothing, keeps a client label and keeps dropped codes'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:999` — `'syncs the code-owned metadata on reboot without touching a label or a dropped code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1059` — `'writes nothing to the catalog on a reboot when the metadata is unchanged'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1125` — `'fails the boot for the same entity type registered twice in one process'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1131` — `'fails the boot naming the entity and the code, before any write, on a duplicate field code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1153` — `'rejects a consumer action that uses the reserved MOVE_TO_STATE code'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1173` — `it.each` `'exposes no create or delete operation for the %s catalog over GraphQL'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1187` — `'rejects a client that sends a value type, a line flag, a value kind or parameters, and keeps what the code wrote'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1255` — `it.each` `'exposes no REST route to %s/%s'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-011** — derogada por esta regla: los metadatos del código no incluían `isLine` ni `valueKind` y el operador no sincronizaba.
-- **BR-AUTOMATION-RULES-ENGINE-006** — derogada antes por 011: el registro nunca actualizaba lo existente.
-- **BR-AUTOMATION-RULES-ENGINE-005** — la consecuencia de conservar códigos que el código ya no declara.
-- **BR-AUTOMATION-RULES-ENGINE-018** — lo que el motor hace con `isLine` en la evaluación (lo lee de la declaración en memoria, no de la fila que este registro escribe).
-- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de condiciones lee el `valueKind` que este registro guarda.
-- **BR-AUTOMATION-STATE-MACHINE-005** — mismo criterio de «asegurar sin sobrescribir» en el registro de la máquina de estados.
-- **BR-AUTOMATION-STATE-MACHINE-006** — mismo criterio: el cliente no crea ni elimina máquinas ni categorías.
-
-**Severidad `blocking`**: sobrescribir la etiqueta en cada arranque destruiría lo que edita el cliente; no reescribir los metadatos del código dejaría al cliente (y a la guarda de condiciones) ante un `valueKind`, un tipo de valor o unos parámetros que ya no existen; permitir que el cliente cree o borre filas rompería el vínculo entre catálogo e implementación en código (tablas nombran, código implementa).
-
-**Diferencias título vs. código**: coincide. Matiz: el registro de un operador no usa transacción (es una sola fila). La inmutabilidad frente al cliente descansa en `excludedOperations`, `createOnly` y `readOnly` de las YAML, no en un guard escrito a mano. El e2e `:999` reescribe en reinicio solo `valueType` y `parameters`; la sincronización de `isLine` y de `valueKind` la cubren los tests unitarios del registrador.
-
----
-
-### Derogación
-
-Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-021 — Una definición (tabla de decisión) genera una regla por fila al guardarse; una celda de condición vacía no genera condición y una presente pasa a su condición su `value` o su `values`; las reglas, condiciones y acciones solo se escriben desde su definición.
 
 | Campo     | Valor                                                                                                |
@@ -1380,7 +573,7 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 - **BR-AUTOMATION-RULES-ENGINE-012** — derogada por esta regla: la celda solo llevaba `value`.
 - **BR-AUTOMATION-RULES-ENGINE-027** — las reglas generadas son las que el evaluador ordena y ejecuta con COLLECT, hasta la primera marcada para parar que se cumple.
 - **BR-AUTOMATION-RULES-ENGINE-028** — la regla generada también copia de su fila la marca «parar aquí».
-- **BR-AUTOMATION-RULES-ENGINE-002** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
+- **BR-AUTOMATION-RULES-ENGINE-032** — una regla sin condiciones (todas las celdas de condición ausentes) se cumple siempre.
 - **BR-AUTOMATION-RULES-ENGINE-013** — el guardado completo es una transacción.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad que lleva cada regla generada.
 - **BR-AUTOMATION-RULES-ENGINE-016** — la comparación de celdas para el permiso de filas incluye también `values`.
@@ -1392,105 +585,6 @@ Sucesora de **BR-AUTOMATION-RULES-ENGINE-012**; todo lo que esa regla fijaba sig
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-022 — Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; una lista vacía o con un elemento vacío se rechaza.
-
-| Campo     | Valor                                                                                                |
-| --------- | ---------------------------------------------------------------------------------------------------- |
-| Estado    | `derogated`                                                                                             |
-| Severidad | `blocking`                                                                                           |
-| Origen    | `openspec/changes/archive/2026-10-20-add-rules-engine-line-fields-and-list-operators/proposal.md`    |
-| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell                             |
-
-### Enunciado
-
-Sucesora de **BR-AUTOMATION-RULES-ENGINE-015**; todo lo que esa regla fijaba sigue vigente y los valores de una lista se juzgan elemento a elemento. Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición, cada elemento de su lista `values` y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo o su parámetro (`TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`), a los valores permitidos de su columna (que en una columna `LIST` restringen cada elemento) y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. Una lista vacía y una lista con un elemento vacío se rechazan. El primer incumplimiento se rechaza con una `BadRequestException` traducida que nombra la columna y, cuando aplica, el elemento, y no se escribe nada.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                              | Resultado                                                                                                                                                                                  |
-| -- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1  | Celda de condición sobre campo `NUMBER` con un valor, o un elemento de lista, que no es un número finito | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value` con el valor o el elemento)                                                                             |
-| 2  | Celda de condición sobre campo `NUMBER` con un número finito (o una lista de ellos)                    | Procede                                                                                                                                                                                    |
-| 3  | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor, o un elemento, fuera de la lista | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`)                                                                                                       |
-| 4  | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código, o un elemento, que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código, una comprobación por elemento                                              |
-| 5  | Valor, o elemento de lista, de más de 255 caracteres                                                   | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`)                                                                                                                         |
-| 6  | Celda `LIST` con una lista ausente o vacía, o con un `value`; celda `SINGLE` o `NONE` con una lista no vacía; `values` que no es una lista (REST) | Lo rechaza la guarda de BR-023 (`rulesEngineConditionValuesRequired` / `...ValuesForbidden` / `...ValueRequired` / `...ValueForbidden`); aquí se reutiliza la misma función |
-| 7  | Lista con un elemento vacío (`''`) entre otros, en un campo `TEXT`, `NUMBER` u `OPTIONS`                | `automation.error.rulesEngineDefinitionValueBlank` (param `columnId`); se comprueba antes que el tipo                                                                                     |
-| 8  | Valores permitidos en una columna cuyo operador es `NONE` o cuyo campo es `OPTIONS` o `REFERENCE`       | `automation.error.rulesEngineDefinitionAllowedValuesForbidden` (en una columna `LIST` sí se admiten: restringen cada elemento)                                                             |
-| 9  | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto                          | `automation.error.rulesEngineDefinitionAllowedValuesInvalid`                                                                                                                               |
-| 10 | Parámetro requerido ausente (`undefined`, `null` o cadena vacía)                                       | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite                                                     |
-| 11 | Clave de parámetro que el tipo de acción no declara                                                    | `automation.error.rulesEngineDefinitionParameterUnknown`                                                                                                                                   |
-| 12 | Parámetro `TEXT` que no es una cadena                                                                  | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`)                                                                                                                    |
-| 13 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale)                            | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
-| 14 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos                     | `automation.error.rulesEngineDefinitionParameterInvalid`                                                                                                                                   |
-| 15 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
-| 16 | Parámetros de una celda de acción que no son un objeto                                                 | `automation.error.rulesEngineDefinitionParametersInvalid`                                                                                                                                  |
-| 17 | Valor o `values` en una celda de acción, o parámetros en una celda de condición                        | `automation.error.rulesEngineDefinitionCellKindMismatch`                                                                                                                                   |
-| 18 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged`                                                       |
-| 19 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna        | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated`                                                                                                           |
-| 20 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas                        | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated`                                                                                                                   |
-| 21 | Orden de las comprobaciones                                                                            | Primero todo lo que no necesita consultas; los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
-| 22 | El cliente (panel) valida lo que puede ver                                                             | `validateDraft` refleja estas comprobaciones, con `VALUES_REQUIRED` y `VALUE_BLANK` para las listas y cada elemento por las mismas comprobaciones de un valor, salvo la existencia de un código de opción, que decide solo el servidor |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:131` — `'accepts a valid definition'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:137` — `'rejects a blank name and a name longer than 128 characters'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:229` — `'rejects allowed values on an operator that takes no value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:238` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:250` — `'rejects allowed values that are empty, blank or duplicated'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:268` — `'accepts allowed values on a column of a LIST operator: only NONE forbids them'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:393` — `'accepts a list of values for a LIST operator'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:445` — `'rejects an element longer than the stored column, naming column and element'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:453` — `it.each` `'rejects an empty element in the values of a %s field, naming the column'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:466` — `'rejects an element that is not a number for a NUMBER field, naming it'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:477` — `'rejects an element outside the allowed values of the column, naming it'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:491` — `'checks every OPTIONS element against the resolver, one check each'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:510` — `'checks every REFERENCE element against the resolver'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:520` — `'rejects a value that is not a number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:540` — `'accepts a finite number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:550` — `'rejects a value outside the allowed list, naming the column and the value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:571` — `'rejects a value longer than the stored column'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:578` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:599` — `'rejects values in an action cell'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:619` — `'rejects a missing required parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:638` — `'rejects an unknown parameter key'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:650` — `'rejects parameters that are not an object'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:670` — `'requires a NUMBER parameter to be a finite number'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:680` — `'requires a TEXT parameter to be a string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:688` — `'rejects an invalid email, naming the parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:696` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:723` — `'rejects a REFERENCE code the resolver does not return'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:746` — `'asks the resolvers nothing before the cheap checks have passed'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:364` — `'rejects an invalid payload with a translated 400 before the first write'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1715` — `'rejects a LIST operator filled with an empty values list and persists nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1735` — `'rejects a value outside the allowed values of its column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1745` — `'rejects a condition value that is not an option of an OPTIONS field'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1755` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:603` — `describe('validateDraft')`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:786` — `'should require at least one element, an absent list and an empty one both counting'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:794` — `'should reject an empty element inside a non-empty list'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:818` — `'should reject an element outside the allowed values of its column'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:1178` — `'should allow a restriction for a list operator, where it limits each element'` (en `describe('canRestrictValues')`, `:1172`)
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-015** — derogada por esta regla: validaba un único `value` por celda.
-- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de campo de la entidad y de `value` / `values` según `valueKind`; este guardado la reutiliza y añade la comprobación de tipos.
-- **BR-AUTOMATION-RULES-ENGINE-020** — los tipos de valor, los `valueKind` y los parámetros que declara el código y que el registro guarda en el catálogo.
-- **BR-AUTOMATION-RULES-ENGINE-021** — las celdas validadas son las que generan condiciones y acciones.
-- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
-- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
-
-**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente, un elemento vacío en una lista) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación, o nunca casaría, o enviaría la acción a un destinatario inválido.
-
-**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. En una lista `OPTIONS` o `REFERENCE` los códigos se teclean como fichas y se validan en el servidor. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-021).
-
----
-
-### Derogación
-
-Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-023 — Una condición solo usa campos de la entidad de su regla y lleva `value`, `values` o ninguno según el `valueKind` de su operador; una acción solo usa tipos de acción de la entidad de su regla.
 
 | Campo     | Valor                                                                                                |
@@ -1695,114 +789,6 @@ Además: una declaración inválida (incluido un operador sin `valueKind` válid
 
 ---
 
-## BR-AUTOMATION-RULES-ENGINE-025 — Sustituye a BR-AUTOMATION-RULES-ENGINE-022: Los valores de condición, cada elemento de una lista de valores y los parámetros de acción se validan contra el tipo que declara el código antes de escribir; un valor `BOOLEAN` solo puede ser `true` o `false`, y una lista vacía o con un elemento vacío se rechaza.
-
-| Campo | Valor |
-| --- | --- |
-| Estado | `derogated` |
-| Severidad | `blocking` |
-| Origen | openspec/changes/archive/2026-10-20-add-rules-engine-boolean-type/proposal.md (Backlog T-298); sustituye a BR-AUTOMATION-RULES-ENGINE-022 |
-| Efecto en | automation/rules-engine-definition, -definition-column, -definition-cell |
-
-### Enunciado
-
-Sucesora de **BR-AUTOMATION-RULES-ENGINE-022**; todo lo que esa regla fijaba sigue vigente y los tipos de valor de campo incluyen `BOOLEAN`. Antes de la primera escritura, el guardado juzga el payload contra el catálogo: cada valor de una celda de condición, cada elemento de su lista `values` y cada parámetro de una celda de acción debe ajustarse al tipo que el código declaró para su campo (`TEXT`, `NUMBER`, `OPTIONS`, `REFERENCE`, `BOOLEAN`) o para su parámetro (`TEXT`, `NUMBER`, `EMAIL_LIST`, `OPTIONS`, `REFERENCE`; `BOOLEAN` no es un tipo de parámetro), a los valores permitidos de su columna (solo en campos `TEXT` y `NUMBER`; en una columna `LIST` restringen cada elemento) y, en `OPTIONS` y `REFERENCE`, a un código que el resolvedor de opciones devuelva. Un valor `BOOLEAN` solo puede ser `true` o `false`, exactos y en minúsculas. Una lista vacía y una lista con un elemento vacío se rechazan. El primer incumplimiento se rechaza con una `BadRequestException` traducida que nombra la columna y, cuando aplica, el elemento, y no se escribe nada.
-
-### Casos exhaustivos
-
-| # | Situación | Resultado |
-| --- | --- | --- |
-| 1 | Celda de condición sobre campo `NUMBER` con un valor, o un elemento de lista, que no es un número finito | `automation.error.rulesEngineDefinitionValueNotNumber` (params `columnId`, `value` con el valor o el elemento) |
-| 2 | Celda de condición sobre campo `NUMBER` con un número finito (o una lista de ellos) | Procede |
-| 3 | Columna `TEXT` o `NUMBER` con valores permitidos y celda con un valor, o un elemento, fuera de la lista | `automation.error.rulesEngineDefinitionValueNotAllowed` (params `columnId`, `value`) |
-| 4 | Celda de condición sobre campo `OPTIONS` o `REFERENCE` con un código, o un elemento, que el resolvedor del campo no devuelve | `automation.error.rulesEngineDefinitionValueUnknownOption`; el resolvedor se consulta por código, una comprobación por elemento |
-| 5 | Celda de condición sobre campo `BOOLEAN` con un valor, o un elemento de lista, que no es exactamente `true` ni `false` (`yes`, `1`, `TRUE`, `False`, ` true`) | `automation.error.rulesEngineDefinitionValueNotBoolean` (params `columnId`, `value`) |
-| 6 | Celda de condición sobre campo `BOOLEAN` con `true` o `false` | Procede; se guarda el texto tal cual y el evaluador compara la forma textual del hecho |
-| 7 | Valor, o elemento de lista, de más de 255 caracteres | `automation.error.rulesEngineDefinitionValueTooLong` (param `max`) |
-| 8 | Celda `LIST` con una lista ausente o vacía, o con un `value`; celda `SINGLE` o `NONE` con una lista no vacía; `values` que no es una lista (REST) | Lo rechaza la guarda de BR-023 (`rulesEngineConditionValuesRequired` / `...ValuesForbidden` / `...ValueRequired` / `...ValueForbidden`); aquí se reutiliza la misma función |
-| 9 | Lista con un elemento vacío (`''`) entre otros, en un campo `TEXT`, `NUMBER` u `OPTIONS` | `automation.error.rulesEngineDefinitionValueBlank` (param `columnId`); se comprueba antes que el tipo |
-| 10 | Valores permitidos en una columna cuyo operador es `NONE` o cuyo campo no es `TEXT` ni `NUMBER` (`OPTIONS`, `REFERENCE` o `BOOLEAN`) | `automation.error.rulesEngineDefinitionAllowedValuesForbidden` (en una columna `LIST` sí se admiten sobre un campo `TEXT` o `NUMBER`: restringen cada elemento) |
-| 11 | Valores permitidos vacíos, con textos en blanco, repetidos o que no son texto | `automation.error.rulesEngineDefinitionAllowedValuesInvalid` |
-| 12 | Parámetro requerido ausente (`undefined`, `null` o cadena vacía) | `automation.error.rulesEngineDefinitionParameterRequired` (params `columnId`, `parameterCode`); un parámetro opcional ausente se omite |
-| 13 | Clave de parámetro que el tipo de acción no declara | `automation.error.rulesEngineDefinitionParameterUnknown` |
-| 14 | Parámetro `TEXT` que no es una cadena | `automation.error.rulesEngineDefinitionParameterInvalid` (param `type`) |
-| 15 | Parámetro `NUMBER` que no es un número finito (un texto como `"3"` no vale) | `automation.error.rulesEngineDefinitionParameterInvalid` |
-| 16 | Parámetro `EMAIL_LIST` que no es una lista no vacía de correos válidos y distintos | `automation.error.rulesEngineDefinitionParameterInvalid` |
-| 17 | Parámetro de acción de tipo `BOOLEAN` | No existe: `BOOLEAN` es solo tipo de campo, el registro de BR-024 rechaza un parámetro así al arrancar y este guardado no tiene comprobación para él |
-| 18 | Parámetro `OPTIONS` o `REFERENCE` que no es texto o cuyo código el resolvedor no devuelve (incluido `stateCode` de `MOVE_TO_STATE`, cuyas opciones son los estados de la máquina) | `automation.error.rulesEngineDefinitionParameterInvalid` o `rulesEngineDefinitionParameterUnknownOption` |
-| 19 | Parámetros de una celda de acción que no son un objeto | `automation.error.rulesEngineDefinitionParametersInvalid` |
-| 20 | Valor o `values` en una celda de acción, o parámetros en una celda de condición | `automation.error.rulesEngineDefinitionCellKindMismatch` |
-| 21 | Columna con campo, operador o tipo de acción inexistente o de otra entidad; referencias que no son de su tipo; tipo de columna cambiado respecto a lo guardado | `rulesEngineDefinitionColumnTargetUnknown` / `...ColumnKindMismatch` / `...ColumnKindChanged` |
-| 22 | Celda de una columna que no es de esta definición, o dos celdas de una fila en la misma columna | `rulesEngineDefinitionCellColumnUnknown` / `rulesEngineDefinitionCellDuplicated` |
-| 23 | Nombre en blanco o de más de 128 caracteres; id repetido entre columnas y filas | `rulesEngineDefinitionNameInvalid` / `rulesEngineDefinitionIdDuplicated` |
-| 24 | Orden de las comprobaciones | Primero todo lo que no necesita consultas, columnas antes que celdas (el tipo del operador de BR-026 se juzga ya en la columna); los resolvedores de opciones, que llegan a datos del consumidor, solo se consultan cuando el resto del payload es válido; se lanza el primer rechazo |
-| 25 | El cliente (panel) valida lo que puede ver | `validateDraft` refleja estas comprobaciones, con `VALUES_REQUIRED` y `VALUE_BLANK` para las listas, `VALUE_NOT_BOOLEAN` para un valor `BOOLEAN` y cada elemento por las mismas comprobaciones de un valor, salvo la existencia de un código de opción, que decide solo el servidor |
-
-### Tests
-
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:157` — `'accepts a valid definition'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:164` — `'rejects a blank name and a name longer than 128 characters'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:255` — `'rejects allowed values on an operator that takes no value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:264` — `'rejects allowed values on an OPTIONS or REFERENCE field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:318` — `'rejects allowed values on a BOOLEAN column: its field takes no free value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:276` — `'rejects allowed values that are empty, blank or duplicated'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:294` — `'accepts allowed values on a column of a LIST operator: only NONE forbids them'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:487` — `'accepts a list of values for a LIST operator'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:539` — `'rejects an element longer than the stored column, naming column and element'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:547` — `it.each` `'rejects an empty element in the values of a %s field, naming the column'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:560` — `'rejects an element that is not a number for a NUMBER field, naming it'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:571` — `'rejects an element outside the allowed values of the column, naming it'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:585` — `'checks every OPTIONS element against the resolver, one check each'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:604` — `'checks every REFERENCE element against the resolver'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:614` — `'rejects a value that is not a number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:634` — `'accepts a finite number for a NUMBER field'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:668` — `'rejects a value outside the allowed list, naming the column and the value'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:689` — `'rejects a value longer than the stored column'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:696` — `'checks an OPTIONS or REFERENCE value against the field resolver, by code'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:644` — `it.each` `'accepts the BOOLEAN value %j'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:654` — `it.each` `'rejects the BOOLEAN value %j, naming column and value'` (`yes`, `1`, `TRUE`, `False`, ` true`)
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:717` — `'rejects values in an action cell'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:737` — `'rejects a missing required parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:756` — `'rejects an unknown parameter key'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:768` — `'rejects parameters that are not an object'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:788` — `'requires a NUMBER parameter to be a finite number'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:798` — `'requires a TEXT parameter to be a string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:806` — `'rejects an invalid email, naming the parameter'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:814` — `'rejects an email list that is empty, duplicated, not an array or holds a non-string'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:841` — `'rejects a REFERENCE code the resolver does not return'`
-- `backend/src/@app/automation/shared/functions/automation-rules-engine-definition-validation.function.spec.ts:864` — `'asks the resolvers nothing before the cheap checks have passed'`
-- `backend/src/@app/automation/rules-engine-definition/application/save/automation-save-rules-engine-definition.handler.spec.ts:366` — `'rejects an invalid payload with a translated 400 before the first write'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1728` — `'rejects a LIST operator filled with an empty values list and persists nothing'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1748` — `'rejects a value outside the allowed values of its column'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1758` — `'rejects a condition value that is not an option of an OPTIONS field'`
-- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:1790` — `it.each` `'rejects %s in an action cell'` (correo inválido, texto donde se espera un número, parámetro requerido ausente, parámetro desconocido, código de referencia desconocido, código de estado desconocido)
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:678` — `describe('validateDraft')`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:907` — `'should require at least one element, an absent list and an empty one both counting'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:915` — `'should reject an empty element inside a non-empty list'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:939` — `'should reject an element outside the allowed values of its column'`
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:1330` — `'should allow a restriction for a list operator, where it limits each element'` (en `describe('canRestrictValues')`, `:1324`)
-- `frontend/src/app/domains/admin/apps/automation/rules-engine-definition/data-access/rules-engine-definition-panel.derive.spec.ts:831` — `'should accept only true or false for a BOOLEAN field'`
-
-### Reglas relacionadas
-
-- **BR-AUTOMATION-RULES-ENGINE-022** — derogada por esta regla: los tipos de valor de campo no incluían `BOOLEAN`.
-- **BR-AUTOMATION-RULES-ENGINE-015** — derogada antes por 022: validaba un único `value` por celda.
-- **BR-AUTOMATION-RULES-ENGINE-023** — la guarda de campo de la entidad y de `value` / `values` según `valueKind`; este guardado la reutiliza y añade la comprobación de tipos.
-- **BR-AUTOMATION-RULES-ENGINE-026** — regla hermana del mismo guardado: la columna solo usa un operador que declara el tipo de su campo, y se juzga antes que los valores de sus celdas.
-- **BR-AUTOMATION-RULES-ENGINE-024** — los tipos de valor, los `valueKind`, los `valueTypes` y los parámetros que declara el código y que el registro guarda en el catálogo.
-- **BR-AUTOMATION-RULES-ENGINE-021** — las celdas validadas son las que generan condiciones y acciones.
-- **BR-AUTOMATION-RULES-ENGINE-013** — nada se escribe si falla alguna comprobación.
-- **BR-AUTOMATION-RULES-ENGINE-005** — lo que ocurre en evaluación si el código deja de registrar un campo o una acción tras guardar.
-
-**Severidad `blocking`**: un valor de tipo equivocado (un texto en un `NUMBER`, un correo mal formado, un código de opción inexistente, un elemento vacío en una lista, un `yes` donde el evaluador espera `true`) se guardaría sin que ninguna clave foránea lo impida y fallaría en cada evaluación, o nunca casaría, o enviaría la acción a un destinatario inválido.
-
-**Diferencias título vs. código**: coincide. Matiz: los valores y parámetros se guardan como códigos, y la existencia de un código de opción se comprueba solo al guardar: si después desaparece de las opciones del consumidor, la regla ya guardada no se revalida. En una lista `OPTIONS` o `REFERENCE` los códigos se teclean como fichas y se validan en el servidor. La comprobación de tipos vive en el guardado de la definición; no existe en otra vía de escritura porque no hay otra (BR-021). Una regla guardada con `true` o `false` sobre un campo que antes era `TEXT` u `OPTIONS` conserva su resultado: el evaluador compara la forma textual del hecho.
-
----
-
-### Derogación
-
-Derogada el 2026-10-20 a partir del cambio archivado `openspec/changes/archive/2026-10-20-add-multiline-text-rules-engine-parameter/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
 ## BR-AUTOMATION-RULES-ENGINE-026 — Una columna de condición solo usa un operador que declara el tipo de valor de su campo; el guardado rechaza cualquier otra combinación antes de escribir.
 
 | Campo | Valor |
@@ -1929,15 +915,15 @@ El corte depende solo de que la regla marcada se cumpla, nunca del resultado de 
 ### Reglas relacionadas
 
 - **BR-AUTOMATION-RULES-ENGINE-001** — derogada por esta regla: la evaluación no se detenía nunca y su nota de severidad prohibía cortar.
-- **BR-AUTOMATION-RULES-ENGINE-002** — el orden es semántico porque cada regla se evalúa tras las acciones de las anteriores; el corte solo quita las reglas posteriores, no cambia cómo se procesa una regla alcanzada.
-- **BR-AUTOMATION-RULES-ENGINE-003** — la memoria de hechos se vacía tras la regla que cortó si ejecutó alguna acción; después ninguna regla la lee.
 - **BR-AUTOMATION-RULES-ENGINE-004** — una acción fallida se deshace sola y no termina la evaluación por sí misma; lo que la termina es la marca de una regla cumplida, haya fallado o no.
 - **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una re-evaluación vuelve a ejecutar las acciones de las reglas que se cumplen y que la evaluación alcanza; esta regla fija hasta dónde alcanza.
 - **BR-AUTOMATION-RULES-ENGINE-014** — la prioridad derivada en dos niveles es la que hace que el corte cruce las definiciones de la entidad.
 - **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición; si la regla marcada se cumple por una posición, corta igual.
 - **BR-AUTOMATION-RULES-ENGINE-028** — de dónde sale la marca: se declara en la fila y el guardado la copia a la regla.
+- **BR-AUTOMATION-RULES-ENGINE-032** — esta regla fija qué reglas se recogen y dónde corta la recogida; la 032 fija que recoger no ejecuta nada y que las acciones recogidas se aplican después, en orden.
+- **BR-AUTOMATION-RULES-ENGINE-033** — una exclusión declarada quita acciones ya recogidas; no cambia dónde corta esta regla.
 
-**Severidad `blocking`**: el orden decide qué efectos ve cada regla posterior y la marca decide cuáles se ejecutan; si el corte no ocurriera, una regla que retiene un elemento no impediría que las posteriores (un envío de correo, por ejemplo) actuaran sobre él, y si el corte dependiera del resultado de las acciones, un fallo transitorio de la acción de retención dejaría actuar a las reglas posteriores sin ningún error visible.
+**Severidad `blocking`**: el orden decide en qué secuencia se recogen y se aplican las acciones y la marca decide cuáles se recogen; si el corte no ocurriera, una regla que retiene un elemento no impediría que las posteriores (un envío de correo, por ejemplo) actuaran sobre él, y si el corte dependiera del resultado de las acciones, un fallo transitorio de la acción de retención dejaría actuar a las reglas posteriores sin ningún error visible.
 
 **Diferencias título vs. código**: coincide. Matiz: el corte se decide en la función pura del run, que no conoce las definiciones; que cruce las tablas de decisión se debe a que el adaptador le pasa todas las reglas activas de la entidad con la prioridad global derivada (BR-014), y lo cubre el e2e `:2752`. El caso 16 (dos reglas marcadas que se cumplen) sale del `break` de `:290` y no tiene test propio. El caso 19 sale de que `stoppedAtRuleId` es local a cada llamada; ningún test encadena dos entidades.
 
@@ -2245,3 +1231,198 @@ La definición lleva `description`, un texto libre opcional de varias líneas. E
 - **BR-AUTOMATION-RULES-ENGINE-011** — `MOVE_TO_STATE` es un código reservado que solo se asegura en el catálogo si la entidad opta.
 
 **Severidad `blocking`**: el movimiento automático salta la autorización por roles (BR-AUTOMATION-STATE-MACHINE-003); si moviera la máquina de otro campo, dejara de pasar por la máquina o dejara de ser idempotente en el destino, se escribirían estados o historial inválidos o duplicados.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-032 — Sustituye a BR-AUTOMATION-RULES-ENGINE-002 y -003: una llamada a `evaluate` es un paso en dos fases; primero se recogen, por prioridad ascendente y `rowId`, las reglas que se cumplen contra una vista fija de los hechos (cada hecho se resuelve como máximo una vez y la memoria no se vacía en el paso), hasta la primera cumplida con «parar aquí» incluida; después se aplican las acciones de las reglas recogidas en orden de prioridad, `sort` y `rowId`, cada una en su punto de guardado; ninguna condición ve el efecto de una acción del mismo paso.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/proposal.md (Backlog T-493); sustituye a BR-AUTOMATION-RULES-ENGINE-002 y BR-AUTOMATION-RULES-ENGINE-003 |
+| Trigger en | automation/rules-engine (llamada a `evaluate` de un consumidor) |
+| Efecto en | agregado del consumidor (lo que escriben las acciones aplicadas, cada una en su punto de guardado) |
+
+### Enunciado
+
+Sucesora de **BR-AUTOMATION-RULES-ENGINE-002** y **BR-AUTOMATION-RULES-ENGINE-003**. Una llamada a `evaluate` es un paso con dos fases. En COLLECT el motor recorre las reglas activas por `priority` ascendente y, a igual prioridad, por `rowId`, evalúa todas las condiciones de cada una (sin cortocircuito) y no ejecuta ninguna acción; una regla se cumple cuando todas sus condiciones dan `held`, y una regla sin condiciones se cumple siempre. COLLECT termina al recoger la primera regla cumplida con la marca «parar aquí» (BR-027). Los hechos se memorizan en su primera lectura, sea valor o fallo, y la memoria no se vacía en todo el paso, así que ninguna condición ve el efecto de una acción del mismo paso.
+
+En APPLY el motor ejecuta las acciones de las reglas recogidas en el orden de recogida y, dentro de cada regla, por `sort` y `rowId`, una a una, cada una en su punto de guardado, salvo las que una exclusión declarada retira (BR-033). Un campo que ninguna condición leyó y que una acción lee por primera vez se resuelve en ese momento y ve las escrituras de las acciones anteriores del paso. Un paso posterior es otra llamada a `evaluate` del consumidor, que sí ve los efectos persistidos del primero. La pasada es única: ninguna regla se evalúa dos veces ni ninguna acción dispara otra evaluación.
+
+### Diagrama de cascada
+
+```
+evaluate(item)
+  │
+  ▼
+COLLECT: por regla (prioridad asc, rowId asc)
+  │   evaluar TODAS sus condiciones contra hechos congelados
+  │   (la memoria no se vacía; ninguna acción corre)
+  │   ¿cumplida y «parar aquí»? ── sí ──▶ recogerla y cortar
+  ▼
+exclusiones declaradas (BR-033), decididas solo con lo recogido
+  │
+  ▼
+APPLY: por regla recogida, por acción (sort, rowId)
+  │   savepoint propio ──▶ éxito: se conserva ─ fallo: se deshace solo
+  ▼
+resultado (reglas recogidas, acciones, stoppedAtRuleId)
+  │
+  ▼ (otra llamada del consumidor)
+siguiente paso: lee el estado persistido por este
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | Todas las condiciones de la regla `held` | `isMatched = true`; la regla se recoge y sus acciones se aplican en APPLY |
+| 2 | Alguna condición `not-held` | `isMatched = false`; sin acciones |
+| 3 | Alguna condición `error` (campo u operador no inscritos, o resolutor que lanza) | `isMatched = false`; sin acciones (BR-005) |
+| 4 | Regla sin condiciones | Se cumple siempre |
+| 5 | Varias condiciones y la primera no se cumple | Se evalúan e informan todas igualmente (sin cortocircuito) |
+| 6 | Reglas A (prioridad 1) y B (prioridad 2) que se cumplen | Se evalúan todas las condiciones de A y de B antes de que corra la primera acción de A |
+| 7 | A (prioridad 1) mueve el elemento de `RECEIVED` a `READY` y B (prioridad 2) exige `STATE EQUALS "READY"` | B se informa como no cumplida con el hecho `RECEIVED` y sus acciones no corren; el movimiento de A se aplica; una segunda llamada a `evaluate` sí cumple B sobre `READY` |
+| 8 | Tres condiciones de dos reglas leen el mismo campo y ninguna acción lo escribe | El resolutor corre exactamente una vez |
+| 9 | Una acción de A escribe el campo que B y otras condiciones leen | El resolutor sigue corriendo una sola vez; B y las demás ven el valor congelado, no la escritura de A |
+| 10 | A ejecuta una acción que escribe y lanza; B condiciona sobre lo escrito y C sobre el valor anterior | B no se cumple y C sí; el hecho congelado es el anterior a la acción y su escritura se deshizo con su punto de guardado; la siguiente llamada ve el estado deshecho |
+| 11 | Una acción lee con `facts.get` un campo que ninguna condición leyó, tras una acción que escribió ese campo | Se resuelve en ese momento y ve la escritura de la acción anterior; el resolutor corre una vez |
+| 12 | Una acción lee con `facts.get` un campo que las condiciones ya leyeron, tras otra acción que lo escribió | Ve el valor congelado de las condiciones, no la escritura |
+| 13 | El resolutor de un campo lanza | Cada condición que lee ese campo es `error` (`FACT_RESOLUTION_FAILED`); el fallo se memoriza y las demás reglas se evalúan con normalidad |
+| 14 | Reglas con distinta prioridad, o con la misma prioridad y distinto `rowId`, y acciones con distinto `sort` o igual `sort` y distinto `rowId` | Las acciones se aplican por regla recogida (prioridad, `rowId`) y dentro de ella por (`sort`, `rowId`), una a una y nunca en paralelo |
+| 15 | Tres acciones A, B y C aplicadas en un paso | Cada una corre en un punto de guardado propio y ninguna corre fuera de uno; el manejador recibe las opciones de ese punto |
+| 16 | La acción B de una regla con A, B y C lanza | A `succeeded`; B `failed` (`ACTION_FAILED`) y se deshace sola; C se aplica y se informa; las reglas recogidas siguientes también se aplican |
+| 17 | Acción de un tipo que el código ya no inscribe | `failed` con `ACTION_TYPE_NOT_REGISTERED`, sin punto de guardado; las demás acciones se aplican (BR-005) |
+| 18 | Regla marcada «parar aquí» cumplida | Se recoge y se aplican sus acciones; las reglas posteriores ni se evalúan ni aparecen; `stoppedAtRuleId` es su id (BR-027) |
+| 19 | R0 (prioridad 5) se cumple, R1 (prioridad 10, marcada) se cumple y R2 (prioridad 20) se cumpliría | Se aplican las acciones de R0 y de R1: el corte detiene la recogida, no las acciones ya recogidas; R2 no aparece |
+| 20 | Regla marcada cumplida cuya acción falla, o sin acciones | Corta igual: el corte depende de la condición, no del resultado de las acciones |
+| 21 | Regla marcada que no se cumple, o con una condición en error | No corta; `stoppedAtRuleId` es `null` |
+| 22 | Regla no cumplida | Aparece en el resultado con `actions: []` y no ejecuta nada |
+| 23 | Una regla ya evaluada y una acción posterior cambia sus hechos | No se vuelve a evaluar en el paso (BR-008) |
+| 24 | El consumidor aporta su transacción, o no | Si la aporta, el paso se une a ella sin abrir otra; si no, abre una propia; si la transacción del consumidor revierte después, ninguna escritura de ninguna acción persiste |
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:168` — `'processes rules by ascending priority and, on a tie, by ascending rowId, whatever the input order'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:182` — `'runs the actions of a rule by ascending sort and, on a tie, by ascending rowId'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:201` — `'evaluates every condition of every rule before the first action runs'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:217` — `'applies the actions by rule (priority, rowId) and then by action (sort, rowId)'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:235` — `'runs every applied action in a savepoint of its own and none outside one'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:255` — `'evaluates and reports every condition of a rule, with no short-circuit'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:277` — `'matches a rule that has no conditions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:455` — `'resolves a shared field once while no rule acts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:467` — `'does not let a later rule match on the effect of an earlier rule in the same call'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:487` — `'resolves a shared field once per call even when a rule acts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:504` — `'keeps the frozen fact after a rule whose action FAILED'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:525` — `'gives an action the fact the conditions saw, not the write of an earlier action'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:544` — `'resolves at the moment an action first reads a fact no condition read, seeing the earlier write'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:564` — `'does not re-evaluate an earlier rule when a later action changes its facts'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:584` — `'marks every condition that reads a throwing resolver as an error, memoises the failure and leaves other rules alone'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:615` — `'runs every action in its own savepoint and hands that savepoint to the handler as options'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:663` — `'reports a failing action as failed with its message and still runs the next ones, keeping earlier effects'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:709` — `'does not run any action of a rule that did not match, and reports it with no actions'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:780` — `'applies the rules collected before the stop, the flagged one and none after it'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:833` — `'stops at a matched flagged rule whose action fails, reporting the failure rolled back through its savepoint'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1147` — `'reports an unregistered action type as failed, naming it, while the other actions still run'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:208` — `'joins the consumer transaction when given, opening none of its own'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:241` — `'opens its own transaction otherwise and runs everything inside it'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:274` — `'runs every action in its own savepoint of the run transaction and hands it over as options'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:331` — `'does not abort the run when an action throws: it is reported failed and the consumer transaction goes on'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2706` — `'does not let a later rule match on the effect of an earlier rule in the same evaluation, and matches it in the next'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2736` — `'does not evaluate an earlier rule again after a later rule moved the item'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2881` — `'rolls back only the failing action between two succeeding ones'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2907` — `'keeps later rules on the frozen state in the evaluation and shows the next one the rolled-back state, not the failed write'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2943` — `'rolls back every write of the evaluation when the consumer transaction rolls back'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2968` — `'resolves a shared fact once while no action runs'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:2989` — `'resolves the fact once per step even for the rule after one that ran an action'`
+- `backend/test/acceptance/fixture/rules-engine-capability.e2e-spec.ts:3010` — `'reports a throwing resolver as an error, does not match its rule and evaluates the rest'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-002** y **BR-AUTOMATION-RULES-ENGINE-003** — derogadas; esta regla las sustituye. Lo que cambia: una regla ya no ve los efectos de las anteriores dentro del paso (antes los veía porque cada regla se evaluaba y ejecutaba antes de pasar a la siguiente) y la memoria de hechos ya no se vacía tras una regla que actuó. Lo que se conserva: una regla se cumple con todas sus condiciones `held`, sin cortocircuito, y una regla sin condiciones se cumple siempre; el resolutor corre como máximo una vez por hecho; el fallo de un resolutor se memoriza.
+- **BR-AUTOMATION-RULES-ENGINE-027** — se extiende: sigue fijando qué reglas se recogen, en qué orden y dónde corta la marca «parar aquí»; esta regla fija que la recogida no ejecuta nada y que las acciones de lo recogido se aplican después, incluidas las de la regla que cortó.
+- **BR-AUTOMATION-RULES-ENGINE-004** — cada acción aplicada corre en su punto de guardado y un fallo se deshace solo sin impedir las demás; ahora ocurre en APPLY y afecta también a las acciones de las reglas recogidas siguientes.
+- **BR-AUTOMATION-RULES-ENGINE-005** — un campo, operador o tipo de acción no inscrito se informa como error explícito: en COLLECT para campos y operadores, en APPLY para tipos de acción.
+- **BR-AUTOMATION-RULES-ENGINE-008** — la pasada es única y una regla ya evaluada no se vuelve a evaluar; con la vista fija de los hechos el caso es más fuerte, porque ninguna acción cambia lo que las condiciones ven.
+- **BR-AUTOMATION-RULES-ENGINE-018** — un campo de línea se evalúa posición a posición dentro de COLLECT, contra el mismo hecho congelado.
+- **BR-AUTOMATION-RULES-ENGINE-031** — `MOVE_TO_STATE` escribe en el punto de guardado de su acción y lleva un estado de ejecución compartido entre los movimientos del paso, de modo que un segundo movimiento parte de donde dejó el primero aunque las condiciones sigan viendo el estado congelado.
+- **BR-AUTOMATION-RULES-ENGINE-033** — la exclusión declarada entre tipos de acción que se decide entre COLLECT y APPLY.
+
+**Severidad `blocking`**: si una condición viera el efecto de una acción del mismo paso, el resultado dependería del orden en que el consumidor declaró sus acciones y un fallo en el punto de guardado de una acción cambiaría qué reglas se cumplen sin ningún error visible; si las acciones corrieran antes de terminar la recogida, la exclusión declarada (BR-033) no podría decidirse sobre el conjunto completo.
+
+**Diferencias título vs. código**: coincide. Matiz: el caso 11 es el único punto en que un hecho se resuelve después de que una acción haya actuado, porque ninguna condición lo había leído; el caso 24 (transacción) lo cubre el adaptador, no la función pura del run.
+
+---
+
+## BR-AUTOMATION-RULES-ENGINE-033 — Exclusión declarada entre tipos de acción: una acción cuyo tipo declara `excludes` no se ejecuta si en el mismo paso se recogió otra acción de un tipo que esa lista nombra, sea cual sea el resultado de esa otra acción; se informa con estado `excluded` y error `ACTION_EXCLUDED`, nombrando las acciones y reglas que la excluyen; el motor no deduce ninguna exclusión, y el registro rechaza al arrancar un `excludes` que nombra la propia acción o un tipo que la entidad no ofrece.
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | openspec/changes/archive/2026-12-13-separate-rules-engine-evaluation-from-effects/proposal.md (Backlog T-493) |
+| Trigger en | automation/rules-engine (paso de `evaluate`, entre la recogida y la aplicación) |
+| Efecto en | agregado del consumidor (la acción excluida no escribe nada); resultado de la evaluación (`status: excluded`, `ACTION_EXCLUDED`) |
+
+### Enunciado
+
+El consumidor declara en una acción `excludes`, la lista de códigos de tipo de acción que la excluyen: si en el mismo paso se recoge otra acción de uno de esos tipos, la acción no se ejecuta y se informa con estado `excluded` y error `ACTION_EXCLUDED`, cuyo mensaje nombra cada tipo excluyente con su regla (nombre e id). La exclusión se decide solo con las acciones de las reglas recogidas, antes de aplicar la primera, así que no depende del resultado de la acción excluyente (aunque falle, excluye), de la prioridad de su regla ni de que la propia excluyente quede a su vez excluida. El motor no deduce ninguna exclusión: solo se aplica lo que el consumidor declara.
+
+El registro valida cada `excludes` al arrancar: rechaza una acción que se nombra a sí misma y un código que no es una acción declarada por la entidad ni `MOVE_TO_STATE` de una entidad con `stateMachines`. El error nombra la entidad y la acción, y se lanza en el arranque, nunca en la evaluación.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| --- | --- | --- |
+| 1 | `APPROVE` declara `excludes: ['HOLD']`; una regla anterior recoge `HOLD` y otra posterior `APPROVE` | `HOLD` se ejecuta; `APPROVE` no corre, `excluded` con `ACTION_EXCLUDED`, sin `output`; el mensaje nombra `HOLD`, la regla y su id |
+| 2 | Igual, pero la regla con `HOLD` tiene prioridad posterior a la de `APPROVE` | `APPROVE` queda `excluded` igualmente: la prioridad no cuenta; `HOLD` se ejecuta |
+| 3 | `HOLD` y `APPROVE` en la misma regla | `HOLD` `succeeded`, `APPROVE` `excluded` |
+| 4 | Exclusión mutua: `A` excluye a `B` y `B` a `A`, ambas recogidas | Las dos quedan `excluded`, cada una nombrando a la otra; ninguna corre |
+| 5 | La acción excluyente falla (por ejemplo `HOLD` lanza) | `HOLD` `failed` con `ACTION_FAILED` y su punto de guardado deshecho; `APPROVE` `excluded` igualmente; no queda escritura de ninguna de las dos |
+| 6 | La declaración nombra un tipo que no se recogió | No se excluye nada; la acción se ejecuta |
+| 7 | Ninguna acción declara `excludes` | No se excluye nada: el motor no deduce exclusiones |
+| 8 | La regla de la acción excluyente queda tras el corte de «parar aquí» | No se recogió, así que no excluye; la acción se ejecuta |
+| 9 | La regla de la acción excluyente no se cumple | No aporta acciones al conjunto recogido, así que no excluye (sale de `run.function.ts:316-318`; sin test propio) |
+| 10 | Dos acciones del mismo tipo recogidas | No se excluyen entre sí: un tipo no puede nombrarse a sí mismo en `excludes` |
+| 11 | Una acción excluida | No corre su manejador ni abre punto de guardado; su `output` no existe; un lector que comprueba `status === 'succeeded'` la trata como no ocurrida |
+| 12 | Entidad con `stateMachines` y `NOTIFY` declara `excludes: ['MOVE_TO_STATE']`; se recogen `NOTIFY` y `MOVE_TO_STATE` | `NOTIFY` `excluded` nombrando `MOVE_TO_STATE`; el movimiento se ejecuta y tiene éxito; el movimiento incorporado no declara `excludes` |
+| 13 | Un tipo recogido que el código ya no inscribe | Nunca queda excluido y falla con `ACTION_TYPE_NOT_REGISTERED`; ninguna declaración válida puede nombrarlo en `excludes`, porque el arranque rechaza un código no declarado (sale de `run.function.ts:216-226`; sin test propio) |
+| 14 | Arranque: una acción nombra su propio código en `excludes` | Error `Invalid rules engine declaration for "<entidad>": action "<acción>" excludes itself`; no se escribe nada en el catálogo |
+| 15 | Arranque: `excludes` nombra un código que la entidad no declara | Error que nombra entidad, acción y código; la validación corre tras recorrer todas las acciones, así que un código declarado más adelante en la lista no es desconocido |
+| 16 | Arranque: `excludes: ['MOVE_TO_STATE']` en una entidad sin `stateMachines` | Rechazado: la entidad no ofrece ese tipo |
+| 17 | Arranque: `excludes: ['MOVE_TO_STATE']` en una entidad con `stateMachines` | Aceptado |
+| 18 | Arranque: `excludes` nombra otra acción de la entidad | Aceptado |
+
+### Tests
+
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:994` — `'excludes an action when an earlier rule collected an action its declaration names'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1015` — `'excludes an action whose excluding action sits in a LATER rule (priority is irrelevant)'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1028` — `'excludes inside one rule'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1036` — `'excludes both actions of a mutual exclusion, each naming the other'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1054` — `'excludes nothing when the declaration names no collected type'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1062` — `'excludes nothing when no action declares excludes'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1077` — `'lets a rule cut by the stop exclude nothing'`
+- `backend/src/@app/automation/shared/functions/automation-rules-engine-run.function.spec.ts:1089` — `'reports a failed HOLD and an excluded APPROVE together, with no write of either left'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:304` — `'excludes an action whose declaration names an action type collected in the same call'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-evaluator.adapter.spec.ts:467` — `'takes the built-in move as an excluder: a consumer action excluding MOVE_TO_STATE is excluded while the move succeeds'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:195` — `'accepts an exclusion that names another action of the entity'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:201` — `'rejects an exclusion that names an unknown code, naming entity, action and code'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:207` — `'rejects an action that excludes itself, naming entity and action'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:213` — `'rejects MOVE_TO_STATE when the entity declares no stateMachines'`
+- `backend/src/@bridges/automation/rules-engine/adapters/automation-rules-engine-declaration.validator.spec.ts:219` — `'accepts MOVE_TO_STATE when the entity declares stateMachines'`
+- `backend/src/@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-rules-evaluation.service.spec.ts:662` — `'does not take an excluded DELETE, HOLD or FORWARD_PDF for one that happened'`
+
+### Reglas relacionadas
+
+- **BR-AUTOMATION-RULES-ENGINE-032** — el paso en dos fases: la exclusión se decide con lo que COLLECT recogió y antes de que APPLY ejecute la primera acción; sin esa separación no habría conjunto completo sobre el que decidirla.
+- **BR-AUTOMATION-RULES-ENGINE-027** — el corte de «parar aquí» fija qué reglas se recogen; una regla cortada no excluye (caso 8).
+- **BR-AUTOMATION-RULES-ENGINE-004** — un fallo se deshace solo en su punto de guardado; una acción excluida no abre ninguno.
+- **BR-AUTOMATION-RULES-ENGINE-005** — un tipo de acción no inscrito se informa como `failed`; una acción excluida es otro estado y no un fallo.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-088** — primera declaración real: la tabla de negocio de la factura ofrece `APPROVE` con `excludes: ['HOLD', 'REVIEW']`.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-089** — el caso límite de esa declaración: un `HOLD` que falla y un `APPROVE` excluido.
+
+**Severidad `blocking`**: si el motor dejara pasar una acción que el consumidor declaró incompatible con otra recogida en el mismo paso, el consumidor ejecutaría las dos (una aprobación junto a una retención, por ejemplo) sin ningún error visible; si la exclusión dependiera del resultado de la excluyente, un fallo transitorio de la retención dejaría pasar la aprobación.
+
+**Diferencias título vs. código**: coincide. Los casos 9 y 13 salen del código del run y no tienen test propio.
+

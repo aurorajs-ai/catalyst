@@ -2,12 +2,23 @@
  * @aurora-catalyst-generated
  * @source blueprint/iam/permission.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -41,8 +52,8 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context';
 import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
+import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access';
 import { PERMISSION_DETAIL_CONFIG } from '../data-access/permission.detail-config';
 import { PERMISSION_LIST_CONFIG } from '../data-access/permission.list-config';
 import { getPermissionEmbedColumns, getPermissionStandaloneColumns } from '../permission.columns';
@@ -57,6 +68,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -92,11 +104,22 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -120,6 +143,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -135,7 +159,7 @@ import { PermissionListActionsCell } from './permission-list-actions-cell.compon
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('iam.permission.NoPermissionsFound')"
         [surface]="surface()"
         data-tour="iam.permission.table"
@@ -269,6 +293,7 @@ export default class PermissionListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -351,7 +376,6 @@ export default class PermissionListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Permissions' }]);
   readonly shell = useAggregateShell<IamPermission>({
     listConfig: PERMISSION_LIST_CONFIG,
     detailConfig: PERMISSION_DETAIL_CONFIG,
@@ -394,6 +418,11 @@ export default class PermissionListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.Permissions' }]),
+      );
     }
   }
 

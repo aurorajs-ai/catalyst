@@ -1,9 +1,13 @@
 import { signal } from '@angular/core';
 import type { DocumentNode } from 'graphql';
 import { firstValueFrom } from 'rxjs';
-import { buildSearchWhere, buildSortOrder, DEFAULT_PAGE_SIZE } from '../components/data-table';
+// Leaf files, not the data-table barrel: `app.config.ts` reaches this file through `@aurora/lib`,
+// and the barrel would put the whole data table (and TanStack) in the initial bundle (~260 kB).
+import { buildSearchWhere } from '../components/data-table/lib/build-search-where';
+import { buildSortOrder } from '../components/data-table/lib/build-sort-order';
+import { DEFAULT_PAGE_SIZE } from '../components/data-table/types';
 import { useGraphqlPaginate } from '../composables/atoms/graphql/use-graphql-paginate';
-import type { WhereClause } from '../query-dsl';
+import type { RelationsBlock, WhereClause } from '../query-dsl';
 
 export interface UseAsyncSearchListConfig<T> {
   /** GraphQL list config of the target aggregate. */
@@ -19,6 +23,8 @@ export interface UseAsyncSearchListConfig<T> {
   pageSize?: number;
   /** Filter applied to every request, ANDed with the search text: restricts what can be offered. */
   where?: WhereClause;
+  /** Relations loaded with every search and load-more page (e.g. those a display label reads). */
+  relations?: RelationsBlock;
 }
 
 /**
@@ -62,7 +68,13 @@ export function useAsyncSearchList<T extends { id: string }>(config: UseAsyncSea
       config.where && search ? { and: [config.where, search] } : (config.where ?? search);
     const data = await firstValueFrom(
       paginate.paginate({
-        query: { where, offset: off, limit: pageSize, order: buildSortOrder([]) },
+        query: {
+          where,
+          ...(config.relations && { relations: config.relations }),
+          offset: off,
+          limit: pageSize,
+          order: buildSortOrder([]),
+        },
       }),
     );
     return data.rows;
@@ -105,12 +117,22 @@ export function useAsyncSearchList<T extends { id: string }>(config: UseAsyncSea
     }
   }
 
+  /**
+   * Prepends the linked value of a record opened after the list was built (a dialog edit): the
+   * first page may not hold it, and the select labels its value only from the options.
+   */
+  function seed(row: T | null | undefined): void {
+    if (!row) return;
+    options.update((curr) => (curr.some((option) => option.id === row.id) ? curr : [row, ...curr]));
+  }
+
   return {
     options: options.asReadonly(),
     loading: loading.asReadonly(),
     hasMore: hasMore.asReadonly(),
     onSearch,
     onLoadMore,
+    seed,
   };
 }
 

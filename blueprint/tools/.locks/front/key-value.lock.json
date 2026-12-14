@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6c21ef7051ee73679aa160196eac8a7e58763e6e",
+      "integrity": "sha1:6ec241c600022187fc0cdccb6ee61f67daf97f97",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {
