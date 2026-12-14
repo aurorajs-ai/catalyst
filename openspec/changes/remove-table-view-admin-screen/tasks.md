@@ -18,7 +18,7 @@
 
 - [ ] 3.1 Remove `tools.tableView.get`, `create`, `update`, `upsert` and `delete` from `/* #region tools.tableView */` in `backend/src/@app/tools/tools.seed.ts`, keeping `tools.tableView.share`; verify the existing e2e `'seeds the tools.tableView.share permission at boot (task 4.4)'` still passes
 - [ ] 3.2 Create `backend/src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` with the SQL of design.md D4 (delete by name, pivot rows first, `-- @down` a no-op `SELECT 1;`, no delimiter text inside comments); verify 1.2 now PASSES
-- [ ] 3.3 Add `src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` to `backend.paths` of `blueprint/packages/tools.yaml`; verify `pnpm cli:test` (manifest validation) passes
+- [x] 3.3 Add `src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` to `backend.paths` of `blueprint/packages/tools.yaml`; verify `pnpm cli:test` (manifest validation) passes
 
 ## 4. Documentation
 
@@ -27,7 +27,7 @@
 
 ## 5. Package mirror and CI gates
 
-- [ ] 5.1 Run `node scripts/packager/publish.mjs`; verify the mirror under `packages/cli/src/templates/` carries the new YAML, seed, migration and `tools.routes.ts`, no longer carries the deleted controllers, resolvers and components, and `git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo}` shows only those expected changes
+- [x] 5.1 Run `node scripts/packager/publish.mjs`; verify the mirror under `packages/cli/src/templates/` carries the new YAML, seed, migration and `tools.routes.ts`, no longer carries the deleted controllers, resolvers and components, and `git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo}` shows only those expected changes
 - [ ] 5.2 Run `pnpm test:packager`, `pnpm cli:test`, `pnpm br:generate && pnpm br:validate` and `pnpm --filter aurora-back test` (unit); verify all pass
 
 ## 6. Verification
