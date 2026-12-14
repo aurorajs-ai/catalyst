@@ -27,9 +27,9 @@ backend `pnpm --filter aurora-back test -- <file>` scoped to the files under tes
 
 ## 3. Listeners and the voice gateway
 
-- [ ] 3.1 Write a backend spec with a real `EventEmitter2` (`backend/src/@aurora/modules/request-context/request-context-event-inheritance.spec.ts`) proving a listener reads the emitter's context both with a synchronous listener and with `async: true` (D7); verify it passes (it pins existing runtime behavior, so it may pass on first run — break it by emitting outside the context to see it fail)
-- [ ] 3.2 Write failing specs in `tools-assistant-voice.gateway.spec.ts` (D8): a `voice:phrase` step reads the reasserted account as actor, `impersonatedBy` `null`, its tenants, and two turns on one socket read different correlation ids; `voice:cancel-speech` is unchanged; see them fail
-- [ ] 3.3 Open the context inside the private `run(client, step)` after the reassert, reusing `authenticatedAccountToRequestIdentity`, keeping `@rule BR-TOOLS-ASSISTANT-USAGE-010` on the method; verify 3.2 passes and the existing gateway specs stay green
+- [x] 3.1 Write a backend spec with a real `EventEmitter2` (`backend/src/@aurora/modules/request-context/request-context-event-inheritance.spec.ts`) proving a listener reads the emitter's context both with a synchronous listener and with `async: true` (D7); verify it passes (it pins existing runtime behavior, so it may pass on first run — break it by emitting outside the context to see it fail)
+- [x] 3.2 Write failing specs in `tools-assistant-voice.gateway.spec.ts` (D8): a `voice:phrase` step reads the reasserted account as actor, `impersonatedBy` `null`, its tenants, and two turns on one socket read different correlation ids; `voice:cancel-speech` is unchanged; see them fail
+- [x] 3.3 Open the context inside the private `run(client, step)` after the reassert, reusing `authenticatedAccountToRequestIdentity`, keeping `@rule BR-TOOLS-ASSISTANT-USAGE-010` on the method; verify 3.2 passes and the existing gateway specs stay green
 
 ## 4. Scheduled methods
 
