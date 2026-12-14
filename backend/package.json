@@ -38,6 +38,7 @@
     "@azure/storage-blob": "^12.27.0",
     "@bull-board/api": "~9.9.0",
     "@elevenlabs/elevenlabs-js": "2.79.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@nestjs-modules/mailer": "^2.3.7",
     "@nestjs/apollo": "^14.0.1",
     "@nestjs/axios": "^12.0.1",

@@ -29,14 +29,15 @@ export interface IHubSessionManager {
 
   /**
    * Verifies an access JWT (signature, issuer, `typ: at+jwt`) and returns its `jti`, account id,
-   * issuing client (`client_id` claim = the application code the token was issued to) and actor id
-   * (`act.sub`, null on a normal token), or null on failure. Only the token itself is verified:
+   * issuing client (`client_id` claim = the application code the token was issued to), audience
+   * (`aud`, null when absent) and actor id (`act.sub`, null on a normal token), or null on failure. Only the token itself is verified:
    * whether its row is still live is the caller's check.
    */
   verifyAccessToken(token: string): {
     jti: string;
     accountId: string;
     clientId: string | null;
+    audience: string | null;
     actorId: string | null;
   } | null;
 }

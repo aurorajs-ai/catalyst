@@ -66,6 +66,12 @@ export const OAuthAuthorizationCodeFieldSchema: FieldSchema[] = [
     maxLength: 16,
   },
   {
+    name: 'resource',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 2046,
+  },
+  {
     name: 'expiresAt',
     type: 'dateTime',
     nullable: false,

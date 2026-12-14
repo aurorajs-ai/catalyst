@@ -2946,6 +2946,7 @@ export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
@@ -2955,6 +2956,7 @@ export interface OAuthUpdateAccessTokenByIdInput {
     id: string;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
@@ -2964,6 +2966,7 @@ export interface OAuthUpdateAccessTokensInput {
     id?: Nullable<string>;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
@@ -3020,6 +3023,7 @@ export interface OAuthCreateAuthorizationCodeInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
 }
@@ -3033,6 +3037,7 @@ export interface OAuthUpdateAuthorizationCodeByIdInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
@@ -3046,6 +3051,7 @@ export interface OAuthUpdateAuthorizationCodesInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
@@ -6330,6 +6336,7 @@ export interface OAuthAccessToken {
     clientId: string;
     client?: Nullable<OAuthClient>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthRefreshToken>;
@@ -6368,6 +6375,7 @@ export interface OAuthAuthorizationCode {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;

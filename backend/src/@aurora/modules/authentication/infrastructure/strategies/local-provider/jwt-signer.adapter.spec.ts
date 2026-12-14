@@ -106,6 +106,28 @@ describe('JwtSignerAdapter', () => {
       expect(expiresAt).toBeInstanceOf(Date);
     });
 
+    it('signs aud with the audience input while client_id keeps the requesting application', async () => {
+      const input = accessInput({
+        clientId: 'https://claude.ai/oauth/client.json',
+        audience: 'https://erp.example/mcp',
+      });
+
+      const { token } = await adapter.signAccess(input);
+
+      const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
+      expect(decoded.aud).toBe('https://erp.example/mcp');
+      expect(decoded.client_id).toBe('https://claude.ai/oauth/client.json');
+      expect(Object.keys(decoded).sort()).toEqual([
+        'aud',
+        'client_id',
+        'exp',
+        'iat',
+        'iss',
+        'jti',
+        'sub',
+      ]);
+    });
+
     it('signs with RS256, typ at+jwt and the kid the JWKS endpoint publishes', async () => {
       const { token } = await adapter.signAccess(accessInput());
 
@@ -362,7 +384,18 @@ describe('JwtSignerAdapter', () => {
         jti: input.jti,
         accountId: input.sub,
         clientId: input.clientId,
+        audience: input.clientId,
         actorId: null,
+      });
+    });
+
+    it('returns the audience separately from the client when they differ', async () => {
+      const input = accessInput({ audience: 'https://erp.example/mcp' });
+      const { token } = await adapter.signAccess(input);
+
+      expect(adapter.verifyAccessToken(token)).toMatchObject({
+        clientId: input.clientId,
+        audience: 'https://erp.example/mcp',
       });
     });
 
@@ -374,6 +407,7 @@ describe('JwtSignerAdapter', () => {
         jti: input.jti,
         accountId: input.sub,
         clientId: input.clientId,
+        audience: input.clientId,
         actorId: input.act?.sub,
       });
     });

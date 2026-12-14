@@ -11,4 +11,5 @@
  * surface stays intentionally bounded (HR-BARRELS-001).
  */
 export * from './access-token-liveness.service.js';
+export * from './audience-confinement.service.js';
 export * from './authentication-cache-invalidator.adapter.js';

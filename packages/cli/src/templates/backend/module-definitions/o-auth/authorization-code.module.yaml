@@ -76,6 +76,12 @@ aggregateProperties:
     nullable: true
     description: |
       PKCE code challenge method. Always 'S256': the authorization endpoint rejects 'plain' and an absent method (RFC 7636).
+  - name: resource
+    type: varchar
+    maxLength: 2046
+    nullable: true
+    description: |
+      Resource indicator (RFC 8707) accepted at the authorization endpoint: the MCP resource URL the resulting access token is audience-bound to. NULL when the request carried no resource, so the token keeps the client_id as its audience. Compared with the token request's resource at exchange.
   - name: expiresAt
     type: dateTime
     nullable: false
