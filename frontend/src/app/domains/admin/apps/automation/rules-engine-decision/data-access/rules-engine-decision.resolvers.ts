@@ -68,7 +68,8 @@ export const rulesEngineDecisionDetailResolver: ResolveFn<AutomationRulesEngineD
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = RULES_ENGINE_DECISION_DETAIL_CONFIG;
-  return queryFindById(queryObject, objectKey, id).pipe(
-    map((item) => (item ?? null) as AutomationRulesEngineDecision | null),
-  );
+  // The server eager-loads only the relations named in `constraint`.
+  return queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { entity: true, account: true } },
+  }).pipe(map((item) => (item ?? null) as AutomationRulesEngineDecision | null));
 };
