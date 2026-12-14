@@ -1,5 +1,5 @@
 import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log/index.js';
-import { uuid } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid } from '@aurorajs.dev/core-back';
 import type { SapEvent } from '@bridges/sap-integration/sap-event/index.js';
 import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -171,7 +171,10 @@ export class SapIngestHandler {
       data: event.data,
     };
 
-    await this.sapSyncQueue.add('process', { event: sapEvent, connectionId });
+    await this.sapSyncQueue.add(
+      'process',
+      RequestContext.toJobData({ event: sapEvent, connectionId }),
+    );
 
     this.logger.log(
       `[SapIngestHandler] Event eventId="${event.id}" type="${event.type}" persisted and enqueued.`,

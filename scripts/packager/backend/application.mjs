@@ -124,6 +124,11 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 6.4.0 — add-request-context (T-458). The copied sources import `RequestContext` and
+  // `WithSystemContext` (authentication guard, request-context middleware, the voice gateway, the
+  // scheduled methods, the BullMQ producers and workers). Neither exists before 6.4.0, so a scaffold on
+  // the previous floor would not type-check. Additive, hence a MINOR.
+  //
   // 6.3.0 — add-read-only-mcp-server (T-467). The MCP server reads the optional `description` of a
   // `FieldSchemaScalar`, a property core-back declares since 6.3.0; below it the backend with the
   // `mcp` package does not compile (TS2339).
@@ -193,7 +198,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.3.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.4.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];

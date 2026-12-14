@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -42,13 +43,57 @@ describe('SapPullScheduler.reconcile()', () => {
     expect(h.queue.upsertJobScheduler).toHaveBeenCalledWith(
       'sap-pull:a',
       { every: 900_000 },
-      { name: 'sap-pull-extract', data: { sourceId: 'a' } },
+      {
+        name: 'sap-pull-extract',
+        data: { sourceId: 'a', __requestContext: expect.any(Object) },
+      },
     );
     expect(h.queue.upsertJobScheduler).toHaveBeenCalledWith(
       'sap-pull:b',
       { every: 60_000 },
-      { name: 'sap-pull-extract', data: { sourceId: 'b' } },
+      {
+        name: 'sap-pull-extract',
+        data: { sourceId: 'b', __requestContext: expect.any(Object) },
+      },
     );
+  });
+
+  describe('request context of the template', () => {
+    const expectedEnvelope = {
+      correlationId: null,
+      actor: { kind: 'system', id: 'sap-integration.sap-pull' },
+      impersonatedBy: null,
+      tenants: [],
+    };
+
+    it('declares the sap-pull system actor, no tenants and a null correlation id, with no context open', async () => {
+      const h = build([{ id: 'a', intervalMinutes: 15 }]);
+
+      await h.scheduler.reconcile();
+
+      expect(h.queue.upsertJobScheduler.mock.calls[0][2].data).toEqual({
+        sourceId: 'a',
+        __requestContext: expectedEnvelope,
+      });
+    });
+
+    it('does not inherit the actor of the request that triggered the reconcile', async () => {
+      const h = build([{ id: 'a', intervalMinutes: 15 }]);
+
+      await RequestContext.run(
+        {
+          correlationId: 'corr-request',
+          actor: { kind: 'account', id: 'account-that-saved-the-source' },
+          impersonatedBy: 'admin',
+          tenants: ['t1'],
+        },
+        () => h.scheduler.reconcile(),
+      );
+
+      expect(h.queue.upsertJobScheduler.mock.calls[0][2].data.__requestContext).toEqual(
+        expectedEnvelope,
+      );
+    });
   });
 
   it('removes the sap-pull:* schedulers whose source is no longer active, and keeps the active ones', async () => {

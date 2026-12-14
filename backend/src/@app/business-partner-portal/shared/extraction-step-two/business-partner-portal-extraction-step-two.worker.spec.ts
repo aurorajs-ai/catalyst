@@ -6,6 +6,7 @@ import {
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DelayedError, UnrecoverableError } from 'bullmq';
@@ -18,6 +19,13 @@ import { BusinessPartnerPortalExtractionStepTwoUnrecoverableError } from './busi
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from './business-partner-portal-extraction-step-two.worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const findInvoiceService = { main: vi.fn() };
@@ -80,7 +88,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const READ_BY = { model: 'sonnet-dated', promptVersion: 'step-two-v4' };
 
   const job = (data: Record<string, unknown> = { invoiceId: 'inv-1' }, opts: object = {}) => ({
-    data,
+    data: { ...data, __requestContext: JOB_ENVELOPE },
     attemptsMade: 1,
     opts: { attempts: 5, ...opts },
     updateData: vi.fn(async (_data?: Record<string, unknown>) => {
@@ -90,6 +98,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       sequence.push('moveToDelayed');
     }),
   });
+
+  // A job BullMQ rebuilds from what `updateData` persisted: exactly that data, nothing re-added.
+  const persistedJob = (data: Record<string, unknown>) => ({ ...job(), data });
 
   /** The `extra` argument (5th) of the move to EXTRACTED / IN_REVIEW. */
   const movedWith = () => stateMover.moveTo.mock.calls.at(-1)![4];
@@ -1121,11 +1132,14 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('doubt review');
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        __requestContext: JOB_ENVELOPE,
+      });
 
       // BullMQ retries with the data the job holds now: a new request, not the same ended batch.
       reviewed();
-      const retry = job(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      const retry = persistedJob(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
       await worker.process(retry as never, 'token');
 
       expect(stepTwo.collect).toHaveBeenCalledTimes(1);
@@ -1438,6 +1452,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         invoiceId: 'inv-1',
         ref: 'msgbatch_1',
         asked: [ASKED_INVOICE_DATE],
+        __requestContext: JOB_ENVELOPE,
       });
       expect(running.moveToDelayed).toHaveBeenCalledTimes(1);
       const [timestamp, token] = running.moveToDelayed.mock.calls[0]! as unknown as [
@@ -1480,14 +1495,30 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('batch ended');
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        __requestContext: JOB_ENVELOPE,
+      });
 
       // BullMQ retries with the data the job holds now.
-      const retry = job(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      const retry = persistedJob(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
       await worker.process(retry as never, 'token');
 
       expect(stepTwo.submit).toHaveBeenCalledTimes(1);
       expect(stepTwo.collect).toHaveBeenCalledTimes(1);
+    });
+
+    it('completes a deferred job on its second pass from the data the first one persisted', async () => {
+      stepTwo.submit.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
+      const first = job();
+
+      await expect(worker.process(first as never, 'token')).rejects.toBeInstanceOf(DelayedError);
+
+      const second = persistedJob(first.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      await worker.process(second as never, 'token');
+
+      expect(stepTwo.collect).toHaveBeenCalledWith('msgbatch_1');
+      expect(sequence.at(-1)).toBe('move:EXTRACTED');
     });
 
     it('collects with the stored ref on a later pass, without submitting again', async () => {
@@ -1511,6 +1542,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         invoiceId: 'inv-1',
         ref: 'msgbatch_1',
         asked: [ASKED_INVOICE_DATE],
+        __requestContext: JOB_ENVELOPE,
       });
     });
 
@@ -1817,6 +1849,42 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       ).resolves.toBeUndefined();
 
       expect(stateMover.moveTo).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('request context', () => {
+    it('runs the job inside the context of its envelope', async () => {
+      const observed: unknown[] = [];
+      findInvoiceService.main.mockImplementation(async () => {
+        observed.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          impersonatedBy: RequestContext.impersonatedBy,
+          tenants: [...RequestContext.tenants],
+        });
+        return { id: 'inv-1', state: { code: 'IN_REVIEW' } };
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(observed).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          impersonatedBy: null,
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
+    it('rejects a job without envelope before reading the invoice', async () => {
+      const { __requestContext: _envelope, ...withoutEnvelope } = job().data;
+
+      await expect(
+        worker.process({ ...job(), data: withoutEnvelope } as never, 'token'),
+      ).rejects.toThrow(RequestContextEnvelopeMissingError);
+
+      expect(findInvoiceService.main).not.toHaveBeenCalled();
     });
   });
 });

@@ -9,7 +9,7 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE as STATE,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
-import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, HandlerMeta, WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_READER,
   type IAutomationStateMachineReader,
@@ -70,6 +70,7 @@ export class BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler {
     name: 'business-partner-portal-purchase-invoice-timeout',
     timeZone: 'UTC',
   })
+  @WithSystemContext('business-partner-portal.purchase-invoice-timeout')
   async run(): Promise<void> {
     await this.db.transaction(async (tx) => {
       const lockResult = await tx.execute<{ acquired: boolean }>(
