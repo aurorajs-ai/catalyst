@@ -33,8 +33,8 @@ backend `pnpm --filter aurora-back test -- <file>` scoped to the files under tes
 
 ## 4. Scheduled methods
 
-- [ ] 4.1 For each of the six scheduled methods, write a failing spec (in the method's existing spec file, or a new one beside it) that calls the method with no context open and asserts a dependency observed `RequestContext.actor` equal to its declared system actor: `o-auth.token-retention`, `tools.assistant-conversation-retention`, `lacrem.stock-sync`, `sap-integration.event-mesh-poll`, `business-partner-portal.purchase-invoice-timeout` (`@rule BR-BPP-PURCHASE-INVOICE-HEADER-055` stays cited), `business-partner-portal.mailbox-ingestion`; see them fail
-- [ ] 4.2 Apply `@WithSystemContext('<id>')` to the six methods; verify 4.1 passes
+- [x] 4.1 For each of the six scheduled methods, write a failing spec (in the method's existing spec file, or a new one beside it) that calls the method with no context open and asserts a dependency observed `RequestContext.actor` equal to its declared system actor: `o-auth.token-retention`, `tools.assistant-conversation-retention`, `lacrem.stock-sync`, `sap-integration.event-mesh-poll`, `business-partner-portal.purchase-invoice-timeout` (`@rule BR-BPP-PURCHASE-INVOICE-HEADER-055` stays cited), `business-partner-portal.mailbox-ingestion`; see them fail
+- [x] 4.2 Apply `@WithSystemContext('<id>')` to the six methods; verify 4.1 passes
 
 ## 5. BullMQ producers, job schedulers and workers
 

@@ -1,4 +1,5 @@
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import { BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler } from './business-partner-portal-purchase-invoice-timeout.scheduler.js';
 
@@ -91,6 +92,36 @@ describe('BusinessPartnerPortalPurchaseInvoiceTimeoutScheduler', () => {
       name: 'business-partner-portal-purchase-invoice-timeout',
       timeZone: 'UTC',
     });
+  });
+
+  it('runs under its declared system actor when called with no context open', async () => {
+    const observed: unknown[] = [];
+    db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+      observed.push({
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      });
+      return callback(tx);
+    });
+
+    await scheduler.run();
+    await scheduler.run();
+
+    expect(observed).toEqual([
+      {
+        actor: { kind: 'system', id: 'business-partner-portal.purchase-invoice-timeout' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+      {
+        actor: { kind: 'system', id: 'business-partner-portal.purchase-invoice-timeout' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+    ]);
+    const [first, second] = observed as { correlationId: string }[];
+    expect(first.correlationId).not.toBe(second.correlationId);
   });
 
   describe('the lock', () => {

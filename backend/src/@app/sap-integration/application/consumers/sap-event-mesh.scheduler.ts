@@ -1,3 +1,4 @@
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Interval } from '@nestjs/schedule';
@@ -48,6 +49,7 @@ export class SapEventMeshScheduler {
    * is consistent across all messages in a single drain batch.
    */
   @Interval(5000)
+  @WithSystemContext('sap-integration.event-mesh-poll')
   async drainQueue(): Promise<void> {
     // Read the logical label once per tick — all messages in this drain share it.
     const connectionId = this.configService.get<string>('SAP_CONNECTION_ID') ?? null;
