@@ -1,8 +1,11 @@
 # Fails the PR if a `*.schema.ts` (drizzle-kit) changed without its
-# corresponding migration being generated. `db:check` is offline (D3 in
-# harden-drizzle-migration-workflow's design.md: `drizzle-kit generate` diffs
-# `*.schema.ts` against the last snapshot, no DB connection involved), so this
-# job needs no Postgres service.
+# corresponding migration being generated. `db:check` is offline
+# (`drizzle-kit generate` diffs `*.schema.ts` against the last snapshot, no DB
+# connection involved), so this job needs no Postgres service.
+#
+# The packager mirrors this file into every project the CLI generates
+# (scripts/packager/monorepo.mjs), so it must stay generic: nothing in it may
+# point at a file only this repository has.
 name: Schema drift check
 
 on:

@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/features/extraction-template-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:393111d3ecc20a76d8321e1567071d840c5deba2",
+      "integrity": "sha1:85bf24a00dbea757d35ce8965eb329f6b67f418c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/extraction-template-field/features/extraction-template-field-list.component.ts"
     },
     {

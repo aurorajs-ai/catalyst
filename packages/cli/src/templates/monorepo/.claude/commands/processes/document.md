@@ -17,6 +17,7 @@ Draft `blueprint/<bc>/processes.yaml` from the evidence of one bounded context, 
 1. **Gather the evidence** (delegate the reading when it is large)
 
    - Navigation tree: `frontend/src/app/domains/admin/apps/<bc>/<bc>.navigation.ts` (the screens).
+   - Guided actions: `blueprint/<bc>/actions.yaml` (the ids a step references).
    - Manual chapters: `blueprint/<bc>/manual/<lang>/*.md`, for every language.
    - Dossier PRDs: `pnpm manual:dossier <bc>`.
    - `blueprint/<bc>/CONTEXT.md`, every section.
@@ -24,13 +25,13 @@ Draft `blueprint/<bc>/processes.yaml` from the evidence of one bounded context, 
 
 2. **Draft the catalog** following the skill (format, lifecycle, what is a process and what is not)
 
-   - One process per user goal that crosses screens, with ordered steps over navigation screens.
+   - One process per user goal that crosses screens, with ordered steps, each `{ action, optional? }`, `action` being the id of a guided action of `blueprint/<bc>/actions.yaml`. When a step has no action, declare it there (an `open` action with a label for every language of the bounded context's manual) as part of the draft.
    - `goal` in Spanish, one sentence; `id` kebab-case English.
    - `rules`: only existing, non-derogated rule ids that limit the process; a rule that only
      describes presentation (layout, order, tabs) is not cited.
-   - A screen of another BC is narrated in the manual, never declared as a step.
-   - `status: active` only when a navigation screen supports every step; a process decided in a PRD but
-     not shipped is `planned`. Never mark `active` a process that no screen supports.
+   - An action of another BC is narrated in the manual, never declared as a step.
+   - `status: active` only when `actions.yaml` declares every step action; a process decided in a PRD but
+     not shipped is `planned`. Never mark `active` a process that references an undeclared action.
 
 3. **Migrate `CONTEXT.md`** (design D7)
 
@@ -63,7 +64,7 @@ Draft `blueprint/<bc>/processes.yaml` from the evidence of one bounded context, 
 4. **Add the markers**
 
    For each `active` process, put `<!-- process: <id> -->` on its own line under the H2 that narrates
-   it, in the chapter of the screen of its first mandatory step, in every language of the manual. If no section
+   it, in the chapter of the screen of its first mandatory step (the `route` the dossier gives that step), in every language of the manual. If no section
    narrates an `active` process, write it with `/manual:write` conventions or leave the process
    `planned` and say so.
 

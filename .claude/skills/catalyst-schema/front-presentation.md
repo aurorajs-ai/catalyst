@@ -1,19 +1,14 @@
 # Front Presentation — How the YAML Drives the UI
 
-## Web Component — `displayFields` (for `grid-select-element`)
+## Relation widget — `grid-select-element` (server-paginated picker)
 
-When a field uses `webComponent.type: grid-select-element`, define `displayFields` to control
-which fields from the related entity are shown in the readonly input.
+`widget.type: grid-select-element` plus `relationship` is the whole declaration; it takes no extra key.
 
 ```yaml
-# ✅ CORRECT — displayFields defined
 - name: meterId
   type: id
-  webComponent:
+  widget:
     type: grid-select-element
-    displayFields:
-      - model
-      - serialNumber
   relationship:
     type: many-to-one
     aggregateName: IsuMeter
@@ -24,14 +19,16 @@ which fields from the related entity are shown in the readonly input.
 
 **Rendering rules:**
 
-- 1 field → `selected()?.field1`
-- 2+ fields → `selected() ? selected().field1 + ' (' + selected().field2 + ')' : ''`
-- Not defined → falls back to `?.name` (backward compatible)
-
-**`displayFields` values MUST be valid field names from the related module.**
-
-Not to be confused with `front.displayField` (singular, aggregate-level) below — a different
-attribute for a different widget family.
+- The trigger label is the target's `front.displayField` (identifier or template, below), taken from the
+  record's linked entity or, after a pick, from the picked row.
+- The dialog columns are the target's standalone columns. No per-column filters.
+- The search box covers every column the target marks `searchable`, relation columns included.
+- Page size is 10; pagination, sort and search run on the server. The first page is requested when the
+  dialog opens.
+- A relation that does not declare `nullable: false` gets a clear control (`showClear`).
+- On a `hasTenant: true` consumer the picker relation needs `relationship.traversableInTenantScope: true`,
+  because the record query names it in `constraint.relations` and the backend rejects an undeclared
+  relation with a 400.
 
 ---
 
@@ -39,8 +36,8 @@ attribute for a different widget family.
 
 `front.displayField`, declared on the TARGET aggregate, controls the label the six select-type
 widgets below show for one of its rows — both the option list and the trigger/summary text.
-`grid-select-element` and `grid-select-multiple-elements` do not read it (see
-`webComponent.displayFields` above). Two shapes:
+`grid-select-element` reads it for its trigger label (see above); `grid-select-multiple-elements` does
+not. Two shapes:
 
 - **Identifier** — a bare field name (`name`, `email`). Unset defaults to `name`.
 - **Template** — an interpolation pattern with one or more `{<field>}` placeholders
@@ -53,28 +50,86 @@ front:
   displayField: '{name} ({reference})'
 ```
 
+### Relation path placeholder — `{<relation>.<field>}`
+
+A template may read a field of a to-one relation of the target:
+
+```yaml
+# blueprint/business-partner-portal/business-partner.module.yaml
+front:
+  displayField: '{tenant.name} ({tin})'
+```
+
+The path IS the declaration: every selector labelled with this display field loads `<relation>`.
+The generator derives the query-DSL `relations` node (`{ tenant: true }`) from the dotted paths and
+sends it on every option load: the resolver option query of sync and async widgets, the async
+search lists (search and load-more pages) and the relation filter source of the list (search,
+load-more and by-id lookup). A selector that labels its selected value from the record
+(`async-search-select`, `grid-select-element`, and a many-to-many `multiple-search-select` /
+`async-multiple-search-select`) gets that value reloaded from the target by id with the same
+relations, through the same loader as its options, when the record opens (detail and translation
+guide in view mode; in dialog mode the edit reloads the many-to-many ones and the
+`grid-select-element` one): one extra request per such selector. The reload changes labels, never the
+linked ids. `ToOptionsPipe`, `itemLabelOf` and the filter chips expand the path from the nested
+object; a null relation renders an empty segment.
+
+Rules, all validated by `catalyst generate` at schema load, before any file is written:
+
+- Exactly two segments (`<relation>.<field>`). A longer path stays literal text.
+- `<relation>` is a to-one relation of the aggregate: a `many-to-one` (named by
+  `relationship.field`) or a `one-to-one` (`relationship.field` on the FK side, the property name on
+  the navigation side). A to-many relation fails generation.
+- The template holds at least one flat placeholder (`{tin}` above).
+- On an aggregate with `hasTenant: true`, the relation declares
+  `relationship.traversableInTenantScope: true`; the generator never adds it. Without tenant scope
+  no flag is needed.
+
+Single-field consumers (the FK list column accessor and id, the delete toast, the free-text search
+column, the embedded-i18n detection) use the FIRST FLAT placeholder (`tin` above) and ignore relation
+paths: the list does not load the relation. A flat-only template generates exactly the same output as
+without relation paths.
+
+Out of scope: searching options by the related field (works only through a visible FK column of the
+target), paths of two or more hops, to-many
+relations in a label, and the target's own list columns rendering the dotted label.
+
 Honored in both the form (`__module_name__-form.component.ts`) and the embedded-dialog form
 (`__module_name__-form-embed.component.ts`):
 
-- **`select` / `multiple-select`** (Spartan `<hlm-select>`) — the option list is a static Angular
+- **`multiple-select`** (Spartan `<hlm-select-multiple>`) — the option list is a static Angular
   interpolation of the resolved template, generated at codegen time (`{{ option.name }} ({{ option.reference }})`
   for `'{name} ({reference})'`): each placeholder becomes its own `{{ option.<field> }}` binding, so
   Angular's strict template type-checking (`strictTemplates`) catches a field that does not exist on
   the target aggregate at compile time. The `[itemToString]` trigger label is `itemLabelOf(options, template)`
   from `@aurora/lib`, given the SAME resolved template — both render identical text for the same
   target.
-- **`search-select` / `multiple-search-select` / `async-search-select` / `async-multiple-search-select`**
-  — `ToOptionsPipe`, bound at `[options]`, given the same resolved template. The two multi variants
+- **`select` (`<au-select>`) / `search-select` / `multiple-search-select` / `async-search-select` /
+  `async-multiple-search-select`** — `ToOptionsPipe`, bound at `[options]`, given the same resolved
+  template. A field that does not exist on the target is not caught at compile time: its placeholder
+  renders empty at runtime. The two multi variants
   also bind it at `[selected]` (`initial()?.<relation> | toOptions:'<template>'`, many-to-many only),
   so the labels of ids already in the record show even when the options do not contain them.
 
 Both `templateToAngularInterpolation` (`packages/cli/src/generator/domain/display-field.ts`, generator
 side) and `expandDisplayFieldTemplate` (`@aurora/lib`, runtime side, shared by `ToOptionsPipe` and
-`itemLabelOf`) parse the same `{<field>}` placeholder grammar. On the `select` / `multiple-select`
+`itemLabelOf`) parse the same `{<field>}` / `{<relation>.<field>}` placeholder grammar. On the `multiple-select`
 path only, a literal `{`, `}`, or `@` outside a placeholder fails generation with an error that names
 the offending template — Angular would otherwise parse it as an interpolation or a control-flow
-block. The `search-select` family passes the template to `ToOptionsPipe` as a string and runs no
-such check.
+block. `select` and the `search-select` family pass the template to `ToOptionsPipe` as a string and
+run no such check.
+
+---
+
+## Front Config — `front.hideFromNavigation`
+
+```yaml
+front:
+  hideFromNavigation: true
+```
+
+Boolean, default `false`. When `true`, `catalyst generate` adds no sidebar entry for the module to
+`<bc>.navigation.ts` (routes are still generated). Use it for a relation managed from its parent's
+detail screen. An entry already in the file is left untouched — remove it by hand.
 
 ---
 
@@ -350,6 +405,26 @@ What the YAML does **not** control: `sortable`, `alphabetical`, `insertPosition`
 `separators` and `validator` have no YAML keys, so a generated field uses the defaults (stored in
 insertion order, new values at the end, bulk add on). A hand-written consumer sets them on
 `<au-string-list>`. The texts come from the root `StringList.*` i18n keys.
+
+---
+
+## Hide a property from the list — `widget.isListHidden`
+
+`widget.isListHidden: true` drops the property from the generated list columns: no column, and for
+a relation no `relation: { association }` column entry, so the list does not eager-load it for
+display. A many-to-many with a select widget (any type except `grid-select-multiple-elements`) is
+still eager-loaded by the list query in every detail mode: the list template adds every such
+many-to-many to its relations whatever `isListHidden` says. Detail and form are unaffected
+(`widget.isDetailHidden` is the counterpart for those).
+
+Use it on a to-many relation whose rows are many (each list row would carry the whole set), or on
+any field not worth a list column.
+
+```yaml
+- name: businessPartners
+  type: relationship
+  widget: { type: grid-select-multiple-elements, tab: businessPartners, isListHidden: true }
+```
 
 ---
 

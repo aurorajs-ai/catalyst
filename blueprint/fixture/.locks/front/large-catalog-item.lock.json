@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/fixture/es.json"
+    },
+    {
+      "integrity": "sha1:ca043d52821c05d158d1dfcc067207817ce55a91",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.navigation.ts"
+    },
+    {
+      "integrity": "sha1:e093f92956170b7776119981e8b2ea08a6211cf7",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.routes.ts"
+    },
+    {
+      "integrity": "sha1:5f7494ce7d3222c1451666c031bc89f17bb61541",
+      "path": "frontend/src/app/domains/admin/apps/fixture/fixture.types.ts"
+    },
+    {
+      "integrity": "sha1:3a56ea9fe0d1f19965109c40b9204c958c60a40e",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/large-catalog-item.columns.ts"
+    },
+    {
+      "integrity": "sha1:a74083cb429f16f03373edd49563d2c002335cfa",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/data-access/large-catalog-item.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3f9a12cb6953cb10d7ff9a5218ecd07fda39739a",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/data-access/large-catalog-item.graphql.ts"
+    },
+    {
+      "integrity": "sha1:03aaeaf7cd7111b4a1c527d30acc408f19e22edc",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/data-access/large-catalog-item.list-config.ts"
+    },
+    {
+      "integrity": "sha1:673c8c77e7f101321b90c08b805e63c6fd169467",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/data-access/large-catalog-item.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:8ab1c5ec0e87ad98c36862ad12cf305bb814d01a",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:e5d685d97eec6d2271c1fc6da233409f1df9c43f",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:4e61cda6aa658b71375b972d84f6dfd73037a370",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-form.component.ts"
+    },
+    {
+      "integrity": "sha1:ef0dde84537e2f73021f147e6fa1ca564d1f40bf",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:785a1920d58d1cd69440a6fd351168ccae2847bd",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-list.component.ts"
+    },
+    {
+      "integrity": "sha1:51d645c5cf002a7cc82743ea32eeb61a2c0f0bd3",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/index.ts"
+    },
+    {
+      "integrity": "sha1:9f76ae910f112e5887142011118d1eb7776999f4",
+      "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/index.ts"
+    },
+    {
+      "integrity": "sha1:b325720d5512c10bdb6185a4fd3b4b62332e7328",
+      "path": "frontend/src/app/domains/admin/apps/fixture/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

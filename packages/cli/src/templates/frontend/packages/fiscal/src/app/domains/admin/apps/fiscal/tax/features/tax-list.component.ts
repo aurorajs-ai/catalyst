@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -44,11 +45,11 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
 import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
-import { TAX_GROUP_LIST_CONFIG } from '../../tax-group';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { TAX_GROUP_LIST_CONFIG } from '../../tax-group/data-access';
 import { getTaxGroupStandaloneColumns } from '../../tax-group/tax-group.columns';
 import { TAX_LIST_CONFIG } from '../data-access/tax.list-config';
 import { getTaxStandaloneColumns } from '../tax.columns';
@@ -61,6 +62,7 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -90,11 +92,20 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -116,6 +127,7 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -131,7 +143,7 @@ import { TaxListActionsCell } from './tax-list-actions-cell.component';
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('fiscal.tax.NoTaxesFound')"
         data-tour="fiscal.tax.table"
       />

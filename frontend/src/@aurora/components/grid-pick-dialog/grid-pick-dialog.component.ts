@@ -1,4 +1,5 @@
 import { Component, computed, effect, input, output, untracked } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -24,22 +25,33 @@ import {
 } from '../data-table/types';
 
 /**
- * Reusable server-paginated picker dialog. The host owns `data` (server-
- * paginated) and reacts to `stateChange` (sort/page/search) to fetch new
- * pages. The dialog is purely a presentation layer — no fetcher, no Apollo.
+ * Reusable picker dialog over server-paginated data. It binds its table through
+ * `useDataTable` in manual mode (manual sorting and pagination); it does NOT use
+ * `usePaginatedDataTable`. The host owns `data` and reacts to `stateChange`
+ * (sort/page/search) to fetch the next page, typically with its own
+ * `usePaginatedDataTable`. The dialog never fetches — no fetcher, no Apollo.
  *
  * Cross-page persistent selection by id (via `getRowId: r => r.id` and
  * `useTableSelection` atom inside `useDataTable`). `disabledIds` rows
  * render a done-icon and are non-selectable.
  *
  * Two modes via `multi`:
- *   - `multi=true` (default) — multi-row selection with Apply/Cancel footer.
- *   - `multi=false` — single-pick. Clicking a non-disabled row immediately
- *     emits `linkRequested([id])` and `closed`. The selection column is hidden.
+ *   - `multi=true` (default) — multi-row selection with Apply/Cancel footer;
+ *     consumed by `grid-select-multiple-elements`.
+ *   - `multi=false` — single-pick, consumed by `grid-select-element`. Clicking a
+ *     non-disabled row immediately emits `linkRequested([id])` and `closed`. The
+ *     selection column is hidden.
  */
 @Component({
   selector: 'au-grid-pick-dialog',
-  imports: [HlmButtonImports, HlmDialogImports, DataTable, TablePagination, TableSearch],
+  imports: [
+    TranslocoDirective,
+    HlmButtonImports,
+    HlmDialogImports,
+    DataTable,
+    TablePagination,
+    TableSearch,
+  ],
   providers: [provideIcons({ lucideCheck })],
   host: { class: 'block' },
   template: `
@@ -57,61 +69,67 @@ import {
         *hlmDialogPortal="let ctx"
         class="!bg-card sm:max-w-3xl"
       >
-        <hlm-dialog-header>
-          <h2 hlmDialogTitle>{{ title() }}</h2>
-        </hlm-dialog-header>
+        <ng-container *transloco="let t">
+          <hlm-dialog-header>
+            <h2 hlmDialogTitle>{{ title() }}</h2>
+          </hlm-dialog-header>
 
-        <!-- Toolbar: search + actions in a single row, matching the
+          <!-- Toolbar: search + actions in a single row, matching the
              linked-table widget header (filter + Link/Unlink buttons). -->
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <au-table-search
-            class="flex-1"
-            [placeholder]="searchPlaceholder()"
-            [value]="search.value()"
-            (search)="onSearchEmit($event)"
-          />
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              hlmBtn
-              size="sm"
-              variant="outline"
-              (click)="onCancel(ctx)"
-            >
-              {{ cancelLabel() }}
-            </button>
-            @if (multi()) {
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <au-table-search
+              class="flex-1"
+              [placeholder]="searchPlaceholder() ?? t('SearchPlaceholder')"
+              [value]="search.value()"
+              (search)="onSearchEmit($event)"
+            />
+            <div class="flex items-center gap-2">
               <button
                 type="button"
-                [disabled]="selectedCount() === 0"
                 hlmBtn
                 size="sm"
-                (click)="onApply(ctx)"
+                variant="outline"
+                (click)="onCancel(ctx)"
               >
-                {{ applyLabel() }}
-                @if (selectedCount() > 0) {
-                  ({{ selectedCount() }})
-                }
+                {{ cancelLabel() ?? t('Cancel') }}
               </button>
-            }
+              @if (multi()) {
+                <button
+                  type="button"
+                  [disabled]="selectedCount() === 0"
+                  hlmBtn
+                  size="sm"
+                  (click)="onApply(ctx)"
+                >
+                  {{ applyLabel() ?? t('AddSelected') }}
+                  @if (selectedCount() > 0) {
+                    ({{ selectedCount() }})
+                  }
+                </button>
+              }
+            </div>
           </div>
-        </div>
 
-        <!-- The dialog is bg-card, so the table renders transparently on it:
+          <!-- The dialog is bg-card, so the table renders transparently on it:
              rows show the card surface, the bg-muted header band and border
              dividers stand out. surface="card" keeps the sticky column
              backgrounds in sync with the card dialog. -->
-        <au-data-table
-          [table]="binding.table"
-          [loading]="loading()"
-          [emptyMessage]="emptyMessage()"
-          [rowClickable]="canPickRow"
-          [maxHeight]="'480px'"
-          surface="card"
-          (rowClick)="onRowClick($event)"
-        />
+          <au-data-table
+            [table]="binding.table"
+            [loading]="loading()"
+            [emptyMessage]="emptyMessage()"
+            [rowClickable]="canPickRow"
+            [maxHeight]="'480px'"
+            surface="card"
+            (rowClick)="onRowClick($event)"
+          />
 
-        <au-table-pagination [table]="binding.table" />
+          <au-table-pagination
+            [table]="binding.table"
+            [selectedCount]="selectedCount()"
+            [readOnly]="!multi()"
+          />
+        </ng-container>
       </hlm-dialog-content>
     </hlm-dialog>
   `,
@@ -124,10 +142,10 @@ export class GridPickDialog<T extends { id: string }> {
   readonly multi = input<boolean>(true);
   readonly open = input<boolean>(false);
   readonly title = input<string>('');
-  readonly applyLabel = input<string>('Add selected');
-  readonly cancelLabel = input<string>('Cancel');
+  readonly applyLabel = input<string | undefined>(undefined);
+  readonly cancelLabel = input<string | undefined>(undefined);
   readonly rowLinkActionLabel = input<string>('Link');
-  readonly searchPlaceholder = input<string>('Filter...');
+  readonly searchPlaceholder = input<string | undefined>(undefined);
   readonly emptyMessage = input<string>('No results');
   readonly disabledRowTooltip = input<string>('Already linked');
   readonly defaultPageSize = input<number>(DEFAULT_PAGE_SIZE);

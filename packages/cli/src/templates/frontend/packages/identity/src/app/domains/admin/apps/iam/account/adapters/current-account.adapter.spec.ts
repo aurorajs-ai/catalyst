@@ -965,3 +965,44 @@ describe('CurrentAccountIamAdapter — meta lists', () => {
     expect(adapter.metaList('tours')()).toEqual(['a.b']);
   });
 });
+
+describe('CurrentAccountIamAdapter — direct tenants', () => {
+  const withTenants = (tenants: unknown) => ({
+    data: { iamMeAccount: { ...makeIamAccountResponse().data.iamMeAccount, tenants } },
+  });
+
+  it('is empty before load()', () => {
+    const adapter = makeAdapter({ query: vi.fn() });
+
+    expect(adapter.tenants()).toEqual([]);
+  });
+
+  it('maps iamMeAccount.tenants to id and name after load()', () => {
+    const apolloMock = {
+      query: vi.fn().mockReturnValue(
+        of(
+          withTenants([
+            { id: 't-1', name: 'Tenant one', __typename: 'IamTenant' },
+            { id: 't-2', name: 'Tenant two', __typename: 'IamTenant' },
+          ]),
+        ),
+      ),
+    };
+    const adapter = makeAdapter(apolloMock);
+
+    adapter.load();
+
+    expect(adapter.tenants()).toEqual([
+      { id: 't-1', name: 'Tenant one' },
+      { id: 't-2', name: 'Tenant two' },
+    ]);
+  });
+
+  it('is empty when the account carries no tenants', () => {
+    const adapter = makeAdapter({ query: vi.fn().mockReturnValue(of(withTenants(null))) });
+
+    adapter.load();
+
+    expect(adapter.tenants()).toEqual([]);
+  });
+});

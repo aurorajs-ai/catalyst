@@ -11,6 +11,7 @@ import {
   CUSTOM_FIELD_COLUMN_PREFIX,
   CustomFieldCatalogService,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -53,17 +54,17 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
-import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
 import { getAdministrativeAreaLevel2StandaloneColumns } from '../../../common/administrative-area-level-2/administrative-area-level-2.columns';
-import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2/data-access';
 import { getAdministrativeAreaLevel3StandaloneColumns } from '../../../common/administrative-area-level-3/administrative-area-level-3.columns';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3/data-access';
 import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
-import { FILE_STORAGE_LIST_CONFIG } from '../../../tools/file-storage';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { FILE_STORAGE_LIST_CONFIG } from '../../../tools/file-storage/data-access';
 import { getFileStorageStandaloneColumns } from '../../../tools/file-storage/file-storage.columns';
-import { MAILBOX_LIST_CONFIG } from '../../../tools/mailbox';
+import { MAILBOX_LIST_CONFIG } from '../../../tools/mailbox/data-access';
 import { getMailboxStandaloneColumns } from '../../../tools/mailbox/mailbox.columns';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { getLegalEntityStandaloneColumns } from '../legal-entity.columns';
@@ -76,6 +77,7 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -108,11 +110,20 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -136,6 +147,7 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"

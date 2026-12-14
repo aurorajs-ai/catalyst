@@ -1,0 +1,81 @@
+boundedContextName: iam
+moduleName: dotted-consumer
+moduleNames: dotted-consumers
+aggregateName: IamDottedConsumer
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Consumer of a target whose display field holds a relation path (iam/dotted-target), next to a
+# target with a flat template (iam/permission). Widgets are overridden per test.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: targetId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamDottedTarget
+      modulePath: iam/dotted-target
+      field: target
+      avoidConstraint: false
+    widget:
+      type: search-select
+  - name: reviewerId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      field: reviewer
+      avoidConstraint: false
+    widget:
+      type: search-select
+  - name: partners
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: partner
+      aggregateName: IamDottedTarget
+      modulePath: iam/dotted-target
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: partner-dotted-consumer
+        moduleNames: partners-dotted-consumers
+        aggregateName: IamPartnerDottedConsumer
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: dottedTargetId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDottedTarget
+              modulePath: iam/dotted-target
+              field: dottedTarget
+              avoidConstraint: true
+          - name: dottedConsumerId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamDottedConsumer
+              modulePath: iam/dotted-consumer
+              field: dottedConsumer
+              avoidConstraint: true

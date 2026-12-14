@@ -19,7 +19,7 @@ import {
 } from '@aurora';
 import { type IamRole, type ToolsAssistantUsagePolicy } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { ROLE_LIST_CONFIG } from '../../../iam/role';
+import { ROLE_LIST_CONFIG } from '../../../iam/role/data-access';
 import { getAssistantUsagePolicyStandaloneColumns } from '../assistant-usage-policy.columns';
 import { ASSISTANT_USAGE_POLICY_DETAIL_CONFIG } from './assistant-usage-policy.detail-config';
 import { ASSISTANT_USAGE_POLICY_LIST_CONFIG } from './assistant-usage-policy.list-config';
@@ -87,9 +87,9 @@ export const assistantUsagePolicyDetailResolver: ResolveFn<
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = ASSISTANT_USAGE_POLICY_DETAIL_CONFIG;
-  const item$ = queryFindById(queryObject, objectKey, id).pipe(
-    map((item) => (item ?? null) as ToolsAssistantUsagePolicy | null),
-  );
+  const item$ = queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { role: true } },
+  }).pipe(map((item) => (item ?? null) as ToolsAssistantUsagePolicy | null));
   const roleOptions$ = queryPaginate<IamRole>(
     ROLE_LIST_CONFIG.queryPagination,
     ROLE_LIST_CONFIG.paginationKey,

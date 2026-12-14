@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { HlmComboboxInput } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 import { AsyncSearchSelect } from './async-search-select.component';
 
@@ -64,6 +65,35 @@ describe('AsyncSearchSelect', () => {
       (component as any).onComboboxValueChange(null);
 
       expect(component.value()).toBeNull();
+    });
+  });
+
+  describe('showClear input', () => {
+    const comboboxInput = () =>
+      fixture.debugElement.query(By.directive(HlmComboboxInput))
+        .componentInstance as HlmComboboxInput;
+
+    it('should not offer the clear button by default', () => {
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(false);
+    });
+
+    it('should forward showClear to the combobox input so a nullable field can be emptied', () => {
+      componentRef.setInput('showClear', true);
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(true);
+    });
+
+    it('should emit null through selected and valueChange when the combobox clears', () => {
+      componentRef.setInput('value', 'x');
+      fixture.detectChanges();
+      const picked: (string | null)[] = [];
+      component.selected.subscribe((v) => picked.push(v));
+
+      fixture.debugElement.query(By.css('hlm-combobox')).triggerEventHandler('valueChange', null);
+
+      expect(component.value()).toBeNull();
+      expect(picked).toEqual([null]);
     });
   });
 
@@ -188,6 +218,41 @@ describe('AsyncSearchSelect', () => {
 
       expect(picked).toEqual(['a']);
       expect(component.value()).toBe('a');
+    });
+
+    const setOptions = async (options: Option[]) => {
+      componentRef.setInput('options', options);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    const inputText = () =>
+      (fixture.nativeElement.querySelector('input') as HTMLInputElement).value;
+
+    it('should keep an option that only a search returned once the host reloads other options', async () => {
+      await open();
+      // The host answers a search with an option that is not on its first page.
+      await setOptions([{ value: 'c', label: 'C' }]);
+      await pick('C');
+
+      // The host reloads its first page (search cleared): 'c' is not in it.
+      await setOptions([
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ]);
+
+      expect(component.value()).toBe('c');
+      expect(inputText()).toBe('C');
+    });
+
+    it('should keep the label of a picked option when a later search replaces the options', async () => {
+      await open();
+      await pick('A');
+
+      await setOptions([{ value: 'z', label: 'Z' }]);
+
+      expect(component.value()).toBe('a');
+      expect(inputText()).toBe('A');
     });
   });
 });

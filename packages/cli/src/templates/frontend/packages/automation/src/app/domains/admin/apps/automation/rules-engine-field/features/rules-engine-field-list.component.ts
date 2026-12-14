@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -39,7 +40,7 @@ import {
   type AutomationRulesEngineField,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity';
+import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity/data-access';
 import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { RULES_ENGINE_FIELD_LIST_CONFIG } from '../data-access/rules-engine-field.list-config';
 import { getRulesEngineFieldStandaloneColumns } from '../rules-engine-field.columns';
@@ -51,6 +52,7 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -79,11 +81,20 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -93,6 +104,7 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -108,7 +120,7 @@ import { RulesEngineFieldListActionsCell } from './rules-engine-field-list-actio
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('automation.rules-engine-field.NoRulesEngineFieldsFound')"
         data-tour="automation.rules-engine-field.table"
       />

@@ -8,3 +8,28 @@
   route: /automation/rules-engine-definition
   kind: open
   label: { es: Abrir las reglas, en: Open the rules }
+
+- id: open-states
+  route: /automation/state-machine-state
+  kind: open
+  label: { es: Abrir los estados, en: Open the states }
+
+- id: open-rules-engine-entities
+  route: /automation/rules-engine-entity
+  kind: open
+  label: { es: Abrir las entidades del motor de reglas, en: Open the rules engine entities }
+
+- id: open-rules-engine-fields
+  route: /automation/rules-engine-field
+  kind: open
+  label: { es: Abrir los campos del motor de reglas, en: Open the rules engine fields }
+
+- id: open-rules-engine-operators
+  route: /automation/rules-engine-operator
+  kind: open
+  label: { es: Abrir los operadores del motor de reglas, en: Open the rules engine operators }
+
+- id: open-rules-engine-action-types
+  route: /automation/rules-engine-action-type
+  kind: open
+  label: { es: Abrir los tipos de acción del motor de reglas, en: Open the rules engine action types }

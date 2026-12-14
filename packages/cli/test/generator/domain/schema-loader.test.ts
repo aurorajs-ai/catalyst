@@ -2390,4 +2390,157 @@ describe('schema-loader', () => {
       expect(message).to.include('iam/user.priority');
     });
   });
+
+  describe('front.displayField relation path placeholders', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-display-field-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    const relationship = (type: string, extra: Record<string, unknown> = {}) => ({
+      aggregateName: 'IamTenant',
+      avoidConstraint: false,
+      modulePath: 'iam/tenant',
+      type,
+      ...extra,
+    });
+
+    const baseProperties = [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { name: 'tin', nullable: false, type: 'varchar' },
+    ];
+
+    function load(
+      displayField: string,
+      properties: unknown[],
+      extra: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'partner.module.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateName: 'IamPartner',
+          aggregateProperties: [...baseProperties, ...properties],
+          front: { displayField },
+          moduleName: 'partner',
+          moduleNames: 'partners',
+          ...extra,
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'partner', tempDir);
+    }
+
+    const tenantFk = (extra: Record<string, unknown> = {}) => ({
+      name: 'tenantId',
+      relationship: relationship('many-to-one', { field: 'tenant', ...extra }),
+      type: 'id',
+    });
+
+    const expectFailure = (fn: () => unknown, ...fragments: string[]) => {
+      let message = '';
+      try {
+        fn();
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message, 'the load must fail').to.not.equal('');
+      for (const fragment of fragments) expect(message).to.include(fragment);
+    };
+
+    it('fails on an unknown relation, naming module, template and placeholder', () => {
+      expectFailure(
+        () => load('{vendor.name} ({tin})', [tenantFk()]),
+        'iam/partner',
+        '{vendor.name} ({tin})',
+        '{vendor.name}',
+      );
+    });
+
+    it('fails on a to-many relation, stating that a label path must cross a to-one relation', () => {
+      const contacts = {
+        name: 'contacts',
+        relationship: relationship('one-to-many', { field: '' }),
+        type: 'relationship',
+      };
+
+      expectFailure(
+        () => load('{contacts.email} ({tin})', [contacts]),
+        'iam/partner',
+        '{contacts.email}',
+        'to-one',
+      );
+    });
+
+    it('fails on a relation path without a flat placeholder', () => {
+      expectFailure(
+        () => load('{tenant.name}', [tenantFk()]),
+        'iam/partner',
+        '{tenant.name}',
+        'flat placeholder',
+      );
+    });
+
+    it('fails on a tenant-scoped module whose relation is not traversableInTenantScope', () => {
+      expectFailure(
+        () => load('{tenant.name} ({tin})', [tenantFk()], { hasTenant: true }),
+        'iam/partner',
+        '{tenant.name}',
+        'traversableInTenantScope: true',
+      );
+    });
+
+    it('loads a many-to-one relation declared with field', () => {
+      expect(load('{tenant.name} ({tin})', [tenantFk()]).front?.displayField).to.equal(
+        '{tenant.name} ({tin})',
+      );
+    });
+
+    it('loads a one-to-one relation on its FK side (named by field)', () => {
+      const fk = {
+        name: 'tenantId',
+        relationship: relationship('one-to-one', { field: 'tenant' }),
+        type: 'id',
+      };
+
+      expect(() => load('{tenant.name} ({tin})', [fk])).to.not.throw();
+    });
+
+    it('loads a one-to-one relation on its navigation side (named by the property)', () => {
+      const navigation = {
+        name: 'tenant',
+        relationship: relationship('one-to-one', { field: '' }),
+        type: 'relationship',
+      };
+
+      expect(() => load('{tenant.name} ({tin})', [navigation])).to.not.throw();
+    });
+
+    it('loads a traversable relation on a tenant-scoped module', () => {
+      expect(() =>
+        load('{tenant.name} ({tin})', [tenantFk({ traversableInTenantScope: true })], {
+          hasTenant: true,
+        }),
+      ).to.not.throw();
+    });
+
+    it('loads a relation without the flag on a module without tenant scope', () => {
+      expect(() => load('{tenant.name} ({tin})', [tenantFk()], { hasTenant: false })).to.not.throw();
+    });
+
+    it('ignores flat templates, identifier shape and literal braces', () => {
+      expect(() => load('{tin} - {id}', [])).to.not.throw();
+      expect(() => load('tin', [])).to.not.throw();
+      expect(() => load('{a.b.c} {tin}', [])).to.not.throw();
+    });
+  });
 });

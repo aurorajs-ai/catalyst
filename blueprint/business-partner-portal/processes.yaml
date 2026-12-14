@@ -2,10 +2,10 @@ processes:
   - id: configure-extraction-profile
     goal: Una persona define cómo se extrae cada campo de las facturas, de forma general, por sociedad o por proveedor.
     steps:
-      - { screen: business-partner-portal.extraction-field, optional: true }
-      - { screen: business-partner-portal.extraction-template-field }
-      - { screen: business-partner-portal.legal-entity, optional: true }
-      - { screen: business-partner-portal.business-partner, optional: true }
+      - { action: open-extraction-fields, optional: true }
+      - { action: create-extraction-template-field }
+      - { action: create-legal-entity, optional: true }
+      - { action: create-business-partner, optional: true }
     rules:
       - BR-BPP-EXTRACTION-FIELD-001
       - BR-BPP-PARTNER-EXTRACTION-FIELD-001
@@ -14,10 +14,10 @@ processes:
   - id: onboard-supplier
     goal: Un proveedor queda dado de alta con sus contactos, su acceso al portal y sus formas de pago.
     steps:
-      - { screen: business-partner-portal.legal-entity, optional: true }
-      - { screen: business-partner-portal.payment-method, optional: true }
-      - { screen: business-partner-portal.business-partner }
-      - { screen: business-partner-portal.partner-payment-method, optional: true }
+      - { action: create-legal-entity, optional: true }
+      - { action: create-payment-method, optional: true }
+      - { action: create-business-partner }
+      - { action: create-partner-payment-method, optional: true }
     rules:
       - BR-BPP-001
       - BR-BPP-003
@@ -28,7 +28,7 @@ processes:
   - id: set-up-legal-entity
     goal: Una sociedad queda lista para recibir facturas por correo y avisar a sus contactos.
     steps:
-      - { screen: business-partner-portal.legal-entity }
+      - { action: create-legal-entity }
     rules:
       - BR-BPP-LEGAL-ENTITY-004
       - BR-TOOLS-MAILBOX-002
@@ -36,16 +36,16 @@ processes:
   - id: review-supplier-invoice
     goal: Una factura recibida de un proveedor se revisa, se corrige y vuelve al flujo hasta quedar lista para enviarse.
     steps:
-      - { screen: business-partner-portal.supplier-document, optional: true }
-      - { screen: business-partner-portal.purchase-invoice-header }
-      - { screen: business-partner-portal.business-partner, optional: true }
+      - { action: open-supplier-documents, optional: true }
+      - { action: open-purchase-invoices }
+      - { action: create-business-partner, optional: true }
     rules:
       - BR-BPP-SUPPLIER-DOCUMENT-001
       - BR-BPP-SUPPLIER-DOCUMENT-002
       - BR-BPP-SUPPLIER-DOCUMENT-017
       - BR-BPP-PURCHASE-INVOICE-HEADER-040
       - BR-BPP-PURCHASE-INVOICE-HEADER-042
-      - BR-BPP-PURCHASE-INVOICE-HEADER-054
+      - BR-BPP-PURCHASE-INVOICE-HEADER-089
       - BR-BPP-PURCHASE-INVOICE-HEADER-056
       - BR-BPP-PURCHASE-INVOICE-HEADER-057
       - BR-BPP-PURCHASE-INVOICE-HEADER-075

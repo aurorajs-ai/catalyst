@@ -90,6 +90,17 @@ export interface RuleDetect {
   message: string;
 }
 
+/**
+ * Present only on the index entry of a derogated Business Rule that lives as a
+ * tombstone row (`_tombstones.md`) instead of a section. Harness Rules never
+ * set it, so HR's serialized index keeps its exact shape.
+ */
+export interface RuleTombstone {
+  derogatedOn: string;
+  change: string;
+  successors: string[];
+}
+
 export interface IndexedRule {
   id: string;
   title: string;
@@ -106,6 +117,8 @@ export interface IndexedRule {
    * `detect` block (HR mechanical-enforcement rules). Absent → no key emitted.
    */
   detect?: RuleDetect;
+  /** Optional. Present only on a tombstone entry (`state` is `derogated`). */
+  tombstone?: RuleTombstone;
 }
 
 export interface CatalogPathEntry {

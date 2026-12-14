@@ -19,6 +19,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -57,9 +58,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
 import { PARTNER_EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/partner-extraction-field.detail-config';
 import { PARTNER_EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/partner-extraction-field.list-config';
@@ -78,6 +79,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -116,11 +118,22 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -145,6 +158,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -160,7 +174,7 @@ import { PartnerExtractionFieldListActionsCell } from './partner-extraction-fiel
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.partner-extraction-field.NoPartnerExtractionFieldsFound')
         "
@@ -405,9 +419,6 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.PartnerExtractionFields' },
-  ]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerExtractionField>({
     listConfig: PARTNER_EXTRACTION_FIELD_LIST_CONFIG,
     detailConfig: PARTNER_EXTRACTION_FIELD_DETAIL_CONFIG,
@@ -458,6 +469,11 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
         }),
       ).subscribe((rows) =>
         this.extractionFieldOptions.set(rows as BusinessPartnerPortalExtractionField[]),
+      );
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerExtractionFields' }]),
       );
     }
   }

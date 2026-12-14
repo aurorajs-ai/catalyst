@@ -8,6 +8,7 @@ import { gql } from '@apollo/client/core';
 import { Apollo } from 'apollo-angular';
 import { of, throwError } from 'rxjs';
 import { DEFAULT_PAGE_SIZE } from '../../components/data-table/types';
+import type { RelationsBlock } from '../../query-dsl';
 import { useRelationFilterSource } from './use-relation-filter-source';
 
 const PAGINATION_QUERY = gql`
@@ -33,7 +34,13 @@ function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-function setup(options: { pages: Role[][]; existing?: Role[]; failLookup?: boolean }) {
+function setup(options: {
+  pages: Role[][];
+  existing?: Role[];
+  failLookup?: boolean;
+  relations?: RelationsBlock;
+  displayFieldTemplate?: string;
+}) {
   const queries: Record<string, unknown>[] = [];
   const policies: unknown[] = [];
   let listCall = 0;
@@ -65,7 +72,8 @@ function setup(options: { pages: Role[][]; existing?: Role[]; failLookup?: boole
     useRelationFilterSource<Role>({
       listConfig: { queryPagination: PAGINATION_QUERY, paginationKey: 'iamPaginateRoles' },
       searchColumns: ['name'],
-      displayFieldTemplate: '{code} - {name}',
+      displayFieldTemplate: options.displayFieldTemplate ?? '{code} - {name}',
+      relations: options.relations,
     }),
   );
   return { source, queries, policies };
@@ -194,5 +202,69 @@ describe('useRelationFilterSource', () => {
 
       expect(source.options()).toEqual([]);
     });
+  });
+});
+
+describe('useRelationFilterSource — relations', () => {
+  const RELATIONS = { tenant: true } as const;
+  const withTenant = (n: number) => ({ ...role(n), tenant: { name: `Acme ${n}` } });
+
+  it('sends the relations on search and on load more', async () => {
+    const { source, queries } = setup({
+      pages: [fullPage(), [role(100)]],
+      relations: RELATIONS,
+    });
+
+    source.onSearch('');
+    await settle();
+    source.onLoadMore();
+    await settle();
+
+    expect(queries).toHaveLength(2);
+    expect(queries[0]['relations']).toEqual({ tenant: true });
+    expect(queries[1]['relations']).toEqual({ tenant: true });
+  });
+
+  it('sends the relations on the by-ids lookup, keeping where and limit', async () => {
+    const { source, queries } = setup({
+      pages: [[]],
+      existing: [role(1)],
+      relations: RELATIONS,
+    });
+
+    await source.findByIds(['id-1']);
+
+    expect(queries).toEqual([
+      { where: { id: { in: ['id-1'] } }, relations: { tenant: true }, limit: 1 },
+    ]);
+  });
+
+  it('expands a dotted template into the chip label from the looked-up rows', async () => {
+    const { source } = setup({
+      pages: [[]],
+      existing: [withTenant(1)],
+      relations: RELATIONS,
+      displayFieldTemplate: '{tenant.name} ({code})',
+    });
+
+    await source.findByIds(['id-1']);
+
+    expect([...source.labels().entries()]).toEqual([['id-1', 'Acme 1 (C1)']]);
+  });
+
+  it('sends no relations key on search, load more or lookup when none is configured', async () => {
+    const { source, queries } = setup({
+      pages: [fullPage(), [role(100)]],
+      existing: [role(1)],
+    });
+
+    source.onSearch('');
+    await settle();
+    source.onLoadMore();
+    await settle();
+    await source.findByIds(['id-1']);
+
+    expect(queries).toHaveLength(3);
+    for (const query of queries) expect(query).not.toHaveProperty('relations');
   });
 });

@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -56,6 +57,7 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -88,11 +90,20 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -116,6 +127,7 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -131,7 +143,7 @@ import { AssistantUsagePolicyListActionsCell } from './assistant-usage-policy-li
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('tools.assistant-usage-policy.NoAssistantUsagePoliciesFound')"
         data-tour="tools.assistant-usage-policy.table"
       />
@@ -347,7 +359,10 @@ export default class AssistantUsagePolicyListComponent {
   }
 
   async onEdit(assistantUsagePolicy: ToolsAssistantUsagePolicy) {
-    const obj = await this.shell.fetchForEdit(assistantUsagePolicy.id);
+    const obj = await this.shell.fetchForEdit(assistantUsagePolicy.id, {
+      constraint: { relations: { role: true } },
+    });
+    this.role.seed(obj.role);
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

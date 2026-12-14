@@ -387,6 +387,12 @@ export interface ModuleDefinitionSchema {
      * without grammatical gender.
      */
     gender?: Gender;
+    /**
+     * When true, `catalyst generate` does not add a sidebar entry for this module to
+     * `{bc}.navigation.ts` (a relation managed from its parent's detail). An entry already
+     * present is never removed. Default `false`.
+     */
+    hideFromNavigation?: boolean;
     outlineFontSetIcon?: string;
     outlineIcon?: string;
     solidFontSetIcon?: string;

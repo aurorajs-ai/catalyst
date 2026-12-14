@@ -9,6 +9,7 @@
 | Archivo / directorio                          | Qué es                                                                       |
 | ---------------------------------------------- | ----------------------------------------------------------------------------- |
 | `blueprint/<bc>/business-rules/<aggregate>.md`   | Las reglas mismas. Una regla vive en un único archivo: el del agregado donde se observa su invariante final. |
+| `blueprint/<bc>/business-rules/_tombstones.md`   | Lápidas de las reglas derogadas del bounded context (formato en `references/format.md` del skill). |
 | `blueprint/business-rules-index.json`            | Índice consolidado, generado — no editar a mano.                             |
 | [`_schema.json`](./_schema.json)              | JSON Schema del frontmatter, usado por `br:validate`.                        |
 | [`INDEX.md`](./INDEX.md)                      | Navegación humana, generada — no editar a mano.                              |

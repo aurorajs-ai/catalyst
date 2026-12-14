@@ -22,6 +22,8 @@
     ? it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath)
     : null;
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+  // showClear is the complement of the required marker (same rule as grid-select-element).
+  const isClearable = it.property.nullable !== false;
 _%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
@@ -32,6 +34,9 @@ _%>
     [loading]="<%= relSingular %>Loading()"
     [placeholder]="t('Select')"
     [emptyMessage]="t('NoResults')"
+<% if (isClearable) { -%>
+    showClear
+<% } -%>
 <% if (isRequired) { -%>
     aria-required="true"
 <% } -%>

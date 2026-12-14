@@ -4,7 +4,8 @@
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "pnpm manual:compile && concurrently -n back,front -c blue,green \"pnpm back:dev\" \"pnpm front:dev\"",
+    "dev": "bash scripts/worktree-link.sh && pnpm manual:compile && tsx scripts/dev.ts",
+    "dev:wt": "pnpm install && pnpm dev",
     "back:dev": "pnpm --filter aurora-back start:dev",
     "back:add": "pnpm --filter aurora-back add",
     "back:test": "pnpm --filter aurora-back test",
@@ -38,7 +39,7 @@
     "test:hooks": "tsx --test \".claude/hooks/**/*.test.ts\"",
     "test:catalyst-regen": "node --import tsx --test \"scripts/catalyst/**/*.test.ts\"",
     "test:skills-index": "node --import tsx --test \".claude/scripts/**/*.test.ts\"",
-    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\"",
+    "test:catalog": "node --import tsx --test \"scripts/_catalog-runtime/**/*.test.ts\" \"scripts/harness-rules/**/*.test.ts\" \"scripts/business-rules/**/*.test.ts\"",
     "test:backlog": "node --import tsx --test \"scripts/backlog/**/*.test.ts\"",
     "test:manual": "node --import tsx --test \"scripts/manual/**/*.test.ts\"",
     "test:processes": "node --import tsx --test \"scripts/processes/**/*.test.ts\"",

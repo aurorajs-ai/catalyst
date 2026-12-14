@@ -10,12 +10,14 @@ Here you record, for each partner, which payment methods from [Payment methods](
 
 To search, filter, sort, choose columns and export, see [Lists](/manual/general.02-listados).
 
+When you filter by partner, each partner appears with its legal name followed by its tax ID in parentheses.
+
 The list shows one row per assigned payment method, with the partner's **Tax ID (TIN)**, its **Payment method**, **Label**, **Account Holder Name**, **Bank Name**, **Currency**, **Expiration Date**, **Primary**, **Active**, **Notes** and **Last Used At**. The list does not show **Account Number**, **Routing Number**, **IBAN** or **SWIFT Code**. When there are none, it shows "No partner payment methods found.".
 
 ## Assign a payment method to a partner
 
 1. Press **New Partner payment method**.
-2. In **Business Partner**, choose the partner. The partner list is identified by its tax ID, so the partner should have it filled in.
+2. In **Business Partner**, choose the partner. Each partner appears with its legal name followed by its tax ID in parentheses, so the partner should have its tax ID filled in.
 3. In **Payment method**, choose one from the catalog.
 4. Fill in the data that method asks for. Check in [Payment methods](/manual/business-partner-portal.payment-method) whether it has **Requires Account Number** or **Requires Routing Info**, and then fill in **Account Number**, **Routing Number**, **IBAN** and **SWIFT Code** as appropriate. Also complete **Account Holder Name** and **Bank Name**.
 5. Optionally, type a **Label** that identifies it (for example, "Main account in euros"), the **Currency** with its three-letter code, the **Expiration Date** and **Notes**.

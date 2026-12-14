@@ -52,7 +52,7 @@
      binding it would be an NG8002 against an input the form never declares.
      grid-select-multiple-elements is excluded by isFormFieldRenderable
      itself (renders outside the form, in its own detail-shell section — see
-     ccGridMultiByRel below), so needsColumns only needs the single-pick
+     ccGridMultiByRel below), so isPicker only needs the single-pick
      grid variant. */
   const emittedFormFields = it.filters.getEmittedFormFields(
     it.schema.moduleName,
@@ -64,7 +64,7 @@
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
       relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
-      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
 
@@ -195,11 +195,13 @@ _%>
             [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
             (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
             (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else if (meta.isPicker) { -%>
+            [<%= meta.relSingular %>Data]="<%= meta.relSingular %>Picker.table.data()"
+            [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>Picker.table.loading()"
+            [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+            (<%= meta.relSingular %>StateChange)="<%= meta.relSingular %>Picker.setState($event)"
 <% } else { -%>
             [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
-<% if (meta.needsColumns) { -%>
-            [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
-<% } -%>
 <% } -%>
 <% } -%>
             (save)="onSave($event)"
@@ -227,11 +229,13 @@ _%>
         [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
         (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
         (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else if (meta.isPicker) { -%>
+        [<%= meta.relSingular %>Data]="<%= meta.relSingular %>Picker.table.data()"
+        [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>Picker.table.loading()"
+        [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+        (<%= meta.relSingular %>StateChange)="<%= meta.relSingular %>Picker.setState($event)"
 <% } else { -%>
         [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
-<% if (meta.needsColumns) { -%>
-        [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
-<% } -%>
 <% } -%>
 <% } -%>
         (save)="onSave($event)"

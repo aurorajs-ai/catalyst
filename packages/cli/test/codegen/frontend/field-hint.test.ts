@@ -173,8 +173,8 @@ describe('frontend codegen — widget.hint info trigger', () => {
     expect(row).to.include("t('iam.field-hint.PermissionIdHint')");
     expect(row).to.include('[hlmTooltip]="permissionIdHelp"');
     const fieldAt = out.lastIndexOf('<hlm-field', out.indexOf(row));
-    expect(out.slice(fieldAt, out.indexOf(row))).to.not.include('<hlm-select');
-    expect(out.indexOf('<hlm-select', out.indexOf(row))).to.be.greaterThan(out.indexOf(row));
+    expect(out.slice(fieldAt, out.indexOf(row))).to.not.include('<au-select');
+    expect(out.indexOf('<au-select', out.indexOf(row))).to.be.greaterThan(out.indexOf(row));
   });
 
   it('renders the row for a search-select relationship', () => {

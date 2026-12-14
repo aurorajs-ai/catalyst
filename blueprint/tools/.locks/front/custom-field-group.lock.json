@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:505a2362807f0279d81b9fe2029c889d0ed6ece4",
+      "integrity": "sha1:8fc4823f428a2e382d47408e545cb9d4d55949e0",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {

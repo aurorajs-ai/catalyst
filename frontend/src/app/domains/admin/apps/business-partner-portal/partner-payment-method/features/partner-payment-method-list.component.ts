@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -43,9 +44,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
-import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
+import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method/data-access';
 import { getPaymentMethodStandaloneColumns } from '../../payment-method/payment-method.columns';
 import { PARTNER_PAYMENT_METHOD_LIST_CONFIG } from '../data-access/partner-payment-method.list-config';
 import { getPartnerPaymentMethodStandaloneColumns } from '../partner-payment-method.columns';
@@ -58,6 +59,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -90,11 +92,20 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <a
             hlmBtn
@@ -119,6 +130,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -134,7 +146,7 @@ import { PartnerPaymentMethodListActionsCell } from './partner-payment-method-li
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t('business-partner-portal.partner-payment-method.NoPartnerPaymentMethodsFound')
         "
@@ -247,7 +259,8 @@ export default class PartnerPaymentMethodListComponent {
       searchColumns: getSearchableColumnIds(
         getBusinessPartnerStandaloneColumns({ translator: this.transloco }),
       ),
-      displayFieldTemplate: '{tin}',
+      displayFieldTemplate: '{tenant.name} ({tin})',
+      relations: { tenant: true },
     });
   protected readonly paymentMethodFilterSource =
     useRelationFilterSource<BusinessPartnerPortalPaymentMethod>({

@@ -1,8 +1,8 @@
 /**
  * Contract of `aurora.lock.yaml`: the project lockfile the CLI writes at the project root. It records
- * the installed packages and the CLI version that rendered the tip of `aurora/scaffold`; there
- * is no per-package version because CLI, core and packages share one version. Pure and
- * deterministic: no I/O.
+ * the installed packages, the CLI version that rendered the tip of `aurora/scaffold` and, optionally,
+ * the pipeline set (`<ci-platform>/<hosting-platform>`) the project installed; there is no per-package
+ * version because CLI, core and packages share one version. Pure and deterministic: no I/O.
  */
 
 import { parse, stringify } from 'yaml';
@@ -24,6 +24,8 @@ export interface LockedPackage {
 export interface ProjectLockfile {
   cliVersion: string;
   packages: LockedPackage[];
+  /** `<ci-platform>/<hosting-platform>`; absent means the project has no pipeline set. */
+  pipeline?: string;
 }
 
 /** The names of the locked packages, source entries included. */
@@ -43,7 +45,10 @@ export function serializeProjectLockfile(lockfile: ProjectLockfile): string {
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map((entry) => (entry.source === undefined ? entry.name : { name: entry.name, source: entry.source }));
 
-  return stringify({ cliVersion: lockfile.cliVersion, packages }, { defaultStringType: 'PLAIN' });
+  return stringify(
+    { cliVersion: lockfile.cliVersion, packages, ...(lockfile.pipeline === undefined ? {} : { pipeline: lockfile.pipeline }) },
+    { defaultStringType: 'PLAIN' },
+  );
 }
 
 export function parseProjectLockfile(content: string): ProjectLockfile {
@@ -53,7 +58,7 @@ export function parseProjectLockfile(content: string): ProjectLockfile {
     throw new Error('the lockfile must be a mapping');
   }
 
-  const { cliVersion, packages, ...unknown } = raw as Record<string, unknown>;
+  const { cliVersion, packages, pipeline, ...unknown } = raw as Record<string, unknown>;
   const unknownFields = Object.keys(unknown);
 
   if (unknownFields.length > 0) {
@@ -68,7 +73,17 @@ export function parseProjectLockfile(content: string): ProjectLockfile {
     throw new TypeError('"packages" must be a list of package names or { name, source } mappings');
   }
 
-  return { cliVersion, packages: packages.map((entry) => parseLockedPackage(entry)) };
+  const parsed: ProjectLockfile = { cliVersion, packages: packages.map((entry) => parseLockedPackage(entry)) };
+
+  if (pipeline !== undefined) {
+    if (typeof pipeline !== 'string' || !/^[^/]+\/[^/]+$/.test(pipeline)) {
+      throw new Error('"pipeline" must be "<ci-platform>/<hosting-platform>", for example github/coolify');
+    }
+
+    parsed.pipeline = pipeline;
+  }
+
+  return parsed;
 }
 
 function parseLockedPackage(entry: unknown): LockedPackage {

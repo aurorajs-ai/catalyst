@@ -19,6 +19,21 @@ pnpm test:packager                           # this folder's tests
 | `frontend/application.mjs` | `frontend/`, without its bounded contexts | `frontend/application/` |
 | `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `blueprint/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual,module-definitions}/<bc>/`, `frontend/navigation-i18n/<package>/` |
 
+## Which workflows reach a project
+
+`monorepo.mjs` copies three workflows, byte-equal, because a generated project needs them as they are:
+
+- `.github/workflows/backlog-graph.yml` refreshes the `board:graph` holder task `catalyst new` creates.
+- `.github/workflows/business-rules-check.yml` validates the business rules, the process catalogs and
+  the manual on every pull request.
+- `.github/workflows/schema-drift-check.yml` fails a pull request that changes a `*.schema.ts` without
+  its Drizzle migration (`pnpm db:check`).
+
+All three must stay generic: an edit that points at a file only this repository has breaks every project on
+its next `catalyst upgrade`. Every other workflow tests this repository's own packages and stays here.
+A new mirrored workflow also goes into the `paths` of `cli-template-drift-check.yml`;
+`drift-check-paths.test.mjs` fails until it does.
+
 ## How a package is published
 
 A package is whatever its manifest declares, and nothing else:

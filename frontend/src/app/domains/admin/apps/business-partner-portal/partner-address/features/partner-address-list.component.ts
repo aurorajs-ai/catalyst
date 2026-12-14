@@ -2,13 +2,24 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -51,18 +62,18 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
-import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
 import { getAdministrativeAreaLevel2StandaloneColumns } from '../../../common/administrative-area-level-2/administrative-area-level-2.columns';
-import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2/data-access';
 import { getAdministrativeAreaLevel3StandaloneColumns } from '../../../common/administrative-area-level-3/administrative-area-level-3.columns';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3/data-access';
 import { getCountryStandaloneColumns } from '../../../common/country/country.columns';
-import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant/data-access';
 import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
 import { PARTNER_ADDRESS_DETAIL_CONFIG } from '../data-access/partner-address.detail-config';
 import { PARTNER_ADDRESS_LIST_CONFIG } from '../data-access/partner-address.list-config';
 import {
@@ -80,6 +91,7 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -118,11 +130,22 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -146,6 +169,7 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -161,7 +185,7 @@ import { PartnerAddressListActionsCell } from './partner-address-list-actions-ce
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('business-partner-portal.partner-address.NoPartnerAddressesFound')"
         [surface]="surface()"
         data-tour="business-partner-portal.partner-address.table"
@@ -313,6 +337,7 @@ export default class PartnerAddressListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -473,7 +498,6 @@ export default class PartnerAddressListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerAddresses' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerAddress>({
     listConfig: PARTNER_ADDRESS_LIST_CONFIG,
     detailConfig: PARTNER_ADDRESS_DETAIL_CONFIG,
@@ -529,6 +553,11 @@ export default class PartnerAddressListComponent implements OnInit {
         .get(query)
         .subscribe((rows) => this.administrativeAreaLevel3Options.set(rows));
       // #endregion AI customizations
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerAddresses' }]),
+      );
     }
   }
 

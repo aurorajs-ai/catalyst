@@ -160,11 +160,13 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       id: 'businessPartner.tenant.name',
       size: 260,
       relation: { association: 'businessPartner', include: [{ association: 'tenant' }] },
-      // #endregion
+      // The backend orders by a to-one dot-path of one relation hop at most; this one has two.
+      sortable: false,
       label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-header.BusinessPartner') ??
-        'BusinessPartner',
-      sortable: true,
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.BusinessPartnerName',
+        ) ?? 'BusinessPartnerName',
+      // #endregion
       searchable: true,
       filterable: true,
       filter: { type: 'text' },

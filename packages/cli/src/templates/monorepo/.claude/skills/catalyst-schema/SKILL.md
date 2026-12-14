@@ -35,7 +35,7 @@ Use this skill when:
 
 - [Types & Varchar Standards](types-reference.md) — Type selection guide, byte-optimized varchar lengths
 - [Patterns & Workflow](patterns-workflow.md) — Common patterns, analysis/editing workflows, change log template
-- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`, the YAML type to list-filter type table
+- [Front Presentation](front-presentation.md) — `grid-select-element` declaration, `front.displayField`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys, the `dialog-string-list` / `inline-string-list` widgets for `varchar[]`, the YAML type to list-filter type table
 
 ---
 
@@ -225,19 +225,27 @@ generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation 
 
 ---
 
-### Front Presentation — `displayFields`, `front.dialogWidth`, form layout
+### Front Presentation — `grid-select-element`, `front.displayField`, `front.dialogWidth`, form layout
 
 Three YAML surfaces drive how the generated UI looks. The rules that bite are here; examples,
 tables and mechanics are in [front-presentation.md](front-presentation.md).
 
-- **`webComponent.displayFields`** (for `grid-select-element`) picks which fields of the related
-  entity the readonly input shows. Values MUST be valid field names of the related module. Unset
-  falls back to `?.name`.
+- **`widget.type: grid-select-element`** plus `relationship` is the whole declaration. The dialog
+  columns are the target's standalone columns, the search covers every column the target marks
+  `searchable` (relation columns included), there are no per-column filters, and pagination, sort and
+  search run on the server (page size 10). A relation without `nullable: false` gets a clear control.
 - **`front.displayField`** (aggregate-level, singular) drives the option label AND trigger text of
-  every OTHER relational widget — `select`/`multiple-select` and the `search-select` family.
-  Identifier (`email`) or `'{code} - {name}'` template; default `name`.
+  every relational widget except `grid-select-multiple-elements` — `select`/`multiple-select`, the
+  `search-select` family and `grid-select-element`.
+  Identifier (`email`) or `'{code} - {name}'` template; default `name`. A template may read a field
+  of a to-one relation (`'{tenant.name} ({tin})'`): the path declares the relation every selector
+  loads; one hop, at least one flat placeholder, `traversableInTenantScope: true` on `hasTenant`
+  aggregates.
 - **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
   raw CSS. It is inert unless `front.detailMode: dialog`.
+- **`front.hideFromNavigation`** (boolean, default `false`): `true` skips the sidebar entry in
+  `<bc>.navigation.ts` — for a relation managed from its parent's detail. Generate never removes an
+  entry that already exists; delete it by hand.
 - **Form layout** — `widget.group` (section), `widget.span` (1–12 on a 12-column grid) and
   `widget.detailSort` (ordinal). ONE global sort drives everything: a group appears where its
   first field appears, and there is no group-level sort key. Give every field a `detailSort`.

@@ -32,7 +32,7 @@ const meta: Meta<ColumnToggle<unknown>> = {
   parameters: {
     aurora: {
       category: 'data-table',
-      when: "A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is persisted in localStorage by tableId so the user's layout survives reloads.",
+      when: "A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is kept in sessionStorage by tableId so the layout survives reloads of the tab.",
       whenNot:
         'If the consumer wants no user customization (a fixed table), do NOT mount this component. Layout/sticky stays controlled exclusively by the column definitions in that case.',
     },
@@ -78,12 +78,12 @@ export const TwoZoneDragAndDrop: Story = {
 };
 
 export const PersistedState: Story = {
-  name: 'Persisted state (localStorage by tableId)',
+  name: 'Persisted state (sessionStorage by tableId)',
   parameters: {
     docs: {
       description: {
         story:
-          'On every change to pinning, visibility, or order, the toggle serializes `{ columnPinning, columnVisibility, columnOrder }` to `localStorage` under the key `au-data-table-state:<tableId>`. On component init, if a persisted entry exists for that key, the toggle restores the state into TanStack BEFORE rebuilding its own item list — the table renders with the user\'s saved layout on first frame.\n\n"Reset to default" removes the storage entry AND restores the defaults captured at first init (the pinning derived from `colDef.sticky`, plus the original visibility and column order). Restoration is wrapped in `try/catch` so a corrupted entry does not crash the component; it simply falls back to defaults.',
+          'On every change to pinning, visibility, or order, the toggle serializes `{ columnPinning, columnVisibility, columnOrder }` to `sessionStorage` under the key `au-data-table-state:<tableId>`. On component init, if a persisted entry exists for that key, the toggle restores the state into TanStack BEFORE rebuilding its own item list — the table renders with the user\'s saved layout on first frame.\n\n"Reset to default" removes the storage entry AND restores the defaults captured at first init (the pinning derived from `colDef.sticky`, plus the original visibility and column order). Restoration is wrapped in `try/catch` so a corrupted entry does not crash the component; it simply falls back to defaults.',
       },
     },
   },

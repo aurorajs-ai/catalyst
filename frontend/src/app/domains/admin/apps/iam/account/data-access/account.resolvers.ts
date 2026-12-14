@@ -31,10 +31,10 @@ import {
   type OAuthClient,
 } from '@src/src/app/aurora.types';
 import { forkJoin, from, map, of } from 'rxjs';
-import { CLIENT_LIST_CONFIG } from '../../../o-auth/client';
-import { ROLE_LIST_CONFIG } from '../../role';
-import { TAG_LIST_CONFIG } from '../../tag';
-import { TENANT_LIST_CONFIG } from '../../tenant';
+import { CLIENT_LIST_CONFIG } from '../../../o-auth/client/data-access';
+import { ROLE_LIST_CONFIG } from '../../role/data-access';
+import { TAG_LIST_CONFIG } from '../../tag/data-access';
+import { TENANT_LIST_CONFIG } from '../../tenant/data-access';
 import { getAccountStandaloneColumns } from '../account.columns';
 import { ACCOUNT_DETAIL_CONFIG } from './account.detail-config';
 import { ACCOUNT_LIST_CONFIG } from './account.list-config';

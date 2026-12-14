@@ -106,6 +106,7 @@ function harness(initial: Record<string, unknown> = {}) {
   const resolverCalls: Record<string, number> = {};
   const resolvers: Record<string, (options: RepositoryOptions) => unknown> = {};
   const handlers: Record<string, Handler> = {};
+  const excludes: Record<string, string[]> = {};
   const savepoints: RepositoryOptions[] = [];
 
   const lineFields = new Set<string>();
@@ -138,7 +139,8 @@ function harness(initial: Record<string, unknown> = {}) {
             }
           : undefined,
       findOperator: (code) => OPERATORS[code as keyof typeof OPERATORS],
-      findAction: (code) => (code in handlers ? { execute: handlers[code] } : undefined),
+      findAction: (code) =>
+        code in handlers ? { execute: handlers[code], excludes: excludes[code] } : undefined,
       runInSavepoint: async (callback) => {
         const snapshot = { ...store };
         const savepoint = { marker: `SAVEPOINT_${savepoints.length + 1}` } as RepositoryOptions;
@@ -154,7 +156,7 @@ function harness(initial: Record<string, unknown> = {}) {
       },
     });
 
-  return { store, log, resolverCalls, handlers, savepoints, field, run };
+  return { store, log, resolverCalls, handlers, excludes, savepoints, field, run };
 }
 
 describe('automationRulesEngineRun', () => {
@@ -196,19 +198,56 @@ describe('automationRulesEngineRun', () => {
       expect(result.rules[0].actions.map((a) => a.actionTypeCode)).toEqual(['A', 'C', 'B', 'D']);
     });
 
-    it('processes one rule at a time: the next rule is evaluated after the actions of the previous one', async () => {
+    it('evaluates every condition of every rule before the first action runs', async () => {
       const h = harness({ CODE: 'A-1' });
       h.field('CODE');
+      h.field('OTHER', () => 'x');
       h.handlers.NOTIFY = async () => {
         h.log.push('action:NOTIFY');
       };
 
       await h.run([
         rule('first', 1, [condition('CODE', 'EQUALS', 'A-1')], [action('NOTIFY')]),
-        rule('second', 2, [condition('CODE', 'EQUALS', 'A-1')], [action('NOTIFY')]),
+        rule('second', 2, [condition('OTHER', 'EQUALS', 'x')], [action('NOTIFY')]),
       ]);
 
-      expect(h.log).toEqual(['resolve:CODE', 'action:NOTIFY', 'resolve:CODE', 'action:NOTIFY']);
+      expect(h.log).toEqual(['resolve:CODE', 'resolve:OTHER', 'action:NOTIFY', 'action:NOTIFY']);
+    });
+
+    it('applies the actions by rule (priority, rowId) and then by action (sort, rowId)', async () => {
+      const h = harness();
+      const applied: string[] = [];
+      ['A', 'B', 'C', 'D'].forEach((code) => {
+        h.handlers[code] = async () => {
+          applied.push(code);
+        };
+      });
+
+      await h.run([
+        rule('R20', 20, [], [action('D', 0, 40)], 1),
+        rule('R10-b', 10, [], [action('C', 0, 30)], 3),
+        rule('R10-a', 10, [], [action('B', 2, 21), action('A', 1, 22)], 2),
+      ]);
+
+      expect(applied).toEqual(['A', 'B', 'C', 'D']);
+    });
+
+    it('runs every applied action in a savepoint of its own and none outside one', async () => {
+      const h = harness();
+      const seen: unknown[] = [];
+      ['A', 'B', 'C'].forEach((code) => {
+        h.handlers[code] = async (context) => {
+          seen.push(context.options);
+        };
+      });
+
+      await h.run([
+        rule('R1', 1, [], [action('A'), action('B')]),
+        rule('R2', 2, [], [action('C')]),
+      ]);
+
+      expect(h.savepoints).toHaveLength(3);
+      expect(seen).toEqual(h.savepoints);
     });
   });
 
@@ -425,12 +464,12 @@ describe('automationRulesEngineRun', () => {
       expect(h.resolverCalls.CODE).toBe(1);
     });
 
-    it('clears the memo after a rule that ran an action, so a later rule matches on the changed value', async () => {
+    it('does not let a later rule match on the effect of an earlier rule in the same call', async () => {
       const h = harness({ STATE: 'RECEIVED' });
       h.field('STATE');
-      h.handlers.MOVE = async () => {
+      h.handlers.MOVE = vi.fn(async () => {
         h.store.STATE = 'READY';
-      };
+      });
       h.handlers.NOTIFY = vi.fn(async () => {});
 
       const result = await h.run([
@@ -438,13 +477,31 @@ describe('automationRulesEngineRun', () => {
         rule('B', 2, [condition('STATE', 'EQUALS', 'READY')], [action('NOTIFY')]),
       ]);
 
-      expect(result.rules.map((r) => r.isMatched)).toEqual([true, true]);
-      expect(result.rules[1].conditions[0].fact).toBe('READY');
-      expect(h.resolverCalls.STATE).toBe(2);
-      expect(h.handlers.NOTIFY).toHaveBeenCalledTimes(1);
+      expect(result.rules.map((r) => r.isMatched)).toEqual([true, false]);
+      expect(result.rules[1].conditions[0].fact).toBe('RECEIVED');
+      expect(h.handlers.MOVE).toHaveBeenCalledTimes(1);
+      expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
+      expect(h.store.STATE).toBe('READY');
     });
 
-    it('clears the memo after a rule whose action FAILED, and the fresh read sees the rolled-back state', async () => {
+    it('resolves a shared field once per call even when a rule acts', async () => {
+      const h = harness({ CODE: 'A-1' });
+      h.field('CODE');
+      h.handlers.WRITE = async () => {
+        h.store.CODE = 'CHANGED';
+      };
+
+      const result = await h.run([
+        rule('A', 1, [condition('CODE', 'EQUALS', 'A-1')], [action('WRITE')]),
+        rule('B', 2, [condition('CODE', 'EQUALS', 'A-1')]),
+      ]);
+
+      expect(h.resolverCalls.CODE).toBe(1);
+      expect(result.rules[1].conditions[0].fact).toBe('A-1');
+      expect(result.rules[1].isMatched).toBe(true);
+    });
+
+    it('keeps the frozen fact after a rule whose action FAILED', async () => {
       const h = harness({ STATE: 'RECEIVED' });
       h.field('STATE');
       h.handlers.WRITE_THEN_THROW = async () => {
@@ -459,25 +516,49 @@ describe('automationRulesEngineRun', () => {
       ]);
 
       expect(result.rules[0].actions[0].status).toBe('failed');
-      expect(result.rules[1].conditions[0].fact).toBe('RECEIVED');
       expect(result.rules[1].isMatched).toBe(false);
       expect(result.rules[2].isMatched).toBe(true);
-      // Re-resolved once after A acted (B) and then memoised again for C.
-      expect(h.resolverCalls.STATE).toBe(2);
+      expect(h.resolverCalls.STATE).toBe(1);
+      expect(h.store.STATE).toBe('RECEIVED');
     });
 
-    it('does not clear the memo for a rule that ran no action', async () => {
-      const h = harness({ STATE: 'RECEIVED' });
-      h.field('STATE');
-      h.handlers.NOTIFY = vi.fn(async () => {});
+    it('gives an action the fact the conditions saw, not the write of an earlier action', async () => {
+      const h = harness({ CODE: 'A-1' });
+      h.field('CODE');
+      let seenByLater: unknown;
+      h.handlers.WRITE = async () => {
+        h.store.CODE = 'CHANGED';
+      };
+      h.handlers.READ = async (context) => {
+        seenByLater = await context.facts.get('CODE');
+      };
 
       await h.run([
-        rule('A', 1, [condition('STATE', 'EQUALS', 'NOPE')], [action('NOTIFY')]),
-        rule('B', 2, [condition('STATE', 'EQUALS', 'RECEIVED')]),
+        rule('A', 1, [condition('CODE', 'EQUALS', 'A-1')], [action('WRITE', 0), action('READ', 1)]),
       ]);
 
-      expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
-      expect(h.resolverCalls.STATE).toBe(1);
+      expect(seenByLater).toBe('A-1');
+      expect(h.store.CODE).toBe('CHANGED');
+    });
+
+    it('resolves at the moment an action first reads a fact no condition read, seeing the earlier write', async () => {
+      const h = harness({ CODE: 'A-1', OTHER: 'before' });
+      h.field('CODE');
+      h.field('OTHER');
+      let seenByLater: unknown;
+      h.handlers.WRITE = async () => {
+        h.store.OTHER = 'written';
+      };
+      h.handlers.READ = async (context) => {
+        seenByLater = await context.facts.get('OTHER');
+      };
+
+      await h.run([
+        rule('A', 1, [condition('CODE', 'EQUALS', 'A-1')], [action('WRITE', 0), action('READ', 1)]),
+      ]);
+
+      expect(seenByLater).toBe('written');
+      expect(h.resolverCalls.OTHER).toBe(1);
     });
 
     it('does not re-evaluate an earlier rule when a later action changes its facts', async () => {
@@ -498,18 +579,6 @@ describe('automationRulesEngineRun', () => {
         ['A', true],
       ]);
       expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
-    });
-
-    it('does not clear the memo for a rule whose only action type is not registered (nothing ran)', async () => {
-      const h = harness({ STATE: 'RECEIVED' });
-      h.field('STATE');
-
-      await h.run([
-        rule('A', 1, [condition('STATE', 'EXISTS')], [action('GONE')]),
-        rule('B', 2, [condition('STATE', 'EXISTS')]),
-      ]);
-
-      expect(h.resolverCalls.STATE).toBe(1);
     });
 
     it('marks every condition that reads a throwing resolver as an error, memoises the failure and leaves other rules alone', async () => {
@@ -708,6 +777,27 @@ describe('automationRulesEngineRun', () => {
       expect(result.stoppedAtRuleId).toBe('rule-2');
     });
 
+    it('applies the rules collected before the stop, the flagged one and none after it', async () => {
+      const h = harness({ STATE: 'RECEIVED' });
+      h.field('STATE');
+      const applied: string[] = [];
+      ['EARLY', 'STOPPER', 'LATE'].forEach((code) => {
+        h.handlers[code] = async () => {
+          applied.push(code);
+        };
+      });
+
+      const result = await h.run([
+        rule('early', 1, [condition('STATE', 'EQUALS', 'RECEIVED')], [action('EARLY')], 1),
+        stopping(rule('stopper', 2, [], [action('STOPPER')], 2)),
+        rule('late', 3, [], [action('LATE')], 3),
+      ]);
+
+      expect(applied).toEqual(['EARLY', 'STOPPER']);
+      expect(result.stoppedAtRuleId).toBe('rule-2');
+      expect(result.rules.map((r) => r.ruleName)).toEqual(['early', 'stopper']);
+    });
+
     it('does not stop at a flagged rule that does not match', async () => {
       const h = harness({ STATE: 'RECEIVED' });
       h.field('STATE');
@@ -748,6 +838,7 @@ describe('automationRulesEngineRun', () => {
         throw new Error('boom');
       };
       h.handlers.NOTIFY = vi.fn(async () => {});
+      h.handlers.FIRST = vi.fn(async () => {});
 
       const result = await h.run([
         stopping(
@@ -755,17 +846,19 @@ describe('automationRulesEngineRun', () => {
             'stopper',
             1,
             [condition('STATE', 'EQUALS', 'RECEIVED')],
-            [action('WRITE_THEN_THROW')],
+            [action('FIRST', 1), action('WRITE_THEN_THROW', 2)],
           ),
         ),
         rule('next', 2, [], [action('NOTIFY')]),
       ]);
 
       expect(result.rules.map((r) => r.ruleName)).toEqual(['stopper']);
-      expect(result.rules[0].actions[0]).toMatchObject({
+      expect(result.rules[0].actions[0]).toMatchObject({ status: 'succeeded' });
+      expect(result.rules[0].actions[1]).toMatchObject({
         status: 'failed',
         error: { code: 'ACTION_FAILED', message: 'boom' },
       });
+      expect(h.handlers.FIRST).toHaveBeenCalledTimes(1);
       expect(h.store.STATE).toBe('RECEIVED');
       expect(h.handlers.NOTIFY).not.toHaveBeenCalled();
       expect(result.stoppedAtRuleId).toBe(result.rules[0].ruleId);
@@ -794,7 +887,7 @@ describe('automationRulesEngineRun', () => {
       expect(result.stoppedAtRuleId).toBeNull();
     });
 
-    it('yields the unchanged result for a fixed scenario when no rule is flagged (compatibility)', async () => {
+    it('yields the expected result for a fixed scenario over frozen facts when no rule is flagged', async () => {
       const h = harness({ STATE: 'RECEIVED' });
       h.field('STATE');
       h.handlers.FAIL = async () => {
@@ -804,7 +897,7 @@ describe('automationRulesEngineRun', () => {
       h.handlers.MOVE = async () => {
         h.store.STATE = 'READY';
       };
-      h.handlers.NOTIFY = async () => ({ sent: true });
+      h.handlers.NOTIFY = vi.fn(async () => ({ sent: true }));
 
       const result = await h.run([
         rule('late', 5, [condition('STATE', 'EQUALS', 'READY', 1)], [action('NOTIFY', 0, 20)], 1),
@@ -873,21 +966,153 @@ describe('automationRulesEngineRun', () => {
             ruleId: 'rule-1',
             ruleName: 'late',
             priority: 5,
-            isMatched: true,
-            conditions: [held(1, 'READY', 'READY', 'held')],
-            actions: [
-              {
-                actionId: 'action-20',
-                actionTypeCode: 'NOTIFY',
-                sort: 0,
-                parameters: {},
-                status: 'succeeded',
-                output: { sent: true },
-              },
-            ],
+            isMatched: false,
+            conditions: [held(1, 'READY', 'RECEIVED', 'not-held')],
+            actions: [],
           },
         ],
       });
+    });
+  });
+
+  describe('declared exclusion', () => {
+    const setup = () => {
+      const h = harness();
+      h.handlers.HOLD = vi.fn(async () => {
+        h.store.HELD = true;
+      });
+      h.handlers.APPROVE = vi.fn(async () => {
+        h.store.APPROVED = true;
+      });
+      h.excludes.APPROVE = ['HOLD'];
+
+      return h;
+    };
+    const statusOf = (result: AutomationRulesEngineEvaluationResult, code: string) =>
+      result.rules.flatMap((r) => r.actions).find((a) => a.actionTypeCode === code);
+
+    it('excludes an action when an earlier rule collected an action its declaration names', async () => {
+      const h = setup();
+
+      const result = await h.run([
+        rule('Hold big', 10, [], [action('HOLD')], 1),
+        rule('Approve', 20, [], [action('APPROVE')], 2),
+      ]);
+
+      const approve = statusOf(result, 'APPROVE');
+
+      expect(h.handlers.HOLD).toHaveBeenCalledTimes(1);
+      expect(h.handlers.APPROVE).not.toHaveBeenCalled();
+      expect(approve?.status).toBe('excluded');
+      expect(approve?.error?.code).toBe('ACTION_EXCLUDED');
+      expect(approve?.error?.message).toContain('HOLD');
+      expect(approve?.error?.message).toContain('Hold big');
+      expect(approve?.error?.message).toContain('rule-1');
+      expect(approve).not.toHaveProperty('output');
+      expect(h.store).toEqual({ HELD: true });
+    });
+
+    it('excludes an action whose excluding action sits in a LATER rule (priority is irrelevant)', async () => {
+      const h = setup();
+
+      const result = await h.run([
+        rule('Approve', 10, [], [action('APPROVE')], 1),
+        rule('Hold big', 20, [], [action('HOLD')], 2),
+      ]);
+
+      expect(statusOf(result, 'APPROVE')?.status).toBe('excluded');
+      expect(statusOf(result, 'HOLD')?.status).toBe('succeeded');
+      expect(h.handlers.APPROVE).not.toHaveBeenCalled();
+    });
+
+    it('excludes inside one rule', async () => {
+      const h = setup();
+
+      const result = await h.run([rule('Both', 10, [], [action('HOLD', 1), action('APPROVE', 2)])]);
+
+      expect(result.rules[0].actions.map((a) => a.status)).toEqual(['succeeded', 'excluded']);
+    });
+
+    it('excludes both actions of a mutual exclusion, each naming the other', async () => {
+      const h = harness();
+      h.handlers.A = vi.fn(async () => {});
+      h.handlers.B = vi.fn(async () => {});
+      h.excludes.A = ['B'];
+      h.excludes.B = ['A'];
+
+      const result = await h.run([rule('R', 1, [], [action('A', 1), action('B', 2)])]);
+
+      const [a, b] = result.rules[0].actions;
+
+      expect([a.status, b.status]).toEqual(['excluded', 'excluded']);
+      expect(a.error?.message).toContain('"B"');
+      expect(b.error?.message).toContain('"A"');
+      expect(h.handlers.A).not.toHaveBeenCalled();
+      expect(h.handlers.B).not.toHaveBeenCalled();
+    });
+
+    it('excludes nothing when the declaration names no collected type', async () => {
+      const h = setup();
+
+      const result = await h.run([rule('Approve', 10, [], [action('APPROVE')])]);
+
+      expect(statusOf(result, 'APPROVE')?.status).toBe('succeeded');
+    });
+
+    it('excludes nothing when no action declares excludes', async () => {
+      const h = setup();
+      delete h.excludes.APPROVE;
+
+      const result = await h.run([
+        rule('R1', 10, [], [action('HOLD')]),
+        rule('R2', 20, [], [action('APPROVE')]),
+      ]);
+
+      expect(result.rules.flatMap((r) => r.actions.map((a) => a.status))).toEqual([
+        'succeeded',
+        'succeeded',
+      ]);
+    });
+
+    it('lets a rule cut by the stop exclude nothing', async () => {
+      const h = setup();
+
+      const result = await h.run([
+        stopping(rule('Approve', 10, [], [action('APPROVE')], 1)),
+        rule('Hold big', 20, [], [action('HOLD')], 2),
+      ]);
+
+      expect(statusOf(result, 'APPROVE')?.status).toBe('succeeded');
+      expect(h.handlers.HOLD).not.toHaveBeenCalled();
+    });
+
+    it('reports a failed HOLD and an excluded APPROVE together, with no write of either left', async () => {
+      const h = harness();
+      h.handlers.HOLD = vi.fn(async () => {
+        h.store.HELD = true;
+        throw new Error('no edge');
+      });
+      h.handlers.APPROVE = vi.fn(async () => {
+        h.store.APPROVED = true;
+      });
+      h.excludes.APPROVE = ['HOLD'];
+
+      const result = await h.run([
+        rule('Hold big', 10, [], [action('HOLD')], 1),
+        rule('Approve', 20, [], [action('APPROVE')], 2),
+      ]);
+
+      const hold = statusOf(result, 'HOLD');
+      const approve = statusOf(result, 'APPROVE');
+
+      expect(hold).toMatchObject({
+        status: 'failed',
+        error: { code: 'ACTION_FAILED', message: 'no edge' },
+      });
+      expect(approve).toMatchObject({ status: 'excluded', error: { code: 'ACTION_EXCLUDED' } });
+      expect(h.handlers.APPROVE).not.toHaveBeenCalled();
+      expect(h.store).toEqual({});
+      expect(h.savepoints).toHaveLength(1);
     });
   });
 

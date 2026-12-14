@@ -135,7 +135,8 @@
     const relSingular = it.fmt.toCamelCase(relRaw);
     const relPascal = it.fmt.toPascalCase(relRaw);
     const targetAggregate = p.relationship.aggregateName;
-    const needsItemToString = p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT;
+    // Only multiple-select keeps the Spartan trigger (and so its itemToString); <au-select> labels itself.
+    const needsItemToString = p.widget.type === it.widgetType.MULTIPLE_SELECT;
     return {
       property: p,
       propCamel: it.fmt.toCamelCase(it.mappers.getPropertyName(p)),
@@ -147,13 +148,14 @@
       // multi variant (grid-select-multiple-elements) is filtered out
       // upstream — it renders in the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
+      isPicker: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
       needsItemToString,
       // Resolved through the same cross-schema helper select.eta/multiple-select.eta
       // use, so the trigger's itemToString matches the option list they render.
       // Falls back to the default when the relationship carries no modulePath (a
       // synthetic/test property, or a not-yet-resolved cross-BC relation).
-      displayFieldTemplate: needsItemToString && p.relationship?.modulePath
+      displayFieldTemplate: (needsItemToString || p.widget.type === it.widgetType.GRID_SELECT_ELEMENT) && p.relationship?.modulePath
         ? it.crossSchema.getTargetDisplayFieldTemplate(p.relationship.modulePath)
         : '{name}',
     };
@@ -175,7 +177,10 @@
   );
   const hasScalarArrayRelFields = scalarArrayRelFields.length > 0;
 
-  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  // hasSelectField: widgets still rendered with the Spartan hlm-select (multiple-select).
+  // hasAuSelectField: the single select, rendered with <au-select> from @aurora.
+  const hasSelectField = relationalFields.some(p => p.widget.type === it.widgetType.MULTIPLE_SELECT);
+  const hasAuSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SELECT);
   // Directive-import predicates check the UNION of relational fields (with relationship) AND
   // scalar-array search-select fields (no relationship) — both emit the directive in the template.
   const hasSearchSelectField = relationalFields.some(p => p.widget.type === it.widgetType.SEARCH_SELECT) ||
@@ -366,12 +371,13 @@
 
   const auroraImports = [];
   if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
-  if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
+  if (hasAnySearchSelectField || hasAuSelectField) auroraImports.push('ToOptionsPipe');
+  if (hasAuSelectField) auroraImports.push('Select');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
-  if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasGridSelectElementField) auroraImports.push('GridSelectElement', 'expandDisplayFieldTemplate', 'type DataTableData', 'type ServerTableState');
   if (hasAssistant) auroraImports.push('AssistedFormService');
   if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
@@ -492,6 +498,7 @@
   if (hasDateTimeField) componentImports.push('DateTimePicker');
   if (hasColorPickerField) componentImports.push('ColorPickerImports');
   if (hasStringListField) componentImports.push('StringListImports');
+  if (hasAuSelectField) componentImports.push('Select');
   if (hasSearchSelectField) componentImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) componentImports.push('MultipleSearchSelect');
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
@@ -499,7 +506,7 @@
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
   if (hasPasswordField || hasEncryptedField) componentImports.push('AuroraPasswordInput');
   if (hasPasswordField) componentImports.push('HlmPasswordStrength');
-  if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
+  if (hasAnySearchSelectField || hasAuSelectField) componentImports.push('ToOptionsPipe');
   if (hasAnyTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
@@ -581,12 +588,17 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% if (hasAnyRelationalField) { -%>
 <% for (const meta of relMeta) { -%>
+<% if (meta.isPicker) { -%>
+  readonly <%= meta.relSingular %>Data = input<DataTableData<<%= meta.targetAggregate %>>>({ count: 0, total: 0, rows: [] });
+  readonly <%= meta.relSingular %>Loading = input<boolean>(false);
+  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
+  readonly <%= meta.relSingular %>StateChange = output<ServerTableState>();
+  protected readonly <%= meta.relSingular %>DisplayWith = (entity: <%= meta.targetAggregate %>): string => expandDisplayFieldTemplate('<%= meta.displayFieldTemplate %>', entity);
+<% } else { -%>
   readonly <%= meta.relSingular %>Options = input<<%= meta.targetAggregate %>[]>([]);
 <% if (meta.needsOnSearch) { -%>
   readonly <%= meta.relSingular %>Loading = input<boolean>(false);
 <% } -%>
-<% if (meta.needsColumns) { -%>
-  readonly <%= meta.relSingular %>Columns = input<DataTableColumnDef<<%= meta.targetAggregate %>>[]>([]);
 <% } -%>
 <% } -%>
 <% if (hasSelectField) { -%>

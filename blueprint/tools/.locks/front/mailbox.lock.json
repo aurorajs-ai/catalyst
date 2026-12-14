@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:c07b88afb7ade688fb8f8660b38d8a7190bcf9f5",
+      "integrity": "sha1:cce8224191c71500146ab7e6747b4fecc53c90e7",
       "path": "frontend/src/app/domains/admin/apps/tools/mailbox/features/mailbox-list.component.ts"
     },
     {

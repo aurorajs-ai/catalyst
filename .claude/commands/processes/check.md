@@ -25,7 +25,7 @@ input shape as `/business-rules:check`:
    pnpm manual:compile
    ```
 
-   A failure is a finding to fix first (schema, duplicate id, unknown screen or rule, missing or stray
+   A failure is a finding to fix first (schema, duplicate id, action not declared in `actions.yaml`, unknown rule, missing or stray
    marker).
 
 2. **List the touched BCs and files**

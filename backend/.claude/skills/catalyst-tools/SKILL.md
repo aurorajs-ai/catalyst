@@ -12,7 +12,7 @@ description: >
   encrypted secret per row, consumed by id through one write-only port), and assistant (the usage policies, the monthly token ledger and
   the quota check of the help-center assistant, plus the manual section reader it consumes), and
   table-view (server-side saved views of a list: filter, sort and column layout, personal or shared
-  by tenant, plus the automatic default view that stores the column layout of each account).
+  by tenant, plus the automatic default view that stores only the active view of each account).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
@@ -27,8 +27,8 @@ description: >
   `tools.assistant.access`, `tools.assistant.ask`, `tools.assistant.*` key-values,
   `ToolsAssistantQuotaService`, `ManualSectionReader`, `ToolsAssistantUsagePolicy`,
   `ToolsAssistantUsage`, the assistant monthly token quota or cap, `ToolsTableView`,
-  `tools.tableView.share`, `tools/table-view/*` endpoints, `dAncestorTenants`, `DataTableLayoutStore`,
-  `TableViewLayoutToolsStore`, saved views of a list,
+  `tools.tableView.share`, `tools/table-view/*` endpoints, `dAncestorTenants`, `DataTableViewsStore`,
+  `DataTableLayoutStore`, saved views of a list,
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
@@ -69,7 +69,7 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
 | Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
 | Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
-| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the view manager and the `DataTableLayoutStore` adapter call its five operations |
+| Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the views manager (`DataTableViewsStore` adapter) calls its five operations |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
 the set of ports it publishes (key-value, custom-fields, mailbox, file-storage; see
@@ -920,7 +920,7 @@ Every write goes through five `additionalApis`, all `@Auth()` with the account t
 | `create-own` | Create a personal or a shared view |
 | `update-own` | Rename, change the state, share or unshare |
 | `delete-own` | Delete a view |
-| `save-default-columns` | Create or replace the account's default view (columns only) |
+| `set-active` | Record the view the account last chose for the `tableId` (`activeViewId` of its default view) |
 
 ### Rules
 
@@ -939,20 +939,29 @@ Every write goes through five `additionalApis`, all `@Auth()` with the account t
   including ownerless ones, but never moves them (tenant or personal) and never touches another
   account's personal view. A view the account may not edit answers 404, so its existence does not leak.
 - **Default view.** One personal view per account and `tableId`, flagged `isDefault`, written only by
-  `save-default-columns`: deterministic UUID v5 id (`uuid(seed)` of `core-back`) plus upsert, so
-  concurrent saves keep one row. It stores columns only and is never shared; no other operation
-  creates or converts a default view.
+  `set-active`: deterministic UUID v5 id (`uuid(seed)` of `core-back`) plus upsert with
+  `conflictUpdateFields` limited to `activeViewId` and `updatedAt`, so concurrent first writes keep
+  one row. It holds ONLY the `activeViewId` pointer (no columns, filter or sort); an old row may
+  still carry an unused `state.columns`, which nothing reads. It is never shared; no other
+  operation creates or converts a default view. The pointer is a plain id, not checked against the
+  visible views: the client resolves it and falls back to «Vista predeterminada» when it is stale.
+  `get-visible` returns the default row with its `activeViewId`. There is no operation that saves
+  column layouts on the server: manual column changes last for the browser tab session.
 - **Account cleanup.** The `iam.account.deleted` listener deletes the account's personal views
   (default included) and keeps its shared views with `ownerAccountId` null.
 
 ### Frontend
 
 `DataTableLayoutStore` (`@aurora/components/data-table/services/data-table-layout-store`) is the
-port `au-column-toggle` uses to load and save its layout. The scaffold binds
-`LocalStorageDataTableLayoutStore`; an application that installs `tools` gets
-`TableViewLayoutToolsStore`, bound through `frontend.bindings` of `blueprint/packages/tools.yaml`
-into `aurora-port.providers.ts`. It reads the default view from `get-visible`, debounces saves
-(500 ms) into `save-default-columns` and clears by deleting the default view.
+port `au-column-toggle` uses to keep its layout. `tools` binds nothing to it: every application
+uses the scaffold's `SessionStorageDataTableLayoutStore`, so manual column changes last for the
+browser tab session, like the manual filter, sort and search. Only the active view travels across
+sessions and devices, and a new session applies its filter, sort and columns.
+
+`DataTableViewsStore` is the port of the views manager (`au-data-table-views`). The scaffold binds
+`NoDataTableViewsStore` (no views, manager not rendered); an application that installs `tools` gets
+`TableViewToolsStore`, bound the same way. It lists the visible views without the default row,
+takes `activeViewId` from it, calls the owner operations and `set-active`.
 
 ### What does NOT belong
 
@@ -977,7 +986,7 @@ into `aurora-port.providers.ts`. It reads the default view from `get-visible`, d
 | Read an administrator-configured mailbox                 | **mailbox**    | `<bc>/<module>.module.yaml` (`mailboxId` FK) | Inject `TOOLS_MAILBOX_INBOUND`, `resolveConnection` → `MailboxReaderService` |
 | Send e-mail from an administrator-configured mailbox     | **mailbox**    | same `mailboxId` FK                          | Inject `TOOLS_MAILBOX_SENDER`, `send` |
 | Write a file to an administrator-configured external storage | **file-storage** | `<bc>/<module>.module.yaml` (`fileStorageId` FK) | Inject `TOOLS_FILE_STORAGE_WRITER`, `write` |
-| Persist the column layout of a list per account | **table-view** | `blueprint/packages/tools.yaml` (`frontend.bindings`) | Installing `tools` binds `TableViewLayoutToolsStore` to `DataTableLayoutStore` |
+| Let each account keep named views of a list (filter, sort, columns) and return to the active one | **table-view** | `blueprint/packages/tools.yaml` (`frontend.bindings`) | Installing `tools` binds `TableViewToolsStore` to `DataTableViewsStore`; the column layout itself stays session-scoped |
 | Bound per-account / global monthly tokens of the assistant | **assistant** | `blueprint/tools/assistant-usage-policy.module.yaml` (policy rows) + key-value caps | Call `ToolsAssistantQuotaService.check` before the provider; record with `increment` |
 | A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 

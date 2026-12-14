@@ -19,6 +19,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -57,9 +58,9 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field';
+import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
-import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
+import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/legal-entity-extraction-field.detail-config';
 import { LEGAL_ENTITY_EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/legal-entity-extraction-field.list-config';
@@ -78,6 +79,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -116,11 +118,22 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -149,6 +162,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -164,7 +178,7 @@ import { LegalEntityExtractionFieldListActionsCell } from './legal-entity-extrac
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="
           t(
             'business-partner-portal.legal-entity-extraction-field.NoLegalEntityExtractionFieldsFound'
@@ -422,9 +436,6 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.LegalEntityExtractionFields' },
-  ]);
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntityExtractionField>({
     listConfig: LEGAL_ENTITY_EXTRACTION_FIELD_LIST_CONFIG,
     detailConfig: LEGAL_ENTITY_EXTRACTION_FIELD_DETAIL_CONFIG,
@@ -474,6 +485,11 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
         }),
       ).subscribe((rows) =>
         this.extractionFieldOptions.set(rows as BusinessPartnerPortalExtractionField[]),
+      );
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.LegalEntityExtractionFields' }]),
       );
     }
   }

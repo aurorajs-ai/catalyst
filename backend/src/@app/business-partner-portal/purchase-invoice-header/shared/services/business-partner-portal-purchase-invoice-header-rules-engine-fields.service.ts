@@ -132,8 +132,9 @@ const asNumber = (value: unknown): number | null =>
  * The comparable fields both purchase-invoice rules entities (supplier identification and business)
  * offer: the invoice's own columns, whether it has a supplier and the supplier master's columns,
  * declared once. Every one is read from PERSISTED state through the run's options: the engine never
- * refreshes the item, so a rule placed after an `ASSOCIATE_TO_SUPPLIER` sees the supplier it set
- * only this way.
+ * refreshes the item, so the business table, a LATER step (a second `evaluate` call after the
+ * identification table's), sees the supplier an `ASSOCIATE_TO_SUPPLIER` set only this way. Within
+ * one step every fact is frozen.
  *
  * Also owns the two persisted readers the registrations' actions share.
  */

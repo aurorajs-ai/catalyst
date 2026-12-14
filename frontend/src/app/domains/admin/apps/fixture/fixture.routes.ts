@@ -10,6 +10,22 @@ import {
   customFieldParentNewResolver,
 } from './custom-field-parent/data-access';
 import {
+  largeCatalogItemDetailResolver,
+  largeCatalogItemListResolver,
+  largeCatalogItemNewResolver,
+} from './large-catalog-item/data-access';
+import { relationHostDialogListResolver } from './relation-host-dialog/data-access';
+import {
+  relationHostViewDetailResolver,
+  relationHostViewListResolver,
+  relationHostViewNewResolver,
+} from './relation-host-view/data-access';
+import {
+  smallCatalogItemDetailResolver,
+  smallCatalogItemListResolver,
+  smallCatalogItemNewResolver,
+} from './small-catalog-item/data-access';
+import {
   statefulItemDetailResolver,
   statefulItemListResolver,
   statefulItemNewResolver,
@@ -71,5 +87,68 @@ export const fixtureRoutes: Routes = [
     loadComponent: () => import('./stateful-item/features/stateful-item-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: statefulItemDetailResolver },
+  },
+  {
+    path: 'small-catalog-item',
+    loadComponent: () => import('./small-catalog-item/features/small-catalog-item-list.component'),
+    resolve: { pagination: smallCatalogItemListResolver },
+  },
+  {
+    path: 'small-catalog-item/new',
+    loadComponent: () =>
+      import('./small-catalog-item/features/small-catalog-item-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: smallCatalogItemNewResolver },
+  },
+  {
+    path: 'small-catalog-item/edit/:id',
+    loadComponent: () =>
+      import('./small-catalog-item/features/small-catalog-item-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: smallCatalogItemDetailResolver },
+  },
+  {
+    path: 'large-catalog-item',
+    loadComponent: () => import('./large-catalog-item/features/large-catalog-item-list.component'),
+    resolve: { pagination: largeCatalogItemListResolver },
+  },
+  {
+    path: 'large-catalog-item/new',
+    loadComponent: () =>
+      import('./large-catalog-item/features/large-catalog-item-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: largeCatalogItemNewResolver },
+  },
+  {
+    path: 'large-catalog-item/edit/:id',
+    loadComponent: () =>
+      import('./large-catalog-item/features/large-catalog-item-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: largeCatalogItemDetailResolver },
+  },
+  {
+    path: 'relation-host-view',
+    loadComponent: () => import('./relation-host-view/features/relation-host-view-list.component'),
+    resolve: { pagination: relationHostViewListResolver },
+  },
+  {
+    path: 'relation-host-view/new',
+    loadComponent: () =>
+      import('./relation-host-view/features/relation-host-view-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: relationHostViewNewResolver },
+  },
+  {
+    path: 'relation-host-view/edit/:id',
+    loadComponent: () =>
+      import('./relation-host-view/features/relation-host-view-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: relationHostViewDetailResolver },
+  },
+  {
+    path: 'relation-host-dialog',
+    loadComponent: () =>
+      import('./relation-host-dialog/features/relation-host-dialog-list.component'),
+    resolve: { pagination: relationHostDialogListResolver },
   },
 ];

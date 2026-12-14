@@ -160,6 +160,7 @@ export type MultipleSearchSelectOption = Option & { group?: string };
                   <hlm-command-group-label>{{ t('SelectedOptions') }}</hlm-command-group-label>
                   @for (opt of selectedRows(); track opt.value) {
                     <button
+                      class="text-left"
                       [attr.aria-checked]="true"
                       [value]="opt.value"
                       [disabled]="opt.disabled ?? false"
@@ -192,6 +193,7 @@ export type MultipleSearchSelectOption = Option & { group?: string };
                   }
                   @for (opt of section.options; track opt.value) {
                     <button
+                      class="text-left"
                       [attr.aria-checked]="false"
                       [value]="opt.value"
                       [disabled]="opt.disabled ?? false"
@@ -210,6 +212,7 @@ export type MultipleSearchSelectOption = Option & { group?: string };
             } @else {
               @for (opt of mainRows(); track opt.value) {
                 <button
+                  class="text-left"
                   [attr.aria-checked]="false"
                   [value]="opt.value"
                   [disabled]="opt.disabled ?? false"

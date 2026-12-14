@@ -56,7 +56,7 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
     paymentTerms: TEXT,
     currencyCode: text('ISO 4217 code'),
     subtotal: amount(
-      'Taxable base of the whole invoice, after any discount or commission and any advance or deposit that the printed tax base deducts',
+      'Taxable base of the whole invoice, after any discount or commission and any advance or deposit that the last printed base deducts',
     ),
     totalTax: amount('Total tax of the invoice'),
     total: amount('Total of the invoice, after any discount or commission'),
@@ -84,7 +84,7 @@ export const BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_ONE_ANSWER_JSON_SCHEMA: Reco
           'Discount percentage of this line, only when the invoice prints a percentage; otherwise 0',
       },
       amount: amount(
-        'Net amount of the line, after its own discount; negative for a global discount or commission and for an advance or deposit that the printed tax base deducts',
+        'Net amount of the line, after its own discount; negative for a global discount or commission and for an advance or deposit that the last printed base deducts',
       ),
       taxRate: amount('Tax percentage of the line, such as 21'),
       printedCount: {

@@ -1,0 +1,437 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:d93a39c25427c30adcac13016d6fc68ba8e62f17",
+      "path": "backend/src/@app/fixture/fixture.seed.ts"
+    },
+    {
+      "integrity": "sha1:43aa7e488e50e64a0fa95591675da4f4ef9931bc",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/count/fixture-count-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:35cfd913680d1be585b098ed9903e3e6646f2444",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/count/fixture-count-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:50c26948133f902278aafb7df366d5337c4ac791",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/create/fixture-create-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:77f7cc3c8bad8b5fe6656426a1c471c7a3f6972c",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/create/fixture-create-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:68d78a812b46af3b6749e35232efea3bc567af10",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/create/fixture-create-relation-host-dialogs.handler.ts"
+    },
+    {
+      "integrity": "sha1:17985e1b9b19abc961f5c33782dc2c78fd8203cc",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/create/fixture-create-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:1700666b04e5dddd5c9d789920f8c122afeaf6bd",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialog-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:730315b15c26f7243678d5039f9e69f601f3ef68",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialog-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:bb27e9d171ac2a61af70a1734c46c6b7c616043b",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialogs.handler.ts"
+    },
+    {
+      "integrity": "sha1:4fa0ee3ab7d1e0b633fd16fd71e2ec422a129548",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:3bb94aa28a3a742461a1b670117d4c7889877eda",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/find/fixture-find-relation-host-dialog-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b375e58cbe0ffd4e949b884bee67777cf0355ae7",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/find/fixture-find-relation-host-dialog-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:7d3c0451d107a7f6ba633331bde9a2f9215bed3f",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/find/fixture-find-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:9a20c951e41a673ba00b45899f48ea2d1db77e4c",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/find/fixture-find-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:1242a586d1e33399665eac92e51495f6f8d06a26",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/get/fixture-get-relation-host-dialogs.handler.ts"
+    },
+    {
+      "integrity": "sha1:1f6fda7fa0297cf115d3d0535b26f6de457790c8",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/get/fixture-get-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:204203578837ec89ae82b8fd328eb117efa89356",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/max/fixture-max-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:7b298bd3700dc9f145cbf599018e98877c8cbd27",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/max/fixture-max-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:b38ae842614fd27ff39a25219077679e1c05126c",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/min/fixture-min-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:ed51114e54e0d23803fa049c8d46a887fcd18748",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/min/fixture-min-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:f68b43826ba15a64b5e8ae95297f3c907a483f78",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/paginate/fixture-paginate-relation-host-dialogs.handler.ts"
+    },
+    {
+      "integrity": "sha1:a419435db6c27afef6b675d7a1401eb6e12d3cd7",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/paginate/fixture-paginate-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:020dbe49e32fda7a014b0e829a768e4137ddc4a4",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/sum/fixture-sum-relation-host-dialog.handler.ts"
+    },
+    {
+      "integrity": "sha1:0b2d5a9b982802dbc680d8c6af70d6c6c8a42d4b",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/sum/fixture-sum-relation-host-dialog.service.ts"
+    },
+    {
+      "integrity": "sha1:cd094abaa30c375f39994cee84550ffecf3eaa45",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/update/fixture-update-relation-host-dialog-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:f3a36c25eea8519c1fa11718453ddf9b23cccc4c",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/update/fixture-update-relation-host-dialog-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:3359ca6ed1c758641ef13adf7eb025f9b163dfe7",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/update/fixture-update-relation-host-dialogs.handler.ts"
+    },
+    {
+      "integrity": "sha1:4c5267e18e61c04051a35396b46b12b7f56db794",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/update/fixture-update-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:2f8645c1228c02675099268e8d8815a4e1041490",
+      "path": "backend/src/@app/fixture/relation-host-dialog/application/update/fixture-update-and-increment-relation-host-dialogs.service.ts"
+    },
+    {
+      "integrity": "sha1:91da8a04f874c5bfe3d83b329a944e193a7942e2",
+      "path": "backend/src/@app/fixture/relation-host-dialog/domain/fixture-relation-host-dialog.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:25a558c4494ec253ef547c42f7e0d0ee64293ea9",
+      "path": "backend/src/@app/fixture/relation-host-dialog/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b11723e5586e391869cfd3a10f40c0a4e5ea47a9",
+      "path": "backend/src/@app/fixture/relation-host-dialog/index.ts"
+    },
+    {
+      "integrity": "sha1:8a2fa0d56610b086267d3ed2ab37102ebe269979",
+      "path": "backend/src/@app/fixture/relation-host-dialog/infrastructure/drizzle/fixture-drizzle-relation-host-dialog.repository.ts"
+    },
+    {
+      "integrity": "sha1:1047e413bad5d6900fd18721845bc96b0bdbc633",
+      "path": "backend/src/@app/fixture/relation-host-dialog/infrastructure/drizzle/fixture-drizzle-relation-host-dialog.schema.ts"
+    },
+    {
+      "integrity": "sha1:8eef7ab0f80c266afc4be88c6d2c18682c170a1e",
+      "path": "backend/src/@app/fixture/index.ts"
+    },
+    {
+      "integrity": "sha1:8cbc4cb5b4abaee42f22157fb82075058a086fe1",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-select-item/domain/fixture-relation-host-dialog-multiple-select-item.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:5b48985e7184502b9d6c1f9e5daec561cf52dab6",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-select-item/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:c76bde115c0bf77b9db91f8d37230849e742f729",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-select-item/index.ts"
+    },
+    {
+      "integrity": "sha1:ce2c95b319742535798c8c48322413d97ea4ddcd",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-select-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-select-item.repository.ts"
+    },
+    {
+      "integrity": "sha1:8547b4a26c525209ed456ca5c87d2122b6d7f6d1",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-select-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-select-item.schema.ts"
+    },
+    {
+      "integrity": "sha1:3238a9c8a9fb7215a74c6ff8fe7697c718b851ec",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-search-item/domain/fixture-relation-host-dialog-multiple-search-item.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:2f04e37349f4df1a954ba43c3fba910692e1b91e",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-search-item/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:91566e5cc4d13b633988abccef6ec140f5815c66",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-search-item/index.ts"
+    },
+    {
+      "integrity": "sha1:d1efda4ad2b96093475fa2faa641390924e0e2c6",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-search-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-search-item.repository.ts"
+    },
+    {
+      "integrity": "sha1:70a5cd3729984918738282a99204c897494db4b1",
+      "path": "backend/src/@app/fixture/relation-host-dialog-multiple-search-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-search-item.schema.ts"
+    },
+    {
+      "integrity": "sha1:aaa9ff686937ec45d57c099aa5169445ac790b6c",
+      "path": "backend/src/@app/fixture/relation-host-dialog-async-multiple-item/domain/fixture-relation-host-dialog-async-multiple-item.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:5c0e90b07217e75b0adc11a874c84f1b5b78bf2b",
+      "path": "backend/src/@app/fixture/relation-host-dialog-async-multiple-item/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:02bb42a5e1efa9c56a88cd5da330fa06cf7478ab",
+      "path": "backend/src/@app/fixture/relation-host-dialog-async-multiple-item/index.ts"
+    },
+    {
+      "integrity": "sha1:bd846da1cf5a077b7ac63b51866170cac70f7757",
+      "path": "backend/src/@app/fixture/relation-host-dialog-async-multiple-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-async-multiple-item.repository.ts"
+    },
+    {
+      "integrity": "sha1:05399f0c8672d7576be41b53169bde98f13d6fb1",
+      "path": "backend/src/@app/fixture/relation-host-dialog-async-multiple-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-async-multiple-item.schema.ts"
+    },
+    {
+      "integrity": "sha1:f4d1030026838c2326a900d9751488a3e8ad7b66",
+      "path": "backend/src/@api/fixture/fixture.module.ts"
+    },
+    {
+      "integrity": "sha1:d4d014dc86f9786877c390cff5459d1cfe517b00",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-count-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:16d4a54deb386f1815331bd4564a1ab3bfa66718",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-create-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:619fa09ab68a0def8ee02023145f0b74c1960eaf",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-create-relation-host-dialogs.controller.ts"
+    },
+    {
+      "integrity": "sha1:b4dcd44782c2aeef80fc971c3c847bb583ea9866",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-delete-relation-host-dialog-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d82aea1c8033f325e3b8d63a84e9a4c0ef73d59c",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-delete-relation-host-dialogs.controller.ts"
+    },
+    {
+      "integrity": "sha1:29558c41f618fce85ac90123c6d235db00b84f29",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-find-relation-host-dialog-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:5dc5d08acd8536cc43918f7d7e8d7a932670ead2",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-find-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:76e0a68a4131e48146eeadad3dfadfe8e3c21b21",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-get-relation-host-dialogs.controller.ts"
+    },
+    {
+      "integrity": "sha1:ee2cf62d03b15e1931f7adaea468748d4b5c70ba",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-max-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:916216c2db2898cfb4960782e0085f19d31e68ba",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-min-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:b044864a5e1afacba6190139931d2715dfb1b1b6",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-paginate-relation-host-dialogs.controller.ts"
+    },
+    {
+      "integrity": "sha1:27d82ffd4b34cc8818f8029de824e6a848e3fa7e",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-sum-relation-host-dialog.controller.ts"
+    },
+    {
+      "integrity": "sha1:9011ad09dc898903aa7c3a7da022b149e2cde633",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-update-relation-host-dialog-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:3719f260534004e40199528bae7c64685afb030a",
+      "path": "backend/src/@api/fixture/relation-host-dialog/controllers/fixture-update-relation-host-dialogs.controller.ts"
+    },
+    {
+      "integrity": "sha1:2928d754773a5e22165a6aa19aa02b9053b40165",
+      "path": "backend/src/@api/fixture/relation-host-dialog/dto/fixture-relation-host-dialog.dto.ts"
+    },
+    {
+      "integrity": "sha1:7f2860d2ae5fc62221727ffbf94eeeeff79e3733",
+      "path": "backend/src/@api/fixture/relation-host-dialog/dto/fixture-create-relation-host-dialog.dto.ts"
+    },
+    {
+      "integrity": "sha1:e6e15533e141702e173f6fce972becb4a7d49f45",
+      "path": "backend/src/@api/fixture/relation-host-dialog/dto/fixture-update-relation-host-dialog-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:c171f8490b44270d4dbced3744b5b76bdc60b485",
+      "path": "backend/src/@api/fixture/relation-host-dialog/dto/fixture-update-relation-host-dialogs.dto.ts"
+    },
+    {
+      "integrity": "sha1:2d54fd3e5d3f41b56b85bd8ac83496995678e203",
+      "path": "backend/src/@api/fixture/relation-host-dialog/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:66e19522141b8a21dc788d0572e38af4147499ce",
+      "path": "backend/src/@api/fixture/relation-host-dialog/graphql/fixture-relation-host-dialog.graphql"
+    },
+    {
+      "integrity": "sha1:8fcc2632d616aa4a98d7b2f5cfb93d721d15c30f",
+      "path": "backend/src/@api/fixture/relation-host-dialog/index.ts"
+    },
+    {
+      "integrity": "sha1:fce52d4942a59dc3895e332535710d56f839aa55",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-count-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:541ffe352170212d7cef5c96adc010b775e3e875",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-create-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e6b2e024d3e932367c19a70c5a7e2a05e688672a",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-create-relation-host-dialogs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0baed5eba0c15edd849f48b11ba3219f59825633",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-delete-relation-host-dialog-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bfa09db01b2dbc0a623c686d06e679ef47e0a6c8",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-delete-relation-host-dialogs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c0e12a1958a2fa061e4e3710beddd7965461003f",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-find-relation-host-dialog-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b56bcb36abf6ee998b0cf7791bc3dc911f583e99",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-find-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:579d9f137528d5463ade8a06bb79b76a97627905",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-get-relation-host-dialogs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:17f2bd0c132a976c9cd55cba030de154c7a1da27",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-max-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f32e6735601bcdeaa25414ea8855b046976b271b",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-min-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:64eed88a5f77d0e9f84076750f2141877e15df01",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-paginate-relation-host-dialogs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:eb1e5cfa1635c0f0c3203ffad8606f563a4f99ae",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-sum-relation-host-dialog.resolver.ts"
+    },
+    {
+      "integrity": "sha1:23e564c2ea1f1b98662d3a01258ac3ca160b3c16",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-update-relation-host-dialog-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:db14efd6395f2c5de36394781654d77fad74882a",
+      "path": "backend/src/@api/fixture/relation-host-dialog/resolvers/fixture-update-relation-host-dialogs.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f4d1030026838c2326a900d9751488a3e8ad7b66",
+      "path": "backend/src/@api/fixture/fixture.module.ts"
+    },
+    {
+      "integrity": "sha1:eae1141ad1a762ca9fa973580750b71107473cfa",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/dto/fixture-relation-host-dialog-multiple-select-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:b9d7522e22bb77cba2725ced2ba772d7180c091e",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/dto/fixture-update-relation-host-dialog-multiple-select-item-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:2248f0ae2e90c524270ecd5b7f2d75fbf249d4bf",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/dto/fixture-update-relation-host-dialog-multiple-select-items.dto.ts"
+    },
+    {
+      "integrity": "sha1:21a026722b616c1a19eba8a80266eae45cfaa61f",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:cc98dd7278b2d6acc0f393b7e70c44cb6197c328",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/graphql/fixture-relation-host-dialog-multiple-select-item.graphql"
+    },
+    {
+      "integrity": "sha1:a049071668e40567e27ada23c661527011eb336c",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-select-item/index.ts"
+    },
+    {
+      "integrity": "sha1:f4d1030026838c2326a900d9751488a3e8ad7b66",
+      "path": "backend/src/@api/fixture/fixture.module.ts"
+    },
+    {
+      "integrity": "sha1:72624114374e6bdee33d58e4f2edef587650ee68",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/dto/fixture-relation-host-dialog-multiple-search-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:a93a480b85e5c9aa390a87854cb85ad3cd4fc468",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/dto/fixture-update-relation-host-dialog-multiple-search-item-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:2186dfedec20f5fd041dce2a07820ab257fc60e7",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/dto/fixture-update-relation-host-dialog-multiple-search-items.dto.ts"
+    },
+    {
+      "integrity": "sha1:8cd3d5cdc217e5e5c1d08cc1dcd0c5a65f680860",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:97f8eeabb1d2122bb19cfe8835a527a748f7e2df",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/graphql/fixture-relation-host-dialog-multiple-search-item.graphql"
+    },
+    {
+      "integrity": "sha1:6ea3ca7ea62e771b4edcbc898be769bb2e75038e",
+      "path": "backend/src/@api/fixture/relation-host-dialog-multiple-search-item/index.ts"
+    },
+    {
+      "integrity": "sha1:f4d1030026838c2326a900d9751488a3e8ad7b66",
+      "path": "backend/src/@api/fixture/fixture.module.ts"
+    },
+    {
+      "integrity": "sha1:722573ea2ab7d892cbf7c9a90c0d1ac7dc8318a8",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/dto/fixture-relation-host-dialog-async-multiple-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:20151c78939de599381e073c578dc5cd20d59ce2",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/dto/fixture-update-relation-host-dialog-async-multiple-item-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:5462b1b5df3957979a41d55763b6f5022f060c04",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/dto/fixture-update-relation-host-dialog-async-multiple-items.dto.ts"
+    },
+    {
+      "integrity": "sha1:88a971da8ff8cfc8b8b507701b7ac0f3028a0f31",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:2f28ccfcc8c26e5022c53ebf285c207b50aa822c",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/graphql/fixture-relation-host-dialog-async-multiple-item.graphql"
+    },
+    {
+      "integrity": "sha1:a9cb0042224c3828324161fa362ffe94bd19af90",
+      "path": "backend/src/@api/fixture/relation-host-dialog-async-multiple-item/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

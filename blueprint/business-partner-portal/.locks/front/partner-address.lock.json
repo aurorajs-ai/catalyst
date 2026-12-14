@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6b28591cbc617cd72894f4c4791f42707952fb79",
+      "integrity": "sha1:465efdf6331e3920cd3bd073ab81fd82aa4fd70c",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-address/features/partner-address-list.component.ts"
     },
     {

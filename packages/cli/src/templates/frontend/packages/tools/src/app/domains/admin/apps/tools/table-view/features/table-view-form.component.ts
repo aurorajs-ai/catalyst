@@ -152,6 +152,7 @@ export class TableViewFormComponent {
     tenantId: string | null;
     isDefault: boolean;
     state: string | null;
+    activeViewId: string | null;
   }>(() => {
     const init = this.initial();
     return {
@@ -163,6 +164,7 @@ export class TableViewFormComponent {
       tenantId: init?.tenantId ?? null,
       isDefault: init?.isDefault ?? false,
       state: init?.state ?? null,
+      activeViewId: init?.activeViewId ?? null,
     };
   });
 

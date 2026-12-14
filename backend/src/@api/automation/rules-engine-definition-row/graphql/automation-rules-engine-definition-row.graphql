@@ -24,7 +24,7 @@ type AutomationRulesEngineDefinitionRow {
   """
   isActive: GraphQLBoolean!
   """
-  True makes the generated rule end the evaluation once it matches: its actions run, whatever their outcome, and no rule of later priority is evaluated. A row that does not match, or is inactive, stops nothing.
+  True makes the generated rule end the collection once it matches: no rule of later priority is evaluated. The collected rules, the generated one included, still apply their actions whatever their outcome. A row that does not match, or is inactive, stops nothing.
   """
   isStopsEvaluation: GraphQLBoolean!
   """

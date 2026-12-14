@@ -58,7 +58,7 @@ entry point (see "Anti-patterns" below).
 1. **Catalog lives at `blueprint/<bc>/business-rules/<aggregate>.md`**. Never
    under `openspec/`, `docs/business-rules/<bc>/`, or anywhere else.
 2. **IDs in UPPERCASE** (`BR-<BC>-<AGG>-<NNN>`). **Never** reuse
-   identifiers from derogated rules.
+   identifiers from derogated rules (their tombstone reserves them).
 3. **Frontmatter in kebab-lowercase**, plural arrays
    (`bounded_contexts`, `aggregates`, `paths` are always arrays).
 4. **Deliberate language mix**: prose in Spanish, identifiers and
@@ -76,7 +76,13 @@ entry point (see "Anti-patterns" below).
 9. **Code that implements or changes a rule cites it** with `@rule` in the
    JSDoc of that function, in the same change, on every path. No lint or gate
    enforces it, and untouched code is not back-filled.
-10. **Modifying `openspec/`**: only `openspec/config.yaml` (where the
+10. **A derogated rule lives only as a tombstone row** in
+    `blueprint/<bc>/business-rules/_tombstones.md`, never as a section of an
+    aggregate file. Derogating = remove the section + add the row (format in
+    `references/format.md`, «Lápidas de reglas derogadas»); `br:validate`
+    fails on a derogated section left in an aggregate file or on a reused
+    tombstone id. The full text stays in git, not in the catalog.
+11. **Modifying `openspec/`**: only `openspec/config.yaml` (where the
     extension that injects business rules into `/openspec-propose` lives).
     Nothing else under `openspec/`.
 
@@ -100,8 +106,8 @@ detail (every component, every file, every flow), read
 1. **Editing the semantics of a rule in place**. If you change the
    `Enunciado` or the case table, **derogate + create new**. Editing
    formatting, typos, broken paths in `Implementa`/`Tests` IS allowed.
-2. **Reusing derogated identifiers**. Compromises historical traceability
-   of citations in code and commits.
+2. **Reusing derogated identifiers** (a tombstone id). Compromises historical
+   traceability of citations in code and commits.
 3. **Translating the catalog to a single language** or "harmonizing" the
    mix. The mix is deliberate; this skill and `CLAUDE.md` document it.
 4. **Creating rules under `openspec/`** or `docs/business-rules/<bc>/`.
@@ -126,7 +132,8 @@ detail (every component, every file, every flow), read
    task, never in `tasks.md`. If you don't promote, the catalog goes out of
    sync with the spec just archived.
 10. **Auto-filling the body of new rules in `promote`**. The script
-    automatically applies derogations, but new rules require human input
+    automatically applies derogations (section → tombstone row, successors
+    for you to fill), but new rules require human input
     (statement, exhaustive cases). The promote report indicates which
     rules need to be written manually.
 

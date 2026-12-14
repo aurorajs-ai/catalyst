@@ -33,7 +33,7 @@ metadata:
 - A client must configure "when X holds, do Y" for an entity, with priorities, typed action
   parameters and an optional state move → **rules-engine**, authored as decision tables.
 - You are wiring a registration provider, calling `transition` / `evaluate`, or debugging why a rule
-  did not see an earlier action's effect.
+  did not see an effect: a rule never sees the effect of an action of the same `evaluate` call.
 
 Read `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` first for the port and
 adapter mechanics: this skill only adds what is specific to `automation`.
@@ -153,7 +153,7 @@ code, name, color, `categoryCode`, `isInitial`) of the machine of that `entityTy
 ## rules-engine — client-edited rules over a consuming entity
 
 The client configures rules (conditions plus actions) as decision tables (see "Decision
-tables" below); every matching rule runs unless one flagged to stop ends the evaluation; the consumer declares in code what is comparable (fields, each with a value type)
+tables" below); one `evaluate` call collects the matching rules, ending at one flagged to stop, and then applies their actions; the consumer declares in code what is comparable (fields, each with a value type)
 and what can be done (actions, each with typed parameters). The engine knows
 no concrete field or action, persists no result and keeps no log. The only action it provides is
 `MOVE_TO_STATE`, and only for an entity that opts in. Ports live in
@@ -184,6 +184,11 @@ await this.registrar.registerEntity<MyItem>({
       code: 'HOLD', label: 'Hold',
       parameters: [{ code: 'days', label: 'Days', type: 'NUMBER', required: true }],
       execute: (context) => this.hold(context),   // reads context.parameters.days
+    },
+    {
+      code: 'APPROVE', label: 'Approve',
+      excludes: ['HOLD'],             // never runs when a HOLD is collected in the same step
+      execute: (context) => this.approve(context),
     },
     {
       code: 'ASSOCIATE_PARTNER', label: 'Associate partner',
@@ -220,11 +225,18 @@ await this.registrar.registerEntity<MyItem>({
   too.
 - **Line fields.** `isLine: true` declares a field that resolves to the list of positions of a
   document (invoice lines, say): `resolve` must return an array, and a condition on it holds when
-  at least one position satisfies the operator (see "Rule-by-rule semantics"). `isLine` is read
+  at least one position satisfies the operator (see "One call is one step"). `isLine` is read
   from the in-memory declaration and synced to the catalog by `registerEntity`.
 - `resolve(item, options)` may be sync or async and returns the fact. `item` is only required to
   carry `id` (`AutomationRulesEngineItem`); the engine never mutates it.
 - `execute(context)` succeeds by returning (optionally an output object) and fails by throwing.
+- `excludes` (optional, on an action) lists the action type codes that exclude it: when any OTHER
+  action of one of those types is collected in the same `evaluate` call, this action does not run
+  and is reported `excluded` with `ACTION_EXCLUDED`, whatever the outcome of the excluding action
+  (a failed `HOLD` still excludes the `APPROVE`). **The engine infers no exclusion**: only what you
+  declare applies, and a consumer that declares none gets no exclusion. The boot rejects an entry
+  that names the action itself, or a code that is neither an action the entity declares nor
+  `MOVE_TO_STATE` of an entity with `stateMachines`.
 - `stateMachines` opts in to `MOVE_TO_STATE`: one binding per state field, `field` unique across the
   list and the list never empty (omit it to opt out); both are rejected at boot. The consumer keeps
   owning its state columns: `writeStateId` persists the one of its `field` through the consumer's own
@@ -287,7 +299,7 @@ column `value` when the operator is `SINGLE`, `values` when it is `LIST`, neithe
 (`definitionId` and the unique `definitionRowId` on the rule). An absent condition cell means "any
 value" and produces no condition; a present action cell means the row runs that action. A row
 flagged `isStopsEvaluation` (default `false`, a required boolean of the save input row) makes its
-rule end the evaluation when it matches (see "Rule-by-rule semantics"). The row's `isActive` and
+rule end the evaluation when it matches (see "One call is one step"). The row's `isActive` and
 `isStopsEvaluation` are copied to its rule. The evaluator reads the generated rules and knows nothing
 about definitions. A "free" rule is a one-row definition.
 
@@ -370,13 +382,14 @@ const result = await this.evaluator.evaluate(entityType, item, options);
   own. Either way every action runs in its own savepoint.
 - The active rules are read on every call (no cache), so a client edit applies to the next evaluation.
 - Evaluating an `entityType` nobody registered in this process throws.
-- The result is `{ entityType, itemId, rules[], stoppedAtRuleId }`, rules in the order they ran;
-  `stoppedAtRuleId` is the id of the matching flagged rule that ended the evaluation, `null` when it ran
-  to the end. Each rule carries
+- The result is `{ entityType, itemId, rules[], stoppedAtRuleId }`, rules in the order they were
+  collected; `stoppedAtRuleId` is the id of the matching flagged rule that ended the collection, `null`
+  when it ran to the end. Each rule carries
   `isMatched`, its `conditions[]` (`outcome`: `held` | `not-held` | `error`, the `fact`) and its
-  `actions[]` (`status`: `succeeded` | `failed`, `output`, `error`). Error codes:
+  `actions[]` (`status`: `succeeded` | `failed` | `excluded`, `output`, `error`; `excluded` means the
+  action never ran, it is not a failure). Error codes:
   `FIELD_NOT_REGISTERED`, `OPERATOR_NOT_REGISTERED`, `ACTION_TYPE_NOT_REGISTERED`,
-  `FACT_RESOLUTION_FAILED`, `LINE_FACT_NOT_A_LIST`, `ACTION_FAILED`.
+  `FACT_RESOLUTION_FAILED`, `LINE_FACT_NOT_A_LIST`, `ACTION_FAILED`, `ACTION_EXCLUDED`.
 - **The engine persists nothing.** If the consumer needs a trace, the consumer logs the returned result.
 - Every call runs the actions of every matching rule it reaches again; making an action idempotent is
   the action's concern.
@@ -388,28 +401,35 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 | `entityType`, `item` | What is being evaluated |
 | `parameters` | The action row's jsonb, `{}` when it has none. Holds the values of the parameters the action declared (a state code, a number, a list of e-mail addresses), codes and never foreign ids; the action reads its recipients, amounts and references here |
 | `options` | `RepositoryOptions` of THIS action's savepoint: every write made through it rolls back alone when the action throws |
-| `facts.get(fieldCode)` | The run's memoized fact |
+| `facts.get(fieldCode)` | Memoised on the first read of each field: a field a condition already read returns the value the conditions saw, never the write of an action of the same step; a field first read by an action resolves at that moment and sees the writes of the actions applied before it. Read the current persisted state of a field the conditions read through `options` |
 
-### Rule-by-rule semantics and what a consumer must do because of them
+### One call is one step: semantics and what a consumer must do because of them
 
-- Rules are processed one at a time by ascending `priority` (decision tables never persist a tie; the
-  evaluator still breaks one by creation order, `rowId`). A rule
-  matches when every condition holds (no conditions: always). Its actions run one at a time by
-  ascending `sort` (then `rowId`) before the next rule is looked at. An inactive rule is neither
-  evaluated nor reported. Single pass: no rule is evaluated twice and no action triggers a new
-  evaluation.
-- **A matching rule flagged `isStopsEvaluation` ends the evaluation.** It runs its actions as any
+- **One `evaluate` call is one step with two phases.** COLLECT: rules are evaluated by ascending
+  `priority` (decision tables never persist a tie; the evaluator still breaks one by creation order,
+  `rowId`) against one frozen view of the facts, and no action runs. A rule matches when every
+  condition holds (no conditions: always). An inactive rule is neither evaluated nor reported.
+  APPLY: the actions of the collected rules run one at a time, in rule order and then by ascending
+  `sort` (then `rowId`), each in its own savepoint. Single pass: no rule is evaluated twice and no
+  action triggers a new evaluation.
+- **No condition sees the effect of an action of the same call.** A rule that matches on what another
+  rule's action writes needs a LATER step: a second `evaluate` call, which reads the persisted
+  effects of the first (the BPP portal does this: the identification table, then the business table).
+- **A matching rule flagged `isStopsEvaluation` ends the collection.** It is collected as any
   matching rule, then no later rule is evaluated or reported in that `evaluate` call, whichever
-  definition it belongs to. The stop depends on the match, never on the actions: it holds when an
-  action failed and when the rule has no actions. A flagged rule that does not match (a condition in
+  definition it belongs to; the rules collected before it and the flagged one still apply their
+  actions. The stop depends on the match, never on the actions: it holds when an action failed, was
+  excluded or when the rule has no actions. A flagged rule that does not match (a condition in
   `error` included) or is inactive stops nothing. The scope is one `evaluate` call: a consumer that
   evaluates several entities in turn decides itself whether to call the next one.
-- A resolver runs at most once while no action runs. After every rule that ran at least one action
-  (succeeded or failed), the memoized facts are cleared, so the next rule resolves them again.
-  The engine only re-calls the resolver; it does not refresh the `item`. **A field that an action can
-  change MUST be resolved from persisted state through the `options` the resolver receives**
-  (they carry the run's transaction), never from the in-memory `item`: otherwise a later rule keeps
-  seeing the old value.
+- A resolver runs at most once per call and the memo is never cleared. The engine does not refresh the
+  `item`. **A field that an action can change MUST be resolved from persisted state through the
+  `options` the resolver receives** (they carry the run's transaction), never from the in-memory
+  `item`: within a step the value is frozen anyway, and persisted reads are what a LATER step sees.
+- **Exclusion is decided on the collection, before the first action runs**: an action whose `excludes`
+  names the type of another collected action is `excluded`, whether that action comes earlier or
+  later and whatever its outcome. A rule cut by the stop excludes nothing. Two excluding types
+  exclude each other (both removed).
 - A resolver that throws marks its conditions as `error` and their rules do not match.
 - Operators: a fact exists when it is not null, undefined, an empty string or an empty array;
   `EQUALS` compares the text form of a string, number or boolean exactly (no trimming, no case
@@ -424,7 +444,7 @@ const result = await this.evaluator.evaluate(entityType, item, options);
 ### Failure isolation and unregistered codes
 
 - An action that throws is rolled back alone (its savepoint), reported `failed` with `ACTION_FAILED`
-  and its message; the remaining actions and the rules the evaluation reaches still run; a failure never cancels a stop. A savepoint cannot undo an effect
+  and its message; the remaining actions and the collected rules still run; a failure never cancels a stop. A savepoint cannot undo an effect
   outside the database: do an external effect last, or tolerate its writes being rolled back.
 - A code the catalog holds but the running code no longer registers is reported, not hidden: a
   condition becomes `error` and its rule does not match; an action fails with

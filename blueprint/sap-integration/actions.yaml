@@ -13,3 +13,8 @@
   kind: create
   tourId: general.form
   label: { es: Activar la extracción de un objeto de negocio, en: Turn on the extraction of a business object }
+
+- id: open-sap-pull-records
+  route: /sap-integration/sap-pull-record
+  kind: open
+  label: { es: Abrir los registros extraídos de SAP, en: Open the SAP pull records }

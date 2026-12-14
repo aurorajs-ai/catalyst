@@ -42,7 +42,7 @@ aggregateProperties:
     description: |
       Foreign key reference to the business partner this partner payment method belongs to. Each partner payment method is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all partner payment methods for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple partner payment methods for different payment scenarios.
     widget:
-      type: search-select
+      type: async-search-select
   - name: paymentMethodId
     type: id
     nullable: false

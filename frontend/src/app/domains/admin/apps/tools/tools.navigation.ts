@@ -114,13 +114,6 @@ export const toolsNavigation: NavItem[] = [
           },
         ],
       },
-      {
-        title: 'TableViews',
-        translation: 'navigation.TableViews',
-        url: '/tools/table-view',
-        icon: 'lucideTableProperties',
-        permission: 'tools.tableView.access',
-      },
     ],
   },
 ];

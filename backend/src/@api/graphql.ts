@@ -2285,6 +2285,222 @@ export interface FixtureUpdateCustomFieldParentsInput {
     name?: Nullable<GraphQLString>;
 }
 
+export interface FixtureCreateLargeCatalogItemInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+}
+
+export interface FixtureUpdateLargeCatalogItemByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface FixtureUpdateLargeCatalogItemsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface FixtureCreateRelationHostDialogAsyncMultipleItemInput {
+    relationHostDialogId: string;
+    asyncMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogAsyncMultipleItemByIdInput {
+    relationHostDialogId: string;
+    asyncMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogAsyncMultipleItemsInput {
+    relationHostDialogId?: Nullable<string>;
+    asyncMultipleItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostDialogMultipleSearchItemInput {
+    relationHostDialogId: string;
+    multipleSearchItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogMultipleSearchItemByIdInput {
+    relationHostDialogId: string;
+    multipleSearchItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogMultipleSearchItemsInput {
+    relationHostDialogId?: Nullable<string>;
+    multipleSearchItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostDialogMultipleSelectItemInput {
+    relationHostDialogId: string;
+    multipleSelectItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogMultipleSelectItemByIdInput {
+    relationHostDialogId: string;
+    multipleSelectItemId: string;
+}
+
+export interface FixtureUpdateRelationHostDialogMultipleSelectItemsInput {
+    relationHostDialogId?: Nullable<string>;
+    multipleSelectItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostDialogInput {
+    id: string;
+    code: GraphQLString;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureUpdateRelationHostDialogByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureUpdateRelationHostDialogsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureCreateRelationHostViewAsyncMultipleItemInput {
+    relationHostViewId: string;
+    asyncMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewAsyncMultipleItemByIdInput {
+    relationHostViewId: string;
+    asyncMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewAsyncMultipleItemsInput {
+    relationHostViewId?: Nullable<string>;
+    asyncMultipleItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostViewGridMultipleItemInput {
+    relationHostViewId: string;
+    gridMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewGridMultipleItemByIdInput {
+    relationHostViewId: string;
+    gridMultipleItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewGridMultipleItemsInput {
+    relationHostViewId?: Nullable<string>;
+    gridMultipleItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostViewMultipleSearchItemInput {
+    relationHostViewId: string;
+    multipleSearchItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewMultipleSearchItemByIdInput {
+    relationHostViewId: string;
+    multipleSearchItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewMultipleSearchItemsInput {
+    relationHostViewId?: Nullable<string>;
+    multipleSearchItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostViewMultipleSelectItemInput {
+    relationHostViewId: string;
+    multipleSelectItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewMultipleSelectItemByIdInput {
+    relationHostViewId: string;
+    multipleSelectItemId: string;
+}
+
+export interface FixtureUpdateRelationHostViewMultipleSelectItemsInput {
+    relationHostViewId?: Nullable<string>;
+    multipleSelectItemId?: Nullable<string>;
+}
+
+export interface FixtureCreateRelationHostViewInput {
+    id: string;
+    code: GraphQLString;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+    gridMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureUpdateRelationHostViewByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+    gridMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureUpdateRelationHostViewsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    selectItemId?: Nullable<string>;
+    searchItemId?: Nullable<string>;
+    asyncItemId?: Nullable<string>;
+    gridItemId?: Nullable<string>;
+    multipleSelectItemIds?: Nullable<string[]>;
+    multipleSearchItemIds?: Nullable<string[]>;
+    asyncMultipleItemIds?: Nullable<string[]>;
+    gridMultipleItemIds?: Nullable<string[]>;
+}
+
+export interface FixtureCreateSmallCatalogItemInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+}
+
+export interface FixtureUpdateSmallCatalogItemByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface FixtureUpdateSmallCatalogItemsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
 export interface FixtureCreateStatefulItemInput {
     id: string;
     code: GraphQLString;
@@ -3876,6 +4092,7 @@ export interface ToolsCreateTableViewInput {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsUpdateTableViewByIdInput {
@@ -3887,6 +4104,7 @@ export interface ToolsUpdateTableViewByIdInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface ToolsCreateOwnTableViewInput {
@@ -3905,9 +4123,9 @@ export interface ToolsUpdateOwnTableViewInput {
     state?: Nullable<JSON>;
 }
 
-export interface ToolsSaveDefaultColumnsInput {
+export interface ToolsSetActiveTableViewInput {
     tableId: GraphQLString;
-    columns: JSON;
+    viewId?: Nullable<string>;
 }
 
 export interface ToolsUpdateTableViewsInput {
@@ -3919,6 +4137,7 @@ export interface ToolsUpdateTableViewsInput {
     tenantId?: Nullable<string>;
     isDefault?: Nullable<GraphQLBoolean>;
     state?: Nullable<JSON>;
+    activeViewId?: Nullable<string>;
 }
 
 export interface QueryStatementInput {
@@ -4144,6 +4363,39 @@ export interface IQuery {
     fixtureSumCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     fixtureMaxCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     fixtureMinCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureFindLargeCatalogItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem> | Promise<Nullable<FixtureLargeCatalogItem>>;
+    fixtureFindLargeCatalogItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem> | Promise<Nullable<FixtureLargeCatalogItem>>;
+    fixtureGetLargeCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem>[] | Promise<Nullable<FixtureLargeCatalogItem>[]>;
+    fixturePaginateLargeCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountLargeCatalogItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumLargeCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxLargeCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinLargeCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureFindRelationHostDialog(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog> | Promise<Nullable<FixtureRelationHostDialog>>;
+    fixtureFindRelationHostDialogById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog> | Promise<Nullable<FixtureRelationHostDialog>>;
+    fixtureGetRelationHostDialogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog>[] | Promise<Nullable<FixtureRelationHostDialog>[]>;
+    fixturePaginateRelationHostDialogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountRelationHostDialog(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumRelationHostDialog(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxRelationHostDialog(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinRelationHostDialog(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureGetRelationHostViewGridMultipleItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostViewGridMultipleItem>[] | Promise<Nullable<FixtureRelationHostViewGridMultipleItem>[]>;
+    fixtureFindRelationHostView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView> | Promise<Nullable<FixtureRelationHostView>>;
+    fixtureFindRelationHostViewById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView> | Promise<Nullable<FixtureRelationHostView>>;
+    fixtureGetRelationHostViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView>[] | Promise<Nullable<FixtureRelationHostView>[]>;
+    fixturePaginateRelationHostViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountRelationHostView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumRelationHostView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxRelationHostView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinRelationHostView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureFindSmallCatalogItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem> | Promise<Nullable<FixtureSmallCatalogItem>>;
+    fixtureFindSmallCatalogItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem> | Promise<Nullable<FixtureSmallCatalogItem>>;
+    fixtureGetSmallCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem>[] | Promise<Nullable<FixtureSmallCatalogItem>[]>;
+    fixturePaginateSmallCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountSmallCatalogItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumSmallCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxSmallCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinSmallCatalogItem(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     fixtureFindStatefulItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureFindStatefulItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureGetStatefulItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem>[] | Promise<Nullable<FixtureStatefulItem>[]>;
@@ -4454,6 +4706,32 @@ export interface IMutation {
     fixtureUpdateCustomFieldParents(payload: FixtureUpdateCustomFieldParentsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
     fixtureDeleteCustomFieldParentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
     fixtureDeleteCustomFieldParents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
+    fixtureCreateLargeCatalogItem(payload: FixtureCreateLargeCatalogItemInput): Nullable<FixtureLargeCatalogItem> | Promise<Nullable<FixtureLargeCatalogItem>>;
+    fixtureCreateLargeCatalogItems(payload: Nullable<FixtureCreateLargeCatalogItemInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateLargeCatalogItemById(payload: FixtureUpdateLargeCatalogItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem> | Promise<Nullable<FixtureLargeCatalogItem>>;
+    fixtureUpdateLargeCatalogItems(payload: FixtureUpdateLargeCatalogItemsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem>[] | Promise<Nullable<FixtureLargeCatalogItem>[]>;
+    fixtureDeleteLargeCatalogItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem> | Promise<Nullable<FixtureLargeCatalogItem>>;
+    fixtureDeleteLargeCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureLargeCatalogItem>[] | Promise<Nullable<FixtureLargeCatalogItem>[]>;
+    fixtureCreateRelationHostDialog(payload: FixtureCreateRelationHostDialogInput): Nullable<FixtureRelationHostDialog> | Promise<Nullable<FixtureRelationHostDialog>>;
+    fixtureCreateRelationHostDialogs(payload: Nullable<FixtureCreateRelationHostDialogInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateRelationHostDialogById(payload: FixtureUpdateRelationHostDialogByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog> | Promise<Nullable<FixtureRelationHostDialog>>;
+    fixtureUpdateRelationHostDialogs(payload: FixtureUpdateRelationHostDialogsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog>[] | Promise<Nullable<FixtureRelationHostDialog>[]>;
+    fixtureDeleteRelationHostDialogById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog> | Promise<Nullable<FixtureRelationHostDialog>>;
+    fixtureDeleteRelationHostDialogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostDialog>[] | Promise<Nullable<FixtureRelationHostDialog>[]>;
+    fixtureCreateRelationHostViewGridMultipleItems(payload: Nullable<FixtureCreateRelationHostViewGridMultipleItemInput>[]): boolean | Promise<boolean>;
+    fixtureDeleteRelationHostViewGridMultipleItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostViewGridMultipleItem>[] | Promise<Nullable<FixtureRelationHostViewGridMultipleItem>[]>;
+    fixtureCreateRelationHostView(payload: FixtureCreateRelationHostViewInput): Nullable<FixtureRelationHostView> | Promise<Nullable<FixtureRelationHostView>>;
+    fixtureCreateRelationHostViews(payload: Nullable<FixtureCreateRelationHostViewInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateRelationHostViewById(payload: FixtureUpdateRelationHostViewByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView> | Promise<Nullable<FixtureRelationHostView>>;
+    fixtureUpdateRelationHostViews(payload: FixtureUpdateRelationHostViewsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView>[] | Promise<Nullable<FixtureRelationHostView>[]>;
+    fixtureDeleteRelationHostViewById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView> | Promise<Nullable<FixtureRelationHostView>>;
+    fixtureDeleteRelationHostViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureRelationHostView>[] | Promise<Nullable<FixtureRelationHostView>[]>;
+    fixtureCreateSmallCatalogItem(payload: FixtureCreateSmallCatalogItemInput): Nullable<FixtureSmallCatalogItem> | Promise<Nullable<FixtureSmallCatalogItem>>;
+    fixtureCreateSmallCatalogItems(payload: Nullable<FixtureCreateSmallCatalogItemInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateSmallCatalogItemById(payload: FixtureUpdateSmallCatalogItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem> | Promise<Nullable<FixtureSmallCatalogItem>>;
+    fixtureUpdateSmallCatalogItems(payload: FixtureUpdateSmallCatalogItemsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem>[] | Promise<Nullable<FixtureSmallCatalogItem>[]>;
+    fixtureDeleteSmallCatalogItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem> | Promise<Nullable<FixtureSmallCatalogItem>>;
+    fixtureDeleteSmallCatalogItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureSmallCatalogItem>[] | Promise<Nullable<FixtureSmallCatalogItem>[]>;
     fixtureCreateStatefulItem(payload: FixtureCreateStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureUpdateStatefulItemById(payload: FixtureUpdateStatefulItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureDeleteStatefulItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
@@ -4628,7 +4906,7 @@ export interface IMutation {
     toolsCreateOwnTableView(payload: ToolsCreateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsUpdateOwnTableView(payload: ToolsUpdateOwnTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     toolsDeleteOwnTableView(id: string): boolean | Promise<boolean>;
-    toolsSaveDefaultColumnsTableView(payload: ToolsSaveDefaultColumnsInput): ToolsTableView | Promise<ToolsTableView>;
+    toolsSetActiveTableView(payload: ToolsSetActiveTableViewInput): ToolsTableView | Promise<ToolsTableView>;
     manualReportSearchNoClick(lang: string, query: string): boolean | Promise<boolean>;
 }
 
@@ -5663,6 +5941,116 @@ export interface FixtureCustomFieldParentCustomFieldValue {
     updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
+export interface FixtureLargeCatalogItem {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FixtureRelationHostDialogAsyncMultipleItem {
+    relationHostDialogId: string;
+    relationHostDialog?: Nullable<FixtureRelationHostDialog>;
+    asyncMultipleItemId: string;
+    asyncMultipleItem?: Nullable<FixtureLargeCatalogItem>;
+}
+
+export interface FixtureRelationHostDialogMultipleSearchItem {
+    relationHostDialogId: string;
+    relationHostDialog?: Nullable<FixtureRelationHostDialog>;
+    multipleSearchItemId: string;
+    multipleSearchItem?: Nullable<FixtureLargeCatalogItem>;
+}
+
+export interface FixtureRelationHostDialogMultipleSelectItem {
+    relationHostDialogId: string;
+    relationHostDialog?: Nullable<FixtureRelationHostDialog>;
+    multipleSelectItemId: string;
+    multipleSelectItem?: Nullable<FixtureSmallCatalogItem>;
+}
+
+export interface FixtureRelationHostDialog {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    selectItemId?: Nullable<string>;
+    selectItem?: Nullable<FixtureSmallCatalogItem>;
+    searchItemId?: Nullable<string>;
+    searchItem?: Nullable<FixtureLargeCatalogItem>;
+    asyncItemId?: Nullable<string>;
+    asyncItem?: Nullable<FixtureLargeCatalogItem>;
+    gridItemId?: Nullable<string>;
+    gridItem?: Nullable<FixtureLargeCatalogItem>;
+    multipleSelectItems?: Nullable<Nullable<FixtureSmallCatalogItem>[]>;
+    multipleSearchItems?: Nullable<Nullable<FixtureLargeCatalogItem>[]>;
+    asyncMultipleItems?: Nullable<Nullable<FixtureLargeCatalogItem>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FixtureRelationHostViewAsyncMultipleItem {
+    relationHostViewId: string;
+    relationHostView?: Nullable<FixtureRelationHostView>;
+    asyncMultipleItemId: string;
+    asyncMultipleItem?: Nullable<FixtureLargeCatalogItem>;
+}
+
+export interface FixtureRelationHostViewGridMultipleItem {
+    relationHostViewId: string;
+    relationHostView?: Nullable<FixtureRelationHostView>;
+    gridMultipleItemId: string;
+    gridMultipleItem?: Nullable<FixtureLargeCatalogItem>;
+}
+
+export interface FixtureRelationHostViewMultipleSearchItem {
+    relationHostViewId: string;
+    relationHostView?: Nullable<FixtureRelationHostView>;
+    multipleSearchItemId: string;
+    multipleSearchItem?: Nullable<FixtureLargeCatalogItem>;
+}
+
+export interface FixtureRelationHostViewMultipleSelectItem {
+    relationHostViewId: string;
+    relationHostView?: Nullable<FixtureRelationHostView>;
+    multipleSelectItemId: string;
+    multipleSelectItem?: Nullable<FixtureSmallCatalogItem>;
+}
+
+export interface FixtureRelationHostView {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    selectItemId?: Nullable<string>;
+    selectItem?: Nullable<FixtureSmallCatalogItem>;
+    searchItemId?: Nullable<string>;
+    searchItem?: Nullable<FixtureLargeCatalogItem>;
+    asyncItemId?: Nullable<string>;
+    asyncItem?: Nullable<FixtureLargeCatalogItem>;
+    gridItemId?: Nullable<string>;
+    gridItem?: Nullable<FixtureLargeCatalogItem>;
+    multipleSelectItems?: Nullable<Nullable<FixtureSmallCatalogItem>[]>;
+    multipleSearchItems?: Nullable<Nullable<FixtureLargeCatalogItem>[]>;
+    asyncMultipleItems?: Nullable<Nullable<FixtureLargeCatalogItem>[]>;
+    gridMultipleItems?: Nullable<Nullable<FixtureLargeCatalogItem>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FixtureSmallCatalogItem {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface FixtureStatefulItem {
     id: string;
     rowId: GraphQLInt;
@@ -6628,6 +7016,7 @@ export interface ToolsTableView {
     tenantId?: Nullable<string>;
     isDefault: GraphQLBoolean;
     state: JSON;
+    activeViewId?: Nullable<string>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -2,12 +2,23 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-contact.module.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -46,12 +57,12 @@ import {
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { ACCOUNT_LIST_CONFIG } from '../../../iam/account';
 import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
-import { TENANT_LIST_CONFIG } from '../../../iam/tenant';
+import { ACCOUNT_LIST_CONFIG } from '../../../iam/account/data-access';
+import { TENANT_LIST_CONFIG } from '../../../iam/tenant/data-access';
 import { getTenantStandaloneColumns } from '../../../iam/tenant/tenant.columns';
-import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
+import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
 import { PARTNER_CONTACT_DETAIL_CONFIG } from '../data-access/partner-contact.detail-config';
 import { PARTNER_CONTACT_LIST_CONFIG } from '../data-access/partner-contact.list-config';
 import {
@@ -69,6 +80,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -107,11 +119,22 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          @if (mode() === 'standalone') {
+            <au-data-table-views
+              [tableId]="tableId()"
+              [workingState]="urlState"
+              [columnToggle]="columnToggle"
+              [columns]="filterableColumns()"
+              [relationSources]="relationFilterSources"
+            />
+          }
+        </div>
         <div class="flex items-center gap-2">
           <button
             hlmBtn
@@ -135,6 +158,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId()"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -150,7 +174,7 @@ import { PartnerContactListActionsCell } from './partner-contact-list-actions-ce
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('business-partner-portal.partner-contact.NoPartnerContactsFound')"
         [surface]="surface()"
         data-tour="business-partner-portal.partner-contact.table"
@@ -294,6 +318,7 @@ export default class PartnerContactListComponent implements OnInit {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -393,7 +418,6 @@ export default class PartnerContactListComponent implements OnInit {
   };
 
   // composables
-  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.PartnerContacts' }]);
   readonly shell = useAggregateShell<BusinessPartnerPortalPartnerContact>({
     listConfig: PARTNER_CONTACT_LIST_CONFIG,
     detailConfig: PARTNER_CONTACT_DETAIL_CONFIG,
@@ -436,6 +460,11 @@ export default class PartnerContactListComponent implements OnInit {
     // Embed mode has no route resolver — refetch on init.
     if (this.mode() === 'embed') {
       void this.paginated.refetch();
+    } else {
+      /* Embed lists must not touch the page breadcrumb; mode is bound only after construction. */
+      runInInjectionContext(this.injector, () =>
+        useBreadcrumbs([{ translation: 'navigation.PartnerContacts' }]),
+      );
     }
   }
 

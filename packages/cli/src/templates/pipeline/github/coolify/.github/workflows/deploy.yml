@@ -72,6 +72,14 @@ jobs:
             exit 0
           fi
 
+          # A force push replaced BEFORE: it is no longer in the checkout, so the diff would fail
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "Previous commit not in the checkout (force push) — deploying all"
+            exit 0
+          fi
+
           CHANGED=$(git diff --name-only "$BEFORE" "$AFTER")
           # Both images build from the whole repository, so these root files change both
           ROOT=$(echo "$CHANGED" | grep -Ec '^(pnpm-lock\.yaml|pnpm-workspace\.yaml|package\.json|\.npmrc)$' || true)

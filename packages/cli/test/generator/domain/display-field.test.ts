@@ -5,8 +5,11 @@ import type { ModuleDefinitionSchema, Property } from '../../../src/generator/do
 import {
   getDisplayField,
   getDisplayFieldExpr,
+  displayFieldRelationsLiteral,
   getDisplayFieldFirstIdentifier,
+  getDisplayFieldRelations,
   getDisplayFieldTemplate,
+  parseDisplayFieldPlaceholders,
   templateToAngularInterpolation,
 } from '../../../src/generator/domain/display-field.js';
 
@@ -290,6 +293,87 @@ describe("display-field helpers", () => {
       expect(() =>
         templateToAngularInterpolation('@literal', 'option'),
       ).to.throw(/front\.displayField template/);
+    });
+  });
+
+  describe('relation path placeholders', () => {
+    describe('parseDisplayFieldPlaceholders', () => {
+      it('returns flat and relation path placeholders in template order', () => {
+        expect(parseDisplayFieldPlaceholders('{tenant.name} ({tin}) {code}')).to.deep.equal([
+          { field: 'name', kind: 'relation', relation: 'tenant' },
+          { field: 'tin', kind: 'flat' },
+          { field: 'code', kind: 'flat' },
+        ]);
+      });
+
+      it('ignores paths of more than two segments and non-identifier braces', () => {
+        expect(parseDisplayFieldPlaceholders('{a.b.c} {} {123x} {1a.b} {tin}')).to.deep.equal([
+          { field: 'tin', kind: 'flat' },
+        ]);
+      });
+    });
+
+    describe('getDisplayFieldRelations', () => {
+      it('returns the distinct relation names in first-appearance order', () => {
+        expect(
+          getDisplayFieldRelations(
+            makeSchema({ displayField: '{product.code} {product.name} ({code}) {unit.name}' }),
+          ),
+        ).to.deep.equal(['product', 'unit']);
+      });
+
+      it('returns [] for flat-only templates, identifier shape and the default', () => {
+        expect(getDisplayFieldRelations(makeSchema({ displayField: '{code} - {name}' }))).to.deep.equal([]);
+        expect(getDisplayFieldRelations(makeSchema({ displayField: 'email' }))).to.deep.equal([]);
+        expect(getDisplayFieldRelations(makeSchema())).to.deep.equal([]);
+      });
+    });
+
+    describe('displayFieldRelationsLiteral', () => {
+      it('emits a DSL relations literal with one true entry per relation', () => {
+        expect(displayFieldRelationsLiteral(['tenant'])).to.equal('{ tenant: true }');
+        expect(displayFieldRelationsLiteral(['product', 'unit'])).to.equal('{ product: true, unit: true }');
+      });
+    });
+
+    describe('single-field consumers use the first flat placeholder', () => {
+      it('getDisplayFieldFirstIdentifier skips relation path placeholders', () => {
+        expect(
+          getDisplayFieldFirstIdentifier(makeSchema({ displayField: '{tenant.name} ({tin})' })),
+        ).to.equal('tin');
+      });
+
+      it('getDisplayFieldExpr falls back to the first flat placeholder only', () => {
+        expect(
+          getDisplayFieldExpr(makeSchema({ displayField: '{tenant.name} ({tin})' }), 'row'),
+        ).to.equal(`\${row.tin}`);
+      });
+
+      it('getDisplayFieldTemplate returns the template verbatim', () => {
+        expect(
+          getDisplayFieldTemplate(makeSchema({ displayField: '{tenant.name} ({tin})' })),
+        ).to.equal('{tenant.name} ({tin})');
+      });
+    });
+
+    describe('templateToAngularInterpolation', () => {
+      it('renders a relation path as an optional-chained interpolation', () => {
+        expect(templateToAngularInterpolation('{tenant.name} ({tin})', 'option')).to.equal(
+          '{{ option.tenant?.name }} ({{ option.tin }})',
+        );
+      });
+
+      it('still throws on a stray brace next to a relation path', () => {
+        expect(() => templateToAngularInterpolation('{tenant.name} { extra', 'option')).to.throw(
+          /front\.displayField template/,
+        );
+      });
+
+      it('still throws on a path of more than two segments (literal braces)', () => {
+        expect(() => templateToAngularInterpolation('{a.b.c} ({tin})', 'option')).to.throw(
+          /front\.displayField template/,
+        );
+      });
     });
   });
 });

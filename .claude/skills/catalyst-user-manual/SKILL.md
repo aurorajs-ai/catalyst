@@ -160,7 +160,7 @@ is specific to it; when every element is generic, write no tour file.
 
 Some processes of the catalog cross several screens: to plan a campaign so the operators see it, the
 user creates the campaign on one screen and assigns its lines on another. Explain such a process
-in the chapter of the screen of its first mandatory step: one H2 with the whole sequence, carrying the
+in the chapter of the screen of its first mandatory step (the screen of a step is the `route` the dossier gives it, resolved from the `actions.yaml` of the bounded context): one H2 with the whole sequence, carrying the
 marker `<!-- process: <id> -->` on its own line right under the heading (`<id>` is the process id of
 `blueprint/<bc>/processes.yaml`), and at each step done
 on another screen, a link to the section of that screen's chapter

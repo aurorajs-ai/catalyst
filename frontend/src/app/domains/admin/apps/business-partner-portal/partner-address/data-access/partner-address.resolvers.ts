@@ -26,10 +26,10 @@ import {
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
-import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1';
-import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2';
-import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3';
-import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
+import { ADMINISTRATIVE_AREA_LEVEL_2_LIST_CONFIG } from '../../../common/administrative-area-level-2/data-access';
+import { ADMINISTRATIVE_AREA_LEVEL_3_LIST_CONFIG } from '../../../common/administrative-area-level-3/data-access';
+import { COUNTRY_LIST_CONFIG } from '../../../common/country/data-access';
 import { getPartnerAddressStandaloneColumns } from '../partner-address.columns';
 import { PARTNER_ADDRESS_DETAIL_CONFIG } from './partner-address.detail-config';
 import { PARTNER_ADDRESS_LIST_CONFIG } from './partner-address.list-config';

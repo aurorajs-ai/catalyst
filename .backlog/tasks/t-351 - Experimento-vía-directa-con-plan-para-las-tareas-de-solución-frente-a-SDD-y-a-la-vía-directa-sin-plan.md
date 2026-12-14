@@ -4,9 +4,10 @@ title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
 status: To Do
-assignee: []
+assignee:
+  - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-11-24T21:33:00Z'
+updated_date: '2026-12-09T22:15:41Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -37,7 +38,7 @@ Files to touch: .backlog/docs/doc-10 - Línea-base-de-estadísticas-del-harness.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Medición base del histórico con el método de doc-14 (arreglos tras el merge contados a posteriori, rondas de judgment-day, hallazgos graves, tiempo de ciclo), por tier y por vía
-- [ ] #2 Las 10 tareas de solución del experimento siguen doc-14 y están medidas con el mismo método
+- [x] #2 Las 10 tareas de solución del experimento siguen doc-14 y están medidas con el mismo método
 - [ ] #3 En cada Complex del experimento, la comprobación de cobertura dice dónde quedó cada requisito de dominio (regla, proceso, CONTEXT.md o ninguno); framework y operación del desarrollador quedan fuera
 - [ ] #4 En cada tarea del experimento, el juez de conformidad verificó que cada criterio de dominio tiene su regla o su sección de CONTEXT.md en el PR
 - [ ] #5 doc-10 tiene una sección nueva con fecha que compara las tres vías y recomienda: mantener SDD, adoptar la vía nueva para soluciones o ampliar la medición
@@ -82,6 +83,8 @@ Mismo trabajo (doc-15: extracción de facturas con Claude en dos pasos y retirad
 **Límites:** la calidad de los tests no se comparó en profundidad; los hallazgos se verificaron leyendo código, no ejecutándolo; el coste de T-391 no incluye su plan ni la ronda de corrección posterior a la comparación.
 
 Medición final (2026-11-24, T-426): la carpeta de declaraciones pasó a llamarse blueprint/ antes de cerrar las ventanas de 4 semanas. Los ficheros movidos a blueprint/ (reglas, procesos, *.module.yaml, CONTEXT.md, .locks) cambiaron de ruta: cuenta sus commits fix con la ruta anterior y con la nueva, o con git log --follow. El commit de la reescritura es refactor y no cuenta como arreglo; la cabecera @source de los generados no cambia rutas.
+
+Criterio 2 (2026-12-09): doc-10, sección «Medición del 2026-12-09 — tareas del experimento», commit ba736cf59 en task/T-351 (PR #611). Las 10 con ventana cerrada: Medium 2,56 y Complex 0,78 arreglos por 1.000 líneas (línea base 0,61 y 0,32); muestra de 4 arreglos por grupo, no concluye. Control del mismo BC y periodo (informe fuera del repo): el histórico de business-partner-portal (0,64 Medium, 0,43 Complex SDD) iguala la línea base global, así que el BC no explica la diferencia; en noviembre todas las vías Medium salen altas (1,65 a 2,08), con celdas de 1 a 4 tareas. Pendiente para el criterio 5: repetir la comparación por BC, tier y vía después del 2026-12-22, cuando cierre la ventana de las 22 tareas posteriores que siguieron doc-14.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -100,6 +103,22 @@ created: 2026-11-11T12:14:00Z
 ---
 
 Desbloqueo (2026-11-11): el bloqueo era un In Progress huérfano, no un problema del experimento. Las 10 tareas de solución ya están hechas (T-353 a T-374), pero la ventana de 4 semanas de arreglos tras el merge cierra hacia el 2026-12-08 (último merge de las 10: T-369, 2026-11-10). Retomar en esa fecha. Al medir, recuperar del PR la comprobación de cobertura y los hallazgos graves por ronda de T-374 y T-375, que no están anotados en la tarea.
+
+---
+
+created: 2026-12-09T08:43:07Z
+
+---
+
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-351/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-12-09T22:15:41Z
+
+---
+
+Pausa (2026-12-09): retomar después del 2026-12-22, cuando cierre la ventana de 28 días de las 22 tareas posteriores que siguieron doc-14. Entonces: repetir la medición con los scripts de doc-10 § Método («Tareas del experimento» y «Grupo de control del experimento»), comparar por BC, tier y vía, y escribir la sección del criterio 5. Worktree .claude/worktrees/T-351 y PR #611 en borrador se conservan.
 
 ---
 <!-- COMMENTS:END -->

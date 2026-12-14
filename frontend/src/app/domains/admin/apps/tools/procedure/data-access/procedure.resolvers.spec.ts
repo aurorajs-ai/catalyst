@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { encodeFilterTree } from '@aurora';
+import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, type Observable } from 'rxjs';
 import { procedureListResolver } from './procedure.resolvers';
@@ -18,7 +19,12 @@ describe('procedureListResolver', () => {
   beforeEach(() => {
     query.mockReset();
     query.mockReturnValue(of({ data: {} }));
-    TestBed.configureTestingModule({ providers: [{ provide: Apollo, useValue: { query } }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+      ],
+    });
   });
 
   it('builds the query from ?page=2&size=20&sort=-name and returns the resolved state', async () => {

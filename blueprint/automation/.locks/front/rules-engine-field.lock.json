@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/features/rules-engine-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:23d8ab0d6c6489685d3d946701a6f368b92ca3e1",
+      "integrity": "sha1:da4fd54c0943011d093a9fe09e189deedb1a45fd",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-field/features/rules-engine-field-list.component.ts"
     },
     {

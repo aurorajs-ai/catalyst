@@ -8,6 +8,7 @@ import {
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
+  DataTableViews,
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
@@ -39,8 +40,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type OAuthAuthorizationCode, type OAuthClient } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { CLIENT_LIST_CONFIG } from '../../client';
 import { getClientStandaloneColumns } from '../../client/client.columns';
+import { CLIENT_LIST_CONFIG } from '../../client/data-access';
 import { getAuthorizationCodeStandaloneColumns } from '../authorization-code.columns';
 import { AUTHORIZATION_CODE_LIST_CONFIG } from '../data-access/authorization-code.list-config';
 import { AuthorizationCodeListActionsCell } from './authorization-code-list-actions-cell.component';
@@ -51,6 +52,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
     NgIcon,
     ColumnToggle,
     DataTable,
+    DataTableViews,
     TableExport,
     TableFilters,
     TablePagination,
@@ -80,11 +82,20 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <au-table-search
-          [placeholder]="t('FilterPlaceholder')"
-          [value]="paginated.search.value()"
-          (search)="paginated.setSearch($event)"
-        />
+        <div class="flex items-center gap-2">
+          <au-table-search
+            [placeholder]="t('FilterPlaceholder')"
+            [value]="paginated.search.value()"
+            (search)="paginated.setSearch($event)"
+          />
+          <au-data-table-views
+            [tableId]="tableId"
+            [workingState]="urlState"
+            [columnToggle]="columnToggle"
+            [columns]="filterableColumns()"
+            [relationSources]="relationFilterSources"
+          />
+        </div>
         <div class="flex items-center gap-2">
           <au-table-filters
             [columns]="filterableColumns()"
@@ -94,6 +105,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
             (filtersChange)="paginated.setFilters($event)"
           />
           <au-column-toggle
+            #columnToggle
             [tableId]="tableId"
             [table]="paginated.table"
             [columns]="toggleableColumns()"
@@ -109,7 +121,7 @@ import { AuthorizationCodeListActionsCell } from './authorization-code-list-acti
       <!-- Table -->
       <au-data-table
         [table]="paginated.table"
-        [loading]="paginated.loading()"
+        [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('o-auth.authorization-code.NoAuthorizationCodesFound')"
         data-tour="o-auth.authorization-code.table"
       />

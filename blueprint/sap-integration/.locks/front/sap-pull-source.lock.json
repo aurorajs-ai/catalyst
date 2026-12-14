@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4ac6b0573ee965aa0019e3a8b7adb62da6efda77",
+      "integrity": "sha1:68eb7136227e5fb0336d0c1354970830db8cf21b",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-pull-source/features/sap-pull-source-list.component.ts"
     },
     {

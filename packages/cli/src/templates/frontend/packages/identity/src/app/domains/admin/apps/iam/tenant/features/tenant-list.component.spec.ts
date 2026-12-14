@@ -6,9 +6,16 @@
  */
 import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { DataTableLayoutStore, LocalStorageDataTableLayoutStore } from '@aurora/components';
+import { CurrentAccountService } from '@aurora';
+import {
+  DataTableLayoutStore,
+  DataTableViewsStore,
+  NoDataTableViewsStore,
+  SessionStorageDataTableLayoutStore,
+} from '@aurora/components';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamTenant } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -31,7 +38,13 @@ describe('TenantListComponent — managed record lock (T-201)', () => {
         }),
       ],
       providers: [
-        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
+        { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+        {
+          // the views manager reads the session account to gate sharing and editing
+          provide: CurrentAccountService,
+          useValue: { tenants: signal([]), accountId: signal(null), hasPermission: () => false },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -105,7 +118,13 @@ describe('TenantListComponent — edit dialog template wiring (T-201)', () => {
         }),
       ],
       providers: [
-        { provide: DataTableLayoutStore, useClass: LocalStorageDataTableLayoutStore },
+        { provide: DataTableLayoutStore, useClass: SessionStorageDataTableLayoutStore },
+        { provide: DataTableViewsStore, useClass: NoDataTableViewsStore },
+        {
+          // the views manager reads the session account to gate sharing and editing
+          provide: CurrentAccountService,
+          useValue: { tenants: signal([]), accountId: signal(null), hasPermission: () => false },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
