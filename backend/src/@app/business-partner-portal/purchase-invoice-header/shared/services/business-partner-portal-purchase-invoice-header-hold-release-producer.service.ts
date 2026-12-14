@@ -18,7 +18,7 @@ const errorMessage = (error: unknown): string =>
  * delayed job, so the release survives a backend restart.
  *
  * Call it AFTER the transaction that moved the invoice to BLOCKED commits: a job must not outlive a
- * hold that rolled back. A failed enqueue is logged, never thrown: the invoice stays BLOCKED and
+ * hold that rolled back. A failed enqueue is logged, never thrown (a missing request context does throw): the invoice stays BLOCKED and
  * the manual release still frees it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089

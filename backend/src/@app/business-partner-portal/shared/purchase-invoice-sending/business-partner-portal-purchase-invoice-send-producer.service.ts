@@ -32,7 +32,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in the ready state with
  * nothing moving it. It is traced and moved to `ERROR` adding `SEND_ERP_ERROR`, which is visible and
- * offers the reprocess. The caller already committed, so this never throws.
+ * offers the reprocess. A failed enqueue never throws; only a missing request context does.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
  */
