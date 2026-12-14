@@ -29,7 +29,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in a state with no manual
  * exit. It is traced and moved to `IN_REVIEW` with the issues of a failed step 2 (`EXTENDING_FAILED`, which offers the repeat, plus `DOUBTFUL_DOCUMENT` for an unresolved doubtful invoice).
- * The caller already committed, so this never throws.
+ * A failed enqueue never throws; only a missing request context does.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-046
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-080

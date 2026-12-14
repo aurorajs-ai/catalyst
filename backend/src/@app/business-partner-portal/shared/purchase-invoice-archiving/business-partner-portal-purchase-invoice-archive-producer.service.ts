@@ -28,7 +28,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * A failed enqueue is not swallowed in a log line only: it is traced as `ARCHIVE_FAILED` (kind
  * `ENQUEUE`) so a person sees why the invoice stays in the sent state. Nothing moves and nothing is
- * deleted. The sent event already fired, so this never throws.
+ * deleted. A failed enqueue never throws; only a missing request context does.
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceArchiveProducerService {

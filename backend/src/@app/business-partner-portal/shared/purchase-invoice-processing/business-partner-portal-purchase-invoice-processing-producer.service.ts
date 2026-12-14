@@ -19,7 +19,7 @@ const FINISHED_JOB_STATES: readonly string[] = ['completed', 'failed'];
  * A job with that id that already completed or failed belongs to an earlier entry that ended, so it
  * is removed first: otherwise BullMQ would swallow the new entry (a reprocess).
  *
- * A failed enqueue is logged and never thrown: the caller already committed, and the invoice waits
+ * A failed enqueue is logged and never thrown (a missing request context does throw): the caller already committed, and the invoice waits
  * in `EXTRACTED` until the timeout sweep enqueues it again.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-053
