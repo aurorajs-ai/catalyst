@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 
 import { BusinessPartnerPortalMailboxIngestionScheduler } from './business-partner-portal-mailbox-ingestion.scheduler.js';
@@ -83,6 +84,36 @@ describe('BusinessPartnerPortalMailboxIngestionScheduler', () => {
   describe('when enabled', () => {
     beforeEach(() => {
       process.env[ENABLED] = 'true';
+    });
+
+    it('runs under its declared system actor when called with no context open', async () => {
+      const observed: unknown[] = [];
+      db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => {
+        observed.push({
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+          correlationId: RequestContext.correlationId,
+        });
+        return callback(tx);
+      });
+
+      await scheduler.run();
+      await scheduler.run();
+
+      expect(observed).toEqual([
+        {
+          actor: { kind: 'system', id: 'business-partner-portal.mailbox-ingestion' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+        {
+          actor: { kind: 'system', id: 'business-partner-portal.mailbox-ingestion' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+      ]);
+      const [first, second] = observed as { correlationId: string }[];
+      expect(first.correlationId).not.toBe(second.correlationId);
     });
 
     it('reads the legal entities on the same transaction that holds the lock (no second pooled connection)', async () => {

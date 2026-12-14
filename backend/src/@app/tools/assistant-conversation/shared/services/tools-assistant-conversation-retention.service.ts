@@ -1,5 +1,5 @@
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { sql, type SQL } from 'drizzle-orm';
@@ -46,6 +46,7 @@ export class ToolsAssistantConversationRetentionService {
    * retention period configured in key-value; with no valid value nothing is deleted.
    */
   @Cron('0 4 * * *', { name: 'tools-assistant-conversation-retention', timeZone: 'UTC' })
+  @WithSystemContext('tools.assistant-conversation-retention')
   async purge(): Promise<number | null> {
     const days = await this.keyValueConfig.getKeyValue(KEY_RETENTION_DAYS);
 

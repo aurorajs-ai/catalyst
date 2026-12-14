@@ -1,5 +1,5 @@
 import { BusinessPartnerPortalGetLegalEntitiesService } from '@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.service.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, WithSystemContext } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_MAILBOX_INGESTION_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -66,6 +66,7 @@ export class BusinessPartnerPortalMailboxIngestionScheduler {
     name: 'business-partner-portal-mailbox-ingestion',
     timeZone: 'UTC',
   })
+  @WithSystemContext('business-partner-portal.mailbox-ingestion')
   async run(): Promise<void> {
     if (process.env.BPP_MAILBOX_INGESTION_ENABLED !== 'true') {
       this.logger.debug('Mailbox ingestion skipped: BPP_MAILBOX_INGESTION_ENABLED is not "true".');
