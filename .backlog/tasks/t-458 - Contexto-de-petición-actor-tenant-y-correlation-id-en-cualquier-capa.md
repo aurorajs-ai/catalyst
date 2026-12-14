@@ -1,11 +1,11 @@
 ---
 id: T-458
 title: 'Contexto de petición: actor, tenant y correlation-id en cualquier capa'
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:21Z'
-updated_date: '2026-12-14T21:20:05Z'
+updated_date: '2026-12-14T22:56:31Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -45,14 +45,14 @@ Files to touch:
 - [x] #3 Los workers BullMQ, schedulers y listeners tienen contexto, con un actor de sistema declarado
 - [x] #4 La propuesta pasa la Architectural Artifact Gate con consentimiento explícito del humano
 - [x] #5 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -72,4 +72,19 @@ Evidencia de criterios (rama task/T-458):
 - #6 queda para después del merge (catalyst-docs-from-spec tras archivar).
 
 PR abierta: https://github.com/aurorajs-ai/catalyst/pull/856 (merge de main incluido; core-back 6.4.0, suelo ^6.4.0). DoD #3 queda pendiente del criterio #6 tras el merge.
+
+Tras la fusión de #856: cambio archivado en openspec/changes/archive/2026-12-14-add-request-context (PR catalyst#857; spec nueva request-context, 1 requisito modificado en catalyst-nestjs-primitives). business-rules:promote: sin cambios (solo «mantiene»). Criterio #6: documentación actualizada en https://github.com/aurorajs-ai/docs/pull/44 (concepto request-context y guía de trabajo en segundo plano, EN y ES; build 230 páginas, 0 enlaces rotos). core-back 6.4.0 publicada en npm.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Contexto de petición (AsyncLocalStorage) en core-back 6.4.0: actor, impersonatedBy, tenants y correlation-id legibles desde cualquier capa. HTTP (REST y GraphQL) abre el contexto con x-correlation-id; el guard JWT escribe la identidad; BullMQ propaga un sobre obligatorio (toJobData/toScheduledJobData/runFromJob); @WithSystemContext en los 6 crons; los listeners heredan; el gateway de voz abre un contexto por turno.
+
+Registro de ejecución:
+- Código: catalyst#856 (fusionada). Archivo OpenSpec: catalyst#857 (fusionada). Docs: docs#44 (fusionada).
+- core-back 6.4.0 publicada en npm; suelo del scaffold ^6.4.0.
+- judgment-day: 4 hallazgos verificados y corregidos (crítico: updateData del paso 2 perdía el sobre); re-juicio APPROVED. /security-review sin hallazgos.
+- Procesos y reglas de negocio: sin cambios.
+- Despliegue: sin migración de colas (solo entornos de calidad afectados).
+<!-- SECTION:FINAL_SUMMARY:END -->
