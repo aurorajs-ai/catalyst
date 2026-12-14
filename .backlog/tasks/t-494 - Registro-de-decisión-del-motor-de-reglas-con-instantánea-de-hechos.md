@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-14T08:35:52Z'
-updated_date: '2026-12-14T08:37:26Z'
+updated_date: '2026-12-14T10:53:56Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -53,14 +53,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada evaluación guarda los hechos de entrada, el resultado de cada condición (también de las reglas no cumplidas), las acciones con su estado y una referencia al contenido de la tabla usada
-- [ ] #2 El registro es del motor (automation), no de un BC consumidor, y se consulta por entidad e item
-- [ ] #3 La traza RULE_ACTION de BPP queda sustituida por el registro del motor: la línea de tiempo de la factura y el reenvío de PDF leen del registro nuevo, y el recorder de BPP desaparece
-- [ ] #4 Si hace falta un módulo nuevo en automation, pasa la Architectural Artifact Gate con consentimiento explícito del humano
+- [x] #1 Cada evaluación guarda los hechos de entrada, el resultado de cada condición (también de las reglas no cumplidas), las acciones con su estado y una referencia al contenido de la tabla usada
+- [x] #2 El registro es del motor (automation), no de un BC consumidor, y se consulta por entidad e item
+- [x] #3 La traza RULE_ACTION de BPP queda sustituida por el registro del motor: la línea de tiempo de la factura y el reenvío de PDF leen del registro nuevo, y el recorder de BPP desaparece
+- [x] #4 Si hace falta un módulo nuevo en automation, pasa la Architectural Artifact Gate con consentimiento explícito del humano
 - [ ] #5 Procesos y reglas de negocio de `automation` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #7 Manual de `automation` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #8 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #9 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #10 T-492: criterio P2 marcado con esta tarea, y doc-19 §2 y §4 actualizados
 <!-- AC:END -->
@@ -72,3 +72,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cambio OpenSpec add-rules-engine-decision-record (rama task/T-494), 34/34 tareas.
+- #1-#3: módulo automation/rules-engine-decision (una fila por evaluate: facts, rules, contentHash por posición de evaluación), escrito por el adaptador del evaluador en la misma transacción; BPP lee `decisions` por itemId en la línea de tiempo (dos niveles); recorder eliminado; filas RULE_ACTION borradas en la migración 20261214093442. El reenvío de PDF no leía RULE_ACTION (solo comentarios). Evidencia: tests de alcance 80 ficheros / 1274 tests; e2e fixture + traza 141 en verde (en serie); conformidad 6.7 sin huecos; security-review sin hallazgos; judgment-day APPROVED (1 hallazgo verificado y corregido: prioridad absoluta en el hash).
+- #4: Architectural Artifact Gate con consentimiento explícito del dueño (2026-12-14) para rules-engine-decision.
+- #5: automation — procesos sin cambios; reglas: deroga BR-AUTOMATION-RULES-ENGINE-008 + regla nueva del registro (pendiente /business-rules:promote).
+- #6: business-partner-portal — procesos sin cambios en el diff (review-supplier-invoice cambia la cita -089 tras promote); reglas: deroga BR-BPP-PURCHASE-INVOICE-HEADER-022, -088 y -089 (pendiente promote).
+- #7: manual de automation sin cambios (el registro no tiene pantalla).
+- #8: manual de business-partner-portal actualizado: purchase-invoice-header (en, es).
+- Arreglo colateral: el e2e de la traza pedía `name` del estado (campo `nameI18n` desde 1d1a03bf6); ya fallaba en main.
+<!-- SECTION:NOTES:END -->
