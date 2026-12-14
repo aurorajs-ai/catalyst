@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-14T18:31:05Z'
-updated_date: '2026-12-14T22:55:36Z'
+updated_date: '2026-12-14T23:21:19Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -79,4 +79,6 @@ Evidencia de los criterios (rama task/T-496, cambio OpenSpec add-rules-engine-de
 - Verificación: conformidad con la spec (6 requisitos, 16 escenarios) y judgment-day con un juez: APROBADO sin hallazgos. 63 tests del módulo y 553 del packager en verde. Después del juicio: miga de pan del detalle traducida al recargar (TDD) y maquetación del detalle alineada con listContainerClass.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/858
+
+Tras archivar add-rules-engine-decision-screen: /business-rules:promote — sin cambios (la propuesta solo declara «mantiene» BR-AUTOMATION-RULES-ENGINE-035). PR #858 fusionada el 2026-12-14.
 <!-- SECTION:NOTES:END -->
