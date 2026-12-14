@@ -18,11 +18,16 @@ vi.hoisted(() => {
 });
 
 import { Auth } from '@aurora/decorators/index.js';
+import { SchemaStoreService } from '@aurora/modules/graphql/schema-store.service.js';
 import { RequestContext } from '@aurorajs.dev/core-back';
 import { Controller, Get, INestApplication, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Query, Resolver } from '@nestjs/graphql';
 import { Test, TestingModule } from '@nestjs/testing';
-import { rmSync, writeFileSync } from 'node:fs';
+import { GraphQLSchema } from 'graphql';
+import GraphQLJSON from 'graphql-type-json';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -73,11 +78,13 @@ class RequestContextProbeResolver {
 class RequestContextProbeModule {}
 
 /**
- * The app loads `./**\/*.graphql` from the backend root, so the probe's schema is written there
- * for the duration of this suite only: a committed file would extend the real schema of every
- * running backend.
+ * The probe's schema lives in a private temp directory, never under the backend tree: the app
+ * loads `./**\/*.graphql` from the working directory, so a file there would reach every suite that
+ * boots the app in parallel, and an aborted run would leave it behind. The GraphQL module options
+ * are overridden below to add that directory to `typePaths`.
  */
-const PROBE_SCHEMA = join(process.cwd(), 'test/acceptance/request-context/probe-schema.graphql');
+const PROBE_DIR = mkdtempSync(join(tmpdir(), 'request-context-probe-'));
+const PROBE_SCHEMA = join(PROBE_DIR, 'probe-schema.graphql');
 
 describe('request context (e2e)', () => {
   let app: INestApplication<App>;
@@ -86,15 +93,31 @@ describe('request context (e2e)', () => {
     writeFileSync(PROBE_SCHEMA, 'type Query {\n  requestContextProbe: JSON\n}\n');
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule, RequestContextProbeModule],
-    }).compile();
+    })
+      .overrideProvider('GqlModuleOptions')
+      .useFactory({
+        factory: (configService: ConfigService, schemaStoreService: SchemaStoreService) => ({
+          context: ({ req }: { req: unknown }) => ({ req }),
+          debug: configService.get('GRAPHQL_DEBUG') === 'true',
+          playground: false,
+          typePaths: ['./**/*.graphql', PROBE_SCHEMA],
+          resolvers: { JSON: GraphQLJSON },
+          transformSchema: (schema: GraphQLSchema) => {
+            schemaStoreService.load(schema);
+            return schema;
+          },
+        }),
+        inject: [ConfigService, SchemaStoreService],
+      })
+      .compile();
 
     app = moduleRef.createNestApplication();
     await app.init();
   });
 
   afterAll(async () => {
-    rmSync(PROBE_SCHEMA, { force: true });
     await app.close();
+    rmSync(PROBE_DIR, { recursive: true, force: true });
   });
 
   it('REST: adopts a valid x-correlation-id and echoes it', async () => {
