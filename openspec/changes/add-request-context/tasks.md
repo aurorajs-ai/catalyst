@@ -56,7 +56,7 @@ backend `pnpm --filter aurora-back test -- <file>` scoped to the files under tes
 
 ## 7. Integration verification
 
-- [ ] 7.1 Run the full core-back suite, the full backend unit suite and the `request-context` e2e suite; verify all green
+- [x] 7.1 Run the full core-back suite, the full backend unit suite and the `request-context` e2e suite; verify all green
 - [x] 7.2 Acceptance criterion #5: run `/processes:check` and `/business-rules:check` over the branch for `framework`; record "sin cambios" or the updated ids in the Backlog task T-458
 - [x] 7.3 SPEC CONFORMITY — in FRESH context, a read-only verifier (Read/Grep/Glob, Bash only for scoped tests) walks every requirement and scenario of `specs/request-context/spec.md` and `specs/catalyst-nestjs-primitives/spec.md` and classifies each as implemented, partial or missing with file:line and the covering test; checked boxes here are not evidence; any partial or missing item returns to implementation before 7.4
 - [x] 7.4 SECURITY REVIEW — in FRESH context, run `/security-review` over the change's diff (the middleware reads a client header and echoes it; the guard is authentication surface); fix confirmed findings before 7.5
