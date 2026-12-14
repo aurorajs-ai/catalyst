@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:21Z'
-updated_date: '2026-12-14T21:09:01Z'
+updated_date: '2026-12-14T21:20:05Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -50,10 +50,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -70,4 +70,6 @@ Evidencia de criterios (rama task/T-458):
 - judgment-day: ronda 1 con 4 hallazgos verificados y corregidos (sobre perdido en updateData del paso 2, fixture, esquema e2e, JSDoc); re-juicio APPROVED.
 - Despliegue: no hay producción afectada, solo entornos de calidad; sin migración de colas (decisión del humano).
 - #6 queda para después del merge (catalyst-docs-from-spec tras archivar).
+
+PR abierta: https://github.com/aurorajs-ai/catalyst/pull/856 (merge de main incluido; core-back 6.4.0, suelo ^6.4.0). DoD #3 queda pendiente del criterio #6 tras el merge.
 <!-- SECTION:NOTES:END -->
