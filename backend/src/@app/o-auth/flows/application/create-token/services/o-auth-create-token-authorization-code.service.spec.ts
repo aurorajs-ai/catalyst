@@ -26,6 +26,7 @@ import { createHash } from 'node:crypto';
 import {
   InvalidClientError,
   InvalidGrantError,
+  InvalidTargetError,
   UnauthorizedClientError,
 } from '../../../domain/errors/index.js';
 import type { OAuthCreateTokenAuthorizationCodeInput } from '../../../domain/flows.types.js';
@@ -289,6 +290,117 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   // ────────────────────────────────────────────────────────────────────────────
   // invalid_grant — code reuse (atomic update returns false: 0 rows affected)
   // ────────────────────────────────────────────────────────────────────────────
+
+  describe('resource-bound code (RFC 8707)', () => {
+    const MCP_URL = 'https://erp.example/mcp';
+
+    it('signs aud with the code resource and records it as the access row audience', async () => {
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ resource: MCP_URL }));
+
+      await service.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as { id: string };
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith({
+        sub: ACCOUNT_ID,
+        jti: accessRow.id,
+        clientId: APPLICATION_CODE,
+        audience: MCP_URL,
+      });
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: MCP_URL }),
+      );
+    });
+
+    it('accepts a resource parameter equal to the code resource', async () => {
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ resource: MCP_URL }));
+
+      await service.main(buildInput({ resource: MCP_URL }));
+
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: MCP_URL }),
+      );
+    });
+
+    it('refuses a different resource with invalid_target, consuming nothing', async () => {
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ resource: MCP_URL }));
+
+      await expect(
+        service.main(buildInput({ resource: 'https://other.example/api' })),
+      ).rejects.toBeInstanceOf(InvalidTargetError);
+      expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
+      expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+      expect(createAccessToken.main).not.toHaveBeenCalled();
+    });
+
+    it('refuses a resource parameter when the code carries none', async () => {
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ resource: null }));
+
+      await expect(service.main(buildInput({ resource: MCP_URL }))).rejects.toBeInstanceOf(
+        InvalidTargetError,
+      );
+      expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
+    });
+
+    it('keeps aud = client_id and a null audience for a code with no resource', async () => {
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ resource: null }));
+
+      await service.main(buildInput());
+
+      const [signed] = jwtSigner.signAccess.mock.calls[0];
+      expect(signed.audience).toBeUndefined();
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: null }),
+      );
+    });
+  });
+
+  describe('offline_access grants nothing', () => {
+    // Everything an exchange issues, minus the per-call random ids and token values.
+    const issuedGrant = () => {
+      const { id: _a, ...accessRow } = createAccessToken.main.mock.calls[0][0] as Record<
+        string,
+        unknown
+      >;
+      const {
+        id: _b,
+        accessTokenId: _c,
+        familyId: _d,
+        ...refreshRow
+      } = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
+      const {
+        id: _e,
+        accessTokenId: _f,
+        refreshTokenId: _g,
+        ...credentialRow
+      } = createCredential.main.mock.calls[0][0] as Record<string, unknown>;
+      const { jti: _h, ...signedAccess } = jwtSigner.signAccess.mock.calls[0][0] as Record<
+        string,
+        unknown
+      >;
+      return {
+        signedAccess,
+        accessRow,
+        refreshRow,
+        credentialRow,
+        loaderArgs: accountLoader.loadById.mock.calls[0],
+      };
+    };
+
+    it('issues the same tokens and permissions with and without scope offline_access', async () => {
+      const without = await service.main(buildInput());
+      const grantWithout = issuedGrant();
+
+      vi.clearAllMocks();
+      authCodeRepo.find.mockResolvedValue(buildAuthCode({ scopes: ['offline_access'] }));
+      const withScope = await service.main(buildInput());
+      const grantWith = issuedGrant();
+
+      expect(without.refresh_token).toBeDefined();
+      expect(withScope.refresh_token).toBeDefined();
+      expect(Object.keys(withScope)).toEqual(Object.keys(without));
+      expect(grantWith).toEqual(grantWithout);
+    });
+  });
 
   describe('invalid_grant — reused code', () => {
     it('throws InvalidGrantError when consumeCode returns false (code already used)', async () => {

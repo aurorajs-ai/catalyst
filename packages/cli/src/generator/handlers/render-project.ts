@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { generateBackendComposition, orderPackageManifests } from '../domain/backend-composition.js';
 import { BLUEPRINT_FOLDER } from '../domain/config.js';
 import { generateFrontendComposition } from '../domain/frontend-composition.js';
+import { isModuleMcpExposed } from '../domain/schema-loader.js';
 import { renderPackageJson } from '../domain/package-json-composition.js';
 import {
   ownedBoundedContexts,
@@ -88,6 +89,24 @@ function copySidecars(templatesDir: string, dest: string, manifest: PackageManif
 }
 
 /**
+ * The `<bc>/<module>` keys of the package modules whose copied module YAML declares `hasMcp: true`. The
+ * YAML is the single declaration: the manifest carries no flag of its own.
+ */
+function flaggedPackageModules(dest: string, manifests: PackageManifest[]): Set<string> {
+  const flagged = new Set<string>();
+
+  for (const manifest of manifests) {
+    for (const [boundedContext, aggregates] of Object.entries(manifest.backend.aggregates)) {
+      for (const { name } of aggregates) {
+        if (isModuleMcpExposed(boundedContext, name, dest)) flagged.add(`${boundedContext}/${name}`);
+      }
+    }
+  }
+
+  return flagged;
+}
+
+/**
  * Renders the scaffold plus the package set `manifests` into `dest`: the scaffold copy, each
  * package's declared paths, the composition files and the `package.json` of both halves generated
  * from the whole set, the navigation i18n fragments, the sidecars and the lockfile listing the set.
@@ -117,7 +136,7 @@ export function renderProject(
     copySidecars(rootOf(manifest), dest, manifest);
   }
 
-  for (const [path, content] of Object.entries(generateBackendComposition(ordered))) {
+  for (const [path, content] of Object.entries(generateBackendComposition(ordered, flaggedPackageModules(dest, ordered)))) {
     writeFile(join(dest, 'backend', path), content);
   }
 

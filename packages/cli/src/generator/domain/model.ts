@@ -244,6 +244,8 @@ export interface Property {
   createOnly?: boolean;
   /** Two-element tuple `[precision, scale]` for `decimal` types. */
   decimals?: number[];
+  /** YAML description of the property: the WHY of the field, emitted in the field schema of an MCP-flagged module. */
+  description?: string;
   /** Literal default value emitted in the DTO / column definition. */
   defaultValue?: boolean | number | string;
   /** Values accepted by a scalar `enum` property. */
@@ -332,6 +334,8 @@ export interface ModuleDefinitionSchema {
   aggregateName: string;
   aggregateProperties: Property[];
   boundedContextName: string;
+  /** YAML description of the module, emitted in the MCP module entry of a flagged module. */
+  description?: string;
   /** Templates skipped when generating this module. */
   excludedFiles?: string[];
   /** CRUD operations skipped when generating this module. */
@@ -396,6 +400,12 @@ export interface ModuleDefinitionSchema {
    */
   hasAssistant?: boolean;
   hasAuditing: boolean;
+  /**
+   * Opts the module in to MCP exposure: its generated field schema carries property descriptions and an
+   * MCP module entry, registered in the composition. Optional and default-absent (reads as `false`);
+   * the generator never sets it nor infers it from a related module.
+   */
+  hasMcp?: boolean;
   /**
    * Emits the `hasCustomFields` satellite value table + wiring (design.md D2,
    * add-custom-fields change): `<bc>_<module>_custom_field_value`, its

@@ -41,7 +41,7 @@
       "path": "backend/src/@app/o-auth/access-token/application/paginate/o-auth-paginate-access-tokens.service.ts"
     },
     {
-      "integrity": "sha1:e94ac8f3bf3c2118b86d907ab108f78ed4b1aad2",
+      "integrity": "sha1:26ca98444841e5b328490eddeefac0ebe3f13057",
       "path": "backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts"
     },
     {
@@ -49,15 +49,15 @@
       "path": "backend/src/@app/o-auth/access-token/domain/index.ts"
     },
     {
-      "integrity": "sha1:9723d898d59b04b9bcf86b8b32a89a75d993a668",
+      "integrity": "sha1:2e8b56c7fc168abed9081f8fd5883e1df1956571",
       "path": "backend/src/@app/o-auth/access-token/index.ts"
     },
     {
-      "integrity": "sha1:29a96f3d6de568b55a002f8b582730dcc7d0d928",
+      "integrity": "sha1:9880dc7e88e9e3aab1cd3e1b15f7bef3e8d0b3c8",
       "path": "backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository.ts"
     },
     {
-      "integrity": "sha1:e7213c14a1bbf4118e8e0d8c425d85b9be530f7d",
+      "integrity": "sha1:2325a491464ff9c1ff046b96ea88e2eab475742f",
       "path": "backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.schema.ts"
     },
     {
@@ -65,15 +65,15 @@
       "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
     },
     {
-      "integrity": "sha1:9e298c04ff50e13f3e0644b94de915de7160bee6",
+      "integrity": "sha1:aaea109e07fc3d355272c65c8597a079b3057755",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-access-token.dto.ts"
     },
     {
-      "integrity": "sha1:4e5446fb76f5f072b22d9675d702e8139c6374ae",
+      "integrity": "sha1:2d4bfd563232c33ccc270d599b69788468d98d53",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-update-access-token-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:c399905c6d5d37b6d919b43ff96b3f11de76a2ae",
+      "integrity": "sha1:b383003da0ebfc373ffcba278a8906447bbf0bb3",
       "path": "backend/src/@api/o-auth/access-token/dto/o-auth-update-access-tokens.dto.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@api/o-auth/access-token/dto/index.ts"
     },
     {
-      "integrity": "sha1:d4339cbf441f8dc4a49189301741a2bd36eb325e",
+      "integrity": "sha1:9d5eb80d9c03a2264a07a3d87f338f020cd40045",
       "path": "backend/src/@api/o-auth/access-token/graphql/o-auth-access-token.graphql"
     },
     {

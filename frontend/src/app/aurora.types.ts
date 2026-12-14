@@ -6866,6 +6866,8 @@ export type OAuthAccessToken = {
   __typename?: 'OAuthAccessToken';
   /** ID of the account the token acts as: the SERVICE account for client credentials. The bearer guard rejects a row whose accountId differs from the JWT sub. Used to link tokens to account identity. */
   accountId?: Maybe<Scalars['ID']['output']>;
+  /** Audience (aud) the JWT was signed for, recorded so a refresh can issue the next token for the same audience: the MCP resource URL for a token issued for that resource. NULL when the token's audience is its client_id. */
+  audience?: Maybe<Scalars['GraphQLString']['output']>;
   client?: Maybe<OAuthClient>;
   /** ID of the OAuth client that owns this access token. Links the token to the application and grant type used for authorization. */
   clientId: Scalars['ID']['output'];
@@ -6889,7 +6891,7 @@ export type OAuthApplication = {
   __typename?: 'OAuthApplication';
   /** Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments. */
   clients?: Maybe<Array<Maybe<OAuthClient>>>;
-  /** Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client). */
+  /** Unique code identifier for the application. Used as the client_id in OAuth flows. Convention: Lowercase, hyphen-separated (e.g., my-app, mobile-client). For an application registered as a Client ID Metadata Document client it is the https URL of that document, which is why the column admits 255 characters. */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the application was created. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -6947,6 +6949,8 @@ export type OAuthAuthorizationCode = {
   isUsed: Scalars['GraphQLBoolean']['output'];
   /** The redirect URI provided by the client in the authorization request. Must match exactly during code exchange to prevent authorization code interception attacks (RFC 6749 Section 4.1.3). */
   redirectUri: Scalars['GraphQLString']['output'];
+  /** Resource indicator (RFC 8707) accepted at the authorization endpoint: the MCP resource URL the resulting access token is audience-bound to. NULL when the request carried no resource, so the token keeps the client_id as its audience. Compared with the token request's resource at exchange. */
+  resource?: Maybe<Scalars['GraphQLString']['output']>;
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** JSON array of scope strings requested by the client during authorization. Defines the permissions granted for the resulting access token. NULL means default scopes. */
@@ -6999,6 +7003,7 @@ export enum OAuthClientGrantTypeEnum {
 
 export type OAuthCreateAccessTokenInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  audience?: InputMaybe<Scalars['GraphQLString']['input']>;
   clientId: Scalars['ID']['input'];
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
@@ -7030,6 +7035,7 @@ export type OAuthCreateAuthorizationCodeInput = {
   id: Scalars['ID']['input'];
   isUsed: Scalars['GraphQLBoolean']['input'];
   redirectUri: Scalars['GraphQLString']['input'];
+  resource?: InputMaybe<Scalars['GraphQLString']['input']>;
   scopes?: InputMaybe<Scalars['JSON']['input']>;
 };
 
@@ -7200,6 +7206,7 @@ export type OAuthSession = {
 
 export type OAuthUpdateAccessTokenByIdInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  audience?: InputMaybe<Scalars['GraphQLString']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
@@ -7209,6 +7216,7 @@ export type OAuthUpdateAccessTokenByIdInput = {
 
 export type OAuthUpdateAccessTokensInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
+  audience?: InputMaybe<Scalars['GraphQLString']['input']>;
   clientId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -7254,6 +7262,7 @@ export type OAuthUpdateAuthorizationCodeByIdInput = {
   id: Scalars['ID']['input'];
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
+  resource?: InputMaybe<Scalars['GraphQLString']['input']>;
   scopes?: InputMaybe<Scalars['JSON']['input']>;
 };
 
@@ -7267,6 +7276,7 @@ export type OAuthUpdateAuthorizationCodesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isUsed?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
+  resource?: InputMaybe<Scalars['GraphQLString']['input']>;
   scopes?: InputMaybe<Scalars['JSON']['input']>;
 };
 

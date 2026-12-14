@@ -6,7 +6,7 @@
  * project.composition.ts instead of editing this file.
  */
 import { FieldSchema } from '@aurorajs.dev/core-back';
-import { projectFieldSchemas } from '../../project.composition.js';
+import { projectFieldSchemas, projectMcpModules } from '../../project.composition.js';
 
 /**
  * Assembly point of `aggregateName` -> `FieldSchema[]`, forwarded through `CoreModule.forRoot()` to
@@ -19,3 +19,9 @@ import { projectFieldSchemas } from '../../project.composition.js';
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ...projectFieldSchemas,
 };
+
+/**
+ * Assembly point of the MCP module entries (`hasMcp: true`) the MCP server lists: the entries of your
+ * own modules, registered by `catalyst generate` in `projectMcpModules` of `project.composition.ts`.
+ */
+export const auroraMcpModules = [...projectMcpModules];

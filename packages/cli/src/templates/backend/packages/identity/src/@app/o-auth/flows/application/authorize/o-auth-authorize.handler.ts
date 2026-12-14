@@ -1,17 +1,39 @@
-import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import {
+  OAuthApplicationTokenEndpointAuthMethodEnum,
+  OAuthClientGrantTypeEnum,
+} from '@api/graphql.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
 import {
   oAuthRedirectUriMatches,
   oAuthResolveApplicationClientWithoutSecret,
 } from '@app/o-auth/shared/index.js';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { InvalidRequestError } from '../../domain/errors/index.js';
+import {
+  InvalidRequestError,
+  InvalidTargetError,
+  OAuthCimdDocumentRefusedError,
+} from '../../domain/errors/index.js';
 import type { OAuthAuthorizeInput, OAuthAuthorizeResult } from '../../domain/flows.types.js';
+import {
+  OAUTH_CIMD_DOCUMENT_FETCHER,
+  type OAuthCimdDocumentFetcher,
+} from '../../domain/ports/index.js';
 
 const CODE_TTL_SECONDS_DEFAULT = 60;
+const CIMD_MAX_AUTH_AGE_SECONDS_DEFAULT = 60;
+
+/** A CIMD `client_id` is an `https` URL with a path (draft-ietf-oauth-client-id-metadata-document). */
+const isCimdClientId = (clientId: string): boolean => {
+  try {
+    const url = new URL(clientId);
+    return url.protocol === 'https:' && url.pathname !== '/';
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Authorize handler for `GET /api/o-auth/authorize` (RFC 6749 §4.1.1 + RFC 7636 PKCE).
@@ -23,8 +45,16 @@ const CODE_TTL_SECONDS_DEFAULT = 60;
  *     'plain' and absent method are rejected immediately (D3).
  *   - Client is resolved via oAuthResolveApplicationClient (grantType=AUTHORIZATION_CODE).
  *     Unknown or unauthorized clients throw BadRequestException — no redirect (D5 safe-redirect).
+ *   - resource (RFC 8707), when present, must equal MCP_RESOURCE_URL; else invalid_target (400, no redirect).
+ *     A CIMD client must present it (absent → invalid_target); a non-CIMD client may omit it.
  *   - redirect_uri must match OAuthClient.redirect exactly (D5 safe-redirect); an http loopback
  *     registration ignores only the port (RFC 8252 §7.3). Mismatch throws BadRequestException — no redirect.
+ *
+ * CIMD (an `https` URL `client_id`): the URL must be the `code` of a registered public application,
+ *   its document (allow-listed host, fetched by the fetcher port) must name the same `client_id` and
+ *   list the presented `redirect_uri`, and only a session created within
+ *   `OAUTH_CIMD_MAX_AUTH_AGE_SECONDS` authorizes (consent-phishing defence). All of it precedes the
+ *   session check, so a bad request never reaches the sign-in page.
  *
  * Session path:
  *   - accountId null → 302 to {frontend}/sign-in?continue=<authorizeUrl> (D2).
@@ -33,14 +63,19 @@ const CODE_TTL_SECONDS_DEFAULT = 60;
  * The controller owns the HTTP mechanics (reading cookie, reading query params, issuing 302).
  * This handler owns the business logic (validation, code creation, redirect computation).
  *
+ * @rule BR-OAUTH-AUTHCODE-006 — request and redirect_uri validation; the CIMD branch extends it.
  * @rule BR-OAUTH-AUTHCODE-007 — this is the only code path that creates an authorization code.
  */
 @Injectable()
 export class OAuthAuthorizeHandler {
+  private readonly logger = new Logger(OAuthAuthorizeHandler.name);
+
   constructor(
     private readonly createAuthCodeService: OAuthCreateAuthorizationCodeService,
     private readonly findApplication: OAuthFindApplicationService,
     private readonly configService: ConfigService,
+    @Inject(OAUTH_CIMD_DOCUMENT_FETCHER)
+    private readonly cimdFetcher: OAuthCimdDocumentFetcher,
   ) {}
 
   async main(input: OAuthAuthorizeInput): Promise<OAuthAuthorizeResult> {
@@ -61,6 +96,9 @@ export class OAuthAuthorizeHandler {
     if (input.codeChallengeMethod !== 'S256') {
       throw new InvalidRequestError();
     }
+
+    const isCimd = isCimdClientId(input.clientId);
+    if (isCimd) await this.assertRegisteredPublicApplication(input.clientId);
 
     // 4. Resolve the application client for AUTHORIZATION_CODE grant.
     // Per RFC 6749 §4.1.1, the /authorize endpoint is a browser redirect (public channel) —
@@ -102,8 +140,13 @@ export class OAuthAuthorizeHandler {
       );
     }
 
-    // 6. Check session. If absent, redirect to the hub sign-in page (D2).
-    if (!input.accountId) {
+    this.assertResourceIndicator(input.resource, isCimd);
+
+    if (isCimd) await this.assertCimdDocument(input.clientId, input.redirectUri);
+
+    // 6. Check session. If absent — or, for a CIMD client, not fresh — redirect to the hub
+    // sign-in page (D2).
+    if (!input.accountId || (isCimd && !this.isFreshSession(input.sessionCreatedAt))) {
       const frontendUrl = this.configService.get<string>(
         'OAUTH_SIGN_IN_FRONTEND_URL',
         'http://localhost:4200',
@@ -139,6 +182,7 @@ export class OAuthAuthorizeHandler {
       accountId: input.accountId,
       redirectUri: input.redirectUri,
       scopes: input.scope ? input.scope.split(' ') : null,
+      resource: input.resource ?? null,
       codeChallenge: input.codeChallenge,
       codeChallengeMethod: input.codeChallengeMethod,
       expiresAt,
@@ -156,5 +200,69 @@ export class OAuthAuthorizeHandler {
     redirectUrlObj.searchParams.set('state', input.state);
     const redirectUrl = redirectUrlObj.toString();
     return { kind: 'code', redirectUrl };
+  }
+
+  /** The CIMD URL must be the `code` of an application that declares a public client (`NONE`). */
+  private async assertRegisteredPublicApplication(clientId: string): Promise<void> {
+    const application = await this.findApplication.main({ where: { code: { eq: clientId } } });
+    if (!application) {
+      // JSON.stringify keeps a hostile client_id from forging log lines.
+      this.logger.warn(`Rejected unregistered CIMD client_id ${JSON.stringify(clientId)}`);
+      throw new InvalidRequestError();
+    }
+    if (application.tokenEndpointAuthMethod !== OAuthApplicationTokenEndpointAuthMethodEnum.NONE) {
+      throw new InvalidRequestError();
+    }
+  }
+
+  /**
+   * RFC 8707: the only resource this server issues tokens for is the MCP resource. A foreign
+   * value, or any value while the deployment declares none, is rejected with a 400 (no redirect).
+   * A CIMD client must present it: a third-party token without `aud = MCP_RESOURCE_URL` would escape
+   * the audience confinement, so absence is refused rather than defaulted.
+   */
+  private assertResourceIndicator(resource: string | undefined, isCimd: boolean): void {
+    if (!resource && isCimd) throw new InvalidTargetError();
+    if (resource === undefined) return;
+    const mcpResourceUrl = this.configService.get<string>('MCP_RESOURCE_URL');
+    if (!mcpResourceUrl || resource !== mcpResourceUrl) {
+      throw new InvalidTargetError();
+    }
+  }
+
+  private async assertCimdDocument(clientId: string, redirectUri: string): Promise<void> {
+    let document: Awaited<ReturnType<OAuthCimdDocumentFetcher['fetch']>>;
+    try {
+      document = await this.cimdFetcher.fetch(clientId);
+    } catch (error) {
+      if (error instanceof OAuthCimdDocumentRefusedError) {
+        this.logger.warn(`CIMD document of ${JSON.stringify(clientId)} refused: ${error.reason}`);
+        throw new InvalidRequestError();
+      }
+      throw error;
+    }
+    const redirectUris = document['redirect_uris'];
+    if (
+      document['client_id'] !== clientId ||
+      !Array.isArray(redirectUris) ||
+      !redirectUris.includes(redirectUri)
+    ) {
+      throw new InvalidRequestError();
+    }
+  }
+
+  /** OIDC `max_age` semantics on the session row: an unknown creation time is never fresh. */
+  private isFreshSession(sessionCreatedAt: Date | null | undefined): boolean {
+    if (!sessionCreatedAt) return false;
+    const rawMaxAge = Number(
+      this.configService.get<string>(
+        'OAUTH_CIMD_MAX_AUTH_AGE_SECONDS',
+        String(CIMD_MAX_AUTH_AGE_SECONDS_DEFAULT),
+      ),
+    );
+    const maxAgeSeconds = Number.isFinite(rawMaxAge)
+      ? rawMaxAge
+      : CIMD_MAX_AUTH_AGE_SECONDS_DEFAULT;
+    return Date.now() - sessionCreatedAt.getTime() <= maxAgeSeconds * 1000;
   }
 }

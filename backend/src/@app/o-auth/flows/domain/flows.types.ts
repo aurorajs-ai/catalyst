@@ -39,6 +39,8 @@ export interface OAuthClientIdentification {
 /** Inputs the refresh-grant sub-handler receives (after the composite handler strips the discriminator). */
 export interface OAuthCreateTokenRefreshInput extends OAuthClientIdentification {
   refreshToken: string;
+  /** RFC 8707 resource indicator. When present it must equal the audience of the rotated access row. */
+  resource?: string;
   ipAddress: string | null;
   userAgent: string | null;
 }
@@ -51,6 +53,8 @@ export interface OAuthCreateTokenAuthorizationCodeInput extends OAuthClientIdent
   redirectUri: string;
   /** PKCE code verifier — raw random string whose S256 hash must match the stored code_challenge. */
   codeVerifier: string;
+  /** RFC 8707 resource indicator. When present it must equal the resource bound to the code. */
+  resource?: string;
   ipAddress: string | null;
   userAgent: string | null;
 }
@@ -94,6 +98,8 @@ export interface OAuthCreateTokenInput extends OAuthClientIdentification {
   redirectUri?: string;
   /** Required when `grantType === 'AUTHORIZATION_CODE'`. PKCE code verifier for S256 verification. */
   codeVerifier?: string;
+  /** Optional RFC 8707 resource indicator for the REFRESH_TOKEN and AUTHORIZATION_CODE grants. */
+  resource?: string;
   ipAddress: string | null;
   userAgent: string | null;
 }
@@ -176,8 +182,12 @@ export interface OAuthAuthorizeInput {
   codeChallenge: string;
   /** Must be 'S256'. 'plain' and absent both trigger invalid_request (D3). */
   codeChallengeMethod: string;
+  /** RFC 8707 resource indicator. Accepted only when equal to `MCP_RESOURCE_URL`; else `invalid_target`. */
+  resource?: string;
   /** Account ID extracted from the verified hub_session cookie. null = no session. */
   accountId: string | null;
+  /** `createdAt` of that session's row; null or absent when unknown. Read only for CIMD clients. */
+  sessionCreatedAt?: Date | null;
   /** Full original URL of the /authorize request (used to build the continue= redirect). */
   authorizeUrl: string;
 }

@@ -71,6 +71,17 @@ booleans, or the load fails naming the module (and the property).
   without the flag generates a form with no reference to the registry; the manual compile reads the
   flag as well.
 
+`hasMcp: true` (module level) opts a module in to being read by an external MCP client (a Claude custom
+connector): the generated `*.field-schema.ts` of the module carries the YAML `description` of each of its
+own scalar entries plus an exported MCP module entry (`<Aggregate>McpModule`: identifier `<bc>/<module>`,
+module description, aggregate name, read permission, paginate operation), registered in
+`projectMcpModules` of `backend/src/project.composition.ts`. It must be a literal boolean, or the load
+fails naming the module; a module that also excludes `paginate` fails generation before any file is
+written. It is a per-module decision (golden rule 1): `hasMcp: true` on a parent says nothing about its
+children or its relations, and the framework never turns it on. Dropping the flag and regenerating
+removes the entry. Because the descriptions become runtime data, write them for a reader who has
+never seen the code. See `packages/cli/CLAUDE.md`, "MCP exposure".
+
 ### Module Description (REQUIRED)
 
 Every `*.module.yaml` must have a `description` property **before** `aggregateProperties:`.

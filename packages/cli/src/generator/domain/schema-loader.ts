@@ -117,6 +117,38 @@ export function parseBoundedContextModule(input: string): {
  */
 const deprecatedReadonlyWarned = new Set<string>();
 
+/** `hasMcp` must be a literal boolean, or the load fails naming the module. */
+function validateHasMcp(obj: Record<string, unknown>, yamlPath: string): void {
+  if (obj.hasMcp !== undefined && typeof obj.hasMcp !== 'boolean') {
+    throw new TypeError(
+      `YAML schema error in "${yamlPath}": module "${obj.boundedContextName}/${obj.moduleName}" declares ` +
+        `"hasMcp" with a non-boolean value (${JSON.stringify(obj.hasMcp)}). ` +
+        `Remedy: use hasMcp: true or hasMcp: false.`,
+    );
+  }
+}
+
+/**
+ * Whether the module YAML at `<cwd>/blueprint/<bc>/<module>.module.yaml` declares `hasMcp: true`, with the
+ * same literal-boolean rule as `loadSchema`. Reads only the flag, so the render of a package can resolve
+ * it from the YAMLs it copied without validating the rest of each module. A missing file is not flagged.
+ */
+export function isModuleMcpExposed(
+  boundedContextName: string,
+  moduleName: string,
+  cwd: string = process.cwd(),
+): boolean {
+  const yamlPath = path.join(cwd, BLUEPRINT_FOLDER, boundedContextName, moduleName + SCHEMA_DEFINITION_EXTENSION);
+
+  if (!fs.existsSync(yamlPath)) return false;
+
+  const parsed = (YAML.parse(fs.readFileSync(yamlPath, 'utf8')) ?? {}) as Record<string, unknown>;
+
+  validateHasMcp({ boundedContextName, moduleName, ...parsed }, yamlPath);
+
+  return parsed.hasMcp === true;
+}
+
 function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
   const required: Array<[string, string]> = [
     ['boundedContextName', 'string'],
@@ -143,6 +175,8 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
         `Remedy: use hasAssistant: true or hasAssistant: false.`,
     );
   }
+
+  validateHasMcp(obj, yamlPath);
 
   validateFrontBlock(obj);
   validatePropertyTypes(

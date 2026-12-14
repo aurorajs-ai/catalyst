@@ -52,6 +52,7 @@ describe('the scaffold project.composition.ts', () => {
       'projectDrizzleRelations',
       'projectDrizzleSchema',
       'projectFieldSchemas',
+      'projectMcpModules',
       'projectModules',
     ]);
     expect(

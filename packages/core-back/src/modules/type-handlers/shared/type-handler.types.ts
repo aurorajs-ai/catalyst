@@ -106,6 +106,13 @@ export interface FieldSchemaScalar {
    * error at the call site, not a runtime gap.
    */
   createOnly?: boolean;
+  /**
+   * Human-readable meaning of the field, copied from its `*.module.yaml`
+   * description. The generator emits it only for modules that declare
+   * `hasMcp: true`, so the MCP server can describe the field to an external
+   * AI client. No type handler and no decorator reads it.
+   */
+  description?: string;
 }
 
 /**

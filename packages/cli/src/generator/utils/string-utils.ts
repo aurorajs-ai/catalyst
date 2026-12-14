@@ -89,3 +89,23 @@ export function indent(text: string, spaces: number): string {
     .map((line) => (line.length === 0 ? line : prefix + line))
     .join('\n');
 }
+
+/**
+ * Renders `text` as a single-quoted TypeScript string literal whose runtime value equals `text`:
+ * backslash, quote, line breaks and the two Unicode line separators are escaped.
+ */
+export function toSingleQuotedLiteral(text: string): string {
+  // The two separators are built from code points: written literally they are line terminators
+  // inside this very source file.
+  const lineSeparator = String.fromCodePoint(0x20_28);
+  const paragraphSeparator = String.fromCodePoint(0x20_29);
+  const escaped = text
+    .replaceAll('\\', String.raw`\\`)
+    .replaceAll("'", String.raw`\'`)
+    .replaceAll('\n', String.raw`\n`)
+    .replaceAll('\r', String.raw`\r`)
+    .replaceAll(lineSeparator, String.raw`\u2028`)
+    .replaceAll(paragraphSeparator, String.raw`\u2029`);
+
+  return `'${escaped}'`;
+}

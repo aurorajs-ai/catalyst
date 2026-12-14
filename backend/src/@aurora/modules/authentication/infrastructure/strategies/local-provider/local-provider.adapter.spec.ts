@@ -14,6 +14,10 @@ import {
 } from '../../../domain/ports/index.js';
 import { TOKEN_ISSUER } from '../../../domain/token-format.js';
 import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
+import {
+  AudienceConfinementService,
+  INTERNAL_CALL_HEADER,
+} from '../audience-confinement.service.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 import { LocalProviderAdapter } from './local-provider.adapter.js';
 
@@ -49,6 +53,16 @@ const buildRequest = (typ: string = 'at+jwt'): Request => {
   return { headers: { authorization: `Bearer ${token}` } } as Request;
 };
 
+const MCP_URL = 'https://erp.example/mcp';
+
+/** A request with the pathname and headers the audience rule reads. */
+const buildRoutedRequest = (path: string, headers: Record<string, string> = {}): Request =>
+  ({
+    ...buildRequest(),
+    originalUrl: path,
+    headers: { ...buildRequest().headers, ...headers },
+  }) as Request;
+
 const FUTURE = (): string => new Date(Date.now() + 60_000).toISOString();
 const PAST = (): string => new Date(Date.now() - 60_000).toISOString();
 
@@ -65,6 +79,7 @@ const buildPayload = (
 
 describe('LocalProviderAdapter', () => {
   let adapter: LocalProviderAdapter;
+  let confinement: AudienceConfinementService;
   let cacheManager: { get: Mock; set: Mock };
   let accountLoader: { loadById: Mock };
   let stateReader: { findById: Mock };
@@ -89,13 +104,16 @@ describe('LocalProviderAdapter', () => {
       // OAUTH_STRATEGY intentionally NOT 'local-provider': skips the constructor's
       // readFileSync(publicKeyPath) — irrelevant to validate(), which never reads
       // this.publicKey. Keeps this suite filesystem-free.
-      get: vi.fn((_key: string, fallback?: unknown) => fallback),
+      get: vi.fn((key: string, fallback?: unknown) =>
+        key === 'MCP_RESOURCE_URL' ? MCP_URL : fallback,
+      ),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
         AccessTokenLivenessService,
+        AudienceConfinementService,
         { provide: ConfigService, useValue: config },
         { provide: CACHE_MANAGER, useValue: cacheManager },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
@@ -104,6 +122,7 @@ describe('LocalProviderAdapter', () => {
     }).compile();
 
     adapter = module.get(LocalProviderAdapter);
+    confinement = module.get(AudienceConfinementService);
   });
 
   describe('passport options', () => {
@@ -394,6 +413,86 @@ describe('LocalProviderAdapter', () => {
       );
 
       expect(second.audience).toBe('SECOND');
+    });
+  });
+  describe('MCP audience confinement', () => {
+    const mcpPayload = (accountId: string) => buildPayload(accountId, { aud: MCP_URL });
+    const stubAccount = (accountId: string): void => {
+      stubLiveRow(accountId);
+      accountLoader.loadById.mockResolvedValue(buildFakeAccount(accountId));
+    };
+
+    it('refuses an MCP-audience token on a route that is not the MCP endpoint', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+
+      await expect(
+        adapter.validate(buildRoutedRequest('/api/iam/accounts'), mcpPayload(accountId)),
+      ).rejects.toThrow(InvalidTokenError);
+    });
+
+    it('refuses an MCP-audience token on /graphql without the secret', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+
+      await expect(
+        adapter.validate(buildRoutedRequest('/graphql'), mcpPayload(accountId)),
+      ).rejects.toThrow(InvalidTokenError);
+    });
+
+    it('refuses an MCP-audience token on /graphql with a wrong secret', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+
+      await expect(
+        adapter.validate(
+          buildRoutedRequest('/graphql', { [INTERNAL_CALL_HEADER]: 'wrong' }),
+          mcpPayload(accountId),
+        ),
+      ).rejects.toThrow(InvalidTokenError);
+    });
+
+    it('accepts an MCP-audience token on /graphql with the process secret', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+      const { name, value } = confinement.internalCallHeader;
+
+      const result = await adapter.validate(
+        buildRoutedRequest('/graphql', { [name]: value }),
+        mcpPayload(accountId),
+      );
+
+      expect(result.audience).toBe(MCP_URL);
+    });
+
+    it('reads the route from the original URL, ignoring the query string and any mount-relative path', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+      const { name, value } = confinement.internalCallHeader;
+      const request = buildRoutedRequest('/graphql?operationName=x', { [name]: value });
+      Object.assign(request, { path: '/' });
+
+      await expect(adapter.validate(request, mcpPayload(accountId))).resolves.toMatchObject({
+        audience: MCP_URL,
+      });
+    });
+
+    it('accepts an MCP-audience token at the MCP endpoint', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+
+      const result = await adapter.validate(buildRoutedRequest('/mcp'), mcpPayload(accountId));
+
+      expect(result.audience).toBe(MCP_URL);
+    });
+
+    it('does not touch a token of another audience, with or without the secret', async () => {
+      const accountId = randomUUID();
+      stubAccount(accountId);
+
+      await expect(
+        adapter.validate(buildRoutedRequest('/graphql'), buildPayload(accountId)),
+      ).resolves.toMatchObject({ audience: 'HUB' });
     });
   });
 });

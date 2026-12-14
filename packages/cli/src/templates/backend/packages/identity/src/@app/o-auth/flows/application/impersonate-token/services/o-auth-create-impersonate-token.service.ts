@@ -12,8 +12,10 @@ import {
   JWT_SIGNER,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import {
+  ImpersonationAudienceRefusedError,
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationUnavailableError,
@@ -39,6 +41,7 @@ export class OAuthCreateImpersonateTokenService {
   private readonly logger = new Logger(OAuthCreateImpersonateTokenService.name);
 
   constructor(
+    private readonly configService: ConfigService,
     @Inject(ACCOUNT_LOADER)
     private readonly accountLoader: IAccountLoader,
     @Inject(JWT_SIGNER)
@@ -50,6 +53,14 @@ export class OAuthCreateImpersonateTokenService {
   async main(
     input: OAuthCreateImpersonateTokenInput,
   ): Promise<OAuthCreateImpersonateTokenResponse> {
+    // The signed token inherits the requester's audience, so a requester holding the MCP-resource
+    // token (a credential held by a third party) must not mint one. The authentication layer
+    // already refuses that token here; this keeps the refusal explicit if that layer is bypassed.
+    const mcpResourceUrl = this.configService.get<string>('MCP_RESOURCE_URL')?.trim();
+    if (mcpResourceUrl && input.requesterAudience === mcpResourceUrl) {
+      throw new ImpersonationAudienceRefusedError();
+    }
+
     // Refresh the target's dPermissions and dTenants snapshots at issuance (BR-IAM-ACCOUNT-001,
     // extended to this 4th path by design D4) — same call the handler already made; fail-soft
     // and idempotent, so a second call costs a recompute, never a wrong result. Impersonation
