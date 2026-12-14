@@ -2,7 +2,20 @@
 
 - [x] 1.1 Read `frontend/CLAUDE.md`, `.claude/skills/catalyst-cli/SKILL.md` and `.claude/skills/catalyst-schema/SKILL.md`. Add `widget: { isListHidden: true }` to `facts`, `rules` and `contentHash` in `blueprint/automation/rules-engine-decision.module.yaml` (design D2); no other YAML change. Verify: `git diff blueprint/` shows only those three `widget` blocks.
 - [x] 1.2 `pnpm cli:build`, then `node packages/cli/bin/run.js generate front module --name=automation/rules-engine-decision` (add `--force` only if files already exist). Revert `automation.navigation.ts`, `automation-icons.providers.ts` and `automation.types.ts` to their pre-regen content with `git checkout --` (design D7; catalyst-cli "The blind spot"); keep the `create`-less `actions.yaml` untouched (the generator appends nothing because `create` is excluded from `ui` — confirm). Verify: `git status` lists the new `rules-engine-decision/` folder and no unexpected change outside it, and `catalyst origin list` is empty.
-- [ ] 1.3 Measure the three open links of the design against the running app (`pnpm dev` from the worktree): (a) a list row returned by `automationPaginateRulesEngineDecisions` carries `rules` with the columns list-hidden; (b) `findById` returns `entity` and `account` for the detail fragment, or only with `relations` in the statement; (c) a `contains` filter on `itemId` fails on the backend. Record the three results as a note under this task. Verify: the note exists and D4/D6 are applied or dropped accordingly in groups 2–3.
+- [x] 1.3 Measure the three open links of the design against the running app (`pnpm dev` from the worktree): (a) a list row returned by `automationPaginateRulesEngineDecisions` carries `rules` with the columns list-hidden; (b) `findById` returns `entity` and `account` for the detail fragment, or only with `relations` in the statement; (c) a `contains` filter on `itemId` fails on the backend. Record the three results as a note under this task. Verify: the note exists and D4/D6 are applied or dropped accordingly in groups 2–3.
+  > **1.3 measurement note (2026-12-14).** No credentials were available to log in to the running app
+  > (backend 9149 / frontend 4269 booted from the worktree and stopped afterwards), so no authenticated
+  > GraphQL call was made. What was measured and what was not:
+  > (a) NOT measured live. Code reading: `paginationQuery` selects `rows` as an opaque JSON scalar (no
+  > field selection), so each row carries every column, `rules` included; `isListHidden` only drops the
+  > table column. The matched-rules accessor therefore reads `row.rules`. Re-check once in the browser.
+  > (b) NOT measured live. Code reading: the server eager-loads only the relations named in `constraint`
+  > (comment in `rules-engine-definition-panel.resolvers.ts`; `clientDetailResolver` passes
+  > `constraint: { relations }` to `queryFindById` for the same reason). D6 fallback applied: the detail
+  > resolver passes `constraint: { relations: { entity: true, account: true } }`.
+  > (c) MEASURED against Postgres (`pnpm db:query`): `item_id ILIKE '%ab%'` on the uuid column fails with
+  > `operator does not exist: uuid ~~* unknown`, and `drizzle.criteria.ts` maps `iLike` to `ilike` with no
+  > cast. D4 is applied (item filter rewritten to an exact match). The GraphQL path itself was not called.
 
 ## 2. List: columns, item filter, view action (TDD; T-496 AC #1)
 
