@@ -12,12 +12,12 @@
 - [x] 2.3 Reconcile every `.origin` one file at a time per `.claude/skills/catalyst-cli/SKILL.md` (`catalyst origin diff <path>`; adopt only hunks that drop the excluded operations, reject drift); revert `tools.seed.ts`, `tools.navigation.ts` and `tools-icons.providers.ts` hunks that do not belong to this change; verify `catalyst origin list` is empty
 - [x] 2.4 Delete the files the regen no longer emits but left on disk (design.md D2 list, confirmed against `git status`): the eight read controllers and eight read resolvers under `backend/src/@api/tools/table-view/`, and `table-view-list.component.ts` / `table-view-detail.component.ts`; verify `rg "toolsPaginateTableViews|TableViewListComponent|tableViewListResolver" backend/src frontend/src` finds only regenerated type files that 2.5 refreshes
 - [x] 2.5 Run `pnpm back:graphql:types` and `pnpm front:graphql:types`; verify `backend/src/@api/graphql.ts` and `frontend/src/app/aurora.types.ts` no longer declare the eight fields, and that `frontend/.../tools/tools.routes.ts` has no `table-view` route nor `tableViewListResolver` import
-- [ ] 2.6 Verify 1.1 now PASSES with the e2e command of 1.1, and that `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json` and `pnpm --filter aurora-front exec ng build` succeed
+- [x] 2.6 Verify 1.1 now PASSES with the e2e command of 1.1, and that `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json` and `pnpm --filter aurora-front exec ng build` succeed
 
 ## 3. Permissions: seed and data migration
 
-- [ ] 3.1 Remove `tools.tableView.get`, `create`, `update`, `upsert` and `delete` from `/* #region tools.tableView */` in `backend/src/@app/tools/tools.seed.ts`, keeping `tools.tableView.share`; verify the existing e2e `'seeds the tools.tableView.share permission at boot (task 4.4)'` still passes
-- [ ] 3.2 Create `backend/src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` with the SQL of design.md D4 (delete by name, pivot rows first, `-- @down` a no-op `SELECT 1;`, no delimiter text inside comments); verify 1.2 now PASSES
+- [x] 3.1 Remove `tools.tableView.get`, `create`, `update`, `upsert` and `delete` from `/* #region tools.tableView */` in `backend/src/@app/tools/tools.seed.ts`, keeping `tools.tableView.share`; verify the existing e2e `'seeds the tools.tableView.share permission at boot (task 4.4)'` still passes
+- [x] 3.2 Create `backend/src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` with the SQL of design.md D4 (delete by name, pivot rows first, `-- @down` a no-op `SELECT 1;`, no delimiter text inside comments); verify 1.2 now PASSES
 - [x] 3.3 Add `src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql` to `backend.paths` of `blueprint/packages/tools.yaml`; verify `pnpm cli:test` (manifest validation) passes
 
 ## 4. Documentation
