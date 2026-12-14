@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-13T22:59:52Z'
+updated_date: '2026-12-14T08:45:57Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -79,6 +79,8 @@ Criterio #1 pendiente: la ida y vuelta CIMD está probada en e2e con un document
 Verificación 8.5 (2026-12-12): 962 unitarios backend, 111 e2e (o-auth, mcp, authentication), 5424 cli:test, 45 login-form, 532 test:packager, br:validate 0 avisos, processes:validate OK, tsc OK. hr:lint-barrels falla solo en 38 componentes de lista generados que la rama no toca (HR-BARRELS-005, previo). judgment-day APPROVED (2 rondas + re-juicio de la corrección de `resource`), /code-review high: 1 hallazgo importante corregido (CIMD exige `resource`), 1 cita @rule añadida, resto INFO.
 
 Criterio #1 (2026-12-13): conexión real desde claude.ai. Backend del worktree tras un túnel cloudflared (`MCP_RESOURCE_URL=https://<túnel>.trycloudflare.com/mcp`, `OAUTH_CIMD_ALLOWED_HOSTS=claude.ai`). Primer intento: 400 y log `Rejected unregistered CIMD client_id "https://claude.ai/oauth/mcp-oauth-client-metadata"` (flujo previsto en design D5). Documento CIMD de Claude: `redirect_uris = ["https://claude.ai/api/mcp/auth_callback"]`, `token_endpoint_auth_method = none`. Alta manual de aplicación (NONE) + cliente AUTHORIZATION_CODE + pivote; segundo intento: inicio de sesión en el frontend local, token emitido con `audience = <túnel>/mcp` (fila en o_auth_access_token) y Claude ejecutó describe_resource y query_resource sobre fixture/stateful-item (0 filas, tabla vacía en local). Sin client_id ni secret manuales en el conector. URL CIMD real de Claude: `https://claude.ai/oauth/mcp-oauth-client-metadata`.
+
+Permiso `mcp.access` (2026-12-14, aprobado por el responsable): el guard del MCP exige `mcp.access` tras la audiencia; sin él responde 403 sin `WWW-Authenticate` (un 401 haría que el cliente MCP repitiera el OAuth en bucle). Declarado con `BoundedContextDeclaration` en `backend/src/@app/mcp/mcp.seed.ts` (precedente `storage-account`), `roleIds: []`; el rol Administrador del arranque lo recibe como todos los permisos. Spec mcp-server (requisito nuevo), design D12, proposal (regla nueva), tasks grupo 9. Tests: guard spec (rojo 3 fallos → verde), e2e mcp-server 16/16 (cuenta sin permiso = 403 en initialize y tools/call), client-id-metadata-document 11/11, test:packager 532/532, tsc OK, `openspec validate --strict` OK. /security-review: sin vulnerabilidades. judgment-day (2 jueces): 1 hallazgo de documentación (el rol Administrador lo recibe) verificado y corregido en D12, mcp.seed.ts y README; APPROVED.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
