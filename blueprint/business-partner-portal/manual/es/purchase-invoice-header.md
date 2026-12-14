@@ -125,14 +125,18 @@ Si el archivo no se puede previsualizar, el panel dice «Este archivo no se pued
 
 La sección **Traza** cuenta todo lo que le ha ocurrido a la factura, de lo más reciente a lo más antiguo. Si aún no ha pasado nada, aparece «Todavía no ha ocurrido nada con esta factura.».
 
-Cada entrada empieza con la fecha y hora y con quién la causó: el nombre y el usuario de la persona, **Sistema** cuando no actuó nadie, o **Usuario** cuando la cuenta de la persona ya no existe. Hay dos tipos de entrada:
+Cada entrada empieza con la fecha y hora y con quién la causó: el nombre y el usuario de la persona, **Sistema** cuando no actuó nadie, o **Usuario** cuando la cuenta de la persona ya no existe. Hay tres tipos de entrada:
 
 - **Cambios de estado.** Muestran el estado de origen, una flecha y el de destino, con el texto **Automático** si lo hizo la aplicación o **Manual** si lo hizo una persona. La primera entrada de una factura muestra **Alta** en lugar del estado de origen.
-- **Hechos.** Muestran el nombre del hecho y, según el caso, la regla que lo provocó, su resultado (**Correcta**, **Fallida** o **Excluida**), sus parámetros y el mensaje de error si lo hubo.
+- **Decisiones de las reglas.** Cada vez que se evalúan las reglas sobre la factura, una entrada cuenta qué decidieron. Su título dice qué reglas se evaluaron (**Reglas de la factura** o **Reglas de identificación del proveedor**). Debajo aparece cada acción que ejecutaron las reglas: la regla, la acción, su resultado (**Correcta**, **Fallida** o **Excluida**), sus parámetros y el mensaje de error si lo hubo. Si ninguna regla se cumplió, la entrada dice «Ninguna regla se ha cumplido.» y no lista ninguna acción.
+- **Hechos.** Muestran el nombre del hecho.
+
+Si el resultado de una acción es **Excluida**, la acción no se ejecutó porque otra acción de la misma evaluación la excluye: una aprobación no se ejecuta si en la misma evaluación hay una retención o una revisión. Si la retención falla, la factura sigue pendiente y la entrada muestra la retención como **Fallida** y la aprobación como **Excluida**.
+
+Cada decisión de las reglas tiene un enlace **Por qué**, cerrado al principio. Púlsalo, o llega a él con el teclado y pulsa Intro, para ver todas las reglas que se evaluaron, se cumplieran o no. De cada regla verás sus condiciones: el campo, la comparación, el valor con el que se comparó, el valor que tenía la factura (o «no se pudo leer» si no se pudo obtener) y el resultado de la condición (**Cumplida**, **No cumplida** o **Error**, con su mensaje). La decisión queda tal como estaba cuando se evaluaron las reglas: si las reglas o la factura cambian después, las entradas pasadas no cambian.
 
 | Hecho | Qué indica |
 | --- | --- |
-| Acción de regla | Una regla configurada ejecutó una acción sobre la factura. Si el resultado es **Excluida**, la acción no se ejecutó porque otra acción de la misma evaluación la excluye: una aprobación no se ejecuta si en la misma evaluación hay una retención o una revisión. Si la retención falla, la factura sigue pendiente y la traza muestra la retención como **Fallida** y la aprobación como **Excluida**. |
 | Error de un manejador de extracción | Algo falló al terminar de leer la factura. La factura queda en revisión. |
 | Datos del proveedor copiados / Datos de la sociedad copiados | Al asignar el proveedor o la sociedad se copiaron sus datos fiscales a la factura. |
 | CIF de proveedor no coincide / CIF de cliente sin sociedad | Los NIF leídos no concuerdan con los datos maestros (véase [Comprobar los NIF](/manual/business-partner-portal.purchase-invoice-header#business-partner-portal.purchase-invoice-header.comprobar-los-nif)). |

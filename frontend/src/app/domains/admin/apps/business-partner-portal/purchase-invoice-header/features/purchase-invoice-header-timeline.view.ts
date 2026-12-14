@@ -42,29 +42,80 @@ export interface StateTimelineEntry extends TimelineEntryBase {
   toState: TimelineState;
 }
 
-/** An event of the invoice trace. Today only `RULE_ACTION`, whose detail the recorder writes. */
+/** An event of the invoice trace: the event type says what happened, the entry carries nothing more. */
 export interface TraceTimelineEntry extends TimelineEntryBase {
   kind: 'trace';
   eventType: string;
-  ruleName: string | null;
-  actionTypeCode: string | null;
-  status: string | null;
+}
+
+/** One action a rule took in a decision, as the rules engine recorded it. */
+export interface DecisionAction {
+  ruleName: string;
+  actionTypeCode: string;
+  status: string;
   parameters: TimelineParameter[];
   errorMessage: string | null;
 }
 
-export type PurchaseInvoiceTimelineEntry = StateTimelineEntry | TraceTimelineEntry;
-
-/** Narrowing of the `detail` JSON scalar, whose shape the event type fixes. */
-interface RuleActionDetail {
-  ruleName?: string;
-  actionTypeCode?: string;
-  status?: string;
-  parameters?: Record<string, unknown>;
-  error?: { message?: string } | null;
+/** One condition of a rule: what was compared, against which fact, and how it came out. */
+export interface DecisionCondition {
+  fieldCode: string;
+  operatorCode: string;
+  /** The value, or the values joined by a comma for a list operator. */
+  operand: string;
+  /** The fact as text, null when the field could not be resolved (it is absent from `facts`). */
+  fact: string | null;
+  hasFact: boolean;
+  outcome: string;
+  errorMessage: string | null;
 }
 
-type InvoiceSources = Pick<BusinessPartnerPortalPurchaseInvoiceHeader, 'stateHistories' | 'traces'>;
+/** Why a rule did or did not match: every evaluated rule, matched or not. */
+export interface DecisionReason {
+  ruleName: string;
+  isMatched: boolean;
+  conditions: DecisionCondition[];
+}
+
+/** What the rules engine decided on one evaluation, and why. */
+export interface DecisionTimelineEntry extends TimelineEntryBase {
+  kind: 'decision';
+  /** The entity type of the decision table that decided; null when the relation was not loaded. */
+  entityType: string | null;
+  /** The actions of the matched rules, in order. */
+  actions: DecisionAction[];
+  reasons: DecisionReason[];
+  /** True when no evaluated rule matched, so there are no actions. */
+  isNoRuleMatched: boolean;
+}
+
+export type PurchaseInvoiceTimelineEntry =
+  StateTimelineEntry | TraceTimelineEntry | DecisionTimelineEntry;
+
+/** Narrowing of the `rules` JSON of a decision, which the rules engine writes. */
+interface DecisionRuleJson {
+  ruleName?: string;
+  isMatched?: boolean;
+  conditions?: {
+    fieldCode: string;
+    operatorCode: string;
+    value?: string | null;
+    values?: string[] | null;
+    outcome: string;
+    error?: { message?: string } | null;
+  }[];
+  actions?: {
+    actionTypeCode: string;
+    status: string;
+    parameters?: Record<string, unknown>;
+    error?: { message?: string } | null;
+  }[];
+}
+
+type InvoiceSources = Pick<
+  BusinessPartnerPortalPurchaseInvoiceHeader,
+  'stateHistories' | 'traces' | 'decisions'
+>;
 
 const toState = (
   state:
@@ -92,6 +143,43 @@ const authorOf = (
 const parameterValue = (value: unknown): string =>
   typeof value === 'string' ? value : JSON.stringify(value);
 
+const projectActions = (rules: DecisionRuleJson[]): DecisionAction[] =>
+  rules
+    .filter((rule) => rule.isMatched)
+    .flatMap((rule) =>
+      (rule.actions ?? []).map((action) => ({
+        ruleName: rule.ruleName ?? '',
+        actionTypeCode: action.actionTypeCode,
+        status: action.status,
+        parameters: Object.entries(action.parameters ?? {}).map(([key, value]) => ({
+          key,
+          value: parameterValue(value),
+        })),
+        errorMessage: action.error?.message ?? null,
+      })),
+    );
+
+const projectReasons = (
+  rules: DecisionRuleJson[],
+  facts: Record<string, unknown>,
+): DecisionReason[] =>
+  rules.map((rule) => ({
+    ruleName: rule.ruleName ?? '',
+    isMatched: !!rule.isMatched,
+    conditions: (rule.conditions ?? []).map((condition) => {
+      const hasFact = Object.hasOwn(facts, condition.fieldCode);
+      return {
+        fieldCode: condition.fieldCode,
+        operatorCode: condition.operatorCode,
+        operand: condition.values ? condition.values.join(', ') : (condition.value ?? ''),
+        fact: hasFact ? parameterValue(facts[condition.fieldCode]) : null,
+        hasFact,
+        outcome: condition.outcome,
+        errorMessage: condition.error?.message ?? null,
+      };
+    }),
+  }));
+
 const instantOf = (at: string): number => {
   const time = new Date(at).getTime();
   return Number.isNaN(time) ? 0 : time;
@@ -99,9 +187,9 @@ const instantOf = (at: string): number => {
 
 /**
  * Everything that happened to an invoice as ONE list, newest first: the state moves the
- * automation state machine recorded and the events of the invoice trace. Reads the already
- * loaded invoice, no fetching. Rows sharing an instant (the actions of one rules-engine run)
- * keep their write order through `rowId`.
+ * automation state machine recorded, the events of the invoice trace and the decisions of the
+ * rules engine. Reads the already loaded invoice, no fetching. Rows sharing an instant keep their
+ * write order through `rowId`.
  */
 export function buildPurchaseInvoiceTimeline(
   invoice: InvoiceSources | null | undefined,
@@ -127,7 +215,6 @@ export function buildPurchaseInvoiceTimeline(
 
   for (const trace of invoice?.traces ?? []) {
     if (!trace) continue;
-    const detail = (trace.detail ?? {}) as RuleActionDetail;
     ordered.push({
       rowId: trace.rowId ?? 0,
       entry: {
@@ -137,14 +224,26 @@ export function buildPurchaseInvoiceTimeline(
         isSystem: !trace.accountId,
         author: authorOf(trace.accountId, trace.account),
         eventType: trace.eventType,
-        ruleName: detail.ruleName ?? null,
-        actionTypeCode: detail.actionTypeCode ?? null,
-        status: detail.status ?? null,
-        parameters: Object.entries(detail.parameters ?? {}).map(([key, value]) => ({
-          key,
-          value: parameterValue(value),
-        })),
-        errorMessage: detail.error?.message ?? null,
+      },
+    });
+  }
+
+  for (const decision of invoice?.decisions ?? []) {
+    if (!decision) continue;
+    const rules = (decision.rules ?? []) as DecisionRuleJson[];
+    const actions = projectActions(rules);
+    ordered.push({
+      rowId: decision.rowId ?? 0,
+      entry: {
+        kind: 'decision',
+        id: decision.id,
+        at: decision.createdAt ?? '',
+        isSystem: !decision.accountId,
+        author: authorOf(decision.accountId, decision.account),
+        entityType: decision.entity?.entityType ?? null,
+        actions,
+        reasons: projectReasons(rules, (decision.facts ?? {}) as Record<string, unknown>),
+        isNoRuleMatched: !rules.some((rule) => rule.isMatched),
       },
     });
   }

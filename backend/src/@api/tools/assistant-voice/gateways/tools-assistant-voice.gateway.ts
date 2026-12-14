@@ -18,7 +18,10 @@ import {
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { authenticatedAccountToRequestIdentity } from '@aurora/modules/authentication/infrastructure/guards/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import {
+  AccessTokenLivenessService,
+  AudienceConfinementService,
+} from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { Arr, RequestContext } from '@aurorajs.dev/core-back';
 import { Inject, Logger } from '@nestjs/common';
 import {
@@ -151,6 +154,7 @@ export class ToolsAssistantVoiceGateway
     @Inject(HUB_SESSION_MANAGER)
     private readonly hubSessionManager: IHubSessionManager,
     private readonly accessTokenLiveness: AccessTokenLivenessService,
+    private readonly audienceConfinement: AudienceConfinementService,
     private readonly keyValueConfig: ToolsKeyValueConfigService,
     private readonly voiceService: ToolsAssistantVoiceService,
   ) {}
@@ -170,6 +174,8 @@ export class ToolsAssistantVoiceGateway
       }
 
       try {
+        // No request path and no internal secret: a handshake never qualifies for the exceptions.
+        this.audienceConfinement.assertAllowed({ audience: verified.audience });
         const account = await this.accessTokenLiveness.assertLive(verified.jti, verified.accountId);
         if (!Arr.intersects([ASK_PERMISSION], account.dPermissions.all)) {
           this.logger.warn(`[${socket.id}] rejected: account lacks ${ASK_PERMISSION}`);

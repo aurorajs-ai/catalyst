@@ -21,8 +21,8 @@ const errorMessage = (error: unknown): string =>
  * Call it AFTER the evaluation's transaction commits: a mail cannot be rolled back. It keeps no
  * record of earlier sends, because the PRD wants every re-evaluation to forward again. A failure
  * is logged and traced as `PDF_FORWARD_FAILED`, never thrown, so a mail problem cannot undo an
- * evaluation that already committed. The trace row is the only place that corrects the `RULE_ACTION`
- * row of the action, which was written as succeeded before the send happened.
+ * evaluation that already committed. The trace row is the only place that corrects the engine's
+ * decision of the evaluation, which recorded the action as succeeded before the send happened.
  */
 @Injectable()
 export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {

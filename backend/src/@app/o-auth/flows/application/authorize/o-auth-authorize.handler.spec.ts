@@ -1,12 +1,13 @@
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
-import { InvalidRequestError } from '../../domain/errors/index.js';
+import { InvalidRequestError, OAuthCimdDocumentRefusedError } from '../../domain/errors/index.js';
 import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types.js';
+import { OAUTH_CIMD_DOCUMENT_FETCHER } from '../../domain/ports/index.js';
 import { OAuthAuthorizeHandler } from './o-auth-authorize.handler.js';
 
 // NOTE: the real oAuthResolveApplicationClientWithoutSecret throws InvalidRequestError (400) —
@@ -44,10 +45,15 @@ describe('OAuthAuthorizeHandler', () => {
   let handler: OAuthAuthorizeHandler;
   let createAuthCodeService: { main: Mock };
   let findApplicationService: { main: Mock };
+  let cimdFetcher: { fetch: Mock };
+  let cimdMaxAge: string | undefined;
+  // Undefined = the deployment declares no MCP resource.
+  let mcpResourceUrl: string | undefined;
 
   const buildModule = async (): Promise<void> => {
     createAuthCodeService = { main: vi.fn().mockResolvedValue(undefined) };
     findApplicationService = { main: vi.fn() };
+    cimdFetcher = { fetch: vi.fn() };
 
     // Default: client resolves and redirect matches.
     mockResolveClientWithoutSecret.mockResolvedValue(STUB_CLIENT);
@@ -57,6 +63,7 @@ describe('OAuthAuthorizeHandler', () => {
         OAuthAuthorizeHandler,
         { provide: OAuthCreateAuthorizationCodeService, useValue: createAuthCodeService },
         { provide: OAuthFindApplicationService, useValue: findApplicationService },
+        { provide: OAUTH_CIMD_DOCUMENT_FETCHER, useValue: cimdFetcher },
         {
           provide: ConfigService,
           useValue: {
@@ -64,6 +71,8 @@ describe('OAuthAuthorizeHandler', () => {
               const map: Record<string, unknown> = {
                 OAUTH_SIGN_IN_FRONTEND_URL: 'http://localhost:4200',
                 OAUTH_AUTHORIZATION_CODE_TTL: '60',
+                MCP_RESOURCE_URL: mcpResourceUrl,
+                OAUTH_CIMD_MAX_AUTH_AGE_SECONDS: cimdMaxAge,
               };
               return map[key] ?? defaultValue;
             }),
@@ -77,6 +86,8 @@ describe('OAuthAuthorizeHandler', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mcpResourceUrl = undefined;
+    cimdMaxAge = undefined;
     await buildModule();
   });
 
@@ -265,6 +276,55 @@ describe('OAuthAuthorizeHandler', () => {
     });
   });
 
+  describe('resource indicator (RFC 8707)', () => {
+    const MCP_URL = 'https://erp.example/mcp';
+
+    it('stores the resource on the code when it equals MCP_RESOURCE_URL', async () => {
+      mcpResourceUrl = MCP_URL;
+
+      const result = await handler.main({ ...BASE_INPUT, resource: MCP_URL });
+
+      expect(result.kind).toBe('code');
+      expect(createAuthCodeService.main.mock.calls[0][0].resource).toBe(MCP_URL);
+    });
+
+    it('stores a null resource when the request carries none', async () => {
+      mcpResourceUrl = MCP_URL;
+
+      await handler.main(BASE_INPUT);
+
+      expect(createAuthCodeService.main.mock.calls[0][0].resource).toBeNull();
+    });
+
+    it('rejects a foreign resource with invalid_target and issues no code', async () => {
+      mcpResourceUrl = MCP_URL;
+
+      await expect(
+        handler.main({ ...BASE_INPUT, resource: 'https://other.example/api' }),
+      ).rejects.toMatchObject({
+        status: 400,
+        response: expect.objectContaining({ error: 'invalid_target' }),
+      });
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('rejects a foreign resource even when there is no session (no sign-in redirect)', async () => {
+      mcpResourceUrl = MCP_URL;
+
+      await expect(
+        handler.main({ ...BASE_INPUT, accountId: null, resource: 'https://other.example/api' }),
+      ).rejects.toMatchObject({ response: expect.objectContaining({ error: 'invalid_target' }) });
+    });
+
+    it('rejects any resource when MCP_RESOURCE_URL is undeclared', async () => {
+      await expect(handler.main({ ...BASE_INPUT, resource: MCP_URL })).rejects.toMatchObject({
+        status: 400,
+        response: expect.objectContaining({ error: 'invalid_target' }),
+      });
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+  });
+
   describe('state validation', () => {
     it('throws BadRequestException when state is empty', async () => {
       await expect(handler.main({ ...BASE_INPUT, state: '' })).rejects.toBeInstanceOf(
@@ -307,6 +367,7 @@ describe('OAuthAuthorizeHandler', () => {
           OAuthAuthorizeHandler,
           { provide: OAuthCreateAuthorizationCodeService, useValue: createAuthCodeService },
           { provide: OAuthFindApplicationService, useValue: findApplicationService },
+          { provide: OAUTH_CIMD_DOCUMENT_FETCHER, useValue: cimdFetcher },
           {
             provide: ConfigService,
             useValue: {
@@ -391,6 +452,222 @@ describe('OAuthAuthorizeHandler', () => {
       expect(parsed.searchParams.get('code')).toBeTruthy();
       expect(parsed.searchParams.get('state')).toBe('xyz-state-opaque');
       expect(parsed.searchParams.get('app')).toBe('test');
+    });
+  });
+
+  describe('CIMD client (https client_id)', () => {
+    const CIMD_URL = 'https://client.example/metadata.json';
+    const CIMD_REDIRECT = 'https://client.example/callback';
+    const MCP_URL = 'https://erp.example/mcp';
+    const CIMD_INPUT: OAuthAuthorizeInput = {
+      ...BASE_INPUT,
+      clientId: CIMD_URL,
+      redirectUri: CIMD_REDIRECT,
+      resource: MCP_URL,
+      sessionCreatedAt: new Date(),
+    };
+
+    beforeEach(() => {
+      // A CIMD client must present the MCP resource, so the deployment must declare it.
+      mcpResourceUrl = MCP_URL;
+      findApplicationService.main.mockResolvedValue({
+        code: CIMD_URL,
+        tokenEndpointAuthMethod: 'NONE',
+      });
+      mockResolveClientWithoutSecret.mockResolvedValue({
+        id: 'cimd-client',
+        redirect: CIMD_REDIRECT,
+      });
+      cimdFetcher.fetch.mockResolvedValue({ client_id: CIMD_URL, redirect_uris: [CIMD_REDIRECT] });
+    });
+
+    describe('resource indicator', () => {
+      it.each([
+        ['absent', undefined],
+        ['empty', ''],
+      ])(
+        'rejects a CIMD client whose resource is %s with invalid_target',
+        async (_label, resource) => {
+          await expect(handler.main({ ...CIMD_INPUT, resource })).rejects.toMatchObject({
+            status: 400,
+            response: expect.objectContaining({ error: 'invalid_target' }),
+          });
+          expect(createAuthCodeService.main).not.toHaveBeenCalled();
+          expect(cimdFetcher.fetch).not.toHaveBeenCalled();
+        },
+      );
+
+      it('rejects a CIMD client without resource even when there is no session (no sign-in redirect)', async () => {
+        await expect(
+          handler.main({
+            ...CIMD_INPUT,
+            accountId: null,
+            sessionCreatedAt: null,
+            resource: undefined,
+          }),
+        ).rejects.toMatchObject({ response: expect.objectContaining({ error: 'invalid_target' }) });
+      });
+
+      it('stores the resource of a CIMD client that presents the MCP resource', async () => {
+        const result = await handler.main({ ...CIMD_INPUT, resource: MCP_URL });
+
+        expect(result.kind).toBe('code');
+        expect(createAuthCodeService.main.mock.calls[0][0].resource).toBe(MCP_URL);
+      });
+    });
+
+    it('issues a code for a registered client whose document checks out and session is fresh', async () => {
+      const result = await handler.main(CIMD_INPUT);
+
+      expect(result.kind).toBe('code');
+      expect(cimdFetcher.fetch).toHaveBeenCalledWith(CIMD_URL);
+      expect(createAuthCodeService.main.mock.calls[0][0].clientId).toBe('cimd-client');
+    });
+
+    it.each([
+      ['an http URL', 'http://client.example/metadata.json'],
+      ['an https URL without path', 'https://client.example'],
+      ['a plain code', 'aurora-app'],
+    ])('does not treat %s as CIMD', async (_label, clientId) => {
+      mockResolveClientWithoutSecret.mockResolvedValue(STUB_CLIENT);
+      findApplicationService.main.mockClear();
+
+      await handler.main({ ...BASE_INPUT, clientId, sessionCreatedAt: null });
+
+      expect(cimdFetcher.fetch).not.toHaveBeenCalled();
+      expect(findApplicationService.main).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unregistered URL with 400, logs the client_id and never fetches', async () => {
+      findApplicationService.main.mockResolvedValue(null);
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(cimdFetcher.fetch).not.toHaveBeenCalled();
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(CIMD_URL));
+    });
+
+    it('rejects a registered URL that declares a secret method', async () => {
+      findApplicationService.main.mockResolvedValue({
+        code: CIMD_URL,
+        tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC',
+      });
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+      expect(cimdFetcher.fetch).not.toHaveBeenCalled();
+    });
+
+    it('rejects with 400 when the document cannot be obtained', async () => {
+      cimdFetcher.fetch.mockRejectedValue(new OAuthCimdDocumentRefusedError('host not allowed'));
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('lets an unexpected fetcher failure propagate (not a 400)', async () => {
+      cimdFetcher.fetch.mockRejectedValue(new Error('boom'));
+
+      await expect(handler.main(CIMD_INPUT)).rejects.not.toBeInstanceOf(BadRequestException);
+    });
+
+    it('rejects a document whose client_id differs from the URL', async () => {
+      cimdFetcher.fetch.mockResolvedValue({
+        client_id: 'https://client.example/other.json',
+        redirect_uris: [CIMD_REDIRECT],
+      });
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['missing', {}],
+      ['not an array', { redirect_uris: CIMD_REDIRECT }],
+      ['without the presented one', { redirect_uris: ['https://client.example/other'] }],
+    ])('rejects a document whose redirect_uris is %s', async (_label, extra) => {
+      cimdFetcher.fetch.mockResolvedValue({ client_id: CIMD_URL, ...extra });
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+      expect(createAuthCodeService.main).not.toHaveBeenCalled();
+    });
+
+    it('still requires the registered OAuthClient.redirect to match', async () => {
+      mockResolveClientWithoutSecret.mockResolvedValue({
+        id: 'cimd-client',
+        redirect: 'https://client.example/registered',
+      });
+
+      await expect(handler.main(CIMD_INPUT)).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('runs the document checks before the session check (no sign-in redirect on a bad document)', async () => {
+      cimdFetcher.fetch.mockResolvedValue({ client_id: CIMD_URL, redirect_uris: [] });
+
+      await expect(
+        handler.main({ ...CIMD_INPUT, accountId: null, sessionCreatedAt: null }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    describe('fresh session', () => {
+      const secondsAgo = (seconds: number) => new Date(Date.now() - seconds * 1000);
+
+      it('redirects to sign-in when the live session is older than the window', async () => {
+        const result = await handler.main({ ...CIMD_INPUT, sessionCreatedAt: secondsAgo(7200) });
+
+        expect(result.kind).toBe('redirect');
+        expect(createAuthCodeService.main).not.toHaveBeenCalled();
+      });
+
+      it('redirects to sign-in when the session creation time is unknown', async () => {
+        const result = await handler.main({ ...CIMD_INPUT, sessionCreatedAt: null });
+
+        expect(result.kind).toBe('redirect');
+      });
+
+      it('issues a code for a session inside the default 60 s window', async () => {
+        const result = await handler.main({ ...CIMD_INPUT, sessionCreatedAt: secondsAgo(30) });
+
+        expect(result.kind).toBe('code');
+      });
+
+      it('honours OAUTH_CIMD_MAX_AUTH_AGE_SECONDS', async () => {
+        cimdMaxAge = '10';
+        await buildModule();
+        findApplicationService.main.mockResolvedValue({ tokenEndpointAuthMethod: 'NONE' });
+        mockResolveClientWithoutSecret.mockResolvedValue({ id: 'c', redirect: CIMD_REDIRECT });
+        cimdFetcher.fetch.mockResolvedValue({
+          client_id: CIMD_URL,
+          redirect_uris: [CIMD_REDIRECT],
+        });
+
+        const result = await handler.main({ ...CIMD_INPUT, sessionCreatedAt: secondsAgo(30) });
+
+        expect(result.kind).toBe('redirect');
+      });
+
+      it('falls back to 60 s when the variable is not numeric', async () => {
+        cimdMaxAge = 'abc';
+        await buildModule();
+        findApplicationService.main.mockResolvedValue({ tokenEndpointAuthMethod: 'NONE' });
+        mockResolveClientWithoutSecret.mockResolvedValue({ id: 'c', redirect: CIMD_REDIRECT });
+        cimdFetcher.fetch.mockResolvedValue({
+          client_id: CIMD_URL,
+          redirect_uris: [CIMD_REDIRECT],
+        });
+
+        const result = await handler.main({ ...CIMD_INPUT, sessionCreatedAt: secondsAgo(30) });
+
+        expect(result.kind).toBe('code');
+      });
+
+      it('leaves a non-CIMD client untouched: a two-hour-old session still issues a code', async () => {
+        mockResolveClientWithoutSecret.mockResolvedValue(STUB_CLIENT);
+        const result = await handler.main({ ...BASE_INPUT, sessionCreatedAt: secondsAgo(7200) });
+
+        expect(result.kind).toBe('code');
+      });
     });
   });
 });

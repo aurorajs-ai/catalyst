@@ -53,23 +53,36 @@ and references from its own `parameters`; the engine offers no destination resol
 - **THEN** an evaluation that collects `APPROVE` together with a `HOLD` or a `REVIEW` reports the
   `APPROVE` as `excluded` and does not run it
 
-### Requirement: The consumer calls the evaluation and logs the result
+### Requirement: The consumer calls the evaluation with the account that caused it
 
-The consumer SHALL call `evaluate` with its `entityType`, the item and its repository options at
-the moments its own process decides (for example after extraction or after a manual correction),
-passing its transaction when it has one. The consumer SHALL log the returned result if it needs a
-trace (PRD F14); the engine keeps none. An action handler SHALL signal success by returning and
-failure by throwing, and MAY return an output object the result carries back to the consumer.
+The consumer SHALL call `evaluate` with its `entityType`, the item, its repository options and the
+account that caused the evaluation (none when the system acted), at the moments its own process
+decides (for example after extraction or after a manual correction), passing its transaction when it
+has one. The consumer SHALL NOT write its own record of the evaluation: the engine records every
+decision (PRD F14), and the consumer reads it by entity and item through the engine's read API or a
+navigation by item id. An action handler SHALL signal success by returning and failure by throwing,
+and MAY return an output object the result carries back to the consumer.
 
 #### Scenario: Evaluation inside the consumer's transaction
 
 - **WHEN** the consumer evaluates an item inside its transaction and that transaction rolls back
-- **THEN** none of the actions' writes persist
+- **THEN** none of the actions' writes persist, and neither does the decision
 
 #### Scenario: Failure is visible to the consumer
 
 - **WHEN** an action handler throws
-- **THEN** the consumer receives that action as failed with the thrown message in the result
+- **THEN** the consumer receives that action as failed with the thrown message in the result, and the
+  decision records it as failed
+
+#### Scenario: The account reaches the decision
+
+- **WHEN** the consumer evaluates on behalf of account A
+- **THEN** the decision of that evaluation stores A
+
+#### Scenario: The consumer keeps no copy
+
+- **WHEN** a consumer needs to show what an evaluation did
+- **THEN** it reads the engine's decisions of its item, not a record of its own
 
 ### Requirement: Fixture proof
 
@@ -84,7 +97,8 @@ of fake partners) — each returning its parameters as output; an action that al
 and reboot, metadata sync, the options query, every operator, priority order, a later rule NOT
 matching on the effect of an earlier rule of the same evaluation and matching on it in the next
 evaluation, an earlier rule not re-evaluated, a failing action between two succeeding ones, an
-unregistered code, re-evaluation and moving to a state, with the rules authored as decision tables.
+unregistered code, re-evaluation, moving to a state and the decision each evaluation records (its
+facts, its rules and its content hash), with the rules authored as decision tables.
 
 #### Scenario: End-to-end evaluation
 
@@ -101,3 +115,10 @@ unregistered code, re-evaluation and moving to a state, with the rules authored 
   a later row with the condition `STATE EQUALS "READY"`
 - **THEN** the first evaluation moves the item and reports the later row as not matched
 - **AND** a second evaluation of the same item matches the later row
+
+#### Scenario: End-to-end decision record
+
+- **WHEN** the fixture item of "End-to-end evaluation" has been evaluated
+- **THEN** one decision of `FixtureStatefulItem` and that item is readable through the API, with
+  `facts.CODE` equal to `A-1`, the row's rule as matched with `FORWARD` succeeded and `FAIL` failed,
+  and a 64-character content hash

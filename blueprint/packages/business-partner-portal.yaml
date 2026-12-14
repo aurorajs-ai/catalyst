@@ -61,6 +61,7 @@ backend:
       state: { one: automationStateMachineState, from: stateId, to: id }
       erpStatus: { one: automationStateMachineState, from: erpStatusId, to: id }
       stateHistories: { many: automationStateMachineHistory, from: id, to: itemId }
+      decisions: { many: automationRulesEngineDecision, from: id, to: itemId }
     businessPartnerPortalPurchaseInvoicePositionTax:
       tax: { one: fiscalTax, from: taxId, to: id }
     businessPartnerPortalPurchaseInvoiceTaxBreakdown:

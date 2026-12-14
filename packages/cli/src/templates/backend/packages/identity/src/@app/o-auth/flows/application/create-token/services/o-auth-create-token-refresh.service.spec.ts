@@ -29,6 +29,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
   InvalidGrantError,
+  InvalidTargetError,
   UnauthorizedClientError,
 } from '../../../domain/errors/index.js';
 import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types.js';
@@ -262,6 +263,81 @@ describe('OAuthCreateTokenRefreshService', () => {
       const accessRow = createAccessToken.main.mock.calls[0][0] as { id: string };
       const refreshRow = createRefreshToken.main.mock.calls[0][0] as { accessTokenId: string };
       expect(refreshRow.accessTokenId).toBe(accessRow.id);
+    });
+  });
+
+  describe('audience carry-over (RFC 8707)', () => {
+    const MCP_URL = 'https://erp.example/mcp';
+
+    const mcpAccessRow = () => ({
+      id: ACCESS_TOKEN_ID,
+      clientId: CLIENT_ID,
+      accountId: ACCOUNT_ID,
+      audience: MCP_URL,
+    });
+
+    it('signs the new access token for the audience of the rotated row and records it', async () => {
+      accessTokenRepo.findById.mockResolvedValue(mcpAccessRow());
+
+      await handler.main(buildInput({ resource: MCP_URL }));
+
+      const newRow = createAccessToken.main.mock.calls[0][0] as { id: string };
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith({
+        sub: ACCOUNT_ID,
+        jti: newRow.id,
+        clientId: APPLICATION_CODE,
+        audience: MCP_URL,
+      });
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: MCP_URL }),
+      );
+    });
+
+    it('carries the audience over when the request names no resource', async () => {
+      accessTokenRepo.findById.mockResolvedValue(mcpAccessRow());
+
+      await handler.main(buildInput());
+
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: MCP_URL }),
+      );
+    });
+
+    it('refuses a different resource with invalid_target before rotating or revoking anything', async () => {
+      accessTokenRepo.findById.mockResolvedValue(mcpAccessRow());
+
+      await expect(
+        handler.main(buildInput({ resource: 'https://other.example/api' })),
+      ).rejects.toBeInstanceOf(InvalidTargetError);
+
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expect(refreshTokenRepo.revokeFamily).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+      expectNothingIssued();
+    });
+
+    it('refuses a resource for a pair whose access row has no audience', async () => {
+      accessTokenRepo.findById.mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        clientId: CLIENT_ID,
+        accountId: ACCOUNT_ID,
+        audience: null,
+      });
+
+      await expect(handler.main(buildInput({ resource: MCP_URL }))).rejects.toBeInstanceOf(
+        InvalidTargetError,
+      );
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+    });
+
+    it('keeps aud = client_id and a null audience for a pair with no audience', async () => {
+      await handler.main(buildInput());
+
+      const [signed] = jwtSigner.signAccess.mock.calls[0];
+      expect(signed.audience).toBeUndefined();
+      expect(createAccessToken.main).toHaveBeenCalledWith(
+        expect.objectContaining({ audience: null }),
+      );
     });
   });
 

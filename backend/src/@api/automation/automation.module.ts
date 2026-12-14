@@ -44,6 +44,10 @@ import {
   AutomationRulesEngineConditionApiResolvers,
 } from './rules-engine-condition/index.js';
 import {
+  AutomationRulesEngineDecisionApiControllers,
+  AutomationRulesEngineDecisionApiResolvers,
+} from './rules-engine-decision/index.js';
+import {
   AutomationRulesEngineDefinitionCellApiControllers,
   AutomationRulesEngineDefinitionCellApiResolvers,
 } from './rules-engine-definition-cell/index.js';
@@ -120,6 +124,7 @@ import {
     ...AutomationRulesEngineDefinitionColumnApiControllers,
     ...AutomationRulesEngineDefinitionRowApiControllers,
     ...AutomationRulesEngineDefinitionCellApiControllers,
+    ...AutomationRulesEngineDecisionApiControllers,
   ],
   providers: [
     {
@@ -172,6 +177,7 @@ import {
     ...AutomationRulesEngineDefinitionColumnApiResolvers,
     ...AutomationRulesEngineDefinitionRowApiResolvers,
     ...AutomationRulesEngineDefinitionCellApiResolvers,
+    ...AutomationRulesEngineDecisionApiResolvers,
   ],
   exports: [
     AutomationStateMachineRegistrarAdapter,

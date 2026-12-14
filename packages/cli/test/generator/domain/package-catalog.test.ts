@@ -20,6 +20,7 @@ describe('PACKAGES catalog', () => {
       { halves: ['back', 'front'], packageFolder: 'fiscal' },
       { halves: ['back', 'front'], packageFolder: 'hub' },
       { halves: ['back', 'front'], packageFolder: 'identity' },
+      { halves: ['back'], packageFolder: 'mcp' },
       { halves: ['back', 'front'], packageFolder: 'queue-manager' },
       { halves: ['back', 'front'], packageFolder: 'reporting' },
       { halves: ['back', 'front'], packageFolder: 'sap-integration' },

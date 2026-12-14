@@ -62,9 +62,6 @@ import {
   BusinessPartnerPortalPurchaseInvoiceReviewContextService,
   BusinessPartnerPortalPurchaseInvoiceSupplierIdentificationRulesEngineRegistration,
 } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
-// Records the actions of one rules-engine execution in the invoice trace; the evaluation service
-// calls it in the same transaction as `evaluate()`.
-import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 // Invoice creation and post-commit flow of an extracted document.
 import {
   BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService,
@@ -333,7 +330,6 @@ import {
     BusinessPartnerPortalSupplierLegalEntityConditionService,
     // Effective extraction profile of an invoice (global, legal entity, supplier merged at read time).
     BusinessPartnerPortalExtractionProfileService,
-    BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,

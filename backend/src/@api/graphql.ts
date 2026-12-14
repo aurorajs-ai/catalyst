@@ -134,7 +134,6 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdi
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
-    RULE_ACTION = "RULE_ACTION",
     EXTRACTION_HANDLER_ERROR = "EXTRACTION_HANDLER_ERROR",
     SUPPLIER_DATA_COPIED = "SUPPLIER_DATA_COPIED",
     LEGAL_ENTITY_DATA_COPIED = "LEGAL_ENTITY_DATA_COPIED",
@@ -488,6 +487,39 @@ export interface AutomationUpdateRulesEngineConditionsInput {
     operatorId?: Nullable<string>;
     value?: Nullable<GraphQLString>;
     values?: Nullable<GraphQLString[]>;
+}
+
+export interface AutomationCreateRulesEngineDecisionInput {
+    id: string;
+    entityId: string;
+    itemId: string;
+    accountId?: Nullable<string>;
+    contentHash: GraphQLString;
+    stoppedAtRuleId?: Nullable<string>;
+    facts: JSON;
+    rules: JSON;
+}
+
+export interface AutomationUpdateRulesEngineDecisionByIdInput {
+    id: string;
+    entityId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    contentHash?: Nullable<GraphQLString>;
+    stoppedAtRuleId?: Nullable<string>;
+    facts?: Nullable<JSON>;
+    rules?: Nullable<JSON>;
+}
+
+export interface AutomationUpdateRulesEngineDecisionsInput {
+    id?: Nullable<string>;
+    entityId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    contentHash?: Nullable<GraphQLString>;
+    stoppedAtRuleId?: Nullable<string>;
+    facts?: Nullable<JSON>;
+    rules?: Nullable<JSON>;
 }
 
 export interface AutomationCreateRulesEngineDefinitionCellInput {
@@ -2914,6 +2946,7 @@ export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
@@ -2923,6 +2956,7 @@ export interface OAuthUpdateAccessTokenByIdInput {
     id: string;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
@@ -2932,6 +2966,7 @@ export interface OAuthUpdateAccessTokensInput {
     id?: Nullable<string>;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
@@ -2988,6 +3023,7 @@ export interface OAuthCreateAuthorizationCodeInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
 }
@@ -3001,6 +3037,7 @@ export interface OAuthUpdateAuthorizationCodeByIdInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
@@ -3014,6 +3051,7 @@ export interface OAuthUpdateAuthorizationCodesInput {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     isUsed?: Nullable<GraphQLBoolean>;
 }
@@ -4169,6 +4207,10 @@ export interface IQuery {
     automationFindRulesEngineConditionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
     automationGetRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition>[] | Promise<Nullable<AutomationRulesEngineCondition>[]>;
     automationPaginateRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineDecision(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision> | Promise<Nullable<AutomationRulesEngineDecision>>;
+    automationFindRulesEngineDecisionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision> | Promise<Nullable<AutomationRulesEngineDecision>>;
+    automationGetRulesEngineDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision>[] | Promise<Nullable<AutomationRulesEngineDecision>[]>;
+    automationPaginateRulesEngineDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     automationFindRulesEngineDefinitionCell(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell> | Promise<Nullable<AutomationRulesEngineDefinitionCell>>;
     automationFindRulesEngineDefinitionCellById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell> | Promise<Nullable<AutomationRulesEngineDefinitionCell>>;
     automationGetRulesEngineDefinitionCells(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell>[] | Promise<Nullable<AutomationRulesEngineDefinitionCell>[]>;
@@ -4537,14 +4579,6 @@ export interface IQuery {
     toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsGetProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
     toolsPaginateProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    toolsFindTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
-    toolsFindTableViewById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView> | Promise<Nullable<ToolsTableView>>;
-    toolsGetTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
-    toolsPaginateTableViews(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    toolsCountTableView(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsSumTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsMaxTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
-    toolsMinTableView(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     toolsGetVisibleTableView(tableId: GraphQLString): Nullable<ToolsTableView>[] | Promise<Nullable<ToolsTableView>[]>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
@@ -4929,6 +4963,23 @@ export interface AutomationRulesEngineCondition {
     operator?: Nullable<AutomationRulesEngineOperator>;
     value?: Nullable<GraphQLString>;
     values?: Nullable<GraphQLString[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineDecision {
+    id: string;
+    rowId: GraphQLInt;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
+    itemId: string;
+    accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
+    contentHash: GraphQLString;
+    stoppedAtRuleId?: Nullable<string>;
+    facts: JSON;
+    rules: JSON;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -5475,6 +5526,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     taxBreakdowns?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[]>;
     traces?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[]>;
     stateHistories?: Nullable<Nullable<AutomationStateMachineHistory>[]>;
+    decisions?: Nullable<Nullable<AutomationRulesEngineDecision>[]>;
     supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
     extractedData?: Nullable<JSON>;
     meta?: Nullable<JSON>;
@@ -6284,6 +6336,7 @@ export interface OAuthAccessToken {
     clientId: string;
     client?: Nullable<OAuthClient>;
     accountId?: Nullable<string>;
+    audience?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthRefreshToken>;
@@ -6322,6 +6375,7 @@ export interface OAuthAuthorizationCode {
     scopes?: Nullable<JSON>;
     codeChallenge?: Nullable<GraphQLString>;
     codeChallengeMethod?: Nullable<GraphQLString>;
+    resource?: Nullable<GraphQLString>;
     expiresAt: GraphQLISODateTime;
     isUsed: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;

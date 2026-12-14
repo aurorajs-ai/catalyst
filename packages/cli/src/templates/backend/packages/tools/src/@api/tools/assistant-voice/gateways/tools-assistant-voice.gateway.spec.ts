@@ -6,10 +6,14 @@ import {
   ACCOUNT_LOADER,
   HUB_SESSION_MANAGER,
 } from '@aurora/modules/authentication/domain/ports/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import {
+  AccessTokenLivenessService,
+  AudienceConfinementService,
+} from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { RequestContext } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { HttpException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import {
@@ -27,6 +31,7 @@ const CONVERSATION_ID = '0b9a5f4e-2f3c-4a3f-8d4e-9a1f1c2d3e4f';
 const FORM = { formId: 'billing.invoice', mode: 'new', fields: [] };
 const SCREEN = { screenId: 'billing.invoice' };
 const ASK = 'tools.assistant.ask';
+const MCP_URL = 'https://erp.example/mcp';
 
 describe('ToolsAssistantVoiceGateway', () => {
   let gateway: ToolsAssistantVoiceGateway;
@@ -79,6 +84,11 @@ describe('ToolsAssistantVoiceGateway', () => {
         // The REAL liveness service runs over fakes, so revoked/inactive cases exercise the check
         // the HTTP guard applies, not a mock of it.
         AccessTokenLivenessService,
+        AudienceConfinementService,
+        {
+          provide: ConfigService,
+          useValue: { get: (key: string) => (key === 'MCP_RESOURCE_URL' ? MCP_URL : undefined) },
+        },
         { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
         { provide: ACCESS_TOKEN_STATE_READER, useValue: accessTokenStateReader },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
@@ -185,6 +195,20 @@ describe('ToolsAssistantVoiceGateway', () => {
       expect(accessTokenStateReader.findById).toHaveBeenCalledWith(TOKEN_ID);
       expect(client.data).toMatchObject({ accountId: ACCOUNT_ID, tokenId: TOKEN_ID });
       expect(next).toHaveBeenCalledWith();
+    });
+
+    it('refuses a token issued to the MCP resource: it is not valid for a WebSocket handshake', async () => {
+      hubSessionManager.verifyAccessToken.mockReturnValue({
+        jti: TOKEN_ID,
+        accountId: ACCOUNT_ID,
+        audience: MCP_URL,
+        actorId: null,
+      });
+      const client = buildClient();
+      const next = await handshake(client);
+
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
+      expect(client.data.accountId).toBeUndefined();
     });
 
     it('accepts a live token from the Authorization Bearer header', async () => {

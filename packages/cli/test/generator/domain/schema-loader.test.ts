@@ -2268,6 +2268,55 @@ describe('schema-loader', () => {
     });
   });
 
+  describe('hasMcp flag (module level)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-mcp-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeAndLoad(overrides: Record<string, unknown> = {}): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'blueprint', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.module.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          ...overrides,
+          aggregateProperties: [{ maxLength: 64, name: 'name', nullable: false, type: 'varchar' }],
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    it('reads a module that does not declare the flag as not exposed', () => {
+      expect(writeAndLoad().hasMcp).to.not.equal(true);
+    });
+
+    it('loads a module-level hasMcp true and false', () => {
+      expect(writeAndLoad({ hasMcp: true }).hasMcp).to.equal(true);
+      expect(writeAndLoad({ hasMcp: false }).hasMcp).to.equal(false);
+    });
+
+    it('fails the load naming the module and the flag when hasMcp is not a literal boolean', () => {
+      let message = '';
+      try {
+        writeAndLoad({ hasMcp: 'yes' });
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).to.include('hasMcp');
+      expect(message).to.include('iam/user');
+    });
+  });
+
   describe('hasAssistant flag (module and property)', () => {
     let tempDir: string;
 

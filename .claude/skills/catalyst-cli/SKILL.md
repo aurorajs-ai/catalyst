@@ -124,6 +124,7 @@ If any of these changes happens, the affected module(s) must be regenerated:
 - A relationship added, removed, or its widget type changed.
 - A validation, length, nullability, or default changed.
 - A schema version bump that adds new emit paths.
+- `hasMcp` set, dropped or changed on a module, or a `description` edited on a module declaring it: the field schema carries those descriptions and the MCP module entry, and `project.composition.ts` registers or drops the entry (`projectMcpModules`) only on the regen. See `packages/cli/CLAUDE.md`, "MCP exposure".
 
 The regen is the contract: schema is the source of truth, and the only way for the code to reflect a YAML change is to run the codegen. Editing by hand defeats the model.
 

@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import {
+  ImpersonationAudienceRefusedError,
   ImpersonationChainError,
   ImpersonationPermissionRefreshFailedError,
   ImpersonationSelfError,
@@ -10,7 +11,7 @@ import {
 } from './index.js';
 
 /**
- * Regression for the "toast shows undefined" bug: all seven impersonation refusal classes threw
+ * Regression for the "toast shows undefined" bug: all eight impersonation refusal classes threw
  * a body of `{ statusCode, error }` with NO `message` and NO `translation`. The frontend's global
  * error handler (`aurora-graphql-error.handler.ts`) resolves the toast text via
  * `extractGraphqlErrorTranslations`, which reads `translation` (via Transloco) and falls back to
@@ -19,7 +20,7 @@ import {
  * through the global toast, because the impersonation mutation is not wrapped with
  * `context.skipGlobalErrors` the way the sign-in flow wraps its own errors — see design.md D5.
  *
- * Table-driven over all seven classes: each MUST carry the documented `statusCode`, `error`,
+ * Table-driven over all eight classes: each MUST carry the documented `statusCode`, `error`,
  * a non-empty `message`, and the EXACT `translation` key the frontend i18n files declare
  * (`frontend/public/i18n/navigation/{en,es}.json`, `navigation.Impersonation.Errors.*`).
  */
@@ -80,6 +81,13 @@ describe('Impersonation errors — response body carries message + translation',
       error: 'impersonation_unavailable',
       translation: 'navigation.Impersonation.Errors.Unavailable',
     },
+    {
+      name: 'ImpersonationAudienceRefusedError',
+      build: () => new ImpersonationAudienceRefusedError(),
+      statusCode: HttpStatus.FORBIDDEN,
+      error: 'impersonation_audience_refused',
+      translation: 'navigation.Impersonation.Errors.AudienceRefused',
+    },
   ];
 
   it.each(cases)(
@@ -106,8 +114,8 @@ describe('Impersonation errors — response body carries message + translation',
   );
 
   // Every message must be distinct — a shared/blank message across classes would defeat the
-  // point of having seven classes (each maps to a different translation key on the frontend).
-  it('every message is distinct across the seven classes', () => {
+  // point of having eight classes (each maps to a different translation key on the frontend).
+  it('every message is distinct across the eight classes', () => {
     const messages = cases.map(
       ({ build }) => (build().getResponse() as { message: string }).message,
     );
@@ -118,7 +126,7 @@ describe('Impersonation errors — response body carries message + translation',
   // same toast text, defeating the character-for-character contract with the frontend i18n files.
   // Read from the BUILT errors, like the sibling above: mapping `cases[].translation` would only
   // assert that this spec's own literal table has no duplicates, never what the classes throw.
-  it('every translation key is distinct across the seven classes', () => {
+  it('every translation key is distinct across the eight classes', () => {
     const translations = cases.map(
       ({ build }) => (build().getResponse() as { translation: string }).translation,
     );

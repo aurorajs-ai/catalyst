@@ -118,11 +118,12 @@ export class OAuthHubSessionService {
   /**
    * Resolves a `hub_session` cookie value to its session, or null when the cookie fails
    * verification (signature, `typ`, expiry) or its row is missing, revoked, expired or bound to
-   * another account. The row is read on every call.
+   * another account. The row is read on every call. `createdAt` is the moment of authentication
+   * (sign-in always inserts a new row); null when the row carries none.
    */
   async findLiveSession(
     cookieValue: string,
-  ): Promise<{ sessionId: string; accountId: string } | null> {
+  ): Promise<{ sessionId: string; accountId: string; createdAt: Date | null } | null> {
     const verified = this.verifyHubSession(cookieValue);
     if (!verified) return null;
 
@@ -136,7 +137,7 @@ export class OAuthHubSessionService {
       return null;
     }
 
-    return verified;
+    return { ...verified, createdAt: row.createdAt ? new Date(row.createdAt) : null };
   }
 
   /**

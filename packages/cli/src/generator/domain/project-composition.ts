@@ -31,6 +31,14 @@ export const projectDrizzleRelations = {};
 /** Field schemas by aggregate name, spread last into \`auroraFieldSchemas\`. */
 export const projectFieldSchemas: Record<string, FieldSchema[]> = {};
 
+/**
+ * MCP module entries (\`hasMcp: true\`) of your modules, spread last into \`auroraMcpModules\`.
+ * \`catalyst generate\` registers and removes them.
+ */
+export const projectMcpModules: Array<
+  Record<'aggregateName' | 'description' | 'id' | 'paginateOperation' | 'permission', string>
+> = [];
+
 /** Entries spread last into the matching array of \`BridgesModule\`. */
 export const projectBridges: Required<Pick<ModuleMetadata, 'imports' | 'providers' | 'exports'>> = {
   imports: [],

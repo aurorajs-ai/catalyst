@@ -115,34 +115,6 @@ input ToolsUpdateTableViewsInput {
   activeViewId: ID
 }
 type Query {
-  toolsFindTableView(query: QueryStatementInput, constraint: QueryStatementInput): ToolsTableView
-
-  toolsFindTableViewById(id: ID, constraint: QueryStatementInput): ToolsTableView
-
-  toolsGetTableViews(query: QueryStatementInput, constraint: QueryStatementInput): [ToolsTableView]!
-
-  toolsPaginateTableViews(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
-
-  toolsCountTableView(query: QueryStatementInput, constraint: QueryStatementInput): Int
-
-  toolsSumTableView(
-    field: String!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Float
-
-  toolsMaxTableView(
-    field: String!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Float
-
-  toolsMinTableView(
-    field: String!
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Float
-
   # additionalApis
   toolsGetVisibleTableView(tableId: GraphQLString!): [ToolsTableView]!
 }
