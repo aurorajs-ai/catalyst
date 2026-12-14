@@ -8,6 +8,7 @@
     "SwapRefusedNotice": "Impersonation could not start: another impersonated session is already active. You are still in your own session.",
     "NoStashedSessionNotice": "There is no session left to return to, so you have been signed out. Please sign in again.",
     "Errors": {
+      "AudienceRefused": "Impersonation could not be started: the current session was issued for the MCP server and cannot be used to impersonate an account.",
       "Chain": "Impersonation could not start: you are already impersonating an account. End the current impersonation first.",
       "PermissionRefreshFailed": "Impersonation could not start: this account's permissions could not be refreshed. Please try again in a moment.",
       "Self": "You cannot impersonate your own account.",
