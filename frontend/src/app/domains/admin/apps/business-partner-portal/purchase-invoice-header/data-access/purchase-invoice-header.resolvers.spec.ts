@@ -78,6 +78,10 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
     expect(relations?.['traces']).toEqual({
       relations: { account: { relations: { user: true } } },
     });
+    // The decisions of the rules engine come with the entity type that tells which table decided.
+    expect(relations?.['decisions']).toEqual({
+      relations: { entity: true, account: { relations: { user: true } } },
+    });
   });
 
   it('sends constraint.relations for the lines (with taxes and custom-field values) and the breakdown', async () => {

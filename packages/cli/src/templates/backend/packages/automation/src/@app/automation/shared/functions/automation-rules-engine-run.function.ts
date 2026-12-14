@@ -30,6 +30,10 @@ export interface AutomationRulesEngineRunAction {
 export interface AutomationRulesEngineRunRule {
   id: string;
   rowId: number;
+  /** Decision table the rule was generated from; copied into the rule result. */
+  definitionId: string;
+  /** Row of that table the rule was generated from; copied into the rule result. */
+  definitionRowId: string;
   name: string;
   priority: number;
   /** A matched rule with this flag ends the collection: the actions of the rules collected up to it still apply. */
@@ -83,6 +87,25 @@ function createAlmanac(read: (fieldCode: string) => unknown) {
       }
 
       return fact;
+    },
+    /**
+     * Every fact resolved so far, by field code. A rejected resolution is absent (its conditions
+     * already carry the failure); `undefined` becomes `null` so the key survives JSON.
+     *
+     * @rule BR-AUTOMATION-RULES-ENGINE-035 (the facts of the step are what the decision records)
+     */
+    async settled(): Promise<Record<string, unknown>> {
+      const entries = await Promise.all(
+        [...memo].map(async ([fieldCode, fact]) => {
+          try {
+            return [[fieldCode, (await fact) ?? null] as const];
+          } catch {
+            return [];
+          }
+        }),
+      );
+
+      return Object.fromEntries(entries.flat());
     },
   };
 }
@@ -192,7 +215,6 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
 
       return {
         ...base,
-        fact,
         outcome: fact.some((position) => operator.evaluate(position, operand))
           ? 'held'
           : 'not-held',
@@ -201,7 +223,6 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
 
     return {
       ...base,
-      fact,
       outcome: operator.evaluate(fact, operand) ? 'held' : 'not-held',
     };
   };
@@ -302,6 +323,8 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
       rule,
       result: {
         ruleId: rule.id,
+        definitionId: rule.definitionId,
+        definitionRowId: rule.definitionRowId,
         ruleName: rule.name,
         priority: rule.priority,
         isMatched,
@@ -346,6 +369,7 @@ export async function automationRulesEngineRun<TItem extends { id: string }>(
   return {
     entityType,
     itemId: item.id,
+    facts: await almanac.settled(),
     rules: collected.map(({ result }) => result),
     stoppedAtRuleId,
   };

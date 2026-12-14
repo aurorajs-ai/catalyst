@@ -5,6 +5,7 @@
 import { automationRulesEngineActionTypeTable } from '@app/automation/rules-engine-action-type/index.js';
 import { automationRulesEngineActionTable } from '@app/automation/rules-engine-action/index.js';
 import { automationRulesEngineConditionTable } from '@app/automation/rules-engine-condition/index.js';
+import { automationRulesEngineDecisionTable } from '@app/automation/rules-engine-decision/index.js';
 import { automationRulesEngineDefinitionCellTable } from '@app/automation/rules-engine-definition-cell/index.js';
 import { automationRulesEngineDefinitionColumnTable } from '@app/automation/rules-engine-definition-column/index.js';
 import { automationRulesEngineDefinitionRowTable } from '@app/automation/rules-engine-definition-row/index.js';
@@ -39,6 +40,7 @@ export const automationSchema = {
   automationRulesEngineDefinitionColumn: automationRulesEngineDefinitionColumnTable,
   automationRulesEngineDefinitionRow: automationRulesEngineDefinitionRowTable,
   automationRulesEngineDefinitionCell: automationRulesEngineDefinitionCellTable,
+  automationRulesEngineDecision: automationRulesEngineDecisionTable,
 };
 
 export const automationRelations = defineRelations(automationSchema, (r) => ({
@@ -203,6 +205,12 @@ export const automationRelations = defineRelations(automationSchema, (r) => ({
     column: r.one.automationRulesEngineDefinitionColumn({
       from: r.automationRulesEngineDefinitionCell.columnId,
       to: r.automationRulesEngineDefinitionColumn.id,
+    }),
+  },
+  automationRulesEngineDecision: {
+    entity: r.one.automationRulesEngineEntity({
+      from: r.automationRulesEngineDecision.entityId,
+      to: r.automationRulesEngineEntity.id,
     }),
   },
 }));

@@ -1,5 +1,4 @@
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
-import { BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService } from '@app/business-partner-portal/purchase-invoice-trace/shared/index.js';
 import { BusinessPartnerPortalDeleteSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { AUTOMATION_RULES_ENGINE_EVALUATOR } from '@bridges/automation/rules-engine/index.js';
@@ -21,7 +20,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   const db = { transaction: vi.fn() };
   const findInvoiceService = { main: vi.fn() };
   const evaluator = { evaluate: vi.fn() };
-  const recorder = { main: vi.fn() };
   const stateEnteredService = { main: vi.fn() };
   const holdReleaseProducer = { schedule: vi.fn() };
   const pdfForwarder = { main: vi.fn() };
@@ -64,9 +62,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       sequence.push('evaluate');
       return resultOf();
     });
-    recorder.main.mockImplementation(async () => {
-      sequence.push('record');
-    });
     stateEnteredService.main.mockImplementation(async () => {
       sequence.push('stateEntered');
     });
@@ -86,10 +81,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
           useValue: findInvoiceService,
         },
         { provide: AUTOMATION_RULES_ENGINE_EVALUATOR, useValue: evaluator },
-        {
-          provide: BusinessPartnerPortalPurchaseInvoiceTraceRulesEngineRecorderService,
-          useValue: recorder,
-        },
         {
           provide: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
           useValue: stateEnteredService,
@@ -112,40 +103,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService);
   });
 
-  it('evaluates and records the trace inside ONE transaction, with the same transaction options (criterion 7)', async () => {
+  it('evaluates inside ONE transaction, with the transaction options, and the engine records the decision in it (criterion 7)', async () => {
     const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
     await service.main({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
 
-    expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+    expect(sequence).toEqual(['begin', 'evaluate', 'commit']);
     expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
     const [entityType, item, options] = evaluator.evaluate.mock.calls[0];
     expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
     expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
     expect(options).toEqual({ auditing: null, transaction: tx });
-
-    const recorderMeta = recorder.main.mock.calls[0][2];
-    expect(recorderMeta.repositoryOptions).toEqual({ auditing: null, transaction: tx });
   });
 
-  it('hands the evaluation result itself to the recorder', async () => {
-    const result = resultOf(action('APPROVE'));
-    evaluator.evaluate.mockResolvedValue(result);
-
-    await service.main({ invoiceId: INVOICE_ID });
-
-    expect(recorder.main.mock.calls[0][0]).toBe(result);
-  });
-
-  it('records the account of the handler meta, and null when the system acted', async () => {
+  it('passes the account of the handler meta as the evaluation context, and null when the system acted', async () => {
     await service.main({
       invoiceId: INVOICE_ID,
       handlerMeta: { currentAccount: { id: 'account-1' } } as any,
     });
     await service.main({ invoiceId: INVOICE_ID });
 
-    expect(recorder.main.mock.calls[0][1]).toBe('account-1');
-    expect(recorder.main.mock.calls[1][1]).toBeNull();
+    expect(evaluator.evaluate.mock.calls[0][3]).toEqual({ accountId: 'account-1' });
+    expect(evaluator.evaluate.mock.calls[1][3]).toEqual({ accountId: null });
   });
 
   describe('files of a document deleted with its invoice', () => {
@@ -200,22 +179,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     });
   });
 
-  it('writes no trace for an invoice a DELETE removed, whatever else ran on it', async () => {
-    evaluator.evaluate.mockResolvedValue(resultOf(action('HOLD'), action('DELETE')));
+  it('runs only begin, evaluate and commit when a DELETE succeeded: no extra call after the evaluation', async () => {
+    evaluator.evaluate.mockImplementation(async () => {
+      sequence.push('evaluate');
+      return resultOf(action('HOLD'), action('DELETE'));
+    });
 
     await service.main({ invoiceId: INVOICE_ID });
 
-    expect(recorder.main).not.toHaveBeenCalled();
-  });
-
-  it('still records the trace when the DELETE failed', async () => {
-    const result = resultOf(action('HOLD'), action('DELETE', 'failed'));
-    evaluator.evaluate.mockResolvedValue(result);
-
-    await service.main({ invoiceId: INVOICE_ID });
-
-    expect(recorder.main).toHaveBeenCalledTimes(1);
-    expect(recorder.main.mock.calls[0][0]).toBe(result);
+    expect(sequence).toEqual(['begin', 'evaluate', 'commit']);
+    expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
   });
 
   it('reports a succeeded DELETE and ignores a failed one', async () => {
@@ -235,12 +208,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   });
 
   describe('identifySupplier()', () => {
-    it('evaluates the identification entity type and records the trace inside ONE transaction, with the same transaction options', async () => {
+    it('evaluates the identification entity type inside ONE transaction, with the transaction options', async () => {
       const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
       await service.identifySupplier({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
 
-      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+      expect(sequence).toEqual(['begin', 'evaluate', 'commit']);
       expect(evaluator.evaluate).toHaveBeenCalledTimes(1);
       const [entityType, item, options] = evaluator.evaluate.mock.calls[0];
       expect(entityType).toBe(
@@ -248,15 +221,10 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       );
       expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
       expect(options).toEqual({ auditing: null, transaction: tx });
-      expect(recorder.main.mock.calls[0][2].repositoryOptions).toEqual({
-        auditing: null,
-        transaction: tx,
-      });
     });
 
-    it('hands the result to the recorder with the account of the handler meta, null when the system acted', async () => {
-      const result = resultOf(action('ASSOCIATE_TO_SUPPLIER'));
-      evaluator.evaluate.mockResolvedValue(result);
+    it('passes the account of the handler meta as the evaluation context, null when the system acted', async () => {
+      evaluator.evaluate.mockResolvedValue(resultOf(action('ASSOCIATE_TO_SUPPLIER')));
 
       await service.identifySupplier({
         invoiceId: INVOICE_ID,
@@ -264,9 +232,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       });
       await service.identifySupplier({ invoiceId: INVOICE_ID });
 
-      expect(recorder.main.mock.calls[0][0]).toBe(result);
-      expect(recorder.main.mock.calls[0][1]).toBe('account-1');
-      expect(recorder.main.mock.calls[1][1]).toBeNull();
+      expect(evaluator.evaluate.mock.calls[0][3]).toEqual({ accountId: 'account-1' });
+      expect(evaluator.evaluate.mock.calls[1][3]).toEqual({ accountId: null });
     });
 
     it('reports isSupplierAssociated only for a succeeded ASSOCIATE_TO_SUPPLIER', async () => {
@@ -317,11 +284,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(supplierDocumentDelete.deleteStoredFile).not.toHaveBeenCalled();
     });
 
-    it('commits nothing when recording the trace fails', async () => {
-      recorder.main.mockRejectedValue(new Error('trace failed'));
+    it('commits nothing when the evaluation fails', async () => {
+      evaluator.evaluate.mockRejectedValue(new Error('decision failed'));
 
       await expect(service.identifySupplier({ invoiceId: INVOICE_ID })).rejects.toThrow(
-        'trace failed',
+        'decision failed',
       );
 
       expect(sequence).not.toContain('commit');
@@ -344,7 +311,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
     await service.main({ invoiceId: INVOICE_ID });
 
-    expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit', 'stateEntered']);
+    expect(sequence).toEqual(['begin', 'evaluate', 'commit', 'stateEntered']);
     expect(stateEnteredService.main).toHaveBeenCalledWith(
       expect.objectContaining({ id: INVOICE_ID, invoiceNumber: 'PINV-1' }),
       { code: 'IN_REVIEW', categoryCode: 'REVIEW' },
@@ -371,14 +338,16 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
     await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('engine failed');
 
-    expect(recorder.main).not.toHaveBeenCalled();
     expect(stateEnteredService.main).not.toHaveBeenCalled();
   });
 
-  it('runs no state-entered effect when recording the trace fails: the transaction rolled back', async () => {
-    recorder.main.mockRejectedValue(new Error('trace failed'));
+  it('runs no state-entered effect when the transaction rolls back after the evaluation', async () => {
+    db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+      await callback(tx);
+      throw new Error('rollback');
+    });
 
-    await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('trace failed');
+    await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('rollback');
 
     expect(stateEnteredService.main).not.toHaveBeenCalled();
   });
@@ -400,7 +369,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
       await service.main({ invoiceId: INVOICE_ID });
 
-      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit', 'forwardPdf']);
+      expect(sequence).toEqual(['begin', 'evaluate', 'commit', 'forwardPdf']);
       expect(pdfForwarder.main).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
         recipients: ['a@x.test', 'b@x.test'],
@@ -479,9 +448,12 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
     it('forwards nothing when the evaluation transaction rolled back', async () => {
       evaluatesTo(forwardAction(['a@x.test']));
-      recorder.main.mockRejectedValue(new Error('trace failed'));
+      db.transaction.mockImplementation(async (callback: (t: unknown) => Promise<unknown>) => {
+        await callback(tx);
+        throw new Error('rollback');
+      });
 
-      await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('trace failed');
+      await expect(service.main({ invoiceId: INVOICE_ID })).rejects.toThrow('rollback');
 
       expect(pdfForwarder.main).not.toHaveBeenCalled();
     });
@@ -525,14 +497,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
       await service.main({ invoiceId: INVOICE_ID });
 
-      expect(sequence).toEqual([
-        'begin',
-        'evaluate',
-        'record',
-        'commit',
-        'stateEntered',
-        'scheduleRelease',
-      ]);
+      expect(sequence).toEqual(['begin', 'evaluate', 'commit', 'stateEntered', 'scheduleRelease']);
       expect(holdReleaseProducer.schedule).toHaveBeenCalledWith({
         invoiceId: INVOICE_ID,
         days: 3,
@@ -552,7 +517,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       expect(sequence).toEqual([
         'begin',
         'evaluate',
-        'record',
         'commit',
         'stateEntered',
         'scheduleRelease',
@@ -634,7 +598,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
       };
       const excludedApprove = { ...action('APPROVE', 'excluded'), error: excludedError };
       // The real shape of this edge case: the HOLD rolled back, so the invoice keeps its state and
-      // stays pending; the trace is the only place that explains why.
+      // stays pending; the engine's decision is the only place that explains why.
       findInvoiceService.main.mockReset();
       findInvoiceService.main.mockResolvedValue({
         id: INVOICE_ID,
@@ -645,14 +609,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
       await service.main({ invoiceId: INVOICE_ID });
 
-      expect(recorder.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          rules: [expect.objectContaining({ actions: [failedHold, excludedApprove] })],
-        }),
-        null,
-        expect.anything(),
-      );
-      expect(sequence).toEqual(['begin', 'evaluate', 'record', 'commit']);
+      expect(sequence).toEqual(['begin', 'evaluate', 'commit']);
       expect(stateEnteredService.main).not.toHaveBeenCalled();
       expect(holdReleaseProducer.schedule).not.toHaveBeenCalled();
       expect(pdfForwarder.main).not.toHaveBeenCalled();

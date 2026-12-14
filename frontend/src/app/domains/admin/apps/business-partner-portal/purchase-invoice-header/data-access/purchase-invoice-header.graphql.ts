@@ -314,6 +314,28 @@ export const findByIdQuery: TypedDocumentNode<
         detail
         createdAt
       }
+      decisions {
+        id
+        rowId
+        accountId
+        account {
+          id
+          username
+          user {
+            id
+            name
+          }
+        }
+        entity {
+          id
+          entityType
+        }
+        contentHash
+        stoppedAtRuleId
+        facts
+        rules
+        createdAt
+      }
       # The review screen edits the lines and the breakdown: both are one-to-many navigations the
       # generator does not emit. The resolver asks for them in constraint.relations.
       positions {

@@ -118,8 +118,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
 
   /**
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-088
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-091
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-092
    */
   private declaration(
     definitions: DictionaryDefinitions,
@@ -240,7 +240,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEngineRegistration i
    * before it already moved the invoice; the machine rejects an edge the invoice cannot take, and
    * the failure rolls back only this action.
    *
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-088
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-091
    */
   private async moveFromProcessing(
     invoiceId: string,
