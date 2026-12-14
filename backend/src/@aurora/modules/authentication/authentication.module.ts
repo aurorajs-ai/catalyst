@@ -1,6 +1,7 @@
 import { authenticationLocalProviders } from '@config/authentication/index.js';
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
+import { RequestContextModule } from '../request-context/index.js';
 import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory.js';
 import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider.js';
@@ -27,6 +28,9 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  * `@config/authentication` composition point: the scaffold declares them, a project with
  * `identity` declares none (a binding inside this module would shadow the global IAM bridge).
  *
+ * It imports `RequestContextModule` because `AuthenticationJwtGuard` writes the identity into the
+ * request context the module's middleware opens; the guard cannot work without it.
+ *
  * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
  * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
  *
@@ -41,7 +45,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  *     CACHE_MANAGER is global (SharedModule), so no extra imports are needed here.
  */
 @Module({
-  imports: [PassportModule.register({ defaultStrategy: 'jwt' })],
+  imports: [PassportModule.register({ defaultStrategy: 'jwt' }), RequestContextModule],
   providers: [
     AuroraHubConsumerAdapter,
     LocalProviderAdapter,
