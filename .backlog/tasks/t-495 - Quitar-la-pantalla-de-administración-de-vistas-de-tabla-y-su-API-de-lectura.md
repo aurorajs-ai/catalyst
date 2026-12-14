@@ -1,11 +1,11 @@
 ---
 id: T-495
 title: Quitar la pantalla de administración de vistas de tabla y su API de lectura
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-14T12:04:35Z'
-updated_date: '2026-12-14T12:49:12Z'
+updated_date: '2026-12-14T15:14:39Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -16,6 +16,7 @@ milestone: m-11
 dependencies: []
 references:
   - https://github.com/aurorajs-ai/catalyst/pull/855
+  - https://github.com/aurorajs-ai/docs/pull/43
 priority: medium
 type: chore
 ordinal: 368001
@@ -48,7 +49,7 @@ Files to touch:
 - [x] #3 Las cinco operaciones del propietario siguen funcionando: sus tests pasan
 - [x] #4 El seed de tools (repo y plantilla) solo conserva tools.tableView.share en el bloque de tableView
 - [x] #5 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #7 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
@@ -84,4 +85,18 @@ Fallos previos no causados por la rama: aurora-drizzle-schema.spec.ts y aurora-f
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #855
+
+AC #6: documentación técnica actualizada — https://github.com/aurorajs-ai/docs/pull/43 (concepts/backend/table-views, EN y ES; pnpm build y pnpm check:links en verde).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-14T15:14:39Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
