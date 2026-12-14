@@ -910,7 +910,13 @@ layout (visibility, order, pinning). It belongs to one list, identified by a `ta
 
 ### Owner operations
 
-The generated writes are excluded; the administration screen only reads (`tools.tableView.get`).
+The generated writes and every generated read (`find`, `findById`, `get`, `paginate`, `count`, `max`,
+`min`, `sum` of the API and the UI) are excluded: there is no administration screen and no generic
+read API, and the only permission of the module is `tools.tableView.share`. The `app` layer of the
+reads stays, because the owner operations inject `ToolsGetTableViewsService` and
+`ToolsFindTableViewByIdService`. Migration `0006_delete_tools_table_view_crud_permissions` (activate
+it and call `run-scripts`) deletes the old `tools.tableView.access|get|create|update|upsert|delete`
+rows from existing databases.
 Every write goes through five `additionalApis`, all `@Auth()` with the account taken from the token
 (`@CurrentAccount()`), never from the payload:
 

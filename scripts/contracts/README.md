@@ -55,12 +55,12 @@ almost always belongs to one of the two sides it spans.
 
 ## Contents
 
-- `impersonation-i18n.test.ts` — the seven `Impersonation*Error` classes under
+- `impersonation-i18n.test.ts` — the eight `Impersonation*Error` classes under
   `backend/src/@app/o-auth/flows/domain/errors/` each throw
   `translation: 'navigation.Impersonation.Errors.<Name>'`; the matching keys live in
   `frontend/public/i18n/navigation/{en,es}.json`. Checks both directions: every thrown key resolves
   in both catalogs, and every catalog key is thrown by some class (an orphan key is dead copy). The
-  count is pinned at seven on all three sides, so an eighth error without its copy fails.
+  count is pinned at eight on all three sides, so a ninth error without its copy fails.
 - `iam-self-service-i18n.test.ts` — the seven `iam.error.*` keys the account self-service operations
   send (`wrongCurrentPassword`, the four `avatar*` photo refusals, `uniqueEmail`, `uniqueUsername`)
   resolve in `frontend/public/i18n/iam/{en,es}.json` and `backend/src/i18n/{en,es}/iam.json`, each is

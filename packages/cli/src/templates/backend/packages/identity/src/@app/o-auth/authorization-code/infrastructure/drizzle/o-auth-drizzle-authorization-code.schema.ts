@@ -26,6 +26,7 @@ export const oAuthAuthorizationCodeTable = pgTable(
     scopes: json('scopes'),
     codeChallenge: varchar('code_challenge', { length: 128 }),
     codeChallengeMethod: varchar('code_challenge_method', { length: 16 }),
+    resource: varchar('resource', { length: 2046 }),
     expiresAt: timestamp('expires_at', { mode: 'string', withTimezone: true }).notNull(),
     isUsed: boolean('is_used').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),

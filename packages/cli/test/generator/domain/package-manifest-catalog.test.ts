@@ -56,7 +56,7 @@ describe('blueprint/packages manifests', () => {
     );
 
     for (const name of [
-      'authorization-code', 'automation', 'common', 'dashboard', 'fiscal', 'hub', 'identity',
+      'authorization-code', 'automation', 'common', 'dashboard', 'fiscal', 'hub', 'identity', 'mcp',
       'queue-manager', 'reporting', 'sap-integration', 'storage-account', 'tools',
     ]) {
       expect(kinds.get(name), name).to.equal('framework');

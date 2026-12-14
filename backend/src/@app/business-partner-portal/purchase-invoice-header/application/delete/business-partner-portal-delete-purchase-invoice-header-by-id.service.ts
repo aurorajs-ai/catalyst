@@ -43,7 +43,7 @@ export class BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService {
    * this service never touches storage.
    *
    * @rule BR-BPP-PURCHASE-INVOICE-HEADER-021
-   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-022
+   * @rule BR-BPP-PURCHASE-INVOICE-HEADER-090
    */
   // #endregion
   async main(

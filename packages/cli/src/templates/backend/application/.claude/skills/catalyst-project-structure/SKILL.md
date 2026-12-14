@@ -32,7 +32,8 @@ verify the target path matches the canonical layout, then retry the Write.
 ## 🔑 The `@aurora-catalyst-generated` header is NOT a fence
 
 Files with `@aurora-catalyst-generated` at the top are STARTING POINTS for customization, NOT
-read-only zones. The Catalyst CLI has a three-way merge system that handles user modifications on regen:
+read-only zones. The Catalyst CLI has a three-way merge system that handles user modifications on
+regen:
 
 ```
 On `catalyst generate <bc>/<module>`:
@@ -60,11 +61,11 @@ On `catalyst generate <bc>/<module>`:
 
 **Therefore**:
 
-| Symptom you want to fix                                                      | Antipattern (do NOT do this)                                                                   | Correct action                                                                                                                                        |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Symptom you want to fix                                                      | Antipattern (do NOT do this)                                                                   | Correct action                                                                                                                                                  |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "I need to add a controller to OAuthModule but it's generated"               | Create a parallel `@api/oauth/` shadow module to avoid touching `@api/o-auth/o-auth.module.ts` | Edit `o-auth.module.ts` directly. Add an inline `// manually maintained, re-apply after regen` comment near your edit. the Catalyst CLI's `.origin` reconciles. |
-| "The barrel `@app/o-auth/credential/index.ts` doesn't export my new service" | Re-export from a sibling barrel you create                                                     | Add your service to the existing barrel. It will survive most regens; conflicts surface as `.origin`.                                                 |
-| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.module.yaml` and regen. Catalyst scaffolds the files; you fill the business logic.                 |
+| "The barrel `@app/o-auth/credential/index.ts` doesn't export my new service" | Re-export from a sibling barrel you create                                                     | Add your service to the existing barrel. It will survive most regens; conflicts surface as `.origin`.                                                           |
+| "I need a new operation on an aggregate"                                     | Hand-write controller + handler + service from scratch in a custom dir                         | Declare it as `additionalApis` in the aggregate's `*.module.yaml` and regen. Catalyst scaffolds the files; you fill the business logic.                         |
 
 See also: `.claude/skills/catalyst-cli/origin-conciliation.md` for the reconciliation workflow, and
 memory `[CLI scaffold vs codegen]` for the `.ts` (scaffold) vs `.eta` (regenerable) distinction.
@@ -73,14 +74,14 @@ memory `[CLI scaffold vs codegen]` for the `.ts` (scaffold) vs `.eta` (regenerab
 
 ## Layer responsibilities
 
-| Layer              | Path                                     | Responsibility                                 | Editable?                                          |
-| ------------------ | ---------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
-| **API**            | `src/@api/[bc]/[module]/`                | Entry points (REST/GraphQL), DTOs, Resolvers   | YES (incl. generated files via `.origin`)          |
-| **Application**    | `src/@app/[bc]/[module]/application/`    | Handlers and services per operation            | YES (incl. generated files via `.origin`)          |
-| **Domain**         | `src/@app/[bc]/[module]/domain/`         | Field schemas, value objects, types            | YES (generated; hand-written sub-files allowed)    |
+| Layer              | Path                                     | Responsibility                                                                                                            | Editable?                                          |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **API**            | `src/@api/[bc]/[module]/`                | Entry points (REST/GraphQL), DTOs, Resolvers                                                                              | YES (incl. generated files via `.origin`)          |
+| **Application**    | `src/@app/[bc]/[module]/application/`    | Handlers and services per operation                                                                                       | YES (incl. generated files via `.origin`)          |
+| **Domain**         | `src/@app/[bc]/[module]/domain/`         | Field schemas, value objects, types                                                                                       | YES (generated; hand-written sub-files allowed)    |
 | **Infrastructure** | `src/@app/[bc]/[module]/infrastructure/` | Drizzle schema (`*.schema.ts`, `pgTable`) + repository classes (`*.repository.ts`, extending `DrizzleCatalystRepository`) | YES (incl. generated files)                        |
-| **Shared**         | `src/@aurora/`                           | Cross-BC infrastructure (decorators, modules)  | YES — this is hand-written, custom for the project |
-| **Cross-BC**       | `src/@bridges/`                          | Ports + adapters bridging two bounded contexts | YES — hand-written, follows cross-BC skill         |
+| **Shared**         | `src/@aurora/`                           | Cross-BC infrastructure (decorators, modules)                                                                             | YES — this is hand-written, custom for the project |
+| **Cross-BC**       | `src/@bridges/`                          | Ports + adapters bridging two bounded contexts                                                                            | YES — hand-written, follows cross-BC skill         |
 
 The `@aurora/` layer was historically described as "DO NOT MODIFY". That was WRONG. `@aurora/` is
 hand-written shared infrastructure that the project owns and customizes (e.g.,
@@ -92,12 +93,12 @@ freely.
 ## `WrapperType<T>` on a decorated property typed with a class
 
 Use `WrapperType<T>` (imported from `@aurorajs.dev/core-back`) whenever a decorated property or
-constructor parameter is typed as another class that can sit on the other side of an import
-cycle — every relation-typed DTO property (`account?: WrapperType<IamAccountDto>`) is the
-recurring case, generated that way by the CLI templates. Reason: `emitDecoratorMetadata` reads a
-direct class reference eagerly into `design:type`, and native ESM's per-binding TDZ throws if the
-cycle has not finished evaluating; `WrapperType<T>` is an identity alias (`T` at compile time, `T`
-at runtime) that makes TypeScript emit `Object` instead. It changes nothing else — Swagger's own
+constructor parameter is typed as another class that can sit on the other side of an import cycle —
+every relation-typed DTO property (`account?: WrapperType<IamAccountDto>`) is the recurring case,
+generated that way by the CLI templates. Reason: `emitDecoratorMetadata` reads a direct class
+reference eagerly into `design:type`, and native ESM's per-binding TDZ throws if the cycle has not
+finished evaluating; `WrapperType<T>` is an identity alias (`T` at compile time, `T` at runtime)
+that makes TypeScript emit `Object` instead. It changes nothing else — Swagger's own
 `@ApiProperty({ type: () => X })` factory is unaffected.
 
 ---
@@ -110,12 +111,12 @@ single DI container.
 
 **Convention**: every BC's `.module.ts` lives in `@api/<bc>/<bc>.module.ts`.
 
-| Module kind              | Path                                                      | Reason                                                |
-| ------------------------ | --------------------------------------------------------- | ----------------------------------------------------- |
+| Module kind              | Path                                                      | Reason                                                  |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------------------------- |
 | BC composition root      | `@api/<bc>/<bc>.module.ts`                                | Catalyst-generated; the BC's "front door" for NestJS DI |
-| Cross-BC bridges         | `@bridges/bridges.module.ts`                              | Lives with its bridge providers                       |
-| Authentication framework | `@aurora/modules/authentication/authentication.module.ts` | Lives with its feature                                |
-| App root                 | `src/app.module.ts`                                       | NestJS bootstrap entrypoint                           |
+| Cross-BC bridges         | `@bridges/bridges.module.ts`                              | Lives with its bridge providers                         |
+| Authentication framework | `@aurora/modules/authentication/authentication.module.ts` | Lives with its feature                                  |
+| App root                 | `src/app.module.ts`                                       | NestJS bootstrap entrypoint                             |
 
 Every module lives **where its feature lives**, except BC composition roots, which live in
 `@api/<bc>/`. That asymmetry is intentional.
@@ -204,10 +205,10 @@ spread lines are stable.
 ### Composite handlers — one business flow, two transports
 
 When the same business flow is exposed over BOTH REST and GraphQL (e.g., OAuth impersonation via
-`POST /api/o-auth/impersonate` AND the GraphQL `oAuthCreateImpersonateToken` mutation), all
-business logic — including dispatch between variants (AUTHORIZATION_CODE vs REFRESH_TOKEN vs ...) — MUST live in a single
-handler in `@app/<bc>/<flow>/application/`. The controllers and resolvers parse the transport shape
-and call that handler. They MUST NOT each implement their own dispatch. See
+`POST /api/o-auth/impersonate` AND the GraphQL `oAuthCreateImpersonateToken` mutation), all business
+logic — including dispatch between variants (AUTHORIZATION_CODE vs REFRESH_TOKEN vs ...) — MUST live
+in a single handler in `@app/<bc>/<flow>/application/`. The controllers and resolvers parse the
+transport shape and call that handler. They MUST NOT each implement their own dispatch. See
 `catalyst-handler-composer` SKILL.md, "Composite handlers", for the dispatch pattern.
 
 ### Worked example — OAuth2 flows in this repo
@@ -252,8 +253,9 @@ looks "lighter" but forces the reader to switch mental models between "subdirs" 
 
 Do NOT create a sibling top-level module (e.g. `@api/oauth/oauth.module.ts` next to
 `@api/o-auth/o-auth.module.ts`) to host hand-written controllers. That is the shadow-module
-antipattern: it ESCAPES the Catalyst CLI conventions by creating a parallel BC. The flow lives INSIDE the BC's directory
-and registers via the existing barrel-and-spread — a single composition root per BC.
+antipattern: it ESCAPES the Catalyst CLI conventions by creating a parallel BC. The flow lives
+INSIDE the BC's directory and registers via the existing barrel-and-spread — a single composition
+root per BC.
 
 ---
 
@@ -313,23 +315,23 @@ Consumers import from the `shared` barrel (`@app/<bc>/<module>/shared`), not by 
 
 ### Report cubes — placement by fact-table ownership
 
-A **report cube** (`ReportCube`, see skill `catalyst-report-creator`) is plain data too — no
-DI, no decorators — but its placement rule is NOT reuse-scope like the functions above; it is
-**fact-table ownership** (design D14 of `harden-report-engine-extension-points`):
+A **report cube** (`ReportCube`, see skill `catalyst-report-creator`) is plain data too — no DI, no
+decorators — but its placement rule is NOT reuse-scope like the functions above; it is **fact-table
+ownership** (design D14 of `harden-report-engine-extension-points`):
 
 ```
 backend/src/@app/<bc>/shared/cubes/<name>.cube.ts
 ```
 
-`<bc>` is the bounded context that owns the cube's FACT table — even when the cube's `key`
-names a different domain context, and even when the report engine itself is a `reporting`
-BC concern. Example: `accounts-by-role`'s fact table is `iam_account`, so the file lives at
-`@app/iam/shared/cubes/accounts-by-role.cube.ts`, NOT under `@app/reporting/`. It carries the
-SAME mandatory two-barrel rule as the functions above: `shared/cubes/index.ts` re-exports
-each `*.cube.ts`, re-exported in turn from `shared/index.ts`. The cube is registered with
-`ReportEngineModule.forFeature([...])` in that SAME BC's own generated `@api` module — never
-in `@api/reporting/reporting.module.ts`, which only imports `ReportEngineModule.forRoot()`
-(the single registry, imported once). Full contract: skill `catalyst-report-creator`.
+`<bc>` is the bounded context that owns the cube's FACT table — even when the cube's `key` names a
+different domain context, and even when the report engine itself is a `reporting` BC concern.
+Example: `accounts-by-role`'s fact table is `iam_account`, so the file lives at
+`@app/iam/shared/cubes/accounts-by-role.cube.ts`, NOT under `@app/reporting/`. It carries the SAME
+mandatory two-barrel rule as the functions above: `shared/cubes/index.ts` re-exports each
+`*.cube.ts`, re-exported in turn from `shared/index.ts`. The cube is registered with
+`ReportEngineModule.forFeature([...])` in that SAME BC's own generated `@api` module — never in
+`@api/reporting/reporting.module.ts`, which only imports `ReportEngineModule.forRoot()` (the single
+registry, imported once). Full contract: skill `catalyst-report-creator`.
 
 ### Anti-pattern — a pure function under `@bridges/.../adapters/`
 
@@ -377,6 +379,14 @@ Is it a report cube (ReportCube — a whitelist for the report engine)?
 Is it the declaration of a BullMQ queue (name, concurrency, retention) a BC owns?
 ├─ YES → QueueDeclarationModule.forFeature([...]) in the BC's own @config/bullmq/<bc>-queue.module.ts;
 │         queue-manager collects it. README: backend/src/@aurora/modules/queue-declaration/README.md.
+└─ NO  → ↓
+
+Is it exposing application data to an external AI client over MCP (the `/mcp` endpoint, its tools, or
+the audience/discovery rules around it)?
+├─ YES → the `mcp` framework package (manifest blueprint/packages/mcp.yaml): backend/src/@app/mcp/
+│         (domain, tools, GraphQL client) + backend/src/@api/mcp/ (module, controllers, guard, filter)
+│         + backend/src/@config/mcp/. A module is exposed by `hasMcp: true` in its YAML, never by code in
+│         those folders. README: backend/src/@app/mcp/README.md.
 └─ NO  → ↓
 
 Is it a NestJS provider/service that OTHER BCs need to consume?
@@ -443,28 +453,26 @@ installed, list `blueprint/`. To add a BC, create its `blueprint/<bc>/` schemas 
 
 ## Test file placement
 
-| Kind                     | Location                                                                            | Notes                                                                                                                                                                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by `backend/vitest.config.ts`'s `include` glob                                                                                                                                                                                                                    |
-| App-level scaffold smoke | `backend/test/app.e2e-spec.ts`                                                      | Stays at `test/` root; not a BC acceptance test                                                                                                                                                                                                                              |
+| Kind                     | Location                                                                            | Notes                                                                                                                                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by `backend/vitest.config.ts`'s `include` glob                                                                                                                                                                                                                            |
+| App-level scaffold smoke | `backend/test/app.e2e-spec.ts`                                                      | Stays at `test/` root; not a BC acceptance test                                                                                                                                                                                                                                      |
 | BC e2e / acceptance      | `backend/test/acceptance/<bounded-context>/`                                        | One folder per bounded context (or shared module) under test. Name it after the `blueprint/<bc>` directory for Catalyst-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `blueprint/` entry (e.g. `authentication`) |
 
 **Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`,
-`@bridges/`, `@config/`) for anything inside `src/@…/`. Both `backend/vitest.config.e2e.ts` (via
-the `vite-tsconfig-paths` plugin) and `tsconfig.json` map these aliases to `src/@…/`, so the
-imports are location-independent — depth from `test/acceptance/<bc>/` does not matter. Only
-`src/app.module` and other top-level `src/` files that have no alias need a relative path
-(`../../../src/…`).
+`@bridges/`, `@config/`) for anything inside `src/@…/`. Both `backend/vitest.config.e2e.ts` (via the
+`vite-tsconfig-paths` plugin) and `tsconfig.json` map these aliases to `src/@…/`, so the imports are
+location-independent — depth from `test/acceptance/<bc>/` does not matter. Only `src/app.module` and
+other top-level `src/` files that have no alias need a relative path (`../../../src/…`).
 
 ## Import specifiers — explicit, always
 
 Every relative or aliased specifier is explicit ESM: a FILE target ends in `.js`
-(`./tag.repository.js`), a BARREL directory target (one carrying an `index.ts`) ends in
-`/index.js` (`@app/iam/tag/index.js`, `./domain/index.js`). A bare package specifier
-(`@nestjs/common`, `rxjs`, `dayjs`) gains nothing — its own `exports` map resolves it. Node's ESM
-loader requires this form once a package declares `"type": "module"`; TypeScript under
-`module: nodenext` refuses to compile the extensionless form (`TS2307`) rather than silently
-resolving it.
+(`./tag.repository.js`), a BARREL directory target (one carrying an `index.ts`) ends in `/index.js`
+(`@app/iam/tag/index.js`, `./domain/index.js`). A bare package specifier (`@nestjs/common`, `rxjs`,
+`dayjs`) gains nothing — its own `exports` map resolves it. Node's ESM loader requires this form
+once a package declares `"type": "module"`; TypeScript under `module: nodenext` refuses to compile
+the extensionless form (`TS2307`) rather than silently resolving it.
 
 ```typescript
 // Barrel target (directory carrying an index.ts)
@@ -478,12 +486,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 ```
 
 This binds hand-written AND generated code identically: `catalyst generate` declares the full
-specifier at every template call site (golden rule 1 — the generator states what it wants, it
-never infers a barrel vs. a file from the bare path string), so a freshly generated module compiles
-under `nodenext` with no hand edit. `tsc` rejects a specifier missing its suffix in an
-`import`/`export` statement with `TS2307`/`TS2835`. A specifier written as a string argument
-(`vi.mock('…')`, `vi.importMock('…')`, `vi.importActual('…')`) is not checked by the compiler and
-takes the same explicit form by hand.
+specifier at every template call site (golden rule 1 — the generator states what it wants, it never
+infers a barrel vs. a file from the bare path string), so a freshly generated module compiles under
+`nodenext` with no hand edit. `tsc` rejects a specifier missing its suffix in an `import`/`export`
+statement with `TS2307`/`TS2835`. A specifier written as a string argument (`vi.mock('…')`,
+`vi.importMock('…')`, `vi.importActual('…')`) is not checked by the compiler and takes the same
+explicit form by hand.
 
 ## Reference
 

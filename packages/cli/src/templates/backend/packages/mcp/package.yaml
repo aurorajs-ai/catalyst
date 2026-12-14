@@ -1,0 +1,15 @@
+name: mcp
+label: MCP server (read-only)
+kind: framework
+requires:
+  - identity
+env:
+  MCP_RESOURCE_URL: null
+backend:
+  dependencies:
+    '@modelcontextprotocol/sdk': 1.32.2
+  modules: [mcp]
+  paths:
+    - src/@api/mcp
+    - src/@app/mcp
+    - src/@config/mcp

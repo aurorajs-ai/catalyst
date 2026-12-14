@@ -22,7 +22,11 @@ import {
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError, UnauthorizedClientError } from '../../../domain/errors/index.js';
+import {
+  InvalidGrantError,
+  InvalidTargetError,
+  UnauthorizedClientError,
+} from '../../../domain/errors/index.js';
 import type {
   OAuthCreateTokenRefreshInput,
   OAuthCreateTokenResponse,
@@ -45,6 +49,8 @@ export class OAuthCreateTokenRefreshService {
 
   /**
    * @rule BR-OAUTH-CLIENT-001 — an inactive issuing client fails the binding check (step 4).
+   * @rule BR-OAUTH-REFRESHTOKEN-001 — the rotation (step 6) revokes the old pair atomically; the
+   * new pair keeps the audience of the one it replaces.
    */
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
     // 1. Authenticate the application by its declared method (public: client_id only;
@@ -97,6 +103,13 @@ export class OAuthCreateTokenRefreshService {
     const issuingClientId = accessRow.clientId;
     const accountId = accessRow.accountId;
 
+    // RFC 8707: a refresh keeps the audience of the pair it rotates. A resource presented here
+    // must equal it, and is refused BEFORE the rotation below so nothing is revoked on a mismatch.
+    const audience = accessRow.audience ?? null;
+    if (payload.resource !== undefined && payload.resource !== (audience ?? undefined)) {
+      throw new InvalidTargetError();
+    }
+
     // 5. Confirm the account is still loadable and active.
     // Also refreshes dPermissions and dTenants from the account's current roles/tenant
     // assignment (opt-in recompute paths on the IAccountLoader port). Fail-soft: the loader
@@ -125,6 +138,7 @@ export class OAuthCreateTokenRefreshService {
       sub: account.id,
       jti: newAccessTokenId,
       clientId: application.code,
+      audience: audience ?? undefined,
     });
     const newRefresh = await this.jwtSigner.signRefresh();
 
@@ -132,6 +146,7 @@ export class OAuthCreateTokenRefreshService {
       id: newAccessTokenId,
       clientId: issuingClientId,
       accountId: account.id,
+      audience,
       isRevoked: false,
       expiresAt: newAccess.expiresAt,
     });

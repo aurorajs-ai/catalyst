@@ -93,6 +93,24 @@ export const resolveContinueNavigationTarget = (
   }
 };
 
+/**
+ * The host of an `https` `client_id` in a safe `continue`, or `null` for any other client (SPA,
+ * non-https, absent). Read from the `client_id` only: any name the client's metadata document
+ * asserts about itself is never shown.
+ */
+export const requestingHostOf = (continueTarget: string | null): string | null => {
+  if (!continueTarget) return null;
+  try {
+    const clientId = new URL(continueTarget, 'http://placeholder.invalid').searchParams.get(
+      'client_id',
+    );
+    const parsed = clientId ? new URL(clientId) : null;
+    return parsed?.protocol === 'https:' ? parsed.host : null;
+  } catch {
+    return null;
+  }
+};
+
 /** The OAuth error code of an HTTP 400 answer (`invalid_grant`, `invalid_code`…), or `null`. */
 const oauthErrorCode = (err: unknown): string | null =>
   err instanceof HttpErrorResponse && err.status === 400
@@ -142,6 +160,14 @@ export type LoginStep = 'credentials' | 'code' | 'enroll' | 'recovery-codes';
                 <p class="text-muted-foreground text-sm text-balance">
                   {{ t('auth.signIn.Subheadline') }}
                 </p>
+                @if (requestingHost; as host) {
+                  <p
+                    data-testid="requesting-host-notice"
+                    class="text-sm font-medium text-balance"
+                  >
+                    {{ t('auth.signIn.RequestingHost', { host }) }}
+                  </p>
+                }
               </div>
               <hlm-field>
                 <label hlmFieldLabel>
@@ -378,6 +404,9 @@ export class LoginForm implements OnInit {
     const continueUrl = this.route.snapshot.queryParamMap.get('continue');
     return isSafeContinueUrl(continueUrl) ? resolveContinueNavigationTarget(continueUrl) : null;
   })();
+
+  /** Host named in the notice when a CIMD client started this sign-in; `null` otherwise. */
+  readonly requestingHost = requestingHostOf(this.continueTarget);
 
   /** The form is only reachable with a `continue`; otherwise the authorization request starts. */
   readonly showForm = this.continueTarget !== null;

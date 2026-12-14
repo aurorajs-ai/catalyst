@@ -6,6 +6,7 @@
   const entries = it.mappers.buildFieldSchemaEntries(it.schema.aggregateProperties, it.i18nStrategy, {
     boundedContextName: it.schema.boundedContextName,
     moduleName: it.schema.moduleName,
+    hasMcp: it.schema.hasMcp === true,
   });
   const importsArray = [
     { items: ['FieldSchema'], path: it.config.AURORA_CORE_BACK },
@@ -47,6 +48,20 @@ export const <%= it.schema.aggregateName %>FieldSchema: FieldSchema[] = [
   },
 <% } -%>
 ];
+<% if (it.schema.hasMcp === true) { -%>
+
+/**
+ * MCP module entry of <%= it.schema.aggregateName %> (`hasMcp: true`): what the MCP server cannot read from the field schema.
+ * Registered beside the field schema in the composition (`projectMcpModules` / `auroraMcpModules`).
+ */
+export const <%= it.schema.aggregateName %>McpModule = {
+  aggregateName: '<%= it.schema.aggregateName %>',
+  description: <%~ it.fmt.toSingleQuotedLiteral(it.schema.description ?? '') %>,
+  id: '<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>',
+  paginateOperation: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>',
+  permission: '<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.get',
+};
+<% } -%>
 <% if (it.schema.hasCustomFields) { -%>
 
 /**

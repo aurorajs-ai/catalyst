@@ -36,6 +36,12 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'audience',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 2046,
+  },
+  {
     name: 'isRevoked',
     type: 'boolean',
     nullable: false,

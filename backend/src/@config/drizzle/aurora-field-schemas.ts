@@ -8,6 +8,7 @@
 import { AutomationRulesEngineActionTypeFieldSchema } from '@app/automation/rules-engine-action-type/domain/index.js';
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
+import { AutomationRulesEngineDecisionFieldSchema } from '@app/automation/rules-engine-decision/domain/index.js';
 import { AutomationRulesEngineDefinitionCellFieldSchema } from '@app/automation/rules-engine-definition-cell/domain/index.js';
 import { AutomationRulesEngineDefinitionColumnFieldSchema } from '@app/automation/rules-engine-definition-column/domain/index.js';
 import { AutomationRulesEngineDefinitionRowFieldSchema } from '@app/automation/rules-engine-definition-row/domain/index.js';
@@ -104,7 +105,7 @@ import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js'
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
 import { ToolsTableViewFieldSchema } from '@app/tools/table-view/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
-import { projectFieldSchemas } from '../../project.composition.js';
+import { projectFieldSchemas, projectMcpModules } from '../../project.composition.js';
 
 /**
  * Assembly point of `aggregateName` -> `FieldSchema[]`, forwarded through `CoreModule.forRoot()` to
@@ -151,6 +152,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,
   AutomationRulesEngineActionType: AutomationRulesEngineActionTypeFieldSchema,
   AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
+  AutomationRulesEngineDecision: AutomationRulesEngineDecisionFieldSchema,
   AutomationRulesEngineDefinition: AutomationRulesEngineDefinitionFieldSchema,
   AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
   AutomationRulesEngineDefinitionColumn: AutomationRulesEngineDefinitionColumnFieldSchema,
@@ -219,3 +221,9 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalSupplierDocument: BusinessPartnerPortalSupplierDocumentFieldSchema,
   ...projectFieldSchemas,
 };
+
+/**
+ * Assembly point of the MCP module entries (`hasMcp: true`) the MCP server lists: the entries of your
+ * own modules, registered by `catalyst generate` in `projectMcpModules` of `project.composition.ts`.
+ */
+export const auroraMcpModules = [...projectMcpModules];

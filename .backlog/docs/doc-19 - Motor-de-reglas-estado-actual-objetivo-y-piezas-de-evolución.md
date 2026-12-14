@@ -3,8 +3,8 @@ id: doc-19
 title: 'Motor de reglas: estado actual, objetivo y piezas de evolución'
 type: other
 created_date: '2026-12-13T16:49:46Z'
+updated_date: '2026-12-14T11:47:50Z'
 ---
-
 Contexto vivo de la evolución del motor de reglas (BC `automation`). Tarea de contexto: **T-492**. Milestone **m-38 «Capa ontológica»**. Decisiones de la capa ontológica: doc-18.
 
 Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a dónde queremos llevarlo y qué piezas hacen falta. Cada pieza se saca a su propia tarea **solo cuando haya una necesidad** que la pida; el resto espera aquí.
@@ -15,7 +15,7 @@ Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a
 - **El motor forma parte de la capa ontológica de Aurora** (doc-18): sus entidades son los objetos, sus tipos de acción son acciones, y una tabla de decisión es una regla en forma ejecutable.
 - **Preparado para los agentes de IA** cuando exista el módulo de agentes: un agente puede llamar al motor y el motor puede llamar a un agente.
 
-## 2. Estado actual (medido en el código el 2026-12-13)
+## 2. Estado actual (medido en el código el 2026-12-13; registro de decisión desde 2026-12-14)
 
 **Modelo de datos** (`blueprint/automation/rules-engine-*.module.yaml`):
 - Una *definición* es una tabla de decisión: columnas (`kind`: `CONDITION` | `ACTION`) y filas con celdas. Al guardarla se generan `rule` + `condition` + `action` (`automation-rules-engine-write-plan.function.ts`).
@@ -31,9 +31,9 @@ Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a
 - `isStopsEvaluation`: la primera regla cumplida con esa marca corta la recogida; las acciones de las reglas ya recogidas se aplican (línea 313, BR-027).
 - **Exclusión declarada (BR-AUTOMATION-RULES-ENGINE-033):** una acción declara `excludes`; si se recoge en el paso una acción de un tipo excluyente, no se ejecuta y queda `excluded` con `ACTION_EXCLUDED` (líneas 254–281, 329–339). BPP: `APPROVE` excluye `HOLD` y `REVIEW`.
 - El evaluador está detrás de un puerto (`backend/src/@bridges/automation/rules-engine/`): cambiar la evaluación por dentro no toca a los BC consumidores.
+- **Registro de decisión (BR-AUTOMATION-RULES-ENGINE-034 y -035, desde T-494, PR #854):** cada llamada a `evaluate` guarda una fila en `automation/rules-engine-decision`, en la misma transacción y después de las acciones: `facts` (todos los hechos resueltos en el paso), `rules` (cada regla evaluada, cumplida o no, con sus condiciones y acciones) y `contentHash` (huella de las reglas activas usadas, con la posición de evaluación en lugar de la prioridad). El puerto recibe la cuenta que causó la evaluación. Las decisiones se conservan aunque se borre el item; no hay todavía política de purga ni de archivado. BPP las lee en la línea de tiempo de la factura en lugar de su antigua traza `RULE_ACTION`.
 
 **Lo que no hay:**
-- El registro de la evaluación no guarda los hechos de entrada: no se puede explicar a posteriori por qué se cumplió una regla.
 - Los campos NUMBER no tienen operadores de comparación ni de rango.
 - No hay versiones: una edición de la tabla se aplica al momento.
 - No hay simulador ni casos de prueba (búsqueda de `simulat|dryRun|preview` sin resultados).
@@ -58,7 +58,7 @@ Este documento NO es un plan de ejecución. Es el mapa: dónde está el motor, a
 | Id | Pieza | Qué resuelve | Hoy | Depende de |
 | --- | --- | --- | --- | --- |
 | **P1** | **Separar evaluación y efectos** (pasos: dentro de un paso se evalúa sin efectos; los efectos se aplican entre pasos) | Resultado predecible; base de P4, A, F y G | **Hecha** (T-493, PR #852): paso en dos fases (BR-032) y exclusión declarada (BR-033); deroga BR-002 y BR-003 | — |
-| P2 | Registro de decisión con instantánea de hechos y referencia al contenido/versión de la tabla usada | Explicar cada decisión; historial legible cuando lleguen las versiones | El registro no guarda hechos | — |
+| **P2** | **Registro de decisión con instantánea de hechos y referencia al contenido/versión de la tabla usada** | Explicar cada decisión; historial legible cuando lleguen las versiones | **Hecha** (T-494, PR #854): módulo `rules-engine-decision` con `facts`, `rules` y `contentHash` (BR-034, BR-035); deroga BR-008. El campo de versión llega con E, que puede unir versiones por el hash | — |
 | P3 | Operadores de comparación y rango para NUMBER | `>`, `<`, «entre» | Solo igualdad y pertenencia | — |
 | P4 | Análisis de conflictos al guardar una tabla | Reglas solapadas o contradictorias | Nada | P1 |
 | A | Decisión pura: columnas de salida que devuelven valores | Servicio de decisión; llamable desde código, API o agente | Columnas solo `CONDITION`/`ACTION` | P1 |

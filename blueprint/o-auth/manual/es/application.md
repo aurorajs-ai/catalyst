@@ -11,7 +11,7 @@ Esta pantalla sigue el funcionamiento común de las listas y los formularios: co
 ## Crear una aplicación
 
 1. Pulsa **Nueva Application**.
-2. Escribe el **Código** (obligatorio, hasta 64 caracteres). Es el identificador público de la aplicación y no puede repetirse. Se recomienda minúsculas y guiones, por ejemplo `mi-aplicacion`.
+2. Escribe el **Código** (obligatorio, hasta 255 caracteres). Es el identificador público de la aplicación y no puede repetirse. Se recomienda minúsculas y guiones, por ejemplo `mi-aplicacion`. Si la aplicación se identifica con un documento de metadatos publicado por ella misma, el código es la dirección `https` de ese documento.
 3. Escribe el **Nombre** (obligatorio, hasta 128 caracteres).
 4. Elige el **Método de autenticación del endpoint de token** (obligatorio). Consulta la tabla de la sección siguiente.
 5. Si elegiste **Secreto de cliente (HTTP Basic)**, escribe un **Secreto** o pulsa **Generar contraseña** para que la pantalla proponga uno. Anótalo en ese momento: después no se vuelve a mostrar.

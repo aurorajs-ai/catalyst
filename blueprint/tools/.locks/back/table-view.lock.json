@@ -145,11 +145,11 @@
       "path": "backend/src/@api/tools/table-view/dto/index.ts"
     },
     {
-      "integrity": "sha1:c6f58d3420439da8a1e3a07773a073c83f770518",
+      "integrity": "sha1:e29a7fc171dc2bdec0bb26698fc2b027342f1ff8",
       "path": "backend/src/@api/tools/table-view/graphql/tools-table-view.graphql"
     },
     {
-      "integrity": "sha1:15ba18c1a3ef22e05f5e8aa1fa76e95d7751377d",
+      "integrity": "sha1:f7450adacfec4c948605a9f0de9e6714f1979161",
       "path": "backend/src/@api/tools/table-view/index.ts"
     },
     {

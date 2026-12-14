@@ -24,6 +24,7 @@ Workflow capabilities offered to every other bounded context: a configurable sta
 | rules-engine-rule | A rule of one entity generated from one row: the definition's `name`, a derived numeric `priority` (BR-AUTOMATION-RULES-ENGINE-014), the row's `isActive` and `isStopsEvaluation`, and the links `definitionId` and `definitionRowId`. Read-only through the API; no admin screen. |
 | rules-engine-condition | A condition of a generated rule: field, operator and a value, one per present condition cell. Read-only through the API; no admin screen. |
 | rules-engine-action | An action of a generated rule: action type, `parameters` and `sort` (the position of its column among the action columns), one per present action cell. Read-only through the API; no admin screen. |
+| rules-engine-decision | Append-only record of every `evaluate` call, written by the engine inside the evaluation's transaction: entity, consumer item (`itemId`, soft reference), account, `contentHash` of the active rules loaded, `stoppedAtRuleId`, the `facts` resolved in the step and a frozen `rules` snapshot (every evaluated rule with its conditions and actions). Only read operations are exposed; kept after the item is deleted. No admin screen. |
 
 ## State machine capability
 
@@ -74,8 +75,8 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
 A consuming entity gets rules that the client authors as decision tables, without a deploy. The
 consumer declares in code what is comparable (fields) and what can be done (actions). The engine
 knows no concrete field or action: the only action it provides is `MOVE_TO_STATE`, and only for an
-entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It persists no result and keeps no log
-(BR-AUTOMATION-RULES-ENGINE-008). Matching rules accumulate, a flagged row ends the collection of
+entity that opts in (BR-AUTOMATION-RULES-ENGINE-009). It records every evaluation as one decision
+row (`rules-engine-decision`). Matching rules accumulate, a flagged row ends the collection of
 rules (BR-AUTOMATION-RULES-ENGINE-027), and their actions are applied afterwards.
 
 - **Ports** (tokens exported by `BridgesModule`, adapters in `@bridges/automation/rules-engine/`):
@@ -125,7 +126,7 @@ rules (BR-AUTOMATION-RULES-ENGINE-027), and their actions are applied afterwards
   of the facts and runs no action, then APPLY runs the actions of the collected rules in order. No
   condition sees the effect of an action of the same call; a later step is another `evaluate` call.
   Order, matching, stop and single pass are BR-AUTOMATION-RULES-ENGINE-027,
-  BR-AUTOMATION-RULES-ENGINE-032 and BR-AUTOMATION-RULES-ENGINE-008. An action may declare the action
+  BR-AUTOMATION-RULES-ENGINE-032 and BR-AUTOMATION-RULES-ENGINE-034. An action may declare the action
   types that exclude it (`excludes`, BR-AUTOMATION-RULES-ENGINE-033): when one of them is collected in the same call it does not run
   and is reported `excluded`; the engine infers no exclusion. The result carries
   `stoppedAtRuleId` (`null` when no rule stopped it).
@@ -137,8 +138,9 @@ rules (BR-AUTOMATION-RULES-ENGINE-027), and their actions are applied afterwards
   (BR-AUTOMATION-RULES-ENGINE-004); a code the catalog holds but the running code no longer registers
   is reported as an error (BR-AUTOMATION-RULES-ENGINE-005).
 - **Consumer contract.** The consumer registers at boot, calls `evaluate` when its own process
-  decides, passing its transaction when it has one (without one, the engine opens its own), and logs
-  the returned result if it needs a trace. An action handler succeeds by returning (optionally an
+  decides, passing its transaction when it has one (without one, the engine opens its own) and the
+  account that caused the evaluation; it writes no record of its own, because the engine records every
+  evaluation and the consumer reads it by entity and item. An action handler succeeds by returning (optionally an
   output object) and fails by throwing.
 - **`MOVE_TO_STATE`.** Opted in by declaring `stateMachines` in the registration: one binding
   (`field`, `readStateId`, `writeStateId`) per state field, so an entity with two machines binds both.

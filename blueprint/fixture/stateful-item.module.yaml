@@ -6,6 +6,7 @@ aggregateName: FixtureStatefulItem
 hasOAuth: true
 hasTenant: false
 hasAuditing: true
+hasMcp: true
 front:
   outlineIcon: lucideWorkflow
   solidIcon: lucideWorkflow

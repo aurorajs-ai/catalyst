@@ -98,6 +98,8 @@ describe('discrepancy rule end to end in the rules engine', () => {
   ): AutomationRulesEngineRunRule => ({
     id: 'rule-1',
     rowId: 1,
+    definitionId: 'definition-1',
+    definitionRowId: 'definition-row-1',
     name: `${fieldCode} EQUALS ${value} sends the invoice to review`,
     priority: 10,
     isStopsEvaluation: false,
@@ -243,7 +245,7 @@ describe('discrepancy rule end to end in the rules engine', () => {
       );
 
       expect(result.rules[0].isMatched).toBe(false);
-      expect(result.rules[0].conditions[0]).toMatchObject({ fact: false });
+      expect(result.facts.DISCREPANCY_SUPPLIER_INVOICE_NUMBER).toBe(false);
       expectNoMove();
     });
   });
@@ -255,7 +257,7 @@ describe('discrepancy rule end to end in the rules engine', () => {
       const result = await run(rules, item(secondOfThreeDiscrepant));
 
       expect(result.rules[0].isMatched).toBe(true);
-      expect(result.rules[0].conditions[0]).toMatchObject({ fact: [false, true, false] });
+      expect(result.facts.DISCREPANCY_LINE_CF_locator).toEqual([false, true, false]);
       expect(result.rules[0].actions[0]).toMatchObject({ status: 'succeeded' });
       expectMovedToInReview();
     });
@@ -271,10 +273,8 @@ describe('discrepancy rule end to end in the rules engine', () => {
       const result = await run(rules, item([]));
 
       expect(result.rules[0].isMatched).toBe(false);
-      expect(result.rules[0].conditions[0]).toMatchObject({
-        outcome: 'not-held',
-        fact: [false, false, false],
-      });
+      expect(result.rules[0].conditions[0]).toMatchObject({ outcome: 'not-held' });
+      expect(result.facts.DISCREPANCY_LINE_CF_locator).toEqual([false, false, false]);
       expectNoMove();
     });
   });
@@ -293,7 +293,8 @@ describe('discrepancy rule end to end in the rules engine', () => {
       const result = await run(rules, item([]));
 
       expect(result.rules[0].isMatched).toBe(false);
-      expect(result.rules[0].conditions[0]).toMatchObject({ outcome: 'not-held', fact: false });
+      expect(result.rules[0].conditions[0]).toMatchObject({ outcome: 'not-held' });
+      expect(result.facts.DISCREPANCY_SUPPLIER_INVOICE_NUMBER).toBe(false);
       expectNoMove();
     });
   });
