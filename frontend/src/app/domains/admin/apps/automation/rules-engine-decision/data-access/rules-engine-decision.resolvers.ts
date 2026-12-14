@@ -20,6 +20,7 @@ import {
 import { type AutomationRulesEngineDecision } from '@src/src/app/aurora.types';
 import { forkJoin, map, of } from 'rxjs';
 import { getRulesEngineDecisionStandaloneColumns } from '../rules-engine-decision.columns';
+import { restrictItemIdFilterToExactMatch } from './rules-engine-decision.derive';
 import { RULES_ENGINE_DECISION_DETAIL_CONFIG } from './rules-engine-decision.detail-config';
 import { RULES_ENGINE_DECISION_LIST_CONFIG } from './rules-engine-decision.list-config';
 export const rulesEngineDecisionListResolver: ResolveFn<{
@@ -35,8 +36,9 @@ export const rulesEngineDecisionListResolver: ResolveFn<{
   const { state } = workingState;
   const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
   const filterWhere = buildFilterWhere(state.filter, columns);
-  const where =
-    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const where = restrictItemIdFilterToExactMatch(
+    searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere),
+  );
   const relations = getRelationsNode(columns);
   const query = {
     offset: state.page * state.size,

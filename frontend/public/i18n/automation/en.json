@@ -278,18 +278,20 @@
     "LeaveConfirm": "Leave without saving"
   },
   "rules-engine-decision": {
-    "RowId": "RowId",
-    "EntityId": "EntityId",
-    "ItemId": "ItemId",
-    "AccountId": "AccountId",
+    "RowId": "No.",
+    "EntityId": "Entity",
+    "ItemId": "Item",
+    "AccountId": "Account",
     "ContentHash": "ContentHash",
     "StoppedAtRuleId": "StoppedAtRuleId",
     "Facts": "Facts",
     "Rules": "Rules",
-    "Title": "RulesEngineDecisions",
+    "Title": "Decisions",
     "RulesEngineDecision": "RulesEngineDecision",
     "RulesEngineDecisionDetails": "RulesEngineDecision details",
     "RulesEngineDecisionDetailsDescription": "Fill in the rules engine decision information.",
-    "NoRulesEngineDecisionsFound": "No rules engine decisions found."
+    "NoRulesEngineDecisionsFound": "No decisions found.",
+    "CreatedAt": "Date",
+    "MatchedRules": "Matched rules"
   }
 }
