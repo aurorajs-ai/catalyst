@@ -3,7 +3,7 @@
  * @source blueprint/automation/rules-engine-decision.module.yaml
  */
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -38,15 +38,14 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type AutomationRulesEngineDecision,
   type AutomationRulesEngineEntity,
-  type IamAccount,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
-import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
-import { ACCOUNT_LIST_CONFIG } from '../../../iam/account/data-access';
 import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity/data-access';
 import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
+import { restrictItemIdFilterToExactMatch } from '../data-access/rules-engine-decision.derive';
 import { RULES_ENGINE_DECISION_LIST_CONFIG } from '../data-access/rules-engine-decision.list-config';
 import { getRulesEngineDecisionStandaloneColumns } from '../rules-engine-decision.columns';
+import { RulesEngineDecisionListActionsCell } from './rules-engine-decision-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -135,6 +134,7 @@ import { getRulesEngineDecisionStandaloneColumns } from '../rules-engine-decisio
 export default class RulesEngineDecisionListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -162,6 +162,21 @@ export default class RulesEngineDecisionListComponent {
   private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<AutomationRulesEngineDecision>[] = [
     {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(RulesEngineDecisionListActionsCell, {
+          inputs: {
+            onRequestView: (rulesEngineDecision: AutomationRulesEngineDecision) =>
+              this.onView(rulesEngineDecision),
+          },
+        }),
+    },
+    {
       id: 'select',
       sticky: 'left',
       size: 40,
@@ -181,16 +196,8 @@ export default class RulesEngineDecisionListComponent {
     ),
     displayFieldTemplate: '{label}',
   });
-  protected readonly accountFilterSource = useRelationFilterSource<IamAccount>({
-    listConfig: ACCOUNT_LIST_CONFIG,
-    searchColumns: getSearchableColumnIds(
-      getAccountStandaloneColumns({ translator: this.transloco }),
-    ),
-    displayFieldTemplate: '{email}',
-  });
   protected readonly relationFilterSources = {
     'entity.label': this.entityFilterSource,
-    'account.email': this.accountFilterSource,
   };
 
   // composables
@@ -201,7 +208,15 @@ export default class RulesEngineDecisionListComponent {
     RULES_ENGINE_DECISION_LIST_CONFIG,
   );
   protected readonly paginated = usePaginatedDataTable<AutomationRulesEngineDecision>({
-    paginate: (input) => this.list.paginate(input),
+    // An item id is a uuid: its text filter must be an exact match (see the derive file).
+    paginate: ({ query, constraint }) =>
+      this.list.paginate({
+        query: { ...query, where: restrictItemIdFilterToExactMatch(query.where) },
+        constraint: constraint && {
+          ...constraint,
+          where: restrictItemIdFilterToExactMatch(constraint.where),
+        },
+      }),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -225,4 +240,8 @@ export default class RulesEngineDecisionListComponent {
   }
 
   // ─── methods ────────────────────────────────────────────────
+
+  onView(rulesEngineDecision: AutomationRulesEngineDecision) {
+    this.router.navigate(['/automation/rules-engine-decision', rulesEngineDecision.id]);
+  }
 }

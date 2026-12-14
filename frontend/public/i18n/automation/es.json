@@ -278,18 +278,20 @@
     "LeaveConfirm": "Salir sin guardar"
   },
   "rules-engine-decision": {
-    "RowId": "RowId",
-    "EntityId": "EntityId",
-    "ItemId": "ItemId",
-    "AccountId": "AccountId",
+    "RowId": "N.º",
+    "EntityId": "Entidad",
+    "ItemId": "Elemento",
+    "AccountId": "Cuenta",
     "ContentHash": "ContentHash",
     "StoppedAtRuleId": "StoppedAtRuleId",
     "Facts": "Facts",
     "Rules": "Rules",
-    "Title": "RulesEngineDecisions",
+    "Title": "Decisiones",
     "RulesEngineDecision": "RulesEngineDecision",
     "RulesEngineDecisionDetails": "RulesEngineDecision details",
     "RulesEngineDecisionDetailsDescription": "Fill in the rules engine decision information.",
-    "NoRulesEngineDecisionsFound": "No se encontraron rules engine decisions."
+    "NoRulesEngineDecisionsFound": "No se encontraron decisiones.",
+    "CreatedAt": "Fecha",
+    "MatchedRules": "Reglas que coinciden"
   }
 }

@@ -2,9 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/automation/rules-engine-decision.module.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationRulesEngineDecision } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+import { matchedRuleNames } from './data-access/rules-engine-decision.derive';
 
 export const getRulesEngineDecisionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -12,6 +14,16 @@ export const getRulesEngineDecisionStandaloneColumns = (properties?: {
   const { translator = null } = properties ?? {};
 
   return [
+    {
+      accessorKey: 'createdAt',
+      id: 'createdAt',
+      size: 165,
+      label: () =>
+        translator?.translate('automation.rules-engine-decision.CreatedAt') ?? 'CreatedAt',
+      sortable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+    },
     {
       accessorKey: 'rowId',
       id: 'rowId',
@@ -38,6 +50,18 @@ export const getRulesEngineDecisionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'itemId',
+      id: 'itemId',
+      size: 300,
+      label: () => translator?.translate('automation.rules-engine-decision.ItemId') ?? 'ItemId',
+      filterable: true,
+      // Not searchable: `itemId` is a uuid column and the search box compiles to `iLike`, which
+      // Postgres rejects on uuid. The filter is rewritten to an exact match in the list.
+      filter: { type: 'text' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorFn: (row) => row.account?.email ?? '',
       id: 'account.email',
       size: 220,
@@ -45,10 +69,17 @@ export const getRulesEngineDecisionStandaloneColumns = (properties?: {
       relation: { association: 'account' },
       label: () =>
         translator?.translate('automation.rules-engine-decision.AccountId') ?? 'AccountId',
-      sortable: true,
       searchable: true,
-      filterable: true,
-      filter: { type: 'relation', field: 'accountId' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => matchedRuleNames(row.rules).join(', '),
+      id: 'matchedRules',
+      size: 280,
+      minSize: 160,
+      label: () =>
+        translator?.translate('automation.rules-engine-decision.MatchedRules') ?? 'MatchedRules',
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
