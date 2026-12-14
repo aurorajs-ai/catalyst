@@ -53,9 +53,6 @@ import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aur
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              <hlm-select-item value="RULE_ACTION">
-                {{ t('business-partner-portal.purchase-invoice-trace.EventType.RULE_ACTION') }}
-              </hlm-select-item>
               <hlm-select-item value="EXTRACTION_HANDLER_ERROR">
                 {{
                   t(

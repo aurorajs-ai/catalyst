@@ -1,3 +1,5 @@
+import { AutomationCreateRulesEngineDecisionService } from '@app/automation/rules-engine-decision/application/create/automation-create-rules-engine-decision.service.js';
+import { AutomationFindRulesEngineEntityService } from '@app/automation/rules-engine-entity/application/find/automation-find-rules-engine-entity.service.js';
 import { AutomationGetRulesEngineRulesService } from '@app/automation/rules-engine-rule/index.js';
 import {
   AutomationRulesEngineMoveToStateService,
@@ -10,17 +12,21 @@ import { Test } from '@nestjs/testing';
 import type {
   AutomationRulesEngineActionContext,
   AutomationRulesEngineEntityDeclaration,
+  AutomationRulesEngineEvaluationContext,
 } from '../ports/index.js';
 import { AutomationRulesEngineEvaluatorAdapter } from './automation-rules-engine-evaluator.adapter.js';
 
 type Item = { id: string; code: string; stateId: string };
 
 const item: Item = { id: 'item-1', code: 'A-1', stateId: 's-received' };
+const evalContext: AutomationRulesEngineEvaluationContext = { accountId: null };
 
 const row = {
   rule: (id: string, rowId: number, priority: number, extra: Record<string, unknown> = {}) => ({
     id,
     rowId,
+    definitionId: 'd-1',
+    definitionRowId: `dr-${id}`,
     name: `rule ${id}`,
     priority,
     isActive: true,
@@ -76,6 +82,8 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
   };
   const getRulesService = { main: vi.fn() };
   const moveToStateService = { main: vi.fn() };
+  const findEntityService = { main: vi.fn() };
+  const createDecisionService = { main: vi.fn() };
 
   let adapter: AutomationRulesEngineEvaluatorAdapter;
   let registry: AutomationRulesEngineRegistryService;
@@ -97,6 +105,8 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
     vi.clearAllMocks();
     ownTransaction.savepoints.length = 0;
     getRulesService.main.mockResolvedValue([]);
+    findEntityService.main.mockResolvedValue({ id: 'entity-1', entityType: 'Thing' });
+    createDecisionService.main.mockResolvedValue(undefined);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -105,6 +115,8 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AutomationGetRulesEngineRulesService, useValue: getRulesService },
         { provide: AutomationRulesEngineMoveToStateService, useValue: moveToStateService },
+        { provide: AutomationFindRulesEngineEntityService, useValue: findEntityService },
+        { provide: AutomationCreateRulesEngineDecisionService, useValue: createDecisionService },
       ],
     }).compile();
 
@@ -127,7 +139,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
   });
 
   it('throws, opening no transaction and loading no rule, when no registration declared the entityType', async () => {
-    await expect(adapter.evaluate('Unknown', item, {})).rejects.toThrow(/Unknown/);
+    await expect(adapter.evaluate('Unknown', item, {}, evalContext)).rejects.toThrow(/Unknown/);
 
     expect(db.transaction).not.toHaveBeenCalled();
     expect(getRulesService.main).not.toHaveBeenCalled();
@@ -136,7 +148,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
   it('loads only the active rules of the entity, with their conditions, operators, fields and action types', async () => {
     register();
 
-    await adapter.evaluate('Thing', item, {});
+    await adapter.evaluate('Thing', item, {}, evalContext);
 
     expect(getRulesService.main).toHaveBeenCalledTimes(1);
     expect(getRulesService.main.mock.calls[0][0]).toEqual({
@@ -173,7 +185,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules.map((rule) => rule.isMatched)).toEqual([true, false]);
       expect(result.rules[0].conditions[0]).toMatchObject({ values: ['A', 'B'], value: null });
@@ -185,7 +197,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r1', 1, 1, { conditions: [row.condition(1, 'LOCATOR', 'EQUALS', 'B')] }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules[0].isMatched).toBe(true);
     });
@@ -198,7 +210,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules[0].isMatched).toBe(false);
     });
@@ -228,7 +240,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       ]);
       const options = { transaction: consumerTransaction, auditing: null } as RepositoryOptions;
 
-      await adapter.evaluate('Thing', item, options);
+      await adapter.evaluate('Thing', item, options, evalContext);
 
       expect(db.transaction).not.toHaveBeenCalled();
       expect(getRulesService.main.mock.calls[0][2].repositoryOptions.transaction).toBe(
@@ -259,7 +271,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r1', 1, 1, { conditions: [row.condition(1, 'CODE', 'EQUALS', 'A-1')] }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(db.transaction).toHaveBeenCalledTimes(1);
       expect(getRulesService.main.mock.calls[0][2].repositoryOptions.transaction).toBe(
@@ -293,9 +305,12 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      await adapter.evaluate('Thing', item, {
-        transaction: consumerTransaction,
-      } as RepositoryOptions);
+      await adapter.evaluate(
+        'Thing',
+        item,
+        { transaction: consumerTransaction } as RepositoryOptions,
+        evalContext,
+      );
 
       expect(consumerTransaction.transaction).toHaveBeenCalledTimes(2);
       expect(seen.map((o) => o.transaction)).toEqual(consumerTransaction.savepoints);
@@ -317,7 +332,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r2', 2, 2, { actions: [row.action(2, 'APPROVE', 1)] }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(hold).toHaveBeenCalledTimes(1);
       expect(approve).not.toHaveBeenCalled();
@@ -346,7 +361,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r1', 1, 1, { actions: [row.action(1, 'NOTIFY', 1)] }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules[0].actions[0]).toMatchObject({
         status: 'failed',
@@ -379,7 +394,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      await adapter.evaluate('Thing', item, {});
+      await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(context).toMatchObject({
         entityType: 'Thing',
@@ -416,7 +431,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r1', 1, 1, { actions: [row.action(1, 'NOTIFY', 1, null)] }),
       ]);
 
-      await adapter.evaluate('Thing', item, {});
+      await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(parameters).toEqual({});
     });
@@ -441,7 +456,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(moveToStateService.main).toHaveBeenCalledTimes(2);
 
@@ -482,7 +497,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules[0].actions[0]).toMatchObject({
         actionTypeCode: 'NOTIFY',
@@ -514,7 +529,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      await adapter.evaluate('Thing', item, {});
+      await adapter.evaluate('Thing', item, {}, evalContext);
 
       const [first, second] = moveToStateService.main.mock.calls.map((call) => call[0]);
 
@@ -531,7 +546,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules[0].actions[0].error?.code).toBe('ACTION_TYPE_NOT_REGISTERED');
       expect(moveToStateService.main).not.toHaveBeenCalled();
@@ -568,7 +583,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r3', 3, 30, { actions: [row.action(3, 'NOTIFY', 1, { tag: 'never' })] }),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r1', 'r2']);
       expect(result.stoppedAtRuleId).toBe('r2');
@@ -586,7 +601,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         row.rule('r3', 3, 30),
       ]);
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r1', 'r2', 'r3']);
       expect(result.stoppedAtRuleId).toBeNull();
@@ -603,7 +618,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
           stored.filter((rule) => !query.where.isActive?.eq || rule.isActive),
       );
 
-      const result = await adapter.evaluate('Thing', item, {});
+      const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
       expect(result.rules.map((rule) => rule.ruleId)).toEqual(['r2']);
       expect(result.stoppedAtRuleId).toBeNull();
@@ -620,7 +635,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       }),
     ]);
 
-    const result = await adapter.evaluate('Thing', item, {});
+    const result = await adapter.evaluate('Thing', item, {}, evalContext);
 
     expect(result.entityType).toBe('Thing');
     expect(result.itemId).toBe('item-1');
@@ -634,8 +649,232 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       operatorCode: 'EQUALS',
       value: 'ZZZ',
       values: null,
-      fact: 'A-1',
       outcome: 'not-held',
+    });
+    expect(result.rules[0]).toMatchObject({ definitionId: 'd-1', definitionRowId: 'dr-early' });
+    expect(result.facts).toEqual({ CODE: 'A-1' });
+  });
+
+  describe('decision record', () => {
+    const decisionOf = () => createDecisionService.main.mock.calls[0][0];
+
+    const matchedRule = () =>
+      row.rule('r1', 1, 10, {
+        name: 'Hold big',
+        conditions: [row.condition(1, 'CODE', 'EQUALS', 'A-1')],
+        actions: [row.action(1, 'NOTIFY', 1, { days: 3 })],
+      });
+
+    it('reads the entity row by entityType in the run transaction', async () => {
+      register();
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      expect(findEntityService.main).toHaveBeenCalledTimes(1);
+      expect(findEntityService.main.mock.calls[0][0]).toEqual({
+        where: { entityType: { eq: 'Thing' } },
+      });
+      expect(findEntityService.main.mock.calls[0][2].repositoryOptions.transaction).toBe(
+        ownTransaction,
+      );
+    });
+
+    it('inserts ONE decision with the entity, item, account, hash, stop, facts and rules snapshot', async () => {
+      register();
+      getRulesService.main.mockResolvedValue([matchedRule()]);
+
+      await adapter.evaluate('Thing', item, {}, { accountId: 'account-1' });
+
+      expect(createDecisionService.main).toHaveBeenCalledTimes(1);
+      expect(decisionOf()).toEqual({
+        id: expect.any(String),
+        entityId: 'entity-1',
+        itemId: 'item-1',
+        accountId: 'account-1',
+        contentHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+        stoppedAtRuleId: null,
+        facts: { CODE: 'A-1' },
+        rules: [
+          {
+            ruleId: 'r1',
+            definitionId: 'd-1',
+            definitionRowId: 'dr-r1',
+            ruleName: 'Hold big',
+            priority: 10,
+            isMatched: true,
+            conditions: [
+              {
+                fieldCode: 'CODE',
+                operatorCode: 'EQUALS',
+                value: 'A-1',
+                values: null,
+                outcome: 'held',
+              },
+            ],
+            actions: [
+              {
+                actionTypeCode: 'NOTIFY',
+                sort: 1,
+                parameters: { days: 3 },
+                status: 'succeeded',
+              },
+            ],
+          },
+        ],
+      });
+    });
+
+    it('stores no condition id and no action id in the snapshot', async () => {
+      register();
+      getRulesService.main.mockResolvedValue([matchedRule()]);
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      const [rule] = decisionOf().rules;
+
+      expect('conditionId' in rule.conditions[0]).toBe(false);
+      expect('actionId' in rule.actions[0]).toBe(false);
+    });
+
+    it('stores a null account when the system acted and the stop rule when one ended the collection', async () => {
+      register();
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10, { isStopsEvaluation: true }),
+        row.rule('r2', 2, 20),
+      ]);
+
+      await adapter.evaluate('Thing', item, {}, { accountId: null });
+
+      expect(decisionOf().accountId).toBeNull();
+      expect(decisionOf().stoppedAtRuleId).toBe('r1');
+      expect(decisionOf().rules.map((rule: { ruleId: string }) => rule.ruleId)).toEqual(['r1']);
+    });
+
+    it('writes with the run options: the consumer transaction when given', async () => {
+      const consumerTransaction = makeTransaction('CONSUMER_TX');
+      register();
+
+      await adapter.evaluate(
+        'Thing',
+        item,
+        { transaction: consumerTransaction } as RepositoryOptions,
+        evalContext,
+      );
+
+      expect(createDecisionService.main.mock.calls[0][1].repositoryOptions.transaction).toBe(
+        consumerTransaction,
+      );
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('writes with the run options: its own transaction otherwise, not a savepoint', async () => {
+      register();
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10, { actions: [row.action(1, 'NOTIFY', 1)] }),
+      ]);
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      expect(createDecisionService.main.mock.calls[0][1].repositoryOptions.transaction).toBe(
+        ownTransaction,
+      );
+    });
+
+    it('writes after the last action has run', async () => {
+      const order: string[] = [];
+      register(
+        declaration({
+          actions: [
+            {
+              code: 'NOTIFY',
+              label: 'Notify',
+              execute: async () => {
+                order.push('action');
+              },
+            },
+          ],
+        }),
+      );
+      createDecisionService.main.mockImplementation(async () => {
+        order.push('decision');
+      });
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10, {
+          actions: [row.action(1, 'NOTIFY', 1), row.action(2, 'NOTIFY', 2)],
+        }),
+      ]);
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      expect(order).toEqual(['action', 'action', 'decision']);
+    });
+
+    it('writes a decision with no rule and no facts when the entity has no active rule', async () => {
+      register();
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      expect(decisionOf()).toMatchObject({ rules: [], facts: {}, entityId: 'entity-1' });
+    });
+
+    it('stores the failed and the excluded actions with their errors', async () => {
+      register(
+        declaration({
+          actions: [
+            {
+              code: 'HOLD',
+              label: 'Hold',
+              execute: async () => {
+                throw new Error('boom');
+              },
+            },
+            { code: 'APPROVE', label: 'Approve', excludes: ['HOLD'], execute: async () => {} },
+          ],
+        }),
+      );
+      getRulesService.main.mockResolvedValue([
+        row.rule('r1', 1, 10, { actions: [row.action(1, 'HOLD', 1)] }),
+        row.rule('r2', 2, 20, { actions: [row.action(2, 'APPROVE', 1)] }),
+      ]);
+
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      const [hold, approve] = decisionOf().rules.map(
+        (rule: { actions: unknown[] }) => rule.actions[0],
+      );
+
+      expect(hold).toMatchObject({ status: 'failed', error: { code: 'ACTION_FAILED' } });
+      expect(approve).toMatchObject({ status: 'excluded', error: { code: 'ACTION_EXCLUDED' } });
+    });
+
+    it('rejects the evaluation when the insert fails, without catching it', async () => {
+      register();
+      createDecisionService.main.mockRejectedValue(new Error('insert failed'));
+
+      await expect(adapter.evaluate('Thing', item, {}, evalContext)).rejects.toThrow(
+        'insert failed',
+      );
+    });
+
+    it('hashes the loaded rules: same content, same hash; an edited operand, another hash', async () => {
+      register();
+      const withOperand = (value: string) => [
+        row.rule('r1', 1, 10, { conditions: [row.condition(1, 'CODE', 'EQUALS', value)] }),
+      ];
+
+      getRulesService.main.mockResolvedValueOnce(withOperand('A-1'));
+      await adapter.evaluate('Thing', item, {}, evalContext);
+      getRulesService.main.mockResolvedValueOnce(withOperand('A-1'));
+      await adapter.evaluate('Thing', item, {}, evalContext);
+      getRulesService.main.mockResolvedValueOnce(withOperand('B-2'));
+      await adapter.evaluate('Thing', item, {}, evalContext);
+
+      const [first, again, edited] = createDecisionService.main.mock.calls.map(
+        (call) => call[0].contentHash,
+      );
+
+      expect(again).toBe(first);
+      expect(edited).not.toBe(first);
     });
   });
 });

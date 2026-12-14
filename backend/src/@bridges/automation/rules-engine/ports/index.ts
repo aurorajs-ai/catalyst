@@ -21,6 +21,7 @@ export type {
   AutomationRulesEngineConditionResult,
   AutomationRulesEngineError,
   AutomationRulesEngineErrorCode,
+  AutomationRulesEngineEvaluationContext,
   AutomationRulesEngineEvaluationResult,
   AutomationRulesEngineRuleResult,
 } from './automation-rules-engine-evaluation-result.dto.js';

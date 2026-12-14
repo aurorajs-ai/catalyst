@@ -1,0 +1,133 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:12cefdbe19e00ef7f22fb84ec6494db553714b05",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:c1c540d7279a58294a7a9a4da9da60c94bf0981f",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/create/automation-create-rules-engine-decision.handler.ts"
+    },
+    {
+      "integrity": "sha1:c3fc8b0c28e6860bfc3e99de4587a1874b535ca9",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/create/automation-create-rules-engine-decision.service.ts"
+    },
+    {
+      "integrity": "sha1:907609fad9488c3c4249e064933ea5ed9a1e7f71",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/find/automation-find-rules-engine-decision-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:a5a5fa243567337f4adcce3d2bd9f0407a3c940c",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/find/automation-find-rules-engine-decision-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:050f9071887f2a7e7083ec402a01f10c6b20f9b8",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/find/automation-find-rules-engine-decision.handler.ts"
+    },
+    {
+      "integrity": "sha1:bf74565ea8c6c17c080aa1a8ace7fde1b8ba3cc6",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/find/automation-find-rules-engine-decision.service.ts"
+    },
+    {
+      "integrity": "sha1:4fb96ec8f81c892787dbee4d541314f70c5f8891",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/get/automation-get-rules-engine-decisions.handler.ts"
+    },
+    {
+      "integrity": "sha1:7857968abfa97c4f51d5eacfe838d3ff8b27886b",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/get/automation-get-rules-engine-decisions.service.ts"
+    },
+    {
+      "integrity": "sha1:fa637a400656f0729fb48231a7e565f03c6070dc",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/paginate/automation-paginate-rules-engine-decisions.handler.ts"
+    },
+    {
+      "integrity": "sha1:2d5301093dee35c3c986d789e2fc20dec7863a97",
+      "path": "backend/src/@app/automation/rules-engine-decision/application/paginate/automation-paginate-rules-engine-decisions.service.ts"
+    },
+    {
+      "integrity": "sha1:5b008c6e82b89e4b104f008cd3e522798615b6ab",
+      "path": "backend/src/@app/automation/rules-engine-decision/domain/automation-rules-engine-decision.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:db511c5a1d0f7390cecac773d54b8ed322d7c7f7",
+      "path": "backend/src/@app/automation/rules-engine-decision/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:03ce4f8f1cd70076a222af83b3d63d4b5270d883",
+      "path": "backend/src/@app/automation/rules-engine-decision/index.ts"
+    },
+    {
+      "integrity": "sha1:c2362010693f021f2bc8a5fb000e64f08dd0d971",
+      "path": "backend/src/@app/automation/rules-engine-decision/infrastructure/drizzle/automation-drizzle-rules-engine-decision.repository.ts"
+    },
+    {
+      "integrity": "sha1:88059abb9374cc0c092d705a01906037da1bbefa",
+      "path": "backend/src/@app/automation/rules-engine-decision/infrastructure/drizzle/automation-drizzle-rules-engine-decision.schema.ts"
+    },
+    {
+      "integrity": "sha1:51b1ef4fc58040a09fdaa749162a9539f4265ab2",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:4b4bae57b3e739141866329eaaf37ca16a9cbea9",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:bdc295bd9e896d57b2a7b49ec639e5a58d5f51d7",
+      "path": "backend/src/@api/automation/rules-engine-decision/controllers/automation-find-rules-engine-decision-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:181df4191b3da6aff199d7c7877fe89aef2cff80",
+      "path": "backend/src/@api/automation/rules-engine-decision/controllers/automation-find-rules-engine-decision.controller.ts"
+    },
+    {
+      "integrity": "sha1:6b7b213e13e95503902bbaece67acf40d83abcb1",
+      "path": "backend/src/@api/automation/rules-engine-decision/controllers/automation-get-rules-engine-decisions.controller.ts"
+    },
+    {
+      "integrity": "sha1:bfe8e9bdf752298288fad5159aaddccc209f6cbe",
+      "path": "backend/src/@api/automation/rules-engine-decision/controllers/automation-paginate-rules-engine-decisions.controller.ts"
+    },
+    {
+      "integrity": "sha1:8d28daa75cc143ff0663eaa2dc13672b7a48b341",
+      "path": "backend/src/@api/automation/rules-engine-decision/dto/automation-rules-engine-decision.dto.ts"
+    },
+    {
+      "integrity": "sha1:2aaf9bd3645e9478b2ee428b43e98c854788b3c9",
+      "path": "backend/src/@api/automation/rules-engine-decision/dto/automation-update-rules-engine-decision-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:213633e365788d7afe4cc7c657fee8b1f1a287c4",
+      "path": "backend/src/@api/automation/rules-engine-decision/dto/automation-update-rules-engine-decisions.dto.ts"
+    },
+    {
+      "integrity": "sha1:143af385acd68c08eb58bd806311afd2ce614558",
+      "path": "backend/src/@api/automation/rules-engine-decision/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:339d0c1aaa79ce81c20ccb7f5b0aa636daca8950",
+      "path": "backend/src/@api/automation/rules-engine-decision/graphql/automation-rules-engine-decision.graphql"
+    },
+    {
+      "integrity": "sha1:d34cd30a8fcbe14f0b2c0b6a034a74012439f981",
+      "path": "backend/src/@api/automation/rules-engine-decision/index.ts"
+    },
+    {
+      "integrity": "sha1:a2f23c876aa291277b7bd3a09ead3072ae58daad",
+      "path": "backend/src/@api/automation/rules-engine-decision/resolvers/automation-find-rules-engine-decision-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7dbf77850be6c2ceb9b93a5b12fe961efbc32f5d",
+      "path": "backend/src/@api/automation/rules-engine-decision/resolvers/automation-find-rules-engine-decision.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b778edeaba1c39b49055b603d982984c6bc4108b",
+      "path": "backend/src/@api/automation/rules-engine-decision/resolvers/automation-get-rules-engine-decisions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ddeb7149de7beb7603e7869c60d64576e03c9d50",
+      "path": "backend/src/@api/automation/rules-engine-decision/resolvers/automation-paginate-rules-engine-decisions.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

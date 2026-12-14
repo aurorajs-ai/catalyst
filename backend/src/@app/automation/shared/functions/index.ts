@@ -1,4 +1,5 @@
 export * from './automation-rules-engine-condition-guard.function.js';
+export * from './automation-rules-engine-content-hash.function.js';
 export * from './automation-rules-engine-definition-permission-parts.function.js';
 export * from './automation-rules-engine-definition-validation.function.js';
 export * from './automation-rules-engine-definition.types.js';

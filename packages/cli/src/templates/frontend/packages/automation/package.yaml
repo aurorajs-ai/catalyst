@@ -10,6 +10,7 @@ backend:
       - rules-engine-action
       - rules-engine-action-type
       - rules-engine-condition
+      - rules-engine-decision
       - rules-engine-definition
       - rules-engine-definition-cell
       - rules-engine-definition-column
@@ -25,6 +26,8 @@ backend:
       - state-machine-transition
       - state-machine-transition-role
   relations:
+    automationRulesEngineDecision:
+      account: { one: iamAccount, from: accountId, to: id }
     automationStateMachineHistory:
       account: { one: iamAccount, from: accountId, to: id }
     automationStateMachineTransition:
