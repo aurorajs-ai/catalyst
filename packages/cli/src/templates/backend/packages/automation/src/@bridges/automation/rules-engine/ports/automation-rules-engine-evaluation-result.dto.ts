@@ -18,8 +18,6 @@ export interface AutomationRulesEngineConditionResult {
   operatorCode: string;
   value: string | null;
   values: readonly string[] | null;
-  /** For a line field, the list of positions the operator was applied to. */
-  fact?: unknown;
   outcome: 'held' | 'not-held' | 'error';
   error?: AutomationRulesEngineError;
 }
@@ -37,6 +35,10 @@ export interface AutomationRulesEngineActionResult {
 
 export interface AutomationRulesEngineRuleResult {
   ruleId: string;
+  /** Decision table the rule was generated from. */
+  definitionId: string;
+  /** Row of that table the rule was generated from. */
+  definitionRowId: string;
   ruleName: string;
   priority: number;
   isMatched: boolean;
@@ -45,14 +47,29 @@ export interface AutomationRulesEngineRuleResult {
   actions: AutomationRulesEngineActionResult[];
 }
 
-/** What `evaluate` returns: rules in the order they were collected. The engine persists none of it. */
+/**
+ * What `evaluate` returns: rules in the order they were collected. The engine records the same
+ * content as a decision row inside the evaluation's transaction.
+ */
 export interface AutomationRulesEngineEvaluationResult {
   entityType: string;
   itemId: string;
   rules: AutomationRulesEngineRuleResult[];
   /**
+   * Value of every field resolved in the step, by a condition or by an action, by field code (a line
+   * field holds the list of its positions). A field whose resolution failed is absent; one that
+   * resolved to nothing is `null`. A condition result does not carry its fact: look it up here.
+   */
+  facts: Record<string, unknown>;
+  /**
    * Id of the matched rule flagged to stop the evaluation, the last one collected: no later rule was
    * evaluated or is reported. `null` when every active rule was evaluated.
    */
   stoppedAtRuleId: string | null;
+}
+
+/** Who and what the evaluation is on behalf of; the engine records it in the decision. */
+export interface AutomationRulesEngineEvaluationContext {
+  /** The account that caused the evaluation; null when the system acted. */
+  accountId: string | null;
 }

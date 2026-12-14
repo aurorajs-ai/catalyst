@@ -19,7 +19,7 @@ import { Injectable } from '@nestjs/common';
  * Two keys protect it: the `releaseHold` permission on the endpoint and the roles the state machine
  * checks on the manual `BLOCKED -> APPROVED` transition.
  *
- * @rule BR-BPP-PURCHASE-INVOICE-HEADER-089
+ * @rule BR-BPP-PURCHASE-INVOICE-HEADER-092
  */
 @Injectable()
 export class BusinessPartnerPortalReleaseHoldPurchaseInvoiceHeaderHandler {

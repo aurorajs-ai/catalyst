@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
+import { AutomationRulesEngineDecisionDto } from '@api/automation/rules-engine-decision/index.js';
 import { AutomationStateMachineHistoryDto } from '@api/automation/state-machine-history/index.js';
 import { AutomationStateMachineStateDto } from '@api/automation/state-machine-state/index.js';
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
@@ -355,7 +356,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: () => [BusinessPartnerPortalPurchaseInvoiceTraceDto],
     description:
-      'One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes, such as each action the rules engine executed. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order.',
+      'One-to-many relationship with the trace of the invoice: one row per event that happened to it other than its state changes and other than what the rules engine decided, which the decisions navigation holds. Append-only and written by internal code, never through the API. NULL or empty when nothing has been traced yet. Used in the invoice detail, merged with the state history, to show everything that happened to the invoice in time order.',
   })
   traces?: WrapperType<BusinessPartnerPortalPurchaseInvoiceTraceDto>[];
 
@@ -365,6 +366,13 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
       'One-to-many navigation to the state history of the invoice, which the automation state machine writes on entry and on every transition. The invoice reads its own history through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the history row is a soft reference to this invoice, so it carries no constraint. Used in the invoice detail to show the state changes next to the trace.',
   })
   stateHistories?: WrapperType<AutomationStateMachineHistoryDto>[];
+
+  @ApiProperty({
+    type: () => [AutomationRulesEngineDecisionDto],
+    description:
+      "One-to-many navigation to the rules engine decisions of the invoice: one row per evaluation of the invoice (the identification table and the business table each leave one), written by the engine inside the evaluation's transaction. Each holds the facts resolved, every evaluated rule with its conditions and its outcome, and the actions of the matched rules with their status. The invoice reads its own decisions through this navigation; the automation bounded context knows nothing about it. No foreign key: itemId on the decision row is a soft reference to this invoice, so decisions survive the deletion of the invoice. Used in the invoice detail to show what the rules did and why, next to the trace and the state history.",
+  })
+  decisions?: WrapperType<AutomationRulesEngineDecisionDto>[];
 
   @ApiProperty({
     type: () => BusinessPartnerPortalSupplierDocumentDto,

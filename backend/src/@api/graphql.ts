@@ -134,7 +134,6 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderPreviewLegalEntityTinVerdi
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum {
-    RULE_ACTION = "RULE_ACTION",
     EXTRACTION_HANDLER_ERROR = "EXTRACTION_HANDLER_ERROR",
     SUPPLIER_DATA_COPIED = "SUPPLIER_DATA_COPIED",
     LEGAL_ENTITY_DATA_COPIED = "LEGAL_ENTITY_DATA_COPIED",
@@ -488,6 +487,39 @@ export interface AutomationUpdateRulesEngineConditionsInput {
     operatorId?: Nullable<string>;
     value?: Nullable<GraphQLString>;
     values?: Nullable<GraphQLString[]>;
+}
+
+export interface AutomationCreateRulesEngineDecisionInput {
+    id: string;
+    entityId: string;
+    itemId: string;
+    accountId?: Nullable<string>;
+    contentHash: GraphQLString;
+    stoppedAtRuleId?: Nullable<string>;
+    facts: JSON;
+    rules: JSON;
+}
+
+export interface AutomationUpdateRulesEngineDecisionByIdInput {
+    id: string;
+    entityId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    contentHash?: Nullable<GraphQLString>;
+    stoppedAtRuleId?: Nullable<string>;
+    facts?: Nullable<JSON>;
+    rules?: Nullable<JSON>;
+}
+
+export interface AutomationUpdateRulesEngineDecisionsInput {
+    id?: Nullable<string>;
+    entityId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    contentHash?: Nullable<GraphQLString>;
+    stoppedAtRuleId?: Nullable<string>;
+    facts?: Nullable<JSON>;
+    rules?: Nullable<JSON>;
 }
 
 export interface AutomationCreateRulesEngineDefinitionCellInput {
@@ -4169,6 +4201,10 @@ export interface IQuery {
     automationFindRulesEngineConditionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
     automationGetRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition>[] | Promise<Nullable<AutomationRulesEngineCondition>[]>;
     automationPaginateRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineDecision(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision> | Promise<Nullable<AutomationRulesEngineDecision>>;
+    automationFindRulesEngineDecisionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision> | Promise<Nullable<AutomationRulesEngineDecision>>;
+    automationGetRulesEngineDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDecision>[] | Promise<Nullable<AutomationRulesEngineDecision>[]>;
+    automationPaginateRulesEngineDecisions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     automationFindRulesEngineDefinitionCell(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell> | Promise<Nullable<AutomationRulesEngineDefinitionCell>>;
     automationFindRulesEngineDefinitionCellById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell> | Promise<Nullable<AutomationRulesEngineDefinitionCell>>;
     automationGetRulesEngineDefinitionCells(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDefinitionCell>[] | Promise<Nullable<AutomationRulesEngineDefinitionCell>[]>;
@@ -4934,6 +4970,23 @@ export interface AutomationRulesEngineCondition {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface AutomationRulesEngineDecision {
+    id: string;
+    rowId: GraphQLInt;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
+    itemId: string;
+    accountId?: Nullable<string>;
+    account?: Nullable<IamAccount>;
+    contentHash: GraphQLString;
+    stoppedAtRuleId?: Nullable<string>;
+    facts: JSON;
+    rules: JSON;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface AutomationRulesEngineDefinitionCell {
     id: string;
     rowId: GraphQLInt;
@@ -5475,6 +5528,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     taxBreakdowns?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTaxBreakdown>[]>;
     traces?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoiceTrace>[]>;
     stateHistories?: Nullable<Nullable<AutomationStateMachineHistory>[]>;
+    decisions?: Nullable<Nullable<AutomationRulesEngineDecision>[]>;
     supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
     extractedData?: Nullable<JSON>;
     meta?: Nullable<JSON>;
