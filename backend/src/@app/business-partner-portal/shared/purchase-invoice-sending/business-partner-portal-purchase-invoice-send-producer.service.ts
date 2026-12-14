@@ -4,7 +4,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid, type WrapperType } from '@aurorajs.dev/core-back';
+import { RequestContext, type WrapperType, uuid } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
@@ -32,7 +32,7 @@ const errorOf = (error: unknown): { name: string; message: string } =>
  *
  * A failed enqueue is not swallowed in a log line: the invoice would sit in the ready state with
  * nothing moving it. It is traced and moved to `ERROR` adding `SEND_ERP_ERROR`, which is visible and
- * offers the reprocess. The caller already committed, so this never throws.
+ * offers the reprocess. A failed enqueue never throws; only a missing request context does.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-050
  */
@@ -53,6 +53,10 @@ export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {
 
   async enqueue(invoiceId: string): Promise<void> {
     const jobId = `send-${invoiceId}`;
+    // Outside the try: a missing context is a wiring bug and must throw, not be logged as a Redis error.
+    const jobData = RequestContext.toJobData({
+      invoiceId,
+    } satisfies BusinessPartnerPortalPurchaseInvoiceSendJobPayload);
 
     try {
       const existing = await this.queue.getJob(jobId);
@@ -61,11 +65,9 @@ export class BusinessPartnerPortalPurchaseInvoiceSendProducerService {
         await existing.remove();
       }
 
-      await this.queue.add(
-        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_JOB_NAME,
-        { invoiceId } satisfies BusinessPartnerPortalPurchaseInvoiceSendJobPayload,
-        { jobId },
-      );
+      await this.queue.add(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_JOB_NAME, jobData, {
+        jobId,
+      });
     } catch (error) {
       this.logger.error(
         `The send job of purchase invoice ${invoiceId} could not be enqueued: ${errorOf(error).message}`,

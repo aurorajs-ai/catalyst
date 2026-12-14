@@ -14,7 +14,7 @@
 // transaction wrapper while the session-level lock (held by that same dedicated
 // client) still guarantees mutual exclusion; the client is unlocked + released in a
 // `finally`, including on the failure path.
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 
@@ -66,6 +66,39 @@ describe('LacremStockScheduler', () => {
 
       expect(db.$client.connect).not.toHaveBeenCalled();
       expect(syncService.syncStock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Scenario: request context', () => {
+    it('runs under its declared system actor when called with no context open', async () => {
+      process.env['LACREM_SCHEDULER_ENABLED'] = 'true';
+      await buildModule({ lockAcquired: true });
+      const observed: unknown[] = [];
+      syncService.syncStock.mockImplementation(async () => {
+        observed.push({
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+          correlationId: RequestContext.correlationId,
+        });
+      });
+
+      await scheduler.run();
+      await scheduler.run();
+
+      expect(observed).toEqual([
+        {
+          actor: { kind: 'system', id: 'lacrem.stock-sync' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+        {
+          actor: { kind: 'system', id: 'lacrem.stock-sync' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+      ]);
+      const [first, second] = observed as { correlationId: string }[];
+      expect(first.correlationId).not.toBe(second.correlationId);
     });
   });
 

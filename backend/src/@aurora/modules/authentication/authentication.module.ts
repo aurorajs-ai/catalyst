@@ -28,6 +28,10 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  * `@config/authentication` composition point: the scaffold declares them, a project with
  * `identity` declares none (a binding inside this module would shadow the global IAM bridge).
  *
+ * The guard writes the identity into the request context that `RequestContextModule` opens, but it
+ * depends only on the static core-back facade, so the module is NOT imported here (HR-MODGRAPH-001:
+ * this module stays a leaf); `CoreModule.forRoot` composes it app-wide.
+ *
  * `AuthenticationBootWarning` emits a prominent log on `onModuleInit` when
  * `OAUTH_STRATEGY=none` is active, mitigating the footgun of the new default.
  *

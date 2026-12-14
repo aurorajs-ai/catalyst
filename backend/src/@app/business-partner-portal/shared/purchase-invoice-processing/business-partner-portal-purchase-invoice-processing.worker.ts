@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE,
@@ -24,6 +25,8 @@ export class BusinessPartnerPortalPurchaseInvoiceProcessingWorker extends Worker
   }
 
   async process(job: Job<BusinessPartnerPortalPurchaseInvoiceProcessingJobPayload>): Promise<void> {
-    await this.processing.main(job.data.invoiceId);
+    await RequestContext.runFromJob(job.data, async () => {
+      await this.processing.main(job.data.invoiceId);
+    });
   }
 }

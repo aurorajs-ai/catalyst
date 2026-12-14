@@ -1,6 +1,6 @@
 // Raw-SQL contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 4 DELETEs run via
 // `tx.execute(sql...)` inside ONE `db.transaction`, counts read from pg's rowCount.
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StringChunk } from 'drizzle-orm';
@@ -64,6 +64,39 @@ describe('TokenRetentionService', () => {
 
     service = module.get(TokenRetentionService);
   };
+
+  it('runs under its declared system actor when called with no context open', async () => {
+    await buildModule();
+    // Both runs lose the lock race: this test observes the context, not the purge.
+    tx.execute.mockReset().mockResolvedValue({ rows: [{ acquired: false }] });
+    const observed: unknown[] = [];
+    db.transaction.mockImplementation(async (cb) => {
+      observed.push({
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      });
+      return cb(tx);
+    });
+
+    await service.purge();
+    await service.purge();
+
+    expect(observed).toEqual([
+      {
+        actor: { kind: 'system', id: 'o-auth.token-retention' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+      {
+        actor: { kind: 'system', id: 'o-auth.token-retention' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+    ]);
+    const [first, second] = observed as { correlationId: string }[];
+    expect(first.correlationId).not.toBe(second.correlationId);
+  });
 
   it('purges all four tables with default cutoffs (7d / 7d / 7d / 90d) when lock is acquired', async () => {
     await buildModule();

@@ -14,6 +14,7 @@ import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from 
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
@@ -97,7 +98,9 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
   async process(
     job: Job<BusinessPartnerPortalSupplierDocumentExtractionJobPayload>,
   ): Promise<void> {
-    await this.extract(job.data.documentId);
+    await RequestContext.runFromJob(job.data, async () => {
+      await this.extract(job.data.documentId);
+    });
   }
 
   async extract(documentId: string): Promise<void> {

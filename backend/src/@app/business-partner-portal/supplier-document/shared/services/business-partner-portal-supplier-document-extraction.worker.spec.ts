@@ -3,12 +3,20 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalInvoiceOcrInvalidRequestError } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import { UnrecoverableError } from 'bullmq';
 
 import {
   BusinessPartnerPortalSupplierDocumentExtractionError,
   BusinessPartnerPortalSupplierDocumentExtractionWorker,
 } from './business-partner-portal-supplier-document-extraction.worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 const HEADER_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const POSITION_ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoicePosition';
@@ -535,10 +543,45 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
   describe('process', () => {
     it('extracts the document named by the job payload', async () => {
-      await worker.process({ data: { documentId: DOCUMENT_ID } } as never);
+      await worker.process({
+        data: { documentId: DOCUMENT_ID, __requestContext: JOB_ENVELOPE },
+      } as never);
 
       expect(findByIdService.main).toHaveBeenCalledWith(DOCUMENT_ID);
       expect(ocr.analyze).toHaveBeenCalledTimes(1);
+    });
+
+    it('runs the extraction inside the context of the job envelope', async () => {
+      const observed: unknown[] = [];
+      findByIdService.main.mockImplementation(async () => {
+        observed.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
+        return undefined;
+      });
+
+      await worker
+        .process({ data: { documentId: DOCUMENT_ID, __requestContext: JOB_ENVELOPE } } as never)
+        .catch(() => undefined);
+
+      expect(observed).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
+    it('rejects a job without envelope and reads no document', async () => {
+      await expect(worker.process({ data: { documentId: DOCUMENT_ID } } as never)).rejects.toThrow(
+        RequestContextEnvelopeMissingError,
+      );
+
+      expect(findByIdService.main).not.toHaveBeenCalled();
+      expect(ocr.analyze).not.toHaveBeenCalled();
     });
   });
 

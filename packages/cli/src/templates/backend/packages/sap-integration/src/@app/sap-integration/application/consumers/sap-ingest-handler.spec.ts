@@ -1,10 +1,22 @@
 import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log/index.js';
+import { RequestContext, RequestContextNotOpenError } from '@aurorajs.dev/core-back';
 import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { SapIngestHandler } from './sap-ingest-handler.js';
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -66,7 +78,7 @@ describe('SapIngestHandler', () => {
   it('persists event with status=RECEIVED and enqueues a BullMQ job for a new eventId', async () => {
     const envelope = makeEnvelope();
 
-    await handler.ingest(envelope);
+    await inContext(() => handler.ingest(envelope));
 
     // Must have called createService.main once with the mapped payload
     expect(createService.main).toHaveBeenCalledTimes(1);
@@ -111,7 +123,7 @@ describe('SapIngestHandler', () => {
     });
     createService.main.mockRejectedValue(uniqueConflict);
 
-    await handler.ingest(makeEnvelope());
+    await inContext(() => handler.ingest(makeEnvelope()));
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     // No enqueue should happen for a duplicate
@@ -126,7 +138,9 @@ describe('SapIngestHandler', () => {
     const dbError = new Error('DB connection lost');
     createService.main.mockRejectedValue(dbError);
 
-    await expect(handler.ingest(makeEnvelope())).rejects.toThrow('DB connection lost');
+    await expect(inContext(() => handler.ingest(makeEnvelope()))).rejects.toThrow(
+      'DB connection lost',
+    );
 
     expect(bullQueue.add).not.toHaveBeenCalled();
   });
@@ -154,10 +168,36 @@ describe('SapIngestHandler', () => {
     ];
 
     for (const bad of invalidEnvelopes) {
-      await expect(handler.ingest(bad as Record<string, unknown>)).resolves.toBeUndefined();
+      await expect(
+        inContext(() => handler.ingest(bad as Record<string, unknown>)),
+      ).resolves.toBeUndefined();
     }
 
     expect(createService.main).not.toHaveBeenCalled();
     expect(bullQueue.add).not.toHaveBeenCalled();
+  });
+
+  describe('request context envelope', () => {
+    it('carries the producer context in the job data under __requestContext', async () => {
+      await inContext(() => handler.ingest(makeEnvelope()));
+
+      const [, jobData] = bullQueue.add.mock.calls[0];
+      expect(jobData).toMatchObject({
+        connectionId: null,
+        __requestContext: {
+          correlationId: 'corr-producer',
+          actor: { kind: 'account', id: 'account-producer' },
+          impersonatedBy: null,
+          tenants: ['tenant-producer'],
+        },
+      });
+      expect(jobData.event.id).toBe('evt-001');
+    });
+
+    it('throws outside a context and adds no job', async () => {
+      await expect(handler.ingest(makeEnvelope())).rejects.toThrow(RequestContextNotOpenError);
+
+      expect(bullQueue.add).not.toHaveBeenCalled();
+    });
   });
 });

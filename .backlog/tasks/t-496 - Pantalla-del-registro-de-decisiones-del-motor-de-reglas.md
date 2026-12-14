@@ -1,9 +1,11 @@
 ---
 id: T-496
 title: Pantalla del registro de decisiones del motor de reglas
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-14T18:31:05Z'
+updated_date: '2026-12-14T18:36:16Z'
 labels:
   - tier:medium
   - lane:frontier

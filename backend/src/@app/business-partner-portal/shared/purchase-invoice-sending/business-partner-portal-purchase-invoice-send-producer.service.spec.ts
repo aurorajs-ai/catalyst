@@ -1,6 +1,7 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { RequestContext, RequestContextNotOpenError } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
@@ -8,6 +9,17 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_JOB_NAME,
   BusinessPartnerPortalPurchaseInvoiceSendProducerService,
 } from './business-partner-portal-purchase-invoice-send-producer.service.js';
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
   const queue = { add: vi.fn(), getJob: vi.fn() };
@@ -59,26 +71,26 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
   });
 
   it('enqueues one job carrying only the invoice id, under a job id derived from the invoice alone', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add).toHaveBeenCalledTimes(1);
     expect(queue.add).toHaveBeenCalledWith(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_JOB_NAME,
-      { invoiceId: 'inv-1' },
+      { invoiceId: 'inv-1', __requestContext: expect.any(Object) },
       { jobId: 'send-inv-1' },
     );
   });
 
   it('uses the same job id on every call, so BullMQ absorbs a second enqueue while one job is live', async () => {
-    await service.enqueue('inv-1');
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add.mock.calls[0]![2].jobId).toBe(queue.add.mock.calls[1]![2].jobId);
   });
 
   it('gives different invoices different job ids and never puts a colon in one: BullMQ forbids it', async () => {
-    await service.enqueue('inv-1');
-    await service.enqueue('inv-2');
+    await inContext(() => service.enqueue('inv-1'));
+    await inContext(() => service.enqueue('inv-2'));
 
     expect(queue.add.mock.calls[0]![2].jobId).not.toBe(queue.add.mock.calls[1]![2].jobId);
     expect(queue.add.mock.calls[0]![2].jobId).not.toContain(':');
@@ -98,7 +110,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
           sequence.push('add');
         });
 
-        await service.enqueue('inv-1');
+        await inContext(() => service.enqueue('inv-1'));
 
         expect(queue.getJob).toHaveBeenCalledWith('send-inv-1');
         expect(sequence).toEqual(['remove', 'add']);
@@ -111,7 +123,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
         const job = finishedJob(state);
         queue.getJob.mockResolvedValue(job);
 
-        await service.enqueue('inv-1');
+        await inContext(() => service.enqueue('inv-1'));
 
         expect(job.remove).not.toHaveBeenCalled();
         // The add still happens: BullMQ itself ignores a duplicated job id.
@@ -121,7 +133,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
   });
 
   it('writes nothing and moves nothing when the enqueue succeeds', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(createTraceService.main).not.toHaveBeenCalled();
     expect(stateMover.moveTo).not.toHaveBeenCalled();
@@ -133,7 +145,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
     });
 
     it('moves the invoice to ERROR adding SEND_ERP_ERROR and writes a SEND_FAILED trace of kind ENQUEUE in the same transaction', async () => {
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
@@ -158,7 +170,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
       queue.add.mockResolvedValue(undefined);
       queue.getJob.mockRejectedValue(new Error('redis down'));
 
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(stateMover.moveTo).toHaveBeenCalledWith(
         'inv-1',
@@ -173,7 +185,30 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendProducerService', () => {
     it('does not throw, even when the compensation fails too: the caller already committed', async () => {
       stateMover.moveTo.mockRejectedValue(new Error('database down'));
 
-      await expect(service.enqueue('inv-1')).resolves.toBeUndefined();
+      await expect(inContext(() => service.enqueue('inv-1'))).resolves.toBeUndefined();
+    });
+  });
+
+  describe('request context envelope', () => {
+    it('carries the producer context in the job data under __requestContext', async () => {
+      await inContext(() => service.enqueue('inv-1'));
+
+      expect(queue.add).toHaveBeenCalledTimes(1);
+      expect(queue.add.mock.calls[0]![1]).toMatchObject({
+        invoiceId: 'inv-1',
+        __requestContext: {
+          correlationId: 'corr-producer',
+          actor: { kind: 'account', id: 'account-producer' },
+          impersonatedBy: null,
+          tenants: ['tenant-producer'],
+        },
+      });
+    });
+
+    it('throws outside a context and adds no job', async () => {
+      await expect(service.enqueue('inv-1')).rejects.toThrow(RequestContextNotOpenError);
+
+      expect(queue.add).not.toHaveBeenCalled();
     });
   });
 });
