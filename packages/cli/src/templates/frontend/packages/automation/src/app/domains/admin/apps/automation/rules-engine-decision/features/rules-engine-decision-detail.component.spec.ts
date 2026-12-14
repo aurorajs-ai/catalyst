@@ -5,6 +5,7 @@ import { BreadcrumbService, formatIsoDateTime } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import scopeEn from '../../../../../../../../public/i18n/automation/en.json';
 import rootEn from '../../../../../../../../public/i18n/en.json';
+import navigationEn from '../../../../../../../../public/i18n/navigation/en.json';
 import RulesEngineDecisionDetailComponent from './rules-engine-decision-detail.component';
 
 const CREATED_AT = '2026-12-14T10:30:00Z';
@@ -91,6 +92,19 @@ const ruleSection = (root: HTMLElement, ruleId: string) =>
 
 describe('RulesEngineDecisionDetailComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
+
+  // The site header translates crumbs with the `navigation` scope only: a key of the `automation`
+  // scope shows raw when the detail is the first screen loaded (a reload of its address).
+  it('builds its breadcrumb from navigation keys that exist', async () => {
+    await render(decision());
+
+    const crumbs = TestBed.inject(BreadcrumbService).items();
+    expect(crumbs.length).toBeGreaterThan(0);
+    for (const { translation } of crumbs) {
+      expect(translation).toMatch(/^navigation\./);
+      expect(navigationEn).toHaveProperty([translation.replace(/^navigation\./, '')]);
+    }
+  });
 
   it('shows the date, entity, item and account of the decision', async () => {
     const root = await render(decision());
