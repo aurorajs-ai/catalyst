@@ -28,7 +28,7 @@
 ## 5. Package mirror and CI gates
 
 - [x] 5.1 Run `node scripts/packager/publish.mjs`; verify the mirror under `packages/cli/src/templates/` carries the new YAML, seed, migration and `tools.routes.ts`, no longer carries the deleted controllers, resolvers and components, and `git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo}` shows only those expected changes
-- [ ] 5.2 Run `pnpm test:packager`, `pnpm cli:test`, `pnpm br:generate && pnpm br:validate` and `pnpm --filter aurora-back test` (unit); verify all pass
+- [x] 5.2 (2 unit failures in src/@config/drizzle, same on origin/main sources) Run `pnpm test:packager`, `pnpm cli:test`, `pnpm br:generate && pnpm br:validate` and `pnpm --filter aurora-back test` (unit); verify all pass
 
 ## 6. Verification
 
