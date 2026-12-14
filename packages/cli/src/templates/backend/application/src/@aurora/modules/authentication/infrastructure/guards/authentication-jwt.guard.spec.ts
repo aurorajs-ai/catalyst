@@ -4,7 +4,7 @@
  * This test exercises the guard CLASS DIRECTLY with a faked ExecutionContext, so it
  * needs no TestingModule and no real ConfigService/CACHE_MANAGER wiring.
  */
-import { Api } from '@aurorajs.dev/core-back';
+import { Api, RequestContext } from '@aurorajs.dev/core-back';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -54,6 +54,33 @@ function makeGraphqlContext(userContainer: { user?: unknown }): ExecutionContext
   } as unknown as ExecutionContext;
 }
 
+/** Opens the context the request-context middleware opens in production, and returns what the
+ * guard left in it once `fn` has run. */
+function inOpenContext<T>(fn: () => T): { result: T; read: ContextRead } {
+  let read!: ContextRead;
+  const result = RequestContext.run(
+    { correlationId: 'corr-guard', actor: null, impersonatedBy: null, tenants: [] },
+    () => {
+      const value = fn();
+      read = {
+        actor: RequestContext.actor,
+        impersonatedBy: RequestContext.impersonatedBy,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      };
+      return value;
+    },
+  );
+  return { result, read };
+}
+
+interface ContextRead {
+  actor: unknown;
+  impersonatedBy: string | null;
+  tenants: string[];
+  correlationId: string;
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -91,7 +118,7 @@ describe('AuthenticationJwtGuard', () => {
         .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
         .mockResolvedValue(true);
 
-      const result = await guard.canActivate(ctx);
+      const result = inOpenContext(() => guard.canActivate(ctx)).result;
 
       expect(result).toBe(true);
       expect(superSpy).not.toHaveBeenCalled();
@@ -108,7 +135,7 @@ describe('AuthenticationJwtGuard', () => {
       // local-provider negative assertion that it is NOT called).
       const createAnonymousSpy = vi.spyOn(anonymousAccountModule, 'createAnonymousAccount');
 
-      await guard.canActivate(ctx);
+      inOpenContext(() => guard.canActivate(ctx));
 
       expect(createAnonymousSpy).toHaveBeenCalledTimes(1);
       expect(userContainer.user).toBeDefined();
@@ -123,7 +150,7 @@ describe('AuthenticationJwtGuard', () => {
 
       vi.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
 
-      const result = await guard.canActivate(ctx);
+      const result = inOpenContext(() => guard.canActivate(ctx)).result;
 
       expect(result).toBe(true);
       const account = userContainer.user as { username: string; dPermissions: { all: string[] } };
@@ -141,10 +168,39 @@ describe('AuthenticationJwtGuard', () => {
         .mockReturnValueOnce(containerA)
         .mockReturnValueOnce(containerB);
 
-      await guard.canActivate(ctxA);
-      await guard.canActivate(ctxB);
+      inOpenContext(() => guard.canActivate(ctxA));
+      inOpenContext(() => guard.canActivate(ctxB));
 
       expect(containerA.user).not.toBe(containerB.user);
+    });
+  });
+
+  describe('mode=none — request context', () => {
+    beforeEach(() => {
+      configService.get.mockImplementation((key: string) =>
+        key === 'OAUTH_STRATEGY' ? 'none' : undefined,
+      );
+    });
+
+    it('writes an anonymous actor with no impersonator and no tenants into the open context', () => {
+      const userContainer: { user?: unknown } = {};
+      vi.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
+
+      const { read } = inOpenContext(() => guard.canActivate(makeHttpContext(userContainer)));
+
+      expect(read.actor).toEqual({ kind: 'anonymous', id: 'anonymous' });
+      expect(read.impersonatedBy).toBeNull();
+      expect(read.tenants).toEqual([]);
+      expect(read.correlationId).toBe('corr-guard');
+    });
+
+    it('throws when no context is open: the wiring bug is visible, not papered over', () => {
+      const userContainer: { user?: unknown } = {};
+      vi.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
+
+      expect(() => guard.canActivate(makeHttpContext(userContainer))).toThrow(
+        /no request context is open/i,
+      );
     });
   });
 
@@ -208,9 +264,47 @@ describe('AuthenticationJwtGuard', () => {
     };
 
     it('returns the user when valid', () => {
-      const user = { username: 'test', dPermissions: { all: [] } };
-      const result = guard.handleRequest(null, user, undefined, makeHttpContext({}));
+      const user = { id: 'A', impersonatedBy: null, dTenants: [], dPermissions: { all: [] } };
+
+      const { result } = inOpenContext(() =>
+        guard.handleRequest(null, user, undefined, makeHttpContext({})),
+      );
+
       expect(result).toBe(user);
+    });
+
+    it('writes the account, its impersonator and its tenants into the open context', () => {
+      const user = { id: 'B', impersonatedBy: 'A', dTenants: ['t1', 't2'] };
+
+      const { read } = inOpenContext(() =>
+        guard.handleRequest(null, user, undefined, makeHttpContext({})),
+      );
+
+      expect(read.actor).toEqual({ kind: 'account', id: 'B' });
+      expect(read.impersonatedBy).toBe('A');
+      expect(read.tenants).toEqual(['t1', 't2']);
+    });
+
+    it('writes nothing when it rejects with 401', () => {
+      let read!: ContextRead;
+      RequestContext.run(
+        { correlationId: 'c', actor: null, impersonatedBy: null, tenants: [] },
+        () => {
+          expect(() =>
+            guard.handleRequest(null, null, new Error('jwt expired'), makeHttpContext({})),
+          ).toThrow(UnauthorizedException);
+          read = {
+            actor: RequestContext.actor,
+            impersonatedBy: RequestContext.impersonatedBy,
+            tenants: [...RequestContext.tenants],
+            correlationId: RequestContext.correlationId,
+          };
+        },
+      );
+
+      expect(read.actor).toBeNull();
+      expect(read.impersonatedBy).toBeNull();
+      expect(read.tenants).toEqual([]);
     });
 
     it('rejects a missing user with 401 invalid_token and a fixed error_description', () => {
