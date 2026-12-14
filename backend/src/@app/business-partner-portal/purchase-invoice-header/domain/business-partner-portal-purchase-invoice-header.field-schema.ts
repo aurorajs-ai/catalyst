@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
+import { AutomationRulesEngineDecisionFieldSchema } from '@app/automation/rules-engine-decision/domain/index.js';
 import { AutomationStateMachineHistoryFieldSchema } from '@app/automation/state-machine-history/domain/index.js';
 import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
@@ -308,6 +309,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'many',
     target: () => AutomationStateMachineHistoryFieldSchema,
+  },
+  {
+    name: 'decisions',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => AutomationRulesEngineDecisionFieldSchema,
   },
   {
     name: 'supplierDocument',

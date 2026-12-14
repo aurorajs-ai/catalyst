@@ -8,6 +8,7 @@
 import { AutomationRulesEngineActionTypeFieldSchema } from '@app/automation/rules-engine-action-type/domain/index.js';
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
+import { AutomationRulesEngineDecisionFieldSchema } from '@app/automation/rules-engine-decision/domain/index.js';
 import { AutomationRulesEngineDefinitionCellFieldSchema } from '@app/automation/rules-engine-definition-cell/domain/index.js';
 import { AutomationRulesEngineDefinitionColumnFieldSchema } from '@app/automation/rules-engine-definition-column/domain/index.js';
 import { AutomationRulesEngineDefinitionRowFieldSchema } from '@app/automation/rules-engine-definition-row/domain/index.js';
@@ -151,6 +152,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationRulesEngineAction: AutomationRulesEngineActionFieldSchema,
   AutomationRulesEngineActionType: AutomationRulesEngineActionTypeFieldSchema,
   AutomationRulesEngineCondition: AutomationRulesEngineConditionFieldSchema,
+  AutomationRulesEngineDecision: AutomationRulesEngineDecisionFieldSchema,
   AutomationRulesEngineDefinition: AutomationRulesEngineDefinitionFieldSchema,
   AutomationRulesEngineDefinitionCell: AutomationRulesEngineDefinitionCellFieldSchema,
   AutomationRulesEngineDefinitionColumn: AutomationRulesEngineDefinitionColumnFieldSchema,

@@ -34,7 +34,6 @@ export const BusinessPartnerPortalPurchaseInvoiceTraceFieldSchema: FieldSchema[]
     type: 'enum',
     nullable: false,
     enumOptions: [
-      'RULE_ACTION',
       'EXTRACTION_HANDLER_ERROR',
       'SUPPLIER_DATA_COPIED',
       'LEGAL_ENTITY_DATA_COPIED',

@@ -1,10 +1,11 @@
 import { Component, input } from '@angular/core';
 import { formatIsoDateTime, StatusBadge, type StatusColorMap } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { PurchaseInvoiceHeaderStateBadge } from './purchase-invoice-header-state-badge.component';
 import { type PurchaseInvoiceTimelineEntry } from './purchase-invoice-header-timeline.view';
 
-/** Result of one rules-engine action, as the recorder stores it in the trace detail. */
+/** Result of one rules-engine action, as the engine records it in the decision. */
 /** `excluded` is amber, never red: the action did not run, so nothing failed. */
 const ACTION_STATUS_COLORS: StatusColorMap = {
   succeeded: 'green',
@@ -13,13 +14,19 @@ const ACTION_STATUS_COLORS: StatusColorMap = {
 };
 
 /**
- * One list, newest first, of everything that happened to an invoice: its state moves and its
- * trace events. Presentational only: the merge and the order come from
+ * One list, newest first, of everything that happened to an invoice: its state moves, its trace
+ * events and what the rules engine decided. A decision shows its actions and, in a collapsible
+ * closed by default, why: every evaluated rule with its conditions. Presentational only: the merge and the order come from
  * `buildPurchaseInvoiceTimeline`.
  */
 @Component({
   selector: 'au-purchase-invoice-header-timeline',
-  imports: [TranslocoDirective, StatusBadge, PurchaseInvoiceHeaderStateBadge],
+  imports: [
+    TranslocoDirective,
+    StatusBadge,
+    PurchaseInvoiceHeaderStateBadge,
+    HlmCollapsibleImports,
+  ],
   providers: [provideTranslocoScope('business-partner-portal')],
   template: `
     <ng-container *transloco="let t; scope: 'business-partner-portal'">
@@ -85,50 +92,142 @@ const ACTION_STATUS_COLORS: StatusColorMap = {
                     }
                   </span>
                 </div>
+              } @else if (entry.kind === 'trace') {
+                <span class="font-medium">
+                  {{
+                    t('business-partner-portal.purchase-invoice-trace.EventType.' + entry.eventType)
+                  }}
+                </span>
               } @else {
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-medium">
-                    {{
-                      t(
-                        'business-partner-portal.purchase-invoice-trace.EventType.' +
-                          entry.eventType
-                      )
-                    }}
-                  </span>
-                  @if (entry.ruleName) {
-                    <span>{{ entry.ruleName }}</span>
-                  }
-                  @if (entry.actionTypeCode) {
-                    <code class="bg-muted rounded px-1.5 py-0.5 text-xs">
-                      {{ entry.actionTypeCode }}
-                    </code>
-                  }
-                  @if (entry.status) {
-                    <au-status-badge
-                      [status]="entry.status"
-                      [colors]="actionStatusColors"
-                      prefix="business-partner-portal.purchase-invoice-header.TimelineStatus"
-                    />
-                  }
-                </div>
-                @if (entry.parameters.length > 0) {
-                  <dl class="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                    @for (parameter of entry.parameters; track parameter.key) {
-                      <div class="flex gap-1">
-                        <dt>{{ parameter.key }}:</dt>
-                        <dd class="text-foreground">{{ parameter.value }}</dd>
-                      </div>
-                    }
-                  </dl>
-                }
-                @if (entry.errorMessage) {
-                  <p
-                    role="alert"
-                    class="text-destructive text-xs"
-                  >
-                    {{ entry.errorMessage }}
+                <span
+                  data-testid="decision-title"
+                  class="font-medium"
+                >
+                  {{
+                    t(
+                      'business-partner-portal.purchase-invoice-header.TimelineDecision.' +
+                        entry.entityType
+                    )
+                  }}
+                </span>
+                @if (entry.isNoRuleMatched) {
+                  <p class="text-muted-foreground">
+                    {{ t('business-partner-portal.purchase-invoice-header.TimelineNoRuleMatched') }}
                   </p>
+                } @else {
+                  <ul class="flex flex-col gap-2">
+                    @for (action of entry.actions; track $index) {
+                      <li
+                        data-testid="decision-action"
+                        class="flex flex-col gap-1"
+                      >
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span>{{ action.ruleName }}</span>
+                          <code class="bg-muted rounded px-1.5 py-0.5 text-xs">
+                            {{ action.actionTypeCode }}
+                          </code>
+                          <au-status-badge
+                            [status]="action.status"
+                            [colors]="actionStatusColors"
+                            prefix="business-partner-portal.purchase-invoice-header.TimelineStatus"
+                          />
+                        </div>
+                        @if (action.parameters.length > 0) {
+                          <dl class="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                            @for (parameter of action.parameters; track parameter.key) {
+                              <div class="flex gap-1">
+                                <dt>{{ parameter.key }}:</dt>
+                                <dd class="text-foreground">{{ parameter.value }}</dd>
+                              </div>
+                            }
+                          </dl>
+                        }
+                        @if (action.errorMessage) {
+                          <p
+                            role="alert"
+                            class="text-destructive text-xs"
+                          >
+                            {{ action.errorMessage }}
+                          </p>
+                        }
+                      </li>
+                    }
+                  </ul>
                 }
+                <hlm-collapsible>
+                  <button
+                    class="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded text-xs underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                    hlmCollapsibleTrigger
+                  >
+                    {{ t('business-partner-portal.purchase-invoice-header.TimelineWhy') }}
+                  </button>
+                  <hlm-collapsible-content class="pt-2">
+                    <ul class="flex flex-col gap-3 text-xs">
+                      @for (reason of entry.reasons; track $index) {
+                        <li class="flex flex-col gap-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-foreground font-medium">{{ reason.ruleName }}</span>
+                            <span class="text-muted-foreground">
+                              @if (reason.isMatched) {
+                                {{
+                                  t(
+                                    'business-partner-portal.purchase-invoice-header.TimelineRuleMatched'
+                                  )
+                                }}
+                              } @else {
+                                {{
+                                  t(
+                                    'business-partner-portal.purchase-invoice-header.TimelineRuleNotMatched'
+                                  )
+                                }}
+                              }
+                            </span>
+                          </div>
+                          <ul class="text-muted-foreground flex flex-col gap-1">
+                            @for (condition of reason.conditions; track $index) {
+                              <li class="flex flex-wrap items-center gap-x-2">
+                                <code class="bg-muted rounded px-1.5 py-0.5">
+                                  {{ condition.fieldCode }}
+                                </code>
+                                <span>{{ condition.operatorCode }}</span>
+                                <span class="text-foreground">{{ condition.operand }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {{
+                                    t(
+                                      'business-partner-portal.purchase-invoice-header.TimelineFact'
+                                    )
+                                  }}:
+                                  @if (condition.hasFact) {
+                                    <span class="text-foreground">{{ condition.fact }}</span>
+                                  } @else {
+                                    {{
+                                      t(
+                                        'business-partner-portal.purchase-invoice-header.TimelineFactUnresolved'
+                                      )
+                                    }}
+                                  }
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span class="text-foreground">
+                                  {{
+                                    t(
+                                      'business-partner-portal.purchase-invoice-header.TimelineOutcome.' +
+                                        condition.outcome
+                                    )
+                                  }}
+                                </span>
+                                @if (condition.errorMessage) {
+                                  <span class="text-destructive">{{ condition.errorMessage }}</span>
+                                }
+                              </li>
+                            }
+                          </ul>
+                        </li>
+                      }
+                    </ul>
+                  </hlm-collapsible-content>
+                </hlm-collapsible>
               }
             </li>
           }
