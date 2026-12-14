@@ -483,15 +483,23 @@ describe('ToolsAssistantVoiceGateway', () => {
         expect(ids[0]).not.toBe(ids[1]);
       });
 
-      it('opens a context for a phrase and none for voice:cancel-speech', async () => {
+      it('opens no context for voice:cancel-speech', async () => {
         const client = await openSession();
-        const run = vi.spyOn(RequestContext, 'run');
+        let correlationIdRead: 'readable' | 'not-open' | undefined;
+        client.data.speech = {
+          abort: () => {
+            try {
+              void RequestContext.correlationId;
+              correlationIdRead = 'readable';
+            } catch {
+              correlationIdRead = 'not-open';
+            }
+          },
+        } as AbortController;
 
         await gateway.onCancelSpeech(client);
-        expect(run).not.toHaveBeenCalled();
 
-        await gateway.onPhrase(client, phrase());
-        expect(run).toHaveBeenCalledTimes(1);
+        expect(correlationIdRead).toBe('not-open');
       });
     });
 
