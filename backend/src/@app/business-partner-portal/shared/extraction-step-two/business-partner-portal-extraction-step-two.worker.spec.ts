@@ -99,6 +99,9 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     }),
   });
 
+  // A job BullMQ rebuilds from what `updateData` persisted: exactly that data, nothing re-added.
+  const persistedJob = (data: Record<string, unknown>) => ({ ...job(), data });
+
   /** The `extra` argument (5th) of the move to EXTRACTED / IN_REVIEW. */
   const movedWith = () => stateMover.moveTo.mock.calls.at(-1)![4];
 
@@ -1129,11 +1132,14 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('doubt review');
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        __requestContext: JOB_ENVELOPE,
+      });
 
       // BullMQ retries with the data the job holds now: a new request, not the same ended batch.
       reviewed();
-      const retry = job(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      const retry = persistedJob(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
       await worker.process(retry as never, 'token');
 
       expect(stepTwo.collect).toHaveBeenCalledTimes(1);
@@ -1446,6 +1452,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         invoiceId: 'inv-1',
         ref: 'msgbatch_1',
         asked: [ASKED_INVOICE_DATE],
+        __requestContext: JOB_ENVELOPE,
       });
       expect(running.moveToDelayed).toHaveBeenCalledTimes(1);
       const [timestamp, token] = running.moveToDelayed.mock.calls[0]! as unknown as [
@@ -1488,14 +1495,30 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
       await expect(worker.process(running as never, 'token')).rejects.toThrow('batch ended');
 
-      expect(running.updateData).toHaveBeenCalledWith({ invoiceId: 'inv-1' });
+      expect(running.updateData).toHaveBeenCalledWith({
+        invoiceId: 'inv-1',
+        __requestContext: JOB_ENVELOPE,
+      });
 
       // BullMQ retries with the data the job holds now.
-      const retry = job(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      const retry = persistedJob(running.updateData.mock.calls[0]![0] as Record<string, unknown>);
       await worker.process(retry as never, 'token');
 
       expect(stepTwo.submit).toHaveBeenCalledTimes(1);
       expect(stepTwo.collect).toHaveBeenCalledTimes(1);
+    });
+
+    it('completes a deferred job on its second pass from the data the first one persisted', async () => {
+      stepTwo.submit.mockResolvedValue({ status: 'pending', ref: 'msgbatch_1' });
+      const first = job();
+
+      await expect(worker.process(first as never, 'token')).rejects.toBeInstanceOf(DelayedError);
+
+      const second = persistedJob(first.updateData.mock.calls[0]![0] as Record<string, unknown>);
+      await worker.process(second as never, 'token');
+
+      expect(stepTwo.collect).toHaveBeenCalledWith('msgbatch_1');
+      expect(sequence.at(-1)).toBe('move:EXTRACTED');
     });
 
     it('collects with the stored ref on a later pass, without submitting again', async () => {
@@ -1519,6 +1542,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
         invoiceId: 'inv-1',
         ref: 'msgbatch_1',
         asked: [ASKED_INVOICE_DATE],
+        __requestContext: JOB_ENVELOPE,
       });
     });
 
