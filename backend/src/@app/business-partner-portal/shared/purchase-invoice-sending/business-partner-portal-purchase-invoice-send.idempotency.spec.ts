@@ -2,6 +2,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER } from '@bridges/business-partner-portal/purchase-invoice-sending/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SEND_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
@@ -10,6 +11,24 @@ import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceSendPayloadService } from './business-partner-portal-purchase-invoice-send-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from './business-partner-portal-purchase-invoice-send-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendWorker } from './business-partner-portal-purchase-invoice-send.worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 /**
  * AC #9 of T-159: an invoice is not sent twice although the job repeats. The producer and the
@@ -121,8 +140,8 @@ describe('Purchase invoice sending: idempotency (AC #9)', () => {
   });
 
   it('two enqueues of the same invoice before the job runs call the port exactly once', async () => {
-    await producer.enqueue('inv-1');
-    await producer.enqueue('inv-1');
+    await inContext(() => producer.enqueue('inv-1'));
+    await inContext(() => producer.enqueue('inv-1'));
 
     expect(jobs.size).toBe(1);
 
@@ -134,12 +153,14 @@ describe('Purchase invoice sending: idempotency (AC #9)', () => {
   });
 
   it('a job that runs again after the invoice reached SENT calls nothing and leaves externalId and the trace unchanged', async () => {
-    await producer.enqueue('inv-1');
+    await inContext(() => producer.enqueue('inv-1'));
     await runWaitingJobs();
     const tracesAfterFirstRun = [...traces];
 
     // A stalled job BullMQ re-delivers: the same job, run once more.
-    await worker.process({ data: { invoiceId: 'inv-1' } } as never);
+    await worker.process({
+      data: { invoiceId: 'inv-1', __requestContext: JOB_ENVELOPE },
+    } as never);
 
     expect(sender.send).toHaveBeenCalledTimes(1);
     expect(externalId).toBe('btp-id-1');
@@ -148,11 +169,11 @@ describe('Purchase invoice sending: idempotency (AC #9)', () => {
   });
 
   it('a new entry after an ended one is not swallowed by the retained job: it sends again', async () => {
-    await producer.enqueue('inv-1');
+    await inContext(() => producer.enqueue('inv-1'));
     await runWaitingJobs();
     category = 'READY_TO_SEND';
 
-    await producer.enqueue('inv-1');
+    await inContext(() => producer.enqueue('inv-1'));
     await runWaitingJobs();
 
     expect(sender.send).toHaveBeenCalledTimes(2);

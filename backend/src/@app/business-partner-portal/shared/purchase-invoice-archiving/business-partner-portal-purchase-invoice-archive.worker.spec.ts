@@ -4,7 +4,11 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@ap
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  RequestContext,
+  RequestContextEnvelopeMissingError,
+} from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVER,
   BusinessPartnerPortalPurchaseInvoiceArchiveError,
@@ -16,6 +20,13 @@ import { UnrecoverableError } from 'bullmq';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveNoticeGuardService } from './business-partner-portal-purchase-invoice-archive-notice-guard.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchivePayloadService } from './business-partner-portal-purchase-invoice-archive-payload.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceArchiveWorker } from './business-partner-portal-purchase-invoice-archive.worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   const findInvoiceService = { main: vi.fn() };
@@ -34,7 +45,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   let worker: BusinessPartnerPortalPurchaseInvoiceArchiveWorker;
 
   const job = (data: Record<string, unknown> = { invoiceId: 'inv-1' }, opts: object = {}) => ({
-    data,
+    data: { ...data, __requestContext: JOB_ENVELOPE },
     attemptsMade: 1,
     opts: { attempts: 5, ...opts },
   });
@@ -470,6 +481,42 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
       await worker.onWorkerFailed(undefined, new Error('x'));
 
       expect(createTraceService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('request context', () => {
+    it('runs the job inside the context of its envelope', async () => {
+      const observed: unknown[] = [];
+      findInvoiceService.main.mockImplementation(async () => {
+        observed.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          impersonatedBy: RequestContext.impersonatedBy,
+          tenants: [...RequestContext.tenants],
+        });
+        return { id: 'inv-1', state: { category: { code: 'REVIEW' } } };
+      });
+
+      await worker.process(job() as never);
+
+      expect(observed).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          impersonatedBy: null,
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
+    it('rejects a job without envelope before reading the invoice', async () => {
+      const { __requestContext: _envelope, ...withoutEnvelope } = job().data;
+
+      await expect(worker.process({ ...job(), data: withoutEnvelope } as never)).rejects.toThrow(
+        RequestContextEnvelopeMissingError,
+      );
+
+      expect(findInvoiceService.main).not.toHaveBeenCalled();
     });
   });
 });

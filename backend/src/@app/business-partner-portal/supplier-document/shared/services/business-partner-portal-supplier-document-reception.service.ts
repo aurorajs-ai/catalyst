@@ -4,7 +4,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalDeleteSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/delete/business-partner-portal-delete-supplier-document-by-id.service.js';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { HandlerMeta, RequestContext } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_DOCUMENT_EXTRACTION_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -50,9 +50,11 @@ export class BusinessPartnerPortalSupplierDocumentReceptionService {
       // jobId = document id: the queue holds at most one live job per document.
       await this.queue.add(
         EXTRACTION_JOB_NAME,
-        {
+        // Inside the try on purpose: a missing context fails the reception and the compensation
+        // below removes the document, exactly as for any other enqueue failure.
+        RequestContext.toJobData({
           documentId: payload.id,
-        } satisfies BusinessPartnerPortalSupplierDocumentExtractionJobPayload,
+        } satisfies BusinessPartnerPortalSupplierDocumentExtractionJobPayload),
         { jobId: payload.id },
       );
     } catch (error) {

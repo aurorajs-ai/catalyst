@@ -1,3 +1,4 @@
+import { RequestContext, RequestContextNotOpenError } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
@@ -6,6 +7,17 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_JOB_NAME,
   BusinessPartnerPortalPurchaseInvoiceProcessingProducerService,
 } from './business-partner-portal-purchase-invoice-processing-producer.service.js';
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => {
   const queue = { add: vi.fn(), getJob: vi.fn() };
@@ -36,17 +48,17 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => 
   });
 
   it('enqueues one job carrying only the invoice id, under the job id process-<invoiceId>', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add).toHaveBeenCalledWith(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_PROCESSING_JOB_NAME,
-      { invoiceId: 'inv-1' },
+      { invoiceId: 'inv-1', __requestContext: expect.any(Object) },
       { jobId: 'process-inv-1' },
     );
   });
 
   it('never puts a colon in the job id: BullMQ forbids it', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add.mock.calls[0]![2].jobId).not.toContain(':');
   });
@@ -57,7 +69,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => 
       const job = finishedJob(state);
       queue.getJob.mockResolvedValue(job);
 
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(queue.getJob).toHaveBeenCalledWith('process-inv-1');
       expect(job.remove).toHaveBeenCalledTimes(1);
@@ -73,7 +85,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => 
       const job = finishedJob(state);
       queue.getJob.mockResolvedValue(job);
 
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(job.remove).not.toHaveBeenCalled();
     },
@@ -82,7 +94,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => 
   it('logs and does not throw when the enqueue fails: the caller already committed and the sweep enqueues again', async () => {
     queue.add.mockRejectedValue(new Error('redis down'));
 
-    await expect(service.enqueue('inv-1')).resolves.toBeUndefined();
+    await expect(inContext(() => service.enqueue('inv-1'))).resolves.toBeUndefined();
 
     expect(Logger.prototype.error).toHaveBeenCalledWith(expect.stringContaining('redis down'));
   });
@@ -90,9 +102,32 @@ describe('BusinessPartnerPortalPurchaseInvoiceProcessingProducerService', () => 
   it('logs and does not throw when the lookup of the existing job fails', async () => {
     queue.getJob.mockRejectedValue(new Error('redis down'));
 
-    await expect(service.enqueue('inv-1')).resolves.toBeUndefined();
+    await expect(inContext(() => service.enqueue('inv-1'))).resolves.toBeUndefined();
 
     expect(queue.add).not.toHaveBeenCalled();
     expect(Logger.prototype.error).toHaveBeenCalled();
+  });
+
+  describe('request context envelope', () => {
+    it('carries the producer context in the job data under __requestContext', async () => {
+      await inContext(() => service.enqueue('inv-1'));
+
+      expect(queue.add).toHaveBeenCalledTimes(1);
+      expect(queue.add.mock.calls[0]![1]).toMatchObject({
+        invoiceId: 'inv-1',
+        __requestContext: {
+          correlationId: 'corr-producer',
+          actor: { kind: 'account', id: 'account-producer' },
+          impersonatedBy: null,
+          tenants: ['tenant-producer'],
+        },
+      });
+    });
+
+    it('throws outside a context and adds no job', async () => {
+      await expect(service.enqueue('inv-1')).rejects.toThrow(RequestContextNotOpenError);
+
+      expect(queue.add).not.toHaveBeenCalled();
+    });
   });
 });

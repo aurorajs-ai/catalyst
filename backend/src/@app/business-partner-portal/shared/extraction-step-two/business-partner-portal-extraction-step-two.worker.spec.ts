@@ -6,6 +6,7 @@ import {
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { RequestContext, RequestContextEnvelopeMissingError } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DelayedError, UnrecoverableError } from 'bullmq';
@@ -18,6 +19,13 @@ import { BusinessPartnerPortalExtractionStepTwoUnrecoverableError } from './busi
 import { BusinessPartnerPortalExtractionStepTwoWriterService } from './business-partner-portal-extraction-step-two-writer.service.js';
 import { BusinessPartnerPortalExtractionStepTwoService } from './business-partner-portal-extraction-step-two.service.js';
 import { BusinessPartnerPortalExtractionStepTwoWorker } from './business-partner-portal-extraction-step-two.worker.js';
+
+const JOB_ENVELOPE = {
+  correlationId: 'corr-job',
+  actor: { kind: 'account', id: 'account-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-job'],
+} as const;
 
 describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const findInvoiceService = { main: vi.fn() };
@@ -80,7 +88,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
   const READ_BY = { model: 'sonnet-dated', promptVersion: 'step-two-v4' };
 
   const job = (data: Record<string, unknown> = { invoiceId: 'inv-1' }, opts: object = {}) => ({
-    data,
+    data: { ...data, __requestContext: JOB_ENVELOPE },
     attemptsMade: 1,
     opts: { attempts: 5, ...opts },
     updateData: vi.fn(async (_data?: Record<string, unknown>) => {
@@ -1817,6 +1825,42 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       ).resolves.toBeUndefined();
 
       expect(stateMover.moveTo).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('request context', () => {
+    it('runs the job inside the context of its envelope', async () => {
+      const observed: unknown[] = [];
+      findInvoiceService.main.mockImplementation(async () => {
+        observed.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          impersonatedBy: RequestContext.impersonatedBy,
+          tenants: [...RequestContext.tenants],
+        });
+        return { id: 'inv-1', state: { code: 'IN_REVIEW' } };
+      });
+
+      await worker.process(job() as never, 'token');
+
+      expect(observed).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          impersonatedBy: null,
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
+    it('rejects a job without envelope before reading the invoice', async () => {
+      const { __requestContext: _envelope, ...withoutEnvelope } = job().data;
+
+      await expect(
+        worker.process({ ...job(), data: withoutEnvelope } as never, 'token'),
+      ).rejects.toThrow(RequestContextEnvelopeMissingError);
+
+      expect(findInvoiceService.main).not.toHaveBeenCalled();
     });
   });
 });

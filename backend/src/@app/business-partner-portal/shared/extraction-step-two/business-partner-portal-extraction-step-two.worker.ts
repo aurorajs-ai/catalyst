@@ -6,7 +6,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid, type HandlerMeta } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid, type HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
@@ -132,56 +132,63 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
     token?: string,
   ): Promise<void> {
-    const { invoiceId } = job.data;
+    await RequestContext.runFromJob(job.data, async () => {
+      const { invoiceId } = job.data;
 
-    if (!(await this.isWaitingForStepTwo(invoiceId))) {
-      this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
-      return;
-    }
-
-    const { answer: profileAnswer, reading, context, asked } = await this.obtainAnswer(job, token);
-
-    const { reconciliation, record, isDoubtResolved } = this.outcomeOfAnswer({
-      invoiceId,
-      answer: profileAnswer,
-      reading,
-      context,
-      asked,
-    });
-    const isInReview = context.isDoubtUnresolved && !isDoubtResolved;
-
-    try {
-      // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
-      // the move's transaction: a failure of either rolls both back, so a retry starts from
-      // untouched data.
-      await this.stateMover.moveTo(
-        invoiceId,
-        isInReview ? STATE.IN_REVIEW : STATE.EXTRACTED,
-        undefined,
-        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
-        {
-          ...(isInReview ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
-          invoiceChanges: {
-            ...(isDoubtResolved ? { isDoubtResolved: true } : {}),
-            stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
-              previous: context.stepTwoDiscrepancies,
-              entries: reconciliation.entries,
-            }),
-          },
-        },
-      );
-    } catch (error) {
-      if (error instanceof BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError) {
-        await this.sendToReview(
-          invoiceId,
-          BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
-          error,
-        );
+      if (!(await this.isWaitingForStepTwo(invoiceId))) {
+        this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
         return;
       }
 
-      throw error;
-    }
+      const {
+        answer: profileAnswer,
+        reading,
+        context,
+        asked,
+      } = await this.obtainAnswer(job, token);
+
+      const { reconciliation, record, isDoubtResolved } = this.outcomeOfAnswer({
+        invoiceId,
+        answer: profileAnswer,
+        reading,
+        context,
+        asked,
+      });
+      const isInReview = context.isDoubtUnresolved && !isDoubtResolved;
+
+      try {
+        // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
+        // the move's transaction: a failure of either rolls both back, so a retry starts from
+        // untouched data.
+        await this.stateMover.moveTo(
+          invoiceId,
+          isInReview ? STATE.IN_REVIEW : STATE.EXTRACTED,
+          undefined,
+          (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
+          {
+            ...(isInReview ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
+            invoiceChanges: {
+              ...(isDoubtResolved ? { isDoubtResolved: true } : {}),
+              stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
+                previous: context.stepTwoDiscrepancies,
+                entries: reconciliation.entries,
+              }),
+            },
+          },
+        );
+      } catch (error) {
+        if (error instanceof BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError) {
+          await this.sendToReview(
+            invoiceId,
+            BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
+            error,
+          );
+          return;
+        }
+
+        throw error;
+      }
+    });
   }
 
   /**
