@@ -3,6 +3,7 @@ export * from './decorators/index.js';
 export * from './functions/index.js';
 export * from './mailer/index.js';
 export * from './persistence/index.js';
+export * from './request-context/index.js';
 export * from './services/index.js';
 export * from './shared/index.js';
 export * from './types/index.js';
