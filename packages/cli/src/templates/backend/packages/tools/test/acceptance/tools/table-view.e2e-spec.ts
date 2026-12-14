@@ -250,7 +250,9 @@ describe('tools table views (e2e)', () => {
         .set('Authorization', `Bearer ${tokens.get(SUDO)}`)
         .send({});
 
+      // The router's own message: a surviving handler throwing NotFoundException would differ.
       expect(res.status).toBe(404);
+      expect(res.body.message).toBe(`Cannot POST ${route}`);
     });
   });
 
@@ -319,6 +321,21 @@ describe('tools table views (e2e)', () => {
           expect(pivot.rows).toEqual([{ name: SHARE_PERMISSION }]);
 
           await tx.execute(sql.raw(upScript));
+
+          const remainingAfterSecondRun = await tx.execute<{ name: string }>(
+            sql`SELECT name FROM iam_permission WHERE name IN (${sql.join(
+              OLD_NAMES.map((name) => sql`${name}`),
+              sql`, `,
+            )})`,
+          );
+          expect(remainingAfterSecondRun.rows).toEqual([]);
+
+          const pivotAfterSecondRun = await tx.execute<{ name: string }>(sql`
+            SELECT p.name FROM iam_permission_role pr
+            JOIN iam_permission p ON p.id = pr.permission_id
+            WHERE pr.role_id = ${roleId}
+          `);
+          expect(pivotAfterSecondRun.rows).toEqual([{ name: SHARE_PERMISSION }]);
 
           const share = await tx.execute<{ name: string }>(
             sql`SELECT name FROM iam_permission WHERE name = ${SHARE_PERMISSION}`,
