@@ -34,6 +34,10 @@ async function copyApplication() {
       '**/*',
       '.claude/**',
       '!.keys/**',
+      // The developer's local env files hold live credentials; the scaffold's `.env` comes from
+      // `templates/backend/env/`. Copying them is how a real key reached the npm tarball.
+      '!.env',
+      '!.env.*',
       '.gitignore',
       '!dist/**',
       '!logs/**',
