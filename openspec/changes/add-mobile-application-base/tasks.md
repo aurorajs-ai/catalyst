@@ -4,9 +4,9 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 1. Prove the platform
 
-- [ ] 1.1 Install JDK 21, Android platform 37 with build tools, and Xcode; verify with `npx cap doctor`, `adb devices` and `xcodebuild -version`
+- [x] 1.1 Install JDK 21, Android platform 37 with build tools, and Xcode; verify with `npx cap doctor`, `adb devices` and `xcodebuild -version`
 - [x] 1.2 Create `mobile/` (`aurora-mobile`) with Angular 22, Ionic 9, Capacitor 9, zoneless change detection, Vitest and Prettier, and add it to `pnpm-workspace.yaml`; verify that build and test pass
-- [ ] 1.3 Build a two-page spike with a Signal Form; verify in the browser, on Android and on iOS that a kept page refreshes, the back gesture works and live reload works; record the results in design.md
+- [x] 1.3 Build a two-page spike with a Signal Form; verify in the browser, on Android and on iOS that a kept page refreshes, the back gesture works and live reload works; record the results in design.md
 - [ ] 1.4 Verify on Android and iOS the return from the system browser to an associated `https` domain, and on Android the loopback return; stop and review design.md D4 and D5 if one fails
 
 ## 2. Isolation from generated projects
@@ -23,10 +23,10 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 4. Application shell
 
-- [ ] 4.1 Add the GraphQL client, type generation, time zone header and error handling; verify with tests for an API error and for a lost connection
-- [ ] 4.2 Add translations in Spanish and English; verify with a test that both catalogs have the same keys
-- [ ] 4.3 Write failing tests for the unsaved changes guard (link, back button, gesture), implement it and verify they pass
-- [ ] 4.4 Add `mobile:*` root scripts and a deterministic port per worktree; verify two worktrees run at the same time
+- [x] 4.1 Add the GraphQL client, type generation, time zone header and error handling; verify with tests for an API error and for a lost connection
+- [x] 4.2 Add translations in Spanish and English; verify with a test that both catalogs have the same keys
+- [x] 4.3 Write failing tests for the unsaved changes guard (link, back button, gesture), implement it and verify they pass
+- [x] 4.4 Add `mobile:*` root scripts and a deterministic port per worktree; verify two worktrees run at the same time
 - [ ] 4.5 Add a CI workflow for unit tests and the web build; verify a green run on the pull request
 
 ## 5. Authentication

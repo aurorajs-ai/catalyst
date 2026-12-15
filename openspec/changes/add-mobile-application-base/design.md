@@ -12,7 +12,7 @@ See proposal.md for the motivation. These facts shape the approach:
 - Capacitor 9.2.0 requires Node 24, JDK 21, Android compile SDK 37 with minimum API 26, and iOS 16 (read from the published packages).
 - The fixture state machine allows `ERROR` to `READY` as a manual transition, with no role assigned.
 
-Nothing has been run on a device yet. Task group 1 closes that gap before the rest is built.
+The behaviour on devices was measured before the rest was built; the results are in D3 and D4.
 
 ## Goals / Non-Goals
 
@@ -51,17 +51,21 @@ Generated projects install `@aurorajs.dev/core-front` from npm, with a minimum v
 
 Measured with a two-page spike (task 1.3), zoneless, Signal Form bound with `[formField]`:
 
-| Behaviour | Browser | Android 15 emulator | iOS |
+| Behaviour | Browser | Android 15 emulator | iOS 27.3 simulator |
 | --- | --- | --- | --- |
-| Kept page refreshes in `ionViewWillEnter` (same instance, new data) | Pass | Pass | Pending Xcode |
-| Second record shows only its own data | Pass | Pass | Pending Xcode |
-| Back with changes asks, and cancel keeps the form | Pass | Pass (hardware back) | Pending Xcode |
-| Live reload | Pass | Pass (`cap run android --url http://localhost:<port> --forwardPorts <port>:<port>`) | Pending Xcode |
+| Kept page refreshes in `ionViewWillEnter` (same instance, new data) | Pass | Pass | Pass |
+| Second record shows only its own data | Pass | Pass | Pass |
+| Back with changes asks, and cancel keeps the form | Pass | Pass (hardware back) | Pass (toolbar button) |
+| Back gesture without changes goes back | n/a | n/a | Pass |
+| Back gesture with changes is blocked, and works again after saving | n/a | n/a | Pass |
+| Live reload | Pass | Pass (`cap run android --url http://localhost:<port> --forwardPorts <port>:<port>`) | Pass (`cap run ios --url http://localhost:<port>`) |
 
 Two router settings are required:
 
 - `canceledNavigationResolution: 'computed'`. With the default value, a back navigation cancelled by the guard replaces the history entry, and the next back leaves the application.
 - `IonicRouteStrategy` as `RouteReuseStrategy`.
+
+The iOS back gesture is disabled while a form has changes. Ionic ends the animation before it asks the router, so a guard that rejects leaves the previous page on screen while the route is still the form (seen on the simulator).
 
 On Android, the first hardware back closes the keyboard when it is open. This is the platform behaviour.
 
