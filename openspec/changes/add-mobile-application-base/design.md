@@ -1,0 +1,123 @@
+# Design
+
+## Context
+
+See proposal.md for the motivation. These facts shape the approach:
+
+- `frontend/` is zoneless Angular 22, built by `@angular/build` (Vite) and tested with Vitest. Most of its framework lives in `frontend/src/@aurora`; `packages/core-front` has only ten files.
+- 129 frontend files read `route.snapshot.data` once. Ionic keeps pages alive in its outlet, so that pattern shows stale data on mobile.
+- The web session uses `localStorage`, `sessionStorage`, `window.location` and `navigator.locks`.
+- `/authorize` requires the registered redirect to be absolute `http(s)`, with an exact match except for the port of an `http` loopback registration (BR-OAUTH-AUTHCODE-008).
+- Android exempts `localhost` from domain verification because its host pattern requires a dot (AOSP `DomainVerificationUtils`, android15/16). A real `https` host must be verified, or the browser opens it.
+- Capacitor 9.2.0 requires Node 24, JDK 21, Android compile SDK 37 with minimum API 26, and iOS 16 (read from the published packages).
+- The fixture state machine allows `ERROR` to `READY` as a manual transition, with no role assigned.
+
+Nothing has been run on a device yet. Task group 1 closes that gap before the rest is built.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Reuse the architecture of `frontend/`, not its components.
+- Keep every platform difference behind a port with a browser adapter, so the process runs and is tested without a device.
+
+**Non-Goals:**
+- A shared component library for Spartan and Ionic.
+- Generic infrastructure for offline work, push or generated screens.
+
+## Decisions
+
+### D1. Structure by profile and process
+
+```
+mobile/
+  src/@aurora/             framework: auth, graphql, theme, device ports, shared UI
+  src/@config/             bindings of ports to adapters
+  src/app/processes/<profile>/<process>/
+  src/themes/              palettes (generated) and styles (hand-written)
+  android/  ios/           native projects, committed
+```
+
+Package name: `aurora-mobile`. A process exports its routes and one descriptor (`id`, title key, icon, required permissions, entry route). The list of descriptors feeds both the menu and the guard. Mirroring `admin/apps/<bc>` was rejected: a mobile process often crosses several bounded contexts.
+
+### D2. Share only what two applications use now
+
+Move a file to `packages/core-front` when `mobile` needs it and it has no UI, storage or `environment` dependency. Candidates: PKCE and state generation, JWT helpers, GraphQL error extraction, date formatting, `resolveI18nValue` with the language as a parameter. `frontend/src/@aurora` keeps its paths as re-exports, so no import of the web application changes. Dashboard, data table, command palette, manual and guided actions stay in the web application. Moving all of `@aurora` was rejected: a large diff with no second consumer.
+
+### D3. Navigation and data
+
+`ion-router-outlet` with lazy standalone pages. Pages read `route.data` as a signal and refresh in `ionViewWillEnter`; they never read `snapshot.data` once. Identifiers travel in the route. One `canDeactivate` guard protects forms, and the hardware back button and the iOS gesture go through it or are disabled while the form has changes. Forms use Signal Forms, as in the web application.
+
+### D4. Return address: loopback locally, associated `https` domain elsewhere
+
+| Environment | Return address |
+| --- | --- |
+| Browser and Android emulator, local backend | `http://localhost:<port>/auth/callback` |
+| dev, QA, production | `https://<web domain of the environment>/mobile/auth/callback` |
+
+BR-OAUTH-AUTHCODE-008 stays as it is. A custom scheme was rejected: it needs a rule change, and any application can claim it. Each deployed environment serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` from its web domain. Each environment registers one public OAuth application for mobile, because `OAuthClient.redirect` holds one value.
+
+On the Android emulator, `adb reverse` makes `localhost` reach the backend of the Mac. Android may ask which application opens the loopback link. iOS has no loopback return, so the simulator signs in against the dev environment.
+
+### D5. Browser session behind a port
+
+`AuthBrowser` has one operation: open a URL and resolve with the callback URL or a cancellation.
+
+- Browser: full-page redirect, as in the web application.
+- Android: `@capacitor/browser` plus the `appUrlOpen` event of `@capacitor/app`.
+- iOS: a small local plugin over `ASWebAuthenticationSession` with an `https` callback. This API needs iOS 17.4, which sets the minimum version.
+
+Sign-out revokes the token, deletes the local session and opens `/o-auth/logout` through the same port, with a post-logout address on the origin of the registered redirect (BR-OAUTH-HUBSESSION-006).
+
+### D6. Session storage and renewal
+
+A `SessionStorage` port, asynchronous, hydrated before the first navigation. Device adapter: Keychain and Keystore through `capacitor-secure-storage-plugin` (MIT, declares Capacitor 9), accepted only after a source review. The browser adapter uses `sessionStorage` and is excluded from native builds. iOS keeps Keychain entries after removal, so a first-run mark in application preferences triggers a cleanup. One in-memory promise shares the renewal: a device has one instance of the application, so `navigator.locks` is not needed. A network error never ends the session.
+
+### D7. Theme: palette and style
+
+`environment.appearance = { palette, style }`, both typed as unions, so an unknown value fails the build.
+
+- **Palette**: generated from the web palettes. A script in `scripts/theme/` reads `frontend/src/styles.css` and writes the Ionic colour variables, including the `-rgb`, `-contrast`, `-shade` and `-tint` forms that OKLCH tokens do not give. A drift test compares the output (HR-ARTIFACTS-001). Fonts are packaged files.
+- **Style**: hand-written tokens (`--au-radius-control`, `--au-radius-card`, `--au-control-height`, `--au-border-width`, `--au-shadow-card`), mapped once to each Ionic component. Ionic has no global radius variable.
+
+Examples: `soft` (round, shadow) and `sharp` (square, border). Ionic runs in `md` mode on both platforms for an equal shape, with `swipeBackEnabled` for iOS. Tailwind 4 gives layout utilities only.
+
+### D8. Reference process
+
+`operator/item-resolution` over `fixture/stateful-item`. The YAML gains `quantity` (integer, nullable) and `photo` (jsonb, nullable), both `readOnly`. A hand-written `resolve` operation receives `{ id, quantity, photo }` and requires the existing `fixture.statefulItem.update` permission:
+
+1. Validate the quantity, the size and the real type of the file from its bytes.
+2. Store the photo as private.
+3. In one transaction: resolve `READY` through the reader port, call the transitioner port with the stored state, and save the fields.
+4. If the transaction fails, delete the stored photo.
+
+The generic `transition` operation does not change. Reads return the photo with a signed URL, as `supplier-document` does. The client finds the `ERROR` state by code through the existing `automation` query, so the operator role also needs that read permission. Rules: BR-AUTOMATION-STATE-MACHINE-003, -004, -011; HR-FLOWS-001, HR-PERSISTENCE-001, HR-BRIDGES-004.
+
+### D9. Harness
+
+- `mobile-mcp`: pinned version, added to `.mcp.json` only after a review of its source, permissions and telemetry. A failed review removes it from the scope.
+- `catalyst-mobile` skill: written last, from verified behaviour.
+- The packager removes `mobile` from the workspace file, the root scripts, `.mcp.json` and the skills of the scaffold.
+
+### D10. Test strategy
+
+- `pnpm --filter aurora-mobile test`: Vitest, with ports replaced by in-memory adapters.
+- `pnpm --filter aurora-back test src/@app/fixture/stateful-item/`, plus one e2e in `backend/test/acceptance/fixture`.
+- `pnpm --filter @aurorajs.dev/core-front test`, `pnpm test:peer-singleton`, `pnpm test:boundary`.
+- Device behaviour (return from the browser, camera, back gesture) is checked on an emulator and recorded in the pull request. CI builds the web bundle and runs unit tests; it does not build native packages.
+
+## Risks / Trade-offs
+
+- [Ionic 9 on Angular 22 zoneless is proven only by documentation] → Task group 1 runs it on a device first. If it fails, stop and review the design.
+- [The secure storage plugin is a community package] → Source review and a port, so one adapter changes.
+- [iOS cannot be tested without Xcode] → The change does not close without it; Android and browser work continue.
+- [A third consumer can fork a peer dependency] → The peer check runs for each consumer.
+- [A photo can stay in storage if the process stops between the upload and the cleanup] → Accepted: it is private and nothing references it.
+- [The signing fingerprint differs between development and store builds] → `assetlinks.json` lists every fingerprint of its environment.
+
+## Migration Plan
+
+1. Deploy the backend: one additive migration with two nullable columns.
+2. In each environment, register the OAuth application, add the Capacitor origins to `APP_CORS_ORIGIN`, and publish the association files.
+3. Assign a role to the `ERROR` to `READY` manual transition.
+
+Rollback: remove the workspace and the `resolve` operation. The columns can stay.
