@@ -45,6 +45,7 @@ import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 
@@ -62,21 +63,23 @@ async function provisionApp(
   appId = randomUUID(),
   applicationId = randomUUID(),
 ) {
-  await createHandler.main(
-    {
-      id: appId,
-      code,
-      name: `E2E PAA App — ${code}`,
-      description: null,
-      url: `https://${code}.example.com`,
-      icon: null,
-      color: null,
-      sort: null,
-      applicationId,
-      redirectUri: `https://${code}-${randomUUID().slice(0, 6)}.example.com/cb`,
-      isActive: true,
-    },
-    { timezone: 'UTC' },
+  await inSystemContext(() =>
+    createHandler.main(
+      {
+        id: appId,
+        code,
+        name: `E2E PAA App — ${code}`,
+        description: null,
+        url: `https://${code}.example.com`,
+        icon: null,
+        color: null,
+        sort: null,
+        applicationId,
+        redirectUri: `https://${code}-${randomUUID().slice(0, 6)}.example.com/cb`,
+        isActive: true,
+      },
+      { timezone: 'UTC' },
+    ),
   );
   return { appId, applicationId };
 }
@@ -468,9 +471,11 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       clientId73 = pivotRows[0]['client_id'] as string;
 
       // Run the delete handler
-      await deleteHandler.main(APP_ID_73, undefined, {
-        timezone: 'UTC',
-      });
+      await inSystemContext(() =>
+        deleteHandler.main(APP_ID_73, undefined, {
+          timezone: 'UTC',
+        }),
+      );
     }, 30_000);
 
     it('hub_app row is gone after delete', async () => {

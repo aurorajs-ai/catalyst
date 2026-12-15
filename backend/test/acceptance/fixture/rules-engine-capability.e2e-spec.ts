@@ -65,6 +65,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -446,9 +447,11 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
   };
 
   const moveAutomatic = (id: string, toCode: string) =>
-    moduleRef
-      .get(FixtureTransitionStatefulItemHandler, { strict: false })
-      .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true });
+    inSystemContext(() =>
+      moduleRef
+        .get(FixtureTransitionStatefulItemHandler, { strict: false })
+        .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true }),
+    );
 
   const stateCodeOf = async (id: string) =>
     (
@@ -680,7 +683,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     entityType = ENTITY_TYPE,
     options: RepositoryOptions = {},
     accountId: string | null = ACCOUNT_ID,
-  ) => evaluator.evaluate(entityType, item, options, { accountId });
+  ) => inSystemContext(() => evaluator.evaluate(entityType, item, options, { accountId }));
 
   /** The results of the rules this suite named, in the order they ran. */
   const mine = (result: AutomationRulesEngineEvaluationResult) =>
@@ -843,7 +846,7 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       stateIds[state.code as string] = state.id as string;
     }
 
-    await registrar.registerEntity(probeDeclaration());
+    await inSystemContext(() => registrar.registerEntity(probeDeclaration()));
   }, 120_000);
 
   afterEach(async () => {
@@ -1111,12 +1114,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const entityType = `E2eMissingValueType${RUN_KEY}`;
 
       await expect(
-        registrar.registerEntity({
-          entityType,
-          label: 'Untyped',
-          fields: [{ code: 'CODE', label: 'Code', resolve: () => null } as never],
-          actions: [],
-        }),
+        inSystemContext(() =>
+          registrar.registerEntity({
+            entityType,
+            label: 'Untyped',
+            fields: [{ code: 'CODE', label: 'Code', resolve: () => null } as never],
+            actions: [],
+          }),
+        ),
       ).rejects.toThrow(new RegExp(`${entityType}.*"CODE".*value type`));
 
       expect(
@@ -1129,21 +1134,23 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const entityType = `E2eNoResolver${RUN_KEY}`;
 
       await expect(
-        registrar.registerEntity({
-          entityType,
-          label: 'No resolver',
-          fields: [],
-          actions: [
-            {
-              code: 'ASSOCIATE',
-              label: 'Associate',
-              parameters: [
-                { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
-              ],
-              execute: async () => undefined,
-            },
-          ],
-        }),
+        inSystemContext(() =>
+          registrar.registerEntity({
+            entityType,
+            label: 'No resolver',
+            fields: [],
+            actions: [
+              {
+                code: 'ASSOCIATE',
+                label: 'Associate',
+                parameters: [
+                  { code: 'partnerCode', label: 'Partner', type: 'REFERENCE', required: true },
+                ],
+                execute: async () => undefined,
+              },
+            ],
+          }),
+        ),
       ).rejects.toThrow(new RegExp(`${entityType}.*"ASSOCIATE".*"partnerCode".*resolver`));
 
       expect(
@@ -1153,9 +1160,9 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
     });
 
     it('fails the boot for the same entity type registered twice in one process', async () => {
-      await expect(registrar.registerEntity(probeDeclaration())).rejects.toThrow(
-        `"${PROBE_ENTITY_TYPE}" is already registered`,
-      );
+      await expect(
+        inSystemContext(() => registrar.registerEntity(probeDeclaration())),
+      ).rejects.toThrow(`"${PROBE_ENTITY_TYPE}" is already registered`);
     });
 
     it('fails the boot naming the entity and the code, before any write, on a duplicate field code', async () => {
@@ -1163,15 +1170,17 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const resolve = () => null;
 
       await expect(
-        registrar.registerEntity({
-          entityType,
-          label: 'Duplicate',
-          fields: [
-            { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve },
-            { code: 'CODE', label: 'Code again', valueType: 'TEXT', resolve },
-          ],
-          actions: [],
-        }),
+        inSystemContext(() =>
+          registrar.registerEntity({
+            entityType,
+            label: 'Duplicate',
+            fields: [
+              { code: 'CODE', label: 'Code', valueType: 'TEXT', resolve },
+              { code: 'CODE', label: 'Code again', valueType: 'TEXT', resolve },
+            ],
+            actions: [],
+          }),
+        ),
       ).rejects.toThrow(`${entityType}`);
 
       expect(
@@ -1184,12 +1193,14 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       const entityType = `E2eReservedAction${RUN_KEY}`;
 
       await expect(
-        registrar.registerEntity({
-          entityType,
-          label: 'Reserved',
-          fields: [],
-          actions: [{ code: 'MOVE_TO_STATE', label: 'Mine', execute: async () => undefined }],
-        }),
+        inSystemContext(() =>
+          registrar.registerEntity({
+            entityType,
+            label: 'Reserved',
+            fields: [],
+            actions: [{ code: 'MOVE_TO_STATE', label: 'Mine', execute: async () => undefined }],
+          }),
+        ),
       ).rejects.toThrow('MOVE_TO_STATE');
 
       expect(
@@ -2752,13 +2763,15 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       });
 
       it('applies a newly registered operator without any change to the evaluator', async () => {
-        await registrar.registerOperator({
-          code: 'STARTS_WITH',
-          label: 'Starts with',
-          valueKind: 'SINGLE',
-          valueTypes: ['TEXT'],
-          evaluate: (fact, { value }) => typeof fact === 'string' && fact.startsWith(value ?? ''),
-        });
+        await inSystemContext(() =>
+          registrar.registerOperator({
+            code: 'STARTS_WITH',
+            label: 'Starts with',
+            valueKind: 'SINGLE',
+            valueTypes: ['TEXT'],
+            evaluate: (fact, { value }) => typeof fact === 'string' && fact.startsWith(value ?? ''),
+          }),
+        );
         const item = await newItem();
         await authorRule({
           name: 'starts-with',
@@ -2775,13 +2788,15 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
 
         expect(matchedLabels(result)).toEqual(['starts-with']);
         await expect(
-          registrar.registerOperator({
-            code: 'STARTS_WITH',
-            label: 'Again',
-            valueKind: 'SINGLE',
-            valueTypes: ['TEXT'],
-            evaluate: () => true,
-          }),
+          inSystemContext(() =>
+            registrar.registerOperator({
+              code: 'STARTS_WITH',
+              label: 'Again',
+              valueKind: 'SINGLE',
+              valueTypes: ['TEXT'],
+              evaluate: () => true,
+            }),
+          ),
         ).rejects.toThrow('"STARTS_WITH" is already registered');
       });
     });

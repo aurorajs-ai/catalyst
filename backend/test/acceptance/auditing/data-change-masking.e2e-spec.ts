@@ -11,7 +11,13 @@
  */
 import { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.repository.js';
-import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
+import {
+  AuditingWriter,
+  REQUEST_CONTEXT_ACTOR_KIND,
+  RequestContext,
+  type DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
 import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { bootAuditingApp, insertAccount, type AuditingE2eApp } from './auditing-e2e.fixture.js';
@@ -45,6 +51,14 @@ const RECORD_COLUMNS = [
   'row_id',
   'tenant_ids',
 ];
+
+/** The shipped repository with the `excludedFields` the generator would emit for `description`. */
+class ExcludingKeyValueRepository extends ToolsDrizzleKeyValueRepository {
+  constructor(db: DrizzleDatabaseLike, criteria: DrizzleCriteria, writer: AuditingWriter) {
+    super(db, criteria, writer);
+    this.auditing = { ...this.auditing!, excludedFields: ['description'] };
+  }
+}
 
 describe('auditing data-change — masking and exclusion (e2e)', () => {
   let e2e: AuditingE2eApp;
@@ -150,8 +164,11 @@ describe('auditing data-change — masking and exclusion (e2e)', () => {
     // No shipped module declares `excludedFields` yet: the repository is built with the array the
     // generator would emit from `auditing.excludedFields: [description]`.
     const shipped = e2e.app.get(ToolsDrizzleKeyValueRepository, { strict: false });
-    const declared = Object.create(shipped) as ToolsDrizzleKeyValueRepository;
-    declared.auditing = { ...shipped.auditing!, excludedFields: ['description'] };
+    const declared = new ExcludingKeyValueRepository(
+      shipped.db,
+      shipped.criteria,
+      e2e.app.get(AuditingWriter, { strict: false }),
+    );
 
     await inContext(async () => {
       await declared.create({
