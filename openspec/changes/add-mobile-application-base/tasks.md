@@ -7,7 +7,7 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 - [x] 1.1 Install JDK 21, Android platform 37 with build tools, and Xcode; verify with `npx cap doctor`, `adb devices` and `xcodebuild -version`
 - [x] 1.2 Create `mobile/` (`aurora-mobile`) with Angular 22, Ionic 9, Capacitor 9, zoneless change detection, Vitest and Prettier, and add it to `pnpm-workspace.yaml`; verify that build and test pass
 - [x] 1.3 Build a two-page spike with a Signal Form; verify in the browser, on Android and on iOS that a kept page refreshes, the back gesture works and live reload works; record the results in design.md
-- [ ] 1.4 Verify on Android and iOS the return from the system browser to an associated `https` domain, and on Android the loopback return; stop and review design.md D4 and D5 if one fails
+- [ ] 1.4 Verify on Android and iOS the return from the system browser to an associated `https` domain, and on both the loopback return; stop and review design.md D4 and D5 if one fails
 
 ## 2. Isolation from generated projects
 

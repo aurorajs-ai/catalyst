@@ -29,7 +29,7 @@ The application SHALL use an `https` return address on a domain associated with 
 - **THEN** the operating system returns to the application without asking which application to open
 
 #### Scenario: Local development
-- **WHEN** a developer signs in against a local backend from the browser or the Android emulator
+- **WHEN** a developer signs in against a local backend from the browser, the Android emulator or the iOS simulator
 - **THEN** the backend accepts the loopback return address
 
 #### Scenario: Deployed build with a loopback address
