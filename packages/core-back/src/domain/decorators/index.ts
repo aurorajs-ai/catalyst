@@ -1,4 +1,3 @@
-export * from './auditing.decorator.js';
 export * from './content-language.decorator.js';
 export * from './current-account.decorator.js';
 export * from './emit-event.decorator.js';

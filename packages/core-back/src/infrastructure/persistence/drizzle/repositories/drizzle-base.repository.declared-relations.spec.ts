@@ -91,7 +91,6 @@ function createRepo(RepositoryClass: typeof TestRepository = TestRepository) {
     },
     aggregateName: 'User',
     mapper: { mapModelsToAggregates: vi.fn((models: unknown[]) => models) },
-    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, implementsSpy };
 }

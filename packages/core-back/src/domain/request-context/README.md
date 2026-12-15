@@ -100,5 +100,6 @@ per turn. A message that writes nothing needs no context.
 ## Not covered
 
 Seeders, the REPL, `onApplicationBootstrap` hooks and `@OnWorkerEvent('failed')` hooks run without a
-context. Nothing reads it yet, so nothing throws; a consumer that reads the context from any of them
-must open one there first.
+context. An audited write reads the context (actor, tenants, correlation id of its audit record) and
+throws `RequestContextNotOpenError` outside one, so a boot-time writer of an audited entity must open
+a system context first with `RequestContext.run` and a declared system actor.

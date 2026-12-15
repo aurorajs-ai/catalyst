@@ -170,7 +170,6 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
     },
     aggregateName: 'User',
     mapper,
-    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builder, builderCalls, mapper };
 }
@@ -1192,74 +1191,6 @@ describe('DrizzleRepository — write paths', () => {
     });
   });
 
-  describe('explicit auditing wiring (no lifecycle hooks)', () => {
-    const createAuditing = () => ({ account: { id: 'acc-1' } }) as any;
-
-    it('create with auditing meta emits a CREATED audit event through the runner', async () => {
-      const { repo } = createRepo({
-        row: null,
-        builderResult: [{ id: UUID_A, name: 'Ana' }],
-      });
-      const auditing = createAuditing();
-      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
-
-      await repo.create(aggregate, { createOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [meta, , event, , modelName, auditableId, , newValue] = runnerCreate.mock.calls[0];
-      expect(meta).toBe(auditing);
-      expect(event).toBe('CREATED');
-      expect(modelName).toBe('User');
-      expect(auditableId).toBe(UUID_A);
-      expect(newValue).toEqual({ id: UUID_A, name: 'Ana' });
-    });
-
-    it('updateById with auditing meta emits UPDATED with old/new deltas from the pre-read row', async () => {
-      const { repo } = createRepo({
-        row: { id: UUID_A, name: 'Old' },
-        builderResult: [{ id: UUID_A, name: 'New' }],
-      });
-      const auditing = createAuditing();
-      const aggregate = makeAggregate({ id: UUID_A, name: 'New' });
-
-      await repo.updateById(aggregate, { updateByIdOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [, , event, , , , oldValue, newValue] = runnerCreate.mock.calls[0];
-      expect(event).toBe('UPDATED');
-      // previous state captured WITHOUT _previousDataValues: read-before-write
-      expect(oldValue).toEqual({ name: 'Old' });
-      expect(newValue).toEqual({ name: 'New' });
-    });
-
-    it('deleteById with auditing meta emits DELETED carrying the prior row', async () => {
-      const { repo } = createRepo({
-        row: { id: UUID_A, name: 'Ana' },
-        builderResult: [{ id: UUID_A }],
-      });
-      const auditing = createAuditing();
-
-      await repo.deleteById(UUID_A, { deleteOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [, , event, , , , oldValue] = runnerCreate.mock.calls[0];
-      expect(event).toBe('DELETED');
-      expect(oldValue).toEqual({ id: UUID_A, name: 'Ana' });
-    });
-
-    it('a write WITHOUT auditing meta emits no audit event', async () => {
-      const { repo } = createRepo({ row: null, builderResult: [{ id: UUID_A }] });
-      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
-
-      await repo.create(aggregate);
-
-      expect((repo as any).auditingRunner.create).not.toHaveBeenCalled();
-    });
-  });
-
   describe('delete', () => {
     it('rejects a delete without a where statement', async () => {
       const { repo } = createRepo();
@@ -1328,7 +1259,6 @@ describe('DrizzleRepository — conflictTarget normalization against the REAL Dr
         mapModelToAggregate: (model: unknown) => model,
         mapModelsToAggregates: (models: unknown[]) => models,
       },
-      auditingRunner: { create: vi.fn() },
     });
     return repo;
   }

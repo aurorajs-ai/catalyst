@@ -1,30 +1,6 @@
-import { AuditingRunner, QueryStatement } from '../persistence/index.js';
+import { QueryStatement } from '../persistence/index.js';
 
 export type LiteralObject = Record<string, any>;
-
-export interface AuditingAccount {
-  id: string;
-  email: string;
-}
-
-export interface AuditingMeta<T extends AuditingAccount = AuditingAccount> {
-  ip?: string;
-  auditingRunner?: AuditingRunner;
-  userAgent?: string;
-  method?: string;
-  baseUrl?: string;
-  params?: { [key: string]: any };
-  query?: { [key: string]: any };
-  body?: { [key: string]: any };
-  account: T;
-  operationId?: string;
-  operationSort?: number;
-  tags?: string[] | ((oldValue: any, newValue: any, auditingMeta: AuditingMeta) => string[]);
-  // property to define the id that the side effect will be created,
-  // used to define the id in the rollback action and related to the
-  // affected side effects
-  id?: string;
-}
 
 export enum AuditingSideEffectEvent {
   CREATED = 'CREATED',
@@ -33,8 +9,6 @@ export enum AuditingSideEffectEvent {
   BULK_UPDATED = 'BULK_UPDATED',
   DELETED = 'DELETED',
   BULK_DELETED = 'BULK_DELETED',
-  RESTORED = 'RESTORED',
-  BULK_RESTORED = 'BULK_RESTORED',
   UPSERTED = 'UPSERTED',
 }
 
@@ -97,7 +71,6 @@ export enum PromiseSettledResultStatus {
  * Always the LAST argument in handler signatures.
  */
 export interface RepositoryOptions {
-  auditing?: AuditingMeta;
   [key: string]: unknown;
 }
 
