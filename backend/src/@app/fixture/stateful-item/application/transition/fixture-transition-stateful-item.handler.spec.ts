@@ -1,5 +1,6 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { AUTOMATION_STATE_MACHINE_TRANSITIONER } from '@bridges/automation/state-machine/index.js';
+import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -17,6 +18,7 @@ describe('FixtureTransitionStatefulItemHandler', () => {
   const findByIdService = { main: vi.fn() };
   const updateByIdService = { main: vi.fn() };
   const transitioner = { enter: vi.fn(), transition: vi.fn() };
+  const signedUrl = { signReadUrl: vi.fn() };
   const eventEmitter = { emit: vi.fn() };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
@@ -28,6 +30,7 @@ describe('FixtureTransitionStatefulItemHandler', () => {
     vi.clearAllMocks();
     findByIdService.main.mockResolvedValue({ id: ITEM_ID, code: 'A', stateId: STORED_STATE_ID });
     transitioner.transition.mockResolvedValue({ id: TARGET_STATE_ID, code: 'READY' });
+    signedUrl.signReadUrl.mockImplementation((url: string) => `${url}?signature=abc`);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -37,6 +40,7 @@ describe('FixtureTransitionStatefulItemHandler', () => {
         { provide: FixtureUpdateStatefulItemByIdService, useValue: updateByIdService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
+        { provide: STORAGE_ACCOUNT_SIGNED_URL, useValue: signedUrl },
       ],
     }).compile();
 
@@ -113,5 +117,17 @@ describe('FixtureTransitionStatefulItemHandler', () => {
       NotFoundException,
     );
     expect(transitioner.transition).not.toHaveBeenCalled();
+  });
+
+  it('returns the item with a signed photo url, never the stored reference', async () => {
+    findByIdService.main.mockResolvedValue({
+      id: ITEM_ID,
+      stateId: TARGET_STATE_ID,
+      photo: { id: 'file-1', url: '/storage/private/file-1.jpg' },
+    });
+
+    const result = await handler.main({ id: ITEM_ID, toStateId: TARGET_STATE_ID });
+
+    expect(result.photo.url).toBe('/storage/private/file-1.jpg?signature=abc');
   });
 });

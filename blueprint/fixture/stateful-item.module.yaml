@@ -52,6 +52,18 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Current state of the item, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
+  - name: quantity
+    type: int
+    nullable: true
+    readOnly: true
+    description: |
+      Positive whole quantity entered when an operator resolves the item through the `resolve` operation. NULL until then. readOnly: no generic create or update can write it; only `resolve` writes it, in the same transaction that moves the item to READY. Carries no business meaning beyond proving that a mobile process can submit structured data.
+  - name: photo
+    type: jsonb
+    nullable: true
+    readOnly: true
+    description: |
+      Descriptor of the photo attached when an operator resolves the item through the `resolve` operation, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Always stored private. NULL until `resolve` runs. readOnly: no generic create or update can write it. url is persisted UNSIGNED and every read of the item replaces it with a short-lived signed URL, so no read returns the raw private reference.
   - name: createdAt
     type: dateTime
     nullable: true
@@ -69,6 +81,9 @@ aggregateProperties:
       Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
 additionalApis:
   - path: fixture/stateful-item/transition
+    resolverType: mutation
+    httpMethod: post
+  - path: fixture/stateful-item/resolve
     resolverType: mutation
     httpMethod: post
 excludedOperations:
