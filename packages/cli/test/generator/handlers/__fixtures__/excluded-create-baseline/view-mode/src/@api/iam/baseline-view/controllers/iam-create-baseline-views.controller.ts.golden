@@ -23,12 +23,12 @@ export class IamCreateBaselineViewsController
     async main(
     @Body() payload: IamCreateBaselineViewDto[],
         @Timezone() timezone?: string,
-          ) {
+      ) {
     return await this.handler.main(
       payload,
             {
         timezone,
-                      },
+              },
     );
   }
 }

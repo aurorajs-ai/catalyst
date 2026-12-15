@@ -18,13 +18,13 @@ export class IamCreateBaselineDialogResolver
       async main(
     @Args('payload') payload: IamCreateBaselineDialogInput,
             @Timezone() timezone?: string,
-          ): Promise<IamBaselineDialog>
+      ): Promise<IamBaselineDialog>
   {
     return await this.handler.main(
       payload,
                   {
         timezone,
-                      },
+              },
     );
   }
 }

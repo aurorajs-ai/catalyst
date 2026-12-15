@@ -18,13 +18,13 @@ export class IamCreateBaselineViewsResolver
     async main(
     @Args('payload') payload: IamCreateBaselineViewInput[],
         @Timezone() timezone?: string,
-          ): Promise<boolean>
+      ): Promise<boolean>
   {
     return await this.handler.main(
       payload,
             {
         timezone,
-                      },
+              },
     );
   }
 }
