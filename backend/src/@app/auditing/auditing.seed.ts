@@ -2,6 +2,8 @@
  * @aurora-catalyst-generated
  * @source blueprint/auditing
  */
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+
 export const boundedContexts = [
   {
     id: '01775be3-d195-53f3-b89d-f126190f30a6',
@@ -59,3 +61,19 @@ export const permissions = [
   },
   /* #endregion auditing.dataChange */
 ];
+
+// #region AI customizations — auditing.retentionDays key-value, seeded through TOOLS_KEY_VALUE_SEEDER
+export const keyValues = [
+  {
+    // uuidv5('auditing.retentionDays', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
+    id: 'b59a66c6-bc05-5fc2-bd75-fbc3283cb1bc',
+    key: 'auditing.retentionDays',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '365',
+    isCached: true,
+    isActive: true,
+    description:
+      'Days a data-change audit record is kept before the daily purge deletes it. An integer of 1 or more; any other value deletes nothing.',
+  },
+];
+// #endregion AI customizations
