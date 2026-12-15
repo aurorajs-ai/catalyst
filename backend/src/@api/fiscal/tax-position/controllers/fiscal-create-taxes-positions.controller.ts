@@ -8,7 +8,7 @@ import {
 } from '@api/fiscal/tax-position/index.js';
 import { FiscalCreateTaxesPositionsHandler } from '@app/fiscal/tax-position/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -25,14 +25,9 @@ export class FiscalCreateTaxesPositionsController {
     type: [FiscalTaxPositionDto],
   })
   @ApiBody({ type: [FiscalCreateTaxPositionDto] })
-  async main(
-    @Body() payload: FiscalCreateTaxPositionDto[],
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: FiscalCreateTaxPositionDto[], @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

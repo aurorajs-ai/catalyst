@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { CommonUpdateAdministrativeAreaLevel1ByIdHandler } from '@app/common/administrative-area-level-1/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -21,11 +21,9 @@ export class CommonUpdateAdministrativeAreaLevel1ByIdResolver {
     @Args('payload') payload: CommonUpdateAdministrativeAreaLevel1ByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<CommonAdministrativeAreaLevel1> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -11,7 +11,7 @@
 import { DashboardSaveMyLayoutInput, IamAccount } from '@api/graphql.js';
 import { DashboardSaveMyLayoutLayoutHandler } from '@app/dashboard/layout/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -24,11 +24,9 @@ export class DashboardSaveMyLayoutLayoutResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: DashboardSaveMyLayoutInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main(currentAccount.id, payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

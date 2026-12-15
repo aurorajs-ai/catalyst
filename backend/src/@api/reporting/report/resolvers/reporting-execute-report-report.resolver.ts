@@ -21,7 +21,7 @@ import {
 } from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { ReportResult } from '@aurora/modules/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -34,11 +34,9 @@ export class ReportingExecuteReportReportResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: ReportingExecuteReportInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<ReportResult> {
     return await this.handler.main(toExecuteReportInput(payload), {
       timezone,
-      repositoryOptions: { auditing },
       currentAccount,
     } as any);
   }

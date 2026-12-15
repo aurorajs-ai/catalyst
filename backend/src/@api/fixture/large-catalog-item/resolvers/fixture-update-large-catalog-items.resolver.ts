@@ -5,7 +5,7 @@
 import { FixtureLargeCatalogItem, FixtureUpdateLargeCatalogItemsInput } from '@api/graphql.js';
 import { FixtureUpdateLargeCatalogItemsHandler } from '@app/fixture/large-catalog-item/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,11 +19,9 @@ export class FixtureUpdateLargeCatalogItemsResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureLargeCatalogItem[]> {
     return await this.handler.main(payload, queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -5,7 +5,7 @@
 import { ToolsCreateCustomFieldEntityInput, ToolsCustomFieldEntity } from '@api/graphql.js';
 import { ToolsCreateCustomFieldEntityHandler } from '@app/tools/custom-field-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class ToolsCreateCustomFieldEntityResolver {
   async main(
     @Args('payload') payload: ToolsCreateCustomFieldEntityInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<ToolsCustomFieldEntity> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

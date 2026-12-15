@@ -9,7 +9,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
@@ -40,7 +40,6 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalSupplierDocument> {
     // Fail fast on the wrong file count BEFORE resolving any Upload promise
     // into a stream — cheaper than rejecting after every stream is opened,
@@ -60,7 +59,6 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantResolver {
       {
         currentAccount,
         timezone,
-        repositoryOptions: { auditing },
       },
     );
   }

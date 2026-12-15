@@ -10,13 +10,7 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from '@ap
 import { Auth } from '@aurora/decorators/index.js';
 // #region customizations
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 // #endregion
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -39,7 +33,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController {
     @Body() payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
     // #region customizations
     // The user of a manual supplier or legal entity assignment, recorded in its copy trace line.
     @CurrentAccount() currentAccount?: AuthenticatedAccount,
@@ -50,7 +43,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController {
       currentAccount,
       // #endregion
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -5,7 +5,7 @@
 import { BusinessPartnerPortalBusinessPartnerLegalEntityDto } from '@api/business-partner-portal/business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdHandler } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -28,11 +28,9 @@ export class BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdController
     @Param('legalEntityId') legalEntityId: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(businessPartnerId, legalEntityId, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

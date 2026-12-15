@@ -5,13 +5,7 @@
 import { IamAccount, IamPermission, IamUpdatePermissionByIdInput } from '@api/graphql.js';
 import { IamUpdatePermissionByIdHandler } from '@app/iam/permission/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,11 +19,9 @@ export class IamUpdatePermissionByIdResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<IamPermission> {
     return await this.handler.main(payload, currentAccount, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
