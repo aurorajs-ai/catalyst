@@ -44,7 +44,6 @@ const MANAGED_BY = 'test-consumer'; // any caller identity — the adapter is co
 
 const txOptions = {
   transaction: FAKE_TX,
-  auditing: null,
 };
 
 const currentAccount = { id: 'caller-account-uuid', dPermissions: { all: ['sudo'] } } as any;

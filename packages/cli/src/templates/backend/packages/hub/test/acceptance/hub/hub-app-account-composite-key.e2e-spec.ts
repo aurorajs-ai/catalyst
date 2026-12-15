@@ -85,7 +85,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
   let accountId1: string;
   let accountId2: string;
 
-  const meta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const meta = { timezone: 'UTC' };
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'none';

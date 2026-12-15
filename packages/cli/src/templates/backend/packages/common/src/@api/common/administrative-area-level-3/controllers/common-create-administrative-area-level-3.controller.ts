@@ -8,7 +8,7 @@ import {
 } from '@api/common/administrative-area-level-3/index.js';
 import { CommonCreateAdministrativeAreaLevel3Handler } from '@app/common/administrative-area-level-3/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -27,11 +27,9 @@ export class CommonCreateAdministrativeAreaLevel3Controller {
   async main(
     @Body() payload: CommonCreateAdministrativeAreaLevel3Dto,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

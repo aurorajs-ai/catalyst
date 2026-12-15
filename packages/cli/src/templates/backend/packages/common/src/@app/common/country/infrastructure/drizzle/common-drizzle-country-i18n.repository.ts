@@ -5,7 +5,7 @@
 
 import { commonCountryI18nTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -35,11 +35,16 @@ export class CommonDrizzleCountryI18nRepository extends DrizzleCatalystRepositor
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = commonCountryI18nTable;
     this.queryKey = 'commonCountryI18n';
     this.aggregateName = 'CommonCountryI18n';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

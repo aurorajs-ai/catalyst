@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { toolsProcedureTable } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class ToolsDrizzleProcedureRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = toolsProcedureTable;

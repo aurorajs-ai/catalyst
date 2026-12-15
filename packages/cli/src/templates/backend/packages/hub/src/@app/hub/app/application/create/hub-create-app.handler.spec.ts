@@ -213,13 +213,13 @@ describe('HubCreateAppHandler', () => {
   // but the post-commit read deliberately stays OUTSIDE the tx: it must receive the
   // caller's meta untouched, never a (stale, already-closed) tx handle.
   it('(a0-tx) post-commit read stays outside the tx: caller meta forwarded without a transaction handle', async () => {
-    const callerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as any;
+    const callerMeta = { timezone: 'UTC' } as any;
 
     await handler.main(buildPayload(), callerMeta);
 
     const [, , metaArg] = findByIdService.main.mock.calls[0];
     expect(metaArg).toBe(callerMeta);
-    expect(metaArg.repositoryOptions.transaction).toBeUndefined();
+    expect(metaArg.repositoryOptions?.transaction).toBeUndefined();
   });
 
   it('(a) persists HubApp and calls provisioner inside the same transaction', async () => {

@@ -992,7 +992,6 @@ describe('IamUpdateAccountByIdHandler', () => {
       await expect(
         handler.main(buildPayload({ email: 'new@example.com' }), buildCaller(), undefined, {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
           meta: { managedBy: 'other-module' },
         }),
       ).rejects.toMatchObject({
@@ -1008,7 +1007,6 @@ describe('IamUpdateAccountByIdHandler', () => {
 
       await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller(), undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         meta: { managedBy: 'business-partner-portal' },
       });
 

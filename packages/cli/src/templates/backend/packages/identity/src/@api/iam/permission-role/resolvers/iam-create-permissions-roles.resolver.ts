@@ -5,7 +5,7 @@
 import { IamAccount, IamCreatePermissionRoleInput } from '@api/graphql.js';
 import { IamCreatePermissionsRolesHandler } from '@app/iam/permission-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class IamCreatePermissionsRolesResolver {
     @Args('payload') payload: IamCreatePermissionRoleInput[],
     @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main(payload, currentAccount, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

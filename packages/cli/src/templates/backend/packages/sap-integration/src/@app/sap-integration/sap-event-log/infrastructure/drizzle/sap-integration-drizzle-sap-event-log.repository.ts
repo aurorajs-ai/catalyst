@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { sapIntegrationSapEventLogTable } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class SapIntegrationDrizzleSapEventLogRepository extends DrizzleCatalystR
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = sapIntegrationSapEventLogTable;
     this.queryKey = 'sapIntegrationSapEventLog';
     this.aggregateName = 'SapIntegrationSapEventLog';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

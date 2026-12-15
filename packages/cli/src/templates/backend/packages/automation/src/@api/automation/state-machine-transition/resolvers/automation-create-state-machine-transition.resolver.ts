@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { AutomationCreateStateMachineTransitionHandler } from '@app/automation/state-machine-transition/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -20,11 +20,9 @@ export class AutomationCreateStateMachineTransitionResolver {
   async main(
     @Args('payload') payload: AutomationCreateStateMachineTransitionInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<AutomationStateMachineTransition> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -5,7 +5,7 @@
 import { FiscalCreatePositionDto, FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { FiscalCreatePositionHandler } from '@app/fiscal/position/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -21,14 +21,9 @@ export class FiscalCreatePositionController {
     description: 'The record has been successfully created.',
     type: FiscalPositionDto,
   })
-  async main(
-    @Body() payload: FiscalCreatePositionDto,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: FiscalCreatePositionDto, @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

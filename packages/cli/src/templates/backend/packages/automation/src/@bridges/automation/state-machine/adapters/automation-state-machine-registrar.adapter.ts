@@ -67,7 +67,7 @@ export class AutomationStateMachineRegistrarAdapter implements IAutomationStateM
     await this.db.transaction(async (tx) => {
       const handlerMeta: HandlerMeta = {
         timezone: process.env.TZ,
-        repositoryOptions: { auditing: null, transaction: tx },
+        repositoryOptions: { transaction: tx },
       };
       const { entityType, field } = declaration;
 

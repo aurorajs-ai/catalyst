@@ -10,7 +10,7 @@
 import { IamAccount } from '@api/graphql.js';
 import { DashboardSaveMyLayoutLayoutHandler } from '@app/dashboard/layout/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -30,11 +30,9 @@ export class DashboardSaveMyLayoutLayoutController {
     @CurrentAccount() currentAccount: IamAccount,
     @Body() payload: Record<string, unknown>,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(currentAccount.id, payload as any, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

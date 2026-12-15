@@ -165,7 +165,6 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
         },
         {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
         },
       );
     });
@@ -322,7 +321,6 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
           },
           {
             timezone: 'UTC',
-            repositoryOptions: { auditing: null },
           },
         ),
       ).rejects.toThrow();

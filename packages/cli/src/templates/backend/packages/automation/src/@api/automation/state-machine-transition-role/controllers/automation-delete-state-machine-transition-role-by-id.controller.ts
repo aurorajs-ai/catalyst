@@ -5,7 +5,7 @@
 import { AutomationStateMachineTransitionRoleDto } from '@api/automation/state-machine-transition-role/index.js';
 import { AutomationDeleteStateMachineTransitionRoleByIdHandler } from '@app/automation/state-machine-transition-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,11 +26,9 @@ export class AutomationDeleteStateMachineTransitionRoleByIdController {
     @Param('roleId') roleId: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(stateMachineTransitionId, roleId, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

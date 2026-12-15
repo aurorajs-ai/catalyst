@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { hubAppTable } from '@app/hub/app/infrastructure/drizzle/hub-drizzle-app.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -38,11 +38,16 @@ export class HubDrizzleAppRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = hubAppTable;
     this.queryKey = 'hubApp';
     this.aggregateName = 'HubApp';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

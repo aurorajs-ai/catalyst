@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { sapIntegrationSapPullRecordTable } from '@app/sap-integration/sap-pull-record/infrastructure/drizzle/sap-integration-drizzle-sap-pull-record.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class SapIntegrationDrizzleSapPullRecordRepository extends DrizzleCatalys
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = sapIntegrationSapPullRecordTable;

@@ -17,7 +17,7 @@ const ACTION = AutomationRulesEngineDefinitionColumnKindEnum.ACTION;
  * of option codes through the in-memory registry (design D5/D7).
  */
 describe('AutomationRulesEngineDefinitionCatalogService', () => {
-  const txMeta = { timezone: 'UTC', repositoryOptions: { auditing: null, transaction: { tx: 1 } } };
+  const txMeta = { timezone: 'UTC', repositoryOptions: { transaction: { tx: 1 } } };
 
   const findEntityByIdService = { main: vi.fn() };
   const getFieldsService = { main: vi.fn() };

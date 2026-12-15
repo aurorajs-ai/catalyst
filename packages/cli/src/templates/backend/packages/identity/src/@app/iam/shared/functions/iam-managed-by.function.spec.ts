@@ -11,7 +11,7 @@ const MANAGED_BY = 'business-partner-portal';
 const OTHER_MANAGED_BY = 'some-other-module';
 
 const buildMeta = (managedBy?: unknown): HandlerMeta =>
-  ({ timezone: 'UTC', repositoryOptions: { auditing: null }, meta: { managedBy } }) as HandlerMeta;
+  ({ timezone: 'UTC', meta: { managedBy } }) as HandlerMeta;
 
 describe('iamCallerManagedBy', () => {
   it('returns the string value declared in handlerMeta.meta.managedBy', () => {

@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { toolsAssistantConversationTable } from '@app/tools/assistant-conversation/infrastructure/drizzle/tools-drizzle-assistant-conversation.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class ToolsDrizzleAssistantConversationRepository extends DrizzleCatalyst
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = toolsAssistantConversationTable;

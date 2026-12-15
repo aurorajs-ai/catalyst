@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { commonAdministrativeAreaLevel3Table } from '@app/common/administrative-area-level-3/infrastructure/drizzle/common-drizzle-administrative-area-level-3.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class CommonDrizzleAdministrativeAreaLevel3Repository extends DrizzleCata
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = commonAdministrativeAreaLevel3Table;
     this.queryKey = 'commonAdministrativeAreaLevel3';
     this.aggregateName = 'CommonAdministrativeAreaLevel3';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

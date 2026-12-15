@@ -5,7 +5,7 @@
 import { AutomationStateMachineTransitionRole } from '@api/graphql.js';
 import { AutomationDeleteStateMachineTransitionRoleByIdHandler } from '@app/automation/state-machine-transition-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,11 +19,9 @@ export class AutomationDeleteStateMachineTransitionRoleByIdResolver {
     @Args('roleId') roleId: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<AutomationStateMachineTransitionRole> {
     return await this.handler.main(stateMachineTransitionId, roleId, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

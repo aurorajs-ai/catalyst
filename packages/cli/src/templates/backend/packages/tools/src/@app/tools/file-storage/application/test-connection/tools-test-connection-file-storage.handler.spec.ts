@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsTestConnectionFileStorageHandler } from './tools-test-connection-file-storage.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 describe('ToolsTestConnectionFileStorageHandler', () => {

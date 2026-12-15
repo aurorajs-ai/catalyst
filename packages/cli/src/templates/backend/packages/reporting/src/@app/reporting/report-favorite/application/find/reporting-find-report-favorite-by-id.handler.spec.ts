@@ -55,7 +55,6 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
 
     await handler.main(REPORT_ID, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -74,7 +73,6 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
     await expect(
       handler.main(REPORT_ID, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
       } as any),
     ).rejects.toThrow(UnauthorizedException);
 
@@ -91,7 +89,6 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
     await expect(
       handler.main(REPORT_ID, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount(),
       } as any),
     ).rejects.toThrow(NotFoundException);
@@ -131,7 +128,6 @@ describe('ReportingFindReportFavoriteByIdHandler', () => {
 
     await handler.main(REPORT_ID, hostileConstraint, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 

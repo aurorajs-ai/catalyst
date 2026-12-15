@@ -5,13 +5,7 @@
 import { IamAccount, IamRole, IamUpdateRoleByIdInput } from '@api/graphql.js';
 import { IamUpdateRoleByIdHandler } from '@app/iam/role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,11 +19,9 @@ export class IamUpdateRoleByIdResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<IamRole> {
     return await this.handler.main(payload, currentAccount, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

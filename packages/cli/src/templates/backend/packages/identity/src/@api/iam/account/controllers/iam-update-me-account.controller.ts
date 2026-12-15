@@ -6,7 +6,7 @@ import { IamAccount } from '@api/graphql.js';
 import { IamAccountDto, IamUpdateMeAccountDto } from '@api/iam/account/index.js';
 import { IamUpdateMeAccountHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,11 +26,9 @@ export class IamUpdateMeAccountController {
     @Body() payload: IamUpdateMeAccountDto,
     @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<IamAccount> {
     return await this.handler.main(payload, currentAccount, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
