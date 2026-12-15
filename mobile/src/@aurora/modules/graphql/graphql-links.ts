@@ -20,7 +20,8 @@ export interface AuroraGraphqlLinksDeps {
  * renewal recovers shows no message.
  *
  * Neither error path retries, navigates or resets anything: the operation fails to its caller,
- * who keeps the entered data and decides whether to retry.
+ * who keeps the entered data and decides whether to retry. A caller that shows the failure itself
+ * passes `context: { handledByCaller: true }` and no message appears here.
  */
 export const createAuroraGraphqlLinks = ({
   httpLink,
@@ -35,7 +36,9 @@ export const createAuroraGraphqlLinks = ({
     },
   }));
 
-  const errorLink = new ErrorLink(({ error }) => {
+  const errorLink = new ErrorLink(({ error, operation }) => {
+    // The caller keeps the failure on screen with its own message, next to the data it kept
+    if (operation.getContext()['handledByCaller']) return;
     if (CombinedGraphQLErrors.is(error)) {
       for (const translated of extractGraphqlErrorTranslations(error.errors, translate)) {
         showMessage(translated.message);

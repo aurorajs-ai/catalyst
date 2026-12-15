@@ -48,5 +48,11 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to take the photo that documents the item you resolve.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The photo library is used to choose the photo that documents the item you resolve.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Photos are added to your library only when you ask for it.</string>
 </dict>
 </plist>

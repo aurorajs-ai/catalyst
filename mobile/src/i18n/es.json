@@ -12,5 +12,62 @@
     "SignInRejected": "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
     "SignInUnavailable": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "SignOut": "Cerrar sesión"
+  },
+  "Retry": "Reintentar",
+  "Loading": "Cargando",
+  "Cancel": "Cancelar",
+  "Confirm": "Confirmar",
+  "processes": {
+    "MenuTitle": "Tus procesos",
+    "NoneTitle": "No hay procesos disponibles",
+    "NoneMessage": "Tu cuenta no puede usar ningún proceso de esta aplicación. Pide acceso a tu administrador, o cierra la sesión y entra con otra cuenta.",
+    "UnavailableTitle": "No se ha podido comprobar tu acceso",
+    "UnavailableMessage": "El servidor no ha respondido, así que no se sabe qué procesos puedes usar. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "fixture": {
+    "itemResolution": {
+      "Title": "Resolver elementos",
+      "DetailTitle": "Elemento",
+      "ListError": "No se han podido cargar los elementos. Comprueba tu conexión e inténtalo de nuevo.",
+      "EmptyTitle": "Nada que resolver",
+      "EmptyMessage": "No hay elementos en error. Desliza hacia abajo para comprobarlo de nuevo.",
+      "RecordError": "No se ha podido cargar el elemento. Comprueba tu conexión e inténtalo de nuevo.",
+      "Missing": "Este elemento ya no existe.",
+      "Code": "Código",
+      "Channel": "Canal",
+      "Resolve": "Resolver",
+      "NotInError": "Este elemento ya no está en error: ya estaba resuelto, así que no queda nada por hacer aquí.",
+      "Quantity": "Cantidad",
+      "QuantityError": {
+        "required": "Indica la cantidad.",
+        "integer": "Indica un número entero, solo con dígitos.",
+        "min": "La cantidad debe ser al menos 1.",
+        "max": "La cantidad es demasiado grande."
+      },
+      "Photo": "Foto",
+      "PhotoRequired": "Añade una foto.",
+      "Submit": "Resolver elemento",
+      "ConfirmTitle": "¿Resolver este elemento?",
+      "ConfirmMessage": "Se resolverá el elemento {{code}} con la cantidad {{quantity}} y la foto que has añadido.",
+      "Rejected": "El servidor no lo ha aceptado:",
+      "Resolved": "Elemento resuelto."
+    }
+  },
+  "photo": {
+    "Take": "Hacer una foto",
+    "Choose": "Elegir de la galería",
+    "Remove": "Quitar la foto",
+    "PreviewAlt": "La foto que has seleccionado",
+    "CameraDenied": "La cámara está desactivada para esta aplicación. Para usarla, abre los Ajustes del dispositivo, busca esta aplicación y permite la cámara. Mientras tanto, puedes elegir una foto de la galería.",
+    "GalleryDenied": "El acceso a tus fotos está desactivado para esta aplicación. Para usarlo, abre los Ajustes del dispositivo, busca esta aplicación y permite el acceso a las fotos. Mientras tanto, puedes hacer una foto con la cámara.",
+    "NoCamera": "Este dispositivo no tiene cámara disponible. Elige una foto de la galería.",
+    "Unreadable": "No se ha podido leer esta foto. Elige otra.",
+    "Failed": "No se ha podido añadir la foto. Inténtalo de nuevo."
+  },
+  "Back": "Atrás",
+  "automation": {
+    "error": {
+      "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición."
+    }
   }
 }

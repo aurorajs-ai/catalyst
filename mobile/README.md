@@ -9,12 +9,12 @@ Local development needs **no domain and no Apple developer team**: the sign-in r
 
 ## How the sign-in returns to the application
 
-| Environment                     | Return address (`environment.oAuth.returnAddress`)                   | How the operating system hands it to the application                                                                     |
-| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Desktop browser                 | `http://localhost:<mobile dev port>/auth/callback` (the page itself) | full-page redirect, handled by the `auth/callback` route                                                                 |
-| Android emulator, local backend | `http://localhost:8299/auth/callback`                                | intent filter for `http://localhost/auth/*`, declared in `android/app/src/debug/AndroidManifest.xml` (debug builds only) |
-| iOS simulator, local backend    | `http://localhost:8299/auth/callback`                                | a listener on `127.0.0.1` that exists only in debug builds (`AuthSessionPlugin.swift`)                                   |
-| dev, QA, production             | `https://<web domain of the environment>/mobile/auth/callback`       | verified app link (Android) and associated domain (iOS)                                                                  |
+| Environment                     | Return address (`environment.oAuth.returnAddress`)                   | How the operating system hands it to the application                                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Desktop browser                 | `http://localhost:<mobile dev port>/auth/callback` (the page itself) | full-page redirect, handled by the `auth/callback` route                                                                                               |
+| Android emulator, local backend | `http://localhost:8299/auth/callback`                                | intent filter for `http://localhost/auth/callback` and `/auth/signed-out`, declared in `android/app/src/debug/AndroidManifest.xml` (debug builds only) |
+| iOS simulator, local backend    | `http://localhost:8299/auth/callback`                                | a listener on `127.0.0.1` that exists only in debug builds (`AuthSessionPlugin.swift`)                                                                 |
+| dev, QA, production             | `https://<web domain of the environment>/mobile/auth/callback`       | verified app link (Android) and associated domain (iOS)                                                                                                |
 
 The backend accepts the loopback address because BR-OAUTH-AUTHCODE-008 ignores the port of an `http`
 loopback registration. A production build that declares a loopback return address does not compile:
