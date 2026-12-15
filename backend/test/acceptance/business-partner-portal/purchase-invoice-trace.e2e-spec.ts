@@ -35,6 +35,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const RUN_KEY = randomUUID().slice(0, 8);
 const ROLE_ID = randomUUID();
@@ -371,9 +372,11 @@ describe('business-partner-portal — invoice state history and trace (e2e)', ()
           .main({ where: { itemId: { eq: deletedInvoiceId } } });
       expect(await decisionsOf()).toHaveLength(1);
 
-      await moduleRef
-        .get(BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService, { strict: false })
-        .main(deletedInvoiceId);
+      await inSystemContext(() =>
+        moduleRef
+          .get(BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService, { strict: false })
+          .main(deletedInvoiceId),
+      );
 
       expect(
         await rows(

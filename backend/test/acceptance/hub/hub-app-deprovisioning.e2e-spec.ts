@@ -43,6 +43,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { createHash, randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
@@ -164,21 +165,23 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
     beforeAll(async () => {
       // 1. Provision via create handler
-      await createHandler.main(
-        {
-          id: DP_APP_ID,
-          code: DP_CODE,
-          name: 'E2E Deprovision App',
-          description: 'Created by deprovisioning e2e test',
-          url: 'https://dp-satellite.example.com',
-          icon: null,
-          color: null,
-          sort: null,
-          applicationId: DP_APPLICATION_ID,
-          redirectUri: DP_REDIRECT_URI,
-          isActive: true,
-        },
-        { timezone: 'UTC' },
+      await inSystemContext(() =>
+        createHandler.main(
+          {
+            id: DP_APP_ID,
+            code: DP_CODE,
+            name: 'E2E Deprovision App',
+            description: 'Created by deprovisioning e2e test',
+            url: 'https://dp-satellite.example.com',
+            icon: null,
+            color: null,
+            sort: null,
+            applicationId: DP_APPLICATION_ID,
+            redirectUri: DP_REDIRECT_URI,
+            isActive: true,
+          },
+          { timezone: 'UTC' },
+        ),
       );
 
       // 2. Resolve the client ID from the pivot (seeded by provisioning)
@@ -220,9 +223,11 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
     it('handler.main() resolves (delete succeeds)', async () => {
       await expect(
-        deleteHandler.main(DP_APP_ID, undefined, {
-          timezone: 'UTC',
-        }),
+        inSystemContext(() =>
+          deleteHandler.main(DP_APP_ID, undefined, {
+            timezone: 'UTC',
+          }),
+        ),
       ).resolves.toBeDefined();
     });
 
@@ -274,21 +279,23 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       let reRegResult: any;
       try {
-        reRegResult = await createHandler.main(
-          {
-            id: reRegisteredAppId,
-            code: DP_CODE, // same code — now freed
-            name: 'E2E Re-Registered App',
-            description: 're-registration after deprovision',
-            url: 'https://dp-satellite.example.com',
-            icon: null,
-            color: null,
-            sort: null,
-            applicationId: reRegisteredApplicationId,
-            redirectUri: DP_REDIRECT_URI,
-            isActive: true,
-          },
-          { timezone: 'UTC' },
+        reRegResult = await inSystemContext(() =>
+          createHandler.main(
+            {
+              id: reRegisteredAppId,
+              code: DP_CODE, // same code — now freed
+              name: 'E2E Re-Registered App',
+              description: 're-registration after deprovision',
+              url: 'https://dp-satellite.example.com',
+              icon: null,
+              color: null,
+              sort: null,
+              applicationId: reRegisteredApplicationId,
+              redirectUri: DP_REDIRECT_URI,
+              isActive: true,
+            },
+            { timezone: 'UTC' },
+          ),
         );
       } finally {
         // Cleanup re-registered rows
@@ -344,21 +351,23 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
       rbRefreshTokenId = randomUUID();
 
       // Provision the rollback scenario app
-      await createHandler.main(
-        {
-          id: DP_RB_APP_ID,
-          code: DP_RB_CODE,
-          name: 'E2E Rollback App',
-          description: 'Rollback deprovision test',
-          url: 'https://dp-rb-satellite.example.com',
-          icon: null,
-          color: null,
-          sort: null,
-          applicationId: DP_RB_APPLICATION_ID,
-          redirectUri: DP_RB_REDIRECT_URI,
-          isActive: true,
-        },
-        { timezone: 'UTC' },
+      await inSystemContext(() =>
+        createHandler.main(
+          {
+            id: DP_RB_APP_ID,
+            code: DP_RB_CODE,
+            name: 'E2E Rollback App',
+            description: 'Rollback deprovision test',
+            url: 'https://dp-rb-satellite.example.com',
+            icon: null,
+            color: null,
+            sort: null,
+            applicationId: DP_RB_APPLICATION_ID,
+            redirectUri: DP_RB_REDIRECT_URI,
+            isActive: true,
+          },
+          { timezone: 'UTC' },
+        ),
       );
 
       // Resolve the real client ID from pivot
@@ -423,9 +432,11 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
 
       try {
         await expect(
-          deleteHandler.main(DP_RB_APP_ID, undefined, {
-            timezone: 'UTC',
-          }),
+          inSystemContext(() =>
+            deleteHandler.main(DP_RB_APP_ID, undefined, {
+              timezone: 'UTC',
+            }),
+          ),
         ).rejects.toThrow('[e2e-rb] Simulated mid-cascade failure at Step 7');
       } finally {
         // Always restore the original delete so afterAll cleanup works

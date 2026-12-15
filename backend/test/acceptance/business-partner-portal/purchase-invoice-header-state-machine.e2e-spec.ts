@@ -34,6 +34,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -136,9 +137,11 @@ describe('business-partner-portal — purchase invoice state machine end to end 
 
   /** A consumer job: an automatic transition, requested straight on the handler. */
   const automaticTransition = (id: string, toCode: string) =>
-    moduleRef
-      .get(BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler, { strict: false })
-      .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true });
+    inSystemContext(() =>
+      moduleRef
+        .get(BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler, { strict: false })
+        .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true }),
+    );
 
   const invoiceState = async (id: string) =>
     (
