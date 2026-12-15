@@ -43,7 +43,8 @@ completos. Definir la entidad + generar + ajustar textos es trabajo de horas, no
 - **Relaciones**: one-to-one, one-to-many, many-to-one y many-to-many con tabla pivote generada
   (la pivote admite sus propios campos, APIs y flags).
 - **Índices**: simples, únicos y compuestos.
-- **Flags de módulo**: multi-tenant (`hasTenant`), auditoría (`hasAuditing`), OAuth (`hasOAuth`),
+- **Flags de módulo**: multi-tenant (`hasTenant`), auditoría (bloque `auditing` con `isActive`, `excludedFields`
+  y `maskedFields`), OAuth (`hasOAuth`),
   entidades con traducción por idioma (`isI18n` con tabla companion).
 - **Presentación**: widget de formulario por campo (select, search-select, async-search,
   multi-select, grids maestro-detalle), agrupación en tabs/grupos, ancho de campo, ocultación
@@ -176,7 +177,7 @@ en lo listado, el coste es parametrización y datos, no desarrollo.
 
 | Capacidad | Qué incluye |
 | --- | --- |
-| Auditoría | Snapshot antes/después por operación CRUD con soporte de rollback + log de comunicaciones HTTP externas; se activa por flag en el YAML |
+| Auditoría | Registro de cambios de datos por fila, antes/después, que se confirma o se revierte con la escritura; campos excluidos y enmascarados declarados en el YAML; consulta de solo lectura, sin rollback |
 | i18n | Backend y frontend en inglés y español; entidades traducibles por idioma vía YAML |
 | Storage | Ficheros/adjuntos sobre Azure Blob con URLs firmadas (SAS) |
 | Mailer | Envío SMTP (usado p. ej. en recuperación de contraseña) |

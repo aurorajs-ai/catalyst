@@ -5,7 +5,8 @@ moduleNames: custom-field-options
 aggregateName: ToolsCustomFieldOption
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 i18nStrategy: embedded
 front:
   gender: feminine

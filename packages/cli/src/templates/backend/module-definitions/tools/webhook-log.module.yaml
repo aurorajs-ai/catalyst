@@ -5,7 +5,6 @@ moduleNames: webhook-logs
 aggregateName: ToolsWebhookLog
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineFontSetIcon: material-symbols-outlined
   outlineIcon: library_books

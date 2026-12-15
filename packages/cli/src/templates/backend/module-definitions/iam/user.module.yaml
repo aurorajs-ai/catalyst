@@ -5,7 +5,8 @@ moduleNames: users
 aggregateName: IamUser
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 description: |
   User profile and authentication credentials module storing personal information and security data for authenticated users. Each user record is linked one-to-one with an IamAccount and contains sensitive authentication data including hashed passwords, 2FA secrets, and remember tokens. Handles password reset workflows through additional APIs (forgot-password, reset-password). Stores personal identifiable information (PII) requiring GDPR compliance and data protection. Related modules: iam/account (authentication entity), common/lang (localization).
 aggregateProperties:
@@ -158,7 +159,7 @@ aggregateProperties:
     type: dateTime
     nullable: true
     description: |
-      Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with hasAuditing=true for tracking who made changes.
+      Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with `auditing.isActive: true` for tracking who made changes.
   - name: deletedAt
     type: dateTime
     nullable: true

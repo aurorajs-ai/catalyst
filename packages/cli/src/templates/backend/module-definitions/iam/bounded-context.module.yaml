@@ -5,7 +5,8 @@ moduleNames: bounded-contexts
 aggregateName: IamBoundedContext
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: lucidePuzzle
   outlineIcon: lucidePuzzle

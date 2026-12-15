@@ -5,7 +5,8 @@ moduleNames: sap-pull-sources
 aggregateName: SapIntegrationSapPullSource
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideDownloadCloud
   solidIcon: lucideDownloadCloud

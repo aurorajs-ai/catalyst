@@ -5,7 +5,8 @@ moduleNames: attachment-libraries
 aggregateName: CommonAttachmentLibrary
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: mat_solid:building-library
   outlineIcon: mat_outline:building-library

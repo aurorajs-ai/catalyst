@@ -5,7 +5,8 @@ moduleNames: reports
 aggregateName: ReportingReport
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 description: |
   Report catalog entry. Stores declared metadata for a named, tenant-scoped analytical query
   backed by a registered ReportCube definition. Each row links to a cube (via definitionKey)
@@ -201,7 +202,6 @@ aggregateProperties:
         moduleNames: reports-favorites
         aggregateName: ReportingReportFavorite
         hasOAuth: true
-        hasAuditing: false
         aggregateProperties:
           - name: reportId
             type: id
