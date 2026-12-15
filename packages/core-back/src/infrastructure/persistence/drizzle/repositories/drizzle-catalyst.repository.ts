@@ -594,9 +594,11 @@ export abstract class DrizzleCatalystRepository<
       );
       const mergedStatement = hookResponse.queryStatement;
 
-      // capture previous rows for auditing (Drizzle has no _previousDataValues)
+      // previous rows of exactly the rows the UPDATE touches: only its where (no relations, limit,
+      // offset or order) so the audit holds physical columns of those rows (Drizzle has no
+      // _previousDataValues)
       const previousModels = this.auditing
-        ? await this.executeFindMany(mergedStatement, readMeta)
+        ? await this.executeFindMany({ where: mergedStatement?.where }, readMeta)
         : [];
 
       const translation = this.translateStatement(mergedStatement, readMeta);
@@ -664,7 +666,7 @@ export abstract class DrizzleCatalystRepository<
       const mergedStatement = hookResponse.queryStatement;
 
       const previousModels = this.auditing
-        ? await this.executeFindMany(mergedStatement, readMeta)
+        ? await this.executeFindMany({ where: mergedStatement?.where }, readMeta)
         : [];
 
       const translation = this.translateStatement(mergedStatement, readMeta);
@@ -757,9 +759,14 @@ export abstract class DrizzleCatalystRepository<
       if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
 
       const translation = this.translateStatement(findStatement, readMeta);
-      await this.executeDelete(this.compileWhereSql(translation), options);
+      const deleted = await this.executeDelete(this.compileWhereSql(translation), options);
 
-      await audit(AuditingSideEffectEvent.DELETED, [model]);
+      // audit what the DELETE removed, not the pre-read: a row that vanished in between is a
+      // not-found, and the transaction rolls back
+      if (this.auditing && deleted.length === 0) {
+        throw new NotFoundException(`${this.aggregateName} not found`);
+      }
+      await audit(AuditingSideEffectEvent.DELETED, deleted);
     });
   }
 
