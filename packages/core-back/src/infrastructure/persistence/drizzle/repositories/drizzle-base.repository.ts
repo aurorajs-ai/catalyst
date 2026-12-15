@@ -6,11 +6,14 @@ import { getTableConfig } from 'drizzle-orm/pg-core';
 import lodash from 'lodash';
 import {
   AggregationBlock,
-  AuditingRunner,
   QueryStatement,
   WhereClause,
 } from '../../../../domain/persistence/index.js';
-import { CQMetadata, LiteralObject } from '../../../../domain/types/index.js';
+import {
+  AuditingSideEffectEvent,
+  CQMetadata,
+  LiteralObject,
+} from '../../../../domain/types/index.js';
 // Deep import to the leaf file, NEVER through the `modules/type-handlers` barrel (design D3): a
 // barrel import here risks closing an import cycle whose only symptom is a boot-time DI crash
 // (`paramtype undefined`) that a green `nest build` does not catch.
@@ -25,6 +28,7 @@ import {
   DrizzleRqbWith,
   DrizzleTableLike,
 } from '../drizzle.criteria.js';
+import { DrizzleAuditingAgent, RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { assertRelationsDeclaredInFieldSchema } from './declared-relation-query.guard.js';
 
 /**
@@ -45,7 +49,7 @@ export interface DrizzleDatabaseLike {
   insert: (table: unknown) => any;
   update: (table: unknown) => any;
   delete: (table: unknown) => any;
-  transaction?: (callback: (tx: DrizzleDatabaseLike) => Promise<unknown>) => Promise<unknown>;
+  transaction: (callback: (tx: DrizzleDatabaseLike) => Promise<unknown>) => Promise<unknown>;
 }
 
 /**
@@ -75,7 +79,11 @@ export abstract class DrizzleRepositoryBase {
   public aggregateName!: string;
   /** Auditing path identifier (defaults to `aggregateName` when unset). */
   public modelPath?: string;
-  public auditingRunner!: AuditingRunner;
+  /**
+   * The generated audit declaration. Present only on a repository of an entity whose YAML declares
+   * `auditing.isActive: true`; its presence is what turns the audited write path on.
+   */
+  protected auditing?: RepositoryAuditing;
 
   // ────────────────────────────────────────────────────────────────
   // connection resolution — transaction threading (D6)
@@ -89,6 +97,101 @@ export abstract class DrizzleRepositoryBase {
    */
   protected getConnection(repositoryOptions?: LiteralObject): DrizzleDatabaseLike {
     return (repositoryOptions?.transaction as DrizzleDatabaseLike | undefined) ?? this.db;
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  // audited writes — one transaction for the change and its records (D1)
+  // ────────────────────────────────────────────────────────────────
+
+  /**
+   * Runs a write method body. On a repository without `auditing` it is a plain call. On an audited
+   * one the body, the pre-read, the `*AggregateHook` (m2m link writes) and the audit records all
+   * run on ONE transaction: the caller's when `options.transaction` is present (joined as is, never
+   * a savepoint, so the caller cannot swallow an audit failure), otherwise one opened here. The
+   * request context is read before any transaction opens, so an audited write outside a context
+   * writes nothing.
+   *
+   * `work` receives the effective write options and `audit`, which records the rows on the
+   * transaction (a no-op on a non-audited repository).
+   */
+  protected async runAuditedWrite<T>(
+    options: LiteralObject | undefined,
+    work: (
+      options: LiteralObject | undefined,
+      audit: (
+        event: AuditingSideEffectEvent,
+        rows: LiteralObject[],
+        previousRows?: LiteralObject[],
+      ) => Promise<void>,
+    ) => Promise<T>,
+  ): Promise<T> {
+    const auditing = this.auditing;
+    if (!auditing) {
+      return work(options, async () => undefined);
+    }
+
+    const identity = DrizzleAuditingAgent.readIdentity();
+    const run = (effectiveOptions: LiteralObject | undefined): Promise<T> =>
+      work(effectiveOptions, (event, rows, previousRows) =>
+        DrizzleAuditingAgent.registerSideEffect({
+          auditing,
+          identity,
+          transaction: effectiveOptions?.transaction,
+          event,
+          modelPath: this.modelPath ?? this.aggregateName,
+          modelName: this.aggregateName,
+          rows,
+          previousRows,
+        }),
+      );
+
+    if (options?.transaction) {
+      return run(options);
+    }
+    return this.db.transaction((tx) => run({ ...options, transaction: tx })) as Promise<T>;
+  }
+
+  /**
+   * The metadata a pre-read of an audited write must carry so it runs on the write's transaction,
+   * never on the base connection (a second connection while the transaction holds one is the
+   * pool-starvation pattern). A non-audited repository keeps the caller's metadata untouched.
+   */
+  protected readMetaOnWriteTransaction<M extends { repositoryOptions?: LiteralObject }>(
+    meta: M | undefined,
+    writeOptions: LiteralObject | undefined,
+  ): M | undefined {
+    if (!this.auditing) return meta;
+    return Object.assign({}, meta, {
+      repositoryOptions: { ...meta?.repositoryOptions, transaction: writeOptions?.transaction },
+    });
+  }
+
+  /**
+   * Records the m2m links an audited pivot gained or lost with its parent write, as `BULK_CREATED`
+   * / `BULK_DELETED` records of the pivot aggregate. Called from the generated `*AggregateHook` of
+   * the parent, whose `options` already carry the write's transaction.
+   */
+  protected async recordPivotLinks(
+    pivot: { aggregateName: string; modelPath?: string; auditing: RepositoryAuditing },
+    event: AuditingSideEffectEvent.BULK_CREATED | AuditingSideEffectEvent.BULK_DELETED,
+    links: LiteralObject[],
+    options: LiteralObject | undefined,
+  ): Promise<void> {
+    if (!options?.transaction) {
+      throw new InternalServerErrorException(
+        `${this.constructor.name} records links of "${pivot.aggregateName}" outside a transaction`,
+      );
+    }
+
+    await DrizzleAuditingAgent.registerSideEffect({
+      auditing: pivot.auditing,
+      identity: DrizzleAuditingAgent.readIdentity(),
+      transaction: options.transaction,
+      event,
+      modelPath: pivot.modelPath ?? pivot.aggregateName,
+      modelName: pivot.aggregateName,
+      rows: links,
+    });
   }
 
   // ────────────────────────────────────────────────────────────────
