@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-15T09:14:09Z'
+updated_date: '2026-12-15T09:25:17Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -50,14 +50,14 @@ Files to touch:
 - [x] #4 list_resources, describe_resource y query_resource solo exponen módulos declarados en el YAML y respetan permisos y tenant de la cuenta
 - [x] #5 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #6 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -96,6 +96,8 @@ PR (2026-12-14): https://github.com/aurorajs-ai/catalyst/pull/853. Fusionado ori
 - **Fuente:** PR #853
 
 Archivado y promoción (2026-12-15, PR #860, https://github.com/aurorajs-ai/catalyst/pull/860): cambio archivado en `openspec/changes/archive/2026-12-14-add-read-only-mcp-server/`, 9 deltas sincronizados con `openspec/specs/` (+27, ~3; capacidades nuevas mcp-server, oauth-authorization-server-metadata, oauth-client-id-metadata-document). /business-rules:promote: derogada BR-OAUTH-AUTHCODE-006 (sucesora BR-OAUTH-AUTHCODE-008); nuevas BR-OAUTH-AUTHCODE-008, BR-OAUTH-ACCESSTOKEN-008 y BR-MCP-SERVER-001 (primer catálogo del BC mcp, `blueprint/mcp/business-rules/server.md`, agregado mcp/server). Citas vivas de 006 (dos @rule, processes.yaml, CONTEXT.md, hub-session.md) apuntan a 008. br:validate 0/0, test:hooks 223, test:contracts 136, test:packager 554. Pendiente: criterio #7 (catalyst-docs-from-spec).
+
+Criterio #7 (2026-12-15): documentación técnica actualizada con catalyst-docs-from-spec (modo A), PR de docs https://github.com/aurorajs-ai/docs/pull/46. Guía nueva guides/backend/expose-modules-through-mcp (activación paso a paso), concepto nuevo concepts/backend/mcp-server, clave `hasMcp` en reference/module-yaml y audiencia MCP en concepts/backend/authentication-strategies; EN y ES. pnpm build 234 páginas, check:links 520/0.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
