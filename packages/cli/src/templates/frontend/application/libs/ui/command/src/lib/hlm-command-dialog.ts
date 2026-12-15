@@ -1,5 +1,7 @@
 import { BooleanInput } from '@angular/cdk/coercion';
+/* #region customizations */
 import { PositionStrategy } from '@angular/cdk/overlay';
+/* #endregion customizations */
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -22,8 +24,11 @@ import { ClassValue } from 'cn';
   template: `
     <hlm-dialog
       [state]="_state()"
+      /* #region customizations */
       [positionStrategy]="positionStrategy()"
+      /* #endregion customizations */
       (stateChanged)="stateChanged($event)"
+      (closed)="closed.emit()"
     >
       <hlm-dialog-content
         *hlmDialogPortal="let ctx"
@@ -50,8 +55,10 @@ export class HlmCommandDialog {
     transform: booleanAttribute,
   });
 
+  /* #region customizations */
   /** Forwarded to `hlm-dialog`; `null` keeps Brain's default (centred on both axes). */
   public readonly positionStrategy = input<PositionStrategy | null>(null);
+  /* #endregion customizations */
 
   public readonly dialogContentClass = input<ClassValue>('');
   protected readonly _computedDialogContentClass = computed(() =>
@@ -59,6 +66,9 @@ export class HlmCommandDialog {
   );
 
   public readonly stateChange = output<BrnDialogState>();
+
+  /** Emits once the dialog has fully closed, after its exit animation has finished. */
+  public readonly closed = output<void>();
 
   protected stateChanged(state: BrnDialogState) {
     this.stateChange.emit(state);
