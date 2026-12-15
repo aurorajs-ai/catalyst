@@ -20,8 +20,14 @@ import {
 export interface AuditingE2eApp {
   app: INestApplication<App>;
   db: NodePgDatabase;
-  tokenFor: (accountId: string) => Promise<string>;
-  graphql: (token: string, query: string, variables?: Record<string, unknown>) => request.Test;
+  /** `impersonatorId` signs the token as an impersonated session (`act.sub`). */
+  tokenFor: (accountId: string, impersonatorId?: string) => Promise<string>;
+  graphql: (
+    token: string,
+    query: string,
+    variables?: Record<string, unknown>,
+    headers?: Record<string, string>,
+  ) => request.Test;
   close: () => Promise<void>;
 }
 
@@ -57,13 +63,19 @@ export async function bootAuditingApp(env: Record<string, string> = {}): Promise
   return {
     app,
     db,
-    tokenFor: async (accountId) =>
-      (await createAccessTokenFixture(db, jwtSigner, { accountId })).token,
-    graphql: (token, query, variables) =>
+    tokenFor: async (accountId, impersonatorId) =>
+      (
+        await createAccessTokenFixture(db, jwtSigner, {
+          accountId,
+          ...(impersonatorId ? { actorId: impersonatorId } : {}),
+        })
+      ).token,
+    graphql: (token, query, variables, headers = {}) =>
       request(app.getHttpServer())
         .post('/graphql')
         .set('Authorization', `Bearer ${token}`)
         .set('Content-Type', 'application/json')
+        .set(headers)
         .send({ query, variables }),
     close: async () => {
       try {
@@ -88,6 +100,7 @@ export async function insertAccount(
   id: string,
   label: string,
   permissions: string[],
+  tenants: string[] = [],
 ): Promise<void> {
   const name = `e2e-auditing-${label}-${id.slice(0, 8)}`;
   await db.execute(sql`
@@ -95,7 +108,7 @@ export async function insertAccount(
     VALUES (
       ${id}, 'USER', ${`${name}@test.local`}, ${name},
       true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[]::varchar[], ${JSON.stringify({ all: permissions })}::jsonb,
-      ARRAY[]::uuid[], NOW()
+      ${`{${tenants.join(',')}}`}::uuid[], NOW()
     )
   `);
 }
