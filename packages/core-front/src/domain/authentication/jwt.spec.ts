@@ -8,7 +8,7 @@
  * the impersonation indicator could vanish while impersonation was still active. These tests
  * prove the fix decodes such tokens correctly.
  */
-import { getAccountId, getActorAccountId, isTokenExpired } from './authentication';
+import { getAccountId, getActorAccountId, isTokenExpired } from './jwt';
 
 /** Standalone base64url ENCODER for building test fixtures — independent of the DECODE fix. */
 function base64UrlEncode(json: string): string {
@@ -41,11 +41,15 @@ const BASE64_SPECIAL_CHAR_FILLER = 'a>9v]enf>0I8?y%! ?';
 describe('base64url JWT payload decoding', () => {
   describe('getAccountId', () => {
     it('reads the standard `sub` claim', () => {
-      expect(getAccountId(makeToken({ sub: 'abc-123', exp: futureExp() }))).toBe('abc-123');
+      expect(
+        getAccountId(makeToken({ sub: 'abc-123', exp: futureExp() })),
+      ).toBe('abc-123');
     });
 
     it('does not fall back to the legacy `aci` claim', () => {
-      expect(getAccountId(makeToken({ aci: 'abc-123', exp: futureExp() }))).toBeNull();
+      expect(
+        getAccountId(makeToken({ aci: 'abc-123', exp: futureExp() })),
+      ).toBeNull();
     });
 
     it('returns null for a non-string `sub`, a malformed token and no token', () => {
@@ -75,7 +79,11 @@ describe('base64url JWT payload decoding', () => {
     });
 
     it('does not read the legacy `act.aci` claim', () => {
-      const token = makeToken({ sub: 'target', act: { aci: 'actor' }, exp: futureExp() });
+      const token = makeToken({
+        sub: 'target',
+        act: { aci: 'actor' },
+        exp: futureExp(),
+      });
       expect(getActorAccountId(token)).toBeNull();
     });
 

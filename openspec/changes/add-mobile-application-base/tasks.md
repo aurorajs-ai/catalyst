@@ -16,9 +16,9 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 3. Shared code in core-front
 
-- [ ] 3.1 Write a failing boundary test that rejects Spartan, Ionic, Capacitor and `environment` imports in `packages/core-front`, then add the lint rule and verify it passes
-- [ ] 3.2 Write failing tests in the package for the helpers of design.md D2, move the helpers, leave re-exports in `frontend/src/@aurora`, and verify the package tests, the frontend tests and the frontend build
-- [ ] 3.3 Write a failing test for two consumers in the peer check, extend `scripts/check-peer-singleton.ts`, and verify `pnpm test:peer-singleton`
+- [x] 3.1 Write a failing boundary test that rejects Spartan, Ionic, Capacitor and `environment` imports in `packages/core-front`, then add the lint rule and verify it passes
+- [x] 3.2 Write failing tests in the package for the helpers of design.md D2, move the helpers, leave re-exports in `frontend/src/@aurora`, and verify the package tests, the frontend tests and the frontend build
+- [x] 3.3 Write a failing test for two consumers in the peer check, extend `scripts/check-peer-singleton.ts`, and verify `pnpm test:peer-singleton`
 - [ ] 3.4 With the approval of the owner, publish the new minor version of core-front, raise its minimum version in `scripts/packager/frontend/application.mjs` and regenerate the mirror; verify the scaffold build check on the pull request
 
 ## 4. Application shell

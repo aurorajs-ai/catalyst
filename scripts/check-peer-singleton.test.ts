@@ -42,8 +42,10 @@ const row = (
   peer: string,
   fromConsumer: string | null,
   fromPackage: string | null,
+  consumer = 'backend',
 ): PeerResolution => ({
   peer,
+  consumer,
   status: classifyResolution(fromConsumer, fromPackage),
   fromConsumer,
   fromPackage,
@@ -238,13 +240,13 @@ describe('declaredPeers', () => {
 
 describe('resolveFrom', () => {
   it('returns null for a specifier that does not exist', () => {
-    const { consumerDir } = resolutionSides(repoRoot, 'core-back');
+    const [{ consumerDir }] = resolutionSides(repoRoot, 'core-back');
 
     assert.equal(resolveFrom('this-package-does-not-exist-xyz', consumerDir), null);
   });
 
   it('returns an absolute realpath for a specifier that does exist', () => {
-    const { consumerDir } = resolutionSides(repoRoot, 'core-back');
+    const [{ consumerDir }] = resolutionSides(repoRoot, 'core-back');
     const resolved = resolveFrom('@nestjs/common', consumerDir);
 
     assert.ok(resolved !== null, '@nestjs/common must resolve from backend/src');
@@ -290,7 +292,7 @@ describe('the real dependency tree — core-back', () => {
   });
 
   it('resolves @nestjs/common — the peer whose duplication broke DI — from both sides identically', () => {
-    const { consumerDir, packageDir } = resolutionSides(repoRoot, 'core-back');
+    const [{ consumerDir, packageDir }] = resolutionSides(repoRoot, 'core-back');
 
     assert.equal(resolveFrom('@nestjs/common', consumerDir), resolveFrom('@nestjs/common', packageDir));
   });
@@ -316,6 +318,83 @@ describe('the real dependency tree — core-front', () => {
     const results = checkPeerSingletonForPackage(repoRoot, 'core-front');
 
     assert.deepEqual(unresolvablePeers(results), []);
+  });
+});
+
+describe('the real dependency tree — core-front has two consumers', () => {
+  it('checks core-front from frontend and from mobile', () => {
+    const consumers = resolutionSides(repoRoot, 'core-front').map((sides) => sides.consumer);
+
+    assert.deepEqual(consumers, ['frontend', 'mobile']);
+  });
+
+  it('keeps core-back to its one consumer', () => {
+    const consumers = resolutionSides(repoRoot, 'core-back').map((sides) => sides.consumer);
+
+    assert.deepEqual(consumers, ['backend']);
+  });
+
+  it('resolves @angular/core to one physical file from each consumer', () => {
+    const results = checkPeerSingletonForPackage(repoRoot, 'core-front');
+
+    for (const consumer of ['frontend', 'mobile']) {
+      const angularCore = results.find(
+        (result) => result.peer === '@angular/core' && result.consumer === consumer,
+      );
+
+      assert.ok(angularCore, `@angular/core must be checked from ${consumer}`);
+      assert.equal(angularCore.status, 'SHARED', `@angular/core forks in ${consumer}`);
+    }
+  });
+});
+
+describe('a fork that only one consumer has', () => {
+  /** A throwaway repository where `frontend` shares the package's copy of `peer-lib` and `mobile`
+   * carries its own — the fork `mobile` would introduce by declaring a skewed range. */
+  const buildForkedRepo = (): string => {
+    const fakeRepoRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'fork-repo-'));
+    const write = (relative: string, content: string): void => {
+      const target = path.join(fakeRepoRoot, relative);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, content);
+    };
+    const libManifest = JSON.stringify({ name: 'peer-lib', version: '1.0.0' });
+
+    write(
+      'packages/core-front/package.json',
+      JSON.stringify({ name: 'core-front', peerDependencies: { 'peer-lib': '>=1.0.0' } }),
+    );
+    fs.mkdirSync(path.join(fakeRepoRoot, 'packages', 'core-front', 'dist'), { recursive: true });
+    write('packages/core-front/node_modules/peer-lib/package.json', libManifest);
+    fs.mkdirSync(path.join(fakeRepoRoot, 'frontend', 'src'), { recursive: true });
+    fs.mkdirSync(path.join(fakeRepoRoot, 'frontend', 'node_modules'), { recursive: true });
+    fs.symlinkSync(
+      path.join(fakeRepoRoot, 'packages', 'core-front', 'node_modules', 'peer-lib'),
+      path.join(fakeRepoRoot, 'frontend', 'node_modules', 'peer-lib'),
+    );
+    fs.mkdirSync(path.join(fakeRepoRoot, 'mobile', 'src'), { recursive: true });
+    write('mobile/node_modules/peer-lib/package.json', libManifest);
+
+    return fakeRepoRoot;
+  };
+
+  it('is DUPLICATED for mobile and SHARED for frontend', () => {
+    const results = checkPeerSingletonForPackage(buildForkedRepo(), 'core-front');
+
+    assert.deepEqual(
+      results.map((result) => `${result.consumer} ${result.status}`),
+      ['frontend SHARED', 'mobile DUPLICATED'],
+    );
+  });
+
+  it('fails the aggregate verdict and names the peer and the consumer', () => {
+    const fakeRepoRoot = buildForkedRepo();
+    const results = checkPeerSingletonForPackage(fakeRepoRoot, 'core-front');
+    const report = formatReport(results, fakeRepoRoot);
+
+    assert.equal(hasAnyDuplicatedPeer([{ slug: 'core-front', results }]), true);
+    assert.match(report, /\[DUPLICATED] peer-lib \(mobile\)/);
+    assert.match(report, /^FAIL.*peer-lib \(mobile\)/m);
   });
 });
 
@@ -401,11 +480,13 @@ describe('hasAnyDuplicatedPeer — fabricated multi-package reports, not the rea
  */
 describe('launcher invariance', () => {
   const peerAndStatus = (results: PeerResolution[]): string[] =>
-    results.map((result) => `${result.peer} ${result.status}`);
+    results.map((result) => `${result.peer} ${result.consumer} ${result.status}`);
 
   /** Parses the report's `  [STATUS] peer` rows back into `peer STATUS` strings. */
   const parseReport = (report: string): string[] =>
-    [...report.matchAll(/^ {2}\[([A-Z-]+)] (\S+)$/gm)].map((match) => `${match[2]} ${match[1]}`);
+    [...report.matchAll(/^ {2}\[([A-Z-]+)] (\S+) \((\S+)\)$/gm)].map(
+      (match) => `${match[2]} ${match[3]} ${match[1]}`,
+    );
 
   /**
    * Runs the real check in a CHILD process whose `NODE_PATH` we control exactly.
