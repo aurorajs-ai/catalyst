@@ -148,6 +148,8 @@ export abstract class DrizzleRepositoryBase {
           event,
           modelPath: this.modelPath ?? this.aggregateName,
           modelName: this.aggregateName,
+          columns: Object.keys(getColumns(this.table as never)),
+          keyFields: this.resolvePrimaryKeyFields(),
           rows,
           previousRows,
         });
@@ -180,7 +182,13 @@ export abstract class DrizzleRepositoryBase {
    * the parent, whose `options` already carry the write's transaction.
    */
   protected async recordPivotLinks(
-    pivot: { aggregateName: string; modelPath?: string; auditing: RepositoryAuditing },
+    pivot: {
+      aggregateName: string;
+      modelPath?: string;
+      /** The physical columns of the pivot table. */
+      columns: readonly string[];
+      auditing: RepositoryAuditing;
+    },
     event: AuditingSideEffectEvent.BULK_CREATED | AuditingSideEffectEvent.BULK_DELETED,
     links: LiteralObject[],
     options: LiteralObject | undefined,
@@ -198,6 +206,7 @@ export abstract class DrizzleRepositoryBase {
       event,
       modelPath: pivot.modelPath ?? pivot.aggregateName,
       modelName: pivot.aggregateName,
+      columns: pivot.columns,
       rows: links,
     });
   }

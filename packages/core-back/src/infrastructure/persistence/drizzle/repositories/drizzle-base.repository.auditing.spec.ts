@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import {
   AuditingSideEffectEvent,
@@ -349,6 +350,55 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       expect(written[0].records[0]).toMatchObject({ event: 'BULK_UPDATED', auditableId: ID_A });
     });
 
+    it('update pre-reads exactly the rows the UPDATE touches: only the where, never limit, order or relations', async () => {
+      const { catalyst, written } = createHarness({
+        readRows: [
+          { id: ID_A, name: 'Old A' },
+          { id: ID_B, name: 'Old B' },
+        ],
+        writeRows: [
+          { id: ID_A, name: 'New' },
+          { id: ID_B, name: 'New' },
+        ],
+      });
+      const preRead = vi.spyOn(catalyst as any, 'executeFindMany');
+
+      await inContext(() =>
+        catalyst.update(
+          { name: 'New' } as any,
+          {
+            queryStatement: {
+              where: { name: { ne: 'x' } },
+              limit: 1,
+              order: [{ field: 'name', dir: 'asc' }],
+            } as any,
+          },
+        ),
+      );
+
+      expect(Object.keys(preRead.mock.calls[0][0] as object)).toEqual(['where']);
+      expect(written[0].records.map((r) => r.auditableId)).toEqual([ID_A, ID_B]);
+    });
+
+    it('update throws and rolls back when an updated row has no previous row', async () => {
+      const { catalyst, state, written } = createHarness({
+        readRows: [],
+        writeRows: [{ id: ID_A, name: 'New' }],
+      });
+
+      await expect(
+        inContext(() =>
+          catalyst.update(
+            { name: 'New' } as any,
+            { queryStatement: { where: { id: { eq: ID_A } } } },
+          ),
+        ),
+      ).rejects.toThrow(/no previous row/);
+
+      expect(state.rolledBack).toBe(true);
+      expect(written).toHaveLength(0);
+    });
+
     it('updateAndIncrement → BULK_UPDATED per row', async () => {
       const { catalyst, written } = createHarness({
         readRows: [{ id: ID_A, name: 'Old' }],
@@ -375,19 +425,43 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       expect(written[0].records[0]).toMatchObject({ event: 'UPSERTED', oldValue: null });
     });
 
-    it('deleteById → DELETED carrying the pre-read row', async () => {
+    it('deleteById → DELETED carrying the row the DELETE returned, not the pre-read one', async () => {
       const { catalyst, written } = createHarness({
-        readRows: [{ id: ID_A, name: 'Ana' }],
-        writeRows: [{ id: ID_A }],
+        readRows: [{ id: ID_A, name: 'pre-read' }],
+        writeRows: [{ id: ID_A, name: 'returned' }],
       });
 
       await inContext(() => catalyst.deleteById(ID_A));
 
       expect(written[0].records[0]).toMatchObject({
         event: 'DELETED',
-        oldValue: { id: ID_A, name: 'Ana' },
+        oldValue: { id: ID_A, name: 'returned' },
         newValue: null,
       });
+    });
+
+    it('deleteById on an audited repository throws NotFound and rolls back when the DELETE returns no row', async () => {
+      const { catalyst, state, written } = createHarness({
+        readRows: [{ id: ID_A, name: 'Ana' }],
+        writeRows: [],
+      });
+
+      await expect(inContext(() => catalyst.deleteById(ID_A))).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+
+      expect(state.rolledBack).toBe(true);
+      expect(written).toHaveLength(0);
+    });
+
+    it('deleteById on a non-audited repository keeps its not-found semantics', async () => {
+      const { catalyst } = createHarness({
+        audited: false,
+        readRows: [{ id: ID_A, name: 'Ana' }],
+        writeRows: [],
+      });
+
+      await expect(catalyst.deleteById(ID_A)).resolves.toBeUndefined();
     });
 
     it('delete → one BULK_DELETED record per deleted row', async () => {
@@ -468,6 +542,7 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
   describe('relation links of an audited pivot (recordPivotLinks)', () => {
     const pivotConfig = (writer: RepositoryAuditing['writer']) => ({
       aggregateName: 'IamPermissionRole',
+      columns: ['roleId', 'permissionId', 'note'],
       auditing: { writer, excludedFields: ['note'], maskedFields: [] } as RepositoryAuditing,
     });
 
@@ -536,7 +611,7 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       vi.spyOn(parent, 'updatedByIdAggregateHook').mockImplementation(
         async (_aggregate, _model, options) => {
           await parent.linkHook(
-            { aggregateName: 'IamPermissionRole', auditing: { writer, excludedFields: [], maskedFields: [] } },
+            { aggregateName: 'IamPermissionRole', columns: ['roleId', 'permissionId'], auditing: { writer, excludedFields: [], maskedFields: [] } },
             AuditingSideEffectEvent.BULK_CREATED,
             [{ roleId: ID_A, permissionId: 'p1' }],
             options,

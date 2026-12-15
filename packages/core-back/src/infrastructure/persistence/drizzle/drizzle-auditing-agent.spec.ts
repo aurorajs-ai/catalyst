@@ -34,15 +34,20 @@ async function register(
     event: AuditingSideEffectEvent;
     rows: Record<string, unknown>[];
     previousRows?: Record<string, unknown>[];
+    columns?: string[];
+    keyFields?: string[];
   },
 ): Promise<AuditingRecord[]> {
   const write = auditing.writer.write as ReturnType<typeof vi.fn>;
+  const allKeys = [...input.rows, ...(input.previousRows ?? [])].flatMap((row) => Object.keys(row));
   await DrizzleAuditingAgent.registerSideEffect({
     auditing,
     identity: IDENTITY,
     transaction: TRANSACTION,
     modelPath: 'iam/user',
     modelName: 'IamUser',
+    columns: [...new Set(allKeys)],
+    keyFields: ['id'],
     ...input,
   });
   return write.mock.calls.length ? write.mock.calls[0][0] : [];
@@ -269,6 +274,75 @@ describe('DrizzleAuditingAgent — record building', () => {
     });
   });
 
+  describe('only the physical columns of the table', () => {
+    const relationRow = { id: '1', name: 'A', role: { id: 'r1', apiKey: 'sk-live-123' } };
+
+    it('ignores a key that is not a column on create and delete', async () => {
+      const { auditing } = createAuditing();
+
+      const created = await register(auditing, {
+        event: AuditingSideEffectEvent.CREATED,
+        rows: [relationRow],
+        columns: ['id', 'name'],
+      });
+
+      expect(created[0].newValue).toEqual({ id: '1', name: 'A' });
+      expect(JSON.stringify(created[0])).not.toContain('sk-live-123');
+    });
+
+    it('never writes a loaded relation into the delta of an update', async () => {
+      const { auditing } = createAuditing();
+
+      const records = await register(auditing, {
+        event: AuditingSideEffectEvent.UPDATED,
+        rows: [{ id: '1', name: 'B' }],
+        previousRows: [{ ...relationRow }],
+        columns: ['id', 'name'],
+      });
+
+      expect(records[0].oldValue).toEqual({ name: 'A' });
+      expect(records[0].newValue).toEqual({ name: 'B' });
+      expect(JSON.stringify(records[0])).not.toContain('sk-live-123');
+    });
+  });
+
+  describe('pairing of previous and current rows', () => {
+    it('throws when an updated row has no previous row, writing nothing', async () => {
+      const { auditing, write } = createAuditing();
+
+      await expect(
+        register(auditing, {
+          event: AuditingSideEffectEvent.BULK_UPDATED,
+          rows: [{ id: '1', name: 'B' }],
+          previousRows: [{ id: '2', name: 'A' }],
+        }),
+      ).rejects.toThrow(/no previous row/);
+      expect(write).not.toHaveBeenCalled();
+    });
+
+    it('pairs by the real primary key, composite included', async () => {
+      const { auditing } = createAuditing();
+
+      const records = await register(auditing, {
+        event: AuditingSideEffectEvent.BULK_UPDATED,
+        keyFields: ['roleId', 'permissionId'],
+        rows: [
+          { roleId: 'r', permissionId: 'p1', level: 2 },
+          { roleId: 'r', permissionId: 'p2', level: 3 },
+        ],
+        previousRows: [
+          { roleId: 'r', permissionId: 'p2', level: 1 },
+          { roleId: 'r', permissionId: 'p1', level: 1 },
+        ],
+      });
+
+      expect(records.map((record) => [record.oldValue, record.newValue])).toEqual([
+        [{ level: 1 }, { level: 2 }],
+        [{ level: 1 }, { level: 3 }],
+      ]);
+    });
+  });
+
   describe('exclusion', () => {
     it('never carries createdAt, updatedAt or deletedAt', async () => {
       const { auditing } = createAuditing();
@@ -416,6 +490,7 @@ describe('DrizzleAuditingAgent — record building', () => {
         event: AuditingSideEffectEvent.CREATED,
         modelPath: 'iam/user',
         modelName: 'IamUser',
+        columns: ['id'],
         rows: [{ id: '1' }],
       });
 
