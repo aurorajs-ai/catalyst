@@ -1,10 +1,11 @@
 ---
 id: T-459
 title: 'Auditoría de cambios de datos: AuditingWriter transaccional e inmutable'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-11-27T18:55:27Z'
+updated_date: '2026-12-15T19:12:06Z'
 labels:
   - tier:complex
   - lane:frontier
