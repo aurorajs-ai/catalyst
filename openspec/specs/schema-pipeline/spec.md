@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change recursive-schema-pipeline. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: FieldSchema with discriminated scalar and relation variants
 
 El pipeline SHALL exponer `FieldSchema` como unión discriminada de dos variantes: `FieldSchemaScalar` (entries procesados por un type handler del registro `typeHandlers`) y `FieldSchemaRelation` (entries que disparan recursión sobre un schema target). El discriminante SHALL ser el campo `type`: cualquier valor distinto de `'relation'` corresponde a scalar; `'relation'` corresponde a relation.
@@ -379,7 +381,6 @@ valor se persiste exactamente como se escribió, sin transformación (a diferenc
 - **WHEN** `formatRecord` procesa `{ id: 'a1', user: { id: 'u1', rememberToken: 'RAW-TOKEN-VALUE' } }` contra un schema donde `user` es una entry `relation cardinality: 'one'` cuyo target declara `{ name: 'rememberToken', type: 'secret' }`
 - **THEN** el resultado anidado tiene `rememberToken: undefined`, aplicando la misma recursión ya usada para enmascarar `password` anidados
 
-
 ### Requirement: Una entry `readOnly` presente en el payload de escritura es rechazada
 
 `sanitizeRecord` SHALL rechazar la escritura cuando una entry scalar declara el flag y su `name` está PRESENTE en el payload, según la OPERACIÓN declarada:
@@ -709,3 +710,17 @@ for the bound (an IEEE 754 double round-trips at most 15 significant digits exac
 - **THEN** the `decimal` row names both the precision/scale validation and the string-to-number read
   conversion
 - **AND** the document states the 15-significant-digit bound and why it exists
+
+### Requirement: A scalar field schema entry may carry a description
+
+`FieldSchemaScalar` SHALL accept an optional `description: string`. It is ADDITIVE: an entry without it is
+exactly today's entry. It is metadata for readers of the schema (the MCP server); no type handler,
+`sanitizeRecord` or `formatRecord` SHALL read it. `FieldSchemaRelation` SHALL NOT gain it.
+
+#### Scenario: Described scalar entry type-checks
+- **WHEN** a scalar entry declares `description: 'Retail price before taxes.'`
+- **THEN** it compiles as a `FieldSchemaScalar`
+
+#### Scenario: Existing schemas compile unchanged
+- **WHEN** every `*.field-schema.ts` emitted before this change is compiled
+- **THEN** it compiles with no change

@@ -40,7 +40,7 @@ const sameLoopbackHost = (registered: string, presented: string): [URL, URL] | n
  * The authorization code keeps the PRESENTED value, so the exact binding checked at the code
  * exchange (BR-OAUTH-AUTHCODE-003) is unaffected.
  *
- * @rule BR-OAUTH-AUTHCODE-006
+ * @rule BR-OAUTH-AUTHCODE-008
  */
 export const oAuthRedirectUriMatches = (registered: string, presented: string): boolean => {
   if (registered === presented) return true;

@@ -224,3 +224,89 @@ El grant `client_credentials` emite el token en nombre de la única cuenta `IamA
 - **BR-OAUTH-ACCESSTOKEN-006** — la cuenta `SERVICE` inactiva tampoco obtiene token; esta regla añade el caso de `client_credentials`.
 - **BR-IAM-ACCOUNT-007** — la cuenta se carga con el mismo recálculo de `dPermissions` que el resto de grants.
 - **BR-OAUTH-CLIENT-001** — el cliente `CLIENT_CREDENTIALS` se resuelve antes, descartando los inactivos.
+
+---
+
+## BR-OAUTH-ACCESSTOKEN-008 — Un token emitido para el recurso MCP lleva ese `aud` y solo vale en el endpoint MCP y en la llamada interna de consulta
+
+| Campo     | Valor                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                       |
+| Severidad | `blocking`                                                                     |
+| Origen    | openspec/changes/archive/2026-12-14-add-read-only-mcp-server/proposal.md       |
+
+### Enunciado
+
+Un código ligado a `resource` (la URL del MCP, `MCP_RESOURCE_URL`) produce un access token cuyo `aud` es esa URL, y un `refresh_token` conserva el `aud` del par que rota; sin `resource`, `aud` sigue siendo `client_id`. El endpoint `/mcp` rechaza con 401 `invalid_token` todo token cuyo `aud` no sea esa URL, y un token con ese `aud` solo se acepta en el endpoint MCP y en la llamada interna de `query_resource` a `/graphql` (reconocida por un secreto aleatorio por proceso); en cualquier otra ruta, suplantación incluida, se rechaza con 401.
+
+### Casos exhaustivos
+
+| #  | Situación | Resultado |
+| -- | --------- | --------- |
+| 1  | Canje de un código ligado al `resource` MCP, con `resource` igual o ausente en el canje | `aud` del token = `resource`; la fila del access token guarda ese `audience` |
+| 2  | Canje con `resource` distinto del del código, o con `resource` y un código que no lo lleva | 400 `invalid_target`; el código no se consume y no se emite nada |
+| 3  | Canje de un código sin `resource` | `aud = client_id`; `audience` null en la fila |
+| 4  | `refresh_token` sobre un par cuya fila de access guarda `audience`, con `resource` igual o ausente | El token nuevo lleva el mismo `aud` y su fila guarda el mismo `audience` |
+| 5  | `refresh_token` con `resource` distinto de la `audience` de la fila (incluido un par sin `audience`) | 400 `invalid_target` ANTES de rotar: no se revoca nada |
+| 6  | `refresh_token` sobre un par sin `audience` | `aud = client_id`; `audience` null |
+| 7  | `/mcp` con token de `aud` distinto de `MCP_RESOURCE_URL` (token de una aplicación como la SPA, `aud` ausente o URL con otra barra final) | 401 `invalid_token`; ninguna herramienta se ejecuta |
+| 8  | `/mcp` con token de `aud` igual a la URL | Pasa la comprobación de audiencia (la de permiso `mcp.access` es posterior, fuera de esta regla) |
+| 9  | `MCP_RESOURCE_URL` sin declarar | `/mcp` responde 404 antes de autenticar; ningún token se juzga por `aud` |
+| 10 | Token con `aud` MCP en cualquier ruta que no sea la del endpoint MCP ni `/graphql` con secreto: GraphQL directo (consulta o mutación), REST | 401 `invalid_token` (en GraphQL, error con ese código); la operación no se ejecuta |
+| 11 | Token con `aud` MCP en `/graphql` con la cabecera de secreto interno correcta | Se acepta: es la llamada de `query_resource`, con los permisos y el tenant de la cuenta |
+| 12 | Token con `aud` MCP en `/graphql` sin secreto, con secreto erróneo o repetido en array, o el secreto correcto en una ruta distinta de `/graphql` | 401 `invalid_token` |
+| 13 | Token con `aud` MCP en el handshake de WebSocket (sin ruta ni secreto) | Rechazado |
+| 14 | Suplantación (`oAuthCreateImpersonateToken`) con token de `aud` MCP | Rechazada con `invalid_token` por la capa de autenticación (caso 10); además el servicio la rechaza con 403 `impersonation_audience_refused` antes de cargar al objetivo o firmar nada |
+| 15 | Token con otro `aud` (SPA, HUB), con o sin secreto, o `MCP_RESOURCE_URL` sin declarar | Sin cambios: se juzga como antes |
+| 16 | Ruta del endpoint MCP con o sin barra final | Aceptada; una ruta que solo empieza por la del MCP, no |
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'signs aud with the code resource and records it as the access row audience'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'accepts a resource parameter equal to the code resource'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'refuses a different resource with invalid_target, consuming nothing'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'refuses a resource parameter when the code carries none'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'keeps aud = client_id and a null audience for a code with no resource'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'signs the new access token for the audience of the rotated row and records it'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'carries the audience over when the request names no resource'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'refuses a different resource with invalid_target before rotating or revoking anything'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'refuses a resource for a pair whose access row has no audience'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts:'keeps aud = client_id and a null audience for a pair with no audience'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'refuses the MCP audience on a route that is neither the MCP endpoint nor an internal call'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'refuses the MCP audience when there is no request path (WebSocket handshake)'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'refuses the MCP audience on /graphql with a wrong secret'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'refuses a repeated secret header (array) even when one value is right'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'accepts the MCP audience on /graphql with the process secret'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'refuses the process secret on a route other than /graphql'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'accepts the MCP audience at the MCP endpoint, with or without a trailing slash'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'does not accept a path that merely starts with the MCP path'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.spec.ts:'leaves a token of another audience (the SPA) untouched everywhere'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts:'refuses an MCP-audience token on a route that is not the MCP endpoint'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts:'refuses an MCP-audience token on /graphql without the secret'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts:'accepts an MCP-audience token on /graphql with the process secret'`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts:'does not touch a token of another audience, with or without the secret'`
+- `backend/src/@api/mcp/infrastructure/mcp.guard.spec.ts:'lets through a token issued for the MCP resource'`
+- `backend/src/@api/mcp/infrastructure/mcp.guard.spec.ts:'refuses %s with 401 invalid_token'`
+- `backend/src/@api/mcp/infrastructure/mcp.guard.spec.ts:'judges the audience before the permission: a wrong audience stays a 401'`
+- `backend/src/@api/mcp/infrastructure/mcp.guard.spec.ts:'answers 404 without authenticating when the MCP resource is not declared'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'refuses a requester whose token was issued to the MCP resource, before signing anything'`
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'still issues for a requester of any other audience'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses a token issued to the application (aud = client_id) with invalid_token'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses a CIMD authorize without resource, so no application-audience token can exist'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'runs authorize -> token -> initialize -> tools/list -> query_resource on the fixture module'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses the MCP token on a GraphQL query sent directly'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses the MCP token on a GraphQL mutation sent directly'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses the MCP token on GraphQL with a forged internal secret'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses the MCP token on oAuthCreateImpersonateToken'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'refuses the MCP token on a REST route'`
+- `backend/test/acceptance/mcp/mcp-server.e2e-spec.ts:'keeps accepting a token issued to the application on GraphQL'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'issues a code for the session the sign-in just created and binds the resource to its aud'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-AUTHCODE-008** — `/authorize` valida el `resource` y lo guarda en el código; esta regla lo convierte en `aud` en el canje.
+- **BR-OAUTH-AUTHCODE-003** — el canje conserva el binding exacto de `clientId` y `redirect_uri`; el `resource` se suma a él.
+- **BR-OAUTH-REFRESHTOKEN-001** — la rotación atómica del refresh token; el par nuevo conserva la audiencia del par que reemplaza.
+- **BR-OAUTH-ACCESSTOKEN-003** — el token se valida contra su fila en cada petición; el confinamiento por `aud` se aplica en el mismo punto de paso, antes de leer la fila.
+- **BR-OAUTH-ACCESSTOKEN-006** — ningún grant emite tokens para una cuenta inactiva; vale también para el token de `aud` MCP.
+
