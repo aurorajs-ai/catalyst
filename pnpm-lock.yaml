@@ -184,6 +184,11 @@ settings:
 overrides:
   rxjs: 7.8.2
   '@types/mjml': 4.7.4
+  '@aparajita/capacitor-secure-storage>@capacitor/core': ^9.2.0
+  '@aparajita/capacitor-secure-storage>@capacitor/android': ^9.2.0
+  '@aparajita/capacitor-secure-storage>@capacitor/ios': ^9.2.0
+  '@aparajita/capacitor-secure-storage>@capacitor/app': ^9.0.2
+  '@aparajita/capacitor-secure-storage>@capacitor/keyboard': ^9.0.0
 
 importers:
 
@@ -734,6 +739,9 @@ importers:
       '@angular/router':
         specifier: ^22.3.3
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@aparajita/capacitor-secure-storage':
+        specifier: 8.0.1
+        version: 8.0.1
       '@apollo/client':
         specifier: ^4.2.12
         version: 4.2.12(graphql-ws@6.2.2(graphql@16.14.0)(ws@8.21.3))(graphql@16.14.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.14.0))
@@ -746,12 +754,18 @@ importers:
       '@capacitor/app':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.2.0)
+      '@capacitor/browser':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.2.0)
       '@capacitor/core':
         specifier: ^9.2.0
         version: 9.2.0
       '@capacitor/ios':
         specifier: ^9.2.0
         version: 9.2.0(@capacitor/core@9.2.0)
+      '@capacitor/preferences':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.2.0)
       '@ionic/angular':
         specifier: ^9.1.0
         version: 9.1.0(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/forms@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2))(rxjs@7.8.2)
@@ -1203,6 +1217,10 @@ packages:
     peerDependenciesMeta:
       zod:
         optional: true
+
+  '@aparajita/capacitor-secure-storage@8.0.1':
+    resolution: {integrity: sha512-NSYIQtH6TyBgL3myumQGcCE3iecq2PtGNFlGxl1fJKEU37Dv5DudzDlwg42cgbVxCm1ay72g4X7rTSAvKULsVg==}
+    engines: {node: '>=20.0.0'}
 
   '@apollo/cache-control-types@1.0.3':
     resolution: {integrity: sha512-F17/vCp7QVwom9eG7ToauIKdAxpSoadsJnqIfyryLFSkLSOEqu+eC5Z3N8OXcUVStuOMcNHlyraRsA6rRICu4g==}
@@ -2188,6 +2206,11 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
+  '@capacitor/browser@9.0.2':
+    resolution: {integrity: sha512-de2tcCwO1f9ITlTJ1oK8kO4zdyMHuvR39g4gMXC3jTeuazg4ckUnU3k8CgPnGAUsZSrkIA4LYmdIECQggilDvQ==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
   '@capacitor/cli@9.2.0':
     resolution: {integrity: sha512-/TOfn66hinspi23kd/7+aVCDsW2R/SJ/J4Dm+sdhLPHx7GFEYePxwf3/BWsDHmIYlKNPbbke7AaZiQDaV5uzag==}
     engines: {node: '>=24.0.0'}
@@ -2200,6 +2223,16 @@ packages:
     resolution: {integrity: sha512-sX3RhBCYgggdPcHUkj/hmR23u47spBHZBOCUWDVKtJiFtLMvFye4aOBqx9rraeRcobfzn35Sr98QobsHA1aHqw==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
+
+  '@capacitor/keyboard@9.0.0':
+    resolution: {integrity: sha512-A/JPuJgqAlBVvcN6e/xVcblVMmzq7GWyPE3/bd4SrnpOs9w+M22MHPV0qMuv61+xQRLcm17bQDWh0rXShvnpTw==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
+  '@capacitor/preferences@9.0.2':
+    resolution: {integrity: sha512-erygUSk9qOgDEmaKlxPGCtKjbVDnaO+EOBeNJCIycS5ohGKMipMz2pfCqPNQwqFT+DUVMVIZU11nq9t/h+k9pQ==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@colordx/core@5.4.3':
     resolution: {integrity: sha512-kIxYSfA5T8HXjav55UaaH/o/cKivF6jCCGIb8eqtcsfI46wsvlSiT8jMDyrl779qLec3c2c2oHBZo4oAhvbjrQ==}
@@ -7770,7 +7803,6 @@ packages:
 
   concat-stream@2.0.0:
     resolution: {integrity: sha512-MWufYdFw53ccGjCA+Ol7XJYpAlW6/prSMzuPOTRnJGcGzuhLn4Scrz7qf6o8bROZ514ltazcIFJZevcfbo0x7A==}
-    engines: {'0': node >= 6.0}
 
   concurrently@10.0.3:
     resolution: {integrity: sha512-hc3LH4UaKWd/bbyDK/IGVa4RB6PtQ3CUYwtrkzqHn+wIG3Hr5fhpRlk0L/gCa8ZE1L/Ufj50Zho69cI5w8SQBA==}
@@ -14729,6 +14761,14 @@ snapshots:
     optionalDependencies:
       zod: 4.4.3
 
+  '@aparajita/capacitor-secure-storage@8.0.1':
+    dependencies:
+      '@capacitor/android': 9.2.0(@capacitor/core@9.2.0)
+      '@capacitor/app': 9.0.2(@capacitor/core@9.2.0)
+      '@capacitor/core': 9.2.0
+      '@capacitor/ios': 9.2.0(@capacitor/core@9.2.0)
+      '@capacitor/keyboard': 9.0.0(@capacitor/core@9.2.0)
+
   '@apollo/cache-control-types@1.0.3(graphql@16.14.0)':
     dependencies:
       graphql: 16.14.0
@@ -16084,6 +16124,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.2.0
 
+  '@capacitor/browser@9.0.2(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
   '@capacitor/cli@9.2.0(supports-color@10.2.2)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@10.2.2)
@@ -16113,6 +16157,14 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@9.2.0(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
+  '@capacitor/keyboard@9.0.0(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
+  '@capacitor/preferences@9.0.2(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 

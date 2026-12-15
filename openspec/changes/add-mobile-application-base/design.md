@@ -88,21 +88,21 @@ The associated `https` domain is needed only in deployed environments. Its retur
 
 - Browser: full-page redirect, as in the web application.
 - Android: `@capacitor/browser` plus the `appUrlOpen` event of `@capacitor/app`.
-  After an immediate redirect (the browser already has a session), `BrowserControllerActivity` of the plugin sometimes stays on top of the application although the callback arrived. The adapter must leave `MainActivity` in front; task 5.3 verifies it with repeated runs.
+  The adapter never calls `Browser.close()`: after the redirect it starts a new `BrowserControllerActivity` that stays in front. `browserFinished` can arrive before the callback of its own session or after it, so the adapter waits before it reports a cancellation and before it opens the next session.
 - iOS: a small local plugin over `ASWebAuthenticationSession` with an `https` callback. This API needs iOS 17.4, which sets the minimum version. For a loopback return address, the same plugin opens the local listener. The listener exists only in debug builds.
 
-Sign-out revokes the token, deletes the local session and opens `/o-auth/logout` through the same port, with a post-logout address on the origin of the registered redirect (BR-OAUTH-HUBSESSION-006).
+Sign-out revokes the token, deletes the local session and opens `/o-auth/logout` through the same port, with a post-logout address on the origin of the registered redirect (BR-OAUTH-HUBSESSION-006). The user can cancel that page, or have no connection, and the browser session then survives. A persistent mark records the unfinished logout, and the next sign-in completes it before it asks for authorization.
 
 ### D6. Session storage and renewal
 
-A `SessionStorage` port, asynchronous, hydrated before the first navigation. Device adapter: Keychain and Keystore through a plugin that passes the source review below. The browser adapter uses `sessionStorage` and is excluded from native builds. iOS keeps Keychain entries after removal, so a first-run mark in application preferences triggers a cleanup. One in-memory promise shares the renewal: a device has one instance of the application, so `navigator.locks` is not needed. A network error never ends the session.
+A `SessionStorage` port, asynchronous, hydrated before the first navigation. Device adapter: Keychain and Keystore through a plugin that passes the source review below. The browser adapter uses `sessionStorage` and is excluded from native builds. iOS keeps Keychain entries after removal, so a first-run mark in application preferences triggers a cleanup. One in-memory promise shares the renewal: a device has one instance of the application, so `navigator.locks` is not needed. Only the refusal of the OAuth server (`400 invalid_grant`) ends the session; a network error or any other answer keeps it. Android backup and device transfer exclude the session data, because its key stays on the device.
 
 Source review (task 5.1):
 
 | Package | Result | Reason |
 | --- | --- | --- |
 | `capacitor-secure-storage-plugin` 0.15.0 | Rejected | On Android, if the Keystore fails to start, it stores values in `SharedPreferences` with Base64 only and gives no signal. A failed write still resolves with `true`. |
-| `@aparajita/capacitor-secure-storage` 8.0.1 | Source accepted, compatibility open | AES-GCM with a Keystore key, no unencrypted fallback, errors reject the call, and iOS accepts `ThisDeviceOnly` access. It declares Capacitor 8 as a regular dependency, so it must be proven on Capacitor 9 with one copy of `@capacitor/core`. |
+| `@aparajita/capacitor-secure-storage` 8.0.1 | Accepted | AES-GCM with a Keystore key, no unencrypted fallback, errors reject the call, and iOS accepts `ThisDeviceOnly` access. It declares Capacitor 8 as a regular dependency, so scoped overrides in `pnpm-workspace.yaml` keep one copy of `@capacitor/core`. Proven on Capacitor 9: both native builds, restart and reinstallation on Android 15 and iOS 27.3. |
 
 ### D7. Theme: palette and style
 

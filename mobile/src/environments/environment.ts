@@ -1,12 +1,17 @@
-import type { Environment } from './environment.type';
+import { defineEnvironment } from './environment.type';
 
-export const environment: Environment = {
+export const environment = defineEnvironment({
   production: false,
   api: {
     graphql: 'http://localhost:8080/graphql',
+    rest: 'http://localhost:8080/api',
   },
   lang: {
     fallback: 'es',
     langs: ['es', 'en'],
   },
-};
+  oAuth: {
+    applicationCode: 'aurora-mobile',
+    returnAddress: 'http://localhost:8299/auth/callback',
+  },
+});

@@ -4,6 +4,7 @@ import { gql } from '@apollo/client/core';
 import { ToastController } from '@ionic/angular';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom } from 'rxjs';
+import { AuthenticationService } from '../authentication/authentication.service';
 import { provideLang } from '../lang';
 import { provideApollo } from './provide-apollo';
 
@@ -23,6 +24,10 @@ describe('provideApollo', () => {
         ...provideLang(),
         provideApollo(),
         { provide: ToastController, useValue: { create } },
+        {
+          provide: AuthenticationService,
+          useValue: { accessToken: () => null, renew: async () => 'rejected' },
+        },
       ],
     });
   });

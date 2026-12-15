@@ -1,5 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, RouteReuseStrategy, withRouterConfig } from '@angular/router';
+import { provideAuthentication } from '@aurora/modules/authentication';
 import { provideApollo } from '@aurora/modules/graphql';
 import { provideLang } from '@aurora/modules/lang';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
@@ -9,6 +10,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     ...provideLang(),
+    ...provideAuthentication(),
     ...provideApollo(),
     // 'computed' restores the history entry when a guard cancels a back navigation; the default
     // replaces it, and the next back leaves the application

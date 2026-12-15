@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
+import { buildCorsOrigins, buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
 
 const BASE = { backend: 9080, frontend: 4200 };
 
@@ -236,6 +236,19 @@ describe('the mobile dev port', () => {
       assert.equal(mobilePorts.has(9080 + offset), false, `backend ${9080 + offset}`);
       assert.equal(mobilePorts.has(4200 + offset), false, `frontend ${4200 + offset}`);
     }
+  });
+});
+
+describe('buildCorsOrigins', () => {
+  it('allows only the web origin for a project without mobile', () => {
+    assert.equal(buildCorsOrigins({ backend: 9100, frontend: 4220 }), 'http://localhost:4220');
+  });
+
+  it('adds the origin of the mobile dev server when the project has a mobile workspace', () => {
+    assert.equal(
+      buildCorsOrigins({ backend: 9100, frontend: 4220, mobile: 8120 }),
+      'http://localhost:4220,http://localhost:8120',
+    );
   });
 });
 

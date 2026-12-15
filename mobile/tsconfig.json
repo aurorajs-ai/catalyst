@@ -14,6 +14,7 @@
     "module": "preserve",
     "resolveJsonModule": true,
     "paths": {
+      "@aurora/modules/authentication": ["./src/@aurora/modules/authentication/index.ts"],
       "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
       "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
       "@aurora/modules/unsaved-changes": ["./src/@aurora/modules/unsaved-changes/index.ts"],
