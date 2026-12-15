@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-local-provider-graphql-login. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Login form submits credentials via existing GraphQL adapter
 
 The Aurora frontend SHALL submit username/password credentials by invoking `AuthenticationService.signIn({ email, password })`, which MUST POST them as JSON to `{environment.api.rest}/o-auth/sign-in` with credentials (cookies) enabled, so the browser stores the `hub_session` cookie, and MUST resolve the sign-in outcome: either "session established" (HTTP 204) or "second factor required" carrying the step (`totp` or `enroll`) and the opaque challenge (HTTP 200). `signIn` MUST NOT receive, store or clear any token, and the challenge MUST live only in the login form's memory (never in storage, the URL or a cookie). When the session is established the login form SHALL navigate the browser (full-page navigation) to its validated `continue` URL — the `/authorize` request that brought the user to the form — for every client, the SPA itself and satellites alike; the authorization endpoint then issues the code that the client redeems at its own callback. When a second factor is required the form SHALL show the matching step instead of navigating. The form SHALL NOT keep a separate post-login branch for the SPA, and SHALL NOT shortcut an already-authenticated user past the form (the backend's silent `/authorize` covers that case).
@@ -234,3 +236,22 @@ After a sign-in that answers `step: "enroll"`, the login form SHALL request the 
 
 - **WHEN** the confirmation answers HTTP 400 `invalid_code`
 - **THEN** the QR stays visible and `auth.signIn.errors.InvalidCode` is shown inline
+
+### Requirement: The sign-in form names the host requesting a CIMD authorization
+
+When the safe `continue` URL is an authorize request whose `client_id` is an `https` URL, the sign-in form
+SHALL show a translated notice naming that URL's host (for example "Access requested by claude.ai"). The host
+SHALL be read from the `client_id` only; no name from the client's metadata document SHALL be shown. For any
+other `continue`, no notice SHALL be shown.
+
+#### Scenario: CIMD authorization
+- **WHEN** the sign-in page opens with a safe `continue` whose `client_id` is `https://claude.ai/<path>`
+- **THEN** the form shows the translated notice with the host `claude.ai`
+
+#### Scenario: SPA authorization
+- **WHEN** the sign-in page opens with a safe `continue` whose `client_id` is `aurora`
+- **THEN** no host notice is shown
+
+#### Scenario: Notice text is translated
+- **WHEN** the panel language is Spanish
+- **THEN** the notice comes from the `auth` translation scope, with the host interpolated, and no hardcoded string

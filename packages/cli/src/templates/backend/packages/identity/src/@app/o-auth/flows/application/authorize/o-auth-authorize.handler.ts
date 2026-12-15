@@ -63,7 +63,7 @@ const isCimdClientId = (clientId: string): boolean => {
  * The controller owns the HTTP mechanics (reading cookie, reading query params, issuing 302).
  * This handler owns the business logic (validation, code creation, redirect computation).
  *
- * @rule BR-OAUTH-AUTHCODE-006 — request and redirect_uri validation; the CIMD branch extends it.
+ * @rule BR-OAUTH-AUTHCODE-008 — request and redirect_uri validation, CIMD branch included.
  * @rule BR-OAUTH-AUTHCODE-007 — this is the only code path that creates an authorization code.
  */
 @Injectable()
