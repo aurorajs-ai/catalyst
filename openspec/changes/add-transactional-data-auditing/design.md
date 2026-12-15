@@ -148,8 +148,9 @@ immutable record is never updated; this is stated in the module description.
 The module declares no `auditing` block (it must not audit its own inserts) and `hasTenant: false`.
 `excludedOperations` lists every write operation plainly (`create`, `createBatch`, `update`,
 `updateById`, `upsert`, `updateAndIncrement`, `delete`, `deleteById`) plus the aggregations it does not
-need (`count` stays for the list, `sum`, `max`, `min`, `getRaw` are excluded). Every property is
-`readOnly: true`. The composite index `(modelName, auditableId, createdAt)` is declared in the YAML on
+need (`count` stays for the list, `sum`, `max`, `min`, `getRaw` are excluded). The read-only contract
+rests on `excludedOperations`, as in `tools/assistant-usage`; properties are NOT `readOnly: true`,
+because the generator then emits empty GraphQL inputs (a schema syntax error). The composite index `(modelName, auditableId, createdAt)` is declared in the YAML on
 `modelName` with `index: index`, `indexFields: [modelName, auditableId, createdAt]` and an explicit
 `indexName` (`auditing_data_change_model_auditable_created`), the existing composite-index grammar
 (`blueprint/tools/assistant-usage.module.yaml:33`). `createdAt` keeps its own index for the purge's
