@@ -132,7 +132,7 @@ El destino post-logout (`post_logout_redirect_uri`) se valida por **mismo origen
 ### Reglas relacionadas
 
 - **BR-OAUTH-HUBSESSION-002** — derogada. Conserva el criterio same-origin, las guardas de URL absoluta y el 400 sin redirigir; gana la excepción de puerto loopback.
-- **BR-OAUTH-AUTHCODE-006** — gemela para `/authorize`: igualdad exacta con la misma excepción de puerto.
+- **BR-OAUTH-AUTHCODE-008** — gemela para `/authorize`: igualdad exacta con la misma excepción de puerto.
 - **BR-OAUTH-HUBSESSION-003** — el logout revoca la fila de sesión y borra la cookie antes de validar el destino; esta regla solo decide a dónde se redirige.
 
 ---

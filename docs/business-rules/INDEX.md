@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-14T21:16:23.724Z`
-- Reglas totales: **380**
-  - Activas: 247
-  - Derogadas: 133
+- Generado: `2026-12-15T08:57:04.543Z`
+- Reglas totales: **383**
+  - Activas: 249
+  - Derogadas: 134
   - Propuestas: 0
-- Archivos: 43
+- Archivos: 44
 
 ## Catálogo
 
@@ -177,18 +177,20 @@
 | `BR-LACREM-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/lacrem/business-rules/shipment.md) |
 | `BR-LACREM-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Lacrem | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/lacrem/business-rules/shipment.md) |
 | `BR-LACREM-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/lacrem/business-rules/shipment.md) |
+| `BR-MCP-SERVER-001` | El acceso al endpoint MCP exige el permiso `mcp.access`; con un token válido para el MCP pero sin el permiso, la respuesta es 403 (nunca 401) y no se ejecuta ninguna herramienta | mcp | server | `active` | `blocking` | 2026-12-15 | [link](../../blueprint/mcp/business-rules/server.md) |
 | `BR-OAUTH-ACCESSTOKEN-003` | El access token se valida contra su fila (`jti`) en cada petición: fila ausente, revocada o caducada, o cuenta inactiva, se rechaza | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-004` | El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-006` | Ningún grant (refresh_token, authorization_code) emite tokens para una cuenta inactiva (sucesora de BR-OAUTH-ACCESSTOKEN-005) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-007` | El grant client_credentials emite el token para la única cuenta SERVICE activa del cliente | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-008` | Un token emitido para el recurso MCP lleva ese `aud` y solo vale en el endpoint MCP y en la llamada interna de consulta | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-APPLICATION-002` | El método de autenticación declarado en `OAuthApplication.tokenEndpointAuthMethod` decide si el token endpoint y la revocación exigen secreto: `NONE` se identifica solo con `client_id`; `CLIENT_SECRET_BASIC` exige HTTP Basic con secreto bcrypt | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/application.md) |
 | `BR-OAUTH-APPLICATION-003` | El secret de OAuthApplication, cuando existe, se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara; una aplicación `NONE` no tiene secret (sucesora de BR-OAUTH-APPLICATION-001) | o-auth, hub | application, app | `active` | `blocking` | 2026-10-02 | [link](../../blueprint/o-auth/business-rules/application.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-AUTHCODE-006` | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-007` | Solo `/authorize` emite un código; la API de administración y la UI no lo crean ni lo modifican | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
+| `BR-OAUTH-AUTHCODE-008` | `/authorize`: petición y `redirect_uri` validados sin open-redirect; un cliente CIMD exige además documento verificado y una sesión recién creada (sucesora de BR-OAUTH-AUTHCODE-006) | o-auth | authorization-code | `active` | `blocking` | 2026-11-03 | [link](../../blueprint/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-CLIENT-001` | Un cliente inactivo se trata como inexistente | o-auth | client | `active` | `blocking` | 2026-10-17 | [link](../../blueprint/o-auth/business-rules/client.md) |
 | `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-005` | La respuesta GraphQL de la impersonación devuelve el token con sus miembros RFC 6749 | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/o-auth/business-rules/credential.md) |
@@ -381,6 +383,7 @@
 | `BR-OAUTH-ACCESSTOKEN-005` | Ningún grant (password, refresh_token, authorization_code) emite tokens para una cuenta inactiva | 2026-10-02 | `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | 2026-10-02 | `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | 2026-10-02 | `openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
+| `BR-OAUTH-AUTHCODE-006` | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | 2026-12-14 | `openspec/changes/archive/2026-12-14-add-read-only-mcp-server/` | BR-OAUTH-AUTHCODE-008 | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
 | `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL corto y no renovable | 2026-10-01 | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
 | `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas | 2026-10-18 | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |
 | `BR-OAUTH-CREDENTIAL-004` | El token de impersonación es solo access token, de TTL corto y no renovable, con respuesta REST RFC 6749 (sucesora de BR-OAUTH-CREDENTIAL-002) | 2026-10-18 | `openspec/changes/archive/2026-10-18-retire-unconsumed-auth-api/` | — | [link](../../blueprint/o-auth/business-rules/_tombstones.md) |

@@ -8,6 +8,6 @@ processes:
       - BR-OAUTH-APPLICATION-002
       - BR-OAUTH-APPLICATION-003
       - BR-OAUTH-CLIENT-001
-      - BR-OAUTH-AUTHCODE-006
+      - BR-OAUTH-AUTHCODE-008
       - BR-OAUTH-ACCESSTOKEN-007
     status: active

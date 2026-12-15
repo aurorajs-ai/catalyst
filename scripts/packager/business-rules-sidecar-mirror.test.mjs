@@ -25,6 +25,7 @@ const SHIPPED_BOUNDED_CONTEXTS = [
   'dashboard',
   'hub',
   'iam',
+  'mcp',
   'o-auth',
   'queue-manager',
   'reporting',
