@@ -133,7 +133,7 @@
       "path": "backend/src/@app/fixture/small-catalog-item/index.ts"
     },
     {
-      "integrity": "sha1:d72c7223cee10793bc84b253d5c9bfa12299dcf0",
+      "integrity": "sha1:f5d9bf03c1404b899e88f092f12412edd6ec96f6",
       "path": "backend/src/@app/fixture/small-catalog-item/infrastructure/drizzle/fixture-drizzle-small-catalog-item.repository.ts"
     },
     {
@@ -153,19 +153,19 @@
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-count-small-catalog-item.controller.ts"
     },
     {
-      "integrity": "sha1:82aba60e819c4973d0e766d34107fdba4a1036bf",
+      "integrity": "sha1:298934d66bc9417f68cd2c4a57afeeb193bfe26d",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-create-small-catalog-item.controller.ts"
     },
     {
-      "integrity": "sha1:969da23c38d1812c8031abf9ab4a112fa4f8dcd0",
+      "integrity": "sha1:e2c8e095fb8b8f3c79c9a20d3ac93c028987dde3",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-create-small-catalog-items.controller.ts"
     },
     {
-      "integrity": "sha1:81ae4660044d6c68f8f0818b9689a3f49bcfa8fa",
+      "integrity": "sha1:7d451865da8d22294b586b1a800df39d7bcae249",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-delete-small-catalog-item-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:1c92d77396de7cb6a8d3c3536eeeae1edf33544e",
+      "integrity": "sha1:6b010ffe1443c899de4449fcb4ef267792c25d80",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-delete-small-catalog-items.controller.ts"
     },
     {
@@ -197,11 +197,11 @@
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-sum-small-catalog-item.controller.ts"
     },
     {
-      "integrity": "sha1:26899039961825d392cc340d7bafea74052f51fb",
+      "integrity": "sha1:a7ad56a3089999085447e538a5eb0909a6ec36e1",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-update-small-catalog-item-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:a75a0d67a593580416836af5b881ea33e09d7938",
+      "integrity": "sha1:2073f914930501717f0c7a8bd69dbf3bbb25422f",
       "path": "backend/src/@api/fixture/small-catalog-item/controllers/fixture-update-small-catalog-items.controller.ts"
     },
     {
@@ -237,19 +237,19 @@
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-count-small-catalog-item.resolver.ts"
     },
     {
-      "integrity": "sha1:759673af975f3df30cf1f8bca88fb08f34fac856",
+      "integrity": "sha1:7005638d28d15ae79b6edc5ca0205398d365d7f0",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-create-small-catalog-item.resolver.ts"
     },
     {
-      "integrity": "sha1:362a0bfeba8b64f58c50cdaaf94a82a1f6e99c77",
+      "integrity": "sha1:2d202d80179a7324a85572a30a6656d6ffb9185d",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-create-small-catalog-items.resolver.ts"
     },
     {
-      "integrity": "sha1:37fb1c6d9a373eb3c4e048f686df319d305fdffd",
+      "integrity": "sha1:12be54503278053e4216d76fcc28428a531904cb",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-delete-small-catalog-item-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:11fdc06310d5143e817184121efb9893697fa776",
+      "integrity": "sha1:28ec2aa04888884f0275604c7aa7caa153d107bb",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-delete-small-catalog-items.resolver.ts"
     },
     {
@@ -281,11 +281,11 @@
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-sum-small-catalog-item.resolver.ts"
     },
     {
-      "integrity": "sha1:9b188fc84a58b15193e9032277516ee569571b7b",
+      "integrity": "sha1:c22072845840693fd35550fe74eff6ea7339702b",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-update-small-catalog-item-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:4edd48c58bb7e59eb76f67a324db3b7d7c945dc2",
+      "integrity": "sha1:cc3e57694d10702862b8cacbb49d312909602da4",
       "path": "backend/src/@api/fixture/small-catalog-item/resolvers/fixture-update-small-catalog-items.resolver.ts"
     }
   ],

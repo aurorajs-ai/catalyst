@@ -9,7 +9,7 @@
       "path": "backend/src/@app/tools/mailbox/application/tools-mailbox.payload-types.ts"
     },
     {
-      "integrity": "sha1:394ae65b73ff81f445a9116b59ce190007fab2d6",
+      "integrity": "sha1:92bcf5887a08be36668838b9c563291a4e1b81fe",
       "path": "backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.handler.ts"
     },
     {
@@ -17,7 +17,7 @@
       "path": "backend/src/@app/tools/mailbox/application/create/tools-create-mailbox.service.ts"
     },
     {
-      "integrity": "sha1:995344cdf23193eb6756fc32659b21bab56d6442",
+      "integrity": "sha1:87592e8977ef9554f477ee5dcf02c3b616a9b2fa",
       "path": "backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox-by-id.handler.ts"
     },
     {
@@ -25,7 +25,7 @@
       "path": "backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox-by-id.service.ts"
     },
     {
-      "integrity": "sha1:b44c1842d54aa9c0240a8cf79a4ce7bd74663267",
+      "integrity": "sha1:34394de69331a49ffba77175272e349c10aaf830",
       "path": "backend/src/@app/tools/mailbox/application/delete/tools-delete-mailboxes.handler.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/tools/mailbox/application/paginate/tools-paginate-mailboxes.service.ts"
     },
     {
-      "integrity": "sha1:cbe44c68b2676faafe147de4fc2fa86260ad2450",
+      "integrity": "sha1:cd59d07379d029bdb51b5228dcf742067e522c13",
       "path": "backend/src/@app/tools/mailbox/application/update/tools-update-mailbox-by-id.handler.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/tools/mailbox/index.ts"
     },
     {
-      "integrity": "sha1:7bfa79a29fcf522696d33fed2bb8edaaffe64d08",
+      "integrity": "sha1:86857741356d70a781d52ca920d3ebacca6c105b",
       "path": "backend/src/@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.repository.ts"
     },
     {
@@ -101,15 +101,15 @@
       "path": "backend/src/@api/tools/tools.module.ts"
     },
     {
-      "integrity": "sha1:a42878df65bc2ec600f4bb22fab2d8dd967eb0b5",
+      "integrity": "sha1:d3dbd6556baec233a28454ab9f63289211d33630",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-create-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:58ec9ef75d9ec4c2d80027e0937259c27f9aef04",
+      "integrity": "sha1:6297b4fa3aa7c505009dab4f39aac5c02dd361c2",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-delete-mailbox-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:93c7dacdcbe9443d4027de5eada625e3c515abc0",
+      "integrity": "sha1:2d6470bbedfc826df8d6d3bfe51f11cbb1ecd144",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-delete-mailboxes.controller.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/tools/mailbox/controllers/tools-paginate-mailboxes.controller.ts"
     },
     {
-      "integrity": "sha1:0982d1aedc10de0e0158c6a74158cc745c9bc60a",
+      "integrity": "sha1:7d090cec03fed851c99e3ff28a2cc49244c84eaf",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-update-mailbox-by-id.controller.ts"
     },
     {
@@ -153,23 +153,23 @@
       "path": "backend/src/@api/tools/mailbox/dto/index.ts"
     },
     {
-      "integrity": "sha1:67c8a466c071c9580fda5d2a5f6dcaa09bd47700",
+      "integrity": "sha1:f9785989de2dfc2a90a9b19ab694dc6170055ed8",
       "path": "backend/src/@api/tools/mailbox/graphql/tools-mailbox.graphql"
     },
     {
-      "integrity": "sha1:6323a3f538c010ad227e7abd4edfc04d9f708a0e",
+      "integrity": "sha1:00f78fdc11b376eec50ecd5c9397a0ef7ac3d6bc",
       "path": "backend/src/@api/tools/mailbox/index.ts"
     },
     {
-      "integrity": "sha1:d1d9f199a8f42c0b71fc9aa97e41a9f41f3968ba",
+      "integrity": "sha1:386d8cfe1fb46f15b59dbefc99a409e1faf0b1e6",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-create-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:a04a583a323fce5562a90a34f07d3f8a3a991114",
+      "integrity": "sha1:93db99e76b7e0307e15cb039d4c3af76131e1bc4",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-delete-mailbox-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:d1d721396e9efa6817e018f6e356526cc27ccd40",
+      "integrity": "sha1:792692d45c5fcc591795690c18ad8203561e48a5",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-delete-mailboxes.resolver.ts"
     },
     {
@@ -189,67 +189,67 @@
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-paginate-mailboxes.resolver.ts"
     },
     {
-      "integrity": "sha1:26f1d2672770ac2c0fa64d50a85177bcec8fff0d",
+      "integrity": "sha1:6b9704bef4b1f8a5f91cf40fa6686cd835da5a68",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-update-mailbox-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:ee98085eabf923ce17fcf2001b2517bd4c71de58",
+      "integrity": "sha1:8d4dae937988fb438543c2a79d97733232e31b38",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-test-inbound-connection-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:2174b3dcccc889e3e3e6b23b6f9fce071e154ed3",
+      "integrity": "sha1:adb379b4da00ec545954007a866f08238ab7a1ff",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-inbound-connection-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:ad3848cb06c51257357785d2f4bbd4657b5d53ec",
+      "integrity": "sha1:c5c4aa09eada875226856c4c208bb0b6f29e604f",
       "path": "backend/src/@app/tools/mailbox/application/test-inbound-connection/tools-test-inbound-connection-mailbox.handler.ts"
     },
     {
-      "integrity": "sha1:c0bee9858de5a1552f8ffea58a37792725a67f91",
+      "integrity": "sha1:4f8e3bd43ac20ca62f2239e78a1259ab7bb891a1",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-test-outbound-connection-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:60222d913f5bcb1f7f75f8753715e492dceb37ba",
+      "integrity": "sha1:9b2ba34fdb22be2a1260f353a1f9bcb9c6dddca3",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-outbound-connection-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:cc3fc65a3ef24de07a55a12749de8c430877c5a5",
+      "integrity": "sha1:8520b4fb883446bf4bd45525364df8ea9226ceba",
       "path": "backend/src/@app/tools/mailbox/application/test-outbound-connection/tools-test-outbound-connection-mailbox.handler.ts"
     },
     {
-      "integrity": "sha1:f6f11d878224d6ad7fde941ea812963eba50914a",
+      "integrity": "sha1:55849dfba064ece08a6824aa153111691ebe7891",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-get-secret-template-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:25f54d83a819b9b138e5f01cb146c41b422b6dee",
+      "integrity": "sha1:0a2584c0fc50d97adba1c9f8a781e8732c5d85fb",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-get-secret-template-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:f1986dd7b25ad544dd528da09913484b40b45aca",
+      "integrity": "sha1:d042a39863390cb38fbfc3a0005e1472e89aee0f",
       "path": "backend/src/@app/tools/mailbox/application/get-secret-template/tools-get-secret-template-mailbox.handler.ts"
     },
     {
-      "integrity": "sha1:5bc98912238315f20860c688890ef3dda875beca",
+      "integrity": "sha1:97c9188bb1bfc139c3c0dc2bf7a565d5fbd65828",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-test-unsaved-inbound-connection-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:30146e9b327bdc043382b069a93d4c1910fb1b33",
+      "integrity": "sha1:f78f266d6d35d24cbde97854c09bb4d5be898c0f",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-inbound-connection-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:83dc077d2cb7d3c4a1fe4be1e94e98e07d1a781d",
+      "integrity": "sha1:f7ef7c1d3fbb81851b5f85c8a941ced105378f57",
       "path": "backend/src/@app/tools/mailbox/application/test-unsaved-inbound-connection/tools-test-unsaved-inbound-connection-mailbox.handler.ts"
     },
     {
-      "integrity": "sha1:080ce6d10abb7f760b78c79b86f340d068990f76",
+      "integrity": "sha1:40fc651912a1df6e6f02c23be47c7f88b031c3fc",
       "path": "backend/src/@api/tools/mailbox/controllers/tools-test-unsaved-outbound-connection-mailbox.controller.ts"
     },
     {
-      "integrity": "sha1:8cc2cf5964f652e40192d95709b6445563d7e918",
+      "integrity": "sha1:bf9bd6eea42c099c4982b26f4606a5ea2214bdb4",
       "path": "backend/src/@api/tools/mailbox/resolvers/tools-test-unsaved-outbound-connection-mailbox.resolver.ts"
     },
     {
-      "integrity": "sha1:96cfe19b0edc953286ee8596874dae11430aa05f",
+      "integrity": "sha1:422509c1fe6d759a6aa58b04ac541e5d194b4b72",
       "path": "backend/src/@app/tools/mailbox/application/test-unsaved-outbound-connection/tools-test-unsaved-outbound-connection-mailbox.handler.ts"
     }
   ],

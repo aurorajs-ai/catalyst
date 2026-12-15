@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/index.ts"
     },
     {
-      "integrity": "sha1:5812608f0747865f4f15613539a1bddf7466d08f",
+      "integrity": "sha1:6d22aef13ce15dd751c45dc5818fbd1a1757f782",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-trace/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-trace.repository.ts"
     },
     {

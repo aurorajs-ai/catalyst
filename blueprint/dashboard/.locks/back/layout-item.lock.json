@@ -25,7 +25,7 @@
       "path": "backend/src/@app/dashboard/layout-item/application/get/dashboard-get-layout-items.service.ts"
     },
     {
-      "integrity": "sha1:f26412a6a007028ae30cbae48c249e4f294c68ca",
+      "integrity": "sha1:0eaca68d640406dfd8bd340a2d372f3a2e39e97d",
       "path": "backend/src/@app/dashboard/layout-item/domain/dashboard-layout-item.field-schema.ts"
     },
     {
@@ -33,15 +33,11 @@
       "path": "backend/src/@app/dashboard/layout-item/domain/index.ts"
     },
     {
-      "integrity": "sha1:034a7e6d9b26a622654ca11a252ebe57addd97c8",
+      "integrity": "sha1:ad98079b520e983fba188e0c9577c45b1b3ccdfa",
       "path": "backend/src/@app/dashboard/layout-item/index.ts"
     },
     {
-      "integrity": "sha1:72070ac55907bb8f03f21df649629eeef7b4e4fa",
-      "path": "backend/src/@api/dashboard/dashboard.seeder.ts"
-    },
-    {
-      "integrity": "sha1:cd36192af4e110c645c283ebc5987dcf7d5decab",
+      "integrity": "sha1:0f66c87431f079951ffeaec6bc4a6379526863d8",
       "path": "backend/src/@api/dashboard/layout-item/dto/dashboard-layout-item.dto.ts"
     },
     {
@@ -49,15 +45,15 @@
       "path": "backend/src/@api/dashboard/layout-item/dto/index.ts"
     },
     {
-      "integrity": "sha1:f4f776163fc8d73afde593d4bc7c2112394d0ca5",
+      "integrity": "sha1:ec2006bfa29db10c1ebaa191bb81c983d389b0cf",
       "path": "backend/src/@api/dashboard/layout-item/graphql/dashboard-layout-item.graphql"
     },
     {
-      "integrity": "sha1:eba31d47ba1f180a0feab1fb841d8b7994c62e4e",
+      "integrity": "sha1:e600921e3eece978c07f75aaeb4467dd572372d0",
       "path": "backend/src/@api/dashboard/layout-item/index.ts"
     },
     {
-      "integrity": "sha1:a75668b19c63be8f785206cae6ec3db4d2b5de33",
+      "integrity": "sha1:e8fed8a7d798e66e6efafacfab7d6f71bd0bffb3",
       "path": "backend/src/@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.repository.ts"
     },
     {
