@@ -163,64 +163,6 @@ El canje exige PKCE S256: `BASE64URL(SHA256(code_verifier))` debe igualar el `co
 
 ---
 
-## BR-OAUTH-AUTHCODE-006 — `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005)
-
-| Campo     | Valor                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                       |
-| Severidad | `blocking`                                                                                     |
-| Origen    | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
-
-### Enunciado
-
-En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`; `state` debe ser no vacío; PKCE (`code_challenge` + `code_challenge_method=S256`) es obligatorio; y el `redirect_uri` presentado debe coincidir **exactamente** con el registrado en el `OAuthClient` (absoluto `http(s)`, sin fragmento `#`), con una única excepción: si el registrado es una URL `http` de loopback (`localhost`, `127.0.0.1`, `[::1]`), se ignora **solo el puerto** (RFC 8252 §7.3); esquema, host, ruta y query siguen siendo iguales. Un cliente desconocido o un `redirect_uri` inválido se rechazan con **400 SIN redirigir**. El código guarda el valor PRESENTADO, así que el binding exacto del canje (BR-OAUTH-AUTHCODE-003) no cambia.
-
-### Casos exhaustivos
-
-| #  | Condición en `/authorize` | Resultado |
-| -- | ------------------------- | --------- |
-| 1  | Petición válida + sesión presente | Emite código y redirige a `redirect_uri?code=&state=` |
-| 2  | `response_type` distinto de `code` | `BadRequestException` (400) |
-| 3  | `state` vacío | `BadRequestException` (400) |
-| 4  | Falta `code_challenge` o el método no es `S256` (incluido `plain`) | `InvalidRequestError` (400) |
-| 5  | Cliente desconocido | `BadRequestException` (400), **sin redirect** |
-| 6  | `redirect_uri` presentado distinto del registrado y registro NO loopback `http` | `BadRequestException` (400), **sin redirect** |
-| 7  | `redirect_uri` registrado relativo o presentado vacío | `BadRequestException` (400), **sin redirect** |
-| 8  | `redirect_uri` registrado con fragmento `#` | `BadRequestException` (400), **sin redirect** |
-| 9  | Registro `http` loopback; el presentado difiere solo en el puerto (p. ej. `:4200` registrado, `:4215` presentado) | Aceptado; el código queda ligado al valor presentado, con su puerto |
-| 10 | Registro `http` loopback; el presentado difiere en ruta, query, host o esquema, o trae usuario/contraseña | `BadRequestException` (400), **sin redirect** |
-| 11 | Registro `https` en loopback, o `http` en un host que no es loopback, con otro puerto | `BadRequestException` (400): el puerto nunca se relaja |
-| 12 | Petición válida pero sin sesión | 302 a `{OAUTH_SIGN_IN_FRONTEND_URL}{OAUTH_SIGN_IN_PATH}?continue=<authorizeUrl>` (por defecto `http://localhost:4200/auth/sign-in`) |
-| 13 | Cliente público (`NONE`) | Se identifica solo por `client_id`: el `/authorize` no autentica secreto en ningún método |
-
-### Tests
-
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when response_type is not "code"'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when state is empty'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallenge is missing'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallengeMethod is plain'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (HTTP 400, not 401) when client is unknown — resolver throws InvalidRequestError'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when redirect_uri does not match client'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (not 500) when the registered redirect_uri is a relative path'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when the registered client redirect contains a fragment'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'accepts another port on an http loopback registration and binds the code to the presented value'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another path on a loopback registration'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another host on a loopback registration'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'does not relax the port of a non-loopback registration'`
-- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'returns kind=redirect with signInUrl containing continue param when accountId is null'`
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'ignores only the port: %s accepts %s'`
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of an https loopback registration'`
-- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of a non-loopback http registration'`
-
-### Reglas relacionadas
-
-- **BR-OAUTH-AUTHCODE-005** — derogada. Conserva todas las validaciones; solo cambia la igualdad exacta del `redirect_uri`, que gana la excepción de puerto loopback.
-- **BR-OAUTH-AUTHCODE-003** — el binding exacto de `redirect_uri` se reconfirma en el canje, contra el valor presentado y guardado.
-- **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
-- **BR-OAUTH-HUBSESSION-006** — gemela para el destino post-logout: mismo origen, con la misma excepción de puerto.
-
----
-
 ## BR-OAUTH-AUTHCODE-007 — Solo `/authorize` emite un código; la API de administración y la UI no lo crean ni lo modifican
 
 | Campo     | Valor                                                                          |
@@ -254,4 +196,116 @@ Un código de autorización se emite únicamente en el flujo `GET /authorize`. L
 ### Reglas relacionadas
 
 - **BR-OAUTH-AUTHCODE-001** — esta regla impide que la API deshaga la garantía de un solo uso reabriendo un código consumido.
-- **BR-OAUTH-AUTHCODE-006** — `/authorize` es el único emisor; su validación de petición es la única puerta de entrada de un código.
+- **BR-OAUTH-AUTHCODE-008** — `/authorize` es el único emisor; su validación de petición es la única puerta de entrada de un código.
+
+---
+
+## BR-OAUTH-AUTHCODE-008 — `/authorize`: petición y `redirect_uri` validados sin open-redirect; un cliente CIMD exige además documento verificado y una sesión recién creada (sucesora de BR-OAUTH-AUTHCODE-006)
+
+| Campo     | Valor                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                       |
+| Severidad | `blocking`                                                                     |
+| Origen    | openspec/changes/archive/2026-12-14-add-read-only-mcp-server/proposal.md       |
+
+### Enunciado
+
+En `GET /authorize`, antes de emitir un código: `response_type` debe ser `code`, `state` no vacío, PKCE S256 obligatorio, y el `redirect_uri` presentado debe coincidir **exactamente** con el registrado en el `OAuthClient` (absoluto `http(s)`, sin fragmento), salvo el puerto en un registro `http` de loopback (RFC 8252 §7.3); cualquier fallo es 400 **sin redirigir**. Si `client_id` es una URL `https` con ruta (cliente CIMD), solo vale una aplicación pública (`NONE`) registrada con esa URL como `code`, el host del `client_id` debe estar en la lista de permitidos ANTES de pedir el documento, el documento debe declarar ese mismo `client_id` y listar el `redirect_uri` presentado, y `resource` es obligatorio; todo ello se comprueba antes de mirar la sesión, y solo una sesión creada dentro de `OAUTH_CIMD_MAX_AUTH_AGE_SECONDS` (60 s por defecto) autoriza: una sesión previa más antigua nunca emite código.
+
+### Casos exhaustivos
+
+Los casos 1 a 13 conservan lo que decía BR-OAUTH-AUTHCODE-006; el 1 y el 12 quedan matizados por la sesión fresca del cliente CIMD (casos 22 a 25).
+
+| #  | Cliente | Condición en `/authorize` | Resultado |
+| -- | ------- | ------------------------- | --------- |
+| 1  | No CIMD | Petición válida + sesión presente (de cualquier antigüedad) | Emite código y redirige a `redirect_uri?code=&state=` |
+| 2  | Cualquiera | `response_type` distinto de `code` | `BadRequestException` (400) |
+| 3  | Cualquiera | `state` vacío | `BadRequestException` (400) |
+| 4  | Cualquiera | Falta `code_challenge` o el método no es `S256` (incluido `plain`) | `InvalidRequestError` (400) |
+| 5  | No CIMD | Cliente desconocido | `BadRequestException` (400), **sin redirect** |
+| 6  | Cualquiera | `redirect_uri` presentado distinto del registrado y registro NO loopback `http` | `BadRequestException` (400), **sin redirect** |
+| 7  | Cualquiera | `redirect_uri` registrado relativo o presentado vacío | `BadRequestException` (400), **sin redirect** |
+| 8  | Cualquiera | `redirect_uri` registrado con fragmento `#` | `BadRequestException` (400), **sin redirect** |
+| 9  | Cualquiera | Registro `http` loopback; el presentado difiere solo en el puerto | Aceptado; el código queda ligado al valor presentado, con su puerto |
+| 10 | Cualquiera | Registro `http` loopback; el presentado difiere en ruta, query, host o esquema, o trae usuario/contraseña | `BadRequestException` (400), **sin redirect** |
+| 11 | Cualquiera | Registro `https` en loopback, o `http` en host no loopback, con otro puerto | `BadRequestException` (400): el puerto nunca se relaja |
+| 12 | No CIMD | Petición válida pero sin sesión | 302 a `{OAUTH_SIGN_IN_FRONTEND_URL}{OAUTH_SIGN_IN_PATH}?continue=<authorizeUrl>` (por defecto `http://localhost:4200/auth/sign-in`) |
+| 13 | Cualquiera | Cliente público (`NONE`) | Se identifica solo por `client_id`: `/authorize` no autentica secreto en ningún método |
+| 14 | CIMD | `client_id` URL sin aplicación registrada con ese `code` | `InvalidRequestError` (400), **sin redirect**, sin pedir documento; se registra el `client_id` rechazado en el log |
+| 15 | CIMD | Aplicación registrada que declara un método con secreto (distinto de `NONE`) | `InvalidRequestError` (400), **sin redirect** |
+| 16 | Cualquiera | `resource` presente y distinto de `MCP_RESOURCE_URL`, o `MCP_RESOURCE_URL` sin declarar | `InvalidTargetError` `invalid_target` (400), **sin redirect**, incluso sin sesión |
+| 17 | CIMD | `resource` ausente o vacío | `InvalidTargetError` `invalid_target` (400), **sin redirect**, incluso sin sesión |
+| 18 | No CIMD | `resource` ausente | Sin efecto: el código guarda `resource = null` |
+| 19 | CIMD | Host del `client_id` fuera de `OAUTH_CIMD_ALLOWED_HOSTS` (vacía o sin declarar no permite nada) | `InvalidRequestError` (400), **sin redirect** y sin petición saliente |
+| 20 | CIMD | El documento no se obtiene: respuesta no 2xx (500, 404, cualquier 3xx: no se siguen redirecciones), cuerpo mayor de 5 KB, sin respuesta en 5 s, fallo de transporte o cuerpo que no es un objeto JSON | `InvalidRequestError` (400), **sin redirect**, se registra el motivo |
+| 21 | CIMD | El documento declara un `client_id` distinto de la URL, o `redirect_uris` no es una lista que contenga el `redirect_uri` presentado | `InvalidRequestError` (400), **sin redirect**; el match con `OAuthClient.redirect` (casos 6 a 11) sigue exigiéndose además |
+| 22 | CIMD | Petición válida y documento correcto, sin sesión | 302 al sign-in con `continue`; no se emite código |
+| 23 | CIMD | Sesión viva creada hace más de `OAUTH_CIMD_MAX_AUTH_AGE_SECONDS`, o con fecha de creación desconocida | 302 al sign-in con `continue`; no se emite código |
+| 24 | CIMD | Sesión creada dentro de la ventana (la que acaba de crear el sign-in) | Emite código con `resource` guardado y redirige a `redirect_uri?code=&state=` |
+| 25 | CIMD | Valor de `OAUTH_CIMD_MAX_AUTH_AGE_SECONDS` no numérico | Se usa el valor por defecto de 60 s |
+| 26 | CIMD | La comprobación del documento (casos 14 a 21) falla y no hay sesión | 400, nunca el 302 al sign-in: los fallos preceden a la sesión |
+| 27 | CIMD | El obtenedor de documentos falla con un error que no es un rechazo del documento | El error se propaga (no se disfraza de 400) |
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when response_type is not "code"'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException when state is empty'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallenge is missing'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws InvalidRequestError when codeChallengeMethod is plain'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when redirect_uri does not match client'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (not 500) when the registered redirect_uri is a relative path'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'throws BadRequestException (no redirect) when the registered client redirect contains a fragment'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'accepts another port on an http loopback registration and binds the code to the presented value'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another path on a loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still rejects another host on a loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'does not relax the port of a non-loopback registration'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'returns kind=redirect with signInUrl containing continue param when accountId is null'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects a foreign resource with invalid_target and issues no code'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects a foreign resource even when there is no session (no sign-in redirect)'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects any resource when MCP_RESOURCE_URL is undeclared'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'stores a null resource when the request carries none'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects a CIMD client without resource even when there is no session (no sign-in redirect)'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'issues a code for a registered client whose document checks out and session is fresh'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects an unregistered URL with 400, logs the client_id and never fetches'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects a registered URL that declares a secret method'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects with 400 when the document cannot be obtained'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'lets an unexpected fetcher failure propagate (not a 400)'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'rejects a document whose client_id differs from the URL'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'still requires the registered OAuthClient.redirect to match'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'runs the document checks before the session check (no sign-in redirect on a bad document)'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'redirects to sign-in when the live session is older than the window'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'redirects to sign-in when the session creation time is unknown'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'issues a code for a session inside the default 60 s window'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'honours OAUTH_CIMD_MAX_AUTH_AGE_SECONDS'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'falls back to 60 s when the variable is not numeric'`
+- `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.spec.ts:'leaves a non-CIMD client untouched: a two-hour-old session still issues a code'`
+- `backend/src/@app/o-auth/flows/infrastructure/o-auth-cimd-http-document-fetcher.adapter.spec.ts:'refuses a non-https URL without any outbound request'`
+- `backend/src/@app/o-auth/flows/infrastructure/o-auth-cimd-http-document-fetcher.adapter.spec.ts:'returns the parsed document of an allow-listed host and never follows redirects'`
+- `backend/src/@app/o-auth/flows/infrastructure/o-auth-cimd-http-document-fetcher.adapter.spec.ts:'refuses a body over 5 KB, even when the server sends no content-length'`
+- `backend/src/@app/o-auth/flows/infrastructure/o-auth-cimd-http-document-fetcher.adapter.spec.ts:'aborts and refuses when the host does not answer within 5 seconds'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'ignores only the port: %s accepts %s'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of an https loopback registration'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.spec.ts:'never relaxes the port of a non-loopback http registration'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects an unregistered CIMD URL with 400, no redirect and no document fetch'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a registered host outside the allow-list with 400 and contacts nobody'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a document whose client_id differs from the URL'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a document that does not list the presented redirect_uri'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a document the host answers with HTTP 500'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a document over 5 KB'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'rejects a CIMD client without resource with invalid_target, even with no session'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'sends a user with no session to the sign-in with continue'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'ignores a two-hour-old session: sign-in redirect, no code'`
+- `backend/test/acceptance/o-auth/client-id-metadata-document.e2e-spec.ts:'issues a code for the session the sign-in just created and binds the resource to its aud'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-AUTHCODE-006** — derogada. Conserva toda la validación de petición y de `redirect_uri`; añade la rama CIMD, el `resource` y la sesión fresca.
+- **BR-OAUTH-AUTHCODE-003** — el binding exacto de `redirect_uri` se reconfirma en el canje, contra el valor presentado y guardado; el canje también liga el `resource` del código (ver BR-OAUTH-ACCESSTOKEN-008).
+- **BR-OAUTH-AUTHCODE-004** — el `code_challenge` exigido aquí es el que se verifica (S256) en el canje.
+- **BR-OAUTH-AUTHCODE-007** — `/authorize` sigue siendo el único camino que crea un código; la rama CIMD no añade otro.
+- **BR-OAUTH-HUBSESSION-003** — `/authorize` solo reconoce una fila de sesión viva; para un cliente CIMD, además debe ser fresca.
+- **BR-OAUTH-HUBSESSION-006** — gemela para el destino post-logout: mismo origen, con la misma excepción de puerto.
+- **BR-OAUTH-APPLICATION-002** — una aplicación CIMD declara `NONE`; el método declarado sigue decidiendo la autenticación del cliente.
+- **BR-OAUTH-CLIENT-001** — un cliente inactivo de una aplicación CIMD se trata como inexistente.
+- **BR-OAUTH-ACCESSTOKEN-008** — el `resource` guardado en el código es el `aud` del token que se emite en el canje.
+
