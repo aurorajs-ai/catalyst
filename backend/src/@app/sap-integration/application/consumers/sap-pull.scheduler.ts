@@ -1,4 +1,5 @@
 import { SapIntegrationGetSapPullSourcesService } from '@app/sap-integration/sap-pull-source/index.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
@@ -57,7 +58,15 @@ export class SapPullScheduler implements OnApplicationBootstrap {
       await this.queue.upsertJobScheduler(
         id,
         { every: source.intervalMinutes * 60_000 },
-        { name: JOB_NAME, data: { sourceId: source.id } },
+        {
+          name: JOB_NAME,
+          // The template is copied by every run: it declares the system actor instead of capturing
+          // the context of whoever saved the source (reconcile also runs from `@OnEvent`).
+          data: RequestContext.toScheduledJobData(
+            { sourceId: source.id },
+            'sap-integration.sap-pull',
+          ),
+        },
       );
     }
 

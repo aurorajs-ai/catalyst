@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -17,7 +18,7 @@ const errorMessage = (error: unknown): string =>
  * delayed job, so the release survives a backend restart.
  *
  * Call it AFTER the transaction that moved the invoice to BLOCKED commits: a job must not outlive a
- * hold that rolled back. A failed enqueue is logged, never thrown: the invoice stays BLOCKED and
+ * hold that rolled back. A failed enqueue is logged, never thrown (a missing request context does throw): the invoice stays BLOCKED and
  * the manual release still frees it.
  *
  * @rule BR-BPP-PURCHASE-INVOICE-HEADER-092
@@ -41,14 +42,18 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseProducerServic
     days: number;
     heldAt: Date;
   }): Promise<void> {
+    // Outside the try: a missing context is a wiring bug and must throw, not be logged as a Redis error.
+    const jobData = RequestContext.toJobData({
+      invoiceId,
+    } satisfies BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseJobPayload);
+
     try {
       // The hold instant in the jobId: a completed job is retained, so a bare invoice id would
       // swallow the enqueue of a later hold of the same invoice. BullMQ forbids ':' in custom ids.
-      await this.queue.add(
-        BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_JOB_NAME,
-        { invoiceId } satisfies BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseJobPayload,
-        { jobId: `${invoiceId}-${heldAt.getTime()}`, delay: days * DAY_MS },
-      );
+      await this.queue.add(BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_JOB_NAME, jobData, {
+        jobId: `${invoiceId}-${heldAt.getTime()}`,
+        delay: days * DAY_MS,
+      });
     } catch (error) {
       this.logger.error(
         `The automatic release of held purchase invoice ${invoiceId} (${days} days) could not be enqueued; it stays BLOCKED until released by hand. Error: ${errorMessage(error)}`,

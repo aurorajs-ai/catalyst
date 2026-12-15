@@ -10,6 +10,7 @@ import {
   AccessTokenLivenessService,
   AudienceConfinementService,
 } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { HttpException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -72,6 +73,8 @@ describe('ToolsAssistantVoiceGateway', () => {
       username: USERNAME,
       roles: [{ id: 'role-1' }, { id: 'role-2' }],
       isActive: true,
+      dTenants: ['tenant-1', 'tenant-2'],
+      impersonatedBy: null,
       dPermissions: { all: permissions },
     }));
 
@@ -449,6 +452,79 @@ describe('ToolsAssistantVoiceGateway', () => {
       expect(input.route).toBeUndefined();
       expect(input.form).toBeUndefined();
       expect(input.screen).toBeUndefined();
+    });
+
+    describe('request context', () => {
+      const readContext = () => ({
+        actor: RequestContext.actor,
+        impersonatedBy: RequestContext.impersonatedBy,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      });
+
+      it('runs the turn as the re-asserted account, with its tenants and no impersonator', async () => {
+        const client = await openSession();
+        const reads: ReturnType<typeof readContext>[] = [];
+        voiceService.runTurn.mockImplementationOnce(async () => {
+          reads.push(readContext());
+        });
+
+        await gateway.onPhrase(client, phrase());
+
+        expect(reads).toHaveLength(1);
+        expect(reads[0].actor).toEqual({ kind: 'account', id: ACCOUNT_ID });
+        expect(reads[0].impersonatedBy).toBeNull();
+        expect(reads[0].tenants).toEqual(['tenant-1', 'tenant-2']);
+        expect(reads[0].correlationId).toMatch(/^[0-9a-f-]{36}$/);
+      });
+
+      it('keeps the context across the awaits of the turn', async () => {
+        const client = await openSession();
+        const reads: string[] = [];
+        voiceService.runTurn.mockImplementationOnce(async () => {
+          const before = RequestContext.correlationId;
+          await new Promise((resolve) => setTimeout(resolve, 2));
+          reads.push(before, RequestContext.correlationId);
+        });
+
+        await gateway.onPhrase(client, phrase());
+
+        expect(reads).toHaveLength(2);
+        expect(reads[0]).toBe(reads[1]);
+      });
+
+      it('gives two turns on one socket two different correlation ids', async () => {
+        const client = await openSession();
+        const ids: string[] = [];
+        voiceService.runTurn.mockImplementation(async () => {
+          ids.push(RequestContext.correlationId);
+        });
+
+        await gateway.onPhrase(client, phrase());
+        await gateway.onPhrase(client, phrase());
+
+        expect(ids).toHaveLength(2);
+        expect(ids[0]).not.toBe(ids[1]);
+      });
+
+      it('opens no context for voice:cancel-speech', async () => {
+        const client = await openSession();
+        let correlationIdRead: 'readable' | 'not-open' | undefined;
+        client.data.speech = {
+          abort: () => {
+            try {
+              void RequestContext.correlationId;
+              correlationIdRead = 'readable';
+            } catch {
+              correlationIdRead = 'not-open';
+            }
+          },
+        } as AbortController;
+
+        await gateway.onCancelSpeech(client);
+
+        expect(correlationIdRead).toBe('not-open');
+      });
     });
 
     it('builds the principal from the re-asserted account, never from the payload', async () => {

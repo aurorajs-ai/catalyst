@@ -2,9 +2,9 @@
 name: catalyst-nestjs-primitives
 description: >
   Catalog and guide for NestJS primitives in the Aurora Catalyst backend: custom decorators, guards,
-  interceptors, pipes, filters. Documents the five catalyst-authored primitives (`@Auth` composite
+  interceptors, pipes, filters. Documents the seven catalyst-authored primitives (`@Auth` composite
   decorator, `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`, `@TenantConstraint`,
-  `@TenantPolicy`), references upstream primitives from `@aurorajs.dev/core-back` (`@Timezone`,
+  `@TenantPolicy`, the request-context middleware, `@WithSystemContext`), references upstream primitives from `@aurorajs.dev/core-back` (`@Timezone`,
   `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `Permissions`), the dual REST/GraphQL
   context pattern via `Api.getRequestFromExecutionContext()`, and the `dPermissions.all` convention
   on IamAccount. Trigger: writing or reasoning about a guard, interceptor, pipe, filter, or custom
@@ -79,10 +79,12 @@ reuse-first gate, and provides templates only as a last resort.
 | `AuthorizationPermissionsGuard` | Guard               | Reads the `permissions` reflection metadata set by `Permissions(...)` (i.e., by `@Auth(...)`) and checks if the authenticated user's `dPermissions.all` intersects the required set via `Arr.intersects`. Same dual-context pattern. Throws `ForbiddenException` (HTTP 403) on mismatch; a missing or invalid token is rejected earlier by `AuthenticationJwtGuard` with 401. | `backend/src/@aurora/modules/authentication/infrastructure/guards/authorization-permissions.guard.ts` |
 | `@TenantConstraint(...)`        | Method decorator    | Scopes a READ operation to the caller's tenant list: replaces the caller-supplied `constraint` argument with a server-composed one, AND-combined with whatever the caller sent, after rejecting (400) every relation path the aggregate did not declare traversable. Fails closed. See "Tenant scoping" below.                                                                              | `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts`      |
 | `@TenantPolicy(...)`            | Method decorator    | Rejects a WRITE whose payload targets a tenant outside the caller's scope, before the wrapped method runs. Fails closed. See "Tenant scoping" below.                                                                                                                                                   | `packages/core-back/src/domain/decorators/tenant-policy.decorator.ts`         |
+| Request-context middleware      | Express middleware  | Opens the per-request `RequestContext` (actor, impersonator, tenants, correlation id) for every REST and GraphQL request, adopting or generating `x-correlation-id`. Registered by `RequestContextModule`; how a new worker, cron or gateway opens its own context is in the README. | `backend/src/@aurora/modules/request-context/request-context.middleware.ts` (recipes: `packages/core-back/src/domain/request-context/README.md`) |
+| `@WithSystemContext(id)`        | Method decorator    | Runs a `@Cron` / `@Interval` method inside a new context with a declared system actor, no tenants and a new correlation id per run. Reaches consumers through `@aurorajs.dev/core-back` (workspace package, not upstream). Recipes in the request-context README. | `packages/core-back/src/domain/request-context/with-system-context.decorator.ts` (recipes: `packages/core-back/src/domain/request-context/README.md`) |
 
 That is the entire catalyst-authored primitive surface on disk today: one composite decorator, two
-guards, and two tenant-scoping decorators. No custom pipes, interceptors, filters, or middleware
-exist in the repo. If a new pattern needs expressing, it is more likely a FieldSchema concern or
+guards, two tenant-scoping decorators, the request-context middleware and `@WithSystemContext`. No
+custom pipes, interceptors or filters exist in the repo. If a new pattern needs expressing, it is more likely a FieldSchema concern or
 belongs behind `@Auth` than a fresh primitive.
 
 **`@TenantConstraint`/`@TenantPolicy` reach consumers through the `@aurorajs.dev/core-back`

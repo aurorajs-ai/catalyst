@@ -1,5 +1,5 @@
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
 import { StringChunk } from 'drizzle-orm';
 import type { Mock } from 'vitest';
@@ -61,6 +61,39 @@ describe('ToolsAssistantConversationRetentionService', () => {
       name: 'tools-assistant-conversation-retention',
       timeZone: 'UTC',
     });
+  });
+
+  it('runs under its declared system actor when called with no context open', async () => {
+    await build({ retention: 90 });
+    // Both runs lose the lock race: this test observes the context, not the purge.
+    tx.execute.mockReset().mockResolvedValue({ rows: [{ acquired: false }] });
+    const observed: unknown[] = [];
+    getKeyValue.mockImplementation(async () => {
+      observed.push({
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+        correlationId: RequestContext.correlationId,
+      });
+      return 90;
+    });
+
+    await service.purge();
+    await service.purge();
+
+    expect(observed).toEqual([
+      {
+        actor: { kind: 'system', id: 'tools.assistant-conversation-retention' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+      {
+        actor: { kind: 'system', id: 'tools.assistant-conversation-retention' },
+        tenants: [],
+        correlationId: expect.any(String),
+      },
+    ]);
+    const [first, second] = observed as { correlationId: string }[];
+    expect(first.correlationId).not.toBe(second.correlationId);
   });
 
   it('deletes the turns created before the cutoff of the configured days', async () => {

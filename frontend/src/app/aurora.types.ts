@@ -13085,6 +13085,203 @@ export type AutomationUpdateRulesEngineActionTypeByIdMutation = {
   } | null;
 };
 
+export type AutomationRulesEngineDecisionFieldsFragment = {
+  __typename?: 'AutomationRulesEngineDecision';
+  rowId: number;
+  entityId: string;
+  itemId: string;
+  accountId?: string | null;
+  contentHash: string;
+  stoppedAtRuleId?: string | null;
+  facts: any;
+  rules: any;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  entity?: {
+    __typename?: 'AutomationRulesEngineEntity';
+    id: string;
+    rowId: number;
+    entityType: string;
+    label: string;
+  } | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    dAncestorTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    managedBy?: string | null;
+  } | null;
+};
+
+export type AutomationPaginateRulesEngineDecisionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type AutomationPaginateRulesEngineDecisionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type AutomationGetRulesEngineDecisionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type AutomationGetRulesEngineDecisionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'AutomationRulesEngineDecision';
+    id: string;
+    rowId: number;
+    entityId: string;
+    itemId: string;
+    accountId?: string | null;
+    contentHash: string;
+    stoppedAtRuleId?: string | null;
+    facts: any;
+    rules: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    entity?: {
+      __typename?: 'AutomationRulesEngineEntity';
+      id: string;
+      rowId: number;
+      entityType: string;
+      label: string;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      dAncestorTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+      managedBy?: string | null;
+    } | null;
+  } | null>;
+};
+
+export type AutomationFindRulesEngineDecisionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type AutomationFindRulesEngineDecisionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'AutomationRulesEngineDecision';
+    id: string;
+    rowId: number;
+    entityId: string;
+    itemId: string;
+    accountId?: string | null;
+    contentHash: string;
+    stoppedAtRuleId?: string | null;
+    facts: any;
+    rules: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    entity?: {
+      __typename?: 'AutomationRulesEngineEntity';
+      id: string;
+      rowId: number;
+      entityType: string;
+      label: string;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      dAncestorTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+      managedBy?: string | null;
+    } | null;
+  } | null;
+};
+
+export type AutomationFindRulesEngineDecisionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type AutomationFindRulesEngineDecisionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'AutomationRulesEngineDecision';
+    id: string;
+    rowId: number;
+    entityId: string;
+    itemId: string;
+    accountId?: string | null;
+    contentHash: string;
+    stoppedAtRuleId?: string | null;
+    facts: any;
+    rules: any;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    entity?: {
+      __typename?: 'AutomationRulesEngineEntity';
+      id: string;
+      rowId: number;
+      entityType: string;
+      label: string;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      dAncestorTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+      managedBy?: string | null;
+    } | null;
+  } | null;
+};
+
 export type AutomationRulesEngineDefinitionPanelFieldsFragment = {
   __typename?: 'AutomationRulesEngineDefinition';
   id: string;
@@ -21238,6 +21435,28 @@ export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
         id: string;
         username: string;
         user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
+    } | null> | null;
+    decisions?: Array<{
+      __typename?: 'AutomationRulesEngineDecision';
+      id: string;
+      rowId: number;
+      accountId?: string | null;
+      contentHash: string;
+      stoppedAtRuleId?: string | null;
+      facts: any;
+      rules: any;
+      createdAt?: string | null;
+      account?: {
+        __typename?: 'IamAccount';
+        id: string;
+        username: string;
+        user?: { __typename?: 'IamUser'; id: string; name: string } | null;
+      } | null;
+      entity?: {
+        __typename?: 'AutomationRulesEngineEntity';
+        id: string;
+        entityType: string;
       } | null;
     } | null> | null;
     positions?: Array<{
