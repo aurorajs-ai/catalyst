@@ -57,7 +57,6 @@ on:
       - 'scripts/dev.ts'
       - 'scripts/dev-ports.ts'
       - 'scripts/worktree-link.sh'
-      - '.envrc'
       - '.gitignore'
       - '.mcp.json'
       - '.npmrc'

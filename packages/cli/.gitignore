@@ -21,3 +21,6 @@ tsconfig.tsbuildinfo
 
 # git worktrees (isolated feature workspaces)
 .worktrees/
+
+# The scaffold direnv file: the root .gitignore ignores every .envrc, this one ships.
+!/src/templates/monorepo/.envrc

@@ -58,7 +58,6 @@ async function copyMonorepo() {
       // from `frontend/angular.json` (`dev-ports.ts`). Its test file stays in this repository.
       'scripts/dev.ts',
       'scripts/dev-ports.ts',
-      '.envrc',
       '.gitignore',
       '.mcp.json',
       '.npmrc',
@@ -109,6 +108,16 @@ function writeEmptyTeamRoster() {
   fs.mkdirSync(`${PUBLISH}/.backlog`, { recursive: true });
   fs.writeFileSync(`${PUBLISH}/.backlog/team.yaml`, 'developers: []\n', 'utf8');
   console.log('✓ Wrote the empty team roster');
+}
+
+/**
+ * The scaffold's direnv file only loads `.env`. This repository's own `.envrc` is gitignored and
+ * per-developer, so copying it made the mirror depend on a file CI never has and the CLI build
+ * (which copies only what git does not ignore) dropped it: written here, byte-deterministic.
+ */
+function writeEnvrc() {
+  fs.writeFileSync(`${PUBLISH}/.envrc`, 'dotenv\n', 'utf8');
+  console.log('✓ Wrote .envrc');
 }
 
 function createDirectories() {
@@ -270,6 +279,7 @@ if (invokedDirectly) {
   await copyMonorepo();
   createDirectories();
   writeEmptyTeamRoster();
+  writeEnvrc();
   normalizeGeneratedTimestamps();
   stripAssistantContractIgnore();
   await editPackageJson();
