@@ -5,7 +5,6 @@ moduleNames: countries
 aggregateName: CommonCountry
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 i18nStrategy: table
 front:
   displayField: name

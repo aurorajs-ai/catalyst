@@ -4,7 +4,6 @@ moduleNames: picker-self-parents
 aggregateName: IamPickerSelfParent
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 # Self-referential grid-select-element picker in a detailMode view consumer: `parentId` targets

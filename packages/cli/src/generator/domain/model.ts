@@ -302,6 +302,15 @@ export interface AdditionalApi {
   resolverType: ResolverType;
 }
 
+/** The `auditing` block of a module or pivot definition, lists defaulted by the loader. */
+export interface AuditingDeclaration {
+  /** Property names left out of the audit record entirely. */
+  excludedFields: string[];
+  isActive: boolean;
+  /** Property names recorded as `[masked]` instead of their value. */
+  maskedFields: string[];
+}
+
 /**
  * Pivot table definition used when a property declares a many-to-many
  * relationship with extra columns. The generator emits a first-class module
@@ -312,12 +321,13 @@ export interface RelationshipPivot {
   aggregateName: string;
   /** Columns of the pivot table (usually the two foreign keys plus extras). */
   aggregateProperties: Property[];
+  /** Audit declaration of the pivot; absent means not audited. */
+  auditing?: AuditingDeclaration;
   boundedContextName: string;
   /** Templates skipped when generating the pivot module. */
   excludedFiles?: string[];
   /** CRUD operations skipped when generating the pivot module. */
   excludedOperations?: ExcludedOperationEntry[];
-  hasAuditing?: boolean;
   hasOAuth?: boolean;
   hasTenant?: boolean;
   moduleName: string;
@@ -405,7 +415,11 @@ export interface ModuleDefinitionSchema {
    * from it at codegen.
    */
   hasAssistant?: boolean;
-  hasAuditing: boolean;
+  /**
+   * Audit declaration (YAML `auditing` block). Absent, or `isActive: false`, means the module is not
+   * audited. The loader fills both lists with `[]` when the YAML omits them.
+   */
+  auditing?: AuditingDeclaration;
   /**
    * Opts the module in to MCP exposure: its generated field schema carries property descriptions and an
    * MCP module entry, registered in the composition. Optional and default-absent (reads as `false`);
@@ -417,7 +431,7 @@ export interface ModuleDefinitionSchema {
    * add-custom-fields change): `<bc>_<module>_custom_field_value`, its
    * one-to-many Drizzle relation, the per-BC relation whitelist entry, the
    * GraphQL field + resolver, and the FieldSchema relation entry. Optional
-   * and default-absent — UNLIKE `hasOAuth`/`hasTenant`/`hasAuditing`, it is
+   * and default-absent — UNLIKE `hasOAuth`/`hasTenant`, it is
    * NOT in `schema-loader.ts`'s `validateSchema()` required list: every
    * existing `.module.yaml` (in this repo and consumer repos) must keep
    * working without declaring it (non-breaking opt-in).
@@ -451,10 +465,10 @@ export function buildPivotSchema(
     additionalApis: pivot.additionalApis ?? [],
     aggregateName: pivot.aggregateName,
     aggregateProperties: pivot.aggregateProperties,
+    auditing: pivot.auditing,
     boundedContextName: pivot.boundedContextName,
     excludedFiles: pivot.excludedFiles,
     excludedOperations: pivot.excludedOperations,
-    hasAuditing: pivot.hasAuditing ?? false,
     hasOAuth: pivot.hasOAuth ?? false,
     hasTenant: pivot.hasTenant ?? false,
     moduleName: pivot.moduleName,

@@ -36,7 +36,6 @@ function schemaWithProperty(property: Property): ModuleDefinitionSchema {
     aggregateName: 'DispatchParityTarget',
     aggregateProperties: [property],
     boundedContextName: 'dispatch-parity',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: TARGET_MODULE_NAME,

@@ -45,7 +45,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitio
       { length: 120, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'production-planning',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'production-order-header',

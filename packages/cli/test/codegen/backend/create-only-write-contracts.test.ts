@@ -44,7 +44,6 @@ const CREATE_ONLY_SCHEMA: ModuleDefinitionSchema = {
   boundedContextName: 'production-planning',
   excludedFiles: [],
   excludedOperations: ['upsert'],
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'production-order-header',

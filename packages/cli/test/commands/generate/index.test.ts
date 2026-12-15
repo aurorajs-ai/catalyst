@@ -74,7 +74,6 @@ describe('generate', () => {
             },
           ],
           boundedContextName: 'iam',
-          hasAuditing: false,
           hasOAuth: false,
           hasTenant: false,
           moduleName: 'widget',

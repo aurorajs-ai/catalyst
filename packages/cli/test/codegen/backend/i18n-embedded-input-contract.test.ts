@@ -70,7 +70,6 @@ function buildSchema(fieldName: string, moduleSuffix: string): ModuleDefinitionS
       { isI18n: true, maxLength: 255, name: fieldName, nullable: true, type: 'varchar' },
     ],
     boundedContextName: 'iam',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'embedded',

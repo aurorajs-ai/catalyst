@@ -44,7 +44,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitio
     ],
     boundedContextName: 'iam',
     front: { detailMode: 'dialog' },
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'label',

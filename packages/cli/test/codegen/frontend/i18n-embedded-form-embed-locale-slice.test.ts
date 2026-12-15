@@ -59,7 +59,6 @@ const EMBED_I18N_SCHEMA: ModuleDefinitionSchema = {
   ],
   boundedContextName: 'iam',
   front: { embedSupport: true } as ModuleDefinitionSchema['front'],
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'label-embed',

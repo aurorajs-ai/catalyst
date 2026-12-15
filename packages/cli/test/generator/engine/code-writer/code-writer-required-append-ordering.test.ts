@@ -91,7 +91,6 @@ function makeSchema(): ModuleDefinitionSchema {
       { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'iam',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'user',

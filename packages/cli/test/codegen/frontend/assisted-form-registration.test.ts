@@ -90,7 +90,6 @@ const ASSISTED_SCHEMA: ModuleDefinitionSchema = {
   ],
   boundedContextName: 'tools',
   hasAssistant: true,
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   i18nStrategy: 'embedded',

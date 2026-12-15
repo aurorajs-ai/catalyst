@@ -52,7 +52,6 @@ function schemaWithExclusions(excludedOperations: Excluded): ModuleDefinitionSch
     ],
     boundedContextName: 'iam',
     excludedOperations,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'embedded',

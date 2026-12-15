@@ -76,7 +76,6 @@ function makeSchema(
       { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName,
-    hasAuditing: false,
     hasCustomFields,
     hasOAuth: false,
     hasTenant: false,

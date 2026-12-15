@@ -4,7 +4,6 @@ moduleNames: create-only-embedded-i18ns
 aggregateName: IamCreateOnlyEmbeddedI18n
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - upsert
 front:

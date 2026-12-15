@@ -4,7 +4,6 @@ moduleNames: only-navigations
 aggregateName: ProductionPlanningOnlyNavigation
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id

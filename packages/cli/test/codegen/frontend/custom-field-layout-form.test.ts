@@ -61,7 +61,6 @@ const VIEW_NO_TABS_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamLayoutSample',
   aggregateProperties: BASE_PROPERTIES,
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,

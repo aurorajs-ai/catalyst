@@ -4,7 +4,6 @@ moduleNames: field-hints
 aggregateName: IamFieldHint
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:
@@ -106,7 +105,6 @@ aggregateProperties:
         moduleNames: tags-field-hints
         aggregateName: IamTagFieldHint
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: tagId
             type: id

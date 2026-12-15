@@ -4,7 +4,6 @@ moduleNames: account-delete-excludeds
 aggregateName: IamAccountDeleteExcluded
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

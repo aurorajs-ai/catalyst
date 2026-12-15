@@ -44,7 +44,6 @@ function buildTableSchema(i18nFields: I18nFieldFixture[]): ModuleDefinitionSchem
       ...i18nProperties,
     ],
     boundedContextName: 'common',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'table',

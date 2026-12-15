@@ -4,7 +4,6 @@ moduleNames: field-hint-hiddens
 aggregateName: IamFieldHintHidden
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

@@ -49,7 +49,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitio
       { maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'iam',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'label',

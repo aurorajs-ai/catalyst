@@ -47,7 +47,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitio
       { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'common',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'country',

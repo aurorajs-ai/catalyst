@@ -4,7 +4,6 @@ moduleNames: equipment-jsonb-phantoms
 aggregateName: ProductionPlanningEquipmentJsonbPhantom
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 # Sibling of equipment.module.yaml's "phantom array field" regression fixture,

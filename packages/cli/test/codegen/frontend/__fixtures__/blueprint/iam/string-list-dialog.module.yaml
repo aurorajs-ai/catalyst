@@ -4,7 +4,6 @@ moduleNames: string-list-dialogs
 aggregateName: IamStringListDialog
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
   detailMode: dialog
