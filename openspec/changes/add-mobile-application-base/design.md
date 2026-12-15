@@ -72,7 +72,7 @@ On Android, the first hardware back closes the keyboard when it is open. This is
 
 BR-OAUTH-AUTHCODE-008 stays as it is. A custom scheme was rejected: it needs a rule change, and any application can claim it. Each deployed environment serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` from its web domain. Each environment registers one public OAuth application for mobile, because `OAuthClient.redirect` holds one value.
 
-On the Android emulator, `adb reverse` makes `localhost` reach the backend of the Mac. Android may ask which application opens the loopback link. iOS has no loopback return, so the simulator signs in against the dev environment.
+On the Android emulator, `adb reverse` makes `localhost` reach the backend of the Mac. Measured on an Android 15 emulator with `@capacitor/browser` (task 1.4): the loopback return reaches `appUrlOpen` with `code` and `state` and shows no application chooser, after a form submit and after an immediate redirect. iOS has no loopback return, so the simulator signs in against the dev environment.
 
 ### D5. Browser session behind a port
 
@@ -80,6 +80,7 @@ On the Android emulator, `adb reverse` makes `localhost` reach the backend of th
 
 - Browser: full-page redirect, as in the web application.
 - Android: `@capacitor/browser` plus the `appUrlOpen` event of `@capacitor/app`.
+  After an immediate redirect (the browser already has a session), `BrowserControllerActivity` of the plugin sometimes stays on top of the application although the callback arrived. The adapter must leave `MainActivity` in front; task 5.3 verifies it with repeated runs.
 - iOS: a small local plugin over `ASWebAuthenticationSession` with an `https` callback. This API needs iOS 17.4, which sets the minimum version.
 
 Sign-out revokes the token, deletes the local session and opens `/o-auth/logout` through the same port, with a post-logout address on the origin of the registered redirect (BR-OAUTH-HUBSESSION-006).
