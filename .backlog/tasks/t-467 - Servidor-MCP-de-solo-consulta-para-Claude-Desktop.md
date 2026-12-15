@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-14T12:15:44Z'
+updated_date: '2026-12-15T09:04:29Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -120,6 +120,14 @@ created: 2026-12-14T12:15:44Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-15T09:04:29Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-467 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
