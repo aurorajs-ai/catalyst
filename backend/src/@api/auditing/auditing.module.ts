@@ -3,11 +3,13 @@
  * @source blueprint/auditing
  */
 import { boundedContexts, permissions } from '@app/auditing/auditing.seed.js';
+import { AuditingDataChangeRetentionService } from '@app/auditing/data-change/shared/services/auditing-data-change-retention.service.js';
 import { AuditingHandlers, AuditingRepositories, AuditingServices } from '@app/auditing/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { AuditingDataChangeWriterAdapter } from '@bridges/auditing/data-change/adapters/index.js';
 import { Module } from '@nestjs/common';
+import { AuditingSeeder } from './auditing.seeder.js';
 import {
   AuditingDataChangeApiControllers,
   AuditingDataChangeApiResolvers,
@@ -28,6 +30,10 @@ import {
     // manually maintained, re-apply after regen: zero-leak writer adapter bound to AuditingWriter
     // by the bridge in project.composition.ts (design D6)
     AuditingDataChangeWriterAdapter,
+    // manually maintained, re-apply after regen: seeds the auditing.retentionDays key-value
+    AuditingSeeder,
+    // manually maintained, re-apply after regen: daily purge of expired records (design D9)
+    AuditingDataChangeRetentionService,
   ],
   exports: [AuditingDataChangeWriterAdapter],
 })
