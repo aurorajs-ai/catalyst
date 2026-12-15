@@ -64,10 +64,10 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 ## 7. Distribution inside the `tools` package (design D7)
 
-- [ ] 7.1 Add the `auditing` bounded context (backend `@app`/`@api`/`@bridges` paths, aggregate, bridges provider, frontend app) to the `tools` package manifest `blueprint/packages/tools.yaml` (no new package) and keep `PACKAGES` in `packages/cli/src/generator/domain/config.ts`; verify `package-manifest-catalog.test.ts` passes
-- [ ] 7.4 Declare `AUDITING_ENABLED: 'true'` (quoted: the manifest parser accepts only strings or `null`) in the `env` block of `blueprint/packages/tools.yaml`, mirrored by the packager; check the hand-maintained scaffold `packages/cli/src/templates/backend/env/.env` and add `AUDITING_ENABLED=true` there only if it lists the other package `env` keys (it is the `MAILER_ENABLED` precedent that decides; do not add a second channel otherwise); verify a `catalyst add tools` in the scaffold build check writes the key to `backend/.env`
-- [ ] 7.2 Regenerate the packager mirror (`node scripts/packager/publish.mjs`), including the `module-definitions` sidecar of every migrated YAML; verify `pnpm test:packager` passes and the template drift check is clean
-- [ ] 7.3 Run the scaffold build check locally (`catalyst new`, `catalyst add identity` … per `.github/workflows/scaffold-build-check.yml`); verify every step compiles and loads the module graph
+- [x] 7.1 Add the `auditing` bounded context (backend `@app`/`@api`/`@bridges` paths, aggregate, bridges provider, frontend app) to the `tools` package manifest `blueprint/packages/tools.yaml` (no new package) and keep `PACKAGES` in `packages/cli/src/generator/domain/config.ts`; verify `package-manifest-catalog.test.ts` passes
+- [x] 7.4 Declare `AUDITING_ENABLED: 'true'` (quoted: the manifest parser accepts only strings or `null`) in the `env` block of `blueprint/packages/tools.yaml`, mirrored by the packager; check the hand-maintained scaffold `packages/cli/src/templates/backend/env/.env` and add `AUDITING_ENABLED=true` there only if it lists the other package `env` keys (it is the `MAILER_ENABLED` precedent that decides; do not add a second channel otherwise); verify a `catalyst add tools` in the scaffold build check writes the key to `backend/.env`
+- [x] 7.2 Regenerate the packager mirror (`node scripts/packager/publish.mjs`), including the `module-definitions` sidecar of every migrated YAML; verify `pnpm test:packager` passes and the template drift check is clean
+- [x] 7.3 Run the scaffold build check locally (`catalyst new`, `catalyst add identity` … per `.github/workflows/scaffold-build-check.yml`); verify every step compiles and loads the module graph
 
 ## 8. Retention and purge
 
@@ -85,9 +85,9 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 ## 10. End-to-end guarantees
 
-- [ ] 10.1 Write failing e2e tests under `backend/test/acceptance/auditing/`: a handler transaction that updates an audited entity and throws leaves neither change nor record; a write without caller transaction whose record insert fails leaves no change [AC#2]
-- [ ] 10.2 Write failing e2e tests: a GraphQL update by an authenticated account records actor, tenants and correlation id (the `x-correlation-id` sent); an impersonated session records `impersonatedBy`; a cron under a system context records actor kind `SYSTEM` and `tenantIds: []` [AC#3]
-- [ ] 10.3 Write failing e2e tests: an `iam/user` password change records `password: "[masked]"`; a `tools/key-value` `SECRET` update records `value: "[masked]"`; a module with `excludedFields` never shows them; no record column holds request body, ip or user agent [AC#4]
+- [x] 10.1 Write failing e2e tests under `backend/test/acceptance/auditing/`: a handler transaction that updates an audited entity and throws leaves neither change nor record; a write without caller transaction whose record insert fails leaves no change [AC#2]
+- [x] 10.2 Write failing e2e tests: a GraphQL update by an authenticated account records actor, tenants and correlation id (the `x-correlation-id` sent); an impersonated session records `impersonatedBy`; a cron under a system context records actor kind `SYSTEM` and `tenantIds: []` [AC#3]
+- [x] 10.3 Write failing e2e tests: an `iam/user` password change records `password: "[masked]"`; a `tools/key-value` `SECRET` update records `value: "[masked]"`; a module with `excludedFields` never shows them; no record column holds request body, ip or user agent [AC#4]
 - [ ] 10.4 Make 10.1–10.3 pass and run the full backend suites (`pnpm --filter aurora-back test` and the e2e config with `--maxWorkers=4`); verify both are green
 
 ## 11. Closing reviews

@@ -63,6 +63,7 @@ import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const TEST_JWT_SECRET = 'iam-user-sensitive-fields-masking-e2e-secret';
 
@@ -179,18 +180,20 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
       dTenants: [],
       hasAddChildTenants: false,
     };
-    await accountRepository.create(accountFixture);
+    await inSystemContext(() => accountRepository.create(accountFixture));
 
     // Real create flow (real handler → real @ApplySchema → real repository → real DB).
-    await createUserHandler.main(
-      {
-        id: sentinelUserId,
-        accountId: sentinelAccountId,
-        name: 'E2E Sentinel',
-        password: PLAINTEXT_PASSWORD,
-        rememberToken: REMEMBER_TOKEN_SENTINEL,
-      },
-      { timezone: 'UTC' },
+    await inSystemContext(() =>
+      createUserHandler.main(
+        {
+          id: sentinelUserId,
+          accountId: sentinelAccountId,
+          name: 'E2E Sentinel',
+          password: PLAINTEXT_PASSWORD,
+          rememberToken: REMEMBER_TOKEN_SENTINEL,
+        },
+        { timezone: 'UTC' },
+      ),
     );
 
     // The two-factor columns are `readOnly`: the generic create handler rejects them, so this
@@ -201,7 +204,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
       isTwoFactorAuthenticationEnabled: true,
       twoFactorAuthenticationSecret: Crypt.encryptWithAuroraPublicKey(TWO_FA_SENTINEL),
     };
-    await userRepository.updateById(twoFactorState);
+    await inSystemContext(() => userRepository.updateById(twoFactorState));
 
     const jwt = new JwtService({ secret: TEST_JWT_SECRET });
     tokenNoPerms = jwt.sign({ sub: accountNoPerms.id });
@@ -209,8 +212,10 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
   }, 60_000);
 
   afterAll(async () => {
-    await userRepository?.deleteById(sentinelUserId).catch(() => undefined);
-    await accountRepository?.deleteById(sentinelAccountId).catch(() => undefined);
+    await inSystemContext(async () => {
+      await userRepository?.deleteById(sentinelUserId).catch(() => undefined);
+      await accountRepository?.deleteById(sentinelAccountId).catch(() => undefined);
+    });
 
     delete process.env.OAUTH_STRATEGY;
     delete process.env.OAUTH_PRIVATE_KEY_PATH;

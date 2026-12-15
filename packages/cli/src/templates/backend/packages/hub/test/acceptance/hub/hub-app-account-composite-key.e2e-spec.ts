@@ -42,6 +42,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ---------------------------------------------------------------------------
 // IDs — unique per run to avoid collisions with seed data
@@ -134,37 +135,41 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
     // Provision two fresh hub_app rows so this suite is self-contained.
     // hub_app.application_id is NOT NULL + FK to o_auth_application — raw INSERT is brittle.
     // HubCreateAppHandler handles the full OAuth provisioning atomically.
-    await createHandler.main(
-      {
-        id: CK_APP_ID_A,
-        code: CK_CODE_A,
-        name: 'E2E Composite-key App A',
-        description: 'Provisioned by composite-key e2e test',
-        url: 'https://ck-a.example.com',
-        icon: null,
-        color: null,
-        sort: null,
-        applicationId: CK_APPLICATION_ID_A,
-        redirectUri: CK_REDIRECT_URI_A,
-        isActive: true,
-      },
-      meta,
+    await inSystemContext(() =>
+      createHandler.main(
+        {
+          id: CK_APP_ID_A,
+          code: CK_CODE_A,
+          name: 'E2E Composite-key App A',
+          description: 'Provisioned by composite-key e2e test',
+          url: 'https://ck-a.example.com',
+          icon: null,
+          color: null,
+          sort: null,
+          applicationId: CK_APPLICATION_ID_A,
+          redirectUri: CK_REDIRECT_URI_A,
+          isActive: true,
+        },
+        meta,
+      ),
     );
-    await createHandler.main(
-      {
-        id: CK_APP_ID_B,
-        code: CK_CODE_B,
-        name: 'E2E Composite-key App B',
-        description: 'Provisioned by composite-key e2e test',
-        url: 'https://ck-b.example.com',
-        icon: null,
-        color: null,
-        sort: null,
-        applicationId: CK_APPLICATION_ID_B,
-        redirectUri: CK_REDIRECT_URI_B,
-        isActive: true,
-      },
-      meta,
+    await inSystemContext(() =>
+      createHandler.main(
+        {
+          id: CK_APP_ID_B,
+          code: CK_CODE_B,
+          name: 'E2E Composite-key App B',
+          description: 'Provisioned by composite-key e2e test',
+          url: 'https://ck-b.example.com',
+          icon: null,
+          color: null,
+          sort: null,
+          applicationId: CK_APPLICATION_ID_B,
+          redirectUri: CK_REDIRECT_URI_B,
+          isActive: true,
+        },
+        meta,
+      ),
     );
   });
 
@@ -177,12 +182,12 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
       // Deprovision the two hub_app rows we provisioned in beforeAll.
       // HubDeleteAppByIdHandler atomically removes hub_app + OAuthApplication + OAuthClient + pivot.
       try {
-        await deleteHandler.main(CK_APP_ID_A, undefined, meta);
+        await inSystemContext(() => deleteHandler.main(CK_APP_ID_A, undefined, meta));
       } catch {
         /* already deleted or never created — ignore */
       }
       try {
-        await deleteHandler.main(CK_APP_ID_B, undefined, meta);
+        await inSystemContext(() => deleteHandler.main(CK_APP_ID_B, undefined, meta));
       } catch {
         /* already deleted or never created — ignore */
       }
@@ -200,7 +205,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
   describe('FIX-1a — toggle creates row then flips it in-place (no duplicate)', () => {
     it('first toggle creates a preference row with isFavorite: true', async () => {
       const currentAccount = { id: accountId1 } as any;
-      await toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta);
+      await inSystemContext(() => toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta));
 
       const rows = await selectRows(
         db,
@@ -213,7 +218,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
 
     it('second toggle flips isFavorite to false WITHOUT creating a duplicate row', async () => {
       const currentAccount = { id: accountId1 } as any;
-      await toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta);
+      await inSystemContext(() => toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta));
 
       const rows = await selectRows(
         db,
@@ -227,7 +232,7 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
 
     it('third toggle flips isFavorite back to true — same row, no extra rows', async () => {
       const currentAccount = { id: accountId1 } as any;
-      await toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta);
+      await inSystemContext(() => toggleHandler.main({ appId: APP_ID_A }, currentAccount, meta));
 
       const rows = await selectRows(
         db,
@@ -259,7 +264,9 @@ describe('HUB — composite-key pivot update (FIX 1) (e2e)', () => {
       `);
 
       // Toggle APP_ID_B for account 2 (creates or flips)
-      await toggleHandler.main({ appId: APP_ID_B }, { id: accountId2 } as any, meta);
+      await inSystemContext(() =>
+        toggleHandler.main({ appId: APP_ID_B }, { id: accountId2 } as any, meta),
+      );
 
       // Account 1's row must be untouched
       const rowAccount1 = await selectRows(
