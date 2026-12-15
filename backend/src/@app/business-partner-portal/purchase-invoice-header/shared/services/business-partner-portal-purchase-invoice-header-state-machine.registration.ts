@@ -13,6 +13,7 @@
  * - A second machine on the same entity, under `erpStatusId`, holds the accounting state the ERP
  *   reports once the invoice is sent. It is another dimension: it never moves `stateId`.
  */
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   type AutomationStateMachineDeclaration,
@@ -273,6 +274,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration 
     private readonly registrar: IAutomationStateMachineRegistrar,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.registrar.register(declaration);
     await this.registrar.register(erpStatusDeclaration);

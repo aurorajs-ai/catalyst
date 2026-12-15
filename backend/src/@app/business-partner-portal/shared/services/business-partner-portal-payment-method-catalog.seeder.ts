@@ -2,7 +2,12 @@ import {
   BusinessPartnerPortalCreatePaymentMethodHandler,
   BusinessPartnerPortalGetPaymentMethodsHandler,
 } from '@app/business-partner-portal/payment-method/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  type HandlerMeta,
+  type QueryStatement,
+  WithSystemContext,
+} from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 import { BUSINESS_PARTNER_PORTAL_PAYMENT_METHOD_CATALOG } from './business-partner-portal-payment-method-catalog-seed.data.js';
@@ -41,6 +46,7 @@ export class BusinessPartnerPortalPaymentMethodCatalogSeeder implements OnApplic
     private readonly createPaymentMethodHandler: BusinessPartnerPortalCreatePaymentMethodHandler,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     const existingPaymentMethods = await this.getPaymentMethodsHandler.main({
       limit: 1,

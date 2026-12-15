@@ -1,4 +1,5 @@
 import { keyValues } from '@app/tools/tools.seed.js';
+import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import type { IToolsKeyValueSeeder } from '@bridges/tools/key-value/ports/index.js';
 import type { Mock } from 'vitest';
 import { ToolsSeeder } from './tools.seeder.js';
@@ -36,6 +37,20 @@ describe('ToolsSeeder', () => {
     expect(keyValues.filter((keyValue) => keyValue.key === key)).toEqual([
       expect.objectContaining({ key, type, value: null }),
     ]);
+  });
+
+  it('seeds inside a system request context declared as tools.seeder', async () => {
+    let seenActor: unknown;
+    let seenTenants: readonly string[] | undefined;
+    seedAll.mockImplementation(async () => {
+      seenActor = RequestContext.actor;
+      seenTenants = RequestContext.tenants;
+    });
+
+    await seeder.onApplicationBootstrap();
+
+    expect(seenActor).toEqual({ kind: REQUEST_CONTEXT_ACTOR_KIND.SYSTEM, id: 'tools.seeder' });
+    expect(seenTenants).toEqual([]);
   });
 
   it('waits for the seeding to finish, so a failure surfaces at boot instead of being dropped', async () => {

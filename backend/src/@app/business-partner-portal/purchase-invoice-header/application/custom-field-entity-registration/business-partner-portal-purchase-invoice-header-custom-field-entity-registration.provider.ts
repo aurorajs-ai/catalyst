@@ -8,6 +8,7 @@
  * entity's values. `register` is idempotent and NEVER overwrites `isActive` (an operator's
  * deactivation survives every reboot).
  */
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   IToolsCustomFieldEntityRegistrar,
   TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
@@ -23,6 +24,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldEntityRegistra
     private readonly valueRepository: BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderCustomFieldValueRepository,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.entityRegistrar.register(
       'BusinessPartnerPortalPurchaseInvoiceHeader',

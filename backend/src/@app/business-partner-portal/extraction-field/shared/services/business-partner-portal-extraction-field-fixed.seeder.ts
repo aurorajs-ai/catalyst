@@ -2,7 +2,12 @@ import {
   BusinessPartnerPortalCreateExtractionFieldsHandler,
   BusinessPartnerPortalGetExtractionFieldsHandler,
 } from '@app/business-partner-portal/extraction-field/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  type HandlerMeta,
+  type QueryStatement,
+  WithSystemContext,
+} from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 import { BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_FIXED_SEED } from './business-partner-portal-extraction-field-fixed-seed.data.js';
@@ -41,6 +46,7 @@ export class BusinessPartnerPortalExtractionFieldFixedSeeder implements OnApplic
     private readonly createExtractionFieldsHandler: BusinessPartnerPortalCreateExtractionFieldsHandler,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     const fixedRows = await this.getExtractionFieldsHandler.main({
       where: { origin: { eq: 'FIXED' } },
