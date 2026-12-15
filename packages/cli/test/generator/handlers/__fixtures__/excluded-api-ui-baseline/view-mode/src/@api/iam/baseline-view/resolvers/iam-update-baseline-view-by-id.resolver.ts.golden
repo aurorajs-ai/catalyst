@@ -19,14 +19,14 @@ export class IamUpdateBaselineViewByIdResolver
     @Args('payload') payload: IamUpdateBaselineViewByIdInput,
         @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-          ): Promise<IamBaselineView>
+      ): Promise<IamBaselineView>
   {
     return await this.handler.main(
       payload,
             constraint,
       {
         timezone,
-                      },
+              },
     );
   }
 }

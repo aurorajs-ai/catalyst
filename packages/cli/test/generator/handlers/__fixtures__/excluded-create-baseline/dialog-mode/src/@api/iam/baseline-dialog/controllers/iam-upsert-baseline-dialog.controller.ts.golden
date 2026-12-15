@@ -22,13 +22,13 @@ export class IamUpsertBaselineDialogController
     async main(
     @Body() payload: IamUpdateBaselineDialogByIdDto,
         @Timezone() timezone?: string,
-      )
+  )
   {
     return await this.handler.main(
       payload,
             {
         timezone,
-              },
+      },
     );
   }
 }

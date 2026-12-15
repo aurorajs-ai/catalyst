@@ -6,7 +6,7 @@
  * `iam/drizzle-showcase` fixture (many-to-many with pivot) and asserts:
  *   - extends `DrizzleCatalystRepository`, named `<Bc>Drizzle<Mod>Repository`
  *   - constructor injects `DRIZZLE_CONNECTION` + `DrizzleCriteria` +
- *     `AuditingRunner` (no `@InjectModel`)
+ *     (no `@InjectModel`; `AuditingWriter` only for an audited module)
  *   - m2m persistence is explicit pivot-table writes (create inserts, update
  *     diffs added/removed) on the threaded connection/transaction
  *   - no Sequelize tokens (`@InjectModel`, `.$add(`, `.$set(`, `SequelizeCatalystRepository`)
@@ -90,10 +90,11 @@ describe('backend codegen — Drizzle repository template (drizzle-showcase fixt
     expect(rendered).to.contain('DrizzleCriteria');
   });
 
-  it('injects the drizzle connection, criteria, and auditingRunner in the constructor', () => {
+  it('injects the drizzle connection and criteria in the constructor, and no audit writer', () => {
     expect(rendered).to.match(/@Inject\(DRIZZLE_CONNECTION\)/);
     expect(rendered).to.contain('public readonly criteria: DrizzleCriteria');
-    expect(rendered).to.contain('public readonly auditingRunner: AuditingRunner');
+    expect(rendered).to.not.contain('AuditingRunner');
+    expect(rendered).to.not.contain('AuditingWriter');
   });
 
   it('sets this.table / this.queryKey / this.aggregateName in the constructor body', () => {

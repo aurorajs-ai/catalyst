@@ -22,13 +22,13 @@ export class IamDeleteBaselineDialogByIdController {
             @Param('id') id: string,
         @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-          ) {
+      ) {
     return await this.handler.main(
                   id,
             constraint,
       {
         timezone,
-                      },
+              },
     );
   }
 }

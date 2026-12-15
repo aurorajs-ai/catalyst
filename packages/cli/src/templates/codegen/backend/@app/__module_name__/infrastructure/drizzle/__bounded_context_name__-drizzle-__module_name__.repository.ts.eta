@@ -25,6 +25,10 @@
     .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
   const i18nFieldNameUnion = i18nFieldNames.map((name) => `'${name}'`).join(' | ');
   const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+  const auditedSelf = it.auditing.resolveModuleAuditing(it.schema);
+  const auditedPivots = it.auditing.getAuditedPivots(it.schema);
+  const needsAuditingWriter = auditedSelf !== undefined || auditedPivots.length > 0;
+  const nameList = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`;
   const baseCreateInputType = isI18nTable
     ? `Omit<${bcPascal}Create${modPascal}Input, ${i18nFieldNameUnion}> & { ${translatedLocalesField}: string[] }`
     : `${bcPascal}Create${modPascal}Input`;
@@ -36,7 +40,6 @@
     { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
     {
       items: [
-        'AuditingRunner',
         'DRIZZLE_CONNECTION',
         'DrizzleCatalystRepository',
         'DrizzleCriteria',
@@ -69,6 +72,15 @@
       path: `${it.config.APP_CONTAINER}/${pivotBcKebab}/${pivotModKebab}/infrastructure/drizzle/${pivotBcKebab}-drizzle-${pivotModKebab}.schema.js`,
     });
   }
+  if (needsAuditingWriter) {
+    importsArray.push({ items: 'AuditingWriter', path: it.config.AURORA_CORE_BACK });
+  }
+  if (auditedPivots.length > 0) {
+    importsArray.push(
+      { items: 'AuditingSideEffectEvent', path: it.config.AURORA_CORE_BACK },
+      { items: 'getColumns', path: 'drizzle-orm' },
+    );
+  }
   if (manyToManyProperties.length > 0) {
     importsArray.push(
       { items: 'LiteralObject', path: it.config.AURORA_CORE_BACK },
@@ -89,14 +101,45 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+<% if (needsAuditingWriter) { -%>
+    private readonly auditingWriter: AuditingWriter,
+<% } -%>
   )
   {
     super();
     this.table = <%= tableSymbol %>;
     this.queryKey = '<%= queryKey %>';
     this.aggregateName = '<%= it.schema.aggregateName %>';
+<% if (auditedSelf) { -%>
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: <%~ nameList(auditedSelf.excludedFields) %>,
+      maskedFields: <%~ nameList(auditedSelf.maskedFields) %>,
+    };
+<% } -%>
+<% if (auditedPivots.length > 0) { -%>
+    this.hasAuditedPivots = true;
+<% } -%>
   }
+<% for (const audited of auditedPivots) { -%>
+<%_
+  const pivot = audited.property.relationship.pivot;
+  const pivotSymbol = `${it.fmt.toCamelCase(pivot.boundedContextName)}${it.fmt.toPascalCase(pivot.moduleName)}Table`;
+-%>
+
+  private <%= it.fmt.toCamelCase(it.mappers.getPropertyName(audited.property)) %>PivotAudit()
+  {
+    return {
+      aggregateName: '<%= pivot.aggregateName %>',
+      columns: Object.keys(getColumns(<%= pivotSymbol %>)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: <%~ nameList(audited.auditing.excludedFields) %>,
+        maskedFields: <%~ nameList(audited.auditing.maskedFields) %>,
+      },
+    };
+  }
+<% } -%>
 <% if (manyToManyProperties.length > 0) { -%>
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -112,15 +155,22 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
   const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
   const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+  const pivotAudited = auditedPivots.some((audited) => audited.property === prop);
 -%>
     if (Array.isArray(aggregate?.<%= propName %>) && aggregate.<%= propName %>.length > 0)
     {
       try
       {
         const connection = this.getConnection(createOptions);
+<% if (pivotAudited) { -%>
+        const links = aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+        await connection.insert(<%= pivotSymbol %>).values(links);
+        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, createOptions);
+<% } else { -%>
         await connection
           .insert(<%= pivotSymbol %>)
           .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+<% } -%>
       }
       catch (error)
       {
@@ -145,6 +195,7 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
   const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
   const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+  const pivotAudited = auditedPivots.some((audited) => audited.property === prop);
 -%>
     if (Array.isArray(aggregate?.<%= propName %>))
     {
@@ -161,16 +212,28 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
 
         if (idsToAdd.length > 0)
         {
+<% if (pivotAudited) { -%>
+          const links = idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+          await connection.insert(<%= pivotSymbol %>).values(links);
+          await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, updateByIdOptions);
+<% } else { -%>
           await connection
             .insert(<%= pivotSymbol %>)
             .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+<% } -%>
         }
 
         if (idsToRemove.length > 0)
         {
+<% if (pivotAudited) { -%>
+          const linksToRemove = existingLinks.filter((link: LiteralObject) => idsToRemove.includes(link.<%= targetFk %> as string));
+<% } -%>
           await connection
             .delete(<%= pivotSymbol %>)
             .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
+<% if (pivotAudited) { -%>
+          await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, linksToRemove, updateByIdOptions);
+<% } -%>
         }
       }
       catch (error)

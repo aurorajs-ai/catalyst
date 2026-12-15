@@ -17,7 +17,6 @@ import {
   readTsconfigAliases,
 } from '../lib/bc-pruning.mjs';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
 import { loadScaffoldComposition, writeScaffoldComposition } from '../lib/scaffold-composition.mjs';
 
@@ -279,19 +278,6 @@ function cleanSharedModule() {
   codeWriter.removeImport(sourceFile, '@nestjs/axios');
   codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'imports', 'HttpModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'exports', 'HttpModule');
-
-  // Disable auditing runner
-  ImportDriver.createImportItems(sourceFile, '@aurorajs.dev/core-back', [
-    'AuditingRunnerDisabledImplementationService',
-  ]);
-  codeWriter.changeProviderUseClass(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'providers',
-    'AuditingRunner',
-    'AuditingRunnerDisabledImplementationService',
-  );
 
   // Lang provider selection needs no packager step: `@config/lang/lang.providers.ts`
   // (copied verbatim — @config is not excluded) is the ONE composition point that wires

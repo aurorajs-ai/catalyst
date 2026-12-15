@@ -29,10 +29,10 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 ## 3. CLI: templates and golden tests (TDD at `.eta` level)
 
-- [ ] 3.1 Write failing template tests: audited repository injects `AuditingWriter` and declares `{ writer, excludedFields, maskedFields }`; non-audited repository has no `AuditingWriter`/`AuditingRunner`; same for the `-i18n` and `-custom-field-value` repository templates; verify they fail [AC#1]
-- [ ] 3.2 Write failing template tests: a parent of an audited pivot records its link inserts and deletes; a parent of a non-audited pivot does not; the generated parent sets `hasAuditedPivots = true` when any of its pivots is audited, audited or not itself; verify they fail [AC#2]
-- [ ] 3.3 Write failing template tests: CRUD and additional-API resolvers and controllers emit no `@Auditing()`, no `AuditingMeta` and forward `{ timezone }` only; verify they fail [AC#4]
-- [ ] 3.4 Update the repository templates (`codegen/backend/@app/__module_name__/infrastructure/drizzle/*.repository.ts.eta`) and the resolver/controller templates (update, create, delete, additional-API); verify 3.1–3.3 pass [AC#1, AC#2, AC#4]
+- [x] 3.1 Write failing template tests: audited repository injects `AuditingWriter` and declares `{ writer, excludedFields, maskedFields }`; non-audited repository has no `AuditingWriter`/`AuditingRunner`; same for the `-i18n` and `-custom-field-value` repository templates; verify they fail [AC#1]
+- [x] 3.2 Write failing template tests: a parent of an audited pivot records its link inserts and deletes; a parent of a non-audited pivot does not; the generated parent sets `hasAuditedPivots = true` when any of its pivots is audited, audited or not itself; verify they fail [AC#2]
+- [x] 3.3 Write failing template tests: CRUD and additional-API resolvers and controllers emit no `@Auditing()`, no `AuditingMeta` and forward `{ timezone }` only; verify they fail [AC#4]
+- [x] 3.4 Update the repository templates (`codegen/backend/@app/__module_name__/infrastructure/drizzle/*.repository.ts.eta`) and the resolver/controller templates (update, create, delete, additional-API); verify 3.1–3.3 pass [AC#1, AC#2, AC#4]
 - [ ] 3.5 Regenerate the `.golden` fixtures and update every test that references `AuditingRunner` or `hasAuditing` under `packages/cli/test`; verify `pnpm cli:test` passes in full (lint included) [AC#1]
 - [ ] 3.6 Update the scaffold template `packages/cli/src/templates/backend/application/src/@aurora/shared.module.ts` (no `AuditingRunner` binding or export) through the packager, never by hand; verify `node scripts/packager/publish.mjs --dry-run` lists it and `pnpm test:packager` passes
 - [ ] 3.7 Update `packages/cli/src/templates/monorepo/docs/AURORA-CATALYST-BRIEF.md` and the CLI docs that name `hasAuditing`; verify `rg -n 'hasAuditing' packages/cli/src --glob '!templates/backend/module-definitions/**'` returns nothing

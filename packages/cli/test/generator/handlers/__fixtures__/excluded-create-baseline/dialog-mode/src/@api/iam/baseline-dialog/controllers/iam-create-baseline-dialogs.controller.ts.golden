@@ -23,12 +23,12 @@ export class IamCreateBaselineDialogsController
     async main(
     @Body() payload: IamCreateBaselineDialogDto[],
         @Timezone() timezone?: string,
-          ) {
+      ) {
     return await this.handler.main(
       payload,
             {
         timezone,
-                      },
+              },
     );
   }
 }

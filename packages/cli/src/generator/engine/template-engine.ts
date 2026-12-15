@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
+import * as auditing from '../domain/auditing.js';
 import * as config from '../domain/config.js';
 import * as crossSchema from '../domain/cross-schema-resolver.js';
 import * as customFieldValue from '../domain/custom-field-value.js';
@@ -86,6 +87,7 @@ function buildTemplateContext(data: TemplateData): Record<string, unknown> {
   return {
     ...data,
     additionalApi,
+    auditing,
     config,
     crossSchema,
     customFieldValue,

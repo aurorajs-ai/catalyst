@@ -11,12 +11,13 @@
   const tableSymbol = it.i18nTable.getI18nTableTableSymbol(it.schema);
   const queryKey = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${modPascal}I18n`;
   const aggregateName = it.i18nTable.getI18nTableAggregateName(it.schema);
+  const audited = it.auditing.resolveI18nCompanionAuditing(it.schema);
+  const nameList = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`;
 
   const importsArray = [
     { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
     {
       items: [
-        'AuditingRunner',
         'DRIZZLE_CONNECTION',
         'DrizzleCatalystRepository',
         'DrizzleCriteria',
@@ -29,6 +30,9 @@
       path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.schema.js`,
     },
   ];
+  if (audited) {
+    importsArray.push({ items: 'AuditingWriter', path: it.config.AURORA_CORE_BACK });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 /**
@@ -53,13 +57,22 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>I18nRepository extends Drizzl
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+<% if (audited) { -%>
+    private readonly auditingWriter: AuditingWriter,
+<% } -%>
   )
   {
     super();
     this.table = <%= tableSymbol %>;
     this.queryKey = '<%= queryKey %>';
     this.aggregateName = '<%= aggregateName %>';
+<% if (audited) { -%>
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: <%~ nameList(audited.excludedFields) %>,
+      maskedFields: <%~ nameList(audited.maskedFields) %>,
+    };
+<% } -%>
   }
 }
 <% } -%>
