@@ -25,7 +25,7 @@ describe('AutomationCreateStateMachineStateHandler', () => {
   const OTHER_MACHINE_ID = '44444444-4444-4444-8444-444444444444';
   const CATEGORY_ID = '55555555-5555-4555-8555-555555555555';
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const tx = { marker: 'FAKE_TX_HANDLE' };
 
   const createService = { main: vi.fn() };

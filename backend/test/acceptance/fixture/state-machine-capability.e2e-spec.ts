@@ -632,9 +632,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         SECOND_FIELD,
         ITEM_IDS.twoMachines,
         null,
-        {
-          auditing: null,
-        },
+        {},
       );
       const approved = (
         await rows(
@@ -650,7 +648,7 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         approved,
         true,
         null,
-        { auditing: null },
+        {},
       );
 
       const secondHistory = await rows(

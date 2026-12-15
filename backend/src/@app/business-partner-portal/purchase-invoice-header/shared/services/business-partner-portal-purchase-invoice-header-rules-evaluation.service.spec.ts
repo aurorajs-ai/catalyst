@@ -104,7 +104,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
   });
 
   it('evaluates inside ONE transaction, with the transaction options, and the engine records the decision in it (criterion 7)', async () => {
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await service.main({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
 
@@ -113,7 +113,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
     const [entityType, item, options] = evaluator.evaluate.mock.calls[0];
     expect(entityType).toBe(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ENTITY_TYPE);
     expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
-    expect(options).toEqual({ auditing: null, transaction: tx });
+    expect(options).toEqual({ transaction: tx });
   });
 
   it('passes the account of the handler meta as the evaluation context, and null when the system acted', async () => {
@@ -209,7 +209,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
 
   describe('identifySupplier()', () => {
     it('evaluates the identification entity type inside ONE transaction, with the transaction options', async () => {
-      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+      const handlerMeta = { timezone: 'UTC' };
 
       await service.identifySupplier({ invoiceId: INVOICE_ID, handlerMeta: handlerMeta as any });
 
@@ -220,7 +220,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService', () 
         BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SUPPLIER_IDENTIFICATION_ENTITY_TYPE,
       );
       expect(item).toMatchObject({ id: INVOICE_ID, stateId: 'state-extracted' });
-      expect(options).toEqual({ auditing: null, transaction: tx });
+      expect(options).toEqual({ transaction: tx });
     });
 
     it('passes the account of the handler meta as the evaluation context, null when the system acted', async () => {

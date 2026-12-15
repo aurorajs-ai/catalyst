@@ -208,7 +208,6 @@ export class IamCreateAccountHandler {
     // server-computed values on IamCreateAccountPayload, the internal type that keeps them
     // assignable for this write. See
     // openspec/changes/archive/*-reject-client-supplied-derived-account-columns/design.md D2/D3.
-    const operationId = uuid();
     const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
       tenantIds: incomingTenantIds,
@@ -219,19 +218,7 @@ export class IamCreateAccountHandler {
       managedBy: iamCallerManagedBy(handlerMeta) ?? null,
     };
 
-    const accountHandlerMeta: HandlerMeta = {
-      ...handlerMeta,
-      repositoryOptions: {
-        ...handlerMeta?.repositoryOptions,
-        auditing: {
-          ...handlerMeta?.repositoryOptions?.auditing,
-          operationId,
-          operationSort: 1,
-        },
-      },
-    };
-
-    await this.createService.main(enrichedPayload, accountHandlerMeta);
+    await this.createService.main(enrichedPayload, handlerMeta);
     // #endregion
 
     // #region create user (if USER)
@@ -248,18 +235,7 @@ export class IamCreateAccountHandler {
         rememberToken: null,
         meta: null,
       };
-      const userHandlerMeta: HandlerMeta = {
-        ...handlerMeta,
-        repositoryOptions: {
-          ...handlerMeta?.repositoryOptions,
-          auditing: {
-            ...handlerMeta?.repositoryOptions?.auditing,
-            operationId,
-            operationSort: 2,
-          },
-        },
-      };
-      await this.userCreateService.main(userPayload, userHandlerMeta);
+      await this.userCreateService.main(userPayload, handlerMeta);
     }
     // #endregion
 

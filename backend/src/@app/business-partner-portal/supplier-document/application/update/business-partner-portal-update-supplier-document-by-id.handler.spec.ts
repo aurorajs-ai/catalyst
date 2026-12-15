@@ -19,7 +19,7 @@ describe('BusinessPartnerPortalUpdateSupplierDocumentByIdHandler — write contr
   const purchaseInvoiceLinkService = { assertPurchaseInvoiceHeaderNotAlreadyLinked: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const firstOcrData = { invoiceNumber: 'INV-1', amount: 100 };
   const differentOcrData = { invoiceNumber: 'INV-2', amount: 200 };

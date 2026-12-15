@@ -23,7 +23,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
     computeSearchText: vi.fn(),
   };
   const eventEmitter = { emit: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const existingDefinition = {
     id: DEFINITION_ID,
     key: 'preferred_contact_method',

@@ -28,7 +28,7 @@ describe('ToolsCreateCustomFieldDefinitionsHandler', () => {
     computeSearchText: vi.fn(),
   };
   const eventEmitter = { emit: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const buildItem = (overrides: DefinitionItemOverrides) => ({
     id: DEFINITION_ID_1,

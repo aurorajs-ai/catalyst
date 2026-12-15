@@ -62,9 +62,7 @@ describe('business-partner-portal/partner-contact — tenant isolation (direct r
 
       // `@TenantPolicy`'s wrapper is a plain (non-async) function that throws BEFORE ever calling
       // the wrapped method — the rejection is synchronous, not a rejected promise.
-      expect(() => resolver.main(payload, account, undefined, undefined)).toThrow(
-        TenantScopeViolationError,
-      );
+      expect(() => resolver.main(payload, account, undefined)).toThrow(TenantScopeViolationError);
       expect(handler.main).not.toHaveBeenCalled();
     });
   });

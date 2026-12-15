@@ -13,12 +13,12 @@ import { Test } from '@nestjs/testing';
 
 import { BusinessPartnerPortalCreateLegalEntityHandler } from './business-partner-portal-create-legal-entity.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const TX = { marker: 'LEGAL_ENTITY_TX' };
 // The create service runs inside the transaction the handler opens, so it receives the handler
 // meta with that transaction handle merged into its repository options.
 const txMeta = expect.objectContaining({
-  repositoryOptions: expect.objectContaining({ auditing: null, transaction: TX }),
+  repositoryOptions: expect.objectContaining({ transaction: TX }),
 });
 
 const buildPayload = (overrides: Record<string, unknown> = {}) => ({

@@ -119,7 +119,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -157,7 +156,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -192,7 +190,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -228,7 +225,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -262,7 +258,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -290,7 +285,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -374,7 +368,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -392,7 +385,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -434,7 +426,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
     const result = await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -523,7 +514,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -544,7 +534,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -564,7 +553,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -584,7 +572,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 
@@ -602,7 +589,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
 
       const result = await handlerWithRegistry.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any);
 

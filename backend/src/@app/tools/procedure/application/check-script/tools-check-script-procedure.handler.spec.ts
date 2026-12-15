@@ -12,7 +12,7 @@ describe('ToolsCheckScriptProcedureHandler', () => {
   const findProcedureByIdService = { main: vi.fn() };
   const executeProcedureService = { computeLiveHash: vi.fn(), updateFlags: vi.fn() };
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

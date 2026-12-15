@@ -179,7 +179,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         permissionIds: [],
         accountIds: [],
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -232,7 +232,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         roleIds: [],
         tenantIds: [],
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
 
     this.logger.log(
@@ -251,7 +251,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         rememberToken: null,
         meta: null,
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -335,7 +335,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         roleId: BOOTSTRAP_ADMIN_ROLE_ID,
         accountId: BOOTSTRAP_ADMIN_ACCOUNT_ID,
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -391,7 +391,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         dPermissions,
       },
       undefined,
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 }

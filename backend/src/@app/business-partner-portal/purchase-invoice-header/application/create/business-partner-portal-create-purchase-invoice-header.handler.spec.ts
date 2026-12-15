@@ -31,7 +31,7 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
   };
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const paymentMethodId = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
 
   const makePayload = (overrides: Record<string, unknown> = {}) => ({

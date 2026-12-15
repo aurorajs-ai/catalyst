@@ -9,7 +9,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsTestOutboundConnectionMailboxHandler } from './tools-test-outbound-connection-mailbox.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const payload = (recipient: string) => ({ id: MAILBOX_ID, recipient });
 

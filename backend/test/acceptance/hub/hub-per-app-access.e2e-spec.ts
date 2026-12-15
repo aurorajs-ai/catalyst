@@ -76,7 +76,7 @@ async function provisionApp(
       redirectUri: `https://${code}-${randomUUID().slice(0, 6)}.example.com/cb`,
       isActive: true,
     },
-    { timezone: 'UTC', repositoryOptions: { auditing: null } },
+    { timezone: 'UTC' },
   );
   return { appId, applicationId };
 }
@@ -470,7 +470,6 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       // Run the delete handler
       await deleteHandler.main(APP_ID_73, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
       });
     }, 30_000);
 
@@ -540,7 +539,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       const result = await getAppsHandler.main(
         undefined,
         undefined,
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
         { dPermissions: { all: [`hub.app.${CODE_74A}.access`] } },
       );
       const codes = result.map((a) => a.code as string);
@@ -552,7 +551,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       const result = await getAppsHandler.main(
         undefined,
         undefined,
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
         {
           dPermissions: {
             all: [`hub.app.${CODE_74A}.access`, `hub.app.${CODE_74B}.access`],
@@ -568,7 +567,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       const result = await getAppsHandler.main(
         undefined,
         undefined,
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
         { dPermissions: { all: [] } },
       );
       const codes = result.map((a) => a.code as string);
@@ -581,7 +580,7 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
       const result = await getAppsHandler.main(
         undefined,
         undefined,
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
         undefined, // no currentAccount → fail-closed → []
       );
       // Fail-closed: absent caller → no apps returned

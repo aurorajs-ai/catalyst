@@ -115,7 +115,7 @@ describe('IamCreateAccountHandler', () => {
     expect(userCreateService.main).not.toHaveBeenCalled();
   });
 
-  it('creates a USER account invoking both services with shared operationId', async () => {
+  it('creates a USER account invoking both services', async () => {
     const payload = buildPayload({
       type: IamAccountTypeEnum.USER,
       user: {
@@ -136,15 +136,6 @@ describe('IamCreateAccountHandler', () => {
 
     expect(createService.main).toHaveBeenCalledTimes(1);
     expect(userCreateService.main).toHaveBeenCalledTimes(1);
-
-    const accountMeta = createService.main.mock.calls[0][1];
-    const userMeta = userCreateService.main.mock.calls[0][1];
-
-    expect(accountMeta.repositoryOptions.auditing.operationSort).toBe(1);
-    expect(userMeta.repositoryOptions.auditing.operationSort).toBe(2);
-    expect(accountMeta.repositoryOptions.auditing.operationId).toBe(
-      userMeta.repositoryOptions.auditing.operationId,
-    );
 
     const userPayload = userCreateService.main.mock.calls[0][0];
     expect(userPayload.accountId).toBe(payload.id);
@@ -518,7 +509,6 @@ describe('IamCreateAccountHandler', () => {
     it('persists managedBy from handlerMeta.meta.managedBy when the caller declares one', async () => {
       await handler.main(buildPayload(), buildCurrentAccount(), {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         meta: { managedBy: 'business-partner-portal' },
       });
 
@@ -529,7 +519,6 @@ describe('IamCreateAccountHandler', () => {
     it('persists managedBy = null when no caller identity is declared', async () => {
       await handler.main(buildPayload(), buildCurrentAccount(), {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
       });
 
       const persisted = createService.main.mock.calls[0][0];

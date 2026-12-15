@@ -49,7 +49,7 @@ import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubPaginateAppsHandler } from './hub-paginate-apps.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const fakePagination = { items: [], total: 0, page: 1, pageSize: 10 };
 
 describe('HubPaginateAppsHandler — include/relations-stripping security fix (ITEM 2)', () => {

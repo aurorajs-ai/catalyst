@@ -26,13 +26,12 @@ describe('purchase invoice review resolvers', () => {
     expect(result).toBe('PREVIEW');
   });
 
-  it('the save mutation requires the update permission and forwards the account, timezone and auditing', async () => {
+  it('the save mutation requires the update permission and forwards the account, and timezone', async () => {
     const handler = { main: vi.fn().mockResolvedValue('SAVED') };
     const resolver = new BusinessPartnerPortalSavePurchaseInvoiceHeaderResolver(handler as never);
     const currentAccount = { id: 'account-1' } as never;
-    const auditing = { id: 'audit' } as never;
 
-    const result = await resolver.main(payload, currentAccount, 'Europe/Madrid', auditing);
+    const result = await resolver.main(payload, currentAccount, 'Europe/Madrid');
 
     expect(
       Reflect.getMetadata('permissions', BusinessPartnerPortalSavePurchaseInvoiceHeaderResolver),
@@ -40,7 +39,6 @@ describe('purchase invoice review resolvers', () => {
     expect(handler.main).toHaveBeenCalledWith(payload, {
       currentAccount,
       timezone: 'Europe/Madrid',
-      repositoryOptions: { auditing },
     });
     expect(result).toBe('SAVED');
   });

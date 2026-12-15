@@ -20,7 +20,7 @@ describe('AutomationCreateRulesEngineConditionHandler', () => {
   const ENTITY_ID = '55555555-5555-4555-8555-555555555555';
   const OTHER_ENTITY_ID = '66666666-6666-4666-8666-666666666666';
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const createService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };

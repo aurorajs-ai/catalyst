@@ -15,7 +15,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsFileStorageConnectionTestService } from './tools-file-storage-connection-test.service.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const SECRET = '{"host":"sftp.acme.example","credential":{"password":"TOP-SECRET-PASSWORD"}}';
 
