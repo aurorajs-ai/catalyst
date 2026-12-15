@@ -5,7 +5,7 @@
 import { ToolsCreateCustomFieldOptionInput } from '@api/graphql.js';
 import { ToolsCreateCustomFieldOptionsHandler } from '@app/tools/custom-field-option/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class ToolsCreateCustomFieldOptionsResolver {
   async main(
     @Args('payload') payload: ToolsCreateCustomFieldOptionInput[],
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

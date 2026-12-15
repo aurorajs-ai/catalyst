@@ -5,7 +5,7 @@
 import { FiscalCreateTaxGroupDto, FiscalTaxGroupDto } from '@api/fiscal/tax-group/index.js';
 import { FiscalCreateTaxGroupHandler } from '@app/fiscal/tax-group/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -21,14 +21,9 @@ export class FiscalCreateTaxGroupController {
     description: 'The record has been successfully created.',
     type: FiscalTaxGroupDto,
   })
-  async main(
-    @Body() payload: FiscalCreateTaxGroupDto,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: FiscalCreateTaxGroupDto, @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

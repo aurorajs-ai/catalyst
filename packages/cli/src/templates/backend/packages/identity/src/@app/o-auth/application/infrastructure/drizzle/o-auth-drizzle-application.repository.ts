@@ -11,7 +11,8 @@ import {
 import { oAuthApplicationClientTable } from '@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.schema.js';
 import { oAuthApplicationTable } from '@app/o-auth/application/infrastructure/drizzle/o-auth-drizzle-application.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -19,7 +20,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository<
@@ -33,12 +34,30 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = oAuthApplicationTable;
     this.queryKey = 'oAuthApplication';
     this.aggregateName = 'OAuthApplication';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: ['secret'],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private clientIdsPivotAudit() {
+    return {
+      aggregateName: 'OAuthApplicationClient',
+      columns: Object.keys(getColumns(oAuthApplicationClientTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -50,11 +69,17 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
     if (Array.isArray(aggregate?.clientIds) && aggregate.clientIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(oAuthApplicationClientTable)
-          .values(
-            aggregate.clientIds.map((clientId: string) => ({ clientId, applicationId: model.id })),
-          );
+        const links = aggregate.clientIds.map((clientId: string) => ({
+          clientId,
+          applicationId: model.id,
+        }));
+        await connection.insert(oAuthApplicationClientTable).values(links);
+        await this.recordPivotLinks(
+          this.clientIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
+        );
       } catch (error) {
         console.error('[Error] OAuthDrizzleApplicationRepository:', error);
       }
@@ -79,12 +104,20 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(oAuthApplicationClientTable)
-            .values(idsToAdd.map((clientId: string) => ({ clientId, applicationId: model.id })));
+          const links = idsToAdd.map((clientId: string) => ({ clientId, applicationId: model.id }));
+          await connection.insert(oAuthApplicationClientTable).values(links);
+          await this.recordPivotLinks(
+            this.clientIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
+          );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.clientId as string),
+          );
           await connection
             .delete(oAuthApplicationClientTable)
             .where(
@@ -93,6 +126,12 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
                 inArray(oAuthApplicationClientTable.clientId, idsToRemove),
               ),
             );
+          await this.recordPivotLinks(
+            this.clientIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] OAuthDrizzleApplicationRepository:', error);

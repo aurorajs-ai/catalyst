@@ -71,7 +71,7 @@ describe('AutomationRulesEngineWritePlanExecutorService', () => {
     deleteAction: remove('deleteAction'),
   };
 
-  const txMeta = { timezone: 'UTC', repositoryOptions: { auditing: null, transaction: { tx: 1 } } };
+  const txMeta = { timezone: 'UTC', repositoryOptions: { transaction: { tx: 1 } } };
 
   const emptyPlan = (): AutomationRulesEngineWritePlan => ({
     deleteRules: [],

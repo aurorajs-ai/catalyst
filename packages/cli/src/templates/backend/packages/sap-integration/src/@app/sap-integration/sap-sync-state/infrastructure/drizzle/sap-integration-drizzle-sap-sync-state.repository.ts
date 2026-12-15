@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { sapIntegrationSapSyncStateTable } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class SapIntegrationDrizzleSapSyncStateRepository extends DrizzleCatalyst
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = sapIntegrationSapSyncStateTable;
     this.queryKey = 'sapIntegrationSapSyncState';
     this.aggregateName = 'SapIntegrationSapSyncState';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

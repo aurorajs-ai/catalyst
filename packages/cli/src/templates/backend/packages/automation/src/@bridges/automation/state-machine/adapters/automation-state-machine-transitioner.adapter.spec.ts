@@ -66,7 +66,7 @@ const stateRow = (id: string, code: string, isInitial: boolean) => ({
 
 describe('AutomationStateMachineTransitionerAdapter', () => {
   const tx = { marker: 'CONSUMER_TX' };
-  const options = { auditing: null, transaction: tx };
+  const options = { transaction: tx };
 
   const findMachineService = { main: vi.fn() };
   const findStateService = { main: vi.fn() };

@@ -12,7 +12,8 @@ import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-dri
 import { iamRoleAccountTable } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.js';
 import { iamTenantAccountTable } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -20,7 +21,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
@@ -34,12 +35,42 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = iamAccountTable;
     this.queryKey = 'iamAccount';
     this.aggregateName = 'IamAccount';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private roleIdsPivotAudit() {
+    return {
+      aggregateName: 'IamRoleAccount',
+      columns: Object.keys(getColumns(iamRoleAccountTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private tenantIdsPivotAudit() {
+    return {
+      aggregateName: 'IamTenantAccount',
+      columns: Object.keys(getColumns(iamTenantAccountTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -51,9 +82,14 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(iamRoleAccountTable)
-          .values(aggregate.roleIds.map((roleId: string) => ({ roleId, accountId: model.id })));
+        const links = aggregate.roleIds.map((roleId: string) => ({ roleId, accountId: model.id }));
+        await connection.insert(iamRoleAccountTable).values(links);
+        await this.recordPivotLinks(
+          this.roleIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
+        );
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
       }
@@ -61,11 +97,17 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.tenantIds) && aggregate.tenantIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(iamTenantAccountTable)
-          .values(
-            aggregate.tenantIds.map((tenantId: string) => ({ tenantId, accountId: model.id })),
-          );
+        const links = aggregate.tenantIds.map((tenantId: string) => ({
+          tenantId,
+          accountId: model.id,
+        }));
+        await connection.insert(iamTenantAccountTable).values(links);
+        await this.recordPivotLinks(
+          this.tenantIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
+        );
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
       }
@@ -90,12 +132,20 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(iamRoleAccountTable)
-            .values(idsToAdd.map((roleId: string) => ({ roleId, accountId: model.id })));
+          const links = idsToAdd.map((roleId: string) => ({ roleId, accountId: model.id }));
+          await connection.insert(iamRoleAccountTable).values(links);
+          await this.recordPivotLinks(
+            this.roleIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
+          );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.roleId as string),
+          );
           await connection
             .delete(iamRoleAccountTable)
             .where(
@@ -104,6 +154,12 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
                 inArray(iamRoleAccountTable.roleId, idsToRemove),
               ),
             );
+          await this.recordPivotLinks(
+            this.roleIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
@@ -121,12 +177,20 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(iamTenantAccountTable)
-            .values(idsToAdd.map((tenantId: string) => ({ tenantId, accountId: model.id })));
+          const links = idsToAdd.map((tenantId: string) => ({ tenantId, accountId: model.id }));
+          await connection.insert(iamTenantAccountTable).values(links);
+          await this.recordPivotLinks(
+            this.tenantIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
+          );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.tenantId as string),
+          );
           await connection
             .delete(iamTenantAccountTable)
             .where(
@@ -135,6 +199,12 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
                 inArray(iamTenantAccountTable.tenantId, idsToRemove),
               ),
             );
+          await this.recordPivotLinks(
+            this.tenantIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);

@@ -5,13 +5,7 @@
 import { CommonCountryDto } from '@api/common/country/index.js';
 import { CommonDeleteCountryByIdHandler } from '@app/common/country/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  ContentLanguage,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -32,12 +26,10 @@ export class CommonDeleteCountryByIdController {
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @ContentLanguage() contentLanguage?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(id, constraint, {
       timezone,
       meta: { contentLanguage },
-      repositoryOptions: { auditing },
     });
   }
 }

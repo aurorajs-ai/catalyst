@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fiscalPositionTable } from '@app/fiscal/position/infrastructure/drizzle/fiscal-drizzle-position.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class FiscalDrizzlePositionRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fiscalPositionTable;
     this.queryKey = 'fiscalPosition';
     this.aggregateName = 'FiscalPosition';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { toolsMailboxTable } from '@app/tools/mailbox/infrastructure/drizzle/tools-drizzle-mailbox.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -31,12 +31,17 @@ export class ToolsDrizzleMailboxRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = toolsMailboxTable;
     this.queryKey = 'toolsMailbox';
     this.aggregateName = 'ToolsMailbox';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: ['inboundSecret', 'outboundSecret'],
+    };
   }
 
   /**

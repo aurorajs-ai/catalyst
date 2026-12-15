@@ -12,7 +12,7 @@ import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-dri
 import type { IamTwoFactorPatch } from '@app/iam/shared/index.js';
 import { iamUserTable } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -55,12 +55,23 @@ export class IamDrizzleUserRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = iamUserTable;
     this.queryKey = 'iamUser';
     this.aggregateName = 'IamUser';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [
+        'password',
+        'twoFactorAuthenticationSecret',
+        'twoFactorAuthenticationRecoveryCodes',
+        'twoFactorAuthenticationChallengeHash',
+        'rememberToken',
+      ],
+    };
   }
 
   /**

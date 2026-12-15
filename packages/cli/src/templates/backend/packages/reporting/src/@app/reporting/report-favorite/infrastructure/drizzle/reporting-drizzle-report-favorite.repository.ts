@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { reportingReportFavoriteTable } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class ReportingDrizzleReportFavoriteRepository extends DrizzleCatalystRep
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = reportingReportFavoriteTable;

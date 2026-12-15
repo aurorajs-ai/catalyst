@@ -82,7 +82,6 @@ function buildApp() {
 function buildHandlerMeta() {
   return {
     timezone: 'UTC',
-    repositoryOptions: { auditing: null },
   };
 }
 
@@ -271,13 +270,12 @@ describe('HubDeleteAppByIdHandler', () => {
     // Step-1 read runs pre-TX: caller meta forwarded untouched (no transaction).
     const [, , findMeta] = mockFindByIdService.main.mock.calls[0];
     expect(findMeta).toBe(meta);
-    expect(findMeta.repositoryOptions.transaction).toBeUndefined();
+    expect(findMeta.repositoryOptions?.transaction).toBeUndefined();
 
     // deleteByIdService receives txMeta: caller repositoryOptions spread + tx handle
     // added — its internal existence read and the destroy both join the TX.
     const [, , deleteMeta] = mockDeleteByIdService.main.mock.calls[0];
     expect(deleteMeta.repositoryOptions).toEqual({
-      auditing: null,
       transaction: mockTransaction,
     });
   });

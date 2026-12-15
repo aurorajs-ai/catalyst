@@ -5,7 +5,7 @@
 import { ReportingReport } from '@api/graphql.js';
 import { ReportingDeleteReportsHandler } from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class ReportingDeleteReportsResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<ReportingReport[]> {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

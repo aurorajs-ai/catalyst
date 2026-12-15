@@ -238,7 +238,7 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
       getRulesService.main.mockResolvedValue([
         row.rule('r1', 1, 1, { conditions: [row.condition(1, 'CODE', 'EQUALS', 'A-1')] }),
       ]);
-      const options = { transaction: consumerTransaction, auditing: null } as RepositoryOptions;
+      const options = { transaction: consumerTransaction } as RepositoryOptions;
 
       await adapter.evaluate('Thing', item, options, evalContext);
 
@@ -247,7 +247,6 @@ describe('AutomationRulesEngineEvaluatorAdapter', () => {
         consumerTransaction,
       );
       expect(seen[0].transaction).toBe(consumerTransaction);
-      expect(seen[0].auditing).toBeNull();
     });
 
     it('opens its own transaction otherwise and runs everything inside it', async () => {

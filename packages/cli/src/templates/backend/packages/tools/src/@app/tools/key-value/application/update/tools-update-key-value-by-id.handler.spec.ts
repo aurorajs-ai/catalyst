@@ -89,7 +89,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
 
     configService.serializeValueByType.mockReturnValue('encrypted-ciphertext');
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     const result = await handler.main(
       {
@@ -131,7 +131,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
 
     findByIdService.main.mockResolvedValueOnce(existingRecord).mockResolvedValueOnce(updatedRecord);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       {
@@ -162,7 +162,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
 
     configService.serializeValueByType.mockReturnValue('new-cipher');
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       {
@@ -184,7 +184,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
   // ─── SECRET masking and type-change rules (T-329) ─────────────────────────
 
   describe('SECRET value handling', () => {
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     it.each([undefined, null, ''])(
       'keeps the stored ciphertext when the value is %j and the type stays SECRET',
@@ -307,7 +307,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
         .mockResolvedValueOnce(existingRecord)
         .mockResolvedValueOnce(updatedRecord);
 
-      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+      const handlerMeta = { timezone: 'UTC' };
 
       await handler.main({ id: KV_ID, value: 'false' }, undefined, handlerMeta);
 
@@ -332,7 +332,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
         .mockResolvedValueOnce(existingRecord)
         .mockResolvedValueOnce(updatedRecord);
 
-      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+      const handlerMeta = { timezone: 'UTC' };
 
       await handler.main({ id: KV_ID, key: 'app.new.key' }, undefined, handlerMeta);
 

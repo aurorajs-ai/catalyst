@@ -5,13 +5,7 @@
 import { IamAccount } from '@api/graphql.js';
 import { IamDeleteAccountByIdHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,11 +19,9 @@ export class IamDeleteAccountByIdResolver {
     @CurrentAccount() currentAccount: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<IamAccount> {
     return await this.handler.main(id, currentAccount, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

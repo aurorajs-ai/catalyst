@@ -13,7 +13,7 @@ const THROTTLE_TTL_MS = Number(process.env.THROTTLE_IAM_PASSWORD_RESET_TTL_MS ??
 
 /**
  * Public endpoint (no @Auth): the single-use token IS the proof of identity. REST only. No
- * @Auditing, @Timezone or constraint parameter on purpose — the token and the password must have
+ * @Timezone or constraint parameter on purpose — the token and the password must have
  * no path into audit data.
  */
 @ApiTags('[iam] user')

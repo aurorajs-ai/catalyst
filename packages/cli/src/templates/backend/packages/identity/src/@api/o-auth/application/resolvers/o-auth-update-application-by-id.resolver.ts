@@ -5,7 +5,7 @@
 import { OAuthApplication, OAuthUpdateApplicationByIdInput } from '@api/graphql.js';
 import { OAuthUpdateApplicationByIdHandler } from '@app/o-auth/application/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class OAuthUpdateApplicationByIdResolver {
     @Args('payload') payload: OAuthUpdateApplicationByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<OAuthApplication> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
