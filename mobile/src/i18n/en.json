@@ -4,5 +4,13 @@
   "UnsavedChangesTitle": "Discard changes?",
   "UnsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
   "Stay": "Stay",
-  "Leave": "Leave"
+  "Leave": "Leave",
+  "auth": {
+    "SignInTitle": "Sign in",
+    "SignInDescription": "You will sign in on a secure page of your organization.",
+    "SignInAction": "Sign in",
+    "SignInRejected": "The sign-in could not be completed. Try again.",
+    "SignInUnavailable": "The server cannot be reached. Check your connection and try again.",
+    "SignOut": "Sign out"
+  }
 }

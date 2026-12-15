@@ -32,10 +32,10 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 ## 5. Authentication
 
 - [x] 5.1 Review the source of the secure storage plugin and record the result in design.md D6
-- [ ] 5.2 Write failing tests for the storage port (restart, reinstallation, no token in web storage), implement the adapters and verify they pass
-- [ ] 5.3 Write failing tests for sign-in (success, cancellation, wrong state, loopback rejected in production), implement the `AuthBrowser` adapters and verify they pass; cite `@rule BR-OAUTH-AUTHCODE-003`, `-004` and `-008` where the request is built
-- [ ] 5.4 Write failing tests for renewal (shared, rejected, no connection), implement it and verify they pass
-- [ ] 5.5 Write failing tests for sign-out, implement it citing `@rule BR-OAUTH-HUBSESSION-006`, and verify on a device that the next sign-in asks for credentials
+- [x] 5.2 Write failing tests for the storage port (restart, reinstallation, no token in web storage), implement the adapters and verify they pass
+- [x] 5.3 Write failing tests for sign-in (success, cancellation, wrong state, loopback rejected in production), implement the `AuthBrowser` adapters and verify they pass; cite `@rule BR-OAUTH-AUTHCODE-003`, `-004` and `-008` where the request is built
+- [x] 5.4 Write failing tests for renewal (shared, rejected, no connection), implement it and verify they pass
+- [x] 5.5 Write failing tests for sign-out, implement it citing `@rule BR-OAUTH-HUBSESSION-006`, and verify on a device that the next sign-in asks for credentials
 - [ ] 5.6 Document the configuration of an environment (OAuth application, CORS origins, association files) in `mobile/README.md`; verify it by configuring the dev environment
 
 ## 6. Theming

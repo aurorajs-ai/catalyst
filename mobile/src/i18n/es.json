@@ -4,5 +4,13 @@
   "UnsavedChangesTitle": "¿Descartar los cambios?",
   "UnsavedChangesMessage": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
   "Stay": "Quedarme",
-  "Leave": "Salir"
+  "Leave": "Salir",
+  "auth": {
+    "SignInTitle": "Iniciar sesión",
+    "SignInDescription": "Iniciarás sesión en una página segura de tu organización.",
+    "SignInAction": "Iniciar sesión",
+    "SignInRejected": "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+    "SignInUnavailable": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "SignOut": "Cerrar sesión"
+  }
 }

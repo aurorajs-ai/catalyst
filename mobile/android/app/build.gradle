@@ -15,6 +15,11 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
+        // .invalid is reserved (RFC 2606): an environment that sets no domain matches no address
+        manifestPlaceholders = [
+            authCallbackHost      : project.findProperty('authCallbackHost') ?: 'app.example.invalid',
+            authCallbackPathPrefix: project.findProperty('authCallbackPathPrefix') ?: '/mobile/auth/'
+        ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

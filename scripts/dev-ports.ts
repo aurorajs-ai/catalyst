@@ -106,6 +106,18 @@ export function computeDevPorts(worktreeRoot: string, mainRoot: string, base: De
   };
 }
 
+/**
+ * The browser origins the backend of a worktree must allow (`APP_CORS_ORIGIN`): the web
+ * application and, where the project has a `mobile/` workspace, its dev server. A device build
+ * that serves its own bundle sends `https://localhost` (Android) or `capacitor://localhost` (iOS)
+ * instead; those belong to the environment, see `mobile/README.md`.
+ */
+export function buildCorsOrigins(ports: DevPorts): string {
+  const origins = [`http://localhost:${ports.frontend}`];
+  if (ports.mobile !== undefined) origins.push(`http://localhost:${ports.mobile}`);
+  return origins.join(',');
+}
+
 export interface DevPane {
   name: string;
   color: string;

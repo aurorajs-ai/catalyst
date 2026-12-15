@@ -7,19 +7,24 @@ import { extractGraphqlErrorTranslations } from '@aurorajs.dev/core-front';
 export interface AuroraGraphqlLinksDeps {
   /** The terminating link: the HTTP transport. */
   httpLink: ApolloLink;
+  /** Adds the credential and repeats a request once after a renewal; see `createAuthenticationLink`. */
+  authenticationLink: ApolloLink;
   translate: (key: string, params?: Record<string, unknown>) => string;
   showMessage: (message: string) => void;
 }
 
 /**
- * Chain: [errorLink, timezoneLink, httpLink]. A link that must also run when an operation is
- * retried (authentication) goes between the error link and the transport, as in the web client.
+ * Chain: [errorLink, authenticationLink, timezoneLink, httpLink]. The authentication link sits
+ * between the error link and the transport so that a request it repeats runs again through the
+ * links after it, and so that the error link only sees the final outcome: a request that the
+ * renewal recovers shows no message.
  *
  * Neither error path retries, navigates or resets anything: the operation fails to its caller,
  * who keeps the entered data and decides whether to retry.
  */
 export const createAuroraGraphqlLinks = ({
   httpLink,
+  authenticationLink,
   translate,
   showMessage,
 }: AuroraGraphqlLinksDeps): ApolloLink => {
@@ -41,5 +46,5 @@ export const createAuroraGraphqlLinks = ({
     showMessage(translate(serverAnswered ? 'SomethingWentWrong' : 'NetworkError'));
   });
 
-  return ApolloLink.from([errorLink, timezoneLink, httpLink]);
+  return ApolloLink.from([errorLink, authenticationLink, timezoneLink, httpLink]);
 };

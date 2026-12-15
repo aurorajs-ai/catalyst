@@ -41,6 +41,7 @@ function createHarness(transport: (attempt: number) => ApolloLink.Result | Error
 
   const link = createAuroraGraphqlLinks({
     httpLink,
+    authenticationLink: new ApolloLink((operation, forward) => forward(operation)),
     translate: (key) => TRANSLATIONS[key] ?? key,
     showMessage: (message) => messages.push(message),
   });

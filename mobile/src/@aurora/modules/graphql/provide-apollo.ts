@@ -5,6 +5,8 @@ import { ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideApollo as provideApolloLibrary } from 'apollo-angular';
 import { environment } from 'environments/environment';
+import { AuthenticationService } from '../authentication/authentication.service';
+import { createAuthenticationLink } from './authentication-link';
 import { createAuroraGraphqlLinks } from './graphql-links';
 
 const TOAST_DURATION_MS = 4000;
@@ -13,9 +15,14 @@ export const provideApollo = (): (Provider | EnvironmentProviders)[] => [
   provideApolloLibrary((): ApolloClient.Options => {
     const transloco = inject(TranslocoService);
     const toasts = inject(ToastController);
+    const authentication = inject(AuthenticationService);
 
     const link = createAuroraGraphqlLinks({
       httpLink: new HttpLink({ uri: environment.api.graphql }),
+      authenticationLink: createAuthenticationLink({
+        accessToken: () => authentication.accessToken(),
+        renew: () => authentication.renew(),
+      }),
       translate: (key, params) => transloco.translate(key, params),
       showMessage: (message) => {
         void toasts
