@@ -8,7 +8,7 @@
 import { AutomationReorderRulesEngineDefinitionDto } from '@api/automation/rules-engine-definition/index.js';
 import { AutomationReorderRulesEngineDefinitionHandler } from '@app/automation/rules-engine-definition/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -27,11 +27,9 @@ export class AutomationReorderRulesEngineDefinitionController {
   async main(
     @Body() payload: AutomationReorderRulesEngineDefinitionDto,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

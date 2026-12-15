@@ -5,7 +5,7 @@
 import { FixtureCreateCustomFieldParentInput, FixtureCustomFieldParent } from '@api/graphql.js';
 import { FixtureCreateCustomFieldParentHandler } from '@app/fixture/custom-field-parent/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, ContentLanguage, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,12 +18,10 @@ export class FixtureCreateCustomFieldParentResolver {
     @Args('payload') payload: FixtureCreateCustomFieldParentInput,
     @Timezone() timezone?: string,
     @ContentLanguage() contentLanguage?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureCustomFieldParent> {
     return await this.handler.main(payload, {
       timezone,
       meta: { contentLanguage },
-      repositoryOptions: { auditing },
     });
   }
 }

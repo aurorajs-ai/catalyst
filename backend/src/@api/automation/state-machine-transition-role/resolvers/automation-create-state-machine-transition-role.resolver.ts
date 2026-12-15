@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { AutomationCreateStateMachineTransitionRoleHandler } from '@app/automation/state-machine-transition-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -20,11 +20,9 @@ export class AutomationCreateStateMachineTransitionRoleResolver {
   async main(
     @Args('payload') payload: AutomationCreateStateMachineTransitionRoleInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<AutomationStateMachineTransitionRole> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

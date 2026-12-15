@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalCreateBusinessPartnerLegalEntityHandler } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -22,11 +22,9 @@ export class BusinessPartnerPortalCreateBusinessPartnerLegalEntityResolver {
   async main(
     @Args('payload') payload: BusinessPartnerPortalCreateBusinessPartnerLegalEntityInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalBusinessPartnerLegalEntity> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

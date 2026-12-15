@@ -8,7 +8,7 @@ import {
 } from '@api/sap-integration/sap-event-log/index.js';
 import { SapIntegrationCreateSapEventLogHandler } from '@app/sap-integration/sap-event-log/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -24,14 +24,9 @@ export class SapIntegrationCreateSapEventLogController {
     description: 'The record has been successfully created.',
     type: SapIntegrationSapEventLogDto,
   })
-  async main(
-    @Body() payload: SapIntegrationCreateSapEventLogDto,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: SapIntegrationCreateSapEventLogDto, @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

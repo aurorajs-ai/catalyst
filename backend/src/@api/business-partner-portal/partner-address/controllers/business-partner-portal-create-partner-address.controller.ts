@@ -8,7 +8,7 @@ import {
 } from '@api/business-partner-portal/partner-address/index.js';
 import { BusinessPartnerPortalCreatePartnerAddressHandler } from '@app/business-partner-portal/partner-address/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -27,11 +27,9 @@ export class BusinessPartnerPortalCreatePartnerAddressController {
   async main(
     @Body() payload: BusinessPartnerPortalCreatePartnerAddressDto,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -8,7 +8,7 @@ import {
 } from '@api/fixture/relation-host-view/index.js';
 import { FixtureCreateRelationHostViewsHandler } from '@app/fixture/relation-host-view/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -25,14 +25,9 @@ export class FixtureCreateRelationHostViewsController {
     type: [FixtureRelationHostViewDto],
   })
   @ApiBody({ type: [FixtureCreateRelationHostViewDto] })
-  async main(
-    @Body() payload: FixtureCreateRelationHostViewDto[],
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: FixtureCreateRelationHostViewDto[], @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

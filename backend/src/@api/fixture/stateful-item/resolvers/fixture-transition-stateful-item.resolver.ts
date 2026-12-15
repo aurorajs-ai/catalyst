@@ -11,7 +11,7 @@ import { FixtureStatefulItem, FixtureTransitionStatefulItemInput } from '@api/gr
 import { FixtureTransitionStatefulItemHandler } from '@app/fixture/stateful-item/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -24,12 +24,10 @@ export class FixtureTransitionStatefulItemResolver {
     @Args('payload') payload: FixtureTransitionStatefulItemInput,
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureStatefulItem> {
     return await this.handler.main(payload, {
       currentAccount,
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

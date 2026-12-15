@@ -5,7 +5,7 @@
 import { FixtureRelationHostDialog } from '@api/graphql.js';
 import { FixtureDeleteRelationHostDialogByIdHandler } from '@app/fixture/relation-host-dialog/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class FixtureDeleteRelationHostDialogByIdResolver {
     @Args('id') id: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureRelationHostDialog> {
     return await this.handler.main(id, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

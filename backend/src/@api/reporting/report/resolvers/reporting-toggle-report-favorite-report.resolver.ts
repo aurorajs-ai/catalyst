@@ -15,13 +15,7 @@
 import { IamAccount, ReportingUpdateReportByIdInput } from '@api/graphql.js';
 import { ReportingToggleReportFavoriteReportHandler } from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -35,13 +29,11 @@ export class ReportingToggleReportFavoriteReportResolver {
     @Args('payload') payload: ReportingUpdateReportByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     // Map the GraphQL input's `id` (the report id) to the handler's domain `reportId`.
     // accountId is intentionally NOT forwarded — the handler resolves it from the JWT.
     return await this.handler.main({ reportId: payload.id }, constraint, {
       timezone,
-      repositoryOptions: { auditing },
       currentAccount,
     } as any);
   }

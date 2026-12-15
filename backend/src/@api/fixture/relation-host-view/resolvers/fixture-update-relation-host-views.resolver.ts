@@ -5,7 +5,7 @@
 import { FixtureRelationHostView, FixtureUpdateRelationHostViewsInput } from '@api/graphql.js';
 import { FixtureUpdateRelationHostViewsHandler } from '@app/fixture/relation-host-view/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,11 +19,9 @@ export class FixtureUpdateRelationHostViewsResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureRelationHostView[]> {
     return await this.handler.main(payload, queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -5,7 +5,7 @@
 import { FixtureCreateSmallCatalogItemInput, FixtureSmallCatalogItem } from '@api/graphql.js';
 import { FixtureCreateSmallCatalogItemHandler } from '@app/fixture/small-catalog-item/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class FixtureCreateSmallCatalogItemResolver {
   async main(
     @Args('payload') payload: FixtureCreateSmallCatalogItemInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureSmallCatalogItem> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

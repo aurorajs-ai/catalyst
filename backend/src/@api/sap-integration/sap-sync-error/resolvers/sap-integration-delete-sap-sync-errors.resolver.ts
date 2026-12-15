@@ -5,7 +5,7 @@
 import { SapIntegrationSapSyncError } from '@api/graphql.js';
 import { SapIntegrationDeleteSapSyncErrorsHandler } from '@app/sap-integration/sap-sync-error/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class SapIntegrationDeleteSapSyncErrorsResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<SapIntegrationSapSyncError[]> {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

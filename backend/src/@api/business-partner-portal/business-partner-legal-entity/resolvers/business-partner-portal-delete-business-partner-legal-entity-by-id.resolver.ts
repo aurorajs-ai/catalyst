@@ -5,7 +5,7 @@
 import { BusinessPartnerPortalBusinessPartnerLegalEntity } from '@api/graphql.js';
 import { BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdHandler } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -21,11 +21,9 @@ export class BusinessPartnerPortalDeleteBusinessPartnerLegalEntityByIdResolver {
     @Args('legalEntityId') legalEntityId: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalBusinessPartnerLegalEntity> {
     return await this.handler.main(businessPartnerId, legalEntityId, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
