@@ -1,10 +1,11 @@
 ---
 id: T-497
 title: Crear la base de aplicaciones móviles con Ionic
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-15T18:53:22Z'
+updated_date: '2026-12-15T19:12:01Z'
 labels:
   - tier:complex
   - lane:frontier
