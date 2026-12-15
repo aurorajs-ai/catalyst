@@ -30,6 +30,7 @@ import { FixtureFindStatefulItemByIdHandler } from './application/find/fixture-f
 import { FixtureFindStatefulItemHandler } from './application/find/fixture-find-stateful-item.handler.js';
 import { FixtureGetStatefulItemsHandler } from './application/get/fixture-get-stateful-items.handler.js';
 import { FixturePaginateStatefulItemsHandler } from './application/paginate/fixture-paginate-stateful-items.handler.js';
+import { FixtureResolveStatefulItemHandler } from './application/resolve/fixture-resolve-stateful-item.handler.js';
 import { FixtureTransitionStatefulItemHandler } from './application/transition/fixture-transition-stateful-item.handler.js';
 import { FixtureUpdateStatefulItemByIdHandler } from './application/update/fixture-update-stateful-item-by-id.handler.js';
 
@@ -52,6 +53,7 @@ export {
   FixtureFindStatefulItemHandler,
   FixtureGetStatefulItemsHandler,
   FixturePaginateStatefulItemsHandler,
+  FixtureResolveStatefulItemHandler,
   FixtureTransitionStatefulItemHandler,
   FixtureUpdateStatefulItemByIdHandler,
 };
@@ -65,6 +67,7 @@ export const FixtureStatefulItemHandlers = [
   FixtureUpdateStatefulItemByIdHandler,
   FixtureDeleteStatefulItemByIdHandler,
   FixtureTransitionStatefulItemHandler,
+  FixtureResolveStatefulItemHandler,
 ];
 
 export const FixtureStatefulItemServices = [

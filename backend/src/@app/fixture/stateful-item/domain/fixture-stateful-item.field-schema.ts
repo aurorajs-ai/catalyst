@@ -59,6 +59,22 @@ export const FixtureStatefulItemFieldSchema: FieldSchema[] = [
     target: () => AutomationStateMachineStateFieldSchema,
   },
   {
+    name: 'quantity',
+    type: 'int',
+    nullable: true,
+    description:
+      'Positive whole quantity entered when an operator resolves the item through the `resolve` operation. NULL until then. readOnly: no generic create or update can write it; only `resolve` writes it, in the same transaction that moves the item to READY. Carries no business meaning beyond proving that a mobile process can submit structured data.\n',
+    readOnly: true,
+  },
+  {
+    name: 'photo',
+    type: 'jsonb',
+    nullable: true,
+    description:
+      'Descriptor of the photo attached when an operator resolves the item through the `resolve` operation, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Always stored private. NULL until `resolve` runs. readOnly: no generic create or update can write it. url is persisted UNSIGNED and every read of the item replaces it with a short-lived signed URL, so no read returns the raw private reference.\n',
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

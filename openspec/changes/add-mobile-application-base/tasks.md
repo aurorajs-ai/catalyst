@@ -48,11 +48,11 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 7. Reference process: backend
 
-- [ ] 7.1 Add `quantity` and `photo` to `blueprint/fixture/stateful-item.module.yaml`, regenerate, reconcile `.origin` files and create the migration; verify the backend build and the schema drift check
-- [ ] 7.2 Write failing tests for `resolve`: success, invalid quantity, invalid file, unauthorized role, changed state, and photo deleted on failure
-- [ ] 7.3 Implement the handler, resolver and controller, citing `@rule BR-AUTOMATION-STATE-MACHINE-003`, `-004` and `-011`; verify that 7.2 passes
-- [ ] 7.4 Sign the photo URL in the reads of the item; verify with a test that no read returns an unsigned URL
-- [ ] 7.5 Add an e2e test of the complete operation in `backend/test/acceptance/fixture` and verify it passes
+- [x] 7.1 Add `quantity` and `photo` to `blueprint/fixture/stateful-item.module.yaml`, regenerate, reconcile `.origin` files and create the migration; verify the backend build and the schema drift check
+- [x] 7.2 Write failing tests for `resolve`: success, invalid quantity, invalid file, unauthorized role, changed state, and photo deleted on failure
+- [x] 7.3 Implement the handler, resolver and controller, citing `@rule BR-AUTOMATION-STATE-MACHINE-003`, `-004` and `-011`; verify that 7.2 passes
+- [x] 7.4 Sign the photo URL in the reads of the item; verify with a test that no read returns an unsigned URL
+- [x] 7.5 Add an e2e test of the complete operation in `backend/test/acceptance/fixture` and verify it passes
 
 ## 8. Reference process: mobile
 

@@ -50,6 +50,20 @@ export class FixtureStatefulItemDto {
   state?: WrapperType<AutomationStateMachineStateDto>;
 
   @ApiProperty({
+    type: Number,
+    description:
+      'Positive whole quantity entered when an operator resolves the item through the `resolve` operation. NULL until then. readOnly: no generic create or update can write it; only `resolve` writes it, in the same transaction that moves the item to READY. Carries no business meaning beyond proving that a mobile process can submit structured data.',
+  })
+  quantity?: number;
+
+  @ApiProperty({
+    type: Object,
+    description:
+      'Descriptor of the photo attached when an operator resolves the item through the `resolve` operation, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Always stored private. NULL until `resolve` runs. readOnly: no generic create or update can write it. url is persisted UNSIGNED and every read of the item replaces it with a short-lived signed URL, so no read returns the raw private reference.',
+  })
+  photo?: any;
+
+  @ApiProperty({
     type: String,
     description:
       'Timestamp when the item was created. Automatically set by the system. Part of the audit trail.',
