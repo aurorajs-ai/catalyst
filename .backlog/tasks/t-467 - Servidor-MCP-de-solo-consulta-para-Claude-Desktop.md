@@ -1,11 +1,11 @@
 ---
 id: T-467
 title: Servidor MCP de solo consulta para Claude Desktop
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-01T22:26:10Z'
-updated_date: '2026-12-15T09:04:29Z'
+updated_date: '2026-12-15T09:14:09Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -94,6 +94,8 @@ PR (2026-12-14): https://github.com/aurorajs-ai/catalyst/pull/853. Fusionado ori
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #853
+
+Archivado y promoción (2026-12-15, PR #860, https://github.com/aurorajs-ai/catalyst/pull/860): cambio archivado en `openspec/changes/archive/2026-12-14-add-read-only-mcp-server/`, 9 deltas sincronizados con `openspec/specs/` (+27, ~3; capacidades nuevas mcp-server, oauth-authorization-server-metadata, oauth-client-id-metadata-document). /business-rules:promote: derogada BR-OAUTH-AUTHCODE-006 (sucesora BR-OAUTH-AUTHCODE-008); nuevas BR-OAUTH-AUTHCODE-008, BR-OAUTH-ACCESSTOKEN-008 y BR-MCP-SERVER-001 (primer catálogo del BC mcp, `blueprint/mcp/business-rules/server.md`, agregado mcp/server). Citas vivas de 006 (dos @rule, processes.yaml, CONTEXT.md, hub-session.md) apuntan a 008. br:validate 0/0, test:hooks 223, test:contracts 136, test:packager 554. Pendiente: criterio #7 (catalyst-docs-from-spec).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -128,6 +130,14 @@ created: 2026-12-15T09:04:29Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-467 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-12-15T09:14:09Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
