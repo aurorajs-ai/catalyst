@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-contact.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class BusinessPartnerPortalDrizzleLegalEntityContactRepository extends Dr
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = businessPartnerPortalLegalEntityContactTable;
     this.queryKey = 'businessPartnerPortalLegalEntityContact';
     this.aggregateName = 'BusinessPartnerPortalLegalEntityContact';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

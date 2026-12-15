@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fixtureLargeCatalogItemTable } from '@app/fixture/large-catalog-item/infrastructure/drizzle/fixture-drizzle-large-catalog-item.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class FixtureDrizzleLargeCatalogItemRepository extends DrizzleCatalystRep
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureLargeCatalogItemTable;
     this.queryKey = 'fixtureLargeCatalogItem';
     this.aggregateName = 'FixtureLargeCatalogItem';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

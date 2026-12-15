@@ -13,7 +13,8 @@ import { fixtureRelationHostDialogMultipleSearchItemTable } from '@app/fixture/r
 import { fixtureRelationHostDialogMultipleSelectItemTable } from '@app/fixture/relation-host-dialog-multiple-select-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-select-item.schema.js';
 import { fixtureRelationHostDialogTable } from '@app/fixture/relation-host-dialog/infrastructure/drizzle/fixture-drizzle-relation-host-dialog.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -21,7 +22,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystRepository<
@@ -35,12 +36,54 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureRelationHostDialogTable;
     this.queryKey = 'fixtureRelationHostDialog';
     this.aggregateName = 'FixtureRelationHostDialog';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private multipleSelectItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostDialogMultipleSelectItem',
+      columns: Object.keys(getColumns(fixtureRelationHostDialogMultipleSelectItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private multipleSearchItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostDialogMultipleSearchItem',
+      columns: Object.keys(getColumns(fixtureRelationHostDialogMultipleSearchItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private asyncMultipleItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostDialogAsyncMultipleItem',
+      columns: Object.keys(getColumns(fixtureRelationHostDialogAsyncMultipleItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -55,11 +98,16 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostDialogMultipleSelectItemTable).values(
-          aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
-            multipleSelectItemId,
-            relationHostDialogId: model.id,
-          })),
+        const links = aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
+          multipleSelectItemId,
+          relationHostDialogId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostDialogMultipleSelectItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSelectItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);
@@ -72,11 +120,16 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostDialogMultipleSearchItemTable).values(
-          aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
-            multipleSearchItemId,
-            relationHostDialogId: model.id,
-          })),
+        const links = aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
+          multipleSearchItemId,
+          relationHostDialogId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostDialogMultipleSearchItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSearchItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);
@@ -89,11 +142,16 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostDialogAsyncMultipleItemTable).values(
-          aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
-            asyncMultipleItemId,
-            relationHostDialogId: model.id,
-          })),
+        const links = aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
+          asyncMultipleItemId,
+          relationHostDialogId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostDialogAsyncMultipleItemTable).values(links);
+        await this.recordPivotLinks(
+          this.asyncMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);
@@ -123,15 +181,23 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostDialogMultipleSelectItemTable).values(
-            idsToAdd.map((multipleSelectItemId: string) => ({
-              multipleSelectItemId,
-              relationHostDialogId: model.id,
-            })),
+          const links = idsToAdd.map((multipleSelectItemId: string) => ({
+            multipleSelectItemId,
+            relationHostDialogId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostDialogMultipleSelectItemTable).values(links);
+          await this.recordPivotLinks(
+            this.multipleSelectItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.multipleSelectItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostDialogMultipleSelectItemTable)
             .where(
@@ -143,6 +209,12 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.multipleSelectItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);
@@ -164,15 +236,23 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostDialogMultipleSearchItemTable).values(
-            idsToAdd.map((multipleSearchItemId: string) => ({
-              multipleSearchItemId,
-              relationHostDialogId: model.id,
-            })),
+          const links = idsToAdd.map((multipleSearchItemId: string) => ({
+            multipleSearchItemId,
+            relationHostDialogId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostDialogMultipleSearchItemTable).values(links);
+          await this.recordPivotLinks(
+            this.multipleSearchItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.multipleSearchItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostDialogMultipleSearchItemTable)
             .where(
@@ -184,6 +264,12 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.multipleSearchItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);
@@ -205,15 +291,23 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostDialogAsyncMultipleItemTable).values(
-            idsToAdd.map((asyncMultipleItemId: string) => ({
-              asyncMultipleItemId,
-              relationHostDialogId: model.id,
-            })),
+          const links = idsToAdd.map((asyncMultipleItemId: string) => ({
+            asyncMultipleItemId,
+            relationHostDialogId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostDialogAsyncMultipleItemTable).values(links);
+          await this.recordPivotLinks(
+            this.asyncMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.asyncMultipleItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostDialogAsyncMultipleItemTable)
             .where(
@@ -225,6 +319,12 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.asyncMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostDialogRepository:', error);

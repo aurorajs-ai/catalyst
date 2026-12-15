@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { automationStateMachineTransitionRoleTable } from '@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class AutomationDrizzleStateMachineTransitionRoleRepository extends Drizz
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = automationStateMachineTransitionRoleTable;
     this.queryKey = 'automationStateMachineTransitionRole';
     this.aggregateName = 'AutomationStateMachineTransitionRole';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

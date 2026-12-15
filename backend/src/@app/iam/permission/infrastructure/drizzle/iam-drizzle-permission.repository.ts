@@ -11,7 +11,8 @@ import {
 import { iamPermissionRoleTable } from '@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.schema.js';
 import { iamPermissionTable } from '@app/iam/permission/infrastructure/drizzle/iam-drizzle-permission.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -19,7 +20,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class IamDrizzlePermissionRepository extends DrizzleCatalystRepository<
@@ -33,12 +34,30 @@ export class IamDrizzlePermissionRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = iamPermissionTable;
     this.queryKey = 'iamPermission';
     this.aggregateName = 'IamPermission';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private roleIdsPivotAudit() {
+    return {
+      aggregateName: 'IamPermissionRole',
+      columns: Object.keys(getColumns(iamPermissionRoleTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -50,9 +69,17 @@ export class IamDrizzlePermissionRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(iamPermissionRoleTable)
-          .values(aggregate.roleIds.map((roleId: string) => ({ roleId, permissionId: model.id })));
+        const links = aggregate.roleIds.map((roleId: string) => ({
+          roleId,
+          permissionId: model.id,
+        }));
+        await connection.insert(iamPermissionRoleTable).values(links);
+        await this.recordPivotLinks(
+          this.roleIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
+        );
       } catch (error) {
         console.error('[Error] IamDrizzlePermissionRepository:', error);
       }
@@ -77,12 +104,20 @@ export class IamDrizzlePermissionRepository extends DrizzleCatalystRepository<
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(iamPermissionRoleTable)
-            .values(idsToAdd.map((roleId: string) => ({ roleId, permissionId: model.id })));
+          const links = idsToAdd.map((roleId: string) => ({ roleId, permissionId: model.id }));
+          await connection.insert(iamPermissionRoleTable).values(links);
+          await this.recordPivotLinks(
+            this.roleIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
+          );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.roleId as string),
+          );
           await connection
             .delete(iamPermissionRoleTable)
             .where(
@@ -91,6 +126,12 @@ export class IamDrizzlePermissionRepository extends DrizzleCatalystRepository<
                 inArray(iamPermissionRoleTable.roleId, idsToRemove),
               ),
             );
+          await this.recordPivotLinks(
+            this.roleIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] IamDrizzlePermissionRepository:', error);

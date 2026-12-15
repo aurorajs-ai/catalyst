@@ -11,7 +11,8 @@ import {
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.schema.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -19,7 +20,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends DrizzleCatalystRepository<
@@ -33,12 +34,30 @@ export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends Drizz
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = businessPartnerPortalBusinessPartnerTable;
     this.queryKey = 'businessPartnerPortalBusinessPartner';
     this.aggregateName = 'BusinessPartnerPortalBusinessPartner';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private legalEntityIdsPivotAudit() {
+    return {
+      aggregateName: 'BusinessPartnerPortalBusinessPartnerLegalEntity',
+      columns: Object.keys(getColumns(businessPartnerPortalBusinessPartnerLegalEntityTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -50,11 +69,16 @@ export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends Drizz
     if (Array.isArray(aggregate?.legalEntityIds) && aggregate.legalEntityIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(
-          aggregate.legalEntityIds.map((legalEntityId: string) => ({
-            legalEntityId,
-            businessPartnerId: model.id,
-          })),
+        const links = aggregate.legalEntityIds.map((legalEntityId: string) => ({
+          legalEntityId,
+          businessPartnerId: model.id,
+        }));
+        await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(links);
+        await this.recordPivotLinks(
+          this.legalEntityIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] BusinessPartnerPortalDrizzleBusinessPartnerRepository:', error);
@@ -84,15 +108,25 @@ export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends Drizz
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(
-            idsToAdd.map((legalEntityId: string) => ({
-              legalEntityId,
-              businessPartnerId: model.id,
-            })),
+          const links = idsToAdd.map((legalEntityId: string) => ({
+            legalEntityId,
+            businessPartnerId: model.id,
+          }));
+          await connection
+            .insert(businessPartnerPortalBusinessPartnerLegalEntityTable)
+            .values(links);
+          await this.recordPivotLinks(
+            this.legalEntityIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.legalEntityId as string),
+          );
           await connection
             .delete(businessPartnerPortalBusinessPartnerLegalEntityTable)
             .where(
@@ -107,6 +141,12 @@ export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends Drizz
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.legalEntityIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] BusinessPartnerPortalDrizzleBusinessPartnerRepository:', error);

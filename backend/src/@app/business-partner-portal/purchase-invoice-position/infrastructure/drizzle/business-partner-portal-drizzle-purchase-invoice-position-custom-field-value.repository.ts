@@ -8,7 +8,7 @@
  * `purchaseInvoicePositionId` column; the registration provider hands it to `tools` at boot.
  */
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
   DrizzleRepositoryBase,
@@ -31,12 +31,17 @@ export class BusinessPartnerPortalDrizzlePurchaseInvoicePositionCustomFieldValue
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = businessPartnerPortalPurchaseInvoicePositionCustomFieldValueTable;
     this.queryKey = 'businessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
     this.aggregateName = 'BusinessPartnerPortalPurchaseInvoicePositionCustomFieldValue';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: ['valueEncrypted'],
+    };
   }
 
   async findByItemId(

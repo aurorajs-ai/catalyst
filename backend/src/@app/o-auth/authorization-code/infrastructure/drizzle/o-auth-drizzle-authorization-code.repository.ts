@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -31,7 +30,6 @@ export class OAuthDrizzleAuthorizationCodeRepository extends DrizzleCatalystRepo
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = oAuthAuthorizationCodeTable;

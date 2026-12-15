@@ -11,7 +11,7 @@ import {
 import { reportingReportFavoriteTable } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.schema.js';
 import { reportingReportTable } from '@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -33,12 +33,17 @@ export class ReportingDrizzleReportRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = reportingReportTable;
     this.queryKey = 'reportingReport';
     this.aggregateName = 'ReportingReport';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
