@@ -73,7 +73,7 @@
       "path": "backend/src/@app/hub/app/index.ts"
     },
     {
-      "integrity": "sha1:6abcd14036287e230725eb99ff719196e0b689f5",
+      "integrity": "sha1:ef5bc76197751caf9681f4c11e0225e523d14847",
       "path": "backend/src/@app/hub/app/infrastructure/drizzle/hub-drizzle-app.repository.ts"
     },
     {
@@ -125,7 +125,7 @@
       "path": "backend/src/@app/hub/app-account/index.ts"
     },
     {
-      "integrity": "sha1:ea0299cba00b0342e41b5352b4918c7b0738fa9f",
+      "integrity": "sha1:b5841b59eec93ba6e0686dfc50f5034033f5dee1",
       "path": "backend/src/@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.repository.ts"
     },
     {
@@ -133,11 +133,11 @@
       "path": "backend/src/@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.schema.ts"
     },
     {
-      "integrity": "sha1:b331474b2510ea9934172bbabcee31241e366df9",
+      "integrity": "sha1:77fcd9312728515b2d7420ee970175af4db8c1e5",
       "path": "backend/src/@api/hub/app/controllers/hub-create-app.controller.ts"
     },
     {
-      "integrity": "sha1:3dfbe3d6047e4c2a694590d25b4165739fe99234",
+      "integrity": "sha1:5d65e49525b818478b84a008c851bf00a852b85a",
       "path": "backend/src/@api/hub/app/controllers/hub-delete-app-by-id.controller.ts"
     },
     {
@@ -157,7 +157,7 @@
       "path": "backend/src/@api/hub/app/controllers/hub-paginate-apps.controller.ts"
     },
     {
-      "integrity": "sha1:4fddc1ecf41bed7816e20e93301e9fe5eadbdb96",
+      "integrity": "sha1:ae79a57afca35eb7890615aaf87fd1abd5940ddc",
       "path": "backend/src/@api/hub/app/controllers/hub-update-app-by-id.controller.ts"
     },
     {
@@ -189,11 +189,11 @@
       "path": "backend/src/@api/hub/app/index.ts"
     },
     {
-      "integrity": "sha1:9d857e00950d7b3c9c3a773b458686070daf795f",
+      "integrity": "sha1:d7e08cc3fac38004e9f15eca1e67ec7a2a7f124e",
       "path": "backend/src/@api/hub/app/resolvers/hub-create-app.resolver.ts"
     },
     {
-      "integrity": "sha1:463cd0c8b57a76ed4f1193a0214c9de04923dd6f",
+      "integrity": "sha1:6113a3c233531067e09b847699b0914bd135f38e",
       "path": "backend/src/@api/hub/app/resolvers/hub-delete-app-by-id.resolver.ts"
     },
     {
@@ -213,7 +213,7 @@
       "path": "backend/src/@api/hub/app/resolvers/hub-paginate-apps.resolver.ts"
     },
     {
-      "integrity": "sha1:faeb96404ad505c97ecf43932d18f44beff244d1",
+      "integrity": "sha1:9cac1f45a73c2ac47481f5bf24f107d8064085ba",
       "path": "backend/src/@api/hub/app/resolvers/hub-update-app-by-id.resolver.ts"
     },
     {
@@ -241,11 +241,11 @@
       "path": "backend/src/@api/hub/app-account/index.ts"
     },
     {
-      "integrity": "sha1:543995efcac1c4d7d65a4a8f0e808fc43b61f845",
+      "integrity": "sha1:cb88fd4f0aef37e20bcd4931f7bf0bb877b25c90",
       "path": "backend/src/@api/hub/app/controllers/hub-toggle-favorite-app.controller.ts"
     },
     {
-      "integrity": "sha1:1aa54920a53137a65b0363ec0069c2d97e1bd5a4",
+      "integrity": "sha1:6a45a6b34b247fe2740e5974023f607fd36a750d",
       "path": "backend/src/@api/hub/app/resolvers/hub-toggle-favorite-app.resolver.ts"
     },
     {
@@ -253,11 +253,11 @@
       "path": "backend/src/@app/hub/app/application/toggle-favorite/hub-toggle-favorite-app.handler.ts"
     },
     {
-      "integrity": "sha1:6bf276027ad21968a907b50173e2b515ce1c878f",
+      "integrity": "sha1:b3c261d5ee03d38bd268691fd5c43e56d9f66734",
       "path": "backend/src/@api/hub/app/controllers/hub-save-my-launchpad-layout-app.controller.ts"
     },
     {
-      "integrity": "sha1:66bf91ed8a04ff7936e66842170437ae8497e320",
+      "integrity": "sha1:bc063245593113e121b513f658f702645ede9434",
       "path": "backend/src/@api/hub/app/resolvers/hub-save-my-launchpad-layout-app.resolver.ts"
     },
     {

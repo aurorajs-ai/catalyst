@@ -13,14 +13,6 @@
       "path": "backend/src/@app/business-partner-portal/extraction-field/application/create/business-partner-portal-create-extraction-fields.service.ts"
     },
     {
-      "integrity": "sha1:6985666a0030a9c937383eb450af5878c25403e6",
-      "path": "backend/src/@app/business-partner-portal/extraction-field/application/delete/business-partner-portal-delete-extraction-field-by-id.handler.ts"
-    },
-    {
-      "integrity": "sha1:aa22ab6960eb258f624e874b14b30bc96ac8cfc6",
-      "path": "backend/src/@app/business-partner-portal/extraction-field/application/delete/business-partner-portal-delete-extraction-field-by-id.service.ts"
-    },
-    {
       "integrity": "sha1:d4786ea25fd46cc779f9bb1c4478dcc1656b9fa7",
       "path": "backend/src/@app/business-partner-portal/extraction-field/application/delete/business-partner-portal-delete-extraction-fields.handler.ts"
     },
@@ -69,7 +61,7 @@
       "path": "backend/src/@app/business-partner-portal/extraction-field/application/update/business-partner-portal-update-extraction-field-by-id.service.ts"
     },
     {
-      "integrity": "sha1:1bb60cd4c1885d72f6e21fd4eee535e91d44de32",
+      "integrity": "sha1:4e05d7b11f7cbeb060c3e446f01a373ffa27ebfe",
       "path": "backend/src/@app/business-partner-portal/extraction-field/domain/business-partner-portal-extraction-field.field-schema.ts"
     },
     {
@@ -81,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/extraction-field/index.ts"
     },
     {
-      "integrity": "sha1:245a25b82a86b20dca2e920eefdf9f22f3183616",
+      "integrity": "sha1:3b8e3fdeb10c64f35c9dd2382f83b7cfafbdd32f",
       "path": "backend/src/@app/business-partner-portal/extraction-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-field.repository.ts"
     },
     {
@@ -113,16 +105,12 @@
       "path": "backend/src/@api/business-partner-portal/extraction-field/controllers/business-partner-portal-paginate-extraction-fields.controller.ts"
     },
     {
-      "integrity": "sha1:d0626facf6f6da8b50d56ddf98f4e35c21c04389",
+      "integrity": "sha1:c8660a310a694e23538e442a916f5a59a8e0ca33",
       "path": "backend/src/@api/business-partner-portal/extraction-field/controllers/business-partner-portal-update-extraction-field-by-id.controller.ts"
     },
     {
       "integrity": "sha1:7a00243881123bac12224c9393aa6fa3072fa44f",
       "path": "backend/src/@api/business-partner-portal/extraction-field/dto/business-partner-portal-extraction-field.dto.ts"
-    },
-    {
-      "integrity": "sha1:1b2b15ff9795fff3787b3166d044054409c9b0eb",
-      "path": "backend/src/@api/business-partner-portal/extraction-field/dto/business-partner-portal-create-extraction-field.dto.ts"
     },
     {
       "integrity": "sha1:ad066d4d9e888997b67eb646275bcc01dcf34117",
@@ -161,7 +149,7 @@
       "path": "backend/src/@api/business-partner-portal/extraction-field/resolvers/business-partner-portal-paginate-extraction-fields.resolver.ts"
     },
     {
-      "integrity": "sha1:6f264f44f7adbeba56108ceb39bec01bd212f2df",
+      "integrity": "sha1:193a4a1e224c70641ac3f6102d6979307a0a174f",
       "path": "backend/src/@api/business-partner-portal/extraction-field/resolvers/business-partner-portal-update-extraction-field-by-id.resolver.ts"
     }
   ],
