@@ -1,3 +1,5 @@
+import type { Appearance } from '../@aurora/modules/theme';
+
 export interface Environment {
   production: boolean;
   /** Absolute URLs: a native application has no origin of its own. */
@@ -11,6 +13,11 @@ export interface Environment {
     fallback: string;
     langs: string[];
   };
+  /**
+   * The look of the application. Both values are unions, so a name that does not exist fails the
+   * build and the compiler names it. Any palette works with any style.
+   */
+  appearance: Appearance;
   oAuth: {
     /** The `client_id` of the public OAuth application registered for this environment. */
     applicationCode: string;

@@ -40,11 +40,11 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 6. Theming
 
-- [ ] 6.1 Write failing tests for the conversion of a palette (light, dark, derived forms) and for drift, implement the script and verify they pass
-- [ ] 6.2 Add the style tokens, their mapping to Ionic components, and the `soft` and `sharp` styles; verify with a test that components hold no fixed shape values
-- [ ] 6.3 Package the fonts; verify a first start without connection
+- [x] 6.1 Write failing tests for the conversion of a palette (light, dark, derived forms) and for drift, implement the script and verify they pass
+- [x] 6.2 Add the style tokens, their mapping to Ionic components, and the `soft` and `sharp` styles; verify with a test that components hold no fixed shape values
+- [x] 6.3 Package the fonts; verify a first start without connection
 - [ ] 6.4 Check contrast and target size in every shipped combination, on both platforms; attach screenshots to the pull request
-- [ ] 6.5 Document how a project selects and adds a palette or a style; verify it by adding a temporary palette
+- [x] 6.5 Document how a project selects and adds a palette or a style; verify it by adding a temporary palette
 
 ## 7. Reference process: backend
 

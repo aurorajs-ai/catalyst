@@ -225,6 +225,7 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
+  delete pkg.scripts['theme:mobile'];
   delete pkg.scripts['test:dev-ports'];
 
   // `mobile/` is a workspace of this repository only (the packager drops it from the workspace file).

@@ -14,6 +14,10 @@ export const environment = defineEnvironment({
     fallback: 'es',
     langs: ['es', 'en'],
   },
+  appearance: {
+    palette: 'neutral',
+    style: 'soft',
+  },
   oAuth: {
     applicationCode: 'aurora-mobile',
     returnAddress: 'http://localhost:8299/auth/callback',

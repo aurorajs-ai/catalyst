@@ -169,6 +169,87 @@ Then run from Android Studio or Xcode, and allow `https://localhost` or `capacit
 `ios/App/CapApp-SPM/Package.swift` with paths inside the pnpm store (they contain package versions).
 Commit them with the dependency change that caused them.
 
+## Theme: palette and style
+
+A project chooses two independent things in `src/environments/environment.<name>.ts`:
+
+```ts
+appearance: { palette: 'sap', style: 'sharp' },
+```
+
+- **Palette**: colours and font. Generated from the palettes of the web application, so one brand
+  definition serves both. The ids are `PALETTE_IDS` in `src/themes/palettes.generated.ts`.
+- **Style**: shape (radius, control height, border, shadow). Hand-written. The ids are `STYLE_IDS`
+  in `src/themes/styles.ts`; `soft` is round with a shadow and `sharp` is square with a border.
+
+Both are typed as unions: a name that does not exist fails the build and the compiler names it. Any
+palette works with any style, because a palette file sets only colours and the font and a style file
+sets only the five `--au-*` tokens. `main.ts` writes them to `data-palette` and `data-style` on
+`<html>`.
+
+Dark mode follows the system setting (`prefers-color-scheme`). The web application toggles a `.dark`
+class from a selector in its header; the mobile application has no such selector, so the operating
+system decides and no setting needs to be stored.
+
+Ionic runs in `md` mode on both platforms, so a button has one shape everywhere, and
+`swipeBackEnabled` keeps the iOS back gesture.
+
+### Add a palette
+
+1. Add a `.theme-<id>` pair to `frontend/src/styles.css`: `:root .theme-<id>` for light and
+   `:root.dark .theme-<id>` for dark, in `oklch(L C H)`, with `--font-sans`. (`pnpm theme:adapt`
+   does this from a TweakCN export.) The web application needs the palette registered in its
+   environment files too; see its own documentation.
+2. Run `pnpm theme:mobile`. It rewrites `src/themes/palettes.generated.css` and
+   `palettes.generated.ts`: the Ionic variables of the palette (`primary`, `secondary`, `tertiary`,
+   `success`, `warning`, `danger`, `light`, `medium`, `dark`, each with `-rgb`, `-contrast`,
+   `-contrast-rgb`, `-shade`, `-tint`), the surface, text and border variables, the `step` ramp and
+   the font. Colours outside sRGB are brought in by reducing chroma (CSS Color 4 gamut mapping).
+   `-contrast` is black or white, whichever reads better. The `step-550` to `step-950` variables,
+   which Ionic uses for its secondary text, are moved toward the text colour as far as needed to
+   reach 4.5:1 on the page, card and dialog surfaces.
+3. Set `appearance.palette` to the new id.
+4. Run `pnpm test:theme`. It fails if the generated files are stale and if any text pair of the
+   palette is below 4.5:1.
+5. If the palette uses a font that is neither Inter nor a system stack, add the file under
+   `public/fonts/` with its licence, and an `@font-face` in `src/themes/fonts.css` that points at
+   `/fonts/...`. A font is never requested from the network (a test fails on a `https` font source).
+
+Never edit `palettes.generated.*`: the next `pnpm theme:mobile` overwrites it, and CI fails when the
+committed files differ from the output.
+
+### Add a style
+
+1. Add the id to `STYLE_IDS` in `src/themes/styles.ts`.
+2. Create `src/themes/styles/<id>.css` with `[data-style='<id>']` defining `--au-radius-control`,
+   `--au-radius-card`, `--au-control-height` (at least `44px`), `--au-border-width` and
+   `--au-shadow-card`.
+3. Import it in `src/styles.css`.
+4. Set `appearance.style`, and run `pnpm test:theme`.
+
+`src/themes/components.css` maps the tokens to each Ionic component once (buttons, inputs, selects,
+textareas, cards, alerts, modals, action sheets and list items). Components and pages must not write
+a radius, shadow, border width or minimum height of their own: use `var(--au-*)`. A test fails on a
+fixed value.
+
+### Rules for screens
+
+- Brand colours: `--ion-color-primary` and `--ion-color-danger` are fills (solid buttons, badges)
+  and stay identical to the web palette. Text painted with a brand colour reads
+  `--au-color-primary-text` and `--au-color-danger-text`: the brand colour moved toward the text
+  colour only as far as needed to reach 4.5:1 on the page, card, toolbar and dialog, and unchanged
+  where it already passes. `components.css` maps them once to every Ionic part that paints brand
+  text, so `fill="outline"` and `fill="clear"` buttons, alert buttons, focused labels, error text
+  and select options are safe to use. Your own text uses `var(--au-color-primary-text)`, never
+  `var(--ion-color-primary)`. Datetime calendar days mix text and fill under one Ionic variable and
+  are not mapped; check one before shipping it.
+- Interactive targets are at least 44 by 44 points; the style tokens guarantee it for the Ionic
+  controls.
+- Fonts: Inter (latin subset, weights 400 to 700, OFL 1.1) is a file of the package. The `sap` and
+  `sap-flat` palettes name the SAP `72` font, which the repository does not contain (the web
+  application asks Google Fonts for it and gets nothing), so they use the next family of their
+  stack.
+
 ## Session storage
 
 - Device: Keychain (iOS) and Keystore (Android) through `@aparajita/capacitor-secure-storage`.

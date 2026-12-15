@@ -55,6 +55,7 @@ const MONOREPO_ONLY_SCRIPTS = [
   'test:packager',
   'test:theme',
   'theme:adapt',
+  'theme:mobile',
 ];
 
 /** Copies the real root files into a temp publish dir and runs the packager's edits over them. */

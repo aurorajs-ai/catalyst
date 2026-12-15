@@ -2,3 +2,12 @@
 @import '@ionic/angular/css/normalize.css';
 @import '@ionic/angular/css/structure.css';
 @import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+
+/* Palette (generated from the web) and style (hand-written) are independent: the first sets the
+   colours and the font, the second the shape. The attributes are set from the environment. */
+@import './themes/fonts.css';
+@import './themes/palettes.generated.css';
+@import './themes/styles/soft.css';
+@import './themes/styles/sharp.css';
+@import './themes/components.css';
