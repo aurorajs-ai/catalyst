@@ -80,6 +80,7 @@ function createConnection(label: string, log: string[], readRows: unknown[], wri
 
 function createHarness({
   audited = true,
+  auditedPivots = false,
   readRows = [] as unknown[],
   writeRows = [] as unknown[],
   writerFails = false,
@@ -130,6 +131,7 @@ function createHarness({
       },
     });
     if (audited) (repo as any).auditing = auditing;
+    if (auditedPivots) (repo as any).hasAuditedPivots = true;
     return repo;
   };
 
@@ -518,6 +520,95 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
         ),
       ).rejects.toThrow(/outside a transaction/);
       expect(writer.write).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('non-audited parent of an audited pivot (hasAuditedPivots)', () => {
+    const linkInHook = (
+      parent: ParentOfAuditedPivot,
+      written: { records: AuditingRecord[]; transaction: unknown }[],
+    ) => {
+      const writer: RepositoryAuditing['writer'] = {
+        write: vi.fn(async (records, options) => {
+          written.push({ records, transaction: options.transaction });
+        }),
+      };
+      vi.spyOn(parent, 'updatedByIdAggregateHook').mockImplementation(
+        async (_aggregate, _model, options) => {
+          await parent.linkHook(
+            { aggregateName: 'IamPermissionRole', auditing: { writer, excludedFields: [], maskedFields: [] } },
+            AuditingSideEffectEvent.BULK_CREATED,
+            [{ roleId: ID_A, permissionId: 'p1' }],
+            options,
+          );
+        },
+      );
+    };
+
+    it('opens a transaction, runs the parent write on it and writes only the pivot records', async () => {
+      const { parent, db, tx, log, written } = createHarness({
+        audited: false,
+        auditedPivots: true,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'New' }],
+      });
+      linkInHook(parent, written);
+
+      await inContext(() => parent.updateById({ id: ID_A, name: 'New' }));
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(log).toEqual(['db:transaction', 'tx:select', 'tx:update']);
+      expect(written).toHaveLength(1);
+      expect(written[0].transaction).toBe(tx);
+      expect(written[0].records.map((r) => r.modelName)).toEqual(['IamPermissionRole']);
+    });
+
+    it('joins the caller transaction without a savepoint', async () => {
+      const { parent, db, tx, log, written } = createHarness({
+        audited: false,
+        auditedPivots: true,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'New' }],
+      });
+      linkInHook(parent, written);
+
+      await inContext(() =>
+        parent.updateById({ id: ID_A, name: 'New' }, { updateByIdOptions: { transaction: tx } }),
+      );
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(tx.transaction).not.toHaveBeenCalled();
+      expect(log).toEqual(['tx:select', 'tx:update']);
+      expect(written[0].transaction).toBe(tx);
+    });
+
+    it('reads the identity before opening the transaction', async () => {
+      const { parent, db, log } = createHarness({
+        audited: false,
+        auditedPivots: true,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'New' }],
+      });
+
+      await expect(parent.updateById({ id: ID_A, name: 'New' })).rejects.toThrow(
+        RequestContextNotOpenError,
+      );
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(log).toEqual([]);
+    });
+
+    it('a parent with neither audit declaration nor audited pivots opens no transaction', async () => {
+      const { parent, db, log } = createHarness({
+        audited: false,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'New' }],
+      });
+
+      await parent.updateById({ id: ID_A, name: 'New' });
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(log).toEqual(['db:select', 'db:update']);
     });
   });
 });

@@ -84,6 +84,13 @@ export abstract class DrizzleRepositoryBase {
    * `auditing.isActive: true`; its presence is what turns the audited write path on.
    */
   protected auditing?: RepositoryAuditing;
+  /**
+   * Generated declaration: at least one m2m pivot of this entity declares `auditing.isActive: true`.
+   * The write then runs on a transaction (the caller's or its own) so the parent's hook can record
+   * the pivot links on it, even when the entity itself is not audited; no record of the parent is
+   * written in that case.
+   */
+  protected hasAuditedPivots = false;
 
   // ────────────────────────────────────────────────────────────────
   // connection resolution — transaction threading (D6)
@@ -104,8 +111,8 @@ export abstract class DrizzleRepositoryBase {
   // ────────────────────────────────────────────────────────────────
 
   /**
-   * Runs a write method body. On a repository without `auditing` it is a plain call. On an audited
-   * one the body, the pre-read, the `*AggregateHook` (m2m link writes) and the audit records all
+   * Runs a write method body. On a repository with neither `auditing` nor audited pivots it is a
+   * plain call. Otherwise the body, the pre-read, the `*AggregateHook` (m2m link writes) and the audit records all
    * run on ONE transaction: the caller's when `options.transaction` is present (joined as is, never
    * a savepoint, so the caller cannot swallow an audit failure), otherwise one opened here. The
    * request context is read before any transaction opens, so an audited write outside a context
@@ -126,14 +133,15 @@ export abstract class DrizzleRepositoryBase {
     ) => Promise<T>,
   ): Promise<T> {
     const auditing = this.auditing;
-    if (!auditing) {
+    if (!auditing && !this.hasAuditedPivots) {
       return work(options, async () => undefined);
     }
 
     const identity = DrizzleAuditingAgent.readIdentity();
     const run = (effectiveOptions: LiteralObject | undefined): Promise<T> =>
-      work(effectiveOptions, (event, rows, previousRows) =>
-        DrizzleAuditingAgent.registerSideEffect({
+      work(effectiveOptions, async (event, rows, previousRows) => {
+        if (!auditing) return;
+        await DrizzleAuditingAgent.registerSideEffect({
           auditing,
           identity,
           transaction: effectiveOptions?.transaction,
@@ -142,8 +150,8 @@ export abstract class DrizzleRepositoryBase {
           modelName: this.aggregateName,
           rows,
           previousRows,
-        }),
-      );
+        });
+      });
 
     if (options?.transaction) {
       return run(options);
@@ -160,7 +168,7 @@ export abstract class DrizzleRepositoryBase {
     meta: M | undefined,
     writeOptions: LiteralObject | undefined,
   ): M | undefined {
-    if (!this.auditing) return meta;
+    if (!this.auditing && !this.hasAuditedPivots) return meta;
     return Object.assign({}, meta, {
       repositoryOptions: { ...meta?.repositoryOptions, transaction: writeOptions?.transaction },
     });
