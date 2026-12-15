@@ -65,7 +65,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
     await expect(
       handler.main({ reportId: 'report-uuid-1' } as any, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
       } as any),
     ).rejects.toThrow(UnauthorizedException);
 
@@ -83,7 +82,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
     await handler.main({ reportId: 'report-uuid-1' } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -112,7 +110,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
     await handler.main({ reportId: 'report-uuid-1' } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -135,7 +132,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
       undefined,
       {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: account,
       } as any,
     );
@@ -166,7 +162,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
     await handler.main({ reportId: 'r1' } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: accountB,
     } as any);
 
@@ -201,7 +196,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
     await handler.main({ reportId: 'r1' } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -235,7 +229,6 @@ describe('ReportingToggleReportFavoriteReportHandler', () => {
 
     await handler.main({ reportId: 'r1' } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 

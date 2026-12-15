@@ -21,9 +21,9 @@ import { AutomationDeleteRulesEngineRuleByIdService } from './automation-delete-
  */
 describe('AutomationDeleteRulesEngineRuleByIdHandler', () => {
   const RULE_ID = '11111111-1111-4111-8111-111111111111';
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const tx = { marker: 'FAKE_TX_HANDLE' };
-  const txHandlerMeta = { ...handlerMeta, repositoryOptions: { auditing: null, transaction: tx } };
+  const txHandlerMeta = { ...handlerMeta, repositoryOptions: { transaction: tx } };
 
   const deleteByIdService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };

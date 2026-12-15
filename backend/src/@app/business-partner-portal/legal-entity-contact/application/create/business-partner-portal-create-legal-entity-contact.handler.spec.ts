@@ -9,7 +9,7 @@ import { Test } from '@nestjs/testing';
 
 import { BusinessPartnerPortalCreateLegalEntityContactHandler } from './business-partner-portal-create-legal-entity-contact.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 
 const buildPayload = (overrides: Record<string, unknown> = {}) => ({
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',

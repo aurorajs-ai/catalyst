@@ -172,7 +172,6 @@ describe('IamDeleteAccountByIdHandler', () => {
       await expect(
         handler.main(ACCOUNT_ID, buildCaller(), undefined, {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
           meta: { managedBy: 'other-module' },
         }),
       ).rejects.toMatchObject({
@@ -188,7 +187,6 @@ describe('IamDeleteAccountByIdHandler', () => {
 
       await handler.main(ACCOUNT_ID, buildCaller(), undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         meta: { managedBy: 'business-partner-portal' },
       });
 

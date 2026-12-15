@@ -33,7 +33,6 @@ const FAKE_TX = Symbol('tx') as any;
 
 const txOptions = {
   transaction: FAKE_TX,
-  auditing: null,
 };
 
 // ─── Suite ────────────────────────────────────────────────────────────────────

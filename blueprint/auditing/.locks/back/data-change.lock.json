@@ -93,15 +93,15 @@
       "path": "backend/src/@api/auditing/data-change/controllers/auditing-paginate-data-changes.controller.ts"
     },
     {
-      "integrity": "sha1:03c9240d4fb3adf48d5d2db9ba4901e8c5d79f0a",
+      "integrity": "sha1:875dbdc1b22e35b64ac67f3f5b162e517b7df5c5",
       "path": "backend/src/@api/auditing/data-change/dto/auditing-data-change.dto.ts"
     },
     {
-      "integrity": "sha1:33e58421363782e1ec71b1bef5fdd23c76bb0a0b",
+      "integrity": "sha1:6e95294f00eabd02061b6a6c96efb7dd0f49470c",
       "path": "backend/src/@api/auditing/data-change/dto/auditing-update-data-change-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:2ea35ae20913c4751dcc04a53a2fb67666c3f34c",
+      "integrity": "sha1:c2fcc65c1595e50ae8f8d845f55d11ad4f6fe4e3",
       "path": "backend/src/@api/auditing/data-change/dto/auditing-update-data-changes.dto.ts"
     },
     {

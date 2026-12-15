@@ -71,7 +71,7 @@ describe('ToolsDeleteKeyValueByIdHandler — cache invalidation (T-207)', () => 
     const existingRecord = buildFakeKeyValue({ key: 'app.feature.enabled' });
     findByIdService.main.mockResolvedValue(existingRecord);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(KV_ID, undefined, handlerMeta);
 

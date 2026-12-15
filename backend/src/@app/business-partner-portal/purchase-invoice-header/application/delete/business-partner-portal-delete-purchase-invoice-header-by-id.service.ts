@@ -93,12 +93,9 @@ export class BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService {
       deleteOptions,
       handlerMeta,
     });
-    // The trace aggregate declares hasAuditing: false, so its delete keeps the transaction but not
-    // the caller's auditing (the repository would register one audit entry per deleted row).
-    const { auditing: _auditing, ...traceDeleteOptions } = deleteOptions ?? {};
     await this.traceRepository.delete({
       queryStatement: byInvoice,
-      deleteOptions: traceDeleteOptions,
+      deleteOptions,
       handlerMeta,
     });
     // #endregion

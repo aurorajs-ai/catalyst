@@ -98,7 +98,7 @@ import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/ser
 // other scenario in this file: bypass HTTP/JWT entirely, since @Auth lives on the
 // resolver/controller, never the handler — see file-header comment). Calling the resolver
 // itself, one layer above the handler, is what proves the TRANSPORT never sets
-// meta.managedBy: the resolver builds `{ timezone, repositoryOptions: { auditing } }` exactly
+// meta.managedBy: the resolver builds `{ timezone }` exactly
 // as the real GraphQL mutation does.
 import type { IamDeleteAccountByIdResolver } from '@api/iam/account/resolvers/iam-delete-account-by-id.resolver.js';
 import type { IamUpdateAccountByIdResolver } from '@api/iam/account/resolvers/iam-update-account-by-id.resolver.js';
@@ -223,7 +223,7 @@ const currentAccount = {
 } as unknown as IamAccount;
 
 /** Shared handlerMeta for calls that do not need `currentAccount`. */
-const baseHandlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const baseHandlerMeta = { timezone: 'UTC' };
 
 // ---------------------------------------------------------------------------
 // Suite
@@ -1355,7 +1355,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           iamAdminAccount,
           undefined,
           undefined,
-          undefined,
         )
         .catch((error: unknown) => error);
 
@@ -1374,7 +1373,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('the IAM delete-tenant mutation refuses the managed tenant with 409, unchanged', async () => {
       const rejection = await deleteTenantByIdResolver
-        .main(S9_TENANT_ID, undefined, undefined, undefined)
+        .main(S9_TENANT_ID, undefined, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1391,7 +1390,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
         .main(
           { id: contactResult.accountId as string, isActive: false },
           iamAdminAccount,
-          undefined,
           undefined,
           undefined,
         )
@@ -1411,7 +1409,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('the IAM delete-account mutation refuses the managed account with 409, unchanged', async () => {
       const rejection = await deleteAccountByIdResolver
-        .main(contactResult.accountId as string, iamAdminAccount, undefined, undefined, undefined)
+        .main(contactResult.accountId as string, iamAdminAccount, undefined, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1447,7 +1445,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           iamAdminAccount,
           AGGREGATION_BYPASS_CONSTRAINT,
           undefined,
-          undefined,
         )
         .catch((error: unknown) => error);
 
@@ -1465,7 +1462,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('BYPASS: delete-tenant with a constraint.aggregation must still 409 and leave the row unchanged', async () => {
       const rejection = await deleteTenantByIdResolver
-        .main(S9_TENANT_ID, AGGREGATION_BYPASS_CONSTRAINT, undefined, undefined)
+        .main(S9_TENANT_ID, AGGREGATION_BYPASS_CONSTRAINT, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1483,7 +1480,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           contactResult.accountId as string,
           iamAdminAccount,
           AGGREGATION_BYPASS_CONSTRAINT,
-          undefined,
           undefined,
         )
         .catch((error: unknown) => error);

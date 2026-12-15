@@ -71,7 +71,7 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
       for (const app of apps) {
         const code = app.code as string;
         const canonicalName = hubAppAccessPermissionName(code);
-        const repoOptions = { auditing: null };
+        const repoOptions = {};
 
         // ── Path 1: already reconciled → skip ─────────────────────────────────
         const existingId = await this.permissionWriter.findIdByName(canonicalName, repoOptions);

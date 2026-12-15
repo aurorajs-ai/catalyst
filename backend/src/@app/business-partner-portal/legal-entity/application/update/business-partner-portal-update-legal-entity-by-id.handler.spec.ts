@@ -13,14 +13,14 @@ import { Test } from '@nestjs/testing';
 
 import { BusinessPartnerPortalUpdateLegalEntityByIdHandler } from './business-partner-portal-update-legal-entity-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const MAILBOX_ID = '0b6a8f5e-3f3c-4c1e-9d7a-2b1c3d4e5f60';
 const TX = { marker: 'LEGAL_ENTITY_TX' };
 // The update service runs inside the transaction the handler opens, so it receives the handler
 // meta with that transaction handle merged into its repository options.
 const txMeta = expect.objectContaining({
-  repositoryOptions: expect.objectContaining({ auditing: null, transaction: TX }),
+  repositoryOptions: expect.objectContaining({ transaction: TX }),
 });
 
 // Mirrors what the SERVICE (not the @Format-decorated handler) returns: the raw persisted record.

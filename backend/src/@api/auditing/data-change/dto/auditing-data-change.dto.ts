@@ -24,7 +24,7 @@ export class AuditingDataChangeDto {
     enum: AuditingDataChangeEventEnum,
     description:
       'Kind of write recorded. CREATED and UPDATED come from a single-row write, BULK_CREATED, BULK_UPDATED and BULK_DELETED from a write over several rows (one record per row), UPSERTED from an upsert, DELETED from a delete. A link inserted or removed in an audited many-to-many pivot is recorded as BULK_CREATED or BULK_DELETED under the pivot aggregate name.',
-    example: AuditingDataChangeEvent.CREATED,
+    example: AuditingDataChangeEventEnum.CREATED,
   })
   event: AuditingDataChangeEventEnum;
 
@@ -67,7 +67,7 @@ export class AuditingDataChangeDto {
     enum: AuditingDataChangeActorKindEnum,
     description:
       'Kind of actor that made the change, read from the request context. ACCOUNT: an authenticated account. SYSTEM: a declared system actor (cron, seeder). ANONYMOUS: a request without authentication. NULL when the context carries no actor.',
-    example: AuditingDataChangeActorKind.ACCOUNT,
+    example: AuditingDataChangeActorKindEnum.ACCOUNT,
   })
   actorKind?: AuditingDataChangeActorKindEnum;
 

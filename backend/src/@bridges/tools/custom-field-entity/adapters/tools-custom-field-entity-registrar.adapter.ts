@@ -55,7 +55,7 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
     if (!existing) {
       await this.createHandler.main(
         { id: uuid(), entityType, label, isActive: true },
-        { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+        { timezone: process.env.TZ },
       );
       return;
     }
@@ -63,7 +63,6 @@ export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomField
     if (existing.label !== label) {
       await this.updateHandler.main({ id: existing.id, label }, undefined, {
         timezone: process.env.TZ,
-        repositoryOptions: { auditing: null },
       });
     }
 

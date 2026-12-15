@@ -1,4 +1,4 @@
-import type { AuditingRunner, DrizzleCriteria, DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import type { DrizzleCriteria, DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { ToolsDrizzleAssistantUsageRepository } from './tools-drizzle-assistant-usage.repository.js';
 
@@ -24,7 +24,6 @@ function buildRepository() {
   const repository = new ToolsDrizzleAssistantUsageRepository(
     db as unknown as DrizzleDatabaseLike,
     {} as DrizzleCriteria,
-    {} as AuditingRunner,
   );
 
   return { repository, statements };

@@ -18,7 +18,7 @@ describe('BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService', () => {
   const documentId = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
   const tx = { marker: 'TX' };
   const handlerMeta = {
-    repositoryOptions: { transaction: tx, auditing: { marker: 'AUD' } },
+    repositoryOptions: { transaction: tx },
   } as never;
   const descriptor = { supplierDocumentId: documentId, file: { filename: 'a.pdf' } };
 
@@ -153,14 +153,11 @@ describe('BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService', () => {
       queryStatement: byInvoice,
       ...expectedOptions,
     });
-    // The trace aggregate has no auditing (hasAuditing: false): its delete keeps the transaction
-    // but must not carry the caller's auditing, and must not mutate the shared options.
     expect(traceRepository.delete).toHaveBeenCalledWith({
       queryStatement: byInvoice,
       deleteOptions: { transaction: tx },
       handlerMeta,
     });
-    expect((handlerMeta as any).repositoryOptions.auditing).toEqual({ marker: 'AUD' });
   });
 
   it('skips the line-tax delete when the invoice has no lines', async () => {

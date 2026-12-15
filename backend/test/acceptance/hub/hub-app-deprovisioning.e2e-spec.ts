@@ -178,7 +178,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
           redirectUri: DP_REDIRECT_URI,
           isActive: true,
         },
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
       );
 
       // 2. Resolve the client ID from the pivot (seeded by provisioning)
@@ -222,7 +222,6 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
       await expect(
         deleteHandler.main(DP_APP_ID, undefined, {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
         }),
       ).resolves.toBeDefined();
     });
@@ -289,7 +288,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
             redirectUri: DP_REDIRECT_URI,
             isActive: true,
           },
-          { timezone: 'UTC', repositoryOptions: { auditing: null } },
+          { timezone: 'UTC' },
         );
       } finally {
         // Cleanup re-registered rows
@@ -359,7 +358,7 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
           redirectUri: DP_RB_REDIRECT_URI,
           isActive: true,
         },
-        { timezone: 'UTC', repositoryOptions: { auditing: null } },
+        { timezone: 'UTC' },
       );
 
       // Resolve the real client ID from pivot
@@ -426,7 +425,6 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         await expect(
           deleteHandler.main(DP_RB_APP_ID, undefined, {
             timezone: 'UTC',
-            repositoryOptions: { auditing: null },
           }),
         ).rejects.toThrow('[e2e-rb] Simulated mid-cascade failure at Step 7');
       } finally {

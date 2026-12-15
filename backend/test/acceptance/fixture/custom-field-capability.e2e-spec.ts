@@ -42,7 +42,7 @@ import { FixtureDrizzleCustomFieldChildCustomFieldValueRepository } from '@app/f
 import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   Crypt,
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
@@ -194,9 +194,9 @@ class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldP
   constructor(
     @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
     criteria: DrizzleCriteria,
-    auditingRunner: AuditingRunner,
+    auditingWriter: AuditingWriter,
   ) {
-    super(db, criteria, auditingRunner);
+    super(db, criteria, auditingWriter);
   }
 
   override async upsert(
@@ -218,9 +218,9 @@ class FailingChildCustomFieldValueRepository extends FixtureDrizzleCustomFieldCh
   constructor(
     @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
     criteria: DrizzleCriteria,
-    auditingRunner: AuditingRunner,
+    auditingWriter: AuditingWriter,
   ) {
-    super(db, criteria, auditingRunner);
+    super(db, criteria, auditingWriter);
   }
 
   override async upsert(

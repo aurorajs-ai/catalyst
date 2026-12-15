@@ -20,7 +20,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsCreateMailboxHandler } from './tools-create-mailbox.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const VALID_SECRET = '{"host":"imap.acme.example","port":993}';
 const MALFORMED_SECRET = '{"MALFORMED":"SUPER-SECRET-VALUE"}';

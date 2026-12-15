@@ -204,8 +204,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderRulesEvaluationService {
       );
 
       // After a succeeded DELETE the decision is still written: `itemId` is a soft reference, so the
-      // record of what the rules did outlives the invoice. The deletion itself is audited only when the
-      // caller passes auditing; the identification step does not, so it leaves no record of it.
+      // record of what the rules did outlives the invoice.
       return evaluated;
     })) as AutomationRulesEngineEvaluationResult;
 

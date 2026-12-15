@@ -20,7 +20,7 @@ const buildDb = (): FakeDb => {
 };
 
 const buildRepository = (db: FakeDb): OAuthDrizzleAccessTokenRepository =>
-  new OAuthDrizzleAccessTokenRepository(db as never, {} as never, {} as never);
+  new OAuthDrizzleAccessTokenRepository(db as never, {} as never);
 
 describe('OAuthDrizzleAccessTokenRepository', () => {
   describe('revokeByIds', () => {
