@@ -4,6 +4,7 @@ title: Crear la base de aplicaciones móviles con Ionic
 status: To Do
 assignee: []
 created_date: '2026-12-15T11:01:43Z'
+updated_date: '2026-12-15T13:20:32Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -26,7 +27,7 @@ ordinal: 370001
 Problema: Catalyst no tiene base para aplicaciones móviles. Cada solución con usuarios de campo (la primera, la migración de Orion, hoy en Flutter) tendría que empezar de cero login, navegación, tema y cámara.
 Evidencia: no hay ninguna mención a Ionic ni a Capacitor en el repositorio; la app de referencia es https://github.com/avvale/orion-app (12 pantallas, procesos guiados por perfil, fotos y sesión en almacenamiento seguro).
 Alcance: aplicación `mobile/` con Ionic 9, Angular 22 y Capacitor 9, organizada por perfil y proceso; login con navegador del sistema y PKCE; acceso por permisos; tema por proyecto con paleta y estilo separados; proceso de ejemplo sobre `fixture/stateful-item`.
-Fuera de alcance: CLI, packager y `catalyst new`, generación de pantallas, modo sin conexión, avisos push, GPS y escáner.
+Fuera de alcance: soporte móvil en el CLI y en `catalyst new` (el packager solo se ajusta para excluir `mobile/`), generación de pantallas, modo sin conexión, avisos push, GPS y escáner.
 Hecho cuando: el proceso de ejemplo se completa de principio a fin en Android e iOS con dos estilos distintos.
 
 Test command: pnpm --filter aurora-mobile test
@@ -38,7 +39,13 @@ Files to touch:
 - blueprint/fixture/
 - backend/src/@app/fixture/
 - backend/src/@api/fixture/
-- backend/src/@app/o-auth/
+- backend/test/acceptance/fixture/
+- backend/src/database/migrations/
+- scripts/packager/
+- scripts/theme/
+- scripts/check-peer-singleton.ts
+- packages/cli/src/templates/monorepo/
+- CLAUDE.md
 - package.json
 - pnpm-workspace.yaml
 - pnpm-lock.yaml
