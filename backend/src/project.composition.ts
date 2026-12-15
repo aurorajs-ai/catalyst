@@ -41,7 +41,8 @@ import {
 } from '@app/fixture/stateful-item/domain/index.js';
 import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations.js';
 import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain/index.js';
-import type { FieldSchema } from '@aurorajs.dev/core-back';
+import { AuditingWriter, type FieldSchema } from '@aurorajs.dev/core-back';
+import { auditingDataChangeWriterBridge } from '@bridges/providers/auditing-data-change-writer.bridge.js';
 import type { ModuleMetadata } from '@nestjs/common';
 import { defineRelationsPart } from 'drizzle-orm';
 
@@ -123,7 +124,7 @@ export const projectMcpModules: Array<
 
 /** Entries spread last into the matching array of `BridgesModule`. */
 export const projectBridges: Required<Pick<ModuleMetadata, 'imports' | 'providers' | 'exports'>> = {
-  imports: [],
-  providers: [],
-  exports: [],
+  imports: [AuditingModule],
+  providers: [auditingDataChangeWriterBridge],
+  exports: [AuditingWriter],
 };

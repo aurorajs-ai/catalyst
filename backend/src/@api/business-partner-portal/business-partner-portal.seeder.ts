@@ -1,4 +1,5 @@
 import { keyValues } from '@app/business-partner-portal/business-partner-portal.seed.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   TOOLS_KEY_VALUE_SEEDER,
   type IToolsKeyValueSeeder,
@@ -12,6 +13,7 @@ export class BusinessPartnerPortalSeeder implements OnApplicationBootstrap {
     private readonly keyValueSeeder: IToolsKeyValueSeeder,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     void this.keyValueSeeder.seedAll(keyValues, {
       conflictTarget: ['id'],

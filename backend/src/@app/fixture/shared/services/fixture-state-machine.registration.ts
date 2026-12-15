@@ -11,6 +11,7 @@
  * - No transition ships with roles: a manual transition is fail-closed until an administrator
  *   assigns a role through the pivot.
  */
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   type AutomationStateMachineDeclaration,
@@ -92,6 +93,7 @@ export class FixtureStateMachineRegistration implements OnApplicationBootstrap {
     private readonly registrar: IAutomationStateMachineRegistrar,
   ) {}
 
+  @WithSystemContext('fixture.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.registrar.register(declaration);
   }

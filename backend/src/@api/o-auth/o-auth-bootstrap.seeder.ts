@@ -29,7 +29,7 @@ import {
 } from '@app/o-auth/application/index.js';
 import { OAuthCreateClientHandler } from '@app/o-auth/client/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, type HandlerMeta, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 /**
@@ -64,6 +64,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     private readonly createApplicationClientService: OAuthCreateApplicationClientService,
   ) {}
 
+  @WithSystemContext('o-auth.bootstrap-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {
       this.logger.log(

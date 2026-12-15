@@ -6,7 +6,12 @@ import {
   FixtureCreateSmallCatalogItemsHandler,
   FixtureGetSmallCatalogItemsHandler,
 } from '@app/fixture/small-catalog-item/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  type HandlerMeta,
+  type QueryStatement,
+  WithSystemContext,
+} from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 export const FIXTURE_SMALL_CATALOG_ITEM_COUNT = 12;
@@ -55,6 +60,7 @@ export class FixtureCatalogSeeder implements OnApplicationBootstrap {
     private readonly createLargeHandler: FixtureCreateLargeCatalogItemsHandler,
   ) {}
 
+  @WithSystemContext('fixture.seeder')
   async onApplicationBootstrap(): Promise<void> {
     const probe = { limit: 1 } satisfies QueryStatement;
     const seedSmall = (await this.getSmallHandler.main(probe)).length === 0;
