@@ -47,6 +47,22 @@ Move a file to `packages/core-front` when `mobile` needs it and it has no UI, st
 
 `ion-router-outlet` with lazy standalone pages. Pages read `route.data` as a signal and refresh in `ionViewWillEnter`; they never read `snapshot.data` once. Identifiers travel in the route. One `canDeactivate` guard protects forms, and the hardware back button and the iOS gesture go through it or are disabled while the form has changes. Forms use Signal Forms, as in the web application.
 
+Measured with a two-page spike (task 1.3), zoneless, Signal Form bound with `[formField]`:
+
+| Behaviour | Browser | Android 15 emulator | iOS |
+| --- | --- | --- | --- |
+| Kept page refreshes in `ionViewWillEnter` (same instance, new data) | Pass | Pass | Pending Xcode |
+| Second record shows only its own data | Pass | Pass | Pending Xcode |
+| Back with changes asks, and cancel keeps the form | Pass | Pass (hardware back) | Pending Xcode |
+| Live reload | Pass | Pass (`cap run android --url http://localhost:<port> --forwardPorts <port>:<port>`) | Pending Xcode |
+
+Two router settings are required:
+
+- `canceledNavigationResolution: 'computed'`. With the default value, a back navigation cancelled by the guard replaces the history entry, and the next back leaves the application.
+- `IonicRouteStrategy` as `RouteReuseStrategy`.
+
+On Android, the first hardware back closes the keyboard when it is open. This is the platform behaviour.
+
 ### D4. Return address: loopback locally, associated `https` domain elsewhere
 
 | Environment | Return address |
@@ -70,7 +86,14 @@ Sign-out revokes the token, deletes the local session and opens `/o-auth/logout`
 
 ### D6. Session storage and renewal
 
-A `SessionStorage` port, asynchronous, hydrated before the first navigation. Device adapter: Keychain and Keystore through `capacitor-secure-storage-plugin` (MIT, declares Capacitor 9), accepted only after a source review. The browser adapter uses `sessionStorage` and is excluded from native builds. iOS keeps Keychain entries after removal, so a first-run mark in application preferences triggers a cleanup. One in-memory promise shares the renewal: a device has one instance of the application, so `navigator.locks` is not needed. A network error never ends the session.
+A `SessionStorage` port, asynchronous, hydrated before the first navigation. Device adapter: Keychain and Keystore through a plugin that passes the source review below. The browser adapter uses `sessionStorage` and is excluded from native builds. iOS keeps Keychain entries after removal, so a first-run mark in application preferences triggers a cleanup. One in-memory promise shares the renewal: a device has one instance of the application, so `navigator.locks` is not needed. A network error never ends the session.
+
+Source review (task 5.1):
+
+| Package | Result | Reason |
+| --- | --- | --- |
+| `capacitor-secure-storage-plugin` 0.15.0 | Rejected | On Android, if the Keystore fails to start, it stores values in `SharedPreferences` with Base64 only and gives no signal. A failed write still resolves with `true`. |
+| `@aparajita/capacitor-secure-storage` 8.0.1 | Source accepted, compatibility open | AES-GCM with a Keystore key, no unencrypted fallback, errors reject the call, and iOS accepts `ThisDeviceOnly` access. It declares Capacitor 8 as a regular dependency, so it must be proven on Capacitor 9 with one copy of `@capacitor/core`. |
 
 ### D7. Theme: palette and style
 

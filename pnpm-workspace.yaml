@@ -1,6 +1,7 @@
 packages:
   - "backend"
   - "frontend"
+  - "mobile"
   - "packages/core-back"
   - "packages/core-front"
   # --- packages/cli is deliberately NOT listed here (D8) -------------------------------------
