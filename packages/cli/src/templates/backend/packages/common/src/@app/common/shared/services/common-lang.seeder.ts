@@ -1,6 +1,7 @@
 import { CommonLangDirEnum, CoreLangDir } from '@api/graphql.js';
 import { CommonCreateLangHandler, CommonFindLangByIdHandler } from '@app/common/lang/index.js';
 import { coreLangs } from '@aurora/modules/lang/index.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import { Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 
 /**
@@ -36,6 +37,7 @@ export class CommonLangSeeder implements OnApplicationBootstrap {
     private readonly createLangHandler: CommonCreateLangHandler,
   ) {}
 
+  @WithSystemContext('common.seeder')
   async onApplicationBootstrap(): Promise<void> {
     for (const lang of coreLangs) {
       await this.seedOne(lang);

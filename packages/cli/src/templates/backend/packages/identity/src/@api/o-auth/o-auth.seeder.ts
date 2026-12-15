@@ -1,4 +1,5 @@
 import { keyValues } from '@app/o-auth/o-auth.seed.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   TOOLS_KEY_VALUE_SEEDER,
   type IToolsKeyValueSeeder,
@@ -12,6 +13,7 @@ export class OAuthSeeder implements OnApplicationBootstrap {
     private readonly keyValueSeeder: IToolsKeyValueSeeder,
   ) {}
 
+  @WithSystemContext('o-auth.seeder')
   async onApplicationBootstrap(): Promise<void> {
     // F2 (security review, gate 12.2): seeds the impersonation deny-list config key so it exists
     // from boot for operators to discover/override — never 'value', so an operator-set override

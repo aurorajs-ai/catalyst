@@ -5,7 +5,12 @@ import {
 } from '@app/fiscal/tax-group/index.js';
 import { FiscalCreateTaxPositionHandler } from '@app/fiscal/tax-position/index.js';
 import { FiscalCreateTaxHandler } from '@app/fiscal/tax/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  type HandlerMeta,
+  type QueryStatement,
+  WithSystemContext,
+} from '@aurorajs.dev/core-back';
 import {
   FISCAL_GEOGRAPHY_READER,
   type IFiscalGeographyReader,
@@ -66,6 +71,7 @@ export class FiscalCatalogSeeder implements OnApplicationBootstrap {
     private readonly geographyReader: IFiscalGeographyReader,
   ) {}
 
+  @WithSystemContext('fiscal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     const existingTaxGroups = await this.getTaxGroupsHandler.main({
       limit: 1,
