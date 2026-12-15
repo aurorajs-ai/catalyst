@@ -5,7 +5,8 @@ moduleNames: issues
 aggregateName: SupportIssue
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: bug_report
   outlineIcon: bug_report

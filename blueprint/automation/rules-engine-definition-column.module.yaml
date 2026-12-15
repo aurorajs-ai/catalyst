@@ -5,7 +5,8 @@ moduleNames: rules-engine-definition-columns
 aggregateName: AutomationRulesEngineDefinitionColumn
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideColumns3

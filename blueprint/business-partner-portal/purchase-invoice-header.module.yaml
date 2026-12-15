@@ -5,7 +5,8 @@ moduleNames: purchase-invoice-headers
 aggregateName: BusinessPartnerPortalPurchaseInvoiceHeader
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 hasCustomFields: true
 front:
   outlineIcon: lucideReceipt

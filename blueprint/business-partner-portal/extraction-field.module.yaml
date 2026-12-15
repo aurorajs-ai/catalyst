@@ -5,7 +5,8 @@ moduleNames: extraction-fields
 aggregateName: BusinessPartnerPortalExtractionField
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideBookText
   solidIcon: lucideBookText

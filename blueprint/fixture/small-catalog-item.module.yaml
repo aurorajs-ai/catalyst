@@ -5,7 +5,8 @@ moduleNames: small-catalog-items
 aggregateName: FixtureSmallCatalogItem
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideList
   solidIcon: lucideList

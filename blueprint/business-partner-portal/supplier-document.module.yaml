@@ -5,7 +5,8 @@ moduleNames: supplier-documents
 aggregateName: BusinessPartnerPortalSupplierDocument
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideCloudUpload
   solidIcon: lucideCloudUpload

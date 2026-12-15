@@ -5,7 +5,6 @@ moduleNames: shipments
 aggregateName: LacremShipment
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: |
   Audit log of each synchronization execution between SAP Datasphere and the Lacrem API.
   Each attempt (success or failure) produces one Shipment record, enabling full observability

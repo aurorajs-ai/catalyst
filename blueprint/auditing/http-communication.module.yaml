@@ -5,7 +5,6 @@ moduleNames: http-communications
 aggregateName: AuditingHttpCommunication
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineFontSetIcon: material-symbols-outlined
   outlineIcon: http

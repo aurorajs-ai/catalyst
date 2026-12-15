@@ -5,7 +5,8 @@ moduleNames: custom-field-parents
 aggregateName: FixtureCustomFieldParent
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 hasCustomFields: true
 i18nStrategy: table
 front:

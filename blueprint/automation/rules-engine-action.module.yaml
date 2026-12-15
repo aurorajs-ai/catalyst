@@ -5,7 +5,8 @@ moduleNames: rules-engine-actions
 aggregateName: AutomationRulesEngineAction
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideZap

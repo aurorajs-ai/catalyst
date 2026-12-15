@@ -5,7 +5,8 @@ moduleNames: messages
 aggregateName: MessageMessage
 hasOAuth: true
 hasTenant: true
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidFontSetIcon: material-symbols-outlined
   solidIcon: notification_multiple

@@ -5,7 +5,10 @@ moduleNames: key-values
 aggregateName: ToolsKeyValue
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
+  maskedFields:
+    - value
 front:
   gender: feminine
   outlineIcon: lucideBraces
