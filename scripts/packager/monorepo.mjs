@@ -227,6 +227,11 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['theme:adapt'];
   delete pkg.scripts['test:dev-ports'];
 
+  // `mobile/` is a workspace of this repository only (the packager drops it from the workspace file).
+  for (const name of Object.keys(pkg.scripts)) {
+    if (name.startsWith('mobile:')) delete pkg.scripts[name];
+  }
+
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
 }
@@ -249,7 +254,7 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
       const listEntry = line.match(/^[ \t]*-[ \t]*(.+?)[ \t]*$/);
       if (!listEntry) return true;
       const value = listEntry[1].replace(/^["']|["']$/g, '');
-      return !value.startsWith('packages/');
+      return !value.startsWith('packages/') && !/^mobile(\/|$)/.test(value);
     })
     .join('\n')
     .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '')
@@ -259,6 +264,42 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
 
   await fse.writeFile(workspacePath, edited, 'utf8');
   console.log('✓ Edited pnpm-workspace.yaml');
+}
+
+/**
+ * The `mobile-mcp` server drives an Android emulator for this repository's `mobile/` workspace,
+ * which a scaffolded app does not have.
+ */
+export async function editMcpConfig(publishDir = PUBLISH) {
+  const mcpPath = `${publishDir}/.mcp.json`;
+  const raw = await fse.readFile(mcpPath, 'utf8');
+  const config = JSON.parse(raw);
+
+  delete config.mcpServers['mobile-mcp'];
+
+  // Keep the source's trailing newline (or its absence): the mirror stays byte-equal to the root file.
+  const trailingNewline = raw.endsWith('\n') ? '\n' : '';
+  await fse.writeFile(mcpPath, `${JSON.stringify(config, null, 2)}${trailingNewline}`, 'utf8');
+  console.log('✓ Edited .mcp.json');
+}
+
+/**
+ * `.claude/**` and `CLAUDE.md` are copied whole, so the `catalyst-mobile` skill would ship with its
+ * registry row and its entry in the skills index of `CLAUDE.md`. The skill documents the `mobile/`
+ * workspace, which a scaffolded app does not have.
+ */
+export async function removeMobileHarness(publishDir = PUBLISH) {
+  await fse.remove(`${publishDir}/.claude/skills/catalyst-mobile`);
+
+  const registryPath = `${publishDir}/.claude/skills/REGISTRY.md`;
+  const registry = await fse.readFile(registryPath, 'utf8');
+  await fse.writeFile(registryPath, registry.replace(/^\| `catalyst-mobile`.*\n/m, ''), 'utf8');
+
+  const claudeMdPath = `${publishDir}/CLAUDE.md`;
+  const claudeMd = await fse.readFile(claudeMdPath, 'utf8');
+  await fse.writeFile(claudeMdPath, claudeMd.replace(/\|skills\/catalyst-mobile:\{[^}]*\}/, ''), 'utf8');
+
+  console.log('✓ Removed the catalyst-mobile skill');
 }
 
 // `.husky/**` is copied verbatim by `copyMonorepo()` and stays that way: every block in the emitted
@@ -284,6 +325,8 @@ if (invokedDirectly) {
   stripAssistantContractIgnore();
   await editPackageJson();
   await editPnpmWorkspace();
+  await editMcpConfig();
+  await removeMobileHarness();
   await copyToCLI(PUBLISH, CLI_DEST);
   cleanPublish(PUBLISH);
 

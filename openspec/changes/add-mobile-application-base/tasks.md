@@ -11,8 +11,8 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 2. Isolation from generated projects
 
-- [ ] 2.1 Write failing packager tests: the scaffold has no `mobile` workspace entry, script, MCP server or skill
-- [ ] 2.2 Extend `scripts/packager/monorepo.mjs`, regenerate the mirror and verify that 2.1 and the drift check pass
+- [x] 2.1 Write failing packager tests: the scaffold has no `mobile` workspace entry, script, MCP server or skill
+- [x] 2.2 Extend `scripts/packager/monorepo.mjs`, regenerate the mirror and verify that 2.1 and the drift check pass
 
 ## 3. Shared code in core-front
 
