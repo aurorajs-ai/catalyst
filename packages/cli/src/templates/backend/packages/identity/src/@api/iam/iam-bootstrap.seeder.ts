@@ -55,7 +55,7 @@ import {
 } from '@app/iam/shared/index.js';
 import { IamCreateUserHandler } from '@app/iam/user/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
-import { QueryStatement } from '@aurorajs.dev/core-back';
+import { QueryStatement, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 // ---------------------------------------------------------------------------
@@ -104,6 +104,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
     private readonly getRolesService: IamGetRolesService,
   ) {}
 
+  @WithSystemContext('iam.bootstrap-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {
       this.logger.log(

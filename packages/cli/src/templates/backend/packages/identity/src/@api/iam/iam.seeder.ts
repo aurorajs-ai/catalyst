@@ -1,4 +1,5 @@
 import { keyValues } from '@app/iam/iam.seed.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   TOOLS_KEY_VALUE_SEEDER,
   type IToolsKeyValueSeeder,
@@ -12,6 +13,7 @@ export class IamSeeder implements OnApplicationBootstrap {
     private readonly keyValueSeeder: IToolsKeyValueSeeder,
   ) {}
 
+  @WithSystemContext('iam.seeder')
   async onApplicationBootstrap(): Promise<void> {
     // Never 'value' in the update fields: the forced-policy key an operator has set must survive
     // every boot (same convention as OAuthSeeder).
