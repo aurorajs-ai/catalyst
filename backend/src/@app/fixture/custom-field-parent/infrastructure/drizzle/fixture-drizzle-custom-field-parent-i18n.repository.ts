@@ -5,7 +5,7 @@
 
 import { fixtureCustomFieldParentI18nTable } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-i18n.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -35,11 +35,16 @@ export class FixtureDrizzleCustomFieldParentI18nRepository extends DrizzleCataly
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureCustomFieldParentI18nTable;
     this.queryKey = 'fixtureCustomFieldParentI18n';
     this.aggregateName = 'FixtureCustomFieldParentI18n';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

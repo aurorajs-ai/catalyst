@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { automationRulesEngineFieldTable } from '@app/automation/rules-engine-field/infrastructure/drizzle/automation-drizzle-rules-engine-field.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class AutomationDrizzleRulesEngineFieldRepository extends DrizzleCatalyst
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = automationRulesEngineFieldTable;
     this.queryKey = 'automationRulesEngineField';
     this.aggregateName = 'AutomationRulesEngineField';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

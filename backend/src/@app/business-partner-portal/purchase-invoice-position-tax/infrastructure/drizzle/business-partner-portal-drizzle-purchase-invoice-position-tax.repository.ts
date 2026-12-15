@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { businessPartnerPortalPurchaseInvoicePositionTaxTable } from '@app/business-partner-portal/purchase-invoice-position-tax/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position-tax.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class BusinessPartnerPortalDrizzlePurchaseInvoicePositionTaxRepository ex
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = businessPartnerPortalPurchaseInvoicePositionTaxTable;
     this.queryKey = 'businessPartnerPortalPurchaseInvoicePositionTax';
     this.aggregateName = 'BusinessPartnerPortalPurchaseInvoicePositionTax';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

@@ -14,7 +14,8 @@ import { fixtureRelationHostViewMultipleSearchItemTable } from '@app/fixture/rel
 import { fixtureRelationHostViewMultipleSelectItemTable } from '@app/fixture/relation-host-view-multiple-select-item/infrastructure/drizzle/fixture-drizzle-relation-host-view-multiple-select-item.schema.js';
 import { fixtureRelationHostViewTable } from '@app/fixture/relation-host-view/infrastructure/drizzle/fixture-drizzle-relation-host-view.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -22,7 +23,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRepository<
@@ -36,12 +37,66 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureRelationHostViewTable;
     this.queryKey = 'fixtureRelationHostView';
     this.aggregateName = 'FixtureRelationHostView';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private multipleSelectItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostViewMultipleSelectItem',
+      columns: Object.keys(getColumns(fixtureRelationHostViewMultipleSelectItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private multipleSearchItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostViewMultipleSearchItem',
+      columns: Object.keys(getColumns(fixtureRelationHostViewMultipleSearchItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private asyncMultipleItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostViewAsyncMultipleItem',
+      columns: Object.keys(getColumns(fixtureRelationHostViewAsyncMultipleItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
+  }
+
+  private gridMultipleItemIdsPivotAudit() {
+    return {
+      aggregateName: 'FixtureRelationHostViewGridMultipleItem',
+      columns: Object.keys(getColumns(fixtureRelationHostViewGridMultipleItemTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -56,11 +111,16 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(
-          aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
-            multipleSelectItemId,
-            relationHostViewId: model.id,
-          })),
+        const links = aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
+          multipleSelectItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSelectItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -73,11 +133,16 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(
-          aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
-            multipleSearchItemId,
-            relationHostViewId: model.id,
-          })),
+        const links = aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
+          multipleSearchItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSearchItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -90,11 +155,16 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     ) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(
-          aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
-            asyncMultipleItemId,
-            relationHostViewId: model.id,
-          })),
+        const links = aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
+          asyncMultipleItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
+        await this.recordPivotLinks(
+          this.asyncMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -104,11 +174,16 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     if (Array.isArray(aggregate?.gridMultipleItemIds) && aggregate.gridMultipleItemIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(
-          aggregate.gridMultipleItemIds.map((gridMultipleItemId: string) => ({
-            gridMultipleItemId,
-            relationHostViewId: model.id,
-          })),
+        const links = aggregate.gridMultipleItemIds.map((gridMultipleItemId: string) => ({
+          gridMultipleItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
+        await this.recordPivotLinks(
+          this.gridMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
         );
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -138,15 +213,23 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(
-            idsToAdd.map((multipleSelectItemId: string) => ({
-              multipleSelectItemId,
-              relationHostViewId: model.id,
-            })),
+          const links = idsToAdd.map((multipleSelectItemId: string) => ({
+            multipleSelectItemId,
+            relationHostViewId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
+          await this.recordPivotLinks(
+            this.multipleSelectItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.multipleSelectItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostViewMultipleSelectItemTable)
             .where(
@@ -158,6 +241,12 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.multipleSelectItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -179,15 +268,23 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(
-            idsToAdd.map((multipleSearchItemId: string) => ({
-              multipleSearchItemId,
-              relationHostViewId: model.id,
-            })),
+          const links = idsToAdd.map((multipleSearchItemId: string) => ({
+            multipleSearchItemId,
+            relationHostViewId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
+          await this.recordPivotLinks(
+            this.multipleSearchItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.multipleSearchItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostViewMultipleSearchItemTable)
             .where(
@@ -199,6 +296,12 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.multipleSearchItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -220,15 +323,23 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(
-            idsToAdd.map((asyncMultipleItemId: string) => ({
-              asyncMultipleItemId,
-              relationHostViewId: model.id,
-            })),
+          const links = idsToAdd.map((asyncMultipleItemId: string) => ({
+            asyncMultipleItemId,
+            relationHostViewId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
+          await this.recordPivotLinks(
+            this.asyncMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.asyncMultipleItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostViewAsyncMultipleItemTable)
             .where(
@@ -240,6 +351,12 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.asyncMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
@@ -261,15 +378,23 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(
-            idsToAdd.map((gridMultipleItemId: string) => ({
-              gridMultipleItemId,
-              relationHostViewId: model.id,
-            })),
+          const links = idsToAdd.map((gridMultipleItemId: string) => ({
+            gridMultipleItemId,
+            relationHostViewId: model.id,
+          }));
+          await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
+          await this.recordPivotLinks(
+            this.gridMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
           );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.gridMultipleItemId as string),
+          );
           await connection
             .delete(fixtureRelationHostViewGridMultipleItemTable)
             .where(
@@ -281,6 +406,12 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
                 ),
               ),
             );
+          await this.recordPivotLinks(
+            this.gridMultipleItemIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);

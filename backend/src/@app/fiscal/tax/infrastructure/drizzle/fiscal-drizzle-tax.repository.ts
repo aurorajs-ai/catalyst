@@ -11,7 +11,8 @@ import {
 import { fiscalTaxPositionTable } from '@app/fiscal/tax-position/infrastructure/drizzle/fiscal-drizzle-tax-position.schema.js';
 import { fiscalTaxTable } from '@app/fiscal/tax/infrastructure/drizzle/fiscal-drizzle-tax.schema.js';
 import {
-  AuditingRunner,
+  AuditingSideEffectEvent,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -19,7 +20,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, getColumns, inArray } from 'drizzle-orm';
 
 @Injectable()
 export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
@@ -33,12 +34,30 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fiscalTaxTable;
     this.queryKey = 'fiscalTax';
     this.aggregateName = 'FiscalTax';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
+    this.hasAuditedPivots = true;
+  }
+
+  private positionIdsPivotAudit() {
+    return {
+      aggregateName: 'FiscalTaxPosition',
+      columns: Object.keys(getColumns(fiscalTaxPositionTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: [],
+      },
+    };
   }
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -50,11 +69,17 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.positionIds) && aggregate.positionIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(fiscalTaxPositionTable)
-          .values(
-            aggregate.positionIds.map((positionId: string) => ({ positionId, taxId: model.id })),
-          );
+        const links = aggregate.positionIds.map((positionId: string) => ({
+          positionId,
+          taxId: model.id,
+        }));
+        await connection.insert(fiscalTaxPositionTable).values(links);
+        await this.recordPivotLinks(
+          this.positionIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          createOptions,
+        );
       } catch (error) {
         console.error('[Error] FiscalDrizzleTaxRepository:', error);
         throw error;
@@ -80,12 +105,20 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
         const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
         if (idsToAdd.length > 0) {
-          await connection
-            .insert(fiscalTaxPositionTable)
-            .values(idsToAdd.map((positionId: string) => ({ positionId, taxId: model.id })));
+          const links = idsToAdd.map((positionId: string) => ({ positionId, taxId: model.id }));
+          await connection.insert(fiscalTaxPositionTable).values(links);
+          await this.recordPivotLinks(
+            this.positionIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_CREATED,
+            links,
+            updateByIdOptions,
+          );
         }
 
         if (idsToRemove.length > 0) {
+          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+            idsToRemove.includes(link.positionId as string),
+          );
           await connection
             .delete(fiscalTaxPositionTable)
             .where(
@@ -94,6 +127,12 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
                 inArray(fiscalTaxPositionTable.positionId, idsToRemove),
               ),
             );
+          await this.recordPivotLinks(
+            this.positionIdsPivotAudit(),
+            AuditingSideEffectEvent.BULK_DELETED,
+            linksToRemove,
+            updateByIdOptions,
+          );
         }
       } catch (error) {
         console.error('[Error] FiscalDrizzleTaxRepository:', error);
