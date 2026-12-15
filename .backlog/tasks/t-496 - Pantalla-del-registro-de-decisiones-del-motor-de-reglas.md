@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-14T18:31:05Z'
-updated_date: '2026-12-14T23:24:02Z'
+updated_date: '2026-12-15T07:58:54Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -94,6 +94,8 @@ Documentación técnica (AC #6): PR aurorajs-ai/docs#45.
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #858
+
+Verificado por el humano en el navegador: sin automation.rulesEngineDecision.access, la entrada «Decisiones» no aparece en el menú.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
