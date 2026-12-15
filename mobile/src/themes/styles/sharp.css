@@ -1,0 +1,8 @@
+/* Square and outlined: shape comes from the border, with no shadow. */
+[data-style='sharp'] {
+  --au-radius-control: 0px;
+  --au-radius-card: 0px;
+  --au-control-height: 44px;
+  --au-border-width: 2px;
+  --au-shadow-card: none;
+}

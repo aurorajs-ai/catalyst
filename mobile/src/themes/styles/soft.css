@@ -1,0 +1,8 @@
+/* Round and raised: shape comes from radius and shadow. */
+[data-style='soft'] {
+  --au-radius-control: 12px;
+  --au-radius-card: 20px;
+  --au-control-height: 48px;
+  --au-border-width: 1px;
+  --au-shadow-card: 0 4px 16px rgb(0 0 0 / 0.12);
+}

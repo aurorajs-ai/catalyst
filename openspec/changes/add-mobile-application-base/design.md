@@ -108,7 +108,7 @@ Source review (task 5.1):
 
 `environment.appearance = { palette, style }`, both typed as unions, so an unknown value fails the build.
 
-- **Palette**: generated from the web palettes. A script in `scripts/theme/` reads `frontend/src/styles.css` and writes the Ionic colour variables, including the `-rgb`, `-contrast`, `-shade` and `-tint` forms that OKLCH tokens do not give. A drift test compares the output (HR-ARTIFACTS-001). Fonts are packaged files.
+- **Palette**: generated from the web palettes. A script in `scripts/theme/` reads `frontend/src/styles.css` and writes the Ionic colour variables, including the `-rgb`, `-contrast`, `-shade` and `-tint` forms that OKLCH tokens do not give. A drift test compares the output (HR-ARTIFACTS-001). Fonts are packaged files. Fills keep the web colour. Text painted with a brand or muted colour uses a derived form, moved toward the text colour only as far as 4.5:1 needs, because several web palettes do not reach it. Dark mode follows the system setting.
 - **Style**: hand-written tokens (`--au-radius-control`, `--au-radius-card`, `--au-control-height`, `--au-border-width`, `--au-shadow-card`), mapped once to each Ionic component. Ionic has no global radius variable.
 
 Examples: `soft` (round, shadow) and `sharp` (square, border). Ionic runs in `md` mode on both platforms for an equal shape, with `swipeBackEnabled` for iOS. Tailwind 4 gives layout utilities only.

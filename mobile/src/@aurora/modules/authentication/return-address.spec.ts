@@ -3,6 +3,7 @@ import { defineEnvironment } from 'environments/environment.type';
 const base = {
   api: { graphql: 'https://api.example.test/graphql', rest: 'https://api.example.test/api' },
   lang: { fallback: 'es', langs: ['es'] },
+  appearance: { palette: 'neutral', style: 'soft' } as const,
 };
 
 describe('the return address of a deployed build', () => {

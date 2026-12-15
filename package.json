@@ -63,6 +63,7 @@
     "test:peer-singleton": "node --import tsx --test \"scripts/check-peer-singleton.test.ts\"",
     "test:esm-specifiers": "node --import tsx --test \"scripts/esm-specifiers/**/*.test.ts\"",
     "theme:adapt": "tsx scripts/theme/adapt-tweakcn.ts",
+    "theme:mobile": "tsx scripts/theme/mobile-palettes.ts",
     "release": "tsx scripts/bump-version.ts",
     "release:core-back": "tsx scripts/release-core-back.ts",
     "release:core-front": "tsx scripts/release-core-front.ts",
