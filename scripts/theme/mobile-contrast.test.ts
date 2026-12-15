@@ -6,6 +6,8 @@ import { contrastRatio, type Srgb } from './color.ts';
 import { PALETTES_CSS } from './mobile-palettes.ts';
 
 const MINIMUM = 4.5;
+// WCAG 1.4.11: the boundary of a control against what surrounds it
+const MINIMUM_BOUNDARY = 3;
 
 type Variables = Map<string, string>;
 
@@ -105,6 +107,19 @@ if (process.env['CONTRAST_TABLE']) {
     }
   }
 }
+
+describe('mobile control boundaries', () => {
+  for (const palette of palettes) {
+    for (const mode of ['light', 'dark'] as const) {
+      for (const [surface, name] of SURFACES) {
+        it(`${palette.id} ${mode}: the control border reaches ${MINIMUM_BOUNDARY}:1 on ${name}`, () => {
+          const ratio = contrastRatio(rgbOf(palette[mode], '--au-color-control-border'), rgbOf(palette[mode], surface));
+          assert.ok(ratio >= MINIMUM_BOUNDARY, `${ratio.toFixed(2)}:1 on ${surface}`);
+        });
+      }
+    }
+  }
+});
 
 describe('mobile palette contrast', () => {
   it('ships palettes in both modes', () => {

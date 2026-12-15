@@ -1,11 +1,12 @@
 import { EnvironmentProviders, inject, Provider } from '@angular/core';
-import { ApolloClient, InMemoryCache } from '@apollo/client/core';
-import { HttpLink } from '@apollo/client/link/http';
+import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client/core';
 import { ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideApollo as provideApolloLibrary } from 'apollo-angular';
 import { environment } from 'environments/environment';
 import { AuthenticationService } from '../authentication/authentication.service';
+// @ts-expect-error the package ships plain ESM without type declarations
+import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { createAuthenticationLink } from './authentication-link';
 import { createAuroraGraphqlLinks } from './graphql-links';
 
@@ -18,7 +19,8 @@ export const provideApollo = (): (Provider | EnvironmentProviders)[] => [
     const authentication = inject(AuthenticationService);
 
     const link = createAuroraGraphqlLinks({
-      httpLink: new HttpLink({ uri: environment.api.graphql }),
+      // Carries a file as multipart when the variables hold one, plain JSON otherwise
+      httpLink: new UploadHttpLink({ uri: environment.api.graphql }) as ApolloLink,
       authenticationLink: createAuthenticationLink({
         accessToken: () => authentication.accessToken(),
         renew: () => authentication.renew(),

@@ -56,9 +56,9 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 8. Reference process: mobile
 
-- [ ] 8.1 Write failing tests for process access (none, one, several, direct link), implement the descriptors, menu and guard, and verify they pass
-- [ ] 8.2 Write failing tests for the photo port (camera, gallery, permission denied, size reduction), implement the adapters and verify they pass
-- [ ] 8.3 Write failing tests for the list, detail, form and confirmation, including a server rejection; implement `operator/item-resolution` and verify they pass
+- [x] 8.1 Write failing tests for process access (none, one, several, direct link), implement the descriptors, menu and guard, and verify they pass
+- [x] 8.2 Write failing tests for the photo port (camera, gallery, permission denied, size reduction), implement the adapters and verify they pass
+- [x] 8.3 Write failing tests for the list, detail, form and confirmation, including a server rejection; implement `operator/item-resolution` and verify they pass
 - [ ] 8.4 Complete the process in the browser, on Android and on iOS with both styles; attach the evidence to the pull request
 
 ## 9. Harness

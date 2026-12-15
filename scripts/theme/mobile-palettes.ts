@@ -95,6 +95,8 @@ const STEPS = [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 7
 // steps from 550 up, so they must read on every surface, not just follow the linear ramp.
 const TEXT_STEPS_FROM = 550;
 const MINIMUM_CONTRAST = 4.5;
+// WCAG 1.4.11: the boundary of a control must stand out from its surroundings
+const MINIMUM_BOUNDARY_CONTRAST = 3;
 
 /** The smallest share of the way from the background to the text colour that reads on every surface. */
 const readableShare = (text: Srgb, surfaces: Srgb[]): number => {
@@ -110,8 +112,8 @@ const readableShare = (text: Srgb, surfaces: Srgb[]): number => {
  * The colour itself when it already reads on every surface; otherwise the nearest point on the way to
  * the text colour that does. The web value is never touched when it passes.
  */
-const readableOn = (color: Srgb, text: Srgb, surfaces: Srgb[]): Srgb => {
-  const reads = (candidate: Srgb): boolean => surfaces.every((surface) => contrastRatio(candidate, surface) >= MINIMUM_CONTRAST);
+const readableOn = (color: Srgb, text: Srgb, surfaces: Srgb[], minimum = MINIMUM_CONTRAST): Srgb => {
+  const reads = (candidate: Srgb): boolean => surfaces.every((surface) => contrastRatio(candidate, surface) >= minimum);
   if (reads(color)) return color;
   for (let share = 0.005; share < 1; share += 0.005) {
     const candidate = mixSrgb(color, text, share);
@@ -158,6 +160,13 @@ export const ionicVariables = (tokens: Tokens): [string, string][] => {
   for (const name of ['primary', 'danger']) {
     variables.push([`--au-color-${name}-text`, toHex(readableOn(srgbOf(tokens, IONIC_COLORS[name]!), text, surfaces))]);
   }
+
+  // The web border is a hairline for cards and dividers. The edge of an input or a select is what
+  // tells the user where to type, so it is the web border moved only as far as it needs.
+  variables.push([
+    '--au-color-control-border',
+    toHex(readableOn(srgbOf(tokens, 'border'), text, surfaces, MINIMUM_BOUNDARY_CONTRAST)),
+  ]);
 
   colorForms('background-color', background);
   colorForms('text-color', text);

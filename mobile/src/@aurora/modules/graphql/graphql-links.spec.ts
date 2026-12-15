@@ -125,4 +125,39 @@ describe('createAuroraGraphqlLinks', () => {
     expect(retry.data).toEqual({ sample: 'ok' });
     expect(messages).toEqual(['No connection']);
   });
+
+  it('shows no message for an operation whose caller explains the failure itself', async () => {
+    const { client, messages } = createHarness(() => ({
+      data: null,
+      errors: [
+        {
+          message: 'Bad Request',
+          extensions: { originalError: { statusCode: 400, message: 'Not allowed' } },
+        },
+      ],
+    }));
+
+    const result = await client.query({
+      query: QUERY,
+      fetchPolicy: 'no-cache',
+      errorPolicy: 'all',
+      context: { handledByCaller: true },
+    });
+
+    expect(messages).toEqual([]);
+    expect(result.error).toBeDefined();
+  });
+
+  it('shows no message for a lost connection either, when the caller handles it', async () => {
+    const { client, messages } = createHarness(() => new TypeError('Failed to fetch'));
+
+    const result = await client.query({
+      query: QUERY,
+      fetchPolicy: 'no-cache',
+      context: { handledByCaller: true },
+    });
+
+    expect(messages).toEqual([]);
+    expect(result.error).toBeDefined();
+  });
 });

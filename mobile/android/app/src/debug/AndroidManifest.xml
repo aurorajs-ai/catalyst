@@ -12,7 +12,11 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" android:host="localhost" android:pathPrefix="/auth/" />
+                <!-- Only the two return pages: the web sign-in page is also served by localhost, at
+                     /auth/sign-in, and the app must not take that page from the system browser. -->
+                <data android:scheme="http" android:host="localhost" />
+                <data android:path="/auth/callback" />
+                <data android:path="/auth/signed-out" />
             </intent-filter>
         </activity>
     </application>

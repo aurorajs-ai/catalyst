@@ -58,6 +58,7 @@
   --ion-color-dark-tint: #232323;
   --au-color-primary-text: #171717;
   --au-color-danger-text: #e7000b;
+  --au-color-control-border: #949494;
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: #0a0a0a;
@@ -156,6 +157,7 @@
     --ion-color-dark-tint: #fbfbfb;
     --au-color-primary-text: #e5e5e5;
     --au-color-danger-text: #ff6467;
+    --au-color-control-border: #646464;
     --ion-background-color: #0a0a0a;
     --ion-background-color-rgb: 10, 10, 10;
     --ion-text-color: #fafafa;
@@ -254,6 +256,7 @@
   --ion-color-dark-tint: #3c3c3c;
   --au-color-primary-text: #9f6c16;
   --au-color-danger-text: #d64040;
+  --au-color-control-border: #939496;
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: #262626;
@@ -352,6 +355,7 @@
     --ion-color-dark-tint: #e8e8e8;
     --au-color-primary-text: #f59e0b;
     --au-color-danger-text: #ee5a5a;
+    --au-color-control-border: #6f6f6f;
     --ion-background-color: #171717;
     --ion-background-color-rgb: 23, 23, 23;
     --ion-text-color: #e5e5e5;
@@ -450,6 +454,7 @@
   --ion-color-dark-tint: #474747;
   --au-color-primary-text: #3a74d4;
   --au-color-danger-text: #d44242;
+  --au-color-control-border: #939496;
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: #333333;
@@ -548,6 +553,7 @@
     --ion-color-dark-tint: #e8e8e8;
     --au-color-primary-text: #4a8bf4;
     --au-color-danger-text: #ee5a5a;
+    --au-color-control-border: #6f6f6f;
     --ion-background-color: #171717;
     --ion-background-color-rgb: 23, 23, 23;
     --ion-text-color: #e5e5e5;
@@ -646,6 +652,7 @@
   --ion-color-dark-tint: #474a4e;
   --au-color-primary-text: #0854a0;
   --au-color-danger-text: #bb0000;
+  --au-color-control-border: #8d8f91;
   --ion-background-color: #f7f7f7;
   --ion-background-color-rgb: 247, 247, 247;
   --ion-text-color: #32363a;
@@ -744,6 +751,7 @@
     --ion-color-dark-tint: #ffffff;
     --au-color-primary-text: #34a4ff;
     --au-color-danger-text: #ff5d5d;
+    --au-color-control-border: #697888;
     --ion-background-color: #1a242f;
     --ion-background-color-rgb: 26, 36, 47;
     --ion-text-color: #ffffff;
@@ -842,6 +850,7 @@
   --ion-color-dark-tint: #3a3a3a;
   --au-color-primary-text: #0854a0;
   --au-color-danger-text: #bb0000;
+  --au-color-control-border: #8d8d8d;
   --ion-background-color: #fafafa;
   --ion-background-color-rgb: 250, 250, 250;
   --ion-text-color: #242424;
@@ -940,6 +949,7 @@
     --ion-color-dark-tint: #f0f0f0;
     --au-color-primary-text: #34a4ff;
     --au-color-danger-text: #ff4545;
+    --au-color-control-border: #676767;
     --ion-background-color: #121212;
     --ion-background-color-rgb: 18, 18, 18;
     --ion-text-color: #eeeeee;
@@ -1038,6 +1048,7 @@
   --ion-color-dark-tint: #474a4e;
   --au-color-primary-text: #0854a0;
   --au-color-danger-text: #bb0000;
+  --au-color-control-border: #8d8f91;
   --ion-background-color: #f7f7f7;
   --ion-background-color-rgb: 247, 247, 247;
   --ion-text-color: #32363a;
@@ -1136,6 +1147,7 @@
     --ion-color-dark-tint: #ffffff;
     --au-color-primary-text: #34a4ff;
     --au-color-danger-text: #ff4545;
+    --au-color-control-border: #5e6e7f;
     --ion-background-color: #1a242f;
     --ion-background-color-rgb: 26, 36, 47;
     --ion-text-color: #ffffff;
@@ -1234,6 +1246,7 @@
   --ion-color-dark-tint: #343434;
   --au-color-primary-text: #48852b;
   --au-color-danger-text: #d0312d;
+  --au-color-control-border: #949494;
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: #1d1d1d;
@@ -1332,6 +1345,7 @@
     --ion-color-dark-tint: #ffffff;
     --au-color-primary-text: #80ba27;
     --au-color-danger-text: #c37f7f;
+    --au-color-control-border: #737373;
     --ion-background-color: #1d1d1d;
     --ion-background-color-rgb: 29, 29, 29;
     --ion-text-color: #ffffff;

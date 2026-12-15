@@ -12,5 +12,62 @@
     "SignInRejected": "The sign-in could not be completed. Try again.",
     "SignInUnavailable": "The server cannot be reached. Check your connection and try again.",
     "SignOut": "Sign out"
+  },
+  "Retry": "Try again",
+  "Loading": "Loading",
+  "Cancel": "Cancel",
+  "Confirm": "Confirm",
+  "processes": {
+    "MenuTitle": "Your processes",
+    "NoneTitle": "No processes available",
+    "NoneMessage": "Your account cannot use any process of this application. Ask your administrator for access, or sign out and use another account.",
+    "UnavailableTitle": "We could not check your access",
+    "UnavailableMessage": "The server did not answer, so the processes you can use are unknown. Check your connection and try again."
+  },
+  "fixture": {
+    "itemResolution": {
+      "Title": "Resolve items",
+      "DetailTitle": "Item",
+      "ListError": "The items could not be loaded. Check your connection and try again.",
+      "EmptyTitle": "Nothing to resolve",
+      "EmptyMessage": "There are no items in error. Pull down to check again.",
+      "RecordError": "The item could not be loaded. Check your connection and try again.",
+      "Missing": "This item does not exist any longer.",
+      "Code": "Code",
+      "Channel": "Channel",
+      "Resolve": "Resolve",
+      "NotInError": "This item is no longer in error: it was already resolved, so there is nothing left to do here.",
+      "Quantity": "Quantity",
+      "QuantityError": {
+        "required": "Enter the quantity.",
+        "integer": "Enter a whole number, with digits only.",
+        "min": "The quantity must be at least 1.",
+        "max": "The quantity is too large."
+      },
+      "Photo": "Photo",
+      "PhotoRequired": "Add a photo.",
+      "Submit": "Resolve item",
+      "ConfirmTitle": "Resolve this item?",
+      "ConfirmMessage": "Item {{code}} will be resolved with quantity {{quantity}} and the photo you added.",
+      "Rejected": "The server did not accept it:",
+      "Resolved": "Item resolved."
+    }
+  },
+  "photo": {
+    "Take": "Take photo",
+    "Choose": "Choose from gallery",
+    "Remove": "Remove photo",
+    "PreviewAlt": "The photo you selected",
+    "CameraDenied": "The camera is turned off for this application. To use it, open the Settings of your device, find this application and allow the camera. You can still choose a photo from the gallery.",
+    "GalleryDenied": "Access to your photos is turned off for this application. To use it, open the Settings of your device, find this application and allow access to photos. You can still take a photo with the camera.",
+    "NoCamera": "This device has no camera available. Choose a photo from the gallery.",
+    "Unreadable": "This photo could not be read. Choose another one.",
+    "Failed": "The photo could not be added. Try again."
+  },
+  "Back": "Back",
+  "automation": {
+    "error": {
+      "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition."
+    }
   }
 }
