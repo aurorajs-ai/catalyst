@@ -9,11 +9,8 @@
  * providers they need. `catalyst generate` registers your modules here.
  * Does NOT belong here: anything owned by a package (`catalyst add` registers it for you).
  */
-import { AuditingModule } from '@api/auditing/auditing.module.js';
 import { FixtureModule } from '@api/fixture/fixture.module.js';
 import { NorthwindModule } from '@api/northwind/northwind.module.js';
-import { auditingRelations, auditingSchema } from '@app/auditing/auditing.relations.js';
-import { AuditingDataChangeFieldSchema } from '@app/auditing/data-change/domain/index.js';
 import { automationSchema } from '@app/automation/automation.relations.js';
 import {
   FixtureCustomFieldChildCustomFieldValueFieldSchema,
@@ -41,8 +38,7 @@ import {
 } from '@app/fixture/stateful-item/domain/index.js';
 import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations.js';
 import { NorthwindShipmentFieldSchema } from '@app/northwind/shipment/domain/index.js';
-import { AuditingWriter, type FieldSchema } from '@aurorajs.dev/core-back';
-import { auditingDataChangeWriterBridge } from '@bridges/providers/auditing-data-change-writer.bridge.js';
+import type { FieldSchema } from '@aurorajs.dev/core-back';
 import type { ModuleMetadata } from '@nestjs/common';
 import { defineRelationsPart } from 'drizzle-orm';
 
@@ -50,14 +46,12 @@ import { defineRelationsPart } from 'drizzle-orm';
 export const projectModules: NonNullable<ModuleMetadata['imports']> = [
   FixtureModule,
   NorthwindModule,
-  AuditingModule,
 ];
 
 /** Drizzle tables of your bounded contexts, spread last into `auroraDrizzleSchema`. */
 export const projectDrizzleSchema = {
   ...fixtureSchema,
   ...northwindSchema,
-  ...auditingSchema,
 };
 
 /**
@@ -87,7 +81,6 @@ export const projectDrizzleRelations = {
       ...projectCrossBcRelations.fixtureStatefulItem.relations,
     },
   },
-  ...auditingRelations,
 };
 
 /** Field schemas by aggregate name, spread last into `auroraFieldSchemas`. */
@@ -111,7 +104,6 @@ export const projectFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureRelationHostDialogMultipleSearchItem:
     FixtureRelationHostDialogMultipleSearchItemFieldSchema,
   FixtureRelationHostDialogAsyncMultipleItem: FixtureRelationHostDialogAsyncMultipleItemFieldSchema,
-  AuditingDataChange: AuditingDataChangeFieldSchema,
 };
 
 /**
@@ -124,7 +116,7 @@ export const projectMcpModules: Array<
 
 /** Entries spread last into the matching array of `BridgesModule`. */
 export const projectBridges: Required<Pick<ModuleMetadata, 'imports' | 'providers' | 'exports'>> = {
-  imports: [AuditingModule],
-  providers: [auditingDataChangeWriterBridge],
-  exports: [AuditingWriter],
+  imports: [],
+  providers: [],
+  exports: [],
 };
