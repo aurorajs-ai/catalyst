@@ -5,7 +5,8 @@ moduleNames: report-categories
 aggregateName: ReportingReportCategory
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 description: |
   Catalog category for grouping reports. Each category carries a required display
   name (the grouping label shown in the catalog left panel) and a required hex color

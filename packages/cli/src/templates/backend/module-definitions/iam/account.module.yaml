@@ -5,7 +5,8 @@ moduleNames: accounts
 aggregateName: IamAccount
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 hasAssistant: true
 description: |
   Core authentication and authorization module managing user and service accounts. Accounts represent authenticated entities in the system with assigned roles and permissions. Supports multi-tenancy, OAuth 2.0 integration, and denormalized permission structures for fast authorization checks. Each account can be of type USER (person) or SERVICE (API integration) and must be associated with an OAuth client. Related modules: iam/user (personal info), iam/role (permissions), iam/tenant (organizations).
@@ -156,7 +157,8 @@ aggregateProperties:
         moduleNames: roles-accounts
         aggregateName: IamRoleAccount
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: roleId
             type: id
@@ -228,7 +230,8 @@ aggregateProperties:
         moduleNames: tenants-accounts
         aggregateName: IamTenantAccount
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: tenantId
             type: id

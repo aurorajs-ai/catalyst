@@ -5,7 +5,8 @@ moduleNames: attachments
 aggregateName: CommonAttachment
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: mat_solid:paper-clip
   outlineIcon: mat_outline:paper-clip

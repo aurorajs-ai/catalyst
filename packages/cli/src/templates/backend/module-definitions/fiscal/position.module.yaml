@@ -5,7 +5,8 @@ moduleNames: positions
 aggregateName: FiscalPosition
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideGlobe
   solidIcon: lucideGlobe

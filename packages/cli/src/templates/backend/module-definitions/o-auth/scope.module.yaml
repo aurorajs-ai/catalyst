@@ -5,7 +5,8 @@ moduleNames: scopes
 aggregateName: OAuthScope
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   gender: feminine

@@ -5,7 +5,8 @@ moduleNames: permissions
 aggregateName: IamPermission
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   embedSupport: true
@@ -70,7 +71,8 @@ aggregateProperties:
         moduleNames: permissions-roles
         aggregateName: IamPermissionRole
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: permissionId
             type: id

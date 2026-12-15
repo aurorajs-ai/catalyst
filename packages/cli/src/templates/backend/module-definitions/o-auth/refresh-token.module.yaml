@@ -5,7 +5,6 @@ moduleNames: refresh-tokens
 aggregateName: OAuthRefreshToken
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   detailMode: dialog
   displayField: id

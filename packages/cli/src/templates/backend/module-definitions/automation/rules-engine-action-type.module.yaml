@@ -5,7 +5,8 @@ moduleNames: rules-engine-action-types
 aggregateName: AutomationRulesEngineActionType
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideZap
   solidIcon: lucideZap

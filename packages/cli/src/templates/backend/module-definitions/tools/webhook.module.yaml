@@ -5,7 +5,10 @@ moduleNames: webhooks
 aggregateName: ToolsWebhook
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
+  maskedFields:
+    - secret
 front:
   outlineFontSetIcon: material-symbols-outlined
   outlineIcon: webhook

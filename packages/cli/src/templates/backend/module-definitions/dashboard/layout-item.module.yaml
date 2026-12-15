@@ -5,7 +5,8 @@ moduleNames: layout-items
 aggregateName: DashboardLayoutItem
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideLayoutDashboard
   solidIcon: lucideLayoutDashboard

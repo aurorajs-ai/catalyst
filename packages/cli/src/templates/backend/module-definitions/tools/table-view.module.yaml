@@ -5,7 +5,6 @@ moduleNames: table-views
 aggregateName: ToolsTableView
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: "{name}"
   hideFromNavigation: true
