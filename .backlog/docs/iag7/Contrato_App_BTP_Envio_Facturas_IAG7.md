@@ -131,7 +131,7 @@ Cabecera (`InvoiceDTO`):
 | `taxType`, `rate`, `taxAmount`, `validateAmount` | no se envían: BTP los ignora |
 | comisiones y descuentos de cabecera (`commission*`, `discount*`, `vat*`, `taxCode*`) | sin origen; no se envían |
 
-En el portal, `reference` va sin espacios iniciales ni finales; `invoiceDate` se arma por concatenación (`<fecha>T00:00:00.000Z`); un texto sin valor viaja como cadena vacía; `taxType`, `rate`, `taxAmount`, `validateAmount`, `clientId`, `clientDocument`, `glAccount`, `beginDate` y `endDate` no se construyen nunca.
+En el portal, `reference` va sin espacios iniciales ni finales; `invoiceDate` se arma por concatenación (`<fecha>T00:00:00.000Z`); un texto sin valor viaja como cadena vacía; `taxType`, `rate`, `taxAmount`, `validateAmount`, `clientId`, `clientDocument` y `glAccount` no se construyen nunca.
 
 Línea (`InvoicePositionDTO`):
 
@@ -142,11 +142,14 @@ Línea (`InvoicePositionDTO`):
 | `totalAmount` | valor absoluto de (neto + aportación firmada de cada impuesto: impuesto ordinario con el signo de la línea, retención con el contrario), redondeado a céntimos |
 | `description`, `text` | `purchase-invoice-position.description` |
 | `assignment` | campo personalizado de línea «localizador» del perfil de IAG7 (T-275, T-276); se lee la clave `locator` del valor personalizado de la línea, y va vacío si no hay valor o no es texto; qué proveedor lo extrae es dato de perfil |
-| `pax` | construido: viaja siempre como cadena vacía (nombre del pasajero) |
+| `pax` | campo personalizado de línea «Nombre del huésped» (clave `guestName`, TEXT); va vacío si no hay valor o no es texto |
+| `beginDate` | campo personalizado de línea «Fecha de entrada» (clave `checkInDate`, DATE), como `<fecha>T00:00:00.000Z`; sin valor, el campo no se envía |
+| `endDate` | campo personalizado de línea «Fecha de salida» (clave `checkOutDate`, DATE), con el mismo formato; sin valor, el campo no se envía |
+| `discountPercent`, `discountAmount` | `purchase-invoice-position.discountPercent` y `discountAmount`, en valor absoluto; son informativos: `netAmount` ya lleva el descuento restado |
 | `debitCreditIndicator` | `H` si el neto de la línea es negativo, `S` en otro caso (una línea a cero es `S`); importes en valor absoluto |
 | `invoicePositionTaxDTO[]` | `purchase-invoice-position-tax`: `percentage`, `amount`; `netAmount` = `positionTotal` de la línea |
 | `glAccount` | no se envía: BTP la determina por su cuenta |
-| `beginDate`, `endDate`, `comimissionFee`, `comimissionTaxes` | sin origen; no se envían |
+| `comimissionFee`, `comimissionTaxes` | sin origen; no se envían |
 
 El código de agencia no viaja a BTP (no existe en el DTO). Solo sirve en el portal, para reenviar la factura por email.
 
@@ -234,5 +237,9 @@ Respuesta:
 ## Pendiente con el desarrollador de BTP
 
 - Los campos para enviar una retención de IRPF, si IAG7 recibe facturas con retención. Mientras tanto el portal envía la retención como entrada negativa (sonda 05).
+- La longitud máxima de `pax`. El contrato OpenAPI no la indica y el portal no recorta el nombre del huésped.
+- Si SAP admite `beginDate` y `endDate` iguales. El portal copia las fechas que imprime la factura, que pueden coincidir.
+
+El envío del huésped y de las fechas de estancia está en `main` de `iag7-business-partner-portal` desde el 2026-12-15 (PR #36). La sonda 01 ya incluía `pax`, `beginDate` y `endDate` y BTP la aceptó, pero el envío desde el portal con estos datos no se ha probado todavía contra QAS.
 
 Las siete facturas de prueba se pueden borrar en BTP.
