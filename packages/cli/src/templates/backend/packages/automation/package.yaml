@@ -65,6 +65,7 @@ backend:
     - src/@bridges/providers/automation-state-machine-transitioner.bridge.ts
     - src/i18n/en/automation.json
     - src/i18n/es/automation.json
+    - src/database/migrations/0007_delete_automation_rules_engine_decision_write_permissions.sql
 frontend:
   routes: [automation]
   navigation: { navMain: [automation] }
