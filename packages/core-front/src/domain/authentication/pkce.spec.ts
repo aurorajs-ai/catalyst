@@ -1,5 +1,8 @@
-import '@angular/compiler';
-import { deriveCodeChallenge, generateCodeVerifier, generateState } from './pkce';
+import {
+  deriveCodeChallenge,
+  generateCodeVerifier,
+  generateState,
+} from './pkce';
 
 describe('pkce helpers', () => {
   it('generates a 43-character verifier from the RFC 7636 unreserved alphabet', () => {
@@ -19,7 +22,9 @@ describe('pkce helpers', () => {
   });
 
   it('derives the S256 challenge of the RFC 7636 Appendix B vector', async () => {
-    const challenge = await deriveCodeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk');
+    const challenge = await deriveCodeChallenge(
+      'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+    );
 
     expect(challenge).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
   });

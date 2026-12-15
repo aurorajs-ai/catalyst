@@ -49,6 +49,12 @@ pnpm --filter @aurorajs.dev/core-front lint
 - `domain/decorators/` — Angular decorators (`@BlurActiveElement`).
 - `domain/persistence/query-dsl/` — the Query DSL vocabulary (`Operator`, `QueryStatement`) shared
   with `@aurorajs.dev/core-back`'s query-building layer.
+- `domain/authentication/` — PKCE generation and JWT claim readers. No storage: the application
+  keeps the credentials.
+- `domain/graphql/` — extraction of displayable messages from GraphQL errors. Takes a structural
+  `GraphQLErrorLike`, so the package does not depend on `graphql`.
+- `domain/dates/` — the display formats of Aurora `date` and `dateTime` values.
+- `domain/i18n/` — `resolveI18nValue`; the base language is a parameter.
 - Barrel exports throughout: every directory has `index.ts`; the public surface is `src/index.ts`.
 
 ### Build

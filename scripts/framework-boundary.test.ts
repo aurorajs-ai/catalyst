@@ -50,10 +50,21 @@ interface LintMessage {
   message: string;
 }
 
+interface LintReport {
+  filePath: string;
+  messages: LintMessage[];
+}
+
 interface OxlintDiagnostic {
   code: string;
   severity: 'error' | 'warning';
   message: string;
+}
+
+function parseEslintJson(stdout: string): LintReport {
+  const [report] = JSON.parse(stdout) as { filePath?: string; messages?: LintMessage[] }[];
+
+  return { filePath: report?.filePath ?? '', messages: report?.messages ?? [] };
 }
 
 /** Builds a lint runner scoped to one package: resolves its own ESLint binary and manages its own
@@ -70,7 +81,7 @@ function makePackageLinter(packageRoot: string) {
   );
   const fixturePath = path.join(packageRoot, 'src', '__framework-boundary-fixture__.ts');
 
-  const lint = (source: string): LintMessage[] => {
+  const lintReport = (source: string): LintReport => {
     fs.writeFileSync(fixturePath, source);
     try {
       // eslint exits non-zero when it reports errors, which is the expected path here.
@@ -80,20 +91,22 @@ function makePackageLinter(packageRoot: string) {
         { cwd: packageRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
       );
 
-      return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
+      return parseEslintJson(stdout);
     } catch (error) {
       const stdout = (error as { stdout?: string }).stdout ?? '';
       assert.ok(stdout.startsWith('['), `eslint produced no JSON report: ${String(error)}`);
 
-      return (JSON.parse(stdout)[0]?.messages ?? []) as LintMessage[];
+      return parseEslintJson(stdout);
     } finally {
       fs.rmSync(fixturePath, { force: true });
     }
   };
 
+  const lint = (source: string): LintMessage[] => lintReport(source).messages;
+
   const cleanup = (): void => fs.rmSync(fixturePath, { force: true });
 
-  return { lint, cleanup };
+  return { lint, lintReport, cleanup };
 }
 
 /** Same idea as `makePackageLinter`, but drives oxlint (`--format json`) instead of ESLint —
@@ -259,7 +272,7 @@ describe('core-back package manifest — ESM', () => {
 
 describe('framework/solution import boundary — core-front', () => {
   const packageRoot = path.join(repoRoot, 'packages', 'core-front');
-  const { lint: lintInPackage, cleanup } = makePackageLinter(packageRoot);
+  const { lint: lintInPackage, lintReport, cleanup } = makePackageLinter(packageRoot);
 
   after(cleanup);
 
@@ -322,5 +335,84 @@ describe('framework/solution import boundary — core-front', () => {
     const boundaryErrors = messages.filter((m) => m.ruleId === 'no-restricted-imports');
 
     assert.equal(boundaryErrors.length, 0, 'a dependency import must not be flagged');
+  });
+
+  // The package serves the web AND the mobile application, so it may depend on neither's UI
+  // library, native shell, nor application configuration (core-front-workspace-package spec).
+  const FORBIDDEN_IMPORTS: [string, string][] = [
+    ['Spartan', '@spartan-ng/brain/dialog'],
+    ['Spartan (scope root)', '@spartan-ng/ui-core'],
+    ['Ionic', '@ionic/angular'],
+    ['Ionic (standalone subpath)', '@ionic/angular/standalone'],
+    ['ionicons', 'ionicons/icons'],
+    ['Capacitor', '@capacitor/core'],
+    ['Capacitor plugin', '@capacitor/app'],
+    ['application environment (baseUrl form)', 'environments/environment'],
+    ['application environment type (baseUrl form)', 'environments/environment.type'],
+    ['application environment (relative form)', '../../../../frontend/src/environments/environment'],
+    ['application environment (sibling form)', '../environment'],
+  ];
+
+  for (const [label, specifier] of FORBIDDEN_IMPORTS) {
+    it(`rejects ${label} imports and names the file`, () => {
+      const { filePath, messages } = lintReport(
+        `import { used } from '${specifier}';\n` + `export const usedSoTheImportIsNotElided = used;\n`,
+      );
+
+      const boundaryErrors = messages.filter(
+        (m) => m.severity === 2 && m.ruleId === 'no-restricted-imports',
+      );
+
+      assert.ok(
+        boundaryErrors.length > 0,
+        `expected core-front's ESLint config to reject '${specifier}', got: ${JSON.stringify(
+          messages.map((m) => ({ ruleId: m.ruleId, message: m.message })),
+        )}`,
+      );
+      assert.match(filePath, /__framework-boundary-fixture__\.ts$/, 'the report must name the file');
+    });
+  }
+
+  for (const access of [
+    'window.localStorage',
+    'window.sessionStorage',
+    'globalThis.localStorage',
+    'globalThis.sessionStorage',
+  ]) {
+    it(`rejects ${access}`, () => {
+      const messages = lintInPackage(`export const usedSoTheReadIsNotElided = ${access}.length;\n`);
+
+      assert.ok(
+        messages.some((message) => message.ruleId === 'no-restricted-properties'),
+        `expected core-front's ESLint config to reject ${access}, got: ${JSON.stringify(messages)}`,
+      );
+    });
+  }
+
+  for (const storage of ['localStorage', 'sessionStorage']) {
+    it(`rejects the ${storage} global`, () => {
+      const messages = lintInPackage(`export const usedSoTheReadIsNotElided = ${storage}.length;\n`);
+
+      const storageErrors = messages.filter(
+        (m) => m.severity === 2 && m.ruleId === 'no-restricted-globals',
+      );
+
+      assert.ok(
+        storageErrors.length > 0,
+        `expected core-front's ESLint config to reject ${storage}, got: ${JSON.stringify(
+          messages.map((m) => ({ ruleId: m.ruleId, message: m.message })),
+        )}`,
+      );
+    });
+  }
+
+  it('leaves a local variable that merely resembles an environment file alone', () => {
+    const messages = lintInPackage(
+      `import { Pipe } from '@angular/core';\n` +
+        `export const environmentName = 'x';\n` +
+        `export const usedSoTheImportIsNotElided = Pipe;\n`,
+    );
+
+    assert.equal(messages.filter((m) => m.ruleId === 'no-restricted-imports').length, 0);
   });
 });

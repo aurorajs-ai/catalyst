@@ -8,9 +8,10 @@
 # Path-filtered on purpose, following `core-back-tests.yml`: a backend-only pull request has no
 # reason to run it. `pnpm-lock.yaml` and the workspace file are included because a resolution
 # change can break the package without touching a single file inside it — the exact class of
-# failure `check-peer-singleton.ts` exists to catch. `frontend/package.json` is in the filter for
-# the same reason `backend/package.json` is in `core-back-tests.yml`'s: its `@angular/*` ranges are
-# exactly what could fork a peer into two physical copies.
+# failure `check-peer-singleton.ts` exists to catch. `frontend/package.json` and
+# `mobile/package.json` are in the filter for the same reason `backend/package.json` is in
+# `core-back-tests.yml`'s: the `@angular/*` ranges of either consumer are exactly what could fork a
+# peer into two physical copies.
 #
 # The two consolidation guards that apply to this package run here too, generalized in this same
 # change to iterate every publishable `packages/*` package instead of only `core-back`:
@@ -27,6 +28,7 @@ on:
     paths:
       - 'packages/core-front/**'
       - 'frontend/package.json'
+      - 'mobile/package.json'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -59,8 +61,8 @@ jobs:
       - name: Run the package suite
         run: pnpm --filter @aurorajs.dev/core-front test
 
-      # Every dependency core-front declares as a peer AND the frontend can resolve must be ONE
-      # physical file. A range skew in frontend/package.json silently forks it into two.
+      # Every dependency core-front declares as a peer AND a consumer (frontend, mobile) can resolve
+      # must be ONE physical file. A range skew in either package.json silently forks it into two.
       - name: Guard the peer singleton
         run: pnpm test:peer-singleton
 
