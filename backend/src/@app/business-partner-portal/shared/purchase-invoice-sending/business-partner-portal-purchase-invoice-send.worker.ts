@@ -10,7 +10,7 @@ import {
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER,
   BusinessPartnerPortalPurchaseInvoiceSendError,
@@ -79,44 +79,46 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
   }
 
   async process(job: Job<BusinessPartnerPortalPurchaseInvoiceSendJobPayload>): Promise<void> {
-    const { invoiceId } = job.data;
-    const invoice = await this.readInvoice(invoiceId);
+    await RequestContext.runFromJob(job.data, async () => {
+      const { invoiceId } = job.data;
+      const invoice = await this.readInvoice(invoiceId);
 
-    if (!this.isReady(invoice)) {
-      this.logger.log(`Purchase invoice ${invoiceId} is not ready to send — skipping.`);
-      return;
-    }
+      if (!this.isReady(invoice)) {
+        this.logger.log(`Purchase invoice ${invoiceId} is not ready to send — skipping.`);
+        return;
+      }
 
-    const acknowledgement = await this.sendOnce(invoiceId);
+      const acknowledgement = await this.sendOnce(invoiceId);
 
-    // The writes run inside the move's transaction: a failure of either rolls the move back too, so
-    // a retry starts from a ready invoice.
-    await this.stateMover.moveTo(invoiceId, STATE.SENT, undefined, async (handlerMeta) => {
-      await this.updateInvoiceService.main(
-        { id: invoiceId, externalId: acknowledgement.externalId },
-        undefined,
-        handlerMeta,
-      );
-      await this.createTraceService.main(
-        {
-          id: uuid(),
-          purchaseInvoiceHeaderId: invoiceId,
-          eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SENT_TO_ERP,
-          accountId: null,
-          detail: {
-            externalId: acknowledgement.externalId,
-            ...(acknowledgement.messages?.length ? { messages: acknowledgement.messages } : {}),
+      // The writes run inside the move's transaction: a failure of either rolls the move back too, so
+      // a retry starts from a ready invoice.
+      await this.stateMover.moveTo(invoiceId, STATE.SENT, undefined, async (handlerMeta) => {
+        await this.updateInvoiceService.main(
+          { id: invoiceId, externalId: acknowledgement.externalId },
+          undefined,
+          handlerMeta,
+        );
+        await this.createTraceService.main(
+          {
+            id: uuid(),
+            purchaseInvoiceHeaderId: invoiceId,
+            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SENT_TO_ERP,
+            accountId: null,
+            detail: {
+              externalId: acknowledgement.externalId,
+              ...(acknowledgement.messages?.length ? { messages: acknowledgement.messages } : {}),
+            },
           },
-        },
-        handlerMeta,
-      );
-    });
+          handlerMeta,
+        );
+      });
 
-    this.eventEmitter.emit(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENT_EVENT, {
-      invoiceId,
-      legalEntityId: invoice?.legalEntityId ?? null,
-      externalId: acknowledgement.externalId,
-    } satisfies BusinessPartnerPortalPurchaseInvoiceSentEvent);
+      this.eventEmitter.emit(BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENT_EVENT, {
+        invoiceId,
+        legalEntityId: invoice?.legalEntityId ?? null,
+        externalId: acknowledgement.externalId,
+      } satisfies BusinessPartnerPortalPurchaseInvoiceSentEvent);
+    });
   }
 
   /**

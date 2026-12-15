@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/es.json"
+    },
+    {
+      "integrity": "sha1:76b3a128aea72b3d2b3b8ccecccd534c9cab6d4e",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
+    },
+    {
+      "integrity": "sha1:789c70f255f381a9023eb07a78b016661f917bff",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.routes.ts"
+    },
+    {
+      "integrity": "sha1:d07f2bfc30a6123bcbf5f6e755021ff2bb4fba49",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
+    },
+    {
+      "integrity": "sha1:17a424864bdb6996600e80bf622cb68880fd92b5",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/rules-engine-decision.columns.ts"
+    },
+    {
+      "integrity": "sha1:8728e251e39754e7913ebd593bb08a38eb9602ff",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/data-access/rules-engine-decision.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:50fed8a2df682ac9b2f969dace7e685a07a75881",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/data-access/rules-engine-decision.graphql.ts"
+    },
+    {
+      "integrity": "sha1:2e22f5ab4de286356bef8e03c6ee8ca6be212b5d",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/data-access/rules-engine-decision.list-config.ts"
+    },
+    {
+      "integrity": "sha1:d4702930e72116a28874c62ae02040c6b55c07ee",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/data-access/rules-engine-decision.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:0ccccf026f0da2926cc94844e4e657bf1d3d8ad9",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:50cd2e886a70c6c10ec613ca3a40bbaca4578d48",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/rules-engine-decision-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c884e75c843643fffe0cd5761e75068903437acb",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/rules-engine-decision-form.component.ts"
+    },
+    {
+      "integrity": "sha1:f9ca83a28565ef53f32f570076677125de75c99d",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/rules-engine-decision-list.component.ts"
+    },
+    {
+      "integrity": "sha1:2bd8e183e02587f7f720e2bb7ad0a6fc62a84f3b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/index.ts"
+    },
+    {
+      "integrity": "sha1:99a449a5728beba5155ff40d53a41a5cf92e8fc2",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/index.ts"
+    },
+    {
+      "integrity": "sha1:04d05ac8faee5d907ce6b1a4b66f6cba2dfa23cb",
+      "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

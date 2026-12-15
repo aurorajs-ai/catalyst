@@ -4,6 +4,7 @@ import {
 } from '@api/graphql.js';
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
 import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/sap-event/index.js';
 import { SAP_SYNC_CONCURRENCY, SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -94,7 +95,9 @@ export class SapSyncWorker extends WorkerHost {
    * human-readable count ("1 attempt", "3 attempts").
    */
   async process(job: Job<SapSyncJobPayload>): Promise<void> {
-    await this.dispatch(job.data.event, job.data.connectionId ?? null, job.attemptsMade + 1);
+    await RequestContext.runFromJob(job.data, async () => {
+      await this.dispatch(job.data.event, job.data.connectionId ?? null, job.attemptsMade + 1);
+    });
   }
 
   /**

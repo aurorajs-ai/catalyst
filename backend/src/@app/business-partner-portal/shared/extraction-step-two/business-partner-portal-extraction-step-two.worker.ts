@@ -6,7 +6,12 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_ISSUE as ISSUE } from '
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_HEADER_STATE } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { uuid, type HandlerMeta } from '@aurorajs.dev/core-back';
+import {
+  REQUEST_CONTEXT_JOB_KEY,
+  RequestContext,
+  uuid,
+  type HandlerMeta,
+} from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_QUEUE,
@@ -24,7 +29,7 @@ import { BUSINESS_PARTNER_PORTAL_TAX_BREAKDOWN_REMOVAL_REJECTION_CAUSE } from '.
 import { BusinessPartnerPortalExtractionStepTwoContextService } from './business-partner-portal-extraction-step-two-context.service.js';
 import { BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError } from './business-partner-portal-extraction-step-two-custom-values-rejected.error.js';
 import { BusinessPartnerPortalExtractionStepTwoFailureIssuesService } from './business-partner-portal-extraction-step-two-failure-issues.service.js';
-import type { BusinessPartnerPortalExtractionStepTwoJobPayload } from './business-partner-portal-extraction-step-two-job.types.js';
+import type { BusinessPartnerPortalExtractionStepTwoJobData } from './business-partner-portal-extraction-step-two-job.types.js';
 import type {
   BusinessPartnerPortalExtractionStepTwoLineTaxWrite,
   BusinessPartnerPortalExtractionStepTwoTaxBreakdownRemoval,
@@ -129,59 +134,66 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   }
 
   async process(
-    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobData>,
     token?: string,
   ): Promise<void> {
-    const { invoiceId } = job.data;
+    await RequestContext.runFromJob(job.data, async () => {
+      const { invoiceId } = job.data;
 
-    if (!(await this.isWaitingForStepTwo(invoiceId))) {
-      this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
-      return;
-    }
-
-    const { answer: profileAnswer, reading, context, asked } = await this.obtainAnswer(job, token);
-
-    const { reconciliation, record, isDoubtResolved } = this.outcomeOfAnswer({
-      invoiceId,
-      answer: profileAnswer,
-      reading,
-      context,
-      asked,
-    });
-    const isInReview = context.isDoubtUnresolved && !isDoubtResolved;
-
-    try {
-      // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
-      // the move's transaction: a failure of either rolls both back, so a retry starts from
-      // untouched data.
-      await this.stateMover.moveTo(
-        invoiceId,
-        isInReview ? STATE.IN_REVIEW : STATE.EXTRACTED,
-        undefined,
-        (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
-        {
-          ...(isInReview ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
-          invoiceChanges: {
-            ...(isDoubtResolved ? { isDoubtResolved: true } : {}),
-            stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
-              previous: context.stepTwoDiscrepancies,
-              entries: reconciliation.entries,
-            }),
-          },
-        },
-      );
-    } catch (error) {
-      if (error instanceof BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError) {
-        await this.sendToReview(
-          invoiceId,
-          BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
-          error,
-        );
+      if (!(await this.isWaitingForStepTwo(invoiceId))) {
+        this.logger.log(`Purchase invoice ${invoiceId} is not waiting for step 2 — skipping.`);
         return;
       }
 
-      throw error;
-    }
+      const {
+        answer: profileAnswer,
+        reading,
+        context,
+        asked,
+      } = await this.obtainAnswer(job, token);
+
+      const { reconciliation, record, isDoubtResolved } = this.outcomeOfAnswer({
+        invoiceId,
+        answer: profileAnswer,
+        reading,
+        context,
+        asked,
+      });
+      const isInReview = context.isDoubtUnresolved && !isDoubtResolved;
+
+      try {
+        // The system moves the invoice: automatic mode, so no role is checked. The writes run inside
+        // the move's transaction: a failure of either rolls both back, so a retry starts from
+        // untouched data.
+        await this.stateMover.moveTo(
+          invoiceId,
+          isInReview ? STATE.IN_REVIEW : STATE.EXTRACTED,
+          undefined,
+          (handlerMeta) => this.writer.main(invoiceId, reconciliation, handlerMeta, record),
+          {
+            ...(isInReview ? { issueChanges: { add: [ISSUE.DOUBTFUL_DOCUMENT] } } : {}),
+            invoiceChanges: {
+              ...(isDoubtResolved ? { isDoubtResolved: true } : {}),
+              stepTwoDiscrepancies: businessPartnerPortalMergeExtractionStepTwoDiscrepancies({
+                previous: context.stepTwoDiscrepancies,
+                entries: reconciliation.entries,
+              }),
+            },
+          },
+        );
+      } catch (error) {
+        if (error instanceof BusinessPartnerPortalExtractionStepTwoCustomValuesRejectedError) {
+          await this.sendToReview(
+            invoiceId,
+            BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_CUSTOM_VALUES_STEP,
+            error,
+          );
+          return;
+        }
+
+        throw error;
+      }
+    });
   }
 
   /**
@@ -469,7 +481,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
    */
   @OnWorkerEvent('failed')
   async onWorkerFailed(
-    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload> | undefined,
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobData> | undefined,
     error: Error,
   ): Promise<void> {
     const invoiceId = job?.data?.invoiceId;
@@ -516,7 +528,7 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
    * asked. At collect time only the fields the batch asked (by scope, origin and code) are reconciled.
    */
   private async obtainAnswer(
-    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobData>,
     token: string | undefined,
   ): Promise<{
     answer: BusinessPartnerPortalExtractionStepTwoAnswer;
@@ -559,7 +571,10 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
 
     if (context.request.doubtReview && !obtained.answer.review) {
       if (ref) {
-        await job.updateData({ invoiceId });
+        await job.updateData({
+          invoiceId,
+          [REQUEST_CONTEXT_JOB_KEY]: job.data[REQUEST_CONTEXT_JOB_KEY],
+        });
       }
       throw new Error('The step 2 answer carries no doubt review although one was asked.');
     }
@@ -590,13 +605,16 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
   // A collect that throws (batch errored, expired or canceled, or an answer the mapper rejects)
   // leaves a ref that can never succeed: it is dropped before rethrowing, so the retry submits again.
   private async collect(
-    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobData>,
     ref: string,
   ): Promise<BusinessPartnerPortalExtractionStepTwoResult> {
     try {
       return await this.stepTwo.collect(ref);
     } catch (error) {
-      await job.updateData({ invoiceId: job.data.invoiceId });
+      await job.updateData({
+        invoiceId: job.data.invoiceId,
+        [REQUEST_CONTEXT_JOB_KEY]: job.data[REQUEST_CONTEXT_JOB_KEY],
+      });
       throw error;
     }
   }
@@ -622,12 +640,17 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
 
   // The ref and what was asked are the job's own progress, not invoice context.
   private async deferUntilNextPoll(
-    job: Job<BusinessPartnerPortalExtractionStepTwoJobPayload>,
+    job: Job<BusinessPartnerPortalExtractionStepTwoJobData>,
     token: string | undefined,
     ref: string,
     asked: BusinessPartnerPortalExtractionStepTwoAskedField[],
   ): Promise<never> {
-    await job.updateData({ invoiceId: job.data.invoiceId, ref, asked });
+    await job.updateData({
+      invoiceId: job.data.invoiceId,
+      ref,
+      asked,
+      [REQUEST_CONTEXT_JOB_KEY]: job.data[REQUEST_CONTEXT_JOB_KEY],
+    });
     await job.moveToDelayed(Date.now() + BATCH_POLL_DELAY_MS, token);
     throw new DelayedError();
   }

@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_CONCURRENCY,
   BUSINESS_PARTNER_PORTAL_INVOICE_HOLD_RELEASE_QUEUE,
@@ -36,7 +37,9 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseWorker extends
   async process(
     job: Job<BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaseJobPayload>,
   ): Promise<void> {
-    await this.release(job.data.invoiceId);
+    await RequestContext.runFromJob(job.data, async () => {
+      await this.release(job.data.invoiceId);
+    });
   }
 
   async release(invoiceId: string): Promise<void> {

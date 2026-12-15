@@ -1,3 +1,4 @@
+import { RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 
 import { BusinessPartnerPortalMailboxIngestionScheduler } from './business-partner-portal-mailbox-ingestion.scheduler.js';
@@ -85,6 +86,54 @@ describe('BusinessPartnerPortalMailboxIngestionScheduler', () => {
       process.env[ENABLED] = 'true';
     });
 
+    it('carries the cron context in each job data under __requestContext', async () => {
+      await scheduler.run();
+
+      const jobs = queue.add.mock.calls.map(([, data]) => data);
+      expect(jobs).toHaveLength(2);
+      for (const data of jobs) {
+        expect(data).toMatchObject({
+          __requestContext: {
+            correlationId: expect.any(String),
+            actor: { kind: 'system', id: 'business-partner-portal.mailbox-ingestion' },
+            impersonatedBy: null,
+            tenants: [],
+          },
+        });
+      }
+      expect(jobs[0].__requestContext.correlationId).toBe(jobs[1].__requestContext.correlationId);
+    });
+
+    it('runs under its declared system actor when called with no context open', async () => {
+      const observed: unknown[] = [];
+      db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) => {
+        observed.push({
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+          correlationId: RequestContext.correlationId,
+        });
+        return callback(tx);
+      });
+
+      await scheduler.run();
+      await scheduler.run();
+
+      expect(observed).toEqual([
+        {
+          actor: { kind: 'system', id: 'business-partner-portal.mailbox-ingestion' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+        {
+          actor: { kind: 'system', id: 'business-partner-portal.mailbox-ingestion' },
+          tenants: [],
+          correlationId: expect.any(String),
+        },
+      ]);
+      const [first, second] = observed as { correlationId: string }[];
+      expect(first.correlationId).not.toBe(second.correlationId);
+    });
+
     it('reads the legal entities on the same transaction that holds the lock (no second pooled connection)', async () => {
       await scheduler.run();
 
@@ -111,8 +160,8 @@ describe('BusinessPartnerPortalMailboxIngestionScheduler', () => {
       );
       expect(queue.add).toHaveBeenCalledTimes(2);
       expect(queue.add.mock.calls.map(([name, data]) => [name, data])).toEqual([
-        ['ingest', { legalEntityId: 'le-1' }],
-        ['ingest', { legalEntityId: 'le-2' }],
+        ['ingest', { legalEntityId: 'le-1', __requestContext: expect.any(Object) }],
+        ['ingest', { legalEntityId: 'le-2', __requestContext: expect.any(Object) }],
       ]);
     });
 

@@ -419,7 +419,10 @@ active rule, an action deleted the item) and a failed insert fails the evaluatio
   A decision says an action `succeeded` when its handler returned; what happened to that effect
   afterwards stays the consumer's to record.
 - **Read only:** the generated queries (GraphQL and REST, permission `automation.rulesEngineDecision.get`);
-  the API has no create, update or delete and the engine never edits a row. Filter by entity and item
+  the API has no create, update or delete and the engine never edits a row. The module seeds only
+  `automation.rulesEngineDecision.access` and `get`; migration
+  `0007_delete_automation_rules_engine_decision_write_permissions` (activate it and call
+  `run-scripts`) deletes the old `create|update|upsert|delete` rows from existing databases. Filter by entity and item
   (`where: { itemId: { eq } }`, `relations: { entity: true }`, order by `rowId`).
 - **From a consumer:** declare a cross-BC navigation by `itemId` like `stateHistories`
   (`decisions: { many: automationRulesEngineDecision, from: id, to: itemId }` in the consumer package

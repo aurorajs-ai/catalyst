@@ -1,5 +1,6 @@
 import { BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
+import { RequestContext, RequestContextNotOpenError } from '@aurorajs.dev/core-back';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Test } from '@nestjs/testing';
@@ -7,6 +8,17 @@ import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_JOB_NAME,
   BusinessPartnerPortalPurchaseInvoiceArchiveProducerService,
 } from './business-partner-portal-purchase-invoice-archive-producer.service.js';
+
+const inContext = <T>(fn: () => T): T =>
+  RequestContext.run(
+    {
+      correlationId: 'corr-producer',
+      actor: { kind: 'account', id: 'account-producer' },
+      impersonatedBy: null,
+      tenants: ['tenant-producer'],
+    },
+    fn,
+  );
 
 describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
   const queue = { add: vi.fn(), getJob: vi.fn() };
@@ -42,18 +54,18 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
   });
 
   it('enqueues one job carrying only the invoice id, under a job id derived from the invoice alone', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add).toHaveBeenCalledTimes(1);
     expect(queue.add).toHaveBeenCalledWith(
       BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_ARCHIVE_JOB_NAME,
-      { invoiceId: 'inv-1' },
+      { invoiceId: 'inv-1', __requestContext: expect.any(Object) },
       { jobId: 'archive-inv-1' },
     );
   });
 
   it('never puts a colon in the job id: BullMQ forbids it', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(queue.add.mock.calls[0]![2].jobId).not.toContain(':');
   });
@@ -72,7 +84,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
           sequence.push('add');
         });
 
-        await service.enqueue('inv-1');
+        await inContext(() => service.enqueue('inv-1'));
 
         expect(queue.getJob).toHaveBeenCalledWith('archive-inv-1');
         expect(sequence).toEqual(['remove', 'add']);
@@ -85,7 +97,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
         const job = existingJob(state);
         queue.getJob.mockResolvedValue(job);
 
-        await service.enqueue('inv-1');
+        await inContext(() => service.enqueue('inv-1'));
 
         expect(job.remove).not.toHaveBeenCalled();
       },
@@ -93,7 +105,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
   });
 
   it('writes no trace when the enqueue succeeds', async () => {
-    await service.enqueue('inv-1');
+    await inContext(() => service.enqueue('inv-1'));
 
     expect(createTraceService.main).not.toHaveBeenCalled();
   });
@@ -104,7 +116,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
     });
 
     it('writes an ARCHIVE_FAILED trace of kind ENQUEUE and leaves the invoice where it is', async () => {
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
       expect(createTraceService.main).toHaveBeenCalledWith(
@@ -121,7 +133,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
       queue.add.mockResolvedValue(undefined);
       queue.getJob.mockRejectedValue(new Error('redis down'));
 
-      await service.enqueue('inv-1');
+      await inContext(() => service.enqueue('inv-1'));
 
       expect(queue.add).not.toHaveBeenCalled();
       expect(createTraceService.main).toHaveBeenCalledTimes(1);
@@ -130,7 +142,30 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveProducerService', () => {
     it('does not throw, even when the trace cannot be written either: the sent event already fired', async () => {
       createTraceService.main.mockRejectedValue(new Error('database down'));
 
-      await expect(service.enqueue('inv-1')).resolves.toBeUndefined();
+      await expect(inContext(() => service.enqueue('inv-1'))).resolves.toBeUndefined();
+    });
+  });
+
+  describe('request context envelope', () => {
+    it('carries the producer context in the job data under __requestContext', async () => {
+      await inContext(() => service.enqueue('inv-1'));
+
+      expect(queue.add).toHaveBeenCalledTimes(1);
+      expect(queue.add.mock.calls[0]![1]).toMatchObject({
+        invoiceId: 'inv-1',
+        __requestContext: {
+          correlationId: 'corr-producer',
+          actor: { kind: 'account', id: 'account-producer' },
+          impersonatedBy: null,
+          tenants: ['tenant-producer'],
+        },
+      });
+    });
+
+    it('throws outside a context and adds no job', async () => {
+      await expect(service.enqueue('inv-1')).rejects.toThrow(RequestContextNotOpenError);
+
+      expect(queue.add).not.toHaveBeenCalled();
     });
   });
 });

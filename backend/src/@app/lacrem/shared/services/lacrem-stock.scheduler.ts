@@ -1,4 +1,4 @@
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
@@ -76,6 +76,7 @@ export class LacremStockScheduler {
     name: 'lacrem-stock-sync',
     timeZone: 'UTC',
   })
+  @WithSystemContext('lacrem.stock-sync')
   async run(): Promise<void> {
     if (process.env.LACREM_SCHEDULER_ENABLED !== 'true') {
       this.logger.debug('Lacrem stock sync skipped: LACREM_SCHEDULER_ENABLED is not "true".');
