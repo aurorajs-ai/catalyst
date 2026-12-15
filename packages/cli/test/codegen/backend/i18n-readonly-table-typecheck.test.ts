@@ -310,7 +310,6 @@ const TABLE_SCHEMA_WITH_READONLY_I18N: ModuleDefinitionSchema = {
     { maxLength: 2, name: 'iso3166Alpha2', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'common',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   i18nStrategy: 'table',

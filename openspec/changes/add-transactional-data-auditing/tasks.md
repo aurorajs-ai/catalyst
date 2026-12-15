@@ -22,10 +22,10 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 ## 2. CLI: schema loader, model and validation (TDD)
 
-- [ ] 2.1 Write failing loader tests: `auditing` block parsed on modules and pivots; absent block = not audited; `isActive: false` equals absent; legacy `hasAuditing` rejected naming file, module and the new shape; non-boolean `isActive` or non-list fields rejected; unknown name, `relationship` property, or name in both lists rejected; verify they fail [AC#4]
-- [ ] 2.2 Implement in `src/generator/domain/schema-loader.ts` and `model.ts` (`auditing?: { isActive; excludedFields; maskedFields }`, `buildPivotSchema` copies it, `hasAuditing` removed from the required list); verify 2.1 passes [AC#4]
-- [ ] 2.3 Add the pure function that computes the effective masked list (declared ∪ `isMaskedReadProperty` properties − excluded, YAML order) with failing tests first; verify they pass [AC#4]
-- [ ] 2.4 Update the sheets sync (`sheets/domain/types.ts`, `transformers/pivot-transformer.ts`, `sync/sheet-to-yaml.ts`, `sync/diff-engine.ts`) so the checkbox maps to `auditing.isActive` and a pull keeps `excludedFields`/`maskedFields`, with failing tests first; verify `pnpm cli:test` passes for `test/sheets/**`
+- [x] 2.1 Write failing loader tests: `auditing` block parsed on modules and pivots; absent block = not audited; `isActive: false` equals absent; legacy `hasAuditing` rejected naming file, module and the new shape; non-boolean `isActive` or non-list fields rejected; unknown name, `relationship` property, or name in both lists rejected; verify they fail [AC#4]
+- [x] 2.2 Implement in `src/generator/domain/schema-loader.ts` and `model.ts` (`auditing?: { isActive; excludedFields; maskedFields }`, `buildPivotSchema` copies it, `hasAuditing` removed from the required list); verify 2.1 passes [AC#4]
+- [x] 2.3 Add the pure function that computes the effective masked list (declared ∪ `isMaskedReadProperty` properties − excluded, YAML order) with failing tests first; verify they pass [AC#4]
+- [x] 2.4 Update the sheets sync (`sheets/domain/types.ts`, `transformers/pivot-transformer.ts`, `sync/sheet-to-yaml.ts`, `sync/diff-engine.ts`) so the checkbox maps to `auditing.isActive` and a pull keeps `excludedFields`/`maskedFields`, with failing tests first; verify `pnpm cli:test` passes for `test/sheets/**`
 
 ## 3. CLI: templates and golden tests (TDD at `.eta` level)
 

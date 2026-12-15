@@ -4,7 +4,6 @@ moduleNames: typed-filters
 aggregateName: IamTypedFilters
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: title
 aggregateProperties:
@@ -123,7 +122,6 @@ aggregateProperties:
         moduleNames: tags-typed-filters
         aggregateName: IamTagTypedFilters
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: tagId
             type: id

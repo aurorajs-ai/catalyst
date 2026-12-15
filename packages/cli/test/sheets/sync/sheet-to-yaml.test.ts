@@ -919,6 +919,34 @@ describe('sheet-to-yaml', () => {
       expect(written).to.not.include('from-the-old-file');
     });
 
+    it('keeps the auditing lists of the existing YAML', async () => {
+      writeFileSync(
+        join(root, 'blueprint', 'iam', 'widget.module.yaml'),
+        [
+          'boundedContextName: iam',
+          'moduleName: widget',
+          'moduleNames: widgets',
+          'aggregateName: Widget',
+          'hasOAuth: false',
+          'hasTenant: false',
+          'auditing:',
+          '  isActive: true',
+          '  maskedFields:',
+          '    - code',
+          'aggregateProperties:',
+          '  - name: code',
+          '    type: varchar',
+          '',
+        ].join('\n'),
+      );
+
+      await pull();
+
+      const written = readFileSync(join(root, 'blueprint', 'iam', 'widget.module.yaml'), 'utf8');
+      expect(written).to.match(/^auditing:\n\s+isActive: true\n\s+maskedFields:\n\s+- code$/m);
+      expect(written).to.not.include('hasAuditing');
+    });
+
     it('keeps the module-level and the property-level hasAssistant of the existing YAML', async () => {
       writeFileSync(
         join(root, 'blueprint', 'iam', 'widget.module.yaml'),
@@ -929,7 +957,10 @@ describe('sheet-to-yaml', () => {
           'aggregateName: Widget',
           'hasOAuth: false',
           'hasTenant: false',
-          'hasAuditing: false',
+          'auditing:',
+          '  isActive: true',
+          '  maskedFields:',
+          '    - code',
           'hasAssistant: true',
           'aggregateProperties:',
           '  - name: code',

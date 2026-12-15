@@ -32,7 +32,6 @@ const schema: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'name', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: true,
   hasTenant: false,
   moduleName: 'user',

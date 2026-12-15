@@ -104,7 +104,6 @@ const PLAIN_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'code', nullable: true, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'permission',

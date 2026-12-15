@@ -42,7 +42,6 @@ const AGGREGATION_ENABLED_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'fixture',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'aggregation-sample',

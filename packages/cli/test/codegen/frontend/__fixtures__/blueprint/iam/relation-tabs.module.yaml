@@ -4,7 +4,6 @@ moduleNames: relation-tabs-list
 aggregateName: IamRelationTabs
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 # Relation sections placed in form tabs through widget.tab:
@@ -39,7 +38,6 @@ aggregateProperties:
         moduleNames: members-relation-tabs
         aggregateName: IamMemberRelationTabs
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: memberId
             type: id

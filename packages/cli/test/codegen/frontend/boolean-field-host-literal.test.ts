@@ -194,7 +194,6 @@ describe('frontend codegen — boolean-field partial does not terminate the host
           { name: 'isActive', nullable: false, type: 'boolean' },
         ],
         boundedContextName: bcName,
-        hasAuditing: false,
         hasOAuth: false,
         hasTenant: false,
         moduleName: modName,

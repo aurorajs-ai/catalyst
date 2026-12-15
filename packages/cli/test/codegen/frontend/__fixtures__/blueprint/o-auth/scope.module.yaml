@@ -4,7 +4,6 @@ moduleNames: scopes
 aggregateName: OAuthScope
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: code
 aggregateProperties:

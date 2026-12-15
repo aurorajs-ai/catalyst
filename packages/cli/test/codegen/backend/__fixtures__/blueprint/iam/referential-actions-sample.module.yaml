@@ -5,7 +5,6 @@ moduleNames: referential-actions-samples
 aggregateName: IamReferentialActionsSample
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id
@@ -72,7 +71,6 @@ aggregateProperties:
         moduleNames: tags-referential-actions-samples
         aggregateName: IamTagReferentialActionsSample
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: tagId
             type: id

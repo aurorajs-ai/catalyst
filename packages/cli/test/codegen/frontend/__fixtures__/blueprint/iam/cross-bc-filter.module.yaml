@@ -4,7 +4,6 @@ moduleNames: cross-bc-filter
 aggregateName: IamCrossBcFilter
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: title
 aggregateProperties:

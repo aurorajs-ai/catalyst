@@ -20,7 +20,6 @@ function makeSchema(properties: Property[] = []): ModuleDefinitionSchema {
     aggregateName: 'IamTest',
     aggregateProperties: properties,
     boundedContextName: 'iam',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'test',

@@ -4,7 +4,6 @@ moduleNames: encrypted-targets
 aggregateName: IamEncryptedTarget
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

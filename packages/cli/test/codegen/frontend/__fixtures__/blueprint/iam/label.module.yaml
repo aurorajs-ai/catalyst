@@ -4,7 +4,6 @@ moduleNames: labels
 aggregateName: IamLabel
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

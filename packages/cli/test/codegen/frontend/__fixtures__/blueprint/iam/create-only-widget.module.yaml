@@ -4,7 +4,6 @@ moduleNames: create-only-widgets
 aggregateName: IamCreateOnlyWidget
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - upsert
 front:

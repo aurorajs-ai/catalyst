@@ -4,7 +4,6 @@ moduleNames: embed-parent-fk-widgets
 aggregateName: IamEmbedParentFkWidget
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - upsert
 front:

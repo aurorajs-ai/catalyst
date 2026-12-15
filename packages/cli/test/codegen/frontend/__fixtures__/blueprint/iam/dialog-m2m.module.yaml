@@ -4,7 +4,6 @@ moduleNames: dialog-m2ms
 aggregateName: IamDialogM2m
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
   detailMode: dialog
@@ -51,7 +50,6 @@ aggregateProperties:
         moduleNames: tags-dialog-m2ms
         aggregateName: IamTagDialogM2m
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: tagId
             type: id
@@ -90,7 +88,6 @@ aggregateProperties:
         moduleNames: permissions-dialog-m2ms
         aggregateName: IamPermissionDialogM2m
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: permissionId
             type: id
@@ -129,7 +126,6 @@ aggregateProperties:
         moduleNames: roles-dialog-m2ms
         aggregateName: IamRoleDialogM2m
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: roleId
             type: id

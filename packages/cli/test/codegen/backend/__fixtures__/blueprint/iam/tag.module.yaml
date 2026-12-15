@@ -5,7 +5,6 @@ moduleNames: tags
 aggregateName: IamTag
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 hasCustomFields: true
 aggregateProperties:
   - name: id

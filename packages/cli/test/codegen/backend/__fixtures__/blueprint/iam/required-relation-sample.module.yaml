@@ -5,7 +5,6 @@ moduleNames: required-relation-samples
 aggregateName: IamRequiredRelationSample
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id
@@ -27,7 +26,6 @@ aggregateProperties:
         moduleNames: tags-required-relation-samples
         aggregateName: IamTagRequiredRelationSample
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: tagId
             type: id
@@ -65,7 +63,6 @@ aggregateProperties:
         moduleNames: optional-tags-required-relation-samples
         aggregateName: IamOptionalTagRequiredRelationSample
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: optionalTagId
             type: id

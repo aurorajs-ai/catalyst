@@ -4,7 +4,6 @@ moduleNames: date-columns
 aggregateName: IamDateColumns
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
   embedSupport: false

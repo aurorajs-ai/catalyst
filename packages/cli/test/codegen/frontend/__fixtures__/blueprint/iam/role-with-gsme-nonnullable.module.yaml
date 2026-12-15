@@ -4,7 +4,6 @@ moduleNames: role-with-gsme-nonnullables
 aggregateName: IamRoleWithGsmeNonnullable
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:
@@ -32,7 +31,6 @@ aggregateProperties:
         moduleNames: permissions-roles-with-gsme-nonnullables
         aggregateName: IamPermissionRoleWithGsmeNonnullable
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: permissionId
             type: id

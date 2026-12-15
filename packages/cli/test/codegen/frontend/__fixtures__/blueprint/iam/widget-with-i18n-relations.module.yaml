@@ -4,7 +4,6 @@ moduleNames: widget-with-i18n-relations
 aggregateName: IamWidgetWithI18nRelations
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:
@@ -71,7 +70,6 @@ aggregateProperties:
         moduleNames: sections-widget-with-i18n-relations
         aggregateName: IamSectionWidgetWithI18nRelations
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: sectionId
             type: id

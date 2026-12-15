@@ -65,7 +65,6 @@ const LABEL_SCHEMA: ModuleDefinitionSchema = {
     },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'label',

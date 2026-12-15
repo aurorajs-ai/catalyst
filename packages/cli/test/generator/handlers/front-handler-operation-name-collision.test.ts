@@ -44,7 +44,6 @@ function makeSchema(
     boundedContextName: 'tools',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'software',

@@ -15,7 +15,6 @@ const schemaOf = (boundedContextName: string, moduleName: string): ModuleDefinit
   aggregateName: 'Any',
   aggregateProperties: [{ name: 'id', nullable: false, primaryKey: true, type: 'id' }],
   boundedContextName,
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,

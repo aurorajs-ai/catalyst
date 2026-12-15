@@ -4,7 +4,6 @@ moduleNames: cross-bc-select
 aggregateName: IamCrossBcSelect
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: title
 aggregateProperties:

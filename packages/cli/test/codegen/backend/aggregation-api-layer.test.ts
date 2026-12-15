@@ -132,7 +132,6 @@ function makeTenantPropertyMissingSchema(
     boundedContextName: 'message',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: true,
     hasTenant: true,
     moduleName: 'message',

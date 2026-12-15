@@ -4,7 +4,6 @@ moduleNames: field-hint-dialogs
 aggregateName: IamFieldHintDialog
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
   detailMode: dialog

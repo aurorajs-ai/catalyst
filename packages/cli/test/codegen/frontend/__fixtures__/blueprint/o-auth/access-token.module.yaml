@@ -4,7 +4,6 @@ moduleNames: access-tokens
 aggregateName: OAuthAccessToken
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: token
 aggregateProperties:

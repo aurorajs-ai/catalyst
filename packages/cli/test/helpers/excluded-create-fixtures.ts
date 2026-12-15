@@ -24,7 +24,6 @@ function makeSchema(
     boundedContextName: 'iam',
     excludedOperations,
     front: { detailMode },
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName,
