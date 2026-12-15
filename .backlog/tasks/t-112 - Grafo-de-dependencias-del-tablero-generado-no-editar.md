@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-15T09:16:33Z'
+updated_date: '2026-12-15T09:22:25Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,7 +41,6 @@ LISTAS — sin dependencias abiertas
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable
   T-460 [To Do] - Monitorización de mensajes con sistemas externos
-  T-467 [In Progress] - Servidor MCP de solo consulta para Claude Desktop
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
