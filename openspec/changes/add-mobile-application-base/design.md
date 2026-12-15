@@ -43,6 +43,8 @@ Package name: `aurora-mobile`. A process exports its routes and one descriptor (
 
 Move a file to `packages/core-front` when `mobile` needs it and it has no UI, storage or `environment` dependency. Candidates: PKCE and state generation, JWT helpers, GraphQL error extraction, date formatting, `resolveI18nValue` with the language as a parameter. `frontend/src/@aurora` keeps its paths as re-exports, so no import of the web application changes. Dashboard, data table, command palette, manual and guided actions stay in the web application. Moving all of `@aurora` was rejected: a large diff with no second consumer.
 
+Generated projects install `@aurorajs.dev/core-front` from npm, with a minimum version that `scripts/packager/frontend/application.mjs` sets. The re-exports need symbols that 2.0.1 does not have, so a generated frontend does not build until a new minor version is published and that minimum is raised.
+
 ### D3. Navigation and data
 
 `ion-router-outlet` with lazy standalone pages. Pages read `route.data` as a signal and refresh in `ionViewWillEnter`; they never read `snapshot.data` once. Identifiers travel in the route. One `canDeactivate` guard protects forms, and the hardware back button and the iOS gesture go through it or are disabled while the form has changes. Forms use Signal Forms, as in the web application.
@@ -139,6 +141,8 @@ The generic `transition` operation does not change. Reads return the photo with 
 - [The signing fingerprint differs between development and store builds] → `assetlinks.json` lists every fingerprint of its environment.
 
 ## Migration Plan
+
+Before the merge: publish the new minor version of `@aurorajs.dev/core-front` and raise the minimum version in the packager. Otherwise the scaffold build check fails.
 
 1. Deploy the backend: one additive migration with two nullable columns.
 2. In each environment, register the OAuth application, add the Capacitor origins to `APP_CORS_ORIGIN`, and publish the association files.
