@@ -1,0 +1,8 @@
+{
+  "SomethingWentWrong": "Something went wrong. Try again.",
+  "NetworkError": "No connection to the server. Check your network and try again.",
+  "UnsavedChangesTitle": "Discard changes?",
+  "UnsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
+  "Stay": "Stay",
+  "Leave": "Leave"
+}

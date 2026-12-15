@@ -182,6 +182,63 @@ describe('computeDevPorts with a project-declared base', () => {
   });
 });
 
+const mobileAngularJson = (serve: Record<string, unknown> = {}) => ({
+  projects: { mobile: { architect: { serve } } },
+});
+
+describe('the mobile dev port', () => {
+  const mainRoot = mkdtempSync(join(tmpdir(), 'dev-ports-mobile-main-'));
+  const worktreeRoot = mkdtempSync(join(tmpdir(), 'dev-ports-mobile-wt-'));
+  const withMobile = { ...BASE, mobile: 8100 };
+
+  after(() => {
+    rmSync(mainRoot, { recursive: true, force: true });
+    rmSync(worktreeRoot, { recursive: true, force: true });
+  });
+
+  it('is read from the serve options of mobile/angular.json', () => {
+    const ports = readBasePorts(angularJson('9080'), mobileAngularJson({ options: { port: 8110 } }));
+    assert.deepEqual(ports, { backend: 9080, frontend: 4200, mobile: 8110 });
+  });
+
+  it("defaults to 8100 (Ionic's own default) when mobile/angular.json declares none", () => {
+    assert.equal(readBasePorts(angularJson('9080'), mobileAngularJson()).mobile, 8100);
+  });
+
+  it('is absent for a project that has no mobile/angular.json', () => {
+    assert.deepEqual(readBasePorts(angularJson('9080')), { backend: 9080, frontend: 4200 });
+  });
+
+  it('stays fixed on the main checkout', () => {
+    assert.deepEqual(computeDevPorts(mainRoot, mainRoot, withMobile), withMobile);
+  });
+
+  it('moves a worktree by the same offset as its backend and frontend', () => {
+    const offset = computePortOffset(worktreeRoot);
+    assert.deepEqual(computeDevPorts(worktreeRoot, mainRoot, withMobile), {
+      backend: 9080 + offset,
+      frontend: 4200 + offset,
+      mobile: 8100 + offset,
+    });
+  });
+
+  it('leaves a project without mobile with the pair it always had', () => {
+    assert.deepEqual(computeDevPorts(worktreeRoot, mainRoot, BASE), {
+      backend: 9080 + computePortOffset(worktreeRoot),
+      frontend: 4200 + computePortOffset(worktreeRoot),
+    });
+  });
+
+  it('never collides with the backend or frontend port of any checkout, at any offset', () => {
+    const offsets = Array.from({ length: 100 }, (_, offset) => offset);
+    const mobilePorts = new Set(offsets.map((offset) => 8100 + offset));
+    for (const offset of offsets) {
+      assert.equal(mobilePorts.has(9080 + offset), false, `backend ${9080 + offset}`);
+      assert.equal(mobilePorts.has(4200 + offset), false, `frontend ${4200 + offset}`);
+    }
+  });
+});
+
 describe('buildDevPanes', () => {
   it('starts the core pane first, in magenta, when the root declares core:dev', () => {
     const panes = buildDevPanes({ 'core:dev': 'pnpm --filter x start:dev' }, 'pnpm front:dev');

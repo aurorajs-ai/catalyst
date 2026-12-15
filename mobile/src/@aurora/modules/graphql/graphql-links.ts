@@ -1,0 +1,45 @@
+import { ApolloLink } from '@apollo/client/core';
+import { CombinedGraphQLErrors, ServerError, ServerParseError } from '@apollo/client/errors';
+import { SetContextLink } from '@apollo/client/link/context';
+import { ErrorLink } from '@apollo/client/link/error';
+import { extractGraphqlErrorTranslations } from '@aurorajs.dev/core-front';
+
+export interface AuroraGraphqlLinksDeps {
+  /** The terminating link: the HTTP transport. */
+  httpLink: ApolloLink;
+  translate: (key: string, params?: Record<string, unknown>) => string;
+  showMessage: (message: string) => void;
+}
+
+/**
+ * Chain: [errorLink, timezoneLink, httpLink]. A link that must also run when an operation is
+ * retried (authentication) goes between the error link and the transport, as in the web client.
+ *
+ * Neither error path retries, navigates or resets anything: the operation fails to its caller,
+ * who keeps the entered data and decides whether to retry.
+ */
+export const createAuroraGraphqlLinks = ({
+  httpLink,
+  translate,
+  showMessage,
+}: AuroraGraphqlLinksDeps): ApolloLink => {
+  const timezoneLink = new SetContextLink((previousContext) => ({
+    headers: {
+      ...(previousContext['headers'] as Record<string, string> | undefined),
+      'X-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+  }));
+
+  const errorLink = new ErrorLink(({ error }) => {
+    if (CombinedGraphQLErrors.is(error)) {
+      for (const translated of extractGraphqlErrorTranslations(error.errors, translate)) {
+        showMessage(translated.message);
+      }
+      return;
+    }
+    const serverAnswered = ServerError.is(error) || ServerParseError.is(error);
+    showMessage(translate(serverAnswered ? 'SomethingWentWrong' : 'NetworkError'));
+  });
+
+  return ApolloLink.from([errorLink, timezoneLink, httpLink]);
+};

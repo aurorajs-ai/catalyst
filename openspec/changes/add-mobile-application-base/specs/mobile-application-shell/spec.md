@@ -40,11 +40,15 @@ Every screen that works on a record SHALL receive the identifier of that record 
 - **THEN** the back action returns to that record each time
 
 ### Requirement: The user is warned before losing a form
-The application SHALL ask for confirmation when the user leaves a form with unsaved changes, for every way to leave it.
+The application SHALL ask for confirmation when the user leaves a form with unsaved changes, for every way to leave it. It MAY disable the back gesture instead while the form has changes.
 
 #### Scenario: System back with changes
-- **WHEN** the user changes a field and uses the back button or the back gesture of the device
+- **WHEN** the user changes a field and uses a link or the back button of the application or the device
 - **THEN** the application asks for confirmation and keeps the form when the user cancels
+
+#### Scenario: Back gesture with changes
+- **WHEN** the user changes a field and swipes from the left edge on iOS
+- **THEN** the gesture does nothing and the form keeps its values
 
 #### Scenario: No changes
 - **WHEN** the user leaves a form that has no changes

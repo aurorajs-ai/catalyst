@@ -11,7 +11,14 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "resolveJsonModule": true,
+    "paths": {
+      "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
+      "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
+      "@aurora/modules/unsaved-changes": ["./src/@aurora/modules/unsaved-changes/index.ts"],
+      "environments/*": ["./src/environments/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

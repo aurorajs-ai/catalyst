@@ -25,9 +25,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "prod": {
@@ -44,6 +42,20 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "local": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ],
+              "define": {
+                "AURORA_BACKEND_PORT": "9080"
+              }
             }
           },
           "defaultConfiguration": "prod"
@@ -56,9 +68,15 @@
             },
             "dev": {
               "buildTarget": "mobile:build:dev"
+            },
+            "local": {
+              "buildTarget": "mobile:build:local"
             }
           },
-          "defaultConfiguration": "dev"
+          "defaultConfiguration": "dev",
+          "options": {
+            "port": 8100
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

@@ -1,0 +1,8 @@
+{
+  "SomethingWentWrong": "Algo ha salido mal. Inténtalo de nuevo.",
+  "NetworkError": "Sin conexión con el servidor. Comprueba tu red e inténtalo de nuevo.",
+  "UnsavedChangesTitle": "¿Descartar los cambios?",
+  "UnsavedChangesMessage": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+  "Stay": "Quedarme",
+  "Leave": "Salir"
+}
