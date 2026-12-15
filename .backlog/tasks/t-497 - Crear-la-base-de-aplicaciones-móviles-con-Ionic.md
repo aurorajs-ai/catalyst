@@ -4,7 +4,7 @@ title: Crear la base de aplicaciones móviles con Ionic
 status: To Do
 assignee: []
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-15T13:20:32Z'
+updated_date: '2026-12-15T18:53:22Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -12,6 +12,7 @@ labels:
   - mode:supervised
   - bc:mobile
   - bc:fixture
+milestone: m-39
 dependencies: []
 references:
   - https://github.com/avvale/orion-app
