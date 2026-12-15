@@ -5,7 +5,8 @@ moduleNames: payment-methods
 aggregateName: BusinessPartnerPortalPaymentMethod
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideCreditCard
   solidIcon: lucideCreditCard

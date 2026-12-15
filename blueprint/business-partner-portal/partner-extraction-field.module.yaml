@@ -5,7 +5,8 @@ moduleNames: partner-extraction-fields
 aggregateName: BusinessPartnerPortalPartnerExtractionField
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideListChecks
   solidIcon: lucideListChecks

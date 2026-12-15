@@ -5,7 +5,8 @@ moduleNames: partner-addresses
 aggregateName: BusinessPartnerPortalPartnerAddress
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideMapPin
   solidIcon: lucideMapPin

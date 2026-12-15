@@ -13,7 +13,7 @@ Demonstration and testing bounded context showcasing Aurora framework capabiliti
 ## Key Business Rules
 
 - **Demo Only**: This bounded context is for learning and testing Aurora features, not production use.
-- **No OAuth/Auditing**: hasOAuth=false and hasAuditing=false to demonstrate minimal configuration.
+- **No OAuth/Auditing**: hasOAuth=false and no `auditing` block to demonstrate minimal configuration.
 - **Denormalized Relationships**: roles relationship uses isDenormalized=true demonstrating denormalization patterns.
 - **Feature Showcase**: Demonstrates enum (OPTION_1/OPTION_2), unique constraints, relationships, arrays, and JSONB.
 

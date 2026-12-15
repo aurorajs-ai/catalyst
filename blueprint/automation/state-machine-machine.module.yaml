@@ -5,7 +5,8 @@ moduleNames: state-machine-machines
 aggregateName: AutomationStateMachineMachine
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideWorkflow

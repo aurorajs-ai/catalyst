@@ -5,7 +5,6 @@ moduleNames: timelines
 aggregateName: WhatsappTimeline
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: >
   Central entity linking conversations and messages for a unique combination of
   business phone number and customer contact. Provides unified view of all

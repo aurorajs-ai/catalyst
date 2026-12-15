@@ -286,6 +286,37 @@ So a schema authored by hand or through the CLI's YAML normalization always ends
 canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
 entirely in the loader, not in `core-back`.
 
+## Module and pivot flag: `auditing`
+
+```yaml
+auditing:
+  isActive: true          # required boolean; `false` is the same as no block
+  excludedFields: [notes] # optional: property names never written to the audit record
+  maskedFields: [token]   # optional: property names recorded as "[masked]" instead of their value
+```
+
+The block goes at module level and inside a many-to-many `relationship.pivot`. It replaces the legacy
+`hasAuditing` boolean, which the loader rejects with an error naming the file, the module and the new
+shape (it never translates it). An absent block means the entity is not audited.
+
+- **What it does.** An audited repository writes one `data-change` record per affected row, in the same
+  transaction as the write. The generated repository carries the configuration
+  (`{ writer, excludedFields, maskedFields }`) and injects `AuditingWriter` only when `isActive: true`.
+- **Masked types are automatic.** Properties of type `secret`, `password` and `encrypted` are always
+  masked. `maskedFields` adds more; an excluded property is never masked because it is never recorded.
+  `createdAt`, `updatedAt` and `deletedAt` are always excluded.
+- **Validation errors (load time).** `isActive` missing or not a boolean; a list that is not a list of
+  strings; a name that is not a property of the module; a name that is a `relationship` (no column); a name
+  in both lists; an unknown key under `auditing`; the legacy `hasAuditing` key.
+- **Per entity.** The block applies to the entity that declares it. A parent never audits its pivot
+  and a pivot never audits its parent: a many-to-many pivot is audited only when its own
+  `auditing.isActive` is `true`, and then the parent records the link inserts and deletes
+  (`BULK_CREATED` / `BULK_DELETED`, pivot aggregate name) even when the parent is not audited itself.
+
+Reference: `blueprint/tools/key-value.module.yaml` (`maskedFields: [value]`).
+
+---
+
 ## Relationship flag: `traversableInTenantScope`
 
 An optional boolean inside a property's `relationship` block, on the FK side (`type: id`) or the

@@ -5,7 +5,8 @@ moduleNames: relation-host-views
 aggregateName: FixtureRelationHostView
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideLink
   solidIcon: lucideLink
@@ -113,7 +114,8 @@ aggregateProperties:
         moduleNames: relation-host-view-multiple-select-items
         aggregateName: FixtureRelationHostViewMultipleSelectItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostViewId
             type: id
@@ -173,7 +175,8 @@ aggregateProperties:
         moduleNames: relation-host-view-multiple-search-items
         aggregateName: FixtureRelationHostViewMultipleSearchItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostViewId
             type: id
@@ -233,7 +236,8 @@ aggregateProperties:
         moduleNames: relation-host-view-async-multiple-items
         aggregateName: FixtureRelationHostViewAsyncMultipleItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostViewId
             type: id
@@ -293,7 +297,8 @@ aggregateProperties:
         moduleNames: relation-host-view-grid-multiple-items
         aggregateName: FixtureRelationHostViewGridMultipleItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostViewId
             type: id

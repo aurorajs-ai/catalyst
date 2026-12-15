@@ -5,7 +5,8 @@ moduleNames: business-partners
 aggregateName: BusinessPartnerPortalBusinessPartner
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideBuilding2
   solidIcon: lucideBuilding2
@@ -229,7 +230,8 @@ aggregateProperties:
         moduleNames: business-partners-legal-entities
         aggregateName: BusinessPartnerPortalBusinessPartnerLegalEntity
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: businessPartnerId
             type: id

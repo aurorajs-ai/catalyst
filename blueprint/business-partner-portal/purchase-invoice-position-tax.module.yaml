@@ -5,7 +5,8 @@ moduleNames: purchase-invoice-position-taxes
 aggregateName: BusinessPartnerPortalPurchaseInvoicePositionTax
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucidePercent
   solidIcon: lucidePercent

@@ -5,7 +5,6 @@ moduleNames: migrations
 aggregateName: ToolsMigration
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   gender: feminine
   outlineIcon: lucideDatabaseZap

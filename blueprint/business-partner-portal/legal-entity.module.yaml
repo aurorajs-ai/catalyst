@@ -5,7 +5,8 @@ moduleNames: legal-entities
 aggregateName: BusinessPartnerPortalLegalEntity
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 hasCustomFields: true
 front:
   gender: feminine
@@ -367,7 +368,8 @@ aggregateProperties:
         moduleNames: business-partners-legal-entities
         aggregateName: BusinessPartnerPortalBusinessPartnerLegalEntity
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: businessPartnerId
             type: id

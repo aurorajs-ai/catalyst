@@ -5,7 +5,8 @@ moduleNames: langs
 aggregateName: CommonLang
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: lucideLanguages
   outlineIcon: lucideLanguages
