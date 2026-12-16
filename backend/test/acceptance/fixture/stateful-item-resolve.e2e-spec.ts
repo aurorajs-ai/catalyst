@@ -48,6 +48,7 @@ const ITEM_IDS = {
   badFile: randomUUID(),
   badQuantity: randomUUID(),
   neverResolved: randomUUID(),
+  concurrent: randomUUID(),
 };
 
 // What an operator needs: the list (get), the resolution (update), and reading the states by code
@@ -278,6 +279,7 @@ describe('fixture — resolve a stateful item end to end (e2e)', () => {
       ITEM_IDS.forbidden,
       ITEM_IDS.badFile,
       ITEM_IDS.badQuantity,
+      ITEM_IDS.concurrent,
     ]) {
       await createItemInError(id);
     }
@@ -375,6 +377,8 @@ describe('fixture — resolve a stateful item end to end (e2e)', () => {
       { query: where },
     );
     expectSigned(paginate.body.data.fixturePaginateStatefulItems.rows[0].photo.url);
+    // The mobile list pages by it (`rowId > last seen`): it must come in the rows
+    expect(typeof paginate.body.data.fixturePaginateStatefulItems.rows[0].rowId).toBe('number');
 
     const list = await graphql(
       tokenOperator,
@@ -485,6 +489,72 @@ describe('fixture — resolve a stateful item end to end (e2e)', () => {
     expect(await historyCount(ITEM_IDS.graphql)).toBe(historyBefore);
     // Only the photo of the first resolution is left: the second one was deleted.
     expect(storedFiles(ITEM_IDS.graphql)).toHaveLength(1);
+  });
+
+  it('two simultaneous resolves of one item: one wins, the other is rejected, and nothing of it is left', async () => {
+    await ensureOperatorRoleOnEdge();
+    const id = ITEM_IDS.concurrent;
+    const historyBefore = await historyCount(id);
+    const photoOf = (marker: string) => ({
+      bytes: Buffer.concat([JPEG, Buffer.from(marker)]),
+      filename: `${marker}.jpg`,
+      contentType: 'image/jpeg',
+    });
+
+    // The test holds the row lock itself, so both requests are inside their transaction, waiting,
+    // before either may go on: without the lock in the handler both would read ERROR and both pass.
+    let releaseLock!: () => void;
+    const lockHeld = new Promise<void>((resolveHeld) => {
+      const hold = db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT id FROM fixture_stateful_item WHERE id = ${id} FOR UPDATE`);
+        resolveHeld();
+        await new Promise<void>((resolveRelease) => {
+          releaseLock = resolveRelease;
+        });
+      });
+      void hold;
+    });
+    await lockHeld;
+
+    const first = graphqlResolve(tokenOperator, { id, quantity: 4 }, photoOf('first')).then(
+      (res) => res,
+    );
+    const second = graphqlResolve(tokenOperator, { id, quantity: 9 }, photoOf('second')).then(
+      (res) => res,
+    );
+
+    // Both uploaded their photo and wait on the lock held by the test.
+    const deadline = Date.now() + 15_000;
+    let waiting = 0;
+    while (Date.now() < deadline) {
+      waiting = Number(
+        (
+          await rows(sql`SELECT count(*) AS total FROM pg_stat_activity
+            WHERE wait_event_type = 'Lock' AND query ILIKE '%fixture_stateful_item%'`)
+        )[0].total,
+      );
+      if (waiting >= 2 && storedFiles(id).length === 2) break;
+      await new Promise((resolveWait) => setTimeout(resolveWait, 50));
+    }
+    expect(waiting).toBeGreaterThanOrEqual(2);
+
+    releaseLock();
+    const results = await Promise.all([first, second]);
+
+    const winners = results.filter((res) => !res.body.errors);
+    const losers = results.filter((res) => res.body.errors);
+    expect(winners).toHaveLength(1);
+    expect(losers).toHaveLength(1);
+    expect(originalErrorOf(losers[0].body)).toMatchObject({ statusCode: 400 });
+
+    const winnerQuantity = winners[0].body.data.fixtureResolveStatefulItem.quantity as number;
+    const row = await itemRow(id);
+    expect(row.state_id).toBe(stateIds.READY);
+    expect(row.quantity).toBe(winnerQuantity);
+    expect(await historyCount(id)).toBe(historyBefore + 1);
+
+    // Only the winner's photo is left, and it is the one the row references.
+    expect(storedFiles(id)).toEqual([(row.photo as { filename: string }).filename]);
   });
 
   it('a role not authorized for the transition is rejected, and nothing is stored or changed', async () => {

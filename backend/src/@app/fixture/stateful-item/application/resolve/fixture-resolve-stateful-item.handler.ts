@@ -14,6 +14,7 @@ import {
 } from '@app/fixture/shared/index.js';
 import { FixtureFindStatefulItemByIdService } from '@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.service.js';
 import { FixtureUpdateStatefulItemByIdService } from '@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.js';
+import { FixtureDrizzleStatefulItemRepository } from '@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.repository.js';
 import {
   fixtureDetectStatefulItemPhotoType,
   fixtureReadStatefulItemPhoto,
@@ -72,6 +73,7 @@ export class FixtureResolveStatefulItemHandler {
   constructor(
     private readonly eventEmitter: EventEmitter2,
     private readonly findByIdService: FixtureFindStatefulItemByIdService,
+    private readonly repository: FixtureDrizzleStatefulItemRepository,
     private readonly updateByIdService: FixtureUpdateStatefulItemByIdService,
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: DrizzleDatabaseLike,
@@ -158,28 +160,32 @@ export class FixtureResolveStatefulItemHandler {
     photo: StorageAccountFileManagerFile,
     handlerMeta?: HandlerMeta & { currentAccount?: AuthenticatedAccount },
   ): Promise<void> {
+    // Read before the transaction: a read inside it takes a second pool connection while the first
+    // one holds the row lock, so N simultaneous calls on a pool of N would wait for each other.
+    const resolvedState = await this.stateReader.findStateByCode(
+      FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+      FIXTURE_STATEFUL_ITEM_STATE_FIELD,
+      RESOLVED_STATE_CODE,
+    );
+
+    if (!resolvedState) {
+      throw new InternalServerErrorException(
+        `The state machine of ${FIXTURE_STATEFUL_ITEM_ENTITY_TYPE} has no ${RESOLVED_STATE_CODE} state`,
+      );
+    }
+
     await this.db.transaction(async (tx) => {
       const txHandlerMeta: HandlerMeta = {
         ...handlerMeta,
         repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
       };
 
-      const statefulItem = await this.findByIdService.main(id, {}, txHandlerMeta);
+      // The row stays locked until the transaction ends: a concurrent resolve of the same item waits
+      // here, then reads the state the first one left and the port rejects its transition.
+      const statefulItem = await this.repository.findByIdForUpdate(id, { transaction: tx });
 
       if (!statefulItem) {
         throw new NotFoundException(`FixtureStatefulItem with id: ${id}, not found`);
-      }
-
-      const resolvedState = await this.stateReader.findStateByCode(
-        FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
-        FIXTURE_STATEFUL_ITEM_STATE_FIELD,
-        RESOLVED_STATE_CODE,
-      );
-
-      if (!resolvedState) {
-        throw new InternalServerErrorException(
-          `The state machine of ${FIXTURE_STATEFUL_ITEM_ENTITY_TYPE} has no ${RESOLVED_STATE_CODE} state`,
-        );
       }
 
       // The port validates the edge from the STORED state and, for a manual one, the roles of the
