@@ -72,3 +72,9 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 - [x] 10.1 SPEC CONFORMITY: a fresh read-only verifier classifies every requirement and scenario as implemented, partial or missing, with file, line and test; gaps return to implementation
 - [x] 10.2 Run `/security-review` in fresh context over the diff (session, sign-in, file upload) and fix the confirmed findings
 - [x] 10.3 FINAL: run `judgment-day` with two blind judges and `/code-review high` in fresh context; verify each severe finding, fix it and judge the fixes once
+
+## Open at archive (2026-12-16)
+
+- 1.4: the loopback return works on Android and iOS. The return to an associated `https` domain is not verified: it needs a deployed environment and an Apple team. Verify it in the first deployment that includes the mobile application.
+- 5.6: the guide is in `mobile/README.md` and was followed for local development only. Its steps for deployed environments are verified together with 1.4.
+- 6.4 and 8.4: the checks pass on both platforms; the screenshots were not attached to pull request #868.
