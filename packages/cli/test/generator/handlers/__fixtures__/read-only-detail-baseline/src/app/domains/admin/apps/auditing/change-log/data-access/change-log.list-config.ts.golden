@@ -1,0 +1,12 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+import { getQuery, paginationQuery } from './change-log.graphql';
+
+export const CHANGE_LOG_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  queryGet: getQuery,
+  getKey: 'objects',
+} as const;

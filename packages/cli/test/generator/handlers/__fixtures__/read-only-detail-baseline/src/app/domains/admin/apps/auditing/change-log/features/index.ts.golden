@@ -1,0 +1,6 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+export { default as ChangeLogListComponent } from './change-log-list.component';
+export { default as ChangeLogDetailComponent } from './change-log-detail.component';

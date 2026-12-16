@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+export * from './change-log.graphql';
+export * from './change-log.list-config';
+export * from './change-log.detail-config';
+export * from './change-log.resolvers';

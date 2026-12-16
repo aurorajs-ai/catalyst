@@ -123,6 +123,8 @@
      row only on its translation path (`:id/:langId`), which needs `findById`. */
   const listEmitted = !it.filters.isOperationExcluded(it.schema, 'paginate', 'ui');
   const detailEmitted = !it.filters.isOperationExcluded(it.schema, 'findById', 'ui');
+  /* A read-only detail has no New screen, so no NewResolver. */
+  const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
   const i18nNew = it.isI18n && detailEmitted;
 
   // The `relations` node is derived from `get<Mod>StandaloneColumns()`, so it
@@ -511,7 +513,8 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 };
 
 <% } -%>
-<% if (i18nNew) { -%>
+<% if (readOnlyDetail) { -%>
+<% } else if (i18nNew) { -%>
 export const <%= modCamel %>NewResolver: ResolveFn<{
   item?: <%= aggregate %> | null;
 <%= emitOptionsTypeFields() %>
@@ -550,7 +553,9 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
 };
 <% } -%>
 <% if (detailEmitted) { -%>
+<% if (!readOnlyDetail) { -%>
 
+<% } -%>
 export const <%= modCamel %>DetailResolver: ResolveFn<{
   item: <%= aggregate %> | null;
 <%= emitOptionsTypeFields() %>
@@ -618,7 +623,8 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
 };
 
 <% } -%>
-<% if (i18nNew) { -%>
+<% if (readOnlyDetail) { -%>
+<% } else if (i18nNew) { -%>
 export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boolean> = (route) => {
   const id = route.paramMap.get('id');
   const langId = route.paramMap.get('langId');
@@ -649,7 +655,9 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
 };
 <% } -%>
 <% if (detailEmitted) { -%>
+<% if (!readOnlyDetail) { -%>
 
+<% } -%>
 export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;

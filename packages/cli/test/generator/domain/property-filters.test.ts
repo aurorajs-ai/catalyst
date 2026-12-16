@@ -28,6 +28,7 @@ import {
   hasI18nProperties,
   isAllowFile,
   isFormComponentEmitted,
+  isReadOnlyDetail,
   isOperationExcluded,
   singleLine,
   uuid,
@@ -1095,4 +1096,62 @@ describe('getColumnFilterType', () => {
       expect(getColumnFilterType(property)).to.equal(expected);
     });
   }
+});
+
+describe('isReadOnlyDetail', () => {
+  const READ_ONLY = ['create', 'createBatch', 'update', 'updateById'];
+
+  it('is false for a module with no exclusions', () => {
+    expect(isReadOnlyDetail({ moduleName: 'user' })).to.be.false;
+  });
+
+  it('is true when every write operation of the ui layer is excluded and findById is not', () => {
+    expect(isReadOnlyDetail({ excludedOperations: READ_ONLY, moduleName: 'data-change' })).to.be.true;
+  });
+
+  for (const kept of READ_ONLY) {
+    it(`is false when ${kept} stays available in the ui layer`, () => {
+      expect(
+        isReadOnlyDetail({
+          excludedOperations: READ_ONLY.filter((operation) => operation !== kept),
+          moduleName: 'data-change',
+        }),
+      ).to.be.false;
+    });
+  }
+
+  it('is false when a write operation is excluded on a layer other than ui', () => {
+    expect(
+      isReadOnlyDetail({
+        excludedOperations: [{ layers: ['rest'], operation: 'create' }, 'createBatch', 'update', 'updateById'],
+        moduleName: 'data-change',
+      }),
+    ).to.be.false;
+  });
+
+  it('is false when findById is excluded from ui (there is no detail to show)', () => {
+    expect(
+      isReadOnlyDetail({ excludedOperations: [...READ_ONLY, 'findById'], moduleName: 'data-change' }),
+    ).to.be.false;
+  });
+
+  it('is false in dialog mode (dialog mode has no detail shell)', () => {
+    expect(
+      isReadOnlyDetail({
+        excludedOperations: READ_ONLY,
+        front: { detailMode: 'dialog' },
+        moduleName: 'data-change',
+      }),
+    ).to.be.false;
+  });
+
+  it('is false when the detail file is excluded by the module', () => {
+    expect(
+      isReadOnlyDetail({
+        excludedFiles: ['data-change-detail.component.ts'],
+        excludedOperations: READ_ONLY,
+        moduleName: 'data-change',
+      }),
+    ).to.be.false;
+  });
 });

@@ -1,0 +1,145 @@
+<%_
+  // ================================================================
+  // read-only-detail.eta — the detail of a module that cannot be written
+  //
+  // Emitted by `*-detail.component.ts.eta` when `it.filters.isReadOnlyDetail(it.schema)`:
+  // every write operation of the `ui` layer is excluded and `findById` is not. The record
+  // comes from the route resolver and is shown as label/value rows: no form, no mutation,
+  // no `new` / `edit` mode. The rows are the module's own scalar columns; relations are not
+  // rendered.
+  // ================================================================
+  const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
+  const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+  const aggregate = it.schema.aggregateName;
+  const moduleIcon = it.schema.front?.outlineIcon ?? '';
+  const iconModule = it.schema.front?.iconModule ?? '@ng-icons/lucide';
+
+  /* Every scalar column the record carries, timestamps included: a record that cannot be edited
+     is read for when it happened. The key and the sequence number say nothing to the reader. */
+  const rows = (it.schema.aggregateProperties || [])
+    .filter(p => !p.primaryKey && !p.autoIncrement && !p.relationship && !p.isI18n)
+    .filter(p => !p.widget?.isDetailHidden)
+    .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p, { allowManyToManyRelationShip: true }))
+    .filter(p => !it.predicates.isMaskedReadProperty(p))
+    .map(p => {
+      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(p));
+      const pascal = it.fmt.toPascalCase(it.mappers.getPropertyName(p));
+      const value = `item()?.${name}`;
+      let kind = 'text';
+      if (p.type === it.propertyType.ENUM) kind = 'enum';
+      else if (p.type === it.propertyType.BOOLEAN) kind = 'boolean';
+      else if (p.type === it.propertyType.DATE) kind = 'date';
+      else if (p.type === it.propertyType.DATE_TIME) kind = 'dateTime';
+      else if ([it.propertyType.JSON, it.propertyType.JSONB, it.propertyType.ARRAY].includes(p.type)) kind = 'json';
+
+      return { kind, label: `${bcKebab}.${modKebab}.${pascal}`, pascal, value };
+    });
+
+  const angularCommonItems = [];
+  if (rows.some(r => r.kind === 'date' || r.kind === 'dateTime')) angularCommonItems.push('DatePipe');
+  if (rows.some(r => r.kind === 'json')) angularCommonItems.push('JsonPipe');
+
+  const importsArray = [
+    { items: ['Component', 'inject', 'signal'], path: '@angular/core' },
+    ...(angularCommonItems.length > 0 ? [{ items: angularCommonItems, path: '@angular/common' }] : []),
+    { items: ['ActivatedRoute', 'Router'], path: '@angular/router' },
+    { items: ['useBreadcrumbs'], path: '@aurora' },
+    { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
+    ...(moduleIcon ? [{ items: ['NgIcon', 'provideIcons'], path: '@ng-icons/core' }, { items: [moduleIcon], path: iconModule }] : []),
+    { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
+    { items: ['HlmCardImports'], path: '@spartan-ng/helm/card' },
+    { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
+  ];
+  const componentImports = ['TranslocoDirective', ...(moduleIcon ? ['NgIcon'] : []), 'HlmButtonImports', 'HlmCardImports', ...angularCommonItems];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Component({
+  imports: [
+<% for (const imp of componentImports) { -%>
+    <%= imp %>,
+<% } -%>
+  ],
+  providers: [<% if (moduleIcon) { %>provideIcons({ <%= moduleIcon %> }), <% } %>provideTranslocoScope('<%= bcKebab %>')],
+  template: `
+    <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
+      <div class="space-y-3 px-6 pt-2 pb-6">
+        <!-- Header -->
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="<%= bcKebab %>.<%= modKebab %>.header"
+        >
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+<% if (moduleIcon) { -%>
+            <ng-icon
+              name="<%= moduleIcon %>"
+              class="text-[1em]"
+            />
+<% } -%>
+            {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+          </h1>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex items-center justify-end gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            data-tour="<%= bcKebab %>.<%= modKebab %>.back"
+            (click)="onBack()"
+          >
+            {{ t('Back') }}
+          </button>
+        </div>
+
+        <!-- Record card -->
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>{{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>Details') }}</h3>
+          </div>
+          <div hlmCardContent>
+            <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+<% for (const row of rows) { -%>
+              <div class="min-w-0">
+                <dt class="text-sm text-muted-foreground">{{ t('<%= row.label %>') }}</dt>
+<% if (row.kind === 'json') { -%>
+                <dd class="mt-1"><pre class="overflow-x-auto rounded-md bg-muted p-2 text-xs">{{ <%= row.value %> | json }}</pre></dd>
+<% } else if (row.kind === 'enum') { -%>
+                <dd class="mt-1 text-sm break-words">{{ <%= row.value %> ? t('<%= row.label %>.' + <%= row.value %>) : '' }}</dd>
+<% } else if (row.kind === 'boolean') { -%>
+                <dd class="mt-1 text-sm">{{ t(<%= row.value %> ? 'Yes' : 'No') }}</dd>
+<% } else if (row.kind === 'date') { -%>
+                <dd class="mt-1 text-sm">{{ <%= row.value %> | date: 'dd-MM-yyyy' : 'UTC' }}</dd>
+<% } else if (row.kind === 'dateTime') { -%>
+                <dd class="mt-1 text-sm">{{ <%= row.value %> | date: 'dd-MM-yyyy HH:mm' }}</dd>
+<% } else { -%>
+                <dd class="mt-1 text-sm break-words">{{ <%= row.value %> }}</dd>
+<% } -%>
+              </div>
+<% } -%>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+  `,
+})
+export default class <%= modPascal %>DetailComponent {
+  // injections
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  // state
+  protected readonly item = signal(this.route.snapshot.data['item'] as <%= aggregate %> | null | undefined);
+
+  // breadcrumb
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.<%= it.fmt.toPascalCase(it.schema.moduleNames) %>', link: '/<%= bcKebab %>/<%= modKebab %>' },
+    { translation: 'View' },
+  ]);
+
+  onBack(): void {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>']);
+  }
+}
