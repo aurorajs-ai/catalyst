@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-16T06:53:07Z'
+updated_date: '2026-12-16T08:17:08Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -58,15 +58,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La aplicación mobile/ arranca en el navegador, en el emulador de Android y en el simulador de iOS
-- [ ] #2 El usuario entra con el navegador seguro del sistema y PKCE, y la sesión queda en almacenamiento seguro
-- [ ] #3 Cada usuario ve solo los procesos que le permiten sus permisos; con uno solo, entra directo a él
-- [ ] #4 El proceso de ejemplo sobre stateful-item se completa con cantidad, foto, confirmación y cambio de estado
-- [ ] #5 Al volver a una pantalla que Ionic conserva viva, los datos están actualizados
-- [ ] #6 Un proyecto cambia paleta y estilo por configuración, sin editar componentes; hay dos estilos de ejemplo
-- [ ] #7 La skill catalyst-mobile recoge las reglas comprobadas durante la implementación
-- [ ] #8 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #9 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 La aplicación mobile/ arranca en el navegador, en el emulador de Android y en el simulador de iOS
+- [x] #2 El usuario entra con el navegador seguro del sistema y PKCE, y la sesión queda en almacenamiento seguro
+- [x] #3 Cada usuario ve solo los procesos que le permiten sus permisos; con uno solo, entra directo a él
+- [x] #4 El proceso de ejemplo sobre stateful-item se completa con cantidad, foto, confirmación y cambio de estado
+- [x] #5 Al volver a una pantalla que Ionic conserva viva, los datos están actualizados
+- [x] #6 Un proyecto cambia paleta y estilo por configuración, sin editar componentes; hay dos estilos de ejemplo
+- [x] #7 La skill catalyst-mobile recoge las reglas comprobadas durante la implementación
+- [x] #8 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #9 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #11 mobile-mcp queda revisado (código, permisos, telemetría) y fuera del alcance por decisión del propietario
 <!-- AC:END -->
@@ -87,6 +87,14 @@ created: 2026-12-16T06:52:59Z
 ---
 
 Revisión de mobile-mcp 1.0.22: sin código malicioso ni avisos de seguridad conocidos. Telemetría activada por defecto (se apaga con MOBILEMCP_DISABLE_TELEMETRY=1 y DO_NOT_TRACK=1). Con npx solo se fija el paquete principal; las dependencias, incluido un binario nativo sin auditar, quedan en rangos. Expone móviles en la nube de pago y mobile_batch_commands, que se salta los permisos por herramienta. Decisión del propietario (2026-12-16): queda fuera; adb y simctl cubren lo necesario, también el GPS simulado. Retomarlo si los tests de iOS frenan el trabajo.
+
+---
+
+created: 2026-12-16T08:17:08Z
+
+---
+
+Evidencia de los criterios. #1-#4: proceso completo con backend real en navegador, Android e iOS (fila en BD con cantidad, foto y estado READY); proceso cerrado durante el login en Android, verificado. #5: la lista se relee al volver y conserva la posición (119 elementos). #6: appearance.palette y appearance.style; estilos soft y sharp; test:theme 918. #7: .claude/skills/catalyst-mobile/SKILL.md. #8: sin cambios; fixture no tiene processes.yaml ni reglas propias; br:check solo señala BR-TOOLS-MIGRATION-001, por ruta. #9: sin cambios; fixture no tiene manual. #10: pendiente, se hace tras fusionar desde el cambio archivado.
 
 ---
 <!-- COMMENTS:END -->
