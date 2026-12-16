@@ -34,3 +34,19 @@ describe('newNextSteps', () => {
     expect(text).to.match(/empty PostgreSQL database/);
   });
 });
+
+describe('newNextSteps with the mobile application', () => {
+  it('adds, after starting the backend and the frontend, the step that starts the mobile application', () => {
+    const text = newNextSteps('my-app', true);
+    const order = ['catalyst add identity', 'pnpm dev', 'pnpm mobile:dev'].map((needle) => text.indexOf(needle));
+
+    expect(order, 'every step is present').to.not.include(-1);
+    expect(order, 'the steps keep their order').to.deep.equal([...order].sort((a, b) => a - b));
+    expect(text).to.contain('identity');
+  });
+
+  it('prints exactly the same text as before when the project has no mobile application', () => {
+    expect(newNextSteps('my-app', false)).to.equal(newNextSteps('my-app'));
+    expect(newNextSteps('my-app')).to.not.contain('mobile');
+  });
+});

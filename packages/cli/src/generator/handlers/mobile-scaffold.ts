@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
-import type { MobileApplication } from '../domain/project-lockfile.js';
+import { type MobileApplication, parseMobileApplication } from '../domain/project-lockfile.js';
 import { copyDirRecursive } from './handler-utils.js';
 
 export const MOBILE_APP_ID_TOKEN = '__MOBILE_APP_ID__';
@@ -12,7 +12,7 @@ const escapeXml = (text: string): string => text.replaceAll('&', '&amp;').replac
 const escapeHtml = (text: string): string =>
   escapeXml(text).replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-const escapeTypeScriptString = (text: string): string => text.replaceAll('\\', '\\\\').replaceAll("'", String.raw`\'`);
+const escapeTypeScriptString = (text: string): string => text.replaceAll('\\', String.raw`\\`).replaceAll("'", String.raw`\'`);
 
 /** Android reads `\` in a string resource, and a leading `@` or `?` as a reference. */
 const escapeAndroidString = (text: string): string =>
@@ -64,4 +64,19 @@ export function copyMobileTemplate(templatesDir: string, dest: string, mobile: M
 
     fs.writeFileSync(path, content);
   }
+}
+
+/**
+ * The mobile application `catalyst new` records, from its `--mobile` and `--mobile-name` values;
+ * none without `--mobile`. The name defaults to the project folder name. Validated with the same
+ * parser as the lockfile, so what the command accepts is what every later command can read.
+ */
+export function resolveMobileApplication(
+  projectName: string,
+  id?: string,
+  name?: string,
+): MobileApplication | undefined {
+  if (id === undefined) return undefined;
+
+  return parseMobileApplication({ id, name: name ?? basename(projectName) });
 }

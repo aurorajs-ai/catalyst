@@ -26,8 +26,8 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 - [x] 3.4 Implement the mobile copy and the token replacement in `renderScaffold` (D1, D3, D4); verify the tests of 3.3 pass
 - [x] 3.5 Write failing tests for `upgrade`, `add` and `pipeline`: each keeps `mobile/` when the lockfile declares it, none adds it otherwise, and a project `mobile/` folder without the field is untouched
 - [x] 3.6 Pass the lockfile choices as one object through the render and its three callers (D2); verify the tests of 3.5 pass
-- [ ] 3.7 Write failing tests for `--mobile` and `--mobile-name`: validation before any write, default name, and stored values
-- [ ] 3.8 Implement the options and the next-steps message of `catalyst new`; verify `pnpm cli:test` passes
+- [x] 3.7 Write failing tests for `--mobile` and `--mobile-name`: validation before any write, default name, and stored values
+- [x] 3.8 Implement the options and the next-steps message of `catalyst new`; verify `pnpm cli:test` passes
 - [ ] 3.9 Document the option and the lockfile field in `packages/cli/README.md` and the `catalyst-cli` skill
 
 ## 4. Documentation shipped with the project

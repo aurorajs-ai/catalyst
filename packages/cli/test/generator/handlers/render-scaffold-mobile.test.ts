@@ -38,9 +38,9 @@ describe('renderScaffold with a mobile application', () => {
   let tempDir: string;
   let templates: string;
 
-  const render = (name: string, mobile = { id: ID, name }): string => {
+  const render = (name: string): string => {
     const dest = join(tempDir, `out-${Math.random().toString(36).slice(2)}`);
-    renderScaffold(templates, dest, '2.1.0', 'demo', { mobile });
+    renderScaffold(templates, dest, '2.1.0', 'demo', { mobile: { id: ID, name } });
 
     return dest;
   };
@@ -99,9 +99,9 @@ describe('renderScaffold with a mobile application', () => {
     it("keeps `L'Atelier & Co` valid and exact in every file", () => {
       const dest = render("L'Atelier & Co");
 
-      expect(read(dest, 'mobile/capacitor.config.ts')).to.contain("appName: 'L\\'Atelier & Co'");
+      expect(read(dest, 'mobile/capacitor.config.ts')).to.contain(String.raw`appName: 'L\'Atelier & Co'`);
       expect(read(dest, 'mobile/android/app/src/main/res/values/strings.xml')).to.contain(
-        '<string name="app_name">L\\\'Atelier &amp; Co</string>',
+        String.raw`<string name="app_name">L\'Atelier &amp; Co</string>`,
       );
       expect(read(dest, 'mobile/ios/App/App/Info.plist')).to.contain("<string>L'Atelier &amp; Co</string>");
       expect(read(dest, 'mobile/src/index.html')).to.contain('<title>L&#39;Atelier &amp; Co</title>');
@@ -109,22 +109,22 @@ describe('renderScaffold with a mobile application', () => {
     });
 
     it('treats a name holding replacement patterns, quotes, backslashes and markup as literal text', () => {
-      const dest = render('@x "q" \\ $& $1 <b>');
+      const dest = render(String.raw`@x "q" \ $& $1 <b>`);
 
       expect(read(dest, 'mobile/capacitor.config.ts')).to.contain(`appName: '@x "q" \\\\ $& $1 <b>'`);
       expect(read(dest, 'mobile/android/app/src/main/res/values/strings.xml')).to.contain(
-        '<string name="app_name">\\@x \\"q\\" \\\\ $&amp; $1 &lt;b&gt;</string>',
+        String.raw`<string name="app_name">\@x \"q\" \\ $&amp; $1 &lt;b&gt;</string>`,
       );
-      expect(read(dest, 'mobile/ios/App/App/Info.plist')).to.contain('<string>@x "q" \\ $&amp; $1 &lt;b&gt;</string>');
+      expect(read(dest, 'mobile/ios/App/App/Info.plist')).to.contain(String.raw`<string>@x "q" \ $&amp; $1 &lt;b&gt;</string>`);
       expect(read(dest, 'mobile/src/index.html')).to.contain(
-        '<title>@x &quot;q&quot; \\ $&amp; $1 &lt;b&gt;</title>',
+        String.raw`<title>@x &quot;q&quot; \ $&amp; $1 &lt;b&gt;</title>`,
       );
       expect(read(dest, 'mobile/README.md')).to.contain('# @x "q" \\\\ $& $1 \\<b\\>\n');
     });
 
     it('escapes a leading question mark in the Android resource', () => {
       expect(read(render('?Orion'), 'mobile/android/app/src/main/res/values/strings.xml')).to.contain(
-        '<string name="app_name">\\?Orion</string>',
+        String.raw`<string name="app_name">\?Orion</string>`,
       );
     });
   });
@@ -206,9 +206,9 @@ describe('the real mobile template', () => {
   });
 
   it('keeps the executable bit of gradlew', () => {
-    const mode = fs.statSync(join(dest, 'mobile/android/gradlew')).mode;
+    const { mode } = fs.statSync(join(dest, 'mobile/android/gradlew'));
 
-    expect(mode & 0o111, 'executable by user, group and others').to.equal(0o111);
+    expect((mode % 0o1000).toString(8)).to.equal('755');
   });
 
   it('adds the mobile root files and workspace entry to the project', () => {

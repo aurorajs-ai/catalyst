@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
-import type { LockfileChoices } from '../domain/project-lockfile.js';
+import type { LockfileChoices, MobileApplication } from '../domain/project-lockfile.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
 import { copyMobileTemplate } from './mobile-scaffold.js';
@@ -146,7 +146,7 @@ export function createGraphHolderTask(monorepoRoot: string): void {
 
 export async function newMonorepo(
   appName: string,
-  _flags: { force?: boolean },
+  flags: { force?: boolean; mobile?: MobileApplication },
   cliVersion: string,
 ): Promise<void> {
   if (!appName)
@@ -155,7 +155,7 @@ export async function newMonorepo(
   const templatesDir = getBaseTemplatesDir();
 
   // 1. Render the scaffold
-  renderScaffold(templatesDir, appName, cliVersion, basename(appName));
+  renderScaffold(templatesDir, appName, cliVersion, basename(appName), flags.mobile === undefined ? {} : { mobile: flags.mobile });
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
