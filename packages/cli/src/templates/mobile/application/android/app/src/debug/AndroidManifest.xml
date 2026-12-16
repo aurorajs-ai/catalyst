@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only. Local development returns from the system browser to http://localhost, which
+  Android exempts from domain verification, and talks to a backend over plain http (adb reverse).
+  Release builds have neither.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:usesCleartextTraffic="true">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Only the two return pages: the web sign-in page is also served by localhost, at
+                     /auth/sign-in, and the app must not take that page from the system browser. -->
+                <data android:scheme="http" android:host="localhost" />
+                <data android:path="/auth/callback" />
+                <data android:path="/auth/signed-out" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -6,15 +6,16 @@
 # — see `openspec/changes/consolidate-cli-into-monorepo/design.md` D1. The packager is verified
 # deterministic (two clean runs produce byte-identical trees), so this check cannot fail spuriously.
 #
-# CRITICAL: the diff is scoped to exactly the three directories the packager writes —
-# `packages/cli/src/templates/{backend,frontend,monorepo}` — and MUST NOT include
+# CRITICAL: the diff is scoped to exactly the four directories the packager writes —
+# `packages/cli/src/templates/{backend,frontend,mobile,monorepo}` — and MUST NOT include
 # `packages/cli/src/templates/codegen/`. That directory is 944 KB of hand-written `.eta` templates,
 # the CLI's own source, not packager output (design.md D1 / cli-workspace-package spec, "Hand-written
 # codegen templates remain committed source"). A hand-edited `.eta` must never register as drift.
 #
 # `paths:` below MUST list every root the packager reads from, kept in lockstep with
 # `copyMonorepo()`'s glob list (`scripts/packager/monorepo.mjs`) plus `backend/**`/`frontend/**`
-# (read by `scripts/packager/{backend,frontend}/application.mjs`) — `scripts/packager/drift-check-paths.test.mjs`
+# (read by `scripts/packager/{backend,frontend}/application.mjs`), `mobile/**` (read by
+# `scripts/packager/mobile/application.mjs`) and the mobile-only root files of `monorepo.mjs` — `scripts/packager/drift-check-paths.test.mjs`
 # fails if a `copyMonorepo()` glob is not represented here, so this list cannot silently narrow again.
 name: CLI template drift check
 
@@ -23,6 +24,7 @@ on:
     paths:
       - 'backend/**'
       - 'frontend/**'
+      - 'mobile/**'
       - 'package.json'
       - 'pnpm-workspace.yaml'
       - 'scripts/packager/**'
@@ -56,6 +58,8 @@ on:
       - 'scripts/worktree/**'
       - 'scripts/dev.ts'
       - 'scripts/dev-ports.ts'
+      - 'scripts/mobile-dev.ts'
+      - 'scripts/theme/**'
       - 'scripts/worktree-link.sh'
       - '.gitignore'
       - '.mcp.json'
@@ -99,11 +103,11 @@ jobs:
       # (e.g. a new module added via `catalyst generate` under `backend/src/@app/`) produces no
       # diff against HEAD and this check would report a false green on exactly the drift scenario
       # it exists to catch. `git status --porcelain` reports additions, deletions AND
-      # modifications alike, scoped to the same three directories.
+      # modifications alike, scoped to the same four directories.
       - name: Check mirror <-> source drift
         run: |
-          if [ -n "$(git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo})" ]; then
+          if [ -n "$(git status --porcelain -- packages/cli/src/templates/{backend,frontend,mobile,monorepo})" ]; then
             echo "The committed CLI scaffold mirror is out of date. Run 'node scripts/packager/publish.mjs' and commit the result." >&2
-            git status --porcelain -- packages/cli/src/templates/{backend,frontend,monorepo} >&2
+            git status --porcelain -- packages/cli/src/templates/{backend,frontend,mobile,monorepo} >&2
             exit 1
           fi

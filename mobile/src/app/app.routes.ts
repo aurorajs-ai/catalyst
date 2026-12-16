@@ -1,10 +1,7 @@
 import { Routes } from '@angular/router';
 import { authenticatedGuard, signedOutGuard } from '@aurora/modules/authentication';
-import { landingGuard, processGuard } from '@aurora/modules/processes';
-import {
-  ITEM_RESOLUTION_PATH,
-  itemResolutionProcess,
-} from './processes/operator/item-resolution/item-resolution.process';
+import { landingGuard } from '@aurora/modules/processes';
+import { projectRoutes } from './processes/project-processes';
 
 export const routes: Routes = [
   {
@@ -29,14 +26,7 @@ export const routes: Routes = [
         canActivate: [landingGuard],
         loadComponent: () => import('./launcher/launcher').then((module) => module.Launcher),
       },
-      {
-        path: ITEM_RESOLUTION_PATH,
-        canActivate: [processGuard(itemResolutionProcess)],
-        loadChildren: () =>
-          import('./processes/operator/item-resolution/item-resolution.routes').then(
-            (module) => module.itemResolutionRoutes,
-          ),
-      },
+      ...projectRoutes,
     ],
   },
 ];

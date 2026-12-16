@@ -216,7 +216,7 @@ export class AuthenticationService {
    * person to sign in on this device must enter credentials.
    *
    * The local session is deleted first and whatever happens to the server calls: signing out must
-   * never depend on the network.
+   * never depend on the network, nor on the storage of the device.
    *
    * @rule BR-OAUTH-HUBSESSION-006 the post-logout address is on the origin of the registered
    *   redirect (a loopback `http` registration ignores only the port); the backend rejects any
@@ -224,10 +224,18 @@ export class AuthenticationService {
    */
   async signOut(): Promise<void> {
     const { session, goToSignIn } = this.deps;
-    await this.deps.storage.set(LOGOUT_PENDING_KEY, '1');
+    try {
+      await this.deps.storage.set(LOGOUT_PENDING_KEY, '1');
+    } catch {
+      // Without the mark, a browser logout that does not complete is not retried at the next sign-in
+    }
     // Read after the write: a renewal may have replaced the pair meanwhile
     const tokens = session.tokens();
-    await session.clear();
+    try {
+      await session.clear();
+    } catch {
+      // Memory is already empty; the pair left in storage is useless once the revocation below arrives
+    }
 
     if (tokens !== null) {
       await this.revokePair(tokens);
@@ -249,6 +257,7 @@ export class AuthenticationService {
     const query = new URLSearchParams({
       client_id: config.applicationCode,
       post_logout_redirect_uri: postLogoutAddress,
+      state: generateState(),
     });
     try {
       const result = await browser.open({
@@ -256,11 +265,11 @@ export class AuthenticationService {
         returnAddress: postLogoutAddress,
       });
       if (result.kind === 'cancelled') return 'cancelled';
+      await storage.remove(LOGOUT_PENDING_KEY);
+      return 'ended';
     } catch {
       return 'failed';
     }
-    await storage.remove(LOGOUT_PENDING_KEY);
-    return 'ended';
   }
 
   private async revokePair(tokens: Tokens): Promise<void> {

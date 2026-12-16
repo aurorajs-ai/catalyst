@@ -10,7 +10,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
+import {
+  CORE_FRONT_VERSION,
+  cleanPublish,
+  cleanSourceDirectory,
+  copyToCLI,
+  mirrorPath,
+} from '../lib/index.mjs';
 import { loadScaffoldComposition, writeScaffoldComposition } from '../lib/scaffold-composition.mjs';
 
 const PUBLISH = 'publish';
@@ -92,10 +98,7 @@ async function copyApplication(boundedContextNames) {
 async function editPackageJson() {
   const pkg = await fse.readJson('frontend/package.json');
 
-  // 2.1.0 is the first published core-front that exports the helpers the copied sources import from
-  // it (`formatIsoDate`, `generateCodeVerifier`, `resolveI18nValue`, the GraphQL errors, ...). A
-  // lower floor can resolve a version without them, and the scaffold then fails to build.
-  pkg.dependencies['@aurorajs.dev/core-front'] = '^2.1.0';
+  pkg.dependencies['@aurorajs.dev/core-front'] = CORE_FRONT_VERSION;
 
   // remove auth-related dependencies
   delete pkg.devDependencies['ts-morph'];

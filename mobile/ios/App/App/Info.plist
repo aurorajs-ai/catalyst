@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Aurora Mobile</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -49,9 +49,9 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used to take the photo that documents the item you resolve.</string>
+	<string>The camera is used to take the photos you add to your work.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>The photo library is used to choose the photo that documents the item you resolve.</string>
+	<string>The photo library is used to choose the photos you add to your work.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Photos are added to your library only when you ask for it.</string>
 </dict>

@@ -1,8 +1,9 @@
 /**
  * Contract of `aurora.lock.yaml`: the project lockfile the CLI writes at the project root. It records
  * the installed packages, the CLI version that rendered the tip of `aurora/scaffold` and, optionally,
- * the pipeline set (`<ci-platform>/<hosting-platform>`) the project installed; there is no per-package
- * version because CLI, core and packages share one version. Pure and deterministic: no I/O.
+ * the pipeline set (`<ci-platform>/<hosting-platform>`) the project installed and the identity of its
+ * mobile application; there is no per-package version because CLI, core and packages share one
+ * version. Pure and deterministic: no I/O.
  */
 
 import { parse, stringify } from 'yaml';
@@ -21,11 +22,69 @@ export interface LockedPackage {
   source?: string;
 }
 
-export interface ProjectLockfile {
-  cliVersion: string;
-  packages: LockedPackage[];
+/**
+ * The mobile application of a project. Both values are stored because neither can be derived again:
+ * the identifier is permanent once the application is published, and a renamed folder must not
+ * rename the application.
+ */
+export interface MobileApplication {
+  /** The Android application id and iOS bundle identifier. */
+  id: string;
+  /** The name the device shows. */
+  name: string;
+}
+
+/** What a project chose beyond its packages. Every render carries all of it, so none can be forgotten. */
+export interface LockfileChoices {
+  /** Absent means the project has no mobile application. */
+  mobile?: MobileApplication;
   /** `<ci-platform>/<hosting-platform>`; absent means the project has no pipeline set. */
   pipeline?: string;
+}
+
+export interface ProjectLockfile extends LockfileChoices {
+  cliVersion: string;
+  packages: LockedPackage[];
+}
+
+/** The choices a lockfile declares, to hand to a render as one value. */
+export function lockfileChoices(lockfile: ProjectLockfile): LockfileChoices {
+  return {
+    ...(lockfile.mobile === undefined ? {} : { mobile: lockfile.mobile }),
+    ...(lockfile.pipeline === undefined ? {} : { pipeline: lockfile.pipeline }),
+  };
+}
+
+const MOBILE_ID_FORM = /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+$/;
+const CONTROL_CHARACTER = /\p{Cc}/u;
+
+/**
+ * The one validation of a mobile application, shared by `catalyst new` and the lockfile parser. The
+ * identifier is the form valid on Android and on iOS; the name is text a device can show.
+ */
+export function parseMobileApplication(raw: unknown): MobileApplication {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error('"mobile" must be a mapping with "id" and "name"');
+  }
+
+  const { id, name, ...unknown } = raw as Record<string, unknown>;
+  const unknownFields = Object.keys(unknown);
+
+  if (unknownFields.length > 0) {
+    throw new Error(`unknown field "${unknownFields[0]}" in "mobile"`);
+  }
+
+  if (typeof id !== 'string' || !MOBILE_ID_FORM.test(id)) {
+    throw new Error(
+      '"mobile" id must be two or more dot-separated segments, each starting with a letter and holding only letters and digits, for example com.avvale.orion',
+    );
+  }
+
+  if (typeof name !== 'string' || name.trim() === '' || CONTROL_CHARACTER.test(name)) {
+    throw new Error('"mobile" name must be non-empty single-line text without control characters');
+  }
+
+  return { id, name };
 }
 
 /** The names of the locked packages, source entries included. */
@@ -46,7 +105,12 @@ export function serializeProjectLockfile(lockfile: ProjectLockfile): string {
     .map((entry) => (entry.source === undefined ? entry.name : { name: entry.name, source: entry.source }));
 
   return stringify(
-    { cliVersion: lockfile.cliVersion, packages, ...(lockfile.pipeline === undefined ? {} : { pipeline: lockfile.pipeline }) },
+    {
+      cliVersion: lockfile.cliVersion,
+      packages,
+      ...(lockfile.pipeline === undefined ? {} : { pipeline: lockfile.pipeline }),
+      ...(lockfile.mobile === undefined ? {} : { mobile: { id: lockfile.mobile.id, name: lockfile.mobile.name } }),
+    },
     { defaultStringType: 'PLAIN' },
   );
 }
@@ -58,7 +122,7 @@ export function parseProjectLockfile(content: string): ProjectLockfile {
     throw new Error('the lockfile must be a mapping');
   }
 
-  const { cliVersion, packages, pipeline, ...unknown } = raw as Record<string, unknown>;
+  const { cliVersion, mobile, packages, pipeline, ...unknown } = raw as Record<string, unknown>;
   const unknownFields = Object.keys(unknown);
 
   if (unknownFields.length > 0) {
@@ -81,6 +145,10 @@ export function parseProjectLockfile(content: string): ProjectLockfile {
     }
 
     parsed.pipeline = pipeline;
+  }
+
+  if (mobile !== undefined) {
+    parsed.mobile = parseMobileApplication(mobile);
   }
 
   return parsed;
