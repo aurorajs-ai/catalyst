@@ -314,14 +314,15 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
     assert.deepEqual(Object.keys(mcpServers), ['spartan-ui']);
   });
 
-  it('removes the catalyst-mobile skill, its registry row and its index entry', async () => {
+  it('removes the catalyst-mobile skill and every mention of it and of mobile/ in the harness files', async () => {
     const publishDir = publishDirWith({
       '.claude/skills/catalyst-mobile/SKILL.md': '# mobile\n',
       '.claude/skills/catalyst-mobile/references/a.md': 'a\n',
       '.claude/skills/catalyst-cli/SKILL.md': '# cli\n',
       '.claude/skills/REGISTRY.md': '| `catalyst-cli` | cli |\n| `catalyst-mobile` | mobile |\n| `catalyst-langs` | langs |\n',
       'CLAUDE.md':
-        'text\n\n[Project Skills Index]|root:.claude|skills/catalyst-cli:{SKILL.md}|skills/catalyst-mobile:{SKILL.md,a.md}|skills/typescript:{SKILL.md}|commands:{task.md}\n',
+        'working in `frontend/` → read `frontend/CLAUDE.md`; working in `mobile/` → read `mobile/CLAUDE.md`; a task that spans several\n' +
+        '| Frontend | Angular |\n| Mobile   | Ionic |\n| Shared | TypeScript |\n\n[Project Skills Index]|root:.claude|skills/catalyst-cli:{SKILL.md}|skills/catalyst-mobile:{SKILL.md,a.md}|skills/typescript:{SKILL.md}|commands:{task.md}\n',
     });
 
     await removeMobileHarness(publishDir);
@@ -333,7 +334,8 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
     assert.match(registry, /catalyst-cli/);
     assert.match(registry, /catalyst-langs/);
     const claudeMd = fs.readFileSync(path.join(publishDir, 'CLAUDE.md'), 'utf8');
-    assert.doesNotMatch(claudeMd, /catalyst-mobile/);
+    assert.doesNotMatch(claudeMd, /mobile/i);
+    assert.match(claudeMd, /read `frontend\/CLAUDE\.md`; a task that spans several\n\| Frontend \| Angular \|\n\| Shared \|/);
     assert.match(claudeMd, /\|skills\/catalyst-cli:\{SKILL\.md\}\|skills\/typescript:\{SKILL\.md\}\|commands:/);
   });
 
