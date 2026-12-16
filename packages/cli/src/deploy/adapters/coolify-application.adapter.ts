@@ -683,6 +683,7 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
         `The environment ${environmentName} already holds OAuth keys in Coolify, but ${source.missing.paths.join(' and ')} ` +
           `${source.missing.paths.length === 1 ? 'does' : 'do'} not exist, and generating a new pair would make every stored secret undecryptable. ` +
           `Run provision from the checkout that holds the key pair of ${environmentName}, or copy that pair, and not the one of another environment, to those paths. ` +
+          `Do not create them with "catalyst keys --env ${environmentName}": the next run would upload the new pair over the one in use. ` +
           'The README of @aurorajs.dev/catalyst-cli ("The OAuth key pair of each environment") explains how to identify a pair by its kid.',
       );
     }

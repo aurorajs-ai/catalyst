@@ -1,6 +1,6 @@
 import { Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import ora from 'ora';
 
 import { loadConfig } from '../../deploy/domain/config.js';
@@ -24,7 +24,7 @@ export default class Keys extends Command {
     }),
     env: Flags.string({
       description:
-        'Generate the pair that provision uploads for this environment, oauth-{private,public}.<env>.key in its back.dir. Never overwrites a file.',
+        'Generate the pair that provision uploads for this environment, oauth-{private,public}.<env>.key in its back.dir. Never overwrites a file. Only for an environment that has no pair yet: provision uploads the new one over the pair in use.',
       exclusive: ['out'],
     }),
     out: Flags.string({
@@ -76,7 +76,8 @@ export default class Keys extends Command {
   private writeEnvironmentPair(configPath: string, flag: string): OAuthKeyPairPaths {
     const config = loadConfig(configPath);
     const [environment] = resolveEnvironments(config, flag);
-    const dir = config.environments.get(environment)!.back?.dir ?? 'backend';
+    // From the folder of aurora.yaml, where provision runs: `-c ../aurora.yaml` must not nest a second back.dir.
+    const dir = resolve(dirname(configPath), config.environments.get(environment)!.back?.dir ?? 'backend');
     const privatePath = join(dir, `oauth-private.${environment}.key`);
     const publicPath = join(dir, `oauth-public.${environment}.key`);
 

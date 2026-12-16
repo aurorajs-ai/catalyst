@@ -105,6 +105,15 @@ describe('keys', () => {
       expect(existsSync('backend')).to.equal(false);
     });
 
+    it('resolves back.dir from the folder of aurora.yaml, not from the current one', async () => {
+      process.chdir('api');
+
+      const { error } = await runCommand(['keys', '--env', 'quality', '--config', '../aurora.yaml']);
+
+      expect(error).to.equal(undefined);
+      expect(readdirSync('.').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
+    });
+
     it('uses the default backend directory when the environment declares none', async () => {
       const { error } = await runCommand(['keys', '--env', 'prod']);
 
