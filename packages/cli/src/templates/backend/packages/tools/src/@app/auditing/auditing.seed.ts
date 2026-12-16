@@ -35,30 +35,6 @@ export const permissions = [
     boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
     roleIds: [],
   },
-  {
-    id: 'a8e43149-560d-5b35-b011-edcdc5c83b10',
-    name: 'auditing.dataChange.create',
-    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
-    roleIds: [],
-  },
-  {
-    id: '4f39d76e-2bf7-54e4-9b38-388defd502b6',
-    name: 'auditing.dataChange.update',
-    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
-    roleIds: [],
-  },
-  {
-    id: '4cbd9fbc-f5a5-5a2d-b794-75893dae214f',
-    name: 'auditing.dataChange.upsert',
-    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
-    roleIds: [],
-  },
-  {
-    id: '09265e24-9747-5124-890f-c48e0c498938',
-    name: 'auditing.dataChange.delete',
-    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
-    roleIds: [],
-  },
   /* #endregion auditing.dataChange */
 ];
 
