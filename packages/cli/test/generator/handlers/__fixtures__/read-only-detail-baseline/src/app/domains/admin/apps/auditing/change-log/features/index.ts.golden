@@ -4,3 +4,4 @@
  */
 export { default as ChangeLogListComponent } from './change-log-list.component';
 export { default as ChangeLogDetailComponent } from './change-log-detail.component';
+export * from './change-log-list-actions-cell.component';

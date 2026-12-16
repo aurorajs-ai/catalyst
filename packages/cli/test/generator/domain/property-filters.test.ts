@@ -25,6 +25,7 @@ import {
   hasCompositePrimaryKeys,
   hasEnumProperties,
   hasFormTabsProperties,
+  hasRowActions,
   hasI18nProperties,
   isAllowFile,
   isFormComponentEmitted,
@@ -1150,6 +1151,26 @@ describe('isReadOnlyDetail', () => {
       isReadOnlyDetail({
         excludedFiles: ['data-change-detail.component.ts'],
         excludedOperations: READ_ONLY,
+        moduleName: 'data-change',
+      }),
+    ).to.be.false;
+  });
+});
+
+describe('hasRowActions with a read-only detail', () => {
+  const READ_ONLY = ['create', 'createBatch', 'update', 'updateById', 'delete', 'deleteById'];
+
+  it('is true: the row menu holds View even with no edit and no delete', () => {
+    expect(hasRowActions({ excludedOperations: READ_ONLY, moduleName: 'data-change' })).to.be.true;
+  });
+
+  it('is false when the detail is not read-only and nothing else is left', () => {
+    expect(
+      hasRowActions({ excludedOperations: [...READ_ONLY, 'findById'], moduleName: 'data-change' }),
+    ).to.be.false;
+    expect(
+      hasRowActions({
+        excludedOperations: READ_ONLY.filter((operation) => operation !== 'create'),
         moduleName: 'data-change',
       }),
     ).to.be.false;
