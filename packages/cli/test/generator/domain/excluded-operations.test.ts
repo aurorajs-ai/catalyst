@@ -1,13 +1,19 @@
 import { expect } from 'chai';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   getSupportedLayers,
   isAdditionalApiExcludedFromLayer,
   isExcludedFromEveryLayer,
   isExcludedFromLayer,
+  isPermissionSeeded,
+  PERMISSION_OPERATIONS,
   resolveAdditionalApiExcludedLayers,
   resolveExcludedOperations,
 } from '../../../src/generator/domain/excluded-operations.js';
+import { OPERATIONS_PATTERN_PATHS } from '../../../src/generator/utils/path-allowed.js';
 
 const MODULE = 'iam/user';
 
@@ -265,5 +271,97 @@ describe('excluded-operations: rest and graphql layers (retire-unconsumed-auth-a
         expect(isAdditionalApiExcludedFromLayer(entry, 'app')).to.be.false;
       });
     });
+  });
+});
+
+describe('permission seeding follows the operations an action guards', () => {
+  const API_TEMPLATES = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    '..',
+    '..',
+    'src',
+    'templates',
+    'codegen',
+    'backend',
+    '@api',
+    '__module_name__',
+  );
+
+  /** The action each controller and resolver template of the module guards with `@Auth`. */
+  function guardedActions(): Array<{ action: string; file: string }> {
+    return ['controllers', 'resolvers'].flatMap((folder) =>
+      fs.readdirSync(path.join(API_TEMPLATES, folder)).flatMap((file) => {
+        const source = fs.readFileSync(path.join(API_TEMPLATES, folder, file), 'utf8');
+        const match = /@Auth\('[^']*\.([A-Za-z]+)'\)/.exec(source);
+
+        return match === null ? [] : [{ action: match[1], file: `${folder}/${file}` }];
+      }),
+    );
+  }
+
+  it('names every action a controller or resolver template guards with', () => {
+    const found = new Set(guardedActions().map(({ action }) => action));
+    expect([...found].sort()).to.deep.equal(['create', 'delete', 'get', 'update', 'upsert']);
+    for (const action of found) expect(PERMISSION_OPERATIONS, action).to.have.property(action);
+  });
+
+  it('lists, under each action, the operations whose templates guard with it', () => {
+    for (const [operation, patterns] of Object.entries(OPERATIONS_PATTERN_PATHS)) {
+      for (const parts of patterns) {
+        const [folder, file] = parts.slice(-2);
+        if (!['controllers', 'resolvers'].includes(folder) || file.endsWith('.spec.ts')) continue;
+        const template = guardedActions().find((entry) => entry.file === `${folder}/${file}.eta`);
+        if (template === undefined) continue;
+        expect(PERMISSION_OPERATIONS[template.action], `${operation} -> ${template.action}`).to.include(operation);
+      }
+    }
+  });
+
+  it('seeds every action of a module with no exclusions', () => {
+    for (const action of ['access', 'get', 'create', 'update', 'upsert', 'delete']) {
+      expect(isPermissionSeeded({}, action), action).to.equal(true);
+    }
+  });
+
+  it('always seeds access, the navigation permission', () => {
+    const everything = Object.values(PERMISSION_OPERATIONS).flatMap((operations) => [...operations]);
+    expect(isPermissionSeeded({ excludedOperations: everything }, 'access')).to.equal(true);
+  });
+
+  it('does not seed the write actions of a module that excludes all its writes', () => {
+    const excludedOperations = ['create', 'createBatch', 'update', 'updateById', 'upsert', 'delete', 'deleteById'];
+    expect(isPermissionSeeded({ excludedOperations }, 'get')).to.equal(true);
+    for (const action of ['create', 'update', 'upsert', 'delete']) {
+      expect(isPermissionSeeded({ excludedOperations }, action), action).to.equal(false);
+    }
+  });
+
+  it('keeps an action while ONE of its operations stays available', () => {
+    expect(isPermissionSeeded({ excludedOperations: ['delete'] }, 'delete')).to.equal(true);
+    expect(isPermissionSeeded({ excludedOperations: ['delete', 'deleteById'] }, 'delete')).to.equal(false);
+    expect(isPermissionSeeded({ excludedOperations: ['delete', 'deleteById'] }, 'create')).to.equal(true);
+  });
+
+  it('keeps an action whose operation is excluded from one transport only', () => {
+    const excludedOperations = [{ layers: ['rest'], operation: 'upsert' }] as never;
+    expect(isPermissionSeeded({ excludedOperations }, 'upsert')).to.equal(true);
+    const both = [{ layers: ['api'], operation: 'upsert' }] as never;
+    expect(isPermissionSeeded({ excludedOperations: both }, 'upsert')).to.equal(false);
+  });
+
+  it('does not seed get when every read is excluded', () => {
+    const excludedOperations = [...PERMISSION_OPERATIONS['get']];
+    expect(isPermissionSeeded({ excludedOperations }, 'get')).to.equal(false);
+  });
+
+  it('keeps update while an additional mutation guards with it, and get for an additional query', () => {
+    const excludedOperations = ['update', 'updateById'];
+    const mutation = { additionalApis: [{ resolverType: 'mutation' }], excludedOperations };
+    expect(isPermissionSeeded(mutation as never, 'update')).to.equal(true);
+    const hidden = { additionalApis: [{ excludedLayers: ['api'], resolverType: 'mutation' }], excludedOperations };
+    expect(isPermissionSeeded(hidden as never, 'update')).to.equal(false);
+    const query = { additionalApis: [{ resolverType: 'query' }], excludedOperations: [...PERMISSION_OPERATIONS['get']] };
+    expect(isPermissionSeeded(query as never, 'get')).to.equal(true);
   });
 });

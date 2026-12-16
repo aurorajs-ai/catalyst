@@ -41,12 +41,6 @@ export const permissions = [
     roleIds: [],
   },
   {
-    id: 'ce0339fa-d092-5734-bd53-71fa5a8eaedb',
-    name: 'iam.baselineDialog.upsert',
-    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
-    roleIds: [],
-  },
-  {
     id: '171d2441-e8bd-59da-a7d9-15045c3ee9c4',
     name: 'iam.baselineDialog.delete',
     boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',

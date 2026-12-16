@@ -22,7 +22,10 @@ import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq 
 
 import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
+
+import { isPermissionSeeded } from '../../domain/excluded-operations.js';
 import type {
+  AdditionalApi,
   DetailMode,
   ModuleDefinitionSchema,
   Property,
@@ -115,6 +118,8 @@ export interface CodeWriterOptions {
    * is a dead click, not a harmless no-op.
    */
   excludedOperations?: ExcludedOperationEntry[];
+  /** The module's additional APIs: a mutation is guarded by `update`, a query by `get`, so they keep that permission seeded. */
+  additionalApis?: AdditionalApi[];
   /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
   formatCode?: CodeFormatter;
   /** `hasCustomFields: true` emits a companion `<Bc>Drizzle<Mod>CustomFieldValueRepository` that also needs BC-level registration (complete-custom-fields-capability, design.md D2). */
@@ -178,6 +183,7 @@ export class CodeWriter {
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
   public readonly excludedOperations: ExcludedOperationEntry[];
+  public readonly additionalApis: NonNullable<CodeWriterOptions['additionalApis']>;
   public readonly hasCustomFields: boolean;
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
@@ -199,6 +205,7 @@ export class CodeWriter {
     this.boundedContextName = opts.boundedContextName;
     this.detailMode = opts.detailMode;
     this.excludedOperations = opts.excludedOperations ?? [];
+    this.additionalApis = opts.additionalApis ?? [];
     this.formatCode = opts.formatCode ?? formatCode;
     this.hasCustomFields = opts.hasCustomFields ?? false;
     this.hasI18n = opts.hasI18n;
@@ -280,7 +287,13 @@ export class CodeWriter {
       .slice(1, -1);
 
     // Deterministic UUIDs per (module, action) keep regen idempotent.
-    const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'];
+    // An action no endpoint is guarded by is not seeded (`isPermissionSeeded`).
+    const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'].filter((action) =>
+      isPermissionSeeded(
+        { additionalApis: this.additionalApis, excludedOperations: this.excludedOperations },
+        action,
+      ),
+    );
     const entries = actions.map((action) => {
       const permName = `${regionTag}.${action}`;
       return [
