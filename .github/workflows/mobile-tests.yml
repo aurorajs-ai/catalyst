@@ -5,7 +5,8 @@
 # behavior is checked on an emulator and recorded in the pull request.
 #
 # Path-filtered like its siblings. `packages/core-front/**` is in the filter because the
-# application imports its helpers from the package output, and `pnpm-lock.yaml` and the workspace
+# application imports its helpers from the package output, the GraphQL files of the backend because
+# build and test generate their types from them, and `pnpm-lock.yaml` and the workspace
 # file because a resolution change can break the build without touching a file in `mobile/`.
 name: mobile tests
 
@@ -14,6 +15,7 @@ on:
     paths:
       - 'mobile/**'
       - 'packages/core-front/**'
+      - 'backend/src/**/*.graphql'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'

@@ -81,11 +81,9 @@ describe('ApolloAccountSource', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('reads the flat list of permissions of the account', async () => {
-    const source = await sourceAnswering(
-      answers(account(null, ['fixture.statefulItem.get', 'x.y'])),
-    );
+    const source = await sourceAnswering(answers(account(null, ['item.get', 'x.y'])));
 
-    expect((await source.load()).permissions).toEqual(['fixture.statefulItem.get', 'x.y']);
+    expect((await source.load()).permissions).toEqual(['item.get', 'x.y']);
   });
 
   it('answers no permissions for an account that has none', async () => {

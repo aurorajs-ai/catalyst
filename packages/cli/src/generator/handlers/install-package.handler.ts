@@ -6,6 +6,7 @@ import { fetchPackageSources, lockedSourceEntries } from '../domain/package-sour
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import {
   lockedPackageNames,
+  lockfileChoices,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
 } from '../domain/project-lockfile.js';
@@ -88,6 +89,7 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
 
     const result = renderAndMergeProject({
       afterMerge: options.afterMerge,
+      choices: lockfileChoices(lockfile),
       cliVersion,
       envPackages: plan.added,
       locked: plan.packages.map((name) => {
@@ -98,7 +100,6 @@ export function installPackage(options: InstallPackageOptions): InstallPackageRe
       log,
       manifests,
       packageRoots: fetched.rootByName,
-      pipeline: lockfile.pipeline,
       postMergeSteps: options.postMergeSteps,
       projectDir,
       templatesDir,

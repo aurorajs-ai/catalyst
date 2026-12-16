@@ -9,9 +9,7 @@ import { provideProcesses } from '@aurora/modules/processes';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { ApolloAccountSource } from './account/apollo-account-source';
 import { routes } from './app.routes';
-import { ApolloItemResolutionApi } from './processes/operator/item-resolution/data-access/apollo-item-resolution.api';
-import { ItemResolutionApi } from './processes/operator/item-resolution/data-access/item-resolution.api';
-import { itemResolutionProcess } from './processes/operator/item-resolution/item-resolution.process';
+import { projectProcesses, projectProviders } from './processes/project-processes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,9 +18,9 @@ export const appConfig: ApplicationConfig = {
     ...provideAuthentication(),
     ...provideApollo(),
     ...providePhoto(),
-    provideProcesses([itemResolutionProcess]),
+    provideProcesses(projectProcesses),
     { provide: AccountSource, useClass: ApolloAccountSource },
-    { provide: ItemResolutionApi, useClass: ApolloItemResolutionApi },
+    ...projectProviders,
     // 'computed' restores the history entry when a guard cancels a back navigation; the default
     // replaces it, and the next back leaves the application
     provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),

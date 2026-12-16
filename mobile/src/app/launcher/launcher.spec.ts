@@ -19,14 +19,14 @@ import { Launcher } from './launcher';
 const RESOLUTION: ProcessDescriptor = {
   id: 'resolution',
   route: '/resolution',
-  titleKey: 'fixture.itemResolution.Title',
+  titleKey: 'Stay',
   icon: constructOutline,
   permissions: ['item.get'],
 };
 const INVENTORY: ProcessDescriptor = {
   id: 'inventory',
   route: '/inventory',
-  titleKey: 'fixture.itemResolution.Title',
+  titleKey: 'Retry',
   icon: cubeOutline,
   permissions: ['stock.get'],
 };
@@ -172,6 +172,6 @@ describe('Launcher', () => {
   it('shows the translated title of each process', async () => {
     const { host } = await render([['stock.get']]);
 
-    expect(text(host, 'process-entry')).toBe('Resolve items');
+    expect(text(host, 'process-entry')).toBe(en.Retry);
   });
 });

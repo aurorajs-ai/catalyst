@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -274,6 +275,69 @@ describe('buildDevPanes', () => {
     assert.deepEqual(
       buildDevPanes(undefined, 'pnpm front:dev').map((pane) => pane.name),
       ['back', 'front'],
+    );
+  });
+});
+
+describe('mobile-dev.ts', () => {
+  // Real path: the offset of a worktree derives from the path git prints
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'mobile-dev-test-')));
+  const project = join(root, 'project');
+  const worktree = join(root, 'worktree');
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: project });
+  const angularJson = (backend: string, port: number) =>
+    JSON.stringify({
+      projects: {
+        app: {
+          architect: {
+            build: { configurations: { local: { define: { AURORA_BACKEND_PORT: backend } } } },
+            serve: { options: { port } },
+          },
+        },
+      },
+    });
+  // A `pnpm` first on the PATH that prints what it was asked to run
+  const run = (cwd: string) =>
+    execFileSync(join(import.meta.dirname, '../node_modules/.bin/tsx'), ['scripts/mobile-dev.ts'], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+    });
+
+  before(() => {
+    for (const dir of ['bin', 'project/scripts', 'project/frontend', 'project/mobile']) {
+      mkdirSync(join(root, dir), { recursive: true });
+    }
+    writeFileSync(join(root, 'bin/pnpm'), '#!/bin/sh\necho "pnpm $*"\n', { mode: 0o755 });
+    for (const script of ['dev-ports.ts', 'mobile-dev.ts']) {
+      copyFileSync(join(import.meta.dirname, script), join(project, 'scripts', script));
+    }
+    writeFileSync(join(project, 'package.json'), '{ "type": "module" }');
+    writeFileSync(join(project, 'frontend/angular.json'), angularJson('9080', 4200));
+    writeFileSync(join(project, 'mobile/angular.json'), angularJson('8080', 8100));
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'init');
+    git('worktree', 'add', '-q', worktree);
+  });
+
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it('leaves the main checkout the backend port that mobile/angular.json declares', () => {
+    const output = run(project);
+
+    assert.match(output, /backend it talks to: http:\/\/localhost:8080\n/);
+    assert.match(output, /pnpm --filter aurora-mobile start:local\n/);
+  });
+
+  it('gives a worktree the port pnpm dev assigns to its backend', () => {
+    const ports = computeDevPorts(worktree, project, { backend: 9080, frontend: 4200, mobile: 8100 });
+    const output = run(worktree);
+
+    assert.match(output, new RegExp(`backend it talks to: http://localhost:${ports.backend}\\n`));
+    assert.match(
+      output,
+      new RegExp(`start:local --port ${ports.mobile} --define AURORA_BACKEND_PORT=${ports.backend}\\n`),
     );
   });
 });

@@ -21,13 +21,14 @@
     "node": true,
     "mocha": true
   },
-  // The packager's generated mirror of `backend/`, `frontend/` and the workspace root (see
+  // The packager's generated mirror of `backend/`, `frontend/`, `mobile/` and the workspace root (see
   // `scripts/packager/**`): code written under the monorepo's conventions, not the CLI's.
   "ignorePatterns": [
     "src/templates/backend/application/**",
     "src/templates/backend/packages/**",
     "src/templates/frontend/application/**",
     "src/templates/frontend/packages/**",
+    "src/templates/mobile/**",
     "src/templates/monorepo/**"
   ],
   "rules": {
