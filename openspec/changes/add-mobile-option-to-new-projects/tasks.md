@@ -22,8 +22,8 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 - [x] 3.1 Write failing tests for the `mobile` lockfile field: absent, valid, malformed, unknown entry, rewrite, and unchanged bytes without it
 - [x] 3.2 Implement the field in the lockfile contract; verify the tests of 3.1 pass
-- [ ] 3.3 Write failing tests for the render: with mobile, without it, identity on every declared file, name with special characters, executable `gradlew`, and the real template with no token left
-- [ ] 3.4 Implement the mobile copy and the token replacement in `renderScaffold` (D1, D3, D4); verify the tests of 3.3 pass
+- [x] 3.3 Write failing tests for the render: with mobile, without it, identity on every declared file, name with special characters, executable `gradlew`, and the real template with no token left
+- [x] 3.4 Implement the mobile copy and the token replacement in `renderScaffold` (D1, D3, D4); verify the tests of 3.3 pass
 - [ ] 3.5 Write failing tests for `upgrade`, `add` and `pipeline`: each keeps `mobile/` when the lockfile declares it, none adds it otherwise, and a project `mobile/` folder without the field is untouched
 - [ ] 3.6 Pass the lockfile choices as one object through the render and its three callers (D2); verify the tests of 3.5 pass
 - [ ] 3.7 Write failing tests for `--mobile` and `--mobile-name`: validation before any write, default name, and stored values
