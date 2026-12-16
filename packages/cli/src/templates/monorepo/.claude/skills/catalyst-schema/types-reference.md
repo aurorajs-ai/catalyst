@@ -431,9 +431,9 @@ When `create`, `createBatch`, `update` and `updateById` are ALL excluded from th
 What it emits:
 
 - Route `<mod>/:id` to the detail with `<mod>DetailResolver`; no `new` and no `edit` route, no `<mod>NewResolver`.
-- A list whose rows open the detail on click (`[rowClickable]` / `(rowClick)`); there is no Edit action.
+- A list whose row actions menu (three dots) holds a View item that opens the detail; there is no Edit action and no row click. Delete stays in the menu while `deleteById` is not excluded.
 - A detail component with a Back button and one label/value row per scalar column of the aggregate (timestamps included; the primary key, the auto-increment key, relations, embedded i18n fields and masked read fields are left out): enum labels, `date`/`dateTime` through `DatePipe`, `json`/`jsonb`/`array` through `JsonPipe`. No form, no Save, no mutation.
-- No `<mod>-form.component.ts`. `<mod>-list-actions-cell.component.ts` is still emitted when `deleteById` is not excluded.
+- No `<mod>-form.component.ts`. `<mod>-list-actions-cell.component.ts` is always emitted (View, plus Delete while `deleteById` is not excluded).
 
 Anything richer than the generic rows (a before/after table, say) is a hand edit of the detail, reconciled through `.origin` like any generated file.
 

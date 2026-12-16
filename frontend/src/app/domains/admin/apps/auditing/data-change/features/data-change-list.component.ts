@@ -37,6 +37,7 @@ import { type AuditingDataChange } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { DATA_CHANGE_LIST_CONFIG } from '../data-access/data-change.list-config';
 import { getDataChangeStandaloneColumns } from '../data-change.columns';
+import { DataChangeListActionsCell } from './data-change-list-actions-cell.component';
 
 @Component({
   imports: [
@@ -112,9 +113,7 @@ import { getDataChangeStandaloneColumns } from '../data-change.columns';
         [table]="paginated.table"
         [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('auditing.data-change.NoDataChangesFound')"
-        [rowClickable]="rowClickable"
         data-tour="auditing.data-change.table"
-        (rowClick)="onOpen($event)"
       />
 
       <!-- Pagination -->
@@ -132,7 +131,6 @@ export default class DataChangeListComponent {
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
-  protected readonly rowClickable = () => true;
 
   // state
   protected readonly tableId = 'auditing.dataChange.list';
@@ -150,6 +148,20 @@ export default class DataChangeListComponent {
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<AuditingDataChange>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(DataChangeListActionsCell, {
+          inputs: {
+            onRequestView: (dataChange: AuditingDataChange) => this.onOpen(dataChange),
+          },
+        }),
+    },
     {
       id: 'select',
       sticky: 'left',
