@@ -4755,7 +4755,19 @@ export type IamMeAccountPermissionsQueryVariables = Exact<{ [key: string]: never
 
 export type IamMeAccountPermissionsQuery = {
   __typename?: 'Query';
-  iamMeAccount: { __typename?: 'IamAccount'; id: string; dPermissions: any };
+  iamMeAccount: {
+    __typename?: 'IamAccount';
+    id: string;
+    dPermissions: any;
+    user?: { __typename?: 'IamUser'; id: string; langId?: string | null } | null;
+  };
+};
+
+export type CoreLangsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type CoreLangsQuery = {
+  __typename?: 'Query';
+  coreGetLangs: Array<{ __typename?: 'CoreLang'; id: string; iso6392: string } | null>;
 };
 
 export type FixtureItemResolutionErrorStateQueryVariables = Exact<{

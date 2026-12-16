@@ -1,17 +1,19 @@
 import { ApplicationInitStatus } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { PermissionSource } from '@aurora/modules/account';
+import { AccountSource } from '@aurora/modules/account';
 import { AuthenticationService } from '@aurora/modules/authentication';
 import { provideLang } from '@aurora/modules/lang';
 import { ProcessDescriptor, provideProcesses } from '@aurora/modules/processes';
 import { provideIonicAngular } from '@ionic/angular';
 import { constructOutline, cubeOutline } from 'ionicons/icons';
-import { ScriptedPermissionSource } from '../../@aurora/modules/account/testing/scripted-permission-source';
+import { ScriptedAccountSource } from '../../@aurora/modules/account/testing/scripted-account-source';
 import { FIRST_RUN_CLEANUP } from '../../@aurora/modules/authentication/authentication.tokens';
 import { SessionStorage } from '../../@aurora/modules/authentication/ports/session-storage';
 import { SessionStore } from '../../@aurora/modules/authentication/session-store';
 import { InMemorySessionStorage } from '../../@aurora/modules/authentication/testing/in-memory-session-storage';
+import en from '../../i18n/en.json';
+import es from '../../i18n/es.json';
 import { Launcher } from './launcher';
 
 const RESOLUTION: ProcessDescriptor = {
@@ -32,7 +34,7 @@ const INVENTORY: ProcessDescriptor = {
 describe('Launcher', () => {
   const signOut = vi.fn(async () => undefined);
 
-  async function render(answers: ConstructorParameters<typeof ScriptedPermissionSource>[0]) {
+  async function render(answers: ConstructorParameters<typeof ScriptedAccountSource>[0]) {
     const storage = new InMemorySessionStorage();
     storage.entries.set('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
     TestBed.configureTestingModule({
@@ -43,7 +45,7 @@ describe('Launcher', () => {
         provideProcesses([RESOLUTION, INVENTORY]),
         { provide: SessionStorage, useValue: storage },
         { provide: FIRST_RUN_CLEANUP, useValue: { run: async () => undefined } },
-        { provide: PermissionSource, useValue: new ScriptedPermissionSource(answers) },
+        { provide: AccountSource, useValue: new ScriptedAccountSource(answers) },
         { provide: AuthenticationService, useValue: { signOut } },
       ],
     });
@@ -66,6 +68,29 @@ describe('Launcher', () => {
     host.querySelector(`[data-testid="${testId}"]`)?.textContent?.trim();
 
   beforeEach(() => signOut.mockClear());
+
+  describe('the language of the account', () => {
+    // jsdom reports an English device, so the page starts in English
+    it('changes the texts of the page that is already on screen', async () => {
+      const { host, settle } = await render([
+        { permissions: ['unrelated.permission'], language: 'es' },
+      ]);
+
+      // The catalog loads asynchronously: the page that is already there redraws when it is ready
+      await vi.waitFor(async () => {
+        await settle();
+        expect(host.querySelector('ion-title')?.textContent?.trim()).toBe(es.processes.MenuTitle);
+      });
+      expect(text(host, 'no-process')).toContain(es.processes.NoneTitle);
+      expect(es.processes.MenuTitle).not.toBe(en.processes.MenuTitle);
+    });
+
+    it('leaves the texts in the language of the device when the account has none', async () => {
+      const { host } = await render([{ permissions: ['unrelated.permission'], language: null }]);
+
+      expect(host.querySelector('ion-title')?.textContent?.trim()).toBe(en.processes.MenuTitle);
+    });
+  });
 
   it('explains that there is nothing to do, and offers to sign out', async () => {
     const { host } = await render([['unrelated.permission']]);

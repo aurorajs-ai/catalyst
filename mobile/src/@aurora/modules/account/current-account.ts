@@ -1,19 +1,22 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { SessionStore } from '../authentication/session-store';
-import { PermissionSource } from './ports/permission-source';
+import { AppLanguage } from '../lang';
+import { AccountSource } from './ports/account-source';
 
 export type AccountStatus = 'idle' | 'loading' | 'loaded' | 'unavailable';
 export type AccountLoadOutcome = 'loaded' | 'unavailable';
 
 /**
- * The permissions of the signed-in account. They decide which processes the application offers;
- * OAuth scopes never do. A failed load is `unavailable`, which is not the same as holding no
- * permission: the session stays and the caller offers a retry.
+ * The signed-in account: its permissions and its language. The permissions decide which processes
+ * the application offers; OAuth scopes never do. A failed load is `unavailable`, which is not the
+ * same as holding no permission: the session stays and the caller offers a retry. The language is
+ * a courtesy: when it cannot be applied the current one stays and the load is not affected.
  */
 @Injectable({ providedIn: 'root' })
 export class CurrentAccount {
-  private readonly source = inject(PermissionSource);
+  private readonly source = inject(AccountSource);
   private readonly session = inject(SessionStore);
+  private readonly language = inject(AppLanguage);
 
   private readonly currentStatus = signal<AccountStatus>('idle');
   private readonly held = signal<readonly string[]>([]);
@@ -50,10 +53,11 @@ export class CurrentAccount {
     const hadLoaded = this.currentStatus() === 'loaded';
     if (!hadLoaded) this.currentStatus.set('loading');
     try {
-      const permissions = await this.source.load();
+      const { permissions, language } = await this.source.load();
       if (epoch !== this.epoch) return 'unavailable';
       this.held.set([...permissions]);
       this.currentStatus.set('loaded');
+      await this.applyLanguage(language, epoch);
       return 'loaded';
     } catch {
       if (epoch !== this.epoch) return 'unavailable';
@@ -63,10 +67,21 @@ export class CurrentAccount {
     }
   }
 
+  private async applyLanguage(lang: string | null, epoch: number): Promise<void> {
+    if (lang === null) return;
+    try {
+      await this.language.switchTo(lang, () => epoch === this.epoch);
+    } catch {
+      // The interface keeps the language it had: nothing here is worth failing the load for
+    }
+  }
+
   private forget(): void {
     this.epoch += 1;
     this.flight = null;
     this.held.set([]);
     this.currentStatus.set('idle');
+    // One account must not leave its language to the next one that signs in
+    this.language.useDevice();
   }
 }

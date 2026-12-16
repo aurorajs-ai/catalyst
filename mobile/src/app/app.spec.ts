@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { PermissionSource } from '@aurora/modules/account';
+import { AccountSource } from '@aurora/modules/account';
 import { Config } from '@ionic/angular';
-import { ScriptedPermissionSource } from '../@aurora/modules/account/testing/scripted-permission-source';
+import { ScriptedAccountSource } from '../@aurora/modules/account/testing/scripted-account-source';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { ItemResolutionApi } from './processes/operator/item-resolution/data-access/item-resolution.api';
@@ -24,7 +24,7 @@ describe('App shell', () => {
     TestBed.configureTestingModule({
       providers: [
         ...appConfig.providers,
-        { provide: PermissionSource, useValue: new ScriptedPermissionSource([permissions]) },
+        { provide: AccountSource, useValue: new ScriptedAccountSource([permissions]) },
         { provide: ItemResolutionApi, useValue: new InMemoryItemResolutionApi() },
       ],
     });
@@ -80,9 +80,9 @@ describe('App shell', () => {
   });
 
   it('asks nothing of the server for a direct link without a session', async () => {
-    const source = new ScriptedPermissionSource([PROCESS_PERMISSIONS]);
+    const source = new ScriptedAccountSource([PROCESS_PERMISSIONS]);
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, { provide: PermissionSource, useValue: source }],
+      providers: [...appConfig.providers, { provide: AccountSource, useValue: source }],
     });
     TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/operator/item-resolution');

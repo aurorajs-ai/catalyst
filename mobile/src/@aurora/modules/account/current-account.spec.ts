@@ -1,30 +1,40 @@
+import { ApplicationInitStatus } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import { FIRST_RUN_CLEANUP } from '../authentication/authentication.tokens';
 import { SessionStorage } from '../authentication/ports/session-storage';
 import { SessionStore } from '../authentication/session-store';
 import { InMemorySessionStorage } from '../authentication/testing/in-memory-session-storage';
+import { AppLanguage } from '../lang';
+import { provideLang } from '../lang/provide-lang';
 import { CurrentAccount } from './current-account';
-import { PermissionSource } from './ports/permission-source';
-import { ScriptedPermissionSource } from './testing/scripted-permission-source';
+import { AccountSource } from './ports/account-source';
+import { ScriptedAccountSource } from './testing/scripted-account-source';
 
 describe('CurrentAccount', () => {
-  async function setup(source: ScriptedPermissionSource) {
+  async function setup(source: ScriptedAccountSource) {
     const storage = new InMemorySessionStorage();
     storage.entries.set('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
     TestBed.configureTestingModule({
       providers: [
+        ...provideLang(),
         { provide: SessionStorage, useValue: storage },
         { provide: FIRST_RUN_CLEANUP, useValue: { run: async () => undefined } },
-        { provide: PermissionSource, useValue: source },
+        { provide: AccountSource, useValue: source },
       ],
     });
     const session = TestBed.inject(SessionStore);
+    await TestBed.inject(ApplicationInitStatus).donePromise;
     await session.hydrate();
-    return { account: TestBed.inject(CurrentAccount), session };
+    return {
+      account: TestBed.inject(CurrentAccount),
+      session,
+      transloco: TestBed.inject(TranslocoService),
+    };
   }
 
   it('starts without permissions and without having asked the server', async () => {
-    const source = new ScriptedPermissionSource([['a.b.get']]);
+    const source = new ScriptedAccountSource([['a.b.get']]);
     const { account } = await setup(source);
 
     expect(account.status()).toBe('idle');
@@ -33,7 +43,7 @@ describe('CurrentAccount', () => {
   });
 
   it('holds the permissions the server answers', async () => {
-    const { account } = await setup(new ScriptedPermissionSource([['a.b.get', 'a.b.update']]));
+    const { account } = await setup(new ScriptedAccountSource([['a.b.get', 'a.b.update']]));
 
     await expect(account.load()).resolves.toBe('loaded');
 
@@ -42,7 +52,7 @@ describe('CurrentAccount', () => {
   });
 
   it('is unavailable, not empty, when the permissions cannot be loaded, and the session stays', async () => {
-    const { account, session } = await setup(new ScriptedPermissionSource(['network-error']));
+    const { account, session } = await setup(new ScriptedAccountSource(['network-error']));
 
     await expect(account.load()).resolves.toBe('unavailable');
 
@@ -52,7 +62,7 @@ describe('CurrentAccount', () => {
   });
 
   it('loads again after a failure, and keeps what it holds after a later failure', async () => {
-    const source = new ScriptedPermissionSource(['network-error', ['a.b.get'], 'network-error']);
+    const source = new ScriptedAccountSource(['network-error', ['a.b.get'], 'network-error']);
     const { account } = await setup(source);
 
     await account.load();
@@ -64,7 +74,7 @@ describe('CurrentAccount', () => {
   });
 
   it('does not ask the server again once loaded', async () => {
-    const source = new ScriptedPermissionSource([['a.b.get']]);
+    const source = new ScriptedAccountSource([['a.b.get']]);
     const { account } = await setup(source);
 
     await account.ensureLoaded();
@@ -74,7 +84,7 @@ describe('CurrentAccount', () => {
   });
 
   it('shares one request among simultaneous callers', async () => {
-    const source = new ScriptedPermissionSource([['a.b.get']]);
+    const source = new ScriptedAccountSource([['a.b.get']]);
     const { account } = await setup(source);
 
     await Promise.all([account.ensureLoaded(), account.ensureLoaded(), account.load()]);
@@ -83,7 +93,7 @@ describe('CurrentAccount', () => {
   });
 
   it('forgets the permissions when the session ends, so the next account loads its own', async () => {
-    const source = new ScriptedPermissionSource([['a.b.get'], ['c.d.get']]);
+    const source = new ScriptedAccountSource([['a.b.get'], ['c.d.get']]);
     const { account, session } = await setup(source);
     await account.load();
 
@@ -99,7 +109,7 @@ describe('CurrentAccount', () => {
   });
 
   it('ignores an answer that arrives after the session ended', async () => {
-    const source = new ScriptedPermissionSource([['a.b.get']]);
+    const source = new ScriptedAccountSource([['a.b.get']]);
     source.hold = true;
     const { account, session } = await setup(source);
 
@@ -111,5 +121,85 @@ describe('CurrentAccount', () => {
 
     expect(account.permissions()).toEqual([]);
     expect(account.status()).toBe('idle');
+  });
+
+  describe('the language of the account', () => {
+    // jsdom reports an English device (en-US), and the installation serves es and en
+    it('becomes the active one once the account is loaded', async () => {
+      const source = new ScriptedAccountSource([{ permissions: ['a.b.get'], language: 'es' }]);
+      const { account, transloco } = await setup(source);
+
+      await account.load();
+
+      expect(transloco.getActiveLang()).toBe('es');
+    });
+
+    it.each([
+      ['has none', null],
+      ['is not served by the installation', 'fr'],
+    ])('stays as it was when the account language %s', async (_case, language) => {
+      const { account, transloco } = await setup(
+        new ScriptedAccountSource([{ permissions: ['a.b.get'], language }]),
+      );
+
+      await expect(account.load()).resolves.toBe('loaded');
+
+      expect(transloco.getActiveLang()).toBe('en');
+    });
+
+    it('never fails the load of the permissions when the language cannot be applied', async () => {
+      const { account, transloco } = await setup(
+        new ScriptedAccountSource([{ permissions: ['a.b.get'], language: 'es' }]),
+      );
+      vi.spyOn(TestBed.inject(AppLanguage), 'switchTo').mockRejectedValue(new Error('no catalog'));
+
+      await expect(account.load()).resolves.toBe('loaded');
+
+      expect(account.permissions()).toEqual(['a.b.get']);
+      expect(transloco.getActiveLang()).toBe('en');
+    });
+
+    it('returns to the language of the device when the session ends', async () => {
+      const { account, session, transloco } = await setup(
+        new ScriptedAccountSource([{ permissions: ['a.b.get'], language: 'es' }]),
+      );
+      await account.load();
+
+      await session.clear();
+      TestBed.tick();
+
+      expect(transloco.getActiveLang()).toBe('en');
+    });
+
+    it('does not apply an answer that arrives after the session ended', async () => {
+      const source = new ScriptedAccountSource([{ permissions: ['a.b.get'], language: 'es' }]);
+      source.hold = true;
+      const { account, session, transloco } = await setup(source);
+
+      const pending = account.load();
+      await session.clear();
+      TestBed.tick();
+      source.release();
+      await pending;
+
+      expect(transloco.getActiveLang()).toBe('en');
+    });
+
+    it('does not apply a language whose catalog finished loading after the session ended', async () => {
+      const { account, session, transloco } = await setup(
+        new ScriptedAccountSource([{ permissions: ['a.b.get'], language: 'es' }]),
+      );
+      const language = TestBed.inject(AppLanguage);
+      const switchTo = language.switchTo.bind(language);
+      vi.spyOn(language, 'switchTo').mockImplementation(async (lang, isCurrent) => {
+        await session.clear();
+        TestBed.tick();
+        return switchTo(lang, isCurrent);
+      });
+
+      await account.load();
+
+      expect(transloco.getActiveLang()).toBe('en');
+    });
   });
 });

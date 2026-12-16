@@ -39,7 +39,8 @@ android/  ios/                  native projects, committed
 - A platform difference is a port with a browser adapter. Pages never call a Capacitor plugin.
 - A page never reads `route.snapshot` once: Ionic keeps pages alive. Read on `ionViewWillEnter`, key
   state by the route id.
-- Permissions come from the account on the server, never from OAuth scopes.
+- Permissions come from the account on the server, never from OAuth scopes. The account also sets
+  the language (`AppLanguage`); the device language returns at sign-out.
 - Shape comes from `var(--au-*)` tokens; text in the brand colour uses `--au-color-primary-text`. No
   fixed radius, shadow, border width or height in a component.
 - Never edit `src/themes/palettes.generated.*` or `src/app/aurora.types.ts`: regenerate them.
