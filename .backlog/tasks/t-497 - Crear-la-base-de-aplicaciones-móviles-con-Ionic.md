@@ -1,11 +1,11 @@
 ---
 id: T-497
 title: Crear la base de aplicaciones móviles con Ionic
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-16T08:17:08Z'
+updated_date: '2026-12-16T09:45:51Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -79,6 +79,21 @@ Files to touch:
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #868
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -95,6 +110,14 @@ created: 2026-12-16T08:17:08Z
 ---
 
 Evidencia de los criterios. #1-#4: proceso completo con backend real en navegador, Android e iOS (fila en BD con cantidad, foto y estado READY); proceso cerrado durante el login en Android, verificado. #5: la lista se relee al volver y conserva la posición (119 elementos). #6: appearance.palette y appearance.style; estilos soft y sharp; test:theme 918. #7: .claude/skills/catalyst-mobile/SKILL.md. #8: sin cambios; fixture no tiene processes.yaml ni reglas propias; br:check solo señala BR-TOOLS-MIGRATION-001, por ruta. #9: sin cambios; fixture no tiene manual. #10: pendiente, se hace tras fusionar desde el cambio archivado.
+
+---
+
+created: 2026-12-16T09:45:51Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
