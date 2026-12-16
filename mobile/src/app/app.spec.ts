@@ -1,12 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AccountSource } from '@aurora/modules/account';
+import { unsavedChangesGuard } from '@aurora/modules/unsaved-changes';
 import { Config } from '@ionic/angular';
 import { ScriptedAccountSource } from '../@aurora/modules/account/testing/scripted-account-source';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { ItemResolutionApi } from './processes/operator/item-resolution/data-access/item-resolution.api';
 import { InMemoryItemResolutionApi } from './processes/operator/item-resolution/data-access/testing/in-memory-item-resolution.api';
+import { itemResolutionRoutes } from './processes/operator/item-resolution/item-resolution.routes';
 
 const PROCESS_PERMISSIONS = [
   'fixture.statefulItem.get',
@@ -20,12 +22,13 @@ describe('App shell', () => {
   async function renderAt(
     url: string,
     permissions: readonly string[] = PROCESS_PERMISSIONS,
-  ): Promise<{ element: HTMLElement; router: Router }> {
+    api = new InMemoryItemResolutionApi(),
+  ): Promise<{ element: HTMLElement; router: Router; fixture: ComponentFixture<App> }> {
     TestBed.configureTestingModule({
       providers: [
         ...appConfig.providers,
         { provide: AccountSource, useValue: new ScriptedAccountSource([permissions]) },
-        { provide: ItemResolutionApi, useValue: new InMemoryItemResolutionApi() },
+        { provide: ItemResolutionApi, useValue: api },
       ],
     });
     const fixture = TestBed.createComponent(App);
@@ -33,7 +36,7 @@ describe('App shell', () => {
     await router.navigateByUrl(url);
     fixture.detectChanges();
     await fixture.whenStable();
-    return { element: fixture.nativeElement as HTMLElement, router };
+    return { element: fixture.nativeElement as HTMLElement, router, fixture };
   }
 
   it('hosts the pages in an ion-router-outlet inside ion-app', async () => {
@@ -97,5 +100,50 @@ describe('App shell', () => {
 
     expect(config.get('mode')).toBe('md');
     expect(config.getBoolean('swipeBackEnabled')).toBe(true);
+  });
+
+  describe('the back button of the resolve form', () => {
+    const RECORD = '/operator/item-resolution/a';
+    const api = () => new InMemoryItemResolutionApi([{ id: 'a', code: 'ITEM-A' }]);
+
+    async function pressBack(fixture: ComponentFixture<App>, element: HTMLElement): Promise<void> {
+      const back = element.querySelector('app-item-resolve-page ion-back-button') as HTMLElement;
+      (back.shadowRoot?.querySelector('button') ?? back).click();
+      for (let turn = 0; turn < 5; turn++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        fixture.detectChanges();
+      }
+    }
+
+    it('goes to the record of the form after a reload or a direct link, where there is no stack', async () => {
+      sessionStorage.setItem('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
+      const { element, router, fixture } = await renderAt(
+        `${RECORD}/resolve`,
+        PROCESS_PERMISSIONS,
+        api(),
+      );
+
+      await pressBack(fixture, element);
+
+      expect(router.url).toBe(RECORD);
+    });
+
+    it('goes back to the page that opened it when there is a stack', async () => {
+      sessionStorage.setItem('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
+      const { element, router, fixture } = await renderAt(RECORD, PROCESS_PERMISSIONS, api());
+      await router.navigateByUrl(`${RECORD}/resolve`);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      await pressBack(fixture, element);
+
+      expect(router.url).toBe(RECORD);
+    });
+  });
+
+  it('guards the resolve route against losing what the user typed', () => {
+    const resolve = itemResolutionRoutes.find((route) => route.path === ':id/resolve');
+
+    expect(resolve?.canDeactivate).toContain(unsavedChangesGuard);
   });
 });

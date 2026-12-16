@@ -69,6 +69,7 @@ describe('component mapping', () => {
     'ion-modal',
     'ion-action-sheet',
     'ion-item',
+    'ion-back-button',
   ];
 
   for (const component of MAPPED) {

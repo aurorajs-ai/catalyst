@@ -20,10 +20,28 @@ describe('translation catalogs', () => {
     expect(flattenKeys(en).sort()).toEqual(flattenKeys(es).sort());
   });
 
-  it('have no empty values', () => {
+  it('have no empty values, at any depth', () => {
     for (const catalog of [en, es]) {
-      expect(Object.values(catalog).filter((value) => value === '')).toEqual([]);
+      const empty = flattenKeys(catalog).filter((path) => {
+        const value = path
+          .split('.')
+          .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], catalog);
+        return typeof value !== 'string' || value.trim() === '';
+      });
+      expect(empty).toEqual([]);
     }
+  });
+
+  // The server answers these with a `translation` key and parameters; a missing one shows the English message
+  it.each([
+    'stateMachineTransitionForbidden',
+    'stateMachineManualTransitionNotFound',
+    'stateMachineAutomaticTransitionNotFound',
+    'stateMachineInitialStateMissing',
+    'stateMachineNotRegistered',
+  ])('declare the server error automation.error.%s', (key) => {
+    expect(flattenKeys(en)).toContain(`automation.error.${key}`);
+    expect(flattenKeys(es)).toContain(`automation.error.${key}`);
   });
 });
 

@@ -54,7 +54,8 @@ repeat.
 - Guards on one route run in parallel. The session guard sits on the parent route, so the children
   never ask for permissions before the session is known to exist.
 - On a device the session lives in the Keychain or Keystore behind `SessionStorage`; tokens never go
-  to web storage or to a log (only the desktop-browser adapter uses `sessionStorage`, and it is
+  to web storage or to a log (`loggingBehavior: 'none'` in `capacitor.config.ts` keeps the bridge from
+  logging plugin calls; only the desktop-browser adapter uses `sessionStorage`, and it is
   refused on a device).
 - No fixed radius, shadow, border width or minimum height in a component or page: use `var(--au-*)`.
   Own text painted with the brand colour uses `var(--au-color-primary-text)`, never

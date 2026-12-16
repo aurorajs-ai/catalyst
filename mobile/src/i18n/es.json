@@ -67,7 +67,11 @@
   "Back": "Atrás",
   "automation": {
     "error": {
-      "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición."
+      "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
+      "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
+      "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
+      "stateMachineInitialStateMissing": "La máquina de estados \"{{entityType}}\" no tiene estado inicial.",
+      "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\" en el campo \"{{field}}\"."
     }
   }
 }

@@ -16,6 +16,12 @@ ion-buttons ion-button.md.hydrated {
   min-height: var(--au-control-height);
 }
 
+/* The md back button sets `--min-height: 32px` itself when it has a text */
+ion-back-button {
+  --min-height: var(--au-control-height);
+  --min-width: var(--au-control-height);
+}
+
 ion-button.button-has-icon-only {
   min-width: var(--au-control-height);
 }

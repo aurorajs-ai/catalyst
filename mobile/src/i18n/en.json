@@ -67,7 +67,11 @@
   "Back": "Back",
   "automation": {
     "error": {
-      "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition."
+      "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition.",
+      "stateMachineManualTransitionNotFound": "No manual transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",
+      "stateMachineAutomaticTransitionNotFound": "No automatic transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",
+      "stateMachineInitialStateMissing": "The state machine \"{{entityType}}\" has no initial state.",
+      "stateMachineNotRegistered": "No state machine is registered for \"{{entityType}}\" on field \"{{field}}\"."
     }
   }
 }
