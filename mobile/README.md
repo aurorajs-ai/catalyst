@@ -244,7 +244,7 @@ fixed value.
   `var(--ion-color-primary)`. Datetime calendar days mix text and fill under one Ionic variable and
   are not mapped; check one before shipping it.
 - Interactive targets are at least 44 by 44 points; the style tokens guarantee it for the Ionic
-  controls.
+  controls, including the toolbar back button (`components.css` maps `ion-back-button` too).
 - Fonts: Inter (latin subset, weights 400 to 700, OFL 1.1) is a file of the package. The `sap` and
   `sap-flat` palettes name the SAP `72` font, which the repository does not contain (the web
   application asks Google Fonts for it and gets nothing), so they use the next family of their
@@ -253,7 +253,8 @@ fixed value.
 ## Session storage
 
 - Device: Keychain (iOS) and Keystore (Android) through `@aparajita/capacitor-secure-storage`.
-  Tokens are never written to web storage or to a log.
+  Tokens are never written to web storage or to a log: `loggingBehavior: 'none'` in
+  `capacitor.config.ts` stops the Capacitor bridge from logging plugin calls and results.
 - iOS keeps Keychain entries after the application is removed. A mark in the application
   preferences, which do go with the application, detects a new installation and clears the entries
   before the session is read.

@@ -47,7 +47,7 @@ Generated projects install `@aurorajs.dev/core-front` from npm, with a minimum v
 
 ### D3. Navigation and data
 
-`ion-router-outlet` with lazy standalone pages. Pages read `route.data` as a signal and refresh in `ionViewWillEnter`; they never read `snapshot.data` once. Identifiers travel in the route. One `canDeactivate` guard protects forms, and the hardware back button and the iOS gesture go through it or are disabled while the form has changes. Forms use Signal Forms, as in the web application.
+`ion-router-outlet` with lazy standalone pages. Pages read the route parameters as a signal (`route.paramMap` through `use-route-id.ts`) and refresh in `ionViewWillEnter`; they never read the snapshot once. Identifiers travel in the route. One `canDeactivate` guard protects forms, and the hardware back button and the iOS gesture go through it or are disabled while the form has changes. Forms use Signal Forms, as in the web application.
 
 Measured with a two-page spike (task 1.3), zoneless, Signal Form bound with `[formField]`:
 
@@ -111,7 +111,7 @@ Source review (task 5.1):
 - **Palette**: generated from the web palettes. A script in `scripts/theme/` reads `frontend/src/styles.css` and writes the Ionic colour variables, including the `-rgb`, `-contrast`, `-shade` and `-tint` forms that OKLCH tokens do not give. A drift test compares the output (HR-ARTIFACTS-001). Fonts are packaged files. Fills keep the web colour. Text painted with a brand or muted colour uses a derived form, moved toward the text colour only as far as 4.5:1 needs, because several web palettes do not reach it. Dark mode follows the system setting.
 - **Style**: hand-written tokens (`--au-radius-control`, `--au-radius-card`, `--au-control-height`, `--au-border-width`, `--au-shadow-card`), mapped once to each Ionic component. Ionic has no global radius variable.
 
-Examples: `soft` (round, shadow) and `sharp` (square, border). Ionic runs in `md` mode on both platforms for an equal shape, with `swipeBackEnabled` for iOS. Tailwind 4 gives layout utilities only.
+Examples: `soft` (round, shadow) and `sharp` (square, border). Ionic runs in `md` mode on both platforms for an equal shape, with `swipeBackEnabled` for iOS. Layout is plain CSS in each component, over the same tokens; the application has no Tailwind.
 
 ### D8. Reference process
 

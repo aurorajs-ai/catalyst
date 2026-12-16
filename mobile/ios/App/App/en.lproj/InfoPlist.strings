@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "The camera is used to take the photo that documents the item you resolve.";
+"NSPhotoLibraryUsageDescription" = "The photo library is used to choose the photo that documents the item you resolve.";
+"NSPhotoLibraryAddUsageDescription" = "Photos are added to your library only when you ask for it.";

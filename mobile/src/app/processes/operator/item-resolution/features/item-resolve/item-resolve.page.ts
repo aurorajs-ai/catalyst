@@ -95,7 +95,7 @@ const TOAST_DURATION_MS = 3000;
       <ion-toolbar>
         <ion-buttons slot="start">
           <ion-back-button
-            [defaultHref]="listRoute"
+            [defaultHref]="backTarget()"
             [text]="'Back' | transloco"
           />
         </ion-buttons>
@@ -240,8 +240,9 @@ export class ItemResolvePage implements HasUnsavedChanges {
   private readonly transloco = inject(TranslocoService);
 
   private readonly id = useRouteId();
-  protected readonly listRoute = ITEM_RESOLUTION_ROUTE;
   protected readonly record = useItemRecord(this.id);
+  /** Where back goes when there is no stack (a reload or a direct link): the record the form belongs to. */
+  protected readonly backTarget = computed(() => `${ITEM_RESOLUTION_ROUTE}/${this.id() ?? ''}`);
 
   /** Everything below belongs to one record: it starts again when the route points to another. */
   private readonly model = linkedSignal<string | null, ResolveForm>({
