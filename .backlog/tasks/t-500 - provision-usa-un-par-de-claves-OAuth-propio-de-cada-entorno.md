@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-16T13:32:15Z'
-updated_date: '2026-12-16T13:35:59Z'
+updated_date: '2026-12-16T13:40:10Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -54,6 +54,7 @@ Files to touch:
 - [ ] #6 La spec cli-app-deployment describe el par por entorno y el comportamiento cuando falta
 - [ ] #7 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #9 `catalyst keys --env <entorno>` genera el par de ese entorno en su `back.dir`, con los nombres que lee provision; no sobrescribe ficheros, rechaza un entorno no declarado en aurora.yaml y avisa de que subir el par sustituye al que el entorno ya usa
 <!-- AC:END -->
 
 ## Definition of Done
