@@ -12,9 +12,18 @@ import { lucideHistory } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type AuditingDataChange } from '@src/src/app/aurora.types';
+import AuditingDataChangeValuesComponent from './data-change-values.component';
 
 @Component({
-  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmCardImports, DatePipe, JsonPipe],
+  imports: [
+    TranslocoDirective,
+    NgIcon,
+    HlmButtonImports,
+    HlmCardImports,
+    DatePipe,
+    JsonPipe,
+    AuditingDataChangeValuesComponent,
+  ],
   providers: [provideIcons({ lucideHistory }), provideTranslocoScope('auditing')],
   template: `
     <ng-container *transloco="let t; scope: 'auditing'">
@@ -79,26 +88,6 @@ import { type AuditingDataChange } from '@src/src/app/aurora.types';
               </div>
               <div class="min-w-0">
                 <dt class="text-muted-foreground text-sm">
-                  {{ t('auditing.data-change.OldValue') }}
-                </dt>
-                <dd class="mt-1">
-                  <pre class="bg-muted overflow-x-auto rounded-md p-2 text-xs">{{
-                    item()?.oldValue | json
-                  }}</pre>
-                </dd>
-              </div>
-              <div class="min-w-0">
-                <dt class="text-muted-foreground text-sm">
-                  {{ t('auditing.data-change.NewValue') }}
-                </dt>
-                <dd class="mt-1">
-                  <pre class="bg-muted overflow-x-auto rounded-md p-2 text-xs">{{
-                    item()?.newValue | json
-                  }}</pre>
-                </dd>
-              </div>
-              <div class="min-w-0">
-                <dt class="text-muted-foreground text-sm">
                   {{ t('auditing.data-change.ActorKind') }}
                 </dt>
                 <dd class="mt-1 text-sm break-words">
@@ -146,6 +135,20 @@ import { type AuditingDataChange } from '@src/src/app/aurora.types';
             </dl>
           </div>
         </section>
+
+        <!-- #region AI customizations -->
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>{{ t('auditing.data-change.ChangedValues') }}</h3>
+          </div>
+          <div hlmCardContent>
+            <auditing-data-change-values
+              [oldValue]="item()?.oldValue"
+              [newValue]="item()?.newValue"
+            />
+          </div>
+        </section>
+        <!-- #endregion -->
       </div>
     </ng-container>
   `,
