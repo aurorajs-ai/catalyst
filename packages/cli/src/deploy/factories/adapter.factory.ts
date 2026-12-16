@@ -84,7 +84,7 @@ export interface CoolifyInputsIo {
   decrypt(file: string, keyFile: string): string;
   env: NodeJS.ProcessEnv;
   generateDeployKey(environment: string): DeployKeyPair;
-  readOauth(dir: string): OauthSource;
+  readOauth(dir: string, environment: string): OauthSource;
   resolveKeyFile(backDir: string): string;
 }
 
@@ -137,7 +137,7 @@ export function readCoolifyAppSecrets(
         reportsRole.set(environment.name, declaration);
       }
 
-      oauth.set(environment.name, io.readOauth(back.dir));
+      oauth.set(environment.name, io.readOauth(back.dir, environment.name));
       deployKeys.set(environment.name, io.generateDeployKey(deployIdentity(environment.project.name, environment.name)));
     }
   }

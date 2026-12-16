@@ -75,7 +75,7 @@ export interface CoolifyApplicationSecrets {
   deployKeys: Map<string, { fingerprint: string; privateKey: string }>;
   /** `CATALYST_GHCR_TOKEN`: a classic token with `read:packages`. */
   ghcrToken?: string;
-  /** The OAuth key pair per environment (each backend directory holds its own), or the marker that it is missing locally. */
+  /** The OAuth key pair per environment (read from files named after it), or the marker that it is missing locally. */
   oauth: Map<string, OauthSource>;
   /** The read-only reporting role per environment that declares `REPORTS_DATABASE_USER` and `REPORTS_DATABASE_PASSWORD`. */
   reportsRole?: Map<string, ReportsRoleDeclaration>;
@@ -682,7 +682,8 @@ export class CoolifyApplicationAdapter implements ApplicationPort {
       throw new Error(
         `The environment ${environmentName} already holds OAuth keys in Coolify, but ${source.missing.paths.join(' and ')} ` +
           `${source.missing.paths.length === 1 ? 'does' : 'do'} not exist, and generating a new pair would make every stored secret undecryptable. ` +
-          'Run provision from the checkout that holds the key pair, or copy the pair to those paths.',
+          `Run provision from the checkout that holds the key pair of ${environmentName}, or copy that pair, and not the one of another environment, to those paths. ` +
+          'The README of @aurorajs.dev/catalyst-cli ("The OAuth key pair of each environment") explains how to identify a pair by its kid.',
       );
     }
 

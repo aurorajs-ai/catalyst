@@ -66,7 +66,7 @@ USAGE
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
 * [`catalyst help`](docs/help.md) - Display help for catalyst.
-* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
+* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys, or the pair of one deployment environment with --env)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
 * [`catalyst pipeline`](docs/pipeline.md) - Install a deploy workflow and its supporting files through the "aurora/scaffold" branch (interactive).
@@ -498,7 +498,7 @@ They are never written to `aurora.yaml`, a file or a log. `gh` must be authentic
 
 ## The encrypted file
 
-`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-{private,public}.key`; when either file is missing and the backend application already holds `OAUTH_PRIVATE_KEY`, the run stops without writing a file or a variable, because a new pair would make every stored secret undecryptable, so run it from the checkout that holds the pair or copy the pair there; when the environment holds no key yet, the pair is generated into those files and uploaded), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (the environment's own pair, see [The OAuth key pair of each environment](#the-oauth-key-pair-of-each-environment)), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 
@@ -528,6 +528,45 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | `APP_TIMEZONE` | Your time zone |
 
 **The first user.** The seeder creates the admin only on a system with no accounts, and only when `BOOTSTRAP_SEED=true` (outside production it runs without the variable). On later boots it creates nothing and never changes the password; it only completes the Administrator role's permissions. A system that already has accounts but no bootstrap admin does not get one back. After the first deployment `BOOTSTRAP_SEED` can be removed from the encrypted file. The email and password are read when the process starts, so set both before the first deploy: they cannot be changed from the variables afterwards, so change the password through the application.
+
+### The OAuth key pair of each environment
+
+Each environment has its own pair, beside its `.env.<env>`: `<back.dir>/oauth-private.<env>.key` and `<back.dir>/oauth-public.<env>.key`. The pair signs the tokens and encrypts the stored secrets, so replacing it signs everybody out and makes those secrets undecryptable. `provision` never uses the pair of another environment, nor the files without a suffix (`oauth-private.key`, `oauth-public.key`):
+
+| Files of the environment | The backend application holds `OAUTH_PRIVATE_KEY` | `provision` |
+| --- | --- | --- |
+| Both exist | Yes or no | Uploads them |
+| One or both are missing | Yes | Stops without writing a file or a variable, and names the missing files |
+| Both are missing | No | Generates a pair into those files and uploads it |
+| Only one is missing | No | Stops: the file that exists would end up beside a key it does not match |
+
+To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` from the project root. It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
+
+#### Moving a project to these names
+
+A project provisioned by a version that read `oauth-private.key` and `oauth-public.key` must rename its pair once. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
+
+1. Read the `kid` that the environment uses now. It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
+
+   ```bash
+   curl -s https://<backend-domain>/.well-known/jwks.json
+   ```
+
+2. Compute the `kid` of the pair on your laptop, from its public key:
+
+   ```bash
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   ```
+
+3. If both are equal, the pair is the one of that environment. Copy it to the new names:
+
+   ```bash
+   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   ```
+
+4. Repeat the steps for every environment. Two environments that return the same `kid` share the pair: copy it to the names of both. When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
+5. When every environment has its pair, delete `oauth-private.key` and `oauth-public.key`.
 
 ### A mailer for testing
 
