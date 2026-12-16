@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/auditing/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/auditing/es.json"
+    },
+    {
+      "integrity": "sha1:15080966d19c1f35f77608b8deee0c3beb39e715",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.navigation.ts"
+    },
+    {
+      "integrity": "sha1:29365a61bdf642862d8e8a5e2d0254230d420d1a",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.routes.ts"
+    },
+    {
+      "integrity": "sha1:3521d0a798de33f10a09d97a32f9e5c0cb0a02bf",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.types.ts"
+    },
+    {
+      "integrity": "sha1:ac7ff4c7adf37092a08d564b4b84a348ead6ffae",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-change.columns.ts"
+    },
+    {
+      "integrity": "sha1:ff986014b5f45cc82a6ccbc5d117029263c69eae",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-access/data-change.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:289d82fc920402b607cbd3e5429ce1df33a2543c",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-access/data-change.graphql.ts"
+    },
+    {
+      "integrity": "sha1:6857b521b88fc0b8b88814a266c04e415f6579cd",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-access/data-change.list-config.ts"
+    },
+    {
+      "integrity": "sha1:b42c8e0dab394c49abb6dbb6c8d91c1a93f8f145",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-access/data-change.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:6b91860c81ac8cd22edb2bc7edeb2fa687ffb479",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:80a3184b29251dbe3933d39214ac47b958112f2f",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/data-change-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:883f4f7b5c5471c58c6c4bb4942fd851563891b8",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/data-change-list.component.ts"
+    },
+    {
+      "integrity": "sha1:fda401be2860a1dd01587592c34b46ff506108a2",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/index.ts"
+    },
+    {
+      "integrity": "sha1:967928f32957cc0973df106a4da4ccb646a2772f",
+      "path": "frontend/src/app/domains/admin/apps/auditing/data-change/index.ts"
+    },
+    {
+      "integrity": "sha1:748fcfc2b165d5f406a7b3ac2cd1aadd24666525",
+      "path": "frontend/src/app/domains/admin/apps/auditing/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

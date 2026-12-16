@@ -1,0 +1,32 @@
+{
+  "data-change": {
+    "RowId": "RowId",
+    "Event": "Event",
+    "ModelPath": "ModelPath",
+    "ModelName": "ModelName",
+    "AuditableId": "AuditableId",
+    "OldValue": "OldValue",
+    "NewValue": "NewValue",
+    "ActorKind": "ActorKind",
+    "ActorId": "ActorId",
+    "ImpersonatedBy": "ImpersonatedBy",
+    "TenantIds": "TenantIds",
+    "CorrelationId": "CorrelationId",
+    "CreatedAt": "CreatedAt",
+    "Event.CREATED": "Created",
+    "Event.BULK_CREATED": "Bulk Created",
+    "Event.UPDATED": "Updated",
+    "Event.BULK_UPDATED": "Bulk Updated",
+    "Event.UPSERTED": "Upserted",
+    "Event.DELETED": "Deleted",
+    "Event.BULK_DELETED": "Bulk Deleted",
+    "ActorKind.ACCOUNT": "Account",
+    "ActorKind.SYSTEM": "System",
+    "ActorKind.ANONYMOUS": "Anonymous",
+    "Title": "DataChanges",
+    "DataChange": "DataChange",
+    "DataChangeDetails": "DataChange details",
+    "DataChangeDetailsDescription": "Fill in the data change information.",
+    "NoDataChangesFound": "No data changes found."
+  }
+}
