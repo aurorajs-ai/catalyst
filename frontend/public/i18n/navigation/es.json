@@ -181,5 +181,6 @@
   "RelationHostViews": "Anfitriones de relación (vista)",
   "RelationHostDialogs": "Anfitriones de relación (diálogo)",
   "RulesEngineDecision": "Decisión",
-  "RulesEngineDecisions": "Decisiones"
+  "RulesEngineDecisions": "Decisiones",
+  "DataChanges": "DataChanges"
 }
