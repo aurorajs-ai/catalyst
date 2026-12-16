@@ -384,6 +384,7 @@ describe('parseWorkingState', () => {
         filter: { type: 'enumArray', options: ['a', 'b'], i18nPrefix: 'a.b.Tags' },
       },
       { id: 'labels', filterable: true, filter: { type: 'textArray' } },
+      { id: 'recordId', filterable: true, filter: { type: 'id' } },
       {
         id: 'legalEntity.name',
         filterable: true,
@@ -475,6 +476,8 @@ describe('parseWorkingState', () => {
         ['an enum value outside the options', 'status', 'in', ['open', 'bogus']],
         ['an enumArray value outside the options', 'tags', 'overlap', ['a', 'bogus']],
         ['a relation id that is not a uuid', 'legalEntity.name', 'in', ['not-a-uuid']],
+        ['an id that is not a uuid', 'recordId', 'equals', 'not-a-uuid'],
+        ['an id with a partial match operator', 'recordId', 'contains', UUID_A],
       ];
 
       it.each(bad)('rejects %s', (_label, column, operator, value) => {
@@ -492,6 +495,7 @@ describe('parseWorkingState', () => {
         ['false', 'flag', 'equals', 'false'],
         ['declared enum options', 'status', 'notIn', ['open', 'paid']],
         ['declared enumArray options', 'tags', 'overlap', ['b']],
+        ['a uuid id', 'recordId', 'equals', UUID_A],
         ['any text', 'title', 'contains', 'anything at all'],
         ['any textArray element', 'labels', 'contains', 'urgent!'],
       ];

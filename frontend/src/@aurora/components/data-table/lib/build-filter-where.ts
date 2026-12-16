@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { nestCustomFieldWhere, type CustomFieldFilter } from './custom-field-column';
 import { nestWhereCondition } from './nested-column';
+import { isUuid } from './parse-working-state';
 
 /**
  * Maps a UI filter operator + value to the corresponding Aurora Query DSL
@@ -105,6 +106,8 @@ function compileLeaf<T>(
     case 'boolean':
       expectOperator(leaf, ['equals']);
       return nestWhereCondition(leaf.c, { eq: scalar(leaf) === 'true' });
+    case 'id':
+      return compileId(leaf);
     case 'enum':
       expectOperator(leaf, ['in', 'notIn']);
       return nestWhereCondition(leaf.c, listLeaf(leaf));
@@ -143,6 +146,13 @@ function compileCustomFieldLeaf(
 function compileText(leaf: FilterLeaf): FieldWhere {
   expectOperator(leaf, ['contains', 'equals', 'startsWith', 'endsWith']);
   return nestWhereCondition(leaf.c, toFilterLeaf(leaf.o, scalar(leaf)));
+}
+
+/** A value that is not a uuid is not sent: the column is `uuid` and the database rejects anything else. */
+function compileId(leaf: FilterLeaf): FieldWhere | undefined {
+  expectOperator(leaf, ['equals']);
+  const value = scalar(leaf);
+  return isUuid(value) ? nestWhereCondition(leaf.c, { eq: value }) : undefined;
 }
 
 function compileNumber(leaf: FilterLeaf): FieldWhere {

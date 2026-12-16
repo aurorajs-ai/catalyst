@@ -15,6 +15,7 @@ const COLUMNS: DataTableColumnDef<unknown>[] = [
   { id: 'due', filterable: true, filter: { type: 'date' } },
   { id: 'when', filterable: true, filter: { type: 'dateTime' } },
   { id: 'flag', filterable: true, filter: { type: 'boolean' } },
+  { id: 'recordId', filterable: true, filter: { type: 'id' } },
   {
     id: 'status',
     filterable: true,
@@ -255,6 +256,46 @@ describe('buildFilterWhere', () => {
       expect(buildFilterWhere(and({ c: 'labels', o: 'contains', v: 'urgent' }), COLUMNS)).toEqual({
         labels: { contains: ['urgent'] },
       });
+    });
+  });
+
+  describe('id columns', () => {
+    const UUID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+
+    it('compiles a valid uuid to an equality on the column', () => {
+      expect(buildFilterWhere(and({ c: 'recordId', o: 'equals', v: UUID }), COLUMNS)).toEqual({
+        recordId: { eq: UUID },
+      });
+    });
+
+    it('accepts a uuid in upper case', () => {
+      expect(
+        buildFilterWhere(and({ c: 'recordId', o: 'equals', v: UUID.toUpperCase() }), COLUMNS),
+      ).toEqual({ recordId: { eq: UUID.toUpperCase() } });
+    });
+
+    it.each(['', 'abc', `${UUID}0`, ` ${UUID}`, '3f2504e0-4f89-41d3-9a0c'])(
+      'sends nothing for the invalid value "%s"',
+      (value) => {
+        expect(
+          buildFilterWhere(and({ c: 'recordId', o: 'equals', v: value }), COLUMNS),
+        ).toBeUndefined();
+      },
+    );
+
+    it('drops the invalid leaf and keeps its valid sibling', () => {
+      expect(
+        buildFilterWhere(
+          and({ c: 'recordId', o: 'equals', v: 'abc' }, { c: 'name', o: 'equals', v: 'x' }),
+          COLUMNS,
+        ),
+      ).toEqual({ name: { eq: 'x' } });
+    });
+
+    it('rejects an operator other than equals (a partial match is ILIKE, which a uuid column cannot run)', () => {
+      expect(() =>
+        buildFilterWhere(and({ c: 'recordId', o: 'contains', v: UUID }), COLUMNS),
+      ).toThrow(/not valid for column "recordId"/);
     });
   });
 
