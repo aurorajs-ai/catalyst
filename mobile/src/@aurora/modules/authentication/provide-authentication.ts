@@ -1,9 +1,9 @@
 import { EnvironmentProviders, inject, provideAppInitializer, Provider } from '@angular/core';
-import { Router } from '@angular/router';
 import { KeychainAccess, SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
+import { NavController } from '@ionic/angular';
 import { environment } from 'environments/environment';
 import { BrowserSessionStorage } from './adapters/browser-session-storage';
 import { CapacitorAppPreferences } from './adapters/capacitor-app-preferences';
@@ -67,7 +67,7 @@ export function provideAuthentication(): (Provider | EnvironmentProviders)[] {
     {
       provide: AuthenticationService,
       useFactory: (): AuthenticationService => {
-        const router = inject(Router);
+        const navigation = inject(NavController);
         return new AuthenticationService({
           config: {
             restUrl: environment.api.rest,
@@ -78,7 +78,9 @@ export function provideAuthentication(): (Provider | EnvironmentProviders)[] {
           storage: inject(SessionStorage),
           browser: inject(AuthBrowser),
           fetch: (input, init) => fetch(input, init),
-          goToSignIn: () => void router.navigateByUrl(SIGN_IN_ROUTE, { replaceUrl: true }),
+          // The root navigation destroys every page kept in the Ionic stack: none of the ended
+          // session may be shown to the next person who signs in on this device.
+          goToSignIn: () => void navigation.navigateRoot(SIGN_IN_ROUTE, { replaceUrl: true }),
         });
       },
     },

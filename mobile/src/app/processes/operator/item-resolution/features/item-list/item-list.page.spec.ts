@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthenticationService } from '@aurora/modules/authentication';
 import { provideLang } from '@aurora/modules/lang';
-import { provideIonicAngular } from '@ionic/angular';
+import { IonContent, provideIonicAngular } from '@ionic/angular';
 import { ItemResolutionApi } from '../../data-access/item-resolution.api';
 import { InMemoryItemResolutionApi } from '../../data-access/testing/in-memory-item-resolution.api';
 import { ItemListPage, PAGE_SIZE } from './item-list.page';
@@ -15,7 +15,26 @@ const items = (count: number) =>
     channel: index % 2 === 0 ? 'WEB' : null,
   }));
 
+const ROW_HEIGHT = 50;
+
 describe('ItemListPage', () => {
+  /** jsdom has no layout: the content reports a height of `ROW_HEIGHT` per rendered row. */
+  let viewportHeight = 10 * ROW_HEIGHT;
+
+  beforeEach(() => {
+    viewportHeight = 10 * ROW_HEIGHT;
+    vi.spyOn(IonContent.prototype, 'getScrollElement').mockImplementation(function (
+      this: IonContent,
+    ) {
+      const host = (this as unknown as { el: HTMLElement }).el;
+      const rows = host.querySelectorAll('[data-testid="item-row"]').length;
+      return Promise.resolve({
+        scrollHeight: rows * ROW_HEIGHT,
+        clientHeight: viewportHeight,
+      } as HTMLElement);
+    });
+  });
+
   async function render(api: InMemoryItemResolutionApi, options: { waitForData?: boolean } = {}) {
     TestBed.configureTestingModule({
       providers: [
@@ -131,7 +150,7 @@ describe('ItemListPage', () => {
     const api = new InMemoryItemResolutionApi(items(PAGE_SIZE + 5));
     const { host, settle, rows } = await render(api);
     expect(rows()).toHaveLength(PAGE_SIZE);
-    expect(api.listCalls).toEqual([{ offset: 0, limit: PAGE_SIZE }]);
+    expect(api.listCalls).toEqual([{ after: null, limit: PAGE_SIZE }]);
 
     const infinite = host.querySelector('ion-infinite-scroll') as HTMLElement;
     const complete = vi.fn();
@@ -139,9 +158,80 @@ describe('ItemListPage', () => {
     infinite.dispatchEvent(new CustomEvent('ionInfinite'));
     await settle();
 
-    expect(api.listCalls[1]).toEqual({ offset: PAGE_SIZE, limit: PAGE_SIZE });
+    // Continues after the last row seen, not from a count of rows
+    expect(api.listCalls[1]).toEqual({
+      after: api.records.get(`id-${PAGE_SIZE - 1}`)!.rowId,
+      limit: PAGE_SIZE,
+    });
     expect(rows()).toHaveLength(PAGE_SIZE + 5);
     expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not skip items when others are resolved between two pages', async () => {
+    const api = new InMemoryItemResolutionApi(items(PAGE_SIZE * 2 + 5));
+    const { host, settle, rows } = await render(api);
+    for (const index of [0, 1, 2, 3, 4]) {
+      api.records.set(`id-${index}`, { ...api.records.get(`id-${index}`)!, inError: false });
+    }
+
+    const infinite = host.querySelector('ion-infinite-scroll') as HTMLElement;
+    Object.assign(infinite, { complete: vi.fn() });
+    infinite.dispatchEvent(new CustomEvent('ionInfinite'));
+    await settle();
+
+    expect(rows()).toEqual(Array.from({ length: PAGE_SIZE * 2 }, (_, index) => `id-${index}`));
+  });
+
+  it('keeps asking for pages after the last row while there are more, and no more after', async () => {
+    const api = new InMemoryItemResolutionApi(items(PAGE_SIZE * 2));
+    const { host, settle } = await render(api);
+    const infinite = host.querySelector('ion-infinite-scroll') as HTMLElement & {
+      disabled: boolean;
+    };
+    expect(infinite.disabled).toBe(false);
+
+    Object.assign(infinite, { complete: vi.fn() });
+    infinite.dispatchEvent(new CustomEvent('ionInfinite'));
+    await settle();
+
+    expect(infinite.disabled).toBe(true);
+  });
+
+  it('reads as many rows as the user had loaded when the page is shown again', async () => {
+    const api = new InMemoryItemResolutionApi(items(PAGE_SIZE * 2 + 5));
+    const { host, settle, rows } = await render(api);
+    const infinite = host.querySelector('ion-infinite-scroll') as HTMLElement;
+    Object.assign(infinite, { complete: vi.fn() });
+    infinite.dispatchEvent(new CustomEvent('ionInfinite'));
+    await settle();
+    expect(rows()).toHaveLength(PAGE_SIZE * 2);
+
+    host.dispatchEvent(new CustomEvent('ionViewWillEnter'));
+    await settle();
+
+    expect(api.listCalls.at(-1)).toEqual({ after: null, limit: PAGE_SIZE * 2 });
+    expect(rows()).toHaveLength(PAGE_SIZE * 2);
+  });
+
+  it('keeps loading until the content overflows a tall screen', async () => {
+    viewportHeight = 30 * ROW_HEIGHT;
+    const api = new InMemoryItemResolutionApi(items(PAGE_SIZE * 4));
+
+    const { rows } = await render(api);
+
+    // 20 rows do not fill 30 rows of height; 40 do, and the rest waits for the scroll
+    expect(rows()).toHaveLength(PAGE_SIZE * 2);
+    expect(api.listCalls).toHaveLength(2);
+  });
+
+  it('stops filling the screen when everything is loaded', async () => {
+    viewportHeight = 100 * ROW_HEIGHT;
+    const api = new InMemoryItemResolutionApi(items(PAGE_SIZE + 5));
+
+    const { rows } = await render(api);
+
+    expect(rows()).toHaveLength(PAGE_SIZE + 5);
+    expect(api.listCalls).toHaveLength(2);
   });
 
   it('stops asking for pages when every item is listed', async () => {

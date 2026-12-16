@@ -6,13 +6,17 @@ import {
 
 type Listener = (event: { url?: string }) => void;
 
-function createPlugins() {
+function createPlugins(options: { retained?: string; openFails?: boolean } = {}) {
   const listeners = new Map<string, Set<Listener>>();
   const removed: string[] = [];
   const add = async (event: string, listener: Listener) => {
     const set = listeners.get(event) ?? new Set<Listener>();
     set.add(listener);
     listeners.set(event, set);
+    // `@capacitor/app` on Android keeps the last `appUrlOpen` until the first listener is added. The
+    // bridge delivers it in a later task, AFTER the promise of `addListener` resolved.
+    const { retained } = options;
+    if (event === 'appUrlOpen' && retained) setTimeout(() => listener({ url: retained }));
     return {
       remove: async () => {
         removed.push(event);
@@ -23,7 +27,10 @@ function createPlugins() {
   const calls: string[] = [];
   const browser: BrowserPluginPort = {
     addListener: add as BrowserPluginPort['addListener'],
-    open: async ({ url }) => void calls.push(`open ${url}`),
+    open: async ({ url }) => {
+      if (options.openFails) throw new Error('no browser');
+      calls.push(`open ${url}`);
+    },
     close: async () => void calls.push('close'),
   };
   const app: AppPluginPort = { addListener: add as AppPluginPort['addListener'] };
@@ -144,6 +151,41 @@ describe('CapacitorAuthBrowser', () => {
     plugins.emit('appUrlOpen', { url: `${BASE}callback?code=c&state=s` });
     await pending;
     plugins.emit('browserFinished'); // the tab of the session closing after its callback
+
+    await vi.waitFor(() =>
+      expect(plugins.removed.sort()).toEqual(['appUrlOpen', 'browserFinished']),
+    );
+  });
+
+  describe('a callback that answers another request', () => {
+    // The system killed the process while a Custom Tab was in front: the callback cold-started the
+    // application, nobody consumed it, and the plugin hands it to the next first listener.
+    it('never settles the session, which waits for its own callback', async () => {
+      const plugins = createPlugins({ retained: `${BASE}callback?code=stale&state=old` });
+      const adapter = new CapacitorAuthBrowser(plugins.browser, plugins.app);
+      let settled: unknown = null;
+      const url = 'https://server/authorize?state=new';
+      const pending = adapter
+        .open({ url, returnAddress: RETURN })
+        .then((result) => (settled = result));
+      await vi.waitFor(() => expect(plugins.calls).toContain(`open ${url}`));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(settled).toBeNull();
+      plugins.emit('appUrlOpen', { url: `${BASE}callback?code=fresh&state=new` });
+
+      await pending;
+      expect(settled).toEqual({ kind: 'callback', url: `${BASE}callback?code=fresh&state=new` });
+    });
+  });
+
+  it('removes both listeners and rejects when the browser cannot be opened', async () => {
+    const plugins = createPlugins({ openFails: true });
+    const adapter = new CapacitorAuthBrowser(plugins.browser, plugins.app);
+
+    await expect(
+      adapter.open({ url: 'https://server/authorize', returnAddress: RETURN }),
+    ).rejects.toThrow('no browser');
 
     await vi.waitFor(() =>
       expect(plugins.removed.sort()).toEqual(['appUrlOpen', 'browserFinished']),

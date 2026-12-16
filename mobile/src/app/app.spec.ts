@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AccountSource } from '@aurora/modules/account';
+import { AuthenticationService, SessionStore } from '@aurora/modules/authentication';
 import { unsavedChangesGuard } from '@aurora/modules/unsaved-changes';
 import { Config } from '@ionic/angular';
 import { ScriptedAccountSource } from '../@aurora/modules/account/testing/scripted-account-source';
+import { AuthBrowser } from '../@aurora/modules/authentication/ports/auth-browser';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { ItemResolutionApi } from './processes/operator/item-resolution/data-access/item-resolution.api';
@@ -138,6 +140,75 @@ describe('App shell', () => {
       await pressBack(fixture, element);
 
       expect(router.url).toBe(RECORD);
+    });
+  });
+
+  describe('a device shared by two people', () => {
+    const LIST = '/operator/item-resolution';
+    const settle = async (fixture: ComponentFixture<App>): Promise<void> => {
+      for (let turn = 0; turn < 5; turn++) {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        fixture.detectChanges();
+      }
+    };
+
+    /** The server refuses the refresh token: the session ends by itself, as a rejected renewal does. */
+    const endSessionByRejectedRenewal = async (): Promise<void> => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          async () =>
+            new Response(JSON.stringify({ error: 'invalid_grant' }), {
+              status: 400,
+              headers: { 'content-type': 'application/json' },
+            }),
+        ),
+      );
+      expect(await TestBed.inject(AuthenticationService).renew()).toBe('rejected');
+    };
+
+    /** The user taps Sign out; the browser logout comes back at once. */
+    const endSessionBySignOut = async (): Promise<void> => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('{}', { status: 200 })),
+      );
+      await TestBed.inject(AuthenticationService).signOut();
+    };
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each([
+      ['a rejected renewal', endSessionByRejectedRenewal],
+      ['a sign-out', endSessionBySignOut],
+    ])('keeps no page of a session ended by %s alive for the next one', async (_name, end) => {
+      sessionStorage.setItem('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
+      const api = new InMemoryItemResolutionApi([{ id: 'a', code: 'PRIVATE-OF-FIRST' }]);
+      TestBed.overrideProvider(AuthBrowser, {
+        useValue: {
+          open: async (request: { returnAddress: string }) => ({
+            kind: 'callback',
+            url: request.returnAddress,
+          }),
+        },
+      });
+      const { element, router, fixture } = await renderAt(LIST, PROCESS_PERMISSIONS, api);
+      await router.navigateByUrl(`${LIST}/a`);
+      await settle(fixture);
+      expect(element.textContent).toContain('PRIVATE-OF-FIRST');
+
+      await end();
+      await settle(fixture);
+      expect(router.url).toBe('/auth/sign-in');
+
+      // Another person signs in, and the read of the list fails
+      api.readFailure = new Error('offline');
+      await TestBed.inject(SessionStore).save({ accessToken: 'b', refreshToken: 's' });
+      await router.navigateByUrl('/', { replaceUrl: true });
+      await settle(fixture);
+
+      expect(element.textContent).not.toContain('PRIVATE-OF-FIRST');
+      expect(element.querySelector('app-item-detail-page')).toBeNull();
+      expect(element.querySelectorAll('app-item-list-page')).toHaveLength(1);
     });
   });
 

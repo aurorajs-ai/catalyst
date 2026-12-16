@@ -87,6 +87,10 @@ permissions that could not be loaded show a retry.
 - The record of the route: `useRouteId()` (the `:id` as a signal) and a record hook such as
   `useItemRecord(id)`, which holds the view per id and drops an answer that arrives after the route
   moved on. Copy that pair from `item-resolution/features/`; they are process code, not framework.
+- A list that grows by scrolling pages by the last `rowId` seen (`where.rowId.gt`), never by offset: a
+  record resolved by someone else between two pages would shift an offset and skip the next one. It
+  keeps loading until the content overflows, because `ionInfinite` fires on scroll and a tall screen
+  may not scroll.
 - A form page:
   - Signal Forms (`form`, `FormField`, `validate`, `submit`), with the model in a `linkedSignal`
     sourced from the route id, so a kept page starts empty for another record.
@@ -245,6 +249,8 @@ Conventions of the existing specs:
 | Back navigation cancelled by a guard leaves the next back exiting the app           | Required: `canceledNavigationResolution: 'computed'` and `IonicRouteStrategy` (both in `app.config.ts`)                                                                                                                                                                                                                                |
 | Dark scheme missing when Playwright drives the Android WebView                      | Playwright forces the light scheme; `page.emulateMedia({ colorScheme: 'no-override' })` restores the system theme. Dark mode follows `prefers-color-scheme`; the app has no selector                                                                                                                                                   |
 | Two copies of `@capacitor/core`                                                     | `@aparajita/capacitor-secure-storage` declares Capacitor 8; the root `pnpm-workspace.yaml` overrides it. Check with `pnpm --filter aurora-mobile why @capacitor/core`                                                                                                                                                                  |
+| The next sign-in on Android fails at once while a new tab opens                      | `@capacitor/app` keeps the last `appUrlOpen` until the first listener is added, so a callback of a session that died with the process reaches the next one. It arrives after `addListener` resolved, so order proves nothing: the adapter compares the `state`                                                                                                        |
+| The next person to sign in sees pages of the previous session                       | Ionic keeps the pages under the top one alive, and `navigateByUrl(..., { replaceUrl: true })` does not destroy them. The one place a session ends (`goToSignIn`) navigates with `NavController.navigateRoot`, which resets the stack                                                                                                    |
 | Sign-out returns to a sign-in that skips credentials                                | The `logout-pending` mark: the next sign-in completes the logout first (see `mobile/README.md`)                                                                                                                                                                                                                                        |
 
 ## Resources

@@ -5,10 +5,15 @@ export interface ItemSummary {
   channel: string | null;
 }
 
+/** A row of the list, with the position the next page continues from. */
+export interface ItemListEntry extends ItemSummary {
+  rowId: number;
+}
+
 export interface ItemPage {
-  items: ItemSummary[];
-  /** Every item in `ERROR`, not only the ones on this page. */
-  total: number;
+  items: ItemListEntry[];
+  /** True when there are items in `ERROR` after the last one of this page. */
+  hasMore: boolean;
 }
 
 export interface ItemRecord extends ItemSummary {
@@ -34,7 +39,11 @@ export type ResolveOutcome =
  * error and a retry; `resolve` answers an outcome, because its failure must keep the form.
  */
 export abstract class ItemResolutionApi {
-  abstract listPage(page: { offset: number; limit: number }): Promise<ItemPage>;
+  /**
+   * `after` is the `rowId` of the last item already read (`null` for the first page): items resolved
+   * by someone else between two pages shift an offset, and the rows after it would be skipped.
+   */
+  abstract listPage(page: { after: number | null; limit: number }): Promise<ItemPage>;
   /** `null` when the item does not exist (any longer). */
   abstract find(id: string): Promise<ItemRecord | null>;
   abstract resolve(input: ResolveInput): Promise<ResolveOutcome>;

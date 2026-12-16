@@ -17,10 +17,13 @@ export interface RecordedRequest {
   body: URLSearchParams;
 }
 
-/** Lets a test decide, per request, what the server answers: a status and a JSON body, or a network failure. */
+/**
+ * Lets a test decide, per request, what the server answers: a status and a JSON body, a network
+ * failure, or no answer at all (`hang`: the request ends only when its signal aborts).
+ */
 export type Responder = (
   request: RecordedRequest,
-) => { status: number; body?: unknown; raw?: string } | 'network-error';
+) => { status: number; body?: unknown; raw?: string } | 'network-error' | 'hang';
 
 export class ScriptedAuthBrowser extends AuthBrowser {
   readonly opened: AuthBrowserRequest[] = [];
@@ -60,6 +63,13 @@ export function createHarness(
     const outcome = respond(request);
     await options.hold?.(request);
     if (outcome === 'network-error') throw new TypeError('Failed to fetch');
+    if (outcome === 'hang') {
+      return new Promise<Response>((_resolve, reject) =>
+        init?.signal?.addEventListener('abort', () =>
+          reject(new DOMException('Aborted', 'AbortError')),
+        ),
+      );
+    }
     return new Response(outcome.raw ?? JSON.stringify(outcome.body ?? {}), {
       status: outcome.status,
       headers: { 'content-type': 'application/json' },

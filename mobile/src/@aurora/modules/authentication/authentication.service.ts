@@ -37,6 +37,12 @@ interface PendingAuthorization {
 
 export type RenewalOutcome = 'renewed' | 'rejected' | 'unavailable';
 
+/**
+ * Bound of an OAuth form request. A network that accepts the connection and never answers would
+ * otherwise leave a sign-out waiting for ever; it ends as `unreachable`, which every caller handles.
+ */
+const REQUEST_TIMEOUT_MS = 15_000;
+
 const PENDING_KEY = 'pending-authorization';
 /**
  * Set before the logout page opens and removed only when it comes back. The hub cookie of the
@@ -287,14 +293,19 @@ export class AuthenticationService {
     path: string,
     fields: Record<string, string>,
   ): Promise<Response | 'unreachable'> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       return await this.deps.fetch(`${this.deps.config.restUrl}${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(fields).toString(),
+        signal: controller.signal,
       });
     } catch {
       return 'unreachable';
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

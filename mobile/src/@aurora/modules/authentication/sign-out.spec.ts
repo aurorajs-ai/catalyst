@@ -75,6 +75,39 @@ describe('AuthenticationService.signOut', () => {
     expect(harness.session.tokens()).toBeNull();
   });
 
+  describe('on a network that never answers', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('gives up on the revocation after a while and still ends the browser session and goes to sign-in', async () => {
+      const harness = await signedIn({
+        respond: ({ url }) =>
+          url.endsWith('/o-auth/revoke')
+            ? 'hang'
+            : { status: 200, body: tokenResponse('access-1', 'refresh-1') },
+      });
+      vi.useFakeTimers();
+
+      const done = harness.service.signOut();
+      await vi.advanceTimersByTimeAsync(60_000);
+      await done;
+
+      expect(harness.session.tokens()).toBeNull();
+      expect(harness.browser.opened).toHaveLength(1);
+      expect(harness.signInRedirects).toHaveLength(1);
+    });
+
+    it('does not cut a request that answers in time', async () => {
+      const harness = await signedIn();
+      vi.useFakeTimers();
+
+      const done = harness.service.signOut();
+      await vi.advanceTimersByTimeAsync(60_000);
+      await done;
+
+      expect(harness.requests.filter((r) => r.url.endsWith('/o-auth/revoke'))).toHaveLength(2);
+    });
+  });
+
   it('returns to the sign-in entry point', async () => {
     const harness = await signedIn();
     await harness.service.signOut();
