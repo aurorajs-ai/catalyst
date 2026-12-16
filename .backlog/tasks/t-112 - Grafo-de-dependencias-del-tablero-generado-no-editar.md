@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-15T19:17:41Z'
+updated_date: '2026-12-15T19:22:22Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,7 +39,7 @@ LISTAS — sin dependencias abiertas
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
-  T-459 [To Do] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable
+  T-459 [In Progress] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable
   T-460 [To Do] - Monitorización de mensajes con sistemas externos
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
