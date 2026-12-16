@@ -92,10 +92,10 @@ async function copyApplication(boundedContextNames) {
 async function editPackageJson() {
   const pkg = await fse.readJson('frontend/package.json');
 
-  // 2.0.1 is the first published core-front that exports the Query DSL (`QueryStatement`,
-  // `WHERE_OPERATOR`, ...) the copied sources import. The 1.x line does not, and 2.0.0 was never
-  // published: a floor of ^1.0.9 resolved 1.1.0 and the scaffold failed with 22 build errors.
-  pkg.dependencies['@aurorajs.dev/core-front'] = '^2.0.1';
+  // 2.1.0 is the first published core-front that exports the helpers the copied sources import from
+  // it (`formatIsoDate`, `generateCodeVerifier`, `resolveI18nValue`, the GraphQL errors, ...). A
+  // lower floor can resolve a version without them, and the scaffold then fails to build.
+  pkg.dependencies['@aurorajs.dev/core-front'] = '^2.1.0';
 
   // remove auth-related dependencies
   delete pkg.devDependencies['ts-morph'];

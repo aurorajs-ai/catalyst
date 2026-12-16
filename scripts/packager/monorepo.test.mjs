@@ -16,7 +16,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { editPackageJson, editPnpmWorkspace } from './monorepo.mjs';
+import { parse as parseYaml } from 'yaml';
+import {
+  editPackageJson,
+  editPnpmWorkspace,
+  removeMobileHarness,
+} from './monorepo.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..');
 
@@ -50,6 +55,7 @@ const MONOREPO_ONLY_SCRIPTS = [
   'test:packager',
   'test:theme',
   'theme:adapt',
+  'theme:mobile',
 ];
 
 /** Copies the real root files into a temp publish dir and runs the packager's edits over them. */
@@ -245,5 +251,104 @@ describe('the pnpm-workspace.yaml the packager emits into the CLI template', () 
     assert.doesNotMatch(edited, /packages\/other/, 'single-quoted entry must be stripped');
     assert.doesNotMatch(edited, /packages\/core-back/, 'double-quoted entry must be stripped');
     assert.match(edited, /- "backend"/, 'a non-packages/ entry must survive untouched');
+  });
+});
+
+// ── The mobile workspace stays in this repository ─────────────────────────────
+
+/** A scratch publish dir seeded with `files` (relative path -> content). */
+const publishDirWith = (files) => {
+  const publishDir = fs.mkdtempSync(path.join(os.tmpdir(), 'packager-mobile-test-'));
+  for (const [relative, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(publishDir, relative)), { recursive: true });
+    fs.writeFileSync(path.join(publishDir, relative), content, 'utf8');
+  }
+  return publishDir;
+};
+
+describe('the mobile workspace the packager keeps out of a scaffolded app', () => {
+  it('emits a pnpm-workspace.yaml with no mobile entry', async () => {
+    // Fixture, not the real root: a scaffold without `mobile/` makes `pnpm install` match nothing.
+    const publishDir = publishDirWith({
+      'pnpm-workspace.yaml': 'packages:\n  - "backend"\n  - "mobile"\n  - "frontend"\noverrides:\n  rxjs: "7.8.2"\n',
+    });
+
+    await editPnpmWorkspace(publishDir);
+
+    const edited = fs.readFileSync(path.join(publishDir, 'pnpm-workspace.yaml'), 'utf8');
+    assert.doesNotMatch(edited, /mobile/);
+    assert.match(edited, /- "backend"/);
+    assert.match(edited, /- "frontend"/);
+  });
+
+  it('emits the real pnpm-workspace.yaml with no mobile entry', async () => {
+    const { workspaceYaml } = await emitTemplate();
+
+    assert.doesNotMatch(workspaceYaml, /^[ \t]*-[ \t]*["']?mobile["']?[ \t]*$/m);
+  });
+
+  it('emits the real pnpm-workspace.yaml with no mention of mobile, Capacitor or its overrides', async () => {
+    // The Capacitor overrides exist only because `mobile/` depends on the secure-storage plugin: a
+    // scaffolded app has no mobile workspace, and a leftover would pin a package it never installs.
+    const { workspaceYaml } = await emitTemplate();
+
+    assert.doesNotMatch(workspaceYaml, /mobile|capacitor|aparajita/i);
+
+    const parsed = parseYaml(workspaceYaml);
+    assert.equal(parsed.overrides.rxjs, '7.8.2');
+    assert.equal(parsed.overrides['@types/mjml'], '4.7.4');
+    assert.deepEqual(Object.keys(parsed.overrides), ['rxjs', '@types/mjml']);
+    assert.ok(parsed.packages.includes('backend'));
+    assert.ok(parsed.allowBuilds);
+  });
+
+  it('drops every root script prefixed mobile: and keeps the rest', async () => {
+    const publishDir = publishDirWith({
+      'package.json': JSON.stringify({
+        scripts: { 'mobile:dev': 'x', 'mobile:build': 'x', 'mobile:test': 'x', 'back:dev': 'x' },
+        devDependencies: { 'fs-extra': '1.0.0' },
+      }),
+    });
+
+    await editPackageJson(publishDir);
+
+    const { scripts } = JSON.parse(fs.readFileSync(path.join(publishDir, 'package.json'), 'utf8'));
+    assert.deepEqual(Object.keys(scripts), ['back:dev']);
+  });
+
+  it('removes the catalyst-mobile skill and every mention of it and of mobile/ in the harness files', async () => {
+    const publishDir = publishDirWith({
+      '.claude/skills/catalyst-mobile/SKILL.md': '# mobile\n',
+      '.claude/skills/catalyst-mobile/references/a.md': 'a\n',
+      '.claude/skills/catalyst-cli/SKILL.md': '# cli\n',
+      '.claude/skills/REGISTRY.md': '| `catalyst-cli` | cli |\n| `catalyst-mobile` | mobile |\n| `catalyst-langs` | langs |\n',
+      'CLAUDE.md':
+        'working in `frontend/` → read `frontend/CLAUDE.md`; working in `mobile/` → read `mobile/CLAUDE.md`; a task that spans several\n' +
+        '| Frontend | Angular |\n| Mobile   | Ionic |\n| Shared | TypeScript |\n\n[Project Skills Index]|root:.claude|skills/catalyst-cli:{SKILL.md}|skills/catalyst-mobile:{SKILL.md,a.md}|skills/typescript:{SKILL.md}|commands:{task.md}\n',
+    });
+
+    await removeMobileHarness(publishDir);
+
+    assert.ok(!fs.existsSync(path.join(publishDir, '.claude/skills/catalyst-mobile')));
+    assert.ok(fs.existsSync(path.join(publishDir, '.claude/skills/catalyst-cli/SKILL.md')));
+    const registry = fs.readFileSync(path.join(publishDir, '.claude/skills/REGISTRY.md'), 'utf8');
+    assert.doesNotMatch(registry, /catalyst-mobile/);
+    assert.match(registry, /catalyst-cli/);
+    assert.match(registry, /catalyst-langs/);
+    const claudeMd = fs.readFileSync(path.join(publishDir, 'CLAUDE.md'), 'utf8');
+    assert.doesNotMatch(claudeMd, /mobile/i);
+    assert.match(claudeMd, /read `frontend\/CLAUDE\.md`; a task that spans several\n\| Frontend \| Angular \|\n\| Shared \|/);
+    assert.match(claudeMd, /\|skills\/catalyst-cli:\{SKILL\.md\}\|skills\/typescript:\{SKILL\.md\}\|commands:/);
+  });
+
+  it('tolerates a repository without the skill', async () => {
+    const publishDir = publishDirWith({
+      '.claude/skills/REGISTRY.md': '| `catalyst-cli` | cli |\n',
+      'CLAUDE.md': '|skills/catalyst-cli:{SKILL.md}|commands:{task.md}\n',
+    });
+
+    await removeMobileHarness(publishDir);
+
+    assert.match(fs.readFileSync(path.join(publishDir, 'CLAUDE.md'), 'utf8'), /catalyst-cli/);
   });
 });
