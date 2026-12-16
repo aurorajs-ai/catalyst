@@ -424,6 +424,19 @@ Typical uses:
 
 Loading fails, naming the module, the entry and the supported layers, for: a layer the operation does not have (`{ operation: updateAndIncrement, layers: [api] }`, `{ operation: count, layers: [ui] }`); a layer name outside `api`, `rest`, `graphql`, `app`, `ui`; an unknown operation or one with no generated layer in a qualified entry; a malformed entry (missing `operation` or `layers`, an extra key, empty or non-list `layers`).
 
+### A read-only detail: every write excluded from `ui`, `findById` kept
+
+When `create`, `createBatch`, `update` and `updateById` are ALL excluded from the `ui` layer (a plain string does it) and `findById` is not, a view-mode module (not `front.detailMode: dialog`) gets a read-only detail instead of the editable one. The rule is declared, never inferred: it reads only `excludedOperations` (`isReadOnlyDetail`, `property-filters.ts`). Excluding three of the four, or `findById`, keeps the usual output.
+
+What it emits:
+
+- Route `<mod>/:id` to the detail with `<mod>DetailResolver`; no `new` and no `edit` route, no `<mod>NewResolver`.
+- A list whose rows open the detail on click (`[rowClickable]` / `(rowClick)`); there is no Edit action.
+- A detail component with a Back button and one label/value row per scalar column of the aggregate (timestamps included; the primary key, the auto-increment key, relations, embedded i18n fields and masked read fields are left out): enum labels, `date`/`dateTime` through `DatePipe`, `json`/`jsonb`/`array` through `JsonPipe`. No form, no Save, no mutation.
+- No `<mod>-form.component.ts`. `<mod>-list-actions-cell.component.ts` is still emitted when `deleteById` is not excluded.
+
+Anything richer than the generic rows (a before/after table, say) is a hand edit of the detail, reconciled through `.origin` like any generated file.
+
 ### The declaration is yours
 
 The generator does not check that the layers you exclude fit together. `[app]` alone leaves an emitted resolver importing a missing handler, and `[api]` without `ui` leaves the frontend calling a missing mutation; both show up at the consumer's type check or build.

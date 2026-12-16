@@ -34,6 +34,10 @@ export default [
         loadChildren: () => import('./apps/tools/tools.routes').then((m) => m.toolsRoutes),
       },
       {
+        path: 'auditing',
+        loadChildren: () => import('./apps/auditing/auditing.routes').then((m) => m.auditingRoutes),
+      },
+      {
         path: 'iam',
         loadChildren: () => import('./apps/iam/iam.routes').then((m) => m.iamRoutes),
       },

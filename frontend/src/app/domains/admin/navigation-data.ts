@@ -6,6 +6,8 @@
  * project.composition.ts instead of editing this file.
  */
 import { projectNavigation, projectNavigationIcons } from '../../project.composition';
+import { auditingNavigation } from './apps/auditing';
+import { auditingIcons } from './apps/auditing/auditing-icons.providers';
 import { automationNavigation } from './apps/automation';
 import { automationIcons } from './apps/automation/automation-icons.providers';
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
@@ -43,6 +45,7 @@ export const navigationData = () => ({
   navMain: [
     ...queueManagerNavigation,
     ...toolsNavigation,
+    ...auditingNavigation,
     ...iamNavigation,
     ...oAuthNavigation,
     ...automationNavigation,
@@ -60,6 +63,7 @@ export const navigationData = () => ({
 export const navigationIcons = {
   ...queueManagerIcons,
   ...toolsIcons,
+  ...auditingIcons,
   ...iamIcons,
   ...oAuthIcons,
   ...automationIcons,
