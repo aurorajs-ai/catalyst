@@ -314,3 +314,44 @@ export function isAdditionalApiExcludedFromLayer(api: AdditionalApiLayersSource,
 
   return LAYER_EXPANSION[layer].every((resolvedLayer) => excluded.includes(resolvedLayer));
 }
+
+/**
+ * The operations each permission action guards: the `@Auth('<bc>.<module>.<action>')` of the
+ * controller and resolver templates under `templates/codegen/backend/@api/__module_name__/`
+ * (`excluded-operations.test.ts` reads those templates, so this table cannot drift from them).
+ * `access` guards no endpoint: it is the frontend navigation permission, always seeded.
+ */
+export const PERMISSION_OPERATIONS: Readonly<Record<string, readonly string[]>> = {
+  create: ['create', 'createBatch'],
+  delete: ['delete', 'deleteById'],
+  get: ['count', 'find', 'findById', 'get', 'getRaw', 'max', 'min', 'paginate', 'sum'],
+  update: ['update', 'updateById'],
+  upsert: ['upsert'],
+};
+
+/** An additional API as far as permissions go: a mutation is guarded by `update`, a query by `get`. */
+type AdditionalApiPermissionSource = AdditionalApiLayersSource & { resolverType: string };
+
+/**
+ * Whether the permission `<bc>.<module>.<action>` is worth seeding: some endpoint is guarded by
+ * it. False only when every operation the action guards is excluded from the `api` layer (REST
+ * and GraphQL both) and no additional API of the module is guarded by it. `access` is always seeded.
+ */
+export function isPermissionSeeded(
+  source: ExcludedOperationsSource & { additionalApis?: AdditionalApiPermissionSource[] },
+  action: string,
+): boolean {
+  if (!Object.hasOwn(PERMISSION_OPERATIONS, action)) return true;
+
+  const layers = excludedLayersOf(source);
+  const guardedByOperation = PERMISSION_OPERATIONS[action].some(
+    (operation) => !isExcludedFromLayer(layers, operation, 'api'),
+  );
+  const guardedByAdditionalApi = (source.additionalApis ?? []).some(
+    (api) =>
+      (api.resolverType === 'query' ? 'get' : 'update') === action &&
+      !isAdditionalApiExcludedFromLayer(api, 'api'),
+  );
+
+  return guardedByOperation || guardedByAdditionalApi;
+}
