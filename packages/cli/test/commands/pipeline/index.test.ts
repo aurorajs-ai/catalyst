@@ -137,8 +137,9 @@ describe('pipeline', () => {
       createProject();
       const before = git(project, 'ls-files').split('\n');
 
-      await pipeline([], 'coolify');
+      const { error } = await pipeline([], 'coolify');
 
+      expect(error).to.equal(undefined);
       const added = git(project, 'ls-files')
         .split('\n')
         .filter((file) => !before.includes(file));

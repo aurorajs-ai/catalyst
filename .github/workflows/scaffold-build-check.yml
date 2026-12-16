@@ -11,7 +11,7 @@
 #     frontend build. The `build` job also checks that the project created without `--mobile` holds
 #     no trace of the mobile application.
 #   - The `mobile` job assembles a project with `--mobile`, installs identity (the mobile GraphQL types
-#     need its schema), builds and tests the mobile workspace, runs the palette drift check the
+#     need its schema), builds and tests the mobile workspace, runs the theme tests the
 #     project ships, and runs `catalyst upgrade` to prove the lockfile keeps `mobile/`. It builds no
 #     native package: that is checked on an emulator and recorded in the pull request.
 #   - business-partner-portal is not in the CLI tarball: a project fetches it from its private
@@ -448,9 +448,8 @@ jobs:
         working-directory: ${{ runner.temp }}/app-mobile
         run: pnpm mobile:test
 
-      # The palette drift test the project ships: it fails when a web palette changes and
-      # `pnpm theme:mobile` was not run.
-      - name: Check the mobile palettes against the web ones
+      # The theme tests the project ships: palettes in step with the web ones, contrast and styles.
+      - name: Run the theme tests of the mobile application
         working-directory: ${{ runner.temp }}/app-mobile
         run: pnpm test:theme
 

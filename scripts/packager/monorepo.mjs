@@ -233,7 +233,7 @@ export async function editPackageJson(publishDir = PUBLISH, { mobile = false } =
   delete pkg.scripts['test:dev-ports'];
 
   // A project without `mobile/` gets none of its scripts. With it, `test:theme` stays: its glob
-  // finds the palette drift test, the check that keeps the mobile palettes in step with the web ones.
+  // finds the theme tests of `MOBILE_ONLY_FILES` (drift, contrast, styles).
   if (!mobile) {
     delete pkg.scripts['test:theme'];
     delete pkg.scripts['theme:mobile'];

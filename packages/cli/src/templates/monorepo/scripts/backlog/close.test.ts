@@ -2058,7 +2058,7 @@ describe('runScopeCheck', () => {
 
 // T-75: `pnpm cli:build` writes `packages/cli/dist/templates/`, a gitignored COPY of the packager's
 // scaffold (distinct from `MIRROR_OUTPUT_PREFIXES`, `packages/cli/src/templates/{backend,frontend,
-// monorepo}/`, the committed SOURCE mirror). Before this fix, `matchesAnyPathPattern`/
+// mobile,monorepo}/`, the committed SOURCE mirror). Before this fix, `matchesAnyPathPattern`/
 // `matchesBasename` compared by substring/basename, so
 // `packages/cli/dist/templates/monorepo/package.json` matched the hard
 // `package.json` entry and `.../CLAUDE.md` matched `SLOT_EXECUTED_BASENAMES` — even though neither

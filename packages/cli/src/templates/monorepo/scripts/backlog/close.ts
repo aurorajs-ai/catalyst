@@ -176,7 +176,7 @@ function isMirrorViolation(file: string, workingTreeFiles: ReadonlySet<string> |
 
 /**
  * `pnpm cli:build`'s BUILD output — distinct from `MIRROR_OUTPUT_PREFIXES`
- * (`packages/cli/src/templates/{backend,frontend,monorepo}/`, the packager's committed SOURCE
+ * (`packages/cli/src/templates/{backend,frontend,mobile,monorepo}/`, the packager's committed SOURCE
  * mirror, checked above): this is `packages/cli/dist/templates/`, a gitignored COPY of that same
  * scaffold that `tsc`/`esbuild`
  * rewrite on every build. It is read only when a generated project is scaffolded — never executed

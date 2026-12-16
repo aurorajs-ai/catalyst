@@ -45,7 +45,7 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 - [x] 6.2 Create a project without the option with the CLI of `main` and with this one, and verify that the two trees differ only in files whose source this change edited
 - [x] 6.3 SPEC CONFORMITY: a read-only verifier in fresh context classifies every requirement and scenario of the delta specs as implemented, partial or missing, with file and test as evidence; gaps go back to implementation
 - [x] 6.4 SECURITY REVIEW: `/security-review` over the diff in fresh context (OAuth client configuration of the generated application and input written into native files); confirmed findings are fixed
-- [ ] 6.5 FINAL: `judgment-day` with two blind judges and `/code-review high` over the diff, in fresh context; every severe finding is verified, fixed and judged again once
+- [x] 6.5 FINAL: `judgment-day` with two blind judges and `/code-review high` over the diff, in fresh context; every severe finding is verified, fixed and judged again once
 
 ## Workflow follow-up
 
