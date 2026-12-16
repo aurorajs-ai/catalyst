@@ -2,7 +2,13 @@
  * The steps between `catalyst new` and the first boot. The scaffold ships no migration and no
  * database values, so each of these is a manual step the developer would otherwise have to guess.
  */
-export function newNextSteps(appName: string): string {
+export function newNextSteps(appName: string, mobile = false): string {
+  const mobileStep = mobile
+    ? `  6. Start the mobile application in the browser (it signs in with the OAuth application identity seeds):
+       pnpm mobile:dev
+`
+    : '';
+
   return `
 Next steps:
 
@@ -15,5 +21,5 @@ Next steps:
        pnpm db:generate --name init
   5. Start the backend and the frontend:
        pnpm dev
-`;
+${mobileStep}`;
 }
