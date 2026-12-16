@@ -52,6 +52,8 @@
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
   /* No row action: no actions column and no cell import (same predicate as the planner and the barrel). */
   const hasRowActions = it.filters.hasRowActions(it.schema);
+  /* A read-only detail has no Edit action: the row itself opens it. */
+  const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and
@@ -301,7 +303,7 @@
       items: ['ActivatedRoute'].concat(
         isDialog
           ? []
-          : (updateByIdExcluded ? [] : ['Router']).concat(
+          : (updateByIdExcluded && !readOnlyDetail ? [] : ['Router']).concat(
               createExcluded ? [] : ['RouterLink'],
             ),
       ),
@@ -645,6 +647,10 @@ _%>
         [table]="paginated.table"
         [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
+<% if (readOnlyDetail) { -%>
+        [rowClickable]="rowClickable"
+        (rowClick)="onOpen($event)"
+<% } -%>
 <% if (supportsEmbed) { -%>
         [surface]="surface()"
 <% } -%>
@@ -705,7 +711,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
   // injections
   private readonly route = inject(ActivatedRoute);
-<% if (!isDialog && !updateByIdExcluded) { -%>
+<% if (!isDialog && (!updateByIdExcluded || readOnlyDetail)) { -%>
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
@@ -723,6 +729,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 <% } else { -%>
   protected readonly containerClass = listContainerClass('standalone');
+<% } -%>
+<% if (readOnlyDetail) { -%>
+  protected readonly rowClickable = () => true;
 <% } -%>
 
   // state
@@ -1167,6 +1176,11 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } else if (!updateByIdExcluded) { -%>
   onEdit(<%= modCamel %>: <%= aggregate %>) {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
+  }
+<% } -%>
+<% if (readOnlyDetail) { -%>
+  onOpen(<%= modCamel %>: <%= aggregate %>) {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>', <%= modCamel %>.id]);
   }
 <% } -%>
 
