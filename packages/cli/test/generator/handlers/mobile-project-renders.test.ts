@@ -113,6 +113,21 @@ describe('mobile application in the renders of an installed project', () => {
       expect(read('mobile/src/index.html')).to.equal('<title>Orion</title><!-- v2 -->\n');
     });
 
+    it('keeps the processes the project registered', () => {
+      const registration = 'mobile/src/app/processes/project-processes.ts';
+      const template = 'mobile/application/src/app/processes/project-processes.ts';
+      writeTree(templates, { [template]: 'export const projectProcesses = [];\n' });
+      createProject(MOBILE);
+      writeTree(project, { [registration]: 'export const projectProcesses = [picking];\n' });
+      git(project, 'commit', '-qam', 'feat: register picking');
+      writeTree(templates, { 'mobile/application/src/main.ts': '// mobile v2' });
+
+      expect(upgrade().status).to.equal('merged');
+
+      expect(read('mobile/src/main.ts')).to.equal('// mobile v2');
+      expect(read(registration)).to.equal('export const projectProcesses = [picking];\n');
+    });
+
     it('does not rename the application when the project folder was renamed', () => {
       createProject({ id: MOBILE.id, name: 'project' });
       const renamed = join(tempDir, 'another-name');

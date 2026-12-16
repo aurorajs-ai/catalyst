@@ -57,9 +57,9 @@ because the port is ignored. On a database that already holds applications nothi
 both records in the administration panel.
 
 - **Project**: the `identity` package seeds the application `aurora`, the one the web application
-  uses, and `environment.oAuth.applicationCode` is already `aurora`. Local sign-in needs no record
-  and no variable (`OAUTH_SIGN_IN_FRONTEND_URL` defaults to `http://localhost:4200`; set it when the
-  web application serves another port). A deployed environment needs its own application and client,
+  uses, and `environment.oAuth.applicationCode` is already `aurora`. Local sign-in needs no record.
+  `OAUTH_SIGN_IN_FRONTEND_URL` defaults to `http://localhost:4200`; set it when the web application
+  serves another port. `APP_CORS_ORIGIN` has no default: see the next section. A deployed environment needs its own application and client,
   because a client holds one redirect: create them as the table says and set `applicationCode` in
   that environment file.
 - **aurora-catalyst repository**: start the backend with `BOOTSTRAP_OAUTH_APP_CODE=aurora-mobile`

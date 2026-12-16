@@ -30,6 +30,10 @@ describe('newNextSteps', () => {
     }
   });
 
+  it('allows the web application to sign in: with no origin declared the browser blocks it', () => {
+    expect(text).to.match(/APP_CORS_ORIGIN=http:\/\/localhost:4200\n/);
+  });
+
   it('tells the developer to create an empty PostgreSQL database', () => {
     expect(text).to.match(/empty PostgreSQL database/);
   });
@@ -43,6 +47,12 @@ describe('newNextSteps with the mobile application', () => {
     expect(order, 'every step is present').to.not.include(-1);
     expect(order, 'the steps keep their order').to.deep.equal([...order].sort((a, b) => a - b));
     expect(text).to.contain('identity');
+  });
+
+  it('allows the mobile application to call the backend too', () => {
+    expect(newNextSteps('my-app', true)).to.match(
+      /APP_CORS_ORIGIN=http:\/\/localhost:4200,http:\/\/localhost:8100\n/,
+    );
   });
 
   it('prints exactly the same text as before when the project has no mobile application', () => {
