@@ -70,5 +70,5 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 ## 10. Verification
 
 - [ ] 10.1 SPEC CONFORMITY: a fresh read-only verifier classifies every requirement and scenario as implemented, partial or missing, with file, line and test; gaps return to implementation
-- [ ] 10.2 Run `/security-review` in fresh context over the diff (session, sign-in, file upload) and fix the confirmed findings
-- [ ] 10.3 FINAL: run `judgment-day` with two blind judges and `/code-review high` in fresh context; verify each severe finding, fix it and judge the fixes once
+- [x] 10.2 Run `/security-review` in fresh context over the diff (session, sign-in, file upload) and fix the confirmed findings
+- [x] 10.3 FINAL: run `judgment-day` with two blind judges and `/code-review high` in fresh context; verify each severe finding, fix it and judge the fixes once
