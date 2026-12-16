@@ -131,7 +131,7 @@ describe('the root files that exist only with mobile', () => {
     assert.deepEqual(files().sort(), expected.sort());
   });
 
-  it('ships the skill whole, the dev server script and the palette generator with its drift test', () => {
+  it('ships the skill whole, the dev server script and the palette generator with the tests its docs promise', () => {
     const shipped = files();
 
     assert.ok(shipped.includes('.claude/skills/catalyst-mobile/SKILL.md'));
@@ -140,8 +140,10 @@ describe('the root files that exist only with mobile', () => {
       shipped.filter((file) => file.startsWith('scripts/theme/')).sort(),
       [
         'scripts/theme/color.ts',
+        'scripts/theme/mobile-contrast.test.ts',
         'scripts/theme/mobile-palettes.drift.test.ts',
         'scripts/theme/mobile-palettes.ts',
+        'scripts/theme/mobile-styles.test.ts',
       ],
     );
   });
@@ -170,7 +172,8 @@ describe('the root files that exist only with mobile', () => {
     const { scripts } = readJson(published, 'package.json');
     const tests = files().filter((file) => file.endsWith('.test.ts'));
 
-    assert.deepEqual(tests, ['scripts/theme/mobile-palettes.drift.test.ts']);
+    assert.ok(tests.length > 0);
+    for (const file of tests) assert.match(file, /^scripts\/theme\//);
     assert.match(scripts['test:theme'], /scripts\/theme\/\*\*\/\*\.test\.ts/);
   });
 });
@@ -199,7 +202,7 @@ describe('the committed mobile mirror', () => {
     }
   });
 
-  it('resolves every relative import of a shipped script inside the base template plus itself', () => {
+  it('resolves every relative import of a shipped script inside the project it lands in', () => {
     const imports = /(?:\bfrom\s*|\bimport\s*)\(?\s*['"](\.[^'"]+)['"]/g;
     const scripts = fg.sync('scripts/**/*.ts', { cwd: overlay });
     assert.ok(scripts.length > 0, 'expected shipped scripts in the mobile mirror');
@@ -208,8 +211,11 @@ describe('the committed mobile mirror', () => {
       const source = fs.readFileSync(path.join(overlay, script), 'utf8');
       for (const [, specifier] of source.matchAll(imports)) {
         const target = path.join(path.dirname(script), specifier);
-        const found = [overlay, base].some((root) => fs.existsSync(path.join(root, target)));
-        assert.ok(found, `${script} imports "${specifier}", which neither template holds`);
+        // `catalyst new --mobile` lays `templates/mobile/application` out as `mobile/`
+        const found = target.startsWith('mobile/')
+          ? fs.existsSync(path.join(overlay, '../application', target.slice('mobile/'.length)))
+          : [overlay, base].some((root) => fs.existsSync(path.join(root, target)));
+        assert.ok(found, `${script} imports "${specifier}", which no template holds`);
       }
     }
   });

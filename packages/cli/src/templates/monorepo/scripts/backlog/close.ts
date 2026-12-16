@@ -603,8 +603,8 @@ export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClas
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
 
 /**
- * Where the packager WRITES. `scripts/packager/publish.mjs` mirrors `backend/`, `frontend/` and the
- * monorepo root into these three directories, and `.github/workflows/cli-template-drift-check.yml`
+ * Where the packager WRITES. `scripts/packager/publish.mjs` mirrors `backend/`, `frontend/`, `mobile/`
+ * and the monorepo root into these four directories, and `.github/workflows/cli-template-drift-check.yml`
  * fails a PR whose committed mirror no longer matches its sources.
  *
  * Measured defect (PR #96, dispatched task T-3): the attempt edited `backend/src/@app/iam/**` and
@@ -615,7 +615,7 @@ export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClas
  * so ANY dispatched task touching a mirrored root could never pass CI on its own. This step closes
  * that.
  *
- * Deliberately these THREE directories, not the whole `packages/cli/src/templates/` tree (T-93):
+ * Deliberately these FOUR directories, not the whole `packages/cli/src/templates/` tree (T-93):
  * the sibling `packages/cli/src/templates/codegen/` is 944 KB of hand-written `.eta` templates —
  * the CLI's OWN source, not packager output — and `cli-template-drift-check.yml`'s own drift check
  * excludes it by name for that same reason. Treating it as mirror output made a legitimate
@@ -625,6 +625,7 @@ export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClas
 const MIRROR_OUTPUT_PREFIXES = [
   'packages/cli/src/templates/backend/',
   'packages/cli/src/templates/frontend/',
+  'packages/cli/src/templates/mobile/',
   'packages/cli/src/templates/monorepo/',
 ] as const;
 

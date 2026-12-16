@@ -227,14 +227,14 @@ export class AuthenticationService {
     try {
       await this.deps.storage.set(LOGOUT_PENDING_KEY, '1');
     } catch {
-      // Without the mark, only the retry of a logout that does not complete is lost
+      // Without the mark, a browser logout that does not complete is not retried at the next sign-in
     }
     // Read after the write: a renewal may have replaced the pair meanwhile
     const tokens = session.tokens();
     try {
       await session.clear();
     } catch {
-      // Memory is already empty, and the revocation makes the pair left in storage useless
+      // Memory is already empty; the pair left in storage is useless once the revocation below arrives
     }
 
     if (tokens !== null) {

@@ -30,7 +30,7 @@ byte-identical to what it was before the template existed. Two trees, each with 
 - `mobile/monorepo/` becomes the project root. It holds only the root files that differ from the base template
   or exist only with mobile: `package.json`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.claude/skills/REGISTRY.md`,
   the `catalyst-mobile` skill, `scripts/mobile-dev.ts` and `scripts/theme/{mobile-palettes,color}.ts` with the
-  palette drift test. The four shared files come out of the same edit functions as the base ones, run with
+  palette drift, contrast and style tests. The four shared files come out of the same edit functions as the base ones, run with
   `mobile: true` (which skips the mobile removal), so a change to a shared file appears in both trees.
 
 What belongs in `mobile/application/`: everything that builds, tests and runs the application.
