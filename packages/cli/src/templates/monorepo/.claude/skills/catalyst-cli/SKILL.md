@@ -239,6 +239,7 @@ catalyst provision audit --env <name>      # Coolify only: read-only drift + por
 catalyst backup list|run|restore --env <name>  # Coolify only: list, take or restore (`--copy <id>`, replaces data without a prompt) a backup copy; declared in aurora.yaml `deployment.backups` + `environments.<env>.backups`; guide: `packages/cli/README.md`, "Backups"; server contract: `packages/cli/ansible/README.md`, "Backup contract"
 
 catalyst keys                              # Generate RSA private/public key pair
+catalyst keys --env quality                # The pair provision uploads for that environment; never overwrites
 catalyst new <project-name>                # Scaffold a new Aurora monorepo
 catalyst add <package-name>                # Add an Aurora package and its `requires` through the aurora/scaffold vendor branch (see "Packages")
 catalyst upgrade                           # Merge the current scaffold and the locked packages through aurora/scaffold (see "Packages")
