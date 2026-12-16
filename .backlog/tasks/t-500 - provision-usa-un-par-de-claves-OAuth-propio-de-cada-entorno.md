@@ -1,10 +1,11 @@
 ---
 id: T-500
 title: provision usa un par de claves OAuth propio de cada entorno
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-16T13:32:15Z'
-updated_date: '2026-12-16T13:32:52Z'
+updated_date: '2026-12-16T13:35:59Z'
 labels:
   - tier:medium
   - lane:frontier
