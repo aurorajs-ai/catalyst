@@ -14,10 +14,52 @@ pnpm test:packager                           # this folder's tests
 
 | Step | Source | Output under `packages/cli/src/templates/` |
 | --- | --- | --- |
-| `monorepo.mjs` | the monorepo root (`.claude/`, `CLAUDE.md`, `blueprint/harness-rules/`, `scripts/`, ...) | `monorepo/` |
+| `monorepo.mjs` | the monorepo root (`.claude/`, `CLAUDE.md`, `blueprint/harness-rules/`, `scripts/`, ...) | `monorepo/`, and `mobile/monorepo/` (see "The mobile template") |
 | `backend/application.mjs` | `backend/`, without its bounded contexts | `backend/application/` |
 | `frontend/application.mjs` | `frontend/`, without its bounded contexts | `frontend/application/` |
+| `mobile/application.mjs` | `mobile/`, without its example process | `mobile/application/` |
 | `publishPackage` (`lib/package-pipeline.mjs`), once per name in `MANIFEST_PACKAGES` of `publish.mjs` (`kind: framework` only) | `blueprint/packages/<package>.yaml` | `{backend,frontend}/packages/<package>/`, `backend/{business-rules,manual,module-definitions}/<bc>/`, `frontend/navigation-i18n/<package>/` |
+
+## The mobile template
+
+`catalyst new --mobile` copies `templates/mobile/` over the base scaffold, so a project without the option is
+byte-identical to what it was before the template existed. Two trees, each with one source:
+
+- `mobile/application/` becomes `<project>/mobile/`. It is `mobile/` of this repository, and nothing under
+  `templates/mobile/` is edited by hand.
+- `mobile/monorepo/` becomes the project root. It holds only the root files that differ from the base template
+  or exist only with mobile: `package.json`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.claude/skills/REGISTRY.md`,
+  the `catalyst-mobile` skill, `scripts/mobile-dev.ts` and `scripts/theme/{mobile-palettes,color}.ts` with the
+  palette drift test. The four shared files come out of the same edit functions as the base ones, run with
+  `mobile: true` (which skips the mobile removal), so a change to a shared file appears in both trees.
+
+What belongs in `mobile/application/`: everything that builds, tests and runs the application.
+
+What does not, and where it is dropped (`IGNORED` in `mobile/application.mjs`):
+
+- The example process (`src/app/processes/operator/`) and `aurora.types.ts`: the project generates its types
+  from its own backend (`graphql:types` runs before start, build and test). A project registers its processes in
+  `src/app/processes/project-processes.ts`, which the template ships empty; `app.config.ts` and `app.routes.ts`
+  read it and never name a process.
+- The `fixture` and `automation` translation blocks, which belong to the example process.
+- What a developer may have locally and git ignores: `node_modules`, `dist`, `.angular`, the Android and iOS
+  build output and the files `cap sync` copies in, and the symlink `ios/App/CapApp-SPM/symlinks/capacitor-ios`
+  (it points into `node_modules`, so the glob would add every dependency file and a copy would dangle).
+
+The identity of the application is written as tokens, `__MOBILE_APP_ID__` and `__MOBILE_APP_NAME__`, in the files
+of `IDENTITY_FILES`; the CLI replaces them per project. Only the Android `applicationId` takes the identifier: the
+`namespace` and the Java package keep `dev.aurorajs.mobile`. `applicationCode` becomes `aurora`, the OAuth
+application the `identity` package seeds, and `@aurorajs.dev/core-front` takes the same range as the frontend
+template (`lib/core-front-version.mjs`).
+
+Each removal aborts naming the file and the element when it finds nothing to remove, and the run ends by failing
+on any symlink, any reference to the example process and any framework identity outside the declared places. A
+new file with the identity in it, or a new reference to the example, therefore stops the run: declare it or remove
+it. The tests are `mobile/application.test.mjs` and `monorepo-mobile.test.mjs`.
+
+To regenerate, run `node scripts/packager/publish.mjs`, which runs both steps, and commit `templates/mobile/`.
+`cli-template-drift-check.yml` runs it on every pull request that touches `mobile/**`, `scripts/theme/**` or
+`scripts/mobile-dev.ts`, and fails when the committed tree differs.
 
 ## Which workflows reach a project
 
@@ -78,7 +120,7 @@ No path is published unless a manifest declares it. What a manifest may and may 
 
 ## Rules
 
-- Never edit a file under `packages/cli/src/templates/{backend,frontend,monorepo}` by hand: the next run overwrites it. Edit the source and run the packager.
+- Never edit a file under `packages/cli/src/templates/{backend,frontend,mobile,monorepo}` by hand: the next run overwrites it. Edit the source and run the packager.
 - `packages/cli/src/templates/codegen/` is hand-written CLI source, not packager output.
 - `npm pack` drops `.gitignore` and `.npmrc`, so the mirror stores them as `gitignore` and `npmrc` (`lib/scaffold-dotfiles.mjs`).
 - Publisher scripts run as isolated processes that share the `publish/` scratch directory: never in parallel.

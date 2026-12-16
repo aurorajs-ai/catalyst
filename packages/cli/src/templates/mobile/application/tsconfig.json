@@ -1,0 +1,42 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "resolveJsonModule": true,
+    "paths": {
+      "@aurora/modules/account": ["./src/@aurora/modules/account/index.ts"],
+      "@aurora/modules/authentication": ["./src/@aurora/modules/authentication/index.ts"],
+      "@aurora/modules/graphql": ["./src/@aurora/modules/graphql/index.ts"],
+      "@aurora/modules/lang": ["./src/@aurora/modules/lang/index.ts"],
+      "@aurora/modules/photo": ["./src/@aurora/modules/photo/index.ts"],
+      "@aurora/modules/processes": ["./src/@aurora/modules/processes/index.ts"],
+      "@aurora/modules/unsaved-changes": ["./src/@aurora/modules/unsaved-changes/index.ts"],
+      "environments/*": ["./src/environments/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

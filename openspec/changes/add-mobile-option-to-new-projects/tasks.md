@@ -11,12 +11,12 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 ## 2. Mobile template in the packager
 
-- [ ] 2.1 Write failing packager tests: application tree without `processes/operator`, `fixture`, `automation`, symlinks, build output or `aurora.types.ts`; empty `project-processes.ts`; tokens in every declared file; `applicationCode` `aurora`; `@aurorajs.dev/core-front` at the same version as the frontend template; dotfiles undotted
-- [ ] 2.2 Implement the mobile step and register it in `publish.mjs`; verify the tests of 2.1 pass with `pnpm test:packager`
-- [ ] 2.3 Write failing tests for the mobile version of the shared root files and for the files that exist only with mobile, and keep the existing tests that pin the base template unchanged
-- [ ] 2.4 Implement the mobile version of the root files in `monorepo.mjs` (D1); verify `pnpm test:packager` passes and a packager run leaves `templates/monorepo`, `templates/backend` and `templates/frontend` without changes other than those caused by edited sources
-- [ ] 2.5 Commit the generated template, extend `cli-template-drift-check.yml` and its path test to `mobile/**` and `templates/mobile`; verify two packager runs give identical output
-- [ ] 2.6 Document the template in `scripts/packager/README.md`: what belongs in it, what does not and how to regenerate it
+- [x] 2.1 Write failing packager tests: application tree without `processes/operator`, `fixture`, `automation`, symlinks, build output or `aurora.types.ts`; empty `project-processes.ts`; tokens in every declared file; `applicationCode` `aurora`; `@aurorajs.dev/core-front` at the same version as the frontend template; dotfiles undotted
+- [x] 2.2 Implement the mobile step and register it in `publish.mjs`; verify the tests of 2.1 pass with `pnpm test:packager`
+- [x] 2.3 Write failing tests for the mobile version of the shared root files and for the files that exist only with mobile, and keep the existing tests that pin the base template unchanged
+- [x] 2.4 Implement the mobile version of the root files in `monorepo.mjs` (D1); verify `pnpm test:packager` passes and a packager run leaves `templates/monorepo`, `templates/backend` and `templates/frontend` without changes other than those caused by edited sources
+- [x] 2.5 Commit the generated template, extend `cli-template-drift-check.yml` and its path test to `mobile/**` and `templates/mobile`; verify two packager runs give identical output
+- [x] 2.6 Document the template in `scripts/packager/README.md`: what belongs in it, what does not and how to regenerate it
 
 ## 3. CLI option and lockfile
 
