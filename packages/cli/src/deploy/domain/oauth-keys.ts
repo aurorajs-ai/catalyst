@@ -15,8 +15,8 @@ export interface OauthKeys {
 export interface MissingOauthKeys {
   missing: {
     /**
-     * Generates an RSA pair, writes it to `paths` (private key `0600`) and returns it. When another
-     * environment sharing the directory already wrote the pair, returns that one. Never overwrites a file.
+     * Generates an RSA pair, writes it to the environment's two files (private key `0600`) and returns
+     * it. Never overwrites a file.
      */
     generate(): OauthKeys;
     /** The key files that do not exist (the private one, the public one, or both). */
@@ -26,10 +26,14 @@ export interface MissingOauthKeys {
 
 export type OauthSource = MissingOauthKeys | OauthKeys;
 
-/** Reads `<dir>/oauth-{private,public}.key`; either file missing yields a `MissingOauthKeys` and touches nothing. */
-export function readOauthSource(dir: string): OauthSource {
-  const privPath = join(dir, 'oauth-private.key');
-  const pubPath = join(dir, 'oauth-public.key');
+/**
+ * Reads `<dir>/oauth-{private,public}.<environment>.key`; either file missing yields a `MissingOauthKeys`
+ * and touches nothing. Environments may share `dir`, so the pair of another one, or one without a
+ * suffix, is never used in its place: uploading it would replace the keys the environment holds.
+ */
+export function readOauthSource(dir: string, environment: string): OauthSource {
+  const privPath = join(dir, `oauth-private.${environment}.key`);
+  const pubPath = join(dir, `oauth-public.${environment}.key`);
 
   if (existsSync(privPath) && existsSync(pubPath)) {
     return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
@@ -38,10 +42,6 @@ export function readOauthSource(dir: string): OauthSource {
   return {
     missing: {
       generate() {
-        if (existsSync(privPath) && existsSync(pubPath)) {
-          return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
-        }
-
         // A lone file would end up paired with a different key: refuse before generating anything.
         for (const path of [privPath, pubPath]) {
           if (existsSync(path)) throw new Error(`EEXIST: ${path} exists but its pair does not`);
