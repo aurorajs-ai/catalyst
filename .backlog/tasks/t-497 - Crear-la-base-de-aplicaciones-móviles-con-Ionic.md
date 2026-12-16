@@ -1,11 +1,11 @@
 ---
 id: T-497
 title: Crear la base de aplicaciones móviles con Ionic
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-16T09:57:18Z'
+updated_date: '2026-12-16T10:35:49Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -142,6 +142,14 @@ created: 2026-12-16T09:57:18Z
 ---
 
 Done escrito a mano revertido a In Progress: la rama task/T-497 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+
+---
+
+created: 2026-12-16T10:35:49Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
