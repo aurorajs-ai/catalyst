@@ -11,6 +11,7 @@ A new CLI generated with oclif
 * [Usage](#usage)
 * [Commands](#commands)
 * [Command Topics](#command-topics)
+* [Create a project with the mobile application](#create-a-project-with-the-mobile-application)
 * [Adopt an installed project](#adopt-an-installed-project)
 * [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
@@ -76,6 +77,31 @@ USAGE
 * [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold and the locked packages into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
+
+# Create a project with the mobile application
+
+```bash
+catalyst new orion --mobile com.avvale.orion --mobile-name "Orion"
+```
+
+`--mobile <application-id>` adds the mobile application to the project: the `mobile/` workspace, its root scripts (`mobile:dev`, `mobile:build`, `mobile:test`), its workspace entries and the `catalyst-mobile` skill, all in the `aurora/scaffold` commit. Without it the project holds none of them.
+
+- **Identifier.** Two or more dot-separated segments, each starting with a letter and holding only letters and digits (`com.avvale.orion`). It is the Android application id and the iOS bundle identifier. It is permanent once the application is published.
+- **Name.** `--mobile-name` is the name the device shows; it requires `--mobile`, must be single-line text without control characters, and defaults to the project folder name. Any text is valid: the CLI escapes it for each native, web and configuration file.
+- **Validation.** Both values are validated before anything is written; a wrong one exits non-zero and creates no folder.
+- **Android namespace.** Only the application id changes. The `namespace` and the Java package stay `dev.aurorajs.mobile`.
+
+The choice is recorded in `aurora.lock.yaml`, and the lockfile is the only thing the CLI reads to decide it:
+
+```yaml
+mobile:
+  id: com.avvale.orion
+  name: Orion
+```
+
+Every render of `catalyst upgrade`, `catalyst add` and `catalyst pipeline` carries the declared application with that identifier and name, so a change in the mobile template reaches `mobile/` through the three-way merge: a file the project never changed takes the new content, and a file it changed keeps its edits (the processes the project registers in `mobile/src/app/processes/project-processes.ts` included). A lockfile without the field renders no mobile file, script or skill, even when the project holds its own `mobile/` folder; the CLI never infers the application from the files present. Renaming the project folder does not rename the application.
+
+The option belongs to `catalyst new`: there is no command that adds the mobile application to an existing project. The application generates its GraphQL types from the project backend, so run `catalyst add identity` before `pnpm mobile:build` or `pnpm mobile:test`.
 
 # Adopt an installed project
 
