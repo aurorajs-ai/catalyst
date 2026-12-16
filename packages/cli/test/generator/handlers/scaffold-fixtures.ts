@@ -11,6 +11,11 @@ const GIT_IDENTITY = {
   GIT_AUTHOR_NAME: 'Test',
   GIT_COMMITTER_EMAIL: 'test@example.com',
   GIT_COMMITTER_NAME: 'Test',
+  // git repacks in a detached process after a commit or merge; it would still write in the temporary
+  // project while the test deletes it (ENOTEMPTY)
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'maintenance.auto',
+  GIT_CONFIG_VALUE_0: 'false',
 };
 
 /** The code under test commits with the caller's identity, so the tests provide one via env. */
