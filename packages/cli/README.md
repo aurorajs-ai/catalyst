@@ -540,7 +540,7 @@ Each environment has its own pair, beside its `.env.<env>`: `<back.dir>/oauth-pr
 | Both are missing | No | Generates a pair into those files and uploads it |
 | Only one is missing | No | Stops: the file that exists would end up beside a key it does not match |
 
-To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` from the project root. It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
+To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` (`-c ../aurora.yaml` from another directory). It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
 
 #### Moving a project to these names
 

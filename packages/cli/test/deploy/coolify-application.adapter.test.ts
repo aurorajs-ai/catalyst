@@ -737,6 +737,7 @@ describe('CoolifyApplicationAdapter', () => {
 
       expect(message).to.include(MISSING_PATHS[0]).and.to.include(MISSING_PATHS[1]);
       expect(message).to.match(/checkout|copy/);
+      expect(message).to.include('Do not create them with "catalyst keys --env prod"');
       expect(message).to.include('do not exist');
       expect(message).to.not.include(PEM_PRIVATE.trim().split('\n')[1]);
       expect(message).to.not.include('GENERATED-PRIVATE-SECRET');
