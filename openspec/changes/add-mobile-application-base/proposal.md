@@ -12,9 +12,9 @@ Catalyst has no base for mobile applications, so every solution with field users
 - Let a project choose a palette (colours, fonts) and a style (shape: radius, height, border, shadow) by configuration, without editing components. Ship two example styles.
 - Add a reference process over `fixture/stateful-item`: list pending items, resolve one with a quantity and a photo, confirm, and see the new state.
 - Move to `packages/core-front` only the UI-free code that both applications use.
-- Add a pinned `mobile-mcp` server to the harness, after reviewing it, and a `catalyst-mobile` skill written from what the implementation proves.
+- Add a `catalyst-mobile` skill to the harness, written from what the implementation proves.
 
-Out of scope: CLI, `catalyst new` and screen generation for mobile; offline mode; push notifications; GPS; scanner; store publication.
+Out of scope: CLI, `catalyst new` and screen generation for mobile; offline mode; push notifications; GPS; scanner; store publication; the `mobile-mcp` server (design.md D9).
 
 ## Capabilities
 

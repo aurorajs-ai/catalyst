@@ -18,7 +18,6 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { parse as parseYaml } from 'yaml';
 import {
-  editMcpConfig,
   editPackageJson,
   editPnpmWorkspace,
   removeMobileHarness,
@@ -315,19 +314,6 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
 
     const { scripts } = JSON.parse(fs.readFileSync(path.join(publishDir, 'package.json'), 'utf8'));
     assert.deepEqual(Object.keys(scripts), ['back:dev']);
-  });
-
-  it('drops the mobile-mcp server from .mcp.json and keeps the others', async () => {
-    const publishDir = publishDirWith({
-      '.mcp.json': JSON.stringify({
-        mcpServers: { 'spartan-ui': { command: 'npx' }, 'mobile-mcp': { command: 'npx' } },
-      }),
-    });
-
-    await editMcpConfig(publishDir);
-
-    const { mcpServers } = JSON.parse(fs.readFileSync(path.join(publishDir, '.mcp.json'), 'utf8'));
-    assert.deepEqual(Object.keys(mcpServers), ['spartan-ui']);
   });
 
   it('removes the catalyst-mobile skill and every mention of it and of mobile/ in the harness files', async () => {
