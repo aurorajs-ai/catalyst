@@ -74,8 +74,8 @@ backend:
     - test/acceptance/tools
     - src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql
 frontend:
-  routes: [tools]
-  navigation: { navMain: [tools] }
+  routes: [tools, auditing]
+  navigation: { navMain: [tools, auditing] }
   bindings:
     - token:
         name: CustomFieldCatalogService
@@ -104,3 +104,5 @@ frontend:
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools
+    - src/app/domains/admin/apps/auditing
+    - public/i18n/auditing
