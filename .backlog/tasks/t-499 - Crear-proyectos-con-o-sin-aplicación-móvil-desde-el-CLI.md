@@ -1,9 +1,11 @@
 ---
 id: T-499
 title: Crear proyectos con o sin aplicación móvil desde el CLI
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-16T10:39:33Z'
+updated_date: '2026-12-16T11:26:20Z'
 labels:
   - tier:complex
   - lane:frontier
