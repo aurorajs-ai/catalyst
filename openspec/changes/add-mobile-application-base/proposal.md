@@ -55,7 +55,7 @@ None
 
 ## Impact
 
-- **New**: `mobile/`, `.claude/skills/catalyst-mobile/`, one CI workflow, one entry in `.mcp.json`.
+- **New**: `mobile/`, `.claude/skills/catalyst-mobile/`, one CI workflow.
 - **Changed**: `packages/core-front/`, the matching files of `frontend/src/@aurora/` (re-exports, same public surface), `blueprint/fixture/stateful-item.module.yaml` and its generated code with one migration, root `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `scripts/theme/`, `scripts/check-peer-singleton.ts`, and `scripts/packager/monorepo.mjs` (to keep mobile out of generated projects).
 - **Configuration per environment**: one public OAuth application, the Capacitor origins in `APP_CORS_ORIGIN`, and two association files on the web domain.
 - **Developer machine**: JDK 21, Android platform 37 with build tools, and Xcode for iOS.
