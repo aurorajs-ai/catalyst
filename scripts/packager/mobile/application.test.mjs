@@ -209,7 +209,11 @@ describe('the identity of the mobile application', () => {
   });
 
   it('names the application on the device through the name token', () => {
-    assert.match(read(published, 'ios/App/App/Info.plist'), new RegExp(`>${MOBILE_APP_NAME_TOKEN}<`));
+    // iOS shows CFBundleDisplayName under the icon and CFBundleName in the sign-in consent
+    const plist = read(published, 'ios/App/App/Info.plist');
+    for (const key of ['CFBundleDisplayName', 'CFBundleName']) {
+      assert.match(plist, new RegExp(`<key>${key}</key>\\s*<string>${MOBILE_APP_NAME_TOKEN}</string>`));
+    }
     const strings = read(published, 'android/app/src/main/res/values/strings.xml');
     assert.match(strings, new RegExp(`"app_name">${MOBILE_APP_NAME_TOKEN}<`));
     assert.match(strings, new RegExp(`"title_activity_main">${MOBILE_APP_NAME_TOKEN}<`));
