@@ -351,3 +351,18 @@ solution's tree is taken from the packager's output for it, since the CLI mirror
 
 - **WHEN** `pnpm test:packager` builds the overlay of the application, `identity`, `queue-manager`, the five framework supplier-portal packages and the tree the packager publishes for `business-partner-portal`
 - **THEN** every specifier of the overlay resolves
+
+### Requirement: Continuous integration verifies a project with the mobile application
+CI MUST, on every pull request that touches the mobile workspace, its template or what `catalyst new` reads, assemble a project with `--mobile` using the CLI built from that commit, install `identity`, and run the mobile build and the mobile tests. The job that assembles a project without the option MUST check that it has no mobile workspace.
+
+#### Scenario: The mobile application does not compile
+- **WHEN** the mobile build of the assembled project fails
+- **THEN** the job fails at that named step
+
+#### Scenario: The choice survives an upgrade
+- **WHEN** `catalyst upgrade` runs in the assembled project with the same CLI
+- **THEN** it reports that the project is up to date and `mobile/` is still present
+
+#### Scenario: The committed mobile template is stale
+- **WHEN** a pull request changes `mobile/` and does not regenerate its template
+- **THEN** the template drift check fails
