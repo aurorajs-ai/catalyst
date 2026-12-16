@@ -130,6 +130,18 @@ describe('the mobile application template', () => {
     }
   });
 
+  it('calls the local backend on the port the web application of the same project calls', () => {
+    const web = fs.readFileSync(
+      path.join(REPO_ROOT, 'packages/cli/src/templates/frontend/application/src/environments/environment.local.ts'),
+      'utf8',
+    );
+    const webBackendPort = web.match(/rest: 'http:\/\/localhost:(\d+)\/api'/)?.[1];
+    const local = JSON.parse(read(published, 'angular.json')).projects.mobile.architect.build.configurations.local;
+
+    assert.ok(webBackendPort, 'the web template declares its local backend');
+    assert.equal(JSON.parse(`${local.define.AURORA_BACKEND_PORT}`), Number(webBackendPort));
+  });
+
   it('stores the dotfiles of every depth undotted, as the other templates do', () => {
     const files = publishedFiles(published);
 

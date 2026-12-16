@@ -54,7 +54,7 @@
                 }
               ],
               "define": {
-                "AURORA_BACKEND_PORT": "9080"
+                "AURORA_BACKEND_PORT": "8080"
               }
             }
           },

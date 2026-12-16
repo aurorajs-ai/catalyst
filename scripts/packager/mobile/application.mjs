@@ -215,6 +215,19 @@ function setSeededApplicationCode(publishDir) {
   console.log("✓ Set applicationCode to 'aurora'");
 }
 
+/**
+ * The backend of a new project listens on 8080, and the frontend step writes that address in the web
+ * environments. This repository runs on 9080.
+ */
+function setBackendPort(publishDir) {
+  const relative = 'angular.json';
+  const source = readText(publishDir, relative);
+  const framework = '"AURORA_BACKEND_PORT": "9080"';
+  if (!source.includes(framework)) fail(relative, framework, 'does not declare');
+  writeText(publishDir, relative, source.replace(framework, '"AURORA_BACKEND_PORT": "8080"'));
+  console.log('✓ Set the local backend port to 8080');
+}
+
 function writeIdentityTokens(publishDir) {
   for (const { file, replacements } of IDENTITY_FILES) {
     if (!fs.existsSync(path.join(publishDir, file))) {
@@ -281,6 +294,7 @@ export async function buildMobileApplication({ sourceDir = 'mobile', publishDir 
   writeEmptyProjectProcesses(publishDir);
   removeExampleTranslations(publishDir);
   setSeededApplicationCode(publishDir);
+  setBackendPort(publishDir);
   writeIdentityTokens(publishDir);
   assertCleanApplication(publishDir);
 }
