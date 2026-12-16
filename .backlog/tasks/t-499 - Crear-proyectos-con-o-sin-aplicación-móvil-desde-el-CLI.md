@@ -1,11 +1,11 @@
 ---
 id: T-499
 title: Crear proyectos con o sin aplicación móvil desde el CLI
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-16T10:39:33Z'
-updated_date: '2026-12-16T13:47:01Z'
+updated_date: '2026-12-16T17:26:47Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -76,4 +76,27 @@ Evidencia de los criterios:
 - #7: procesos: sin cambios; reglas: sin cambios. No existe `blueprint/cli/`. El cambio mantiene BR-OAUTH-AUTHCODE-008 y BR-OAUTH-HUBSESSION-006.
 - #8: pendiente. La documentación técnica se escribe desde el cambio archivado, después de fusionar.
 - Lint de barrels: avisa de 54 archivos, ninguno cambiado por esta rama.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #870
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-16T17:26:47Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
