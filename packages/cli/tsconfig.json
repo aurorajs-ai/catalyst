@@ -17,6 +17,7 @@
     "./src/templates/backend/packages",
     "./src/templates/frontend/application",
     "./src/templates/frontend/packages",
+    "./src/templates/mobile",
     "./src/templates/monorepo",
   ],
   "ts-node": {

@@ -1,0 +1,39 @@
+{
+  "SomethingWentWrong": "Something went wrong. Try again.",
+  "NetworkError": "No connection to the server. Check your network and try again.",
+  "UnsavedChangesTitle": "Discard changes?",
+  "UnsavedChangesMessage": "You have unsaved changes. If you leave now, they will be lost.",
+  "Stay": "Stay",
+  "Leave": "Leave",
+  "auth": {
+    "SignInTitle": "Sign in",
+    "SignInDescription": "You will sign in on a secure page of your organization.",
+    "SignInAction": "Sign in",
+    "SignInRejected": "The sign-in could not be completed. Try again.",
+    "SignInUnavailable": "The server cannot be reached. Check your connection and try again.",
+    "SignOut": "Sign out"
+  },
+  "Retry": "Try again",
+  "Loading": "Loading",
+  "Cancel": "Cancel",
+  "Confirm": "Confirm",
+  "processes": {
+    "MenuTitle": "Your processes",
+    "NoneTitle": "No processes available",
+    "NoneMessage": "Your account cannot use any process of this application. Ask your administrator for access, or sign out and use another account.",
+    "UnavailableTitle": "We could not check your access",
+    "UnavailableMessage": "The server did not answer, so the processes you can use are unknown. Check your connection and try again."
+  },
+  "photo": {
+    "Take": "Take photo",
+    "Choose": "Choose from gallery",
+    "Remove": "Remove photo",
+    "PreviewAlt": "The photo you selected",
+    "CameraDenied": "The camera is turned off for this application. To use it, open the Settings of your device, find this application and allow the camera. You can still choose a photo from the gallery.",
+    "GalleryDenied": "Access to your photos is turned off for this application. To use it, open the Settings of your device, find this application and allow access to photos. You can still take a photo with the camera.",
+    "NoCamera": "This device has no camera available. Choose a photo from the gallery.",
+    "Unreadable": "This photo could not be read. Choose another one.",
+    "Failed": "The photo could not be added. Try again."
+  },
+  "Back": "Back"
+}

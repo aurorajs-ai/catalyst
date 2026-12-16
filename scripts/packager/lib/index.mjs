@@ -6,6 +6,7 @@ export { cleanSourceDirectory } from './clean-source-directory.mjs';
 export { copyDirectoriesStartingWith } from './copy-directories-starting-with.mjs';
 export { copyIfExists } from './copy-if-exists.mjs';
 export { copyToCLI } from './copy-to-cli.mjs';
+export { CORE_FRONT_VERSION } from './core-front-version.mjs';
 export { writeNavigationI18nFragment } from './navigation-i18n.mjs';
 export { mirrorPath, SCAFFOLD_DOTFILES } from './scaffold-dotfiles.mjs';
 export { publishPackage } from './package-pipeline.mjs';

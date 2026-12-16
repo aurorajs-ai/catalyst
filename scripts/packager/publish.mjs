@@ -2,7 +2,7 @@
  * Publish EVERY packager template to packages/cli, in sequence.
  *
  * Discovers and runs, in deterministic order, the monorepo root template, then
- * every backend/* publisher, then every frontend/* publisher. Each script is
+ * every backend/* publisher, every frontend/* publisher, then every mobile/* publisher. Each script is
  * launched as an isolated child process: they all share the same `publish/`
  * working directory, so running them in parallel would clobber one another —
  * the sequence is mandatory, not a preference.
@@ -33,12 +33,13 @@ const MANIFEST_PACKAGES = ['queue-manager', 'tools', 'automation', 'common', 'da
 const DRY_RUN = process.argv.slice(2).some((arg) => arg === '--dry-run' || arg === '-n');
 
 // Ordered groups: monorepo template first, then backend pieces, then frontend
-// pieces. Globbing each area (instead of a hardcoded list) keeps this in sync
+// pieces, then the mobile application. Globbing each area (instead of a hardcoded list) keeps this in sync
 // automatically when a new bounded-context publisher is added.
 const GROUPS = [
   { label: 'monorepo', patterns: ['monorepo.mjs'] },
   { label: 'backend', patterns: ['backend/*.mjs'] },
   { label: 'frontend', patterns: ['frontend/*.mjs'] },
+  { label: 'mobile', patterns: ['mobile/*.mjs'] },
 ];
 
 // ── Reusable functions ──────────────────────────────────────

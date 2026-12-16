@@ -12,6 +12,7 @@ import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from './lib
 
 const PUBLISH = 'publish';
 const CLI_DEST = 'packages/cli/src/templates/monorepo';
+const MOBILE_CLI_DEST = 'packages/cli/src/templates/mobile/monorepo';
 
 // ── Reusable functions ──────────────────────────────────────
 
@@ -176,7 +177,12 @@ function stripAssistantContractIgnore() {
   console.log('✓ Stripped the assistant-contract ignore line');
 }
 
-export async function editPackageJson(publishDir = PUBLISH) {
+/**
+ * @param {string} publishDir
+ * @param {{ mobile?: boolean }} [options] `mobile` keeps the scripts of the mobile workspace: the
+ *   base template (the default) has none, and `buildMobileMonorepo` emits the version with them.
+ */
+export async function editPackageJson(publishDir = PUBLISH, { mobile = false } = {}) {
   const pkg = await fse.readJson(`${publishDir}/package.json`);
 
   // Only the packager itself uses this one, and the packager does not travel. `fast-glob` is NOT
@@ -223,21 +229,25 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:contracts'];
   delete pkg.scripts['test:esm-specifiers'];
   delete pkg.scripts['test:packager'];
-  delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
-  delete pkg.scripts['theme:mobile'];
   delete pkg.scripts['test:dev-ports'];
 
-  // `mobile/` is a workspace of this repository only (the packager drops it from the workspace file).
-  for (const name of Object.keys(pkg.scripts)) {
-    if (name.startsWith('mobile:')) delete pkg.scripts[name];
+  // A project without `mobile/` gets none of its scripts. With it, `test:theme` stays: its glob
+  // finds the palette drift test, the check that keeps the mobile palettes in step with the web ones.
+  if (!mobile) {
+    delete pkg.scripts['test:theme'];
+    delete pkg.scripts['theme:mobile'];
+    for (const name of Object.keys(pkg.scripts)) {
+      if (name.startsWith('mobile:')) delete pkg.scripts[name];
+    }
   }
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
 }
 
-export async function editPnpmWorkspace(publishDir = PUBLISH) {
+/** @param {{ mobile?: boolean }} [options] See `editPackageJson`. */
+export async function editPnpmWorkspace(publishDir = PUBLISH, { mobile = false } = {}) {
   const workspacePath = `${publishDir}/pnpm-workspace.yaml`;
   const workspace = await fse.readFile(workspacePath, 'utf8');
 
@@ -249,20 +259,24 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
   // D8), and a quote-specific filter here would silently stop matching the moment an entry's
   // quoting style changes, exactly like the string-literal `"packages/*"` filter this replaced
   // stopped matching once the root moved to explicit paths.
-  const edited = workspace
+  const withoutPackages = workspace
     .split('\n')
     .filter((line) => {
       const listEntry = line.match(/^[ \t]*-[ \t]*(.+?)[ \t]*$/);
       if (!listEntry) return true;
       const value = listEntry[1].replace(/^["']|["']$/g, '');
-      return !value.startsWith('packages/') && !/^mobile(\/|$)/.test(value);
+      return !value.startsWith('packages/') && (mobile || !/^mobile(\/|$)/.test(value));
     })
     .join('\n')
-    .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '')
-    // The Capacitor overrides (comment and entries) belong to `mobile/`, which a scaffolded app
-    // does not have: the override would pin a plugin it never installs.
-    .replace(/^[ \t]*# @aparajita\/capacitor-secure-storage.*\n(?:[ \t]*#.*\n)*/m, '')
-    .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '')
+    .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '');
+  const withoutMobileOverrides = mobile
+    ? withoutPackages
+    : withoutPackages
+        // The Capacitor overrides (comment and entries) belong to `mobile/`, which a scaffolded app
+        // without it does not have: the override would pin a plugin it never installs.
+        .replace(/^[ \t]*# @aparajita\/capacitor-secure-storage.*\n(?:[ \t]*#.*\n)*/m, '')
+        .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '');
+  const edited = withoutMobileOverrides
     // Same reason: a scaffolded app has no packages/cli directory and no
     // openspec/changes/consolidate-cli-into-monorepo to point at.
     .replace(/^[ \t]*# --- packages\/cli is deliberately NOT listed here.*\n(?:[ \t]*#.*\n)*/m, '');
@@ -294,6 +308,48 @@ export async function removeMobileHarness(publishDir = PUBLISH) {
   console.log('✓ Removed the catalyst-mobile skill');
 }
 
+// ── Mobile version ──────────────────────────────────────────
+
+/**
+ * What exists only in a project with the mobile application: its skill, the dev server script, and
+ * the palette generator with the drift test that keeps the mobile palettes in step with the web
+ * ones. The other tests of `scripts/theme/` check the repository's own tooling and stay here.
+ */
+export const MOBILE_ONLY_FILES = [
+  '.claude/skills/catalyst-mobile/**',
+  'scripts/mobile-dev.ts',
+  'scripts/theme/color.ts',
+  'scripts/theme/mobile-palettes.ts',
+  'scripts/theme/mobile-palettes.drift.test.ts',
+];
+
+/** Root files that exist in both versions and differ only by the mobile removal `removeMobileHarness` makes. */
+const SHARED_ROOT_FILES = ['package.json', 'pnpm-workspace.yaml', 'CLAUDE.md', '.claude/skills/REGISTRY.md'];
+
+/**
+ * Writes the root files of a project with mobile: the four shared files as the base template would
+ * have them but without the mobile removal, plus `MOBILE_ONLY_FILES`. `catalyst new --mobile`
+ * copies this tree over the base one, so nothing else belongs here.
+ *
+ * @param {{ publishDir?: string, sourceRoot?: string }} [options]
+ */
+export async function buildMobileMonorepo({ publishDir = PUBLISH, sourceRoot = '.' } = {}) {
+  const files = [];
+  for (const pattern of [...SHARED_ROOT_FILES, ...MOBILE_ONLY_FILES]) {
+    const matched = await fg(pattern, { cwd: sourceRoot, dot: true });
+    if (matched.length === 0) {
+      throw new Error(`Packager regression: "${pattern}" matched nothing under "${sourceRoot}"; the mobile root files are incomplete.`);
+    }
+    files.push(...matched);
+  }
+  for (const file of files) {
+    await fse.copy(path.join(sourceRoot, file), `${publishDir}/${mirrorPath(file)}`);
+  }
+  await editPackageJson(publishDir, { mobile: true });
+  await editPnpmWorkspace(publishDir, { mobile: true });
+  console.log(`✓ Wrote ${files.length} mobile root files`);
+}
+
 // `.husky/**` is copied verbatim by `copyMonorepo()` and stays that way: every block in the emitted
 // pre-commit hook is now executable in a scaffolded app. The harness-rules `run_catalog` call and the
 // barrel-lint block used to be stripped here because they invoked `hr:*` scripts the template did not
@@ -319,6 +375,10 @@ if (invokedDirectly) {
   await editPnpmWorkspace();
   await removeMobileHarness();
   await copyToCLI(PUBLISH, CLI_DEST);
+  cleanPublish(PUBLISH);
+
+  await buildMobileMonorepo();
+  await copyToCLI(PUBLISH, MOBILE_CLI_DEST);
   cleanPublish(PUBLISH);
 
   console.log('\n🏁 Monorepo template published successfully');

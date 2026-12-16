@@ -1,0 +1,39 @@
+{
+  "SomethingWentWrong": "Algo ha salido mal. Inténtalo de nuevo.",
+  "NetworkError": "Sin conexión con el servidor. Comprueba tu red e inténtalo de nuevo.",
+  "UnsavedChangesTitle": "¿Descartar los cambios?",
+  "UnsavedChangesMessage": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+  "Stay": "Quedarme",
+  "Leave": "Salir",
+  "auth": {
+    "SignInTitle": "Iniciar sesión",
+    "SignInDescription": "Iniciarás sesión en una página segura de tu organización.",
+    "SignInAction": "Iniciar sesión",
+    "SignInRejected": "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+    "SignInUnavailable": "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "SignOut": "Cerrar sesión"
+  },
+  "Retry": "Reintentar",
+  "Loading": "Cargando",
+  "Cancel": "Cancelar",
+  "Confirm": "Confirmar",
+  "processes": {
+    "MenuTitle": "Tus procesos",
+    "NoneTitle": "No hay procesos disponibles",
+    "NoneMessage": "Tu cuenta no puede usar ningún proceso de esta aplicación. Pide acceso a tu administrador, o cierra la sesión y entra con otra cuenta.",
+    "UnavailableTitle": "No se ha podido comprobar tu acceso",
+    "UnavailableMessage": "El servidor no ha respondido, así que no se sabe qué procesos puedes usar. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "photo": {
+    "Take": "Hacer una foto",
+    "Choose": "Elegir de la galería",
+    "Remove": "Quitar la foto",
+    "PreviewAlt": "La foto que has seleccionado",
+    "CameraDenied": "La cámara está desactivada para esta aplicación. Para usarla, abre los Ajustes del dispositivo, busca esta aplicación y permite la cámara. Mientras tanto, puedes elegir una foto de la galería.",
+    "GalleryDenied": "El acceso a tus fotos está desactivado para esta aplicación. Para usarlo, abre los Ajustes del dispositivo, busca esta aplicación y permite el acceso a las fotos. Mientras tanto, puedes hacer una foto con la cámara.",
+    "NoCamera": "Este dispositivo no tiene cámara disponible. Elige una foto de la galería.",
+    "Unreadable": "No se ha podido leer esta foto. Elige otra.",
+    "Failed": "No se ha podido añadir la foto. Inténtalo de nuevo."
+  },
+  "Back": "Atrás"
+}
