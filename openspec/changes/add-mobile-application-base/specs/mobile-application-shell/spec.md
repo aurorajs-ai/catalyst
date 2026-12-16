@@ -69,8 +69,12 @@ Every text of the application SHALL come from the translation catalog, with Span
 - **THEN** the application shows its texts in English
 
 ### Requirement: Generated projects do not receive the mobile workspace
-A project created or upgraded by the CLI MUST NOT receive the mobile workspace, its scripts, its skill or its MCP server until the CLI supports mobile.
+A project created or upgraded by the CLI MUST NOT receive the mobile workspace, its scripts or its skill until the CLI supports mobile.
 
 #### Scenario: Scaffold content
 - **WHEN** the packager produces the project template
-- **THEN** the template contains no reference to the mobile workspace and installs without errors
+- **THEN** the template contains no mobile workspace, script, skill or dependency, and installs without errors
+
+#### Scenario: Shared development scripts
+- **WHEN** a script that every project receives also serves the mobile workspace, as the one that assigns the development ports does
+- **THEN** it checks that the workspace exists, and behaves as before in a project without it
