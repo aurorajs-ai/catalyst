@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { contrastRatio, shadeOf, tintOf, type Srgb } from './color.ts';
+import { contrastRatio, oklchToSrgb, parseOklch, shadeOf, tintOf, toHex, type Srgb } from './color.ts';
 import {
   ionicVariables,
   parseWebPalettes,
@@ -113,6 +113,21 @@ describe('ionicVariables', () => {
   });
 
   it('maps the web tokens to the Ionic colours', () => {
+    // Every web token gets its own colour, so a pair swapped in the mapping changes the output
+    const distinct: Tokens = {
+      ...sample!.light,
+      primary: 'oklch(0.45 0.14 254)',
+      secondary: 'oklch(0.7 0.1 300)',
+      accent: 'oklch(0.6 0.15 150)',
+      success: 'oklch(0.52 0.17 149)',
+      warning: 'oklch(0.55 0.16 75)',
+      destructive: 'oklch(0.577 0.245 27)',
+      muted: 'oklch(0.93 0.02 90)',
+      // Dark enough on the white background to need no adjustment for contrast
+      'muted-foreground': 'oklch(0.45 0 0)',
+      foreground: 'oklch(0.145 0 0)',
+    };
+    const variables = variablesOf(distinct);
     const expected: Record<string, string> = {
       primary: 'primary',
       secondary: 'secondary',
@@ -124,10 +139,13 @@ describe('ionicVariables', () => {
       medium: 'muted-foreground',
       dark: 'foreground',
     };
+    const hexes = new Set<string>();
     for (const [ionic, web] of Object.entries(expected)) {
-      assert.ok(light.has(`--ion-color-${ionic}`), `--ion-color-${ionic} is missing`);
-      assert.ok(sample!.light[web], `the fixture has no ${web}`);
+      const hex = toHex(oklchToSrgb(parseOklch(distinct[web]!)));
+      hexes.add(hex);
+      assert.equal(variables.get(`--ion-color-${ionic}`), hex, `--ion-color-${ionic} is not ${web}`);
     }
+    assert.equal(hexes.size, Object.keys(expected).length, 'the fixture must give each token its own colour');
     assert.equal(light.get('--ion-color-danger'), '#e7000b');
   });
 

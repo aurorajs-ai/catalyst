@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { parse as parseYaml } from 'yaml';
 import {
   editMcpConfig,
   editPackageJson,
@@ -285,6 +286,21 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
     const { workspaceYaml } = await emitTemplate();
 
     assert.doesNotMatch(workspaceYaml, /^[ \t]*-[ \t]*["']?mobile["']?[ \t]*$/m);
+  });
+
+  it('emits the real pnpm-workspace.yaml with no mention of mobile, Capacitor or its overrides', async () => {
+    // The Capacitor overrides exist only because `mobile/` depends on the secure-storage plugin: a
+    // scaffolded app has no mobile workspace, and a leftover would pin a package it never installs.
+    const { workspaceYaml } = await emitTemplate();
+
+    assert.doesNotMatch(workspaceYaml, /mobile|capacitor|aparajita/i);
+
+    const parsed = parseYaml(workspaceYaml);
+    assert.equal(parsed.overrides.rxjs, '7.8.2');
+    assert.equal(parsed.overrides['@types/mjml'], '4.7.4');
+    assert.deepEqual(Object.keys(parsed.overrides), ['rxjs', '@types/mjml']);
+    assert.ok(parsed.packages.includes('backend'));
+    assert.ok(parsed.allowBuilds);
   });
 
   it('drops every root script prefixed mobile: and keeps the rest', async () => {

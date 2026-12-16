@@ -259,6 +259,10 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
     })
     .join('\n')
     .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '')
+    // The Capacitor overrides (comment and entries) belong to `mobile/`, which a scaffolded app
+    // does not have: the override would pin a plugin it never installs.
+    .replace(/^[ \t]*# @aparajita\/capacitor-secure-storage.*\n(?:[ \t]*#.*\n)*/m, '')
+    .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '')
     // Same reason: a scaffolded app has no packages/cli directory and no
     // openspec/changes/consolidate-cli-into-monorepo to point at.
     .replace(/^[ \t]*# --- packages\/cli is deliberately NOT listed here.*\n(?:[ \t]*#.*\n)*/m, '');
