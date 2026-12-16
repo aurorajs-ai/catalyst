@@ -83,9 +83,8 @@ describe('read-only detail emission (create, createBatch, update and updateById 
     emitted = await emitModule(schemaWith([...WRITE_OPERATIONS, ...ROW_DELETE]));
   });
 
-  it('writes no form component and no actions cell', () => {
+  it('writes no form component', () => {
     expect(emitted).to.not.have.property(`${FEATURES}/change-log-form.component.ts`);
-    expect(emitted).to.not.have.property(`${FEATURES}/change-log-list-actions-cell.component.ts`);
     expect(emitted).to.have.property(`${FEATURES}/change-log-detail.component.ts`);
   });
 
@@ -126,10 +125,24 @@ describe('read-only detail emission (create, createBatch, update and updateById 
     expect(routes).to.not.include('change-log/edit');
   });
 
-  it('the list opens the detail when a row is clicked', () => {
+  it('the list opens the detail from a View action of the row menu, not from a row click', () => {
     const list = emitted[`${FEATURES}/change-log-list.component.ts`];
-    expect(list).to.include('(rowClick)="onOpen($event)"');
+    expect(list).to.include('ChangeLogListActionsCell');
+    expect(list).to.include('onRequestView: (changeLog: AuditingChangeLog) => this.onOpen(changeLog)');
     expect(list).to.include("this.router.navigate(['/auditing/change-log', changeLog.id])");
+    expect(list).to.not.include('rowClick');
+    expect(list).to.not.include('onRequestEdit');
+    expect(list).to.not.include('onRequestDelete');
+  });
+
+  it('the actions cell holds only View', () => {
+    const cell = emitted[`${FEATURES}/change-log-list-actions-cell.component.ts`];
+    expect(cell).to.include('lucideEye');
+    expect(cell).to.include("{{ t('View') }}");
+    expect(cell).to.include('(click)="onView()"');
+    expect(cell).to.not.include('onEdit');
+    expect(cell).to.not.include('onDelete');
+    expect(emitted[`${FEATURES}/index.ts`]).to.include('change-log-list-actions-cell.component');
   });
 
   it('emits exactly the stored frontend, file by file', () => {
@@ -145,6 +158,7 @@ describe('read-only detail emission (create, createBatch, update and updateById 
     it(`keeps the editable detail when ${kept} is not excluded`, async () => {
       const files = await emitModule(schemaWith([...ROW_DELETE, ...WRITE_OPERATIONS.filter((op) => op !== kept)]));
       expect(files[`${FEATURES}/change-log-detail.component.ts`]).to.not.include('onBack()');
+      expect(files[`${FEATURES}/change-log-list.component.ts`] ?? '').to.not.include('onRequestView');
     });
   }
 });

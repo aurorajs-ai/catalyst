@@ -4,6 +4,7 @@
  */
 import { getChangeLogStandaloneColumns } from '../change-log.columns';
 import { CHANGE_LOG_LIST_CONFIG } from '../data-access/change-log.list-config';
+import { ChangeLogListActionsCell } from './change-log-list-actions-cell.component';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useBreadcrumbs, useGraphqlList, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
@@ -82,8 +83,6 @@ import { flexRenderComponent } from '@tanstack/angular-table';
         [table]="paginated.table"
         [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('auditing.change-log.NoChangeLogsFound')"
-        [rowClickable]="rowClickable"
-        (rowClick)="onOpen($event)"
       />
 
       <!-- Pagination -->
@@ -102,7 +101,6 @@ export default class ChangeLogListComponent {
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
-  protected readonly rowClickable = () => true;
 
   // state
   protected readonly tableId = 'auditing.changeLog.list';
@@ -120,6 +118,20 @@ export default class ChangeLogListComponent {
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
   protected readonly columns: DataTableColumnDef<AuditingChangeLog>[] = [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(ChangeLogListActionsCell, {
+          inputs: {
+            onRequestView: (changeLog: AuditingChangeLog) => this.onOpen(changeLog),
+          },
+        }),
+    },
     {
       id: 'select',
       sticky: 'left',

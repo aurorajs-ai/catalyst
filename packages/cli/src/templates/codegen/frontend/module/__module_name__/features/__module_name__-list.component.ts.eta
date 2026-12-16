@@ -52,7 +52,7 @@
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
   /* No row action: no actions column and no cell import (same predicate as the planner and the barrel). */
   const hasRowActions = it.filters.hasRowActions(it.schema);
-  /* A read-only detail has no Edit action: the row itself opens it. */
+  /* A read-only detail has no Edit action: the View action of the row menu opens it. */
   const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
@@ -647,10 +647,6 @@ _%>
         [table]="paginated.table"
         [loading]="paginated.loading() || urlState.pending()"
         [emptyMessage]="t('<%= bcKebab %>.<%= modKebab %>.No<%= modNamesPascal %>Found')"
-<% if (readOnlyDetail) { -%>
-        [rowClickable]="rowClickable"
-        (rowClick)="onOpen($event)"
-<% } -%>
 <% if (supportsEmbed) { -%>
         [surface]="surface()"
 <% } -%>
@@ -729,9 +725,6 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 <% } else { -%>
   protected readonly containerClass = listContainerClass('standalone');
-<% } -%>
-<% if (readOnlyDetail) { -%>
-  protected readonly rowClickable = () => true;
 <% } -%>
 
   // state
@@ -927,6 +920,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
+<% if (readOnlyDetail) { -%>
+            onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
 <% } -%>
@@ -972,6 +968,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
+<% if (readOnlyDetail) { -%>
+            onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
 <% } -%>

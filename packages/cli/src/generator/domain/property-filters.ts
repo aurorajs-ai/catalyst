@@ -1178,16 +1178,23 @@ export function isDetailAvailable(schema: ExcludedOperationsSource): boolean {
 }
 
 /**
- * Whether the row actions menu has at least one entry: `deleteById`, or
- * `updateById` with the detail side available (Edit opens it). The list
+ * Whether the row actions menu has at least one entry: `deleteById`, `updateById` with the detail
+ * side available (Edit opens it), or a read-only detail (View opens it). The list
  * template, the file planner and the features barrel share this predicate for
  * the actions column, `<mod>-list-actions-cell.component.ts` and its export.
- * The cell template keeps its own two gates to hide each item.
+ * The cell template keeps its own gates to hide each item.
  */
-export function hasRowActions(schema: ExcludedOperationsSource): boolean {
+export function hasRowActions(
+  schema: ExcludedOperationsSource & {
+    excludedFiles?: string[];
+    front?: { detailMode?: string };
+    moduleName: string;
+  },
+): boolean {
   return (
     !isOperationExcluded(schema, 'deleteById', 'ui') ||
-    (!isOperationExcluded(schema, 'updateById', 'ui') && isDetailAvailable(schema))
+    (!isOperationExcluded(schema, 'updateById', 'ui') && isDetailAvailable(schema)) ||
+    isReadOnlyDetail(schema)
   );
 }
 
