@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-15T11:01:43Z'
-updated_date: '2026-12-15T19:12:01Z'
+updated_date: '2026-12-16T06:53:07Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -64,11 +64,11 @@ Files to touch:
 - [ ] #4 El proceso de ejemplo sobre stateful-item se completa con cantidad, foto, confirmación y cambio de estado
 - [ ] #5 Al volver a una pantalla que Ionic conserva viva, los datos están actualizados
 - [ ] #6 Un proyecto cambia paleta y estilo por configuración, sin editar componentes; hay dos estilos de ejemplo
-- [ ] #7 mobile-mcp queda revisado (código, permisos, telemetría) y configurado con versión fija
-- [ ] #8 La skill catalyst-mobile recoge las reglas comprobadas durante la implementación
-- [ ] #9 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #10 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #11 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #7 La skill catalyst-mobile recoge las reglas comprobadas durante la implementación
+- [ ] #8 Procesos y reglas de negocio de fixture revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #9 Manual de fixture revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #11 mobile-mcp queda revisado (código, permisos, telemetría) y fuera del alcance por decisión del propietario
 <!-- AC:END -->
 
 ## Definition of Done
@@ -78,3 +78,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-16T06:52:59Z
+
+---
+
+Revisión de mobile-mcp 1.0.22: sin código malicioso ni avisos de seguridad conocidos. Telemetría activada por defecto (se apaga con MOBILEMCP_DISABLE_TELEMETRY=1 y DO_NOT_TRACK=1). Con npx solo se fija el paquete principal; las dependencias, incluido un binario nativo sin auditar, quedan en rangos. Expone móviles en la nube de pago y mobile_batch_commands, que se salta los permisos por herramienta. Decisión del propietario (2026-12-16): queda fuera; adb y simctl cubren lo necesario, también el GPS simulado. Retomarlo si los tests de iOS frenan el trabajo.
+
+---
+<!-- COMMENTS:END -->
