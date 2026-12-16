@@ -286,8 +286,8 @@ export async function editMcpConfig(publishDir = PUBLISH) {
 
 /**
  * `.claude/**` and `CLAUDE.md` are copied whole, so the `catalyst-mobile` skill would ship with its
- * registry row and its entry in the skills index of `CLAUDE.md`. The skill documents the `mobile/`
- * workspace, which a scaffolded app does not have.
+ * registry row, and `CLAUDE.md` with its index entry, its stack row and its pointer to
+ * `mobile/CLAUDE.md`. A scaffolded app has no `mobile/` workspace.
  */
 export async function removeMobileHarness(publishDir = PUBLISH) {
   await fse.remove(`${publishDir}/.claude/skills/catalyst-mobile`);
@@ -298,7 +298,11 @@ export async function removeMobileHarness(publishDir = PUBLISH) {
 
   const claudeMdPath = `${publishDir}/CLAUDE.md`;
   const claudeMd = await fse.readFile(claudeMdPath, 'utf8');
-  await fse.writeFile(claudeMdPath, claudeMd.replace(/\|skills\/catalyst-mobile:\{[^}]*\}/, ''), 'utf8');
+  const withoutMobile = claudeMd
+    .replace(/\|skills\/catalyst-mobile:\{[^}]*\}/, '')
+    .replace(/; working in `mobile\/` → read `mobile\/CLAUDE\.md`/, '')
+    .replace(/^\| Mobile .*\n/m, '');
+  await fse.writeFile(claudeMdPath, withoutMobile, 'utf8');
 
   console.log('✓ Removed the catalyst-mobile skill');
 }

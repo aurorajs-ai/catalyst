@@ -31,7 +31,7 @@ The behaviour on devices was measured before the rest was built; the results are
 ```
 mobile/
   src/@aurora/             framework: auth, graphql, theme, device ports, shared UI
-  src/@config/             bindings of ports to adapters
+  src/app/app.config.ts    bindings of ports to adapters
   src/app/processes/<profile>/<process>/
   src/themes/              palettes (generated) and styles (hand-written)
   android/  ios/           native projects, committed
