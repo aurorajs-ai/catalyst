@@ -37,7 +37,7 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 ## 5. Continuous integration
 
-- [ ] 5.1 Add the mobile job to `scaffold-build-check.yml` (create with `--mobile`, add `identity`, mobile build, mobile tests, palette check, upgrade reports up to date) and the absence check to the existing job, with their path filters; verify by running the same steps locally with the packed CLI
+- [x] 5.1 Add the mobile job to `scaffold-build-check.yml` (create with `--mobile`, add `identity`, mobile build, mobile tests, palette check, upgrade reports up to date) and the absence check to the existing job, with their path filters; verify by running the same steps locally with the packed CLI
 
 ## 6. Integration
 
