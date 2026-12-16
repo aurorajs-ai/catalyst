@@ -159,6 +159,8 @@ export const getDataChangeStandaloneColumns = (properties?: {
       minSize: 160,
       label: () => translator?.translate('auditing.data-change.AuditableId') ?? 'AuditableId',
       sortable: true,
+      filterable: true,
+      filter: { type: 'id' },
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

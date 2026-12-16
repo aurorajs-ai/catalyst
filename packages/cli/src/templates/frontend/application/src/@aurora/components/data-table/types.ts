@@ -87,6 +87,8 @@ export const COLUMN_FILTER_TYPE = {
   DATE: 'date',
   DATE_TIME: 'dateTime',
   BOOLEAN: 'boolean',
+  /** A uuid typed as free text by the user: exact match only, because ILIKE does not exist on uuid. */
+  ID: 'id',
   ENUM: 'enum',
   ENUM_ARRAY: 'enumArray',
   TEXT_ARRAY: 'textArray',
@@ -96,7 +98,7 @@ export const COLUMN_FILTER_TYPE = {
 export type ColumnFilterType = ValueOf<typeof COLUMN_FILTER_TYPE>;
 
 export interface ScalarColumnFilter {
-  readonly type: 'text' | 'number' | 'date' | 'dateTime' | 'boolean' | 'textArray';
+  readonly type: 'text' | 'number' | 'date' | 'dateTime' | 'boolean' | 'id' | 'textArray';
 }
 
 export interface OptionsColumnFilter {
@@ -286,6 +288,7 @@ export const FILTER_OPERATORS_BY_TYPE: Readonly<
   date: ['between'],
   dateTime: ['between'],
   boolean: ['equals'],
+  id: ['equals'],
   enum: ['in', 'notIn'],
   relation: ['in', 'notIn'],
   enumArray: ['overlap'],

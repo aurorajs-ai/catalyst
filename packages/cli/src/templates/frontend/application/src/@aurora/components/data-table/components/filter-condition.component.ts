@@ -270,6 +270,7 @@ export class FilterCondition {
       case 'relation':
         return 'relation';
       case 'text':
+      case 'id':
       case 'textArray':
         return 'text';
     }
