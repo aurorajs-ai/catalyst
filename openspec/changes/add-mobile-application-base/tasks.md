@@ -19,7 +19,7 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 - [x] 3.1 Write a failing boundary test that rejects Spartan, Ionic, Capacitor and `environment` imports in `packages/core-front`, then add the lint rule and verify it passes
 - [x] 3.2 Write failing tests in the package for the helpers of design.md D2, move the helpers, leave re-exports in `frontend/src/@aurora`, and verify the package tests, the frontend tests and the frontend build
 - [x] 3.3 Write a failing test for two consumers in the peer check, extend `scripts/check-peer-singleton.ts`, and verify `pnpm test:peer-singleton`
-- [ ] 3.4 With the approval of the owner, publish the new minor version of core-front, raise its minimum version in `scripts/packager/frontend/application.mjs` and regenerate the mirror; verify the scaffold build check on the pull request
+- [x] 3.4 With the approval of the owner, publish the new minor version of core-front, raise its minimum version in `scripts/packager/frontend/application.mjs` and regenerate the mirror; verify the scaffold build check on the pull request
 
 ## 4. Application shell
 
@@ -27,7 +27,7 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 - [x] 4.2 Add translations in Spanish and English; verify with a test that both catalogs have the same keys
 - [x] 4.3 Write failing tests for the unsaved changes guard (link, back button, gesture), implement it and verify they pass
 - [x] 4.4 Add `mobile:*` root scripts and a deterministic port per worktree; verify two worktrees run at the same time
-- [ ] 4.5 Add a CI workflow for unit tests and the web build; verify a green run on the pull request
+- [x] 4.5 Add a CI workflow for unit tests and the web build; verify a green run on the pull request
 
 ## 5. Authentication
 
@@ -69,6 +69,6 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 10. Verification
 
-- [ ] 10.1 SPEC CONFORMITY: a fresh read-only verifier classifies every requirement and scenario as implemented, partial or missing, with file, line and test; gaps return to implementation
+- [x] 10.1 SPEC CONFORMITY: a fresh read-only verifier classifies every requirement and scenario as implemented, partial or missing, with file, line and test; gaps return to implementation
 - [x] 10.2 Run `/security-review` in fresh context over the diff (session, sign-in, file upload) and fix the confirmed findings
 - [x] 10.3 FINAL: run `judgment-day` with two blind judges and `/code-review high` in fresh context; verify each severe finding, fix it and judge the fixes once
