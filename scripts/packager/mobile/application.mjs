@@ -54,7 +54,7 @@ export const IDENTITY_FILES = [
     file: 'ios/App/App.xcodeproj/project.pbxproj',
     replacements: [{ ...ID, count: 2 }],
   },
-  { file: 'ios/App/App/Info.plist', replacements: [{ ...NAME, count: 1 }] },
+  { file: 'ios/App/App/Info.plist', replacements: [{ ...NAME, count: 2 }] },
   { file: 'src/index.html', replacements: [{ ...NAME, count: 1 }] },
   { file: 'README.md', replacements: [ID, NAME] },
 ];
