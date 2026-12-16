@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-16T10:39:33Z'
-updated_date: '2026-12-16T11:26:20Z'
+updated_date: '2026-12-16T13:47:01Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -17,6 +17,8 @@ dependencies: []
 references:
   - T-497
   - openspec/changes/archive/2026-12-16-add-mobile-application-base
+  - openspec/changes/archive/2026-12-16-add-mobile-option-to-new-projects
+  - https://github.com/aurorajs-ai/catalyst/pull/870
 priority: medium
 type: feature
 ordinal: 372001
@@ -43,20 +45,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Sin la opción, catalyst new crea el mismo proyecto que hoy, sin ningún rastro de móvil
-- [ ] #2 Con la opción, el proyecto nuevo incluye mobile/, instala sus dependencias, compila y pasa sus tests
-- [ ] #3 La aplicación móvil nueva arranca sin el proceso de ejemplo ni referencias a fixture, y el usuario puede iniciar sesión
-- [ ] #4 Cada proyecto tiene su propio nombre e identificador de aplicación en Android e iOS
-- [ ] #5 El proyecto guarda la elección, y catalyst upgrade actualiza mobile/ solo en los proyectos que la incluyen
-- [ ] #6 La CI comprueba la creación y la compilación de un proyecto con móvil y de otro sin él
-- [ ] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 Sin la opción, catalyst new crea el mismo proyecto que hoy, sin ningún rastro de móvil
+- [x] #2 Con la opción, el proyecto nuevo incluye mobile/, instala sus dependencias, compila y pasa sus tests
+- [x] #3 La aplicación móvil nueva arranca sin el proceso de ejemplo ni referencias a fixture, y el usuario puede iniciar sesión
+- [x] #4 Cada proyecto tiene su propio nombre e identificador de aplicación en Android e iOS
+- [x] #5 El proyecto guarda la elección, y catalyst upgrade actualiza mobile/ solo en los proyectos que la incluyen
+- [x] #6 La CI comprueba la creación y la compilación de un proyecto con móvil y de otro sin él
+- [x] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- #1: proyectos creados con el CLI de `main` y con el de la rama, sin la opción: 1627 archivos, solo cambia el texto de la skill `catalyst-cli`.
+- #2: pasos del trabajo `mobile` de scaffold-build-check.yml ejecutados en local sobre un proyecto nuevo (creación, `add identity`, build, tests, temas y `upgrade`), todos correctos.
+- #3: inicio y cierre de sesión con backend real en el emulador de Android y en el simulador de iOS; la aplicación muestra que no hay procesos.
+- #4: el mismo trabajo comprueba nombre e identificador en los archivos de Android e iOS; visto también en los dos dispositivos.
+- #5: campo `mobile` en aurora.lock.yaml; tests de `upgrade` con y sin el campo (`pnpm cli:test`: 5657 correctos).
+- #6: trabajos `build` (sin móvil) y `mobile` en scaffold-build-check.yml. Su primera ejecución en GitHub será la de la PR.
+- #7: procesos: sin cambios; reglas: sin cambios. No existe `blueprint/cli/`. El cambio mantiene BR-OAUTH-AUTHCODE-008 y BR-OAUTH-HUBSESSION-006.
+- #8: pendiente. La documentación técnica se escribe desde el cambio archivado, después de fusionar.
+- Lint de barrels: avisa de 54 archivos, ninguno cambiado por esta rama.
+<!-- SECTION:NOTES:END -->
