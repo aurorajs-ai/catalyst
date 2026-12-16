@@ -1,6 +1,6 @@
 /**
  * E2E acceptance test — the `resolve` operation of `fixture/stateful-item`, the server side of the
- * mobile reference process (`openspec/changes/add-mobile-application-base`, design.md D8): one call
+ * mobile reference process (`openspec/changes/archive/2026-12-16-add-mobile-application-base`, design.md D8): one call
  * stores a private photo, moves the item from `ERROR` to `READY` through the state machine port and
  * saves the quantity and the photo reference, all or nothing.
  *
