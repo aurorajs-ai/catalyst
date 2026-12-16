@@ -8,21 +8,23 @@ import {
 
 /** A server in memory: the items in `ERROR`, and what a resolution does to them. */
 export class InMemoryItemResolutionApi extends ItemResolutionApi {
-  records = new Map<string, ItemRecord>();
+  records = new Map<string, ItemRecord & { rowId: number }>();
   /** Outcome of the next `resolve`; the default is the server accepting it. */
   nextResolve: ResolveOutcome | Promise<ResolveOutcome> | null = null;
   readFailure: Error | null = null;
   /** Holds each read until released, to put an answer after the user moved on. */
   gate: Promise<void> | null = null;
 
-  readonly listCalls: Array<{ offset: number; limit: number }> = [];
+  readonly listCalls: Array<{ after: number | null; limit: number }> = [];
   readonly findCalls: string[] = [];
   readonly resolveCalls: ResolveInput[] = [];
 
   constructor(items: Array<{ id: string; code: string; channel?: string | null }> = []) {
     super();
-    for (const item of items) {
+    for (const [index, item] of items.entries()) {
       this.records.set(item.id, {
+        // With gaps, as after deletions: a position in the list never works as a row id
+        rowId: index * 10 + 7,
         id: item.id,
         code: item.code,
         channel: item.channel ?? null,
@@ -31,16 +33,18 @@ export class InMemoryItemResolutionApi extends ItemResolutionApi {
     }
   }
 
-  override async listPage(page: { offset: number; limit: number }): Promise<ItemPage> {
+  override async listPage(page: { after: number | null; limit: number }): Promise<ItemPage> {
     this.listCalls.push(page);
     await this.gate;
     if (this.readFailure) throw this.readFailure;
-    const inError = [...this.records.values()].filter((record) => record.inError);
+    const remaining = [...this.records.values()]
+      .filter((record) => record.inError && record.rowId > (page.after ?? 0))
+      .sort((a, b) => a.rowId - b.rowId);
     return {
-      items: inError
-        .slice(page.offset, page.offset + page.limit)
-        .map(({ id, code, channel }) => ({ id, code, channel })),
-      total: inError.length,
+      items: remaining
+        .slice(0, page.limit)
+        .map(({ id, code, channel, rowId }) => ({ id, code, channel, rowId })),
+      hasMore: remaining.length > page.limit,
     };
   }
 
@@ -49,7 +53,9 @@ export class InMemoryItemResolutionApi extends ItemResolutionApi {
     await this.gate;
     if (this.readFailure) throw this.readFailure;
     const record = this.records.get(id);
-    return record ? { ...record } : null;
+    return record
+      ? { id: record.id, code: record.code, channel: record.channel, inError: record.inError }
+      : null;
   }
 
   override async resolve(input: ResolveInput): Promise<ResolveOutcome> {

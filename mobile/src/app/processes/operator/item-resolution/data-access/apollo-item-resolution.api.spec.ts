@@ -27,6 +27,7 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
     id: `id-${index}`,
     code: `ITEM-${index}`,
     channel: index % 2 ? 'WEB' : null,
+    rowId: 100 + index,
     stateId: ERROR_STATE_ID,
     quantity: null,
     photo: null,
@@ -42,13 +43,16 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
           },
         });
       case 'FixtureItemResolutionPaginate': {
-        const { offset, limit } = variables['query'];
-        const rows = Array.from({ length: 45 }, (_, index) => row(index)).slice(
-          offset,
-          offset + limit,
+        const { where, limit } = variables['query'];
+        // Like the server: `total` ignores the filter (it counts the whole table), `count` applies it
+        const matching = Array.from({ length: 45 }, (_, index) => row(index)).filter(
+          (item) => !where.rowId || item.rowId > where.rowId.gt,
         );
+        const rows = matching.slice(0, limit);
         return json({
-          data: { fixturePaginateStatefulItems: { total: 45, count: rows.length, rows } },
+          data: {
+            fixturePaginateStatefulItems: { total: 145, count: matching.length, rows },
+          },
         });
       }
       case 'FixtureItemResolutionFind':
@@ -112,27 +116,38 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
     it('reads the items in the ERROR state, a page at a time', async () => {
       const api = await setup();
 
-      const page = await api.listPage({ offset: 20, limit: 20 });
+      const first = await api.listPage({ after: null, limit: 20 });
+      expect(first.hasMore).toBe(true);
+      expect(first.items).toHaveLength(20);
 
-      expect(page.total).toBe(45);
+      const page = await api.listPage({ after: 119, limit: 20 });
+
+      expect(page.hasMore).toBe(true);
       expect(page.items.map((item) => item.id)).toEqual(
         Array.from({ length: 20 }, (_, index) => `id-${index + 20}`),
       );
-      expect(page.items[1]).toEqual({ id: 'id-21', code: 'ITEM-21', channel: 'WEB' });
+      expect(page.items[1]).toEqual({ id: 'id-21', code: 'ITEM-21', channel: 'WEB', rowId: 121 });
+      expect((await api.listPage({ after: 139, limit: 20 })).hasMore).toBe(false);
 
-      const statement = sent.find(
-        (s) => s.operation?.operationName === 'FixtureItemResolutionPaginate',
-      )!.operation!.variables['query'];
-      expect(statement.where).toEqual({ stateId: { eq: ERROR_STATE_ID } });
-      expect(statement).toMatchObject({ offset: 20, limit: 20 });
+      const statements = sent
+        .filter((s) => s.operation?.operationName === 'FixtureItemResolutionPaginate')
+        .map((s) => s.operation!.variables['query']);
+      expect(statements[0].where).toEqual({ stateId: { eq: ERROR_STATE_ID } });
+      const statement = statements[1];
+      expect(statement.where).toEqual({
+        stateId: { eq: ERROR_STATE_ID },
+        rowId: { gt: 119 },
+      });
+      expect(statement).toMatchObject({ limit: 20 });
+      expect(statement.offset).toBeUndefined();
       expect(statement.order).toEqual([{ field: 'rowId', dir: 'asc' }]);
     });
 
     it('finds the ERROR state by its code, in the machine of the item, and only once', async () => {
       const api = await setup();
 
-      await api.listPage({ offset: 0, limit: 20 });
-      await api.listPage({ offset: 20, limit: 20 });
+      await api.listPage({ after: null, limit: 20 });
+      await api.listPage({ after: 119, limit: 20 });
 
       const lookups = sent.filter(
         (s) => s.operation?.operationName === 'FixtureItemResolutionErrorState',
@@ -148,7 +163,7 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
       const api = await setup();
       answer = () => new TypeError('Failed to fetch');
 
-      await expect(api.listPage({ offset: 0, limit: 20 })).rejects.toThrow();
+      await expect(api.listPage({ after: null, limit: 20 })).rejects.toThrow();
     });
 
     it('fails when the server has no ERROR state', async () => {
@@ -158,7 +173,7 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
           ? json({ data: { automationFindStateMachineState: null } })
           : server(operation, {});
 
-      await expect(api.listPage({ offset: 0, limit: 20 })).rejects.toThrow();
+      await expect(api.listPage({ after: null, limit: 20 })).rejects.toThrow();
     });
 
     it('fails when the server rejects the read', async () => {
@@ -169,7 +184,7 @@ describe('ApolloItemResolutionApi (through the real transport)', () => {
           errors: [{ message: 'Forbidden', extensions: { originalError: { statusCode: 403 } } }],
         });
 
-      await expect(api.listPage({ offset: 0, limit: 20 })).rejects.toThrow();
+      await expect(api.listPage({ after: null, limit: 20 })).rejects.toThrow();
     });
   });
 

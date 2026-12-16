@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   linkedSignal,
   signal,
@@ -238,6 +239,11 @@ export class ItemResolvePage implements HasUnsavedChanges {
   private readonly toasts = inject(ToastController);
   private readonly navigation = inject(NavController);
   private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** What the user confirmed and the last request carried: a retry of the same data needs no new confirmation. */
+  private lastSent: ResolveInput | null = null;
+  private destroyed = false;
 
   private readonly id = useRouteId();
   protected readonly record = useItemRecord(this.id);
@@ -276,6 +282,7 @@ export class ItemResolvePage implements HasUnsavedChanges {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => (this.destroyed = true));
     disableSwipeBackWhileUnsaved(computed(() => this.hasUnsavedChanges()));
   }
 
@@ -309,15 +316,31 @@ export class ItemResolvePage implements HasUnsavedChanges {
     }
   }
 
-  /** The user already confirmed: a retry after a lost connection sends the same data again. */
+  /**
+   * After a lost connection the fields are editable again: the same data goes out as it was
+   * confirmed, anything changed goes through validation and confirmation like a first submit.
+   */
   protected async retry(): Promise<void> {
     if (this.sending()) return;
+    if (!this.isUnchangedSinceSent()) return this.resolve();
     this.sending.set(true);
     try {
       await this.send();
     } finally {
       this.sending.set(false);
     }
+  }
+
+  private isUnchangedSinceSent(): boolean {
+    const current = this.input();
+    const sent = this.lastSent;
+    return (
+      current !== null &&
+      sent !== null &&
+      current.id === sent.id &&
+      current.quantity === sent.quantity &&
+      current.photo === sent.photo
+    );
   }
 
   private async confirm(): Promise<boolean> {
@@ -342,6 +365,7 @@ export class ItemResolvePage implements HasUnsavedChanges {
   private async send(): Promise<void> {
     const input = this.input();
     if (input === null) return;
+    this.lastSent = input;
     this.problem.set(null);
 
     this.locked.set(true);
@@ -350,6 +374,11 @@ export class ItemResolvePage implements HasUnsavedChanges {
       outcome = await this.api.resolve(input);
     } finally {
       this.locked.set(false);
+    }
+    if (this.hasMovedOn(input.id)) {
+      // The user left, or this page now shows another record: only the generic toast is true for it.
+      if (outcome.kind === 'resolved') await this.announceSuccess();
+      return;
     }
     switch (outcome.kind) {
       case 'resolved':
@@ -366,6 +395,10 @@ export class ItemResolvePage implements HasUnsavedChanges {
         this.problem.set({ kind: 'offline' });
         break;
     }
+  }
+
+  private hasMovedOn(sentId: string): boolean {
+    return this.destroyed || this.id() !== sentId;
   }
 
   private input(): ResolveInput | null {

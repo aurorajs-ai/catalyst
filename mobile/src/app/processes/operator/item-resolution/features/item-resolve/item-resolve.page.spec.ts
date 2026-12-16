@@ -393,6 +393,52 @@ describe('ItemResolvePage', () => {
         expect(navigateBack).toHaveBeenCalledWith('/operator/item-resolution');
       });
 
+      it('validates and confirms again when the data changed before the retry', async () => {
+        const api = apiWith();
+        api.nextResolve = { kind: 'offline' };
+        const { fill, click, type, settle } = await open(api);
+        await fill('7');
+        await click('submit');
+        api.nextResolve = null;
+
+        await type('9');
+        await click('retry');
+        await settle();
+
+        expect(alertOptions).toHaveLength(2);
+        expect(alertOptions[1].message).toContain('9');
+        expect(api.resolveCalls.map((call) => call.quantity)).toEqual([7, 9]);
+      });
+
+      it('shows the error and sends nothing when the data changed to something invalid', async () => {
+        const api = apiWith();
+        api.nextResolve = { kind: 'offline' };
+        const { fill, click, type, el } = await open(api);
+        await fill('7');
+        await click('submit');
+
+        await type('0');
+        await click('retry');
+
+        expect(el('quantity-error')?.getAttribute('data-error')).toBeTruthy();
+        expect(alertOptions).toHaveLength(1);
+        expect(api.resolveCalls).toHaveLength(1);
+      });
+
+      it('does not ask again when the data is the same', async () => {
+        const api = apiWith();
+        api.nextResolve = { kind: 'offline' };
+        const { fill, click } = await open(api);
+        await fill('7');
+        await click('submit');
+        api.nextResolve = null;
+
+        await click('retry');
+
+        expect(alertOptions).toHaveLength(1);
+        expect(api.resolveCalls).toHaveLength(2);
+      });
+
       it('clears the message when the next attempt works', async () => {
         const api = apiWith();
         api.nextResolve = { kind: 'offline' };
@@ -405,6 +451,54 @@ describe('ItemResolvePage', () => {
 
         expect(has('offline')).toBe(false);
       });
+    });
+  });
+
+  describe('an answer that arrives after the user left', () => {
+    const inFlight = async (outcome: ResolveOutcome) => {
+      const api = apiWith();
+      let finish: (value: ResolveOutcome) => void = () => undefined;
+      api.nextResolve = new Promise<ResolveOutcome>((resolve) => (finish = resolve));
+      const opened = await open(api);
+      await opened.fill('7');
+      opened.el('submit')!.click();
+      await opened.settle();
+      expect(api.resolveCalls).toHaveLength(1);
+      return { ...opened, answer: async () => (finish(outcome), await opened.settle()) };
+    };
+
+    it('does not navigate back when the page was left', async () => {
+      const { harness, answer } = await inFlight({ kind: 'resolved' });
+
+      harness.fixture.destroy();
+      await answer();
+
+      expect(navigateBack).not.toHaveBeenCalled();
+    });
+
+    it('does not navigate, nor mark another record as finished, when the route moved on', async () => {
+      const { harness, answer, settle, fill, page } = await inFlight({ kind: 'resolved' });
+
+      await harness.navigateByUrl('/items/b/resolve', ItemResolvePage);
+      await settle();
+      await fill('4');
+      await answer();
+
+      expect(navigateBack).not.toHaveBeenCalled();
+      expect(page.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('shows no refusal of another record on the one now in front', async () => {
+      const { harness, answer, settle, has } = await inFlight({
+        kind: 'rejected',
+        message: 'Not allowed.',
+      });
+
+      await harness.navigateByUrl('/items/b/resolve', ItemResolvePage);
+      await settle();
+      await answer();
+
+      expect(has('rejected')).toBe(false);
     });
   });
 

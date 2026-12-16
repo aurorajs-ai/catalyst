@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
   InfiniteScrollCustomEvent,
@@ -21,7 +29,7 @@ import {
 } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SignOutButton } from '../../../../../shared/sign-out-button';
-import { ItemResolutionApi, ItemSummary } from '../../data-access/item-resolution.api';
+import { ItemListEntry, ItemResolutionApi } from '../../data-access/item-resolution.api';
 import { ITEM_RESOLUTION_ROUTE } from '../../item-resolution.process';
 
 export const PAGE_SIZE = 20;
@@ -128,7 +136,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
       }
 
       <ion-infinite-scroll
-        [disabled]="allLoaded()"
+        [disabled]="!hasMore()"
         (ionInfinite)="more($event)"
       >
         <ion-infinite-scroll-content />
@@ -139,11 +147,12 @@ type ListStatus = 'loading' | 'ready' | 'error';
 export class ItemListPage {
   private readonly api = inject(ItemResolutionApi);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly content = viewChild.required(IonContent);
 
-  protected readonly items = signal<ItemSummary[]>([]);
+  protected readonly items = signal<ItemListEntry[]>([]);
   protected readonly status = signal<ListStatus>('loading');
-  private readonly total = signal(0);
-  protected readonly allLoaded = computed(() => this.items().length >= this.total());
+  protected readonly hasMore = signal(false);
 
   /** Counts the reads that replace the list, so a page read before them cannot be appended after. */
   private generation = 0;
@@ -154,20 +163,26 @@ export class ItemListPage {
     return this.load({ quiet: this.status() === 'ready' });
   }
 
-  /** `quiet`: keep the list on screen while it is read again, and keep it if the read fails. */
+  /**
+   * `quiet`: keep the list on screen while it is read again, and keep it if the read fails. It reads
+   * as many rows as are loaded, so coming back does not cut the list and lose the user's place.
+   */
   protected async load(options: { quiet?: boolean } = {}): Promise<void> {
     const generation = ++this.generation;
     if (!options.quiet) this.status.set('loading');
     try {
-      const page = await this.api.listPage({ offset: 0, limit: PAGE_SIZE });
+      const limit = options.quiet ? Math.max(PAGE_SIZE, this.items().length) : PAGE_SIZE;
+      const page = await this.api.listPage({ after: null, limit });
       if (generation !== this.generation) return;
       this.items.set(page.items);
-      this.total.set(page.total);
+      this.hasMore.set(page.hasMore);
       this.status.set('ready');
     } catch {
       if (generation !== this.generation) return;
       if (!options.quiet) this.status.set('error');
+      return;
     }
+    await this.fillViewport(generation);
   }
 
   protected async refresh(event: RefresherCustomEvent): Promise<void> {
@@ -176,26 +191,45 @@ export class ItemListPage {
   }
 
   protected async more(event: InfiniteScrollCustomEvent): Promise<void> {
-    const generation = this.generation;
-    if (!this.loadingMore && !this.allLoaded()) {
-      this.loadingMore = true;
-      try {
-        const page = await this.api.listPage({ offset: this.items().length, limit: PAGE_SIZE });
-        if (generation === this.generation) {
-          const known = new Set(this.items().map((item) => item.id));
-          this.items.update((current) => [
-            ...current,
-            ...page.items.filter((i) => !known.has(i.id)),
-          ]);
-          this.total.set(page.total);
-        }
-      } catch {
-        // The user can scroll again: the next gesture asks for the same page
-      } finally {
-        this.loadingMore = false;
-      }
-    }
+    await this.loadNext();
     await event.target.complete();
+  }
+
+  /** The next page, after the last row seen. Answers whether it added rows. */
+  private async loadNext(): Promise<boolean> {
+    if (this.loadingMore || !this.hasMore()) return false;
+    const generation = this.generation;
+    this.loadingMore = true;
+    try {
+      const last = this.items().at(-1);
+      const page = await this.api.listPage({ after: last?.rowId ?? null, limit: PAGE_SIZE });
+      if (generation !== this.generation) return false;
+      const known = new Set(this.items().map((item) => item.id));
+      const added = page.items.filter((item) => !known.has(item.id));
+      this.items.update((current) => [...current, ...added]);
+      this.hasMore.set(page.hasMore);
+      return added.length > 0;
+    } catch {
+      // The user can scroll again: the next gesture asks for the same page
+      return false;
+    } finally {
+      this.loadingMore = false;
+    }
+  }
+
+  /**
+   * `ionInfinite` fires on scroll, and a content that does not overflow cannot scroll: on a tall
+   * screen the first page would leave the rest out of reach. Keep reading until it overflows.
+   */
+  private async fillViewport(generation: number): Promise<void> {
+    while (generation === this.generation && this.hasMore()) {
+      await new Promise<void>((resolve) =>
+        afterNextRender(() => resolve(), { injector: this.injector }),
+      );
+      const scroll = await this.content().getScrollElement();
+      if (generation !== this.generation || scroll.scrollHeight > scroll.clientHeight) return;
+      if (!(await this.loadNext())) return;
+    }
   }
 
   protected open(id: string): void {

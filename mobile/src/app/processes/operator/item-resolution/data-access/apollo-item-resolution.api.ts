@@ -4,10 +4,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom } from 'rxjs';
 import {
+  ItemListEntry,
   ItemPage,
   ItemRecord,
   ItemResolutionApi,
-  ItemSummary,
   ResolveInput,
   ResolveOutcome,
 } from './item-resolution.api';
@@ -37,16 +37,18 @@ export class ApolloItemResolutionApi extends ItemResolutionApi {
   /** The id of the `ERROR` state never changes while the application runs: asked once. */
   private errorStateId: Promise<string> | null = null;
 
-  async listPage({ offset, limit }: { offset: number; limit: number }): Promise<ItemPage> {
+  async listPage({ after, limit }: { after: number | null; limit: number }): Promise<ItemPage> {
     const stateId = await this.findErrorStateId();
     const result = await firstValueFrom(
       this.apollo.query({
         query: paginateQuery,
         variables: {
           query: {
-            where: { stateId: { eq: stateId } },
+            where: {
+              stateId: { eq: stateId },
+              ...(after === null ? {} : { rowId: { gt: after } }),
+            },
             order: [{ field: 'rowId', dir: 'asc' }],
-            offset,
             limit,
           },
         },
@@ -56,12 +58,15 @@ export class ApolloItemResolutionApi extends ItemResolutionApi {
 
     const pagination = result.data?.fixturePaginateStatefulItems;
     if (!pagination) throw new Error('The server returned no page of items.');
+    // `count` applies the filter, which excludes what was already read; `total` is the whole table
+    const rows = pagination.rows as ItemListEntry[];
     return {
-      total: pagination.total,
-      items: (pagination.rows as ItemSummary[]).map(({ id, code, channel }) => ({
+      hasMore: pagination.count > rows.length,
+      items: rows.map(({ id, code, channel, rowId }) => ({
         id,
         code,
         channel: channel ?? null,
+        rowId: Number(rowId),
       })),
     };
   }

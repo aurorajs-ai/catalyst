@@ -87,7 +87,8 @@ export class CapacitorAuthBrowser extends AuthBrowser {
 
       handles.push(
         this.app.addListener('appUrlOpen', ({ url: opened }) => {
-          if (isReturnAddress(opened, returnAddress)) finish({ kind: 'callback', url: opened });
+          if (isReturnAddress(opened, returnAddress) && answersRequest(opened, url))
+            finish({ kind: 'callback', url: opened });
         }),
         this.browser.addListener('browserFinished', () => {
           if (settled) return releaseTab?.();
@@ -100,6 +101,8 @@ export class CapacitorAuthBrowser extends AuthBrowser {
         .then(() => this.browser.open({ url }))
         .catch((error: unknown) => {
           settled = true;
+          clearTimeout(cancellation);
+          removeListeners();
           reject(error);
         });
     });
@@ -114,4 +117,15 @@ function isReturnAddress(opened: string, returnAddress: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * `@capacitor/app` on Android keeps the last `appUrlOpen` until a listener is added. The callback of
+ * a sign-in that died with the process (the system killed it while the Custom Tab was in front) is
+ * then delivered to the next one, at any moment after `addListener` resolved: only the `state` of
+ * the request tells them apart. The logout page carries none, and nothing is compared.
+ */
+function answersRequest(opened: string, requestUrl: string): boolean {
+  const expected = new URL(requestUrl).searchParams.get('state');
+  return expected === null || new URL(opened).searchParams.get('state') === expected;
 }
