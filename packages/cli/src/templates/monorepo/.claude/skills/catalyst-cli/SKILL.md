@@ -75,7 +75,7 @@ The list of meta-properties that live in YAML is non-trivial; consult [`catalyst
 | Relationship rendering (combobox, grid select, async search) | `<property>.widget.type` |
 | Field length, nullability, validators | property attributes |
 | Pivot / many-to-many membership UX | (currently disabled — see CLAUDE.md) |
-| A read-only screen (a log, a ledger: records nobody edits) | `excludedOperations`: `create`, `createBatch`, `update`, `updateById` (the `ui` layer of all four), keeping `findById`. The generator then emits a list whose rows open a read-only detail at `<mod>/:id`, with no form, no New and no Edit (`isReadOnlyDetail`). Do not exclude `findById` to get a read-only screen: it removes the detail altogether. |
+| A read-only screen (a log, a ledger: records nobody edits) | `excludedOperations`: `create`, `createBatch`, `update`, `updateById` (the `ui` layer of all four), keeping `findById`. The generator then emits a list whose row menu has a View action that opens a read-only detail at `<mod>/:id`, with no form, no New and no Edit (`isReadOnlyDetail`). Do not exclude `findById` to get a read-only screen: it removes the detail altogether. |
 
 If you cannot find the property in the schema and you believe it should exist, that is a **schema gap**, not a code customization — flag it via the OpenSpec flow rather than papering over it in the emitted file.
 
