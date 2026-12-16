@@ -11,7 +11,9 @@ import { fetchPackageSources, lockedSourceEntries } from '../domain/package-sour
 import { readProjectLockfile } from '../domain/project-lockfile-io.js';
 import {
   type LockedPackage,
+  type LockfileChoices,
   lockedPackageNames,
+  lockfileChoices,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
   type ProjectLockfile,
@@ -186,6 +188,11 @@ export interface RenderAndMergeOptions {
   cliVersion: string;
   /** Names of the packages whose valued `.env` keys the post-merge steps write. */
   envPackages: string[];
+  /**
+   * What the lockfile declares besides its packages (pipeline set, mobile application): the rendering
+   * holds their files and records them. Required, so a caller cannot render without a choice.
+   */
+  choices: LockfileChoices;
   /** The lockfile entries the rendering records, `source` entries included. */
   locked: LockedPackage[];
   log?: (message: string) => void;
@@ -193,8 +200,6 @@ export interface RenderAndMergeOptions {
   manifests: PackageManifest[];
   /** Template root of each package fetched from its repository, by name; the rest read `templatesDir`. */
   packageRoots?: ReadonlyMap<string, string>;
-  /** The pipeline set the lockfile declares (`<ci>/<hosting>`); the rendering holds its files, and none when absent. */
-  pipeline?: string;
   /** Replaces the real install and codegen steps of the default post-merge flow (tests). */
   postMergeSteps?: PostMergeSteps;
   projectDir: string;
@@ -215,7 +220,7 @@ export function renderAndMergeProject(options: RenderAndMergeOptions): UpgradeRe
   const renderedDir = fs.mkdtempSync(join(tmpdir(), options.tempPrefix));
 
   try {
-    renderProject(templatesDir, renderedDir, cliVersion, projectFolderName(projectDir), manifests, locked, options.packageRoots, options.pipeline);
+    renderProject(templatesDir, renderedDir, cliVersion, projectFolderName(projectDir), manifests, locked, options.packageRoots, options.choices);
 
     const beforeHead = currentHead(projectDir);
     const beforeScaffoldTip = scaffoldTip(projectDir);
@@ -281,8 +286,8 @@ export function assertLockedPackagesShipped(
 }
 
 /**
- * `catalyst upgrade`: renders the scaffold, the pipeline set the lockfile declares (none when it
- * declares none) plus every package the lockfile lists, with the running
+ * `catalyst upgrade`: renders the scaffold, the pipeline set and the mobile application the lockfile
+ * declares (none when it declares none) plus every package the lockfile lists, with the running
  * CLI (so the lockfile ends up naming its version), commits it on `aurora/scaffold`, merges it and
  * runs the post-merge steps; the valued `.env` keys of every locked package are written when absent.
  * A project without the lockfile, without `aurora/scaffold`, with uncommitted changes to tracked
@@ -315,13 +320,13 @@ export function upgradeProject(options: UpgradeProjectOptions): UpgradeResult {
 
     return renderAndMergeProject({
       afterMerge: options.afterMerge,
+      choices: lockfileChoices(lockfile),
       cliVersion,
       envPackages: lockedNames,
       locked: lockfile.packages,
       log: options.log,
       manifests,
       packageRoots: fetched.rootByName,
-      pipeline: lockfile.pipeline,
       postMergeSteps: options.postMergeSteps,
       projectDir,
       templatesDir,
