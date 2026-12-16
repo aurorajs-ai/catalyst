@@ -436,9 +436,16 @@ DSL `where` it compiles to.
 | `enum`        | `options`, `i18nPrefix`   | `in` `notIn`                                | `au-multiple-search-select`       | `{ in }` / `{ notIn }`                         |
 | `enumArray`   | `options`, `i18nPrefix`   | `overlap`                                   | `au-multiple-search-select`       | `{ overlap }`                                  |
 | `textArray`   | —                         | `contains`                                  | text input                        | `{ contains: [value] }`                        |
+| `id`          | —                         | `equals`                                    | text input                        | `{ eq }` for a uuid, nothing otherwise         |
 | `relation`    | `field` (the FK property) | `in` `notIn`                                | `au-async-multiple-search-select` | `{ <field>: { in } }` / `{ <field>: { notIn } }` |
 
 The table is `FILTER_OPERATORS_BY_TYPE` (`types.ts`); `filterOperatorsOf` reads it.
+
+- **`id` is for a hand-written column over a `uuid` column that is not a foreign key** (an
+  `auditableId`, a correlation id): the user pastes one id. Do not use `text` there: its partial-match
+  operators compile to `ILIKE`, and Postgres has no `ILIKE` on `uuid` (`operator does not exist`,
+  measured), so the query fails. `id` offers `equals` only and compiles a value that is not a uuid to
+  no condition at all, so a half-typed id never reaches the database. The generator never emits `id`.
 
 - `i18nPrefix` is the `EnumCell` prefix (`<bc>.<module>.<PropPascal>`): chips and options label the
   values with `resolveEnumLabel`, the same function the cells use.
@@ -605,6 +612,7 @@ non-empty value passes the value rule of its filter type:
 | `boolean`           | `true` or `false`                                                           |
 | `enum`, `enumArray` | one of the declared `options`                                               |
 | `relation`          | a uuid, and (once looked up) an id that exists                              |
+| `id`                | a uuid                                                                      |
 | `text`, `textArray` | any string                                                                  |
 
 A saved URL with a leaf that does not fit is discarded whole, with the usual notice. These are

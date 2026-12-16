@@ -214,6 +214,11 @@ const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** True for the canonical 8-4-4-4-12 hex form, in either case. */
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
 function matchesCalendarDay(pattern: RegExp, value: string): boolean {
   const match = pattern.exec(value);
   return match !== null && isCalendarDay(Number(match[1]), Number(match[2]), Number(match[3]));
@@ -234,7 +239,8 @@ function matchesFilterType(filter: ColumnFilterSpec, value: string): boolean {
     case 'enumArray':
       return filter.options.includes(value);
     case 'relation':
-      return UUID_PATTERN.test(value);
+    case 'id':
+      return isUuid(value);
     case 'text':
     case 'textArray':
       return true;
