@@ -51,8 +51,12 @@ The same project SHALL show the same component shapes on both platforms, while k
 - **THEN** the application goes back
 
 ### Requirement: Themes stay usable
-Every shipped combination MUST keep interactive targets of at least 44 by 44 points and text contrast of at least 4.5:1, and MUST load its fonts from the application package.
+Every shipped combination MUST keep interactive targets of at least 44 by 44 points and text contrast of at least 4.5:1, and MUST NOT depend on the network for its fonts: a font comes from the application package, or the palette falls back to a font of the system.
 
 #### Scenario: Start without connection
 - **WHEN** the application starts for the first time without connection
 - **THEN** it shows the fonts of the palette
+
+#### Scenario: The font of the palette is not packaged
+- **WHEN** a palette names a font that the application package does not contain, as the SAP palettes do with "72"
+- **THEN** the text uses the next font of the list that the system has, as in the web application
