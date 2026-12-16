@@ -283,7 +283,7 @@ Once one fires, delegate or explicitly tell the user why delegation would be uns
 
 ### Before Working in Any Project
 
-ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`; a task that spans both reads both.
+ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`; working in `mobile/` → read `mobile/CLAUDE.md`; a task that spans several reads each of them.
 <!-- /catalyst-ai:orchestrator -->
 
 <!-- catalyst-ai:skill-discovery -->
@@ -344,6 +344,7 @@ On the FIRST OpenSpec skill invocation of a session (skill or equivalent natural
 | -------- | ------------------------------------------------------------------ |
 | Backend  | NestJS 12, Drizzle, PostgreSQL, GraphQL + REST, Vitest, Supertest  |
 | Frontend | Angular 22, Spartan UI, Tailwind 4, Apollo GraphQL.                |
+| Mobile   | Ionic 9, Capacitor 9, Angular 22 (zoneless), Vitest                |
 | Shared   | TypeScript, Prettier, Conventional Commits                         |
 | Tooling  | pnpm workspaces, Husky, Commitlint                                 |
 | Infra    | SOPS for secrets                                                   |
@@ -390,7 +391,7 @@ it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classif
 duplicates, format).
 
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-harness-rules-guard:{SKILL.md,audit.md,enforcement.md,format.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-processes-guard:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,front-presentation.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/catalyst-user-manual:{SKILL.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{annotate.md,audit.md,check.md,create-schema.md,document.md,load-skill.md,polish.md,promote.md,reconcile-prd.md,review-module.md,task.md,write.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-module-yaml.md,route-processes.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-harness-rules-guard:{SKILL.md,audit.md,enforcement.md,format.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-mobile:{SKILL.md}|skills/catalyst-processes-guard:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,front-presentation.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/catalyst-user-manual:{SKILL.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{annotate.md,audit.md,check.md,create-schema.md,document.md,load-skill.md,polish.md,promote.md,reconcile-prd.md,review-module.md,task.md,write.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-module-yaml.md,route-processes.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->
 
 <!-- BACKLOG.MD MCP GUIDELINES START -->

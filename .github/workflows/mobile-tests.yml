@@ -1,0 +1,50 @@
+# Runs the unit tests of the mobile application and builds its web bundle when either changes.
+#
+# Same structure and action versions as `core-front-tests.yml`. It stops at the web bundle on
+# purpose: no native package is built here (needs JDK 21, the Android SDK and Xcode); device
+# behavior is checked on an emulator and recorded in the pull request.
+#
+# Path-filtered like its siblings. `packages/core-front/**` is in the filter because the
+# application imports its helpers from the package output, and `pnpm-lock.yaml` and the workspace
+# file because a resolution change can break the build without touching a file in `mobile/`.
+name: mobile tests
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'packages/core-front/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - '.github/workflows/mobile-tests.yml'
+
+env:
+  NODE_VERSION: 26
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      # `packages/core-front` builds its output in its `prepare` script, which this install runs.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the unit tests
+        run: pnpm mobile:test
+
+      - name: Build the web bundle
+        run: pnpm mobile:build

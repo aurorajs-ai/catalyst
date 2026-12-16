@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Aurora Mobile</string>
+    <string name="title_activity_main">Aurora Mobile</string>
+    <string name="package_name">dev.aurorajs.mobile</string>
+    <string name="custom_url_scheme">dev.aurorajs.mobile</string>
+</resources>

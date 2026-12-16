@@ -107,7 +107,7 @@ describe('applyAuroraProviderClean — CurrentAccountService is bound through au
 });
 
 describe('the scaffold frontend dependency floor', () => {
-  it('requires a core-front that exports the Query DSL (2.0.1 or higher)', () => {
+  it('requires a core-front that exports the shared helpers the sources import (2.1.0 or higher)', () => {
     const mirrorPackageJson = path.join(
       REPO_ROOT,
       'packages',
@@ -121,9 +121,9 @@ describe('the scaffold frontend dependency floor', () => {
     const range = JSON.parse(fs.readFileSync(mirrorPackageJson, 'utf8')).dependencies['@aurorajs.dev/core-front'];
     const match = /^[\^~]?(\d+)\.(\d+)\.(\d+)$/.exec(range);
     assert.ok(match, `unexpected core-front range '${range}'`);
-    const [major, minor, patch] = match.slice(1).map(Number);
-    // Query DSL symbols (QueryStatement, WHERE_OPERATOR, ...) arrive with 2.0.1; the 1.x line lacks them.
-    const atLeast201 = major > 2 || (major === 2 && (minor > 0 || patch >= 1));
-    assert.ok(atLeast201, `core-front floor '${range}' resolves a version without the Query DSL`);
+    const [major, minor] = match.slice(1).map(Number);
+    // The date, PKCE, i18n and GraphQL error helpers arrive with 2.1.0; 2.0.1 lacks them.
+    const atLeast210 = major > 2 || (major === 2 && minor >= 1);
+    assert.ok(atLeast210, `core-front floor '${range}' resolves a version without the shared helpers`);
   });
 });

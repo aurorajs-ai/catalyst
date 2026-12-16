@@ -24,6 +24,14 @@ type FixtureStatefulItem {
   stateId: ID!
   state: AutomationStateMachineState
   """
+  Positive whole quantity entered when an operator resolves the item through the `resolve` operation. NULL until then. readOnly: no generic create or update can write it; only `resolve` writes it, in the same transaction that moves the item to READY. Carries no business meaning beyond proving that a mobile process can submit structured data.
+  """
+  quantity: GraphQLInt
+  """
+  Descriptor of the photo attached when an operator resolves the item through the `resolve` operation, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Always stored private. NULL until `resolve` runs. readOnly: no generic create or update can write it. url is persisted UNSIGNED and every read of the item replaces it with a short-lived signed URL, so no read returns the raw private reference.
+  """
+  photo: JSON
+  """
   Timestamp when the item was created. Automatically set by the system. Part of the audit trail.
   """
   createdAt: GraphQLISODateTime
@@ -56,6 +64,17 @@ state is never sent, the handler reads the one stored on the item.
 input FixtureTransitionStatefulItemInput {
   id: ID!
   toStateId: ID!
+}
+
+"""
+Payload of the resolve operation: the item, a positive whole quantity and one photo (JPEG, PNG or
+WebP, at most 10 MB, checked from its bytes). The state is never sent: the server moves the item to
+READY from the state stored on the item.
+"""
+input FixtureResolveStatefulItemInput {
+  id: ID!
+  quantity: GraphQLInt!
+  photo: Upload!
 }
 
 input FixtureUpdateStatefulItemsInput {
@@ -94,4 +113,6 @@ type Mutation {
 
   # additionalApis
   fixtureTransitionStatefulItem(payload: FixtureTransitionStatefulItemInput!): FixtureStatefulItem
+
+  fixtureResolveStatefulItem(payload: FixtureResolveStatefulItemInput!): FixtureStatefulItem
 }

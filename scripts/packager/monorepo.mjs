@@ -225,7 +225,13 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
+  delete pkg.scripts['theme:mobile'];
   delete pkg.scripts['test:dev-ports'];
+
+  // `mobile/` is a workspace of this repository only (the packager drops it from the workspace file).
+  for (const name of Object.keys(pkg.scripts)) {
+    if (name.startsWith('mobile:')) delete pkg.scripts[name];
+  }
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');
@@ -249,16 +255,43 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
       const listEntry = line.match(/^[ \t]*-[ \t]*(.+?)[ \t]*$/);
       if (!listEntry) return true;
       const value = listEntry[1].replace(/^["']|["']$/g, '');
-      return !value.startsWith('packages/');
+      return !value.startsWith('packages/') && !/^mobile(\/|$)/.test(value);
     })
     .join('\n')
     .replace(/^[ \t]*# --- Peer singleton:.*\n(?:[ \t]*#.*\n)*/m, '')
+    // The Capacitor overrides (comment and entries) belong to `mobile/`, which a scaffolded app
+    // does not have: the override would pin a plugin it never installs.
+    .replace(/^[ \t]*# @aparajita\/capacitor-secure-storage.*\n(?:[ \t]*#.*\n)*/m, '')
+    .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '')
     // Same reason: a scaffolded app has no packages/cli directory and no
     // openspec/changes/consolidate-cli-into-monorepo to point at.
     .replace(/^[ \t]*# --- packages\/cli is deliberately NOT listed here.*\n(?:[ \t]*#.*\n)*/m, '');
 
   await fse.writeFile(workspacePath, edited, 'utf8');
   console.log('✓ Edited pnpm-workspace.yaml');
+}
+
+/**
+ * `.claude/**` and `CLAUDE.md` are copied whole, so the `catalyst-mobile` skill would ship with its
+ * registry row, and `CLAUDE.md` with its index entry, its stack row and its pointer to
+ * `mobile/CLAUDE.md`. A scaffolded app has no `mobile/` workspace.
+ */
+export async function removeMobileHarness(publishDir = PUBLISH) {
+  await fse.remove(`${publishDir}/.claude/skills/catalyst-mobile`);
+
+  const registryPath = `${publishDir}/.claude/skills/REGISTRY.md`;
+  const registry = await fse.readFile(registryPath, 'utf8');
+  await fse.writeFile(registryPath, registry.replace(/^\| `catalyst-mobile`.*\n/m, ''), 'utf8');
+
+  const claudeMdPath = `${publishDir}/CLAUDE.md`;
+  const claudeMd = await fse.readFile(claudeMdPath, 'utf8');
+  const withoutMobile = claudeMd
+    .replace(/\|skills\/catalyst-mobile:\{[^}]*\}/, '')
+    .replace(/; working in `mobile\/` → read `mobile\/CLAUDE\.md`/, '')
+    .replace(/^\| Mobile .*\n/m, '');
+  await fse.writeFile(claudeMdPath, withoutMobile, 'utf8');
+
+  console.log('✓ Removed the catalyst-mobile skill');
 }
 
 // `.husky/**` is copied verbatim by `copyMonorepo()` and stays that way: every block in the emitted
@@ -284,6 +317,7 @@ if (invokedDirectly) {
   stripAssistantContractIgnore();
   await editPackageJson();
   await editPnpmWorkspace();
+  await removeMobileHarness();
   await copyToCLI(PUBLISH, CLI_DEST);
   cleanPublish(PUBLISH);
 

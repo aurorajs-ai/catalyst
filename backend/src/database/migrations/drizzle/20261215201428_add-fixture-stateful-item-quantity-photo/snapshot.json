@@ -1,0 +1,82 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8772321c-3d09-4c2b-a671-fa706681fe22",
+  "prevIds": [
+    "2dd19e0d-c0b7-430a-bb3c-aa3765fc12df",
+    "743174b0-8ec1-468e-9006-90cac3678b9e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "fixture_stateful_item",
+        "quantity"
+      ],
+      "writes": [
+        "s|col|public.fixture_stateful_item.quantity",
+        "n|col|public.fixture_stateful_item.quantity",
+        "e|col|public.fixture_stateful_item.quantity"
+      ],
+      "reads": [
+        "n|tbl|public.fixture_stateful_item",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "fixture_stateful_item",
+        "photo"
+      ],
+      "writes": [
+        "s|col|public.fixture_stateful_item.photo",
+        "n|col|public.fixture_stateful_item.photo",
+        "e|col|public.fixture_stateful_item.photo"
+      ],
+      "reads": [
+        "n|tbl|public.fixture_stateful_item",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "fixture_stateful_item",
+        "name": "quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "fixture_stateful_item",
+        "name": "photo",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

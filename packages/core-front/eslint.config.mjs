@@ -73,8 +73,57 @@ export default defineConfig(
               message:
                 'The framework package cannot import solution code. Invert the dependency: declare a port here and let the solution supply the adapter.',
             },
+            {
+              group: [
+                '@spartan-ng/**',
+                '@ionic/**',
+                'ionicons',
+                'ionicons/**',
+                '@capacitor/**',
+              ],
+              message:
+                "The framework package serves the web and the mobile application, so it cannot depend on either one's UI library or native shell. Keep the UI in the application and pass data or a port in.",
+            },
+            {
+              // `environments/environment` is how the web application imports it (a `baseUrl`
+              // path, not a relative one); the others cover the relative spellings.
+              group: [
+                'environments/**',
+                '**/environments/**',
+                '**/environment',
+                '**/environment.*',
+              ],
+              message:
+                'The framework package cannot read an application environment. Receive the value as a parameter or a provider instead.',
+            },
           ],
         },
+      ],
+      // The package must run where `localStorage` does not exist or must not be used (native
+      // storage, server rendering). Storage belongs to the application, behind a port.
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'localStorage',
+          message:
+            'The framework package cannot use browser storage. Receive a storage port instead.',
+        },
+        {
+          name: 'sessionStorage',
+          message:
+            'The framework package cannot use browser storage. Receive a storage port instead.',
+        },
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis'].flatMap((object) =>
+          ['localStorage', 'sessionStorage'].map((property) => ({
+            object,
+            property,
+            message:
+              'The framework package cannot use browser storage. Receive a storage port instead.',
+          })),
+        ),
       ],
     },
   },

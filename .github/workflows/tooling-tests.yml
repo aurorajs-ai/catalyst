@@ -39,6 +39,12 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/tooling-tests.yml'
+      # test:theme regenerates the mobile palettes from the web ones and fails on any difference
+      # (HR-ARTIFACTS-001), and checks that no mobile file holds a fixed shape value. It must run
+      # when the file it reads or the files it guards change.
+      - 'frontend/src/styles.css'
+      - 'mobile/src/**'
+      - 'mobile/public/fonts/**'
       # Guarded by test:contracts — see the note above.
       - 'backend/src/@app/o-auth/flows/domain/errors/**'
       - 'frontend/public/i18n/navigation/**'
@@ -101,7 +107,7 @@ jobs:
       - name: ESM specifier codemod
         run: pnpm test:esm-specifiers
 
-      - name: Theme adapter
+      - name: Theme tooling (web adapter, mobile palettes and styles)
         run: pnpm test:theme
 
       - name: Release helpers

@@ -4314,6 +4314,17 @@ export type FixtureRelationHostViewMultipleSelectItem = {
   relationHostViewId: Scalars['ID']['output'];
 };
 
+/**
+ * Payload of the resolve operation: the item, a positive whole quantity and one photo (JPEG, PNG or
+ * WebP, at most 10 MB, checked from its bytes). The state is never sent: the server moves the item to
+ * READY from the state stored on the item.
+ */
+export type FixtureResolveStatefulItemInput = {
+  id: Scalars['ID']['input'];
+  photo: Scalars['Upload']['input'];
+  quantity: Scalars['GraphQLInt']['input'];
+};
+
 export type FixtureSmallCatalogItem = {
   __typename?: 'FixtureSmallCatalogItem';
   /** Stable identifier of the row. */
@@ -4344,6 +4355,10 @@ export type FixtureStatefulItem = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the fixture item. UUID v4 format, generated automatically on creation. Recorded as the `itemId` of its state machine history rows. */
   id: Scalars['ID']['output'];
+  /** Descriptor of the photo attached when an operator resolves the item through the `resolve` operation, exactly as returned by the storage-account file-manager port (StorageAccountFileManagerFile). Always stored private. NULL until `resolve` runs. readOnly: no generic create or update can write it. url is persisted UNSIGNED and every read of the item replaces it with a short-lived signed URL, so no read returns the raw private reference. */
+  photo?: Maybe<Scalars['JSON']['output']>;
+  /** Positive whole quantity entered when an operator resolves the item through the `resolve` operation. NULL until then. readOnly: no generic create or update can write it; only `resolve` writes it, in the same transaction that moves the item to READY. Carries no business meaning beyond proving that a mobile process can submit structured data. */
+  quantity?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable reference in the e2e suite. */
   rowId: Scalars['GraphQLInt']['output'];
   state?: Maybe<AutomationStateMachineState>;
@@ -5624,6 +5639,7 @@ export type Mutation = {
   fixtureDeleteSmallCatalogItemById?: Maybe<FixtureSmallCatalogItem>;
   fixtureDeleteSmallCatalogItems: Array<Maybe<FixtureSmallCatalogItem>>;
   fixtureDeleteStatefulItemById?: Maybe<FixtureStatefulItem>;
+  fixtureResolveStatefulItem?: Maybe<FixtureStatefulItem>;
   fixtureTransitionStatefulItem?: Maybe<FixtureStatefulItem>;
   fixtureUpdateCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
   fixtureUpdateCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
@@ -6568,6 +6584,10 @@ export type MutationFixtureDeleteSmallCatalogItemsArgs = {
 export type MutationFixtureDeleteStatefulItemByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureResolveStatefulItemArgs = {
+  payload: FixtureResolveStatefulItemInput;
 };
 
 export type MutationFixtureTransitionStatefulItemArgs = {

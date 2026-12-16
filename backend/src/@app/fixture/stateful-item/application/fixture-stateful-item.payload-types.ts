@@ -16,12 +16,18 @@ import {
  */
 export type FixtureCreateStatefulItemPayload = FixtureCreateStatefulItemInput & {
   stateId?: string;
+  quantity?: number;
+  photo?: any;
 };
 
 export type FixtureUpdateStatefulItemByIdPayload = FixtureUpdateStatefulItemByIdInput & {
   stateId?: string;
+  quantity?: number;
+  photo?: any;
 };
 
 export type FixtureUpdateStatefulItemsPayload = FixtureUpdateStatefulItemsInput & {
   stateId?: string;
+  quantity?: number;
+  photo?: any;
 };
