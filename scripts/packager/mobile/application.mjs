@@ -249,7 +249,7 @@ function writeIdentityTokens(publishDir) {
 // ── Post-clean assertions ───────────────────────────────────
 
 /** What the example process leaves behind if a copy or an edit missed it. */
-const EXAMPLE_PROCESS_REFERENCE = /item-?resolution|statefulItem|stateMachine|item you resolve/i;
+const EXAMPLE_PROCESS_REFERENCE = /item-?resolution|statefulItem|stateMachine|item you resolve|\bautomation\b|['"`]fixture\b/i;
 
 /** Every file of the tree that is text, which is all of them except fonts, images and the Gradle jar. */
 function* textFiles(publishDir) {

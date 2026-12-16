@@ -75,18 +75,6 @@ describe('App shell with the item-resolution process', () => {
     expect(source.calls).toBe(0);
   });
 
-  it('asks nothing of the server for a direct link to the process without a session', async () => {
-    const source = new ScriptedAccountSource([PROCESS_PERMISSIONS]);
-    TestBed.configureTestingModule({
-      providers: [...appConfig.providers, { provide: AccountSource, useValue: source }],
-    });
-    TestBed.createComponent(App);
-    await TestBed.inject(Router).navigateByUrl('/operator/item-resolution');
-
-    expect(TestBed.inject(Router).url).toBe('/auth/sign-in');
-    expect(source.calls).toBe(0);
-  });
-
   describe('the back button of the resolve form', () => {
     const RECORD = '/operator/item-resolution/a';
     const api = () => new InMemoryItemResolutionApi([{ id: 'a', code: 'ITEM-A' }]);

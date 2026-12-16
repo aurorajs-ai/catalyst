@@ -74,7 +74,7 @@ describe('the mobile application template', () => {
       const buffer = fs.readFileSync(path.join(published, file));
       if (buffer.includes(0)) continue; // binary
       const text = buffer.toString('utf8');
-      if (/item-?resolution|statefulItem|stateMachine|item you resolve/i.test(text)) offenders.push(file);
+      if (/item-?resolution|statefulItem|stateMachine|item you resolve|\bautomation\b|['"`]fixture\b/i.test(text)) offenders.push(file);
     }
 
     assert.deepEqual(offenders, []);
