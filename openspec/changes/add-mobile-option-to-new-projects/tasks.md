@@ -32,8 +32,8 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 ## 4. Documentation shipped with the project
 
-- [ ] 4.1 Update `mobile/CLAUDE.md` and `mobile/README.md`: which files reach a project, where to register a process, `cap sync` before the first native build, sign-in with the seeded application; verify that every command named exists in a generated project
-- [ ] 4.2 Make the `catalyst-mobile` skill usable without the example process and regenerate the skill registry; verify no shipped text points to a file the project lacks
+- [x] 4.1 Update `mobile/CLAUDE.md` and `mobile/README.md`: which files reach a project, where to register a process, `cap sync` before the first native build, sign-in with the seeded application; verify that every command named exists in a generated project
+- [x] 4.2 Make the `catalyst-mobile` skill usable without the example process and regenerate the skill registry; verify no shipped text points to a file the project lacks
 
 ## 5. Continuous integration
 

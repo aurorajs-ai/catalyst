@@ -24,22 +24,24 @@ metadata:
 - Adding a process, page, port, permission, GraphQL operation, translation, palette or style.
 - Running the application in a browser, on an Android emulator or on an iOS simulator.
 
-Read `mobile/CLAUDE.md` first (commands, hard rules) and `mobile/README.md` for environment
-configuration (OAuth application, CORS origins, association files), which this skill does not
-repeat.
+Read `mobile/CLAUDE.md` first (commands, hard rules, what differs between the aurora-catalyst
+repository and a generated project) and `mobile/README.md` for environment configuration (OAuth
+application, CORS origins, association files), which this skill does not repeat. Everything below
+holds in both places unless it names one.
 
 ## Project map
 
 | Path                                     | What lives there                                                                                                                                                        |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/processes/<profile>/<process>/` | One process: `<process>.process.ts` (descriptor), `<process>.routes.ts`, `data-access/`, `features/<page>/`                                                             |
-| `src/app/app.config.ts`                  | The only place where ports are bound to adapters and processes are listed (`provideProcesses`)                                                                          |
+| `src/app/processes/project-processes.ts` | The one file that names the processes: `projectProcesses` (descriptors), `projectRoutes`, `projectProviders` (API port bindings). Empty in a new project                |
+| `src/app/app.config.ts`                  | Binds the framework ports to adapters and reads `project-processes.ts` (`provideProcesses`); never names a process                                                       |
 | `src/app/app.routes.ts`                  | Route tree; every process hangs under the `''` parent that holds `authenticatedGuard`                                                                                   |
 | `src/@aurora/modules/<module>/`          | Framework: `account`, `authentication`, `graphql`, `lang`, `photo`, `processes`, `theme`, `unsaved-changes`. Each has an `index.ts` and a path alias in `tsconfig.json` |
 | `src/environments/`                      | `environment.ts` (default), `environment.local.ts` (replaces it in the `local` configuration), `environment.type.ts` (`defineEnvironment`)                              |
 | `src/i18n/{en,es}.json`                  | Translation catalogs, bundled in the application                                                                                                                        |
 | `src/themes/`                            | `palettes.generated.*` (generated), `styles.ts` + `styles/<id>.css`, `components.css`, `fonts.css`                                                                      |
-| `src/app/aurora.types.ts`                | Generated GraphQL types                                                                                                                                                 |
+| `src/app/aurora.types.ts`                | Generated GraphQL types (committed in the aurora-catalyst repository; a project generates them before `start`, `build` and `test`)                                     |
 | `android/`, `ios/`                       | Native projects, committed                                                                                                                                              |
 
 ## Hard rules
@@ -67,26 +69,95 @@ repeat.
 
 ### Add a process
 
-1. Create `src/app/processes/<profile>/<process>/` with the layout of the reference process
-   `operator/item-resolution`.
-2. Descriptor in `<process>.process.ts`: `id`, absolute `route`, `titleKey`, `icon` (an export of
+A process is a folder `src/app/processes/<profile>/<process>/` with `<process>.process.ts`,
+`<process>.routes.ts`, `data-access/` and `features/<page>/`. Everything the application knows about
+it is registered in `src/app/processes/project-processes.ts`.
+
+1. Descriptor in `<process>.process.ts`: `id`, absolute `route`, `titleKey`, `icon` (an export of
    `ionicons/icons`), `permissions` (all required).
-3. `<process>.routes.ts` with lazy standalone pages (`loadComponent`).
-4. `app.routes.ts`: a child of the `''` parent with `canActivate: [processGuard(descriptor)]` and
-   `loadChildren`.
-5. `app.config.ts`: add the descriptor to `provideProcesses([...])` and bind its API port.
-6. Add `<bc>.<process>.Title` (the `titleKey`) to both catalogs.
+
+   ```ts
+   export const MY_PATH = '<profile>/<process>';
+   export const myProcess: ProcessDescriptor = {
+     id: MY_PATH,
+     route: `/${MY_PATH}`,
+     titleKey: '<bc>.<process>.Title',
+     icon: constructOutline,
+     permissions: ['<bc>.<aggregate>.get'],
+   };
+   ```
+
+2. `<process>.routes.ts`: `Routes` with lazy standalone pages (`loadComponent`, `path: ''` for the
+   entry page, `:id` for a record).
+3. `project-processes.ts`: add the descriptor to `projectProcesses`, a route to `projectRoutes`, and
+   the binding of its API port to `projectProviders`:
+
+   ```ts
+   { path: MY_PATH, canActivate: [processGuard(myProcess)],
+     loadChildren: () => import('./<profile>/<process>/<process>.routes').then((m) => m.myRoutes) }
+   { provide: MyApi, useClass: ApolloMyApi }
+   ```
+
+   `processGuard` comes from `@aurora/modules/processes`. In a project the file belongs to the
+   project: `catalyst upgrade` merges it with the template and keeps what it registered.
+4. Add `<bc>.<process>.Title` (the `titleKey`) to both catalogs.
 
 The list feeds the menu and the guard. After sign-in: exactly one available process opens directly
 (`landingGuard`), several show the menu (`Launcher`), none shows an explanation with sign-out, and
 permissions that could not be loaded show a retry.
 
+The aurora-catalyst repository holds a complete example (list, detail and a form with a photo) in
+`mobile/src/app/processes/operator/item-resolution/`. A generated project does not have it: this
+skill is enough to write a process without it.
+
 ### Add a page
 
 - Standalone component with `host: { '(ionViewWillEnter)': 'show()' }`; `show()` re-reads.
-- The record of the route: `useRouteId()` (the `:id` as a signal) and a record hook such as
-  `useItemRecord(id)`, which holds the view per id and drops an answer that arrives after the route
-  moved on. Copy that pair from `item-resolution/features/`; they are process code, not framework.
+- The record of the route: the `:id` as a signal, and a hook that holds the view per id and drops an
+  answer that arrives after the route moved on. Both are process code, not framework; write them in
+  `features/`:
+
+  ```ts
+  export function useRouteId(): Signal<string | null> {
+    const route = inject(ActivatedRoute);
+    return toSignal(route.paramMap.pipe(map((params) => params.get('id'))), {
+      initialValue: route.snapshot.paramMap.get('id'),
+    });
+  }
+
+  export type RecordView<T> =
+    | { status: 'loading' }
+    | { status: 'ready'; record: T }
+    | { status: 'missing' }
+    | { status: 'error' };
+
+  export function useRecord<T>(id: Signal<string | null>, find: (id: string) => Promise<T | null>) {
+    const held = signal<{ id: string; view: RecordView<T> } | null>(null);
+    let latest = 0;
+    // What was read for one id is never shown for another
+    const view = computed<RecordView<T>>(() => {
+      const current = held();
+      return current !== null && current.id === id() ? current.view : { status: 'loading' };
+    });
+    async function reload(): Promise<void> {
+      const requested = id();
+      if (requested === null) return;
+      const request = ++latest;
+      let next: RecordView<T>;
+      try {
+        const record = await find(requested);
+        next = record ? { status: 'ready', record } : { status: 'missing' };
+      } catch {
+        next = { status: 'error' };
+      }
+      if (request !== latest || requested !== id()) return; // the route moved on
+      held.set({ id: requested, view: next });
+    }
+    return { view, reload };
+  }
+  ```
+
+  The page calls `reload()` from `show()` and renders `view()`.
 - A list that grows by scrolling pages by the last `rowId` seen (`where.rowId.gt`), never by offset: a
   record resolved by someone else between two pages would shift an offset and skip the next one. It
   keeps loading until the content overflows, because `ionInfinite` fires on scroll and a tall screen
@@ -120,15 +191,15 @@ permissions that could not be loaded show a retry.
    with it.
 
 A process API is a port too: `data-access/<x>.api.ts` (abstract), `apollo-<x>.api.ts`, and
-`testing/in-memory-<x>.api.ts`, bound in `app.config.ts`.
+`testing/in-memory-<x>.api.ts`, bound in `projectProviders` of `project-processes.ts`.
 
 ### Add a permission
 
-Add the string to `permissions` in the descriptor (the server's permission name, for example
-`fixture.statefulItem.update`); every one is required. It is not enough on its own: a role of the
-account must hold it on the server, and a transition driven by a state machine also needs a role
-assigned to it there. Add the permissions of every operation the process calls, including lookups
-(the reference process needs `automation.stateMachineState.get` to find the `ERROR` state).
+Add the string to `permissions` in the descriptor (the server's permission name,
+`<bc>.<aggregate>.<operation>`); every one is required. It is not enough on its own: a role of the
+account must hold it on the server, and an operation the server guards with something besides the
+permission (a role assigned to a transition, for example) needs that configured there too. Add the
+permissions of every operation the process calls, including the lookups that read another aggregate.
 
 ### Add a GraphQL operation with generated types
 
@@ -151,7 +222,7 @@ assigned to it there. Add the permissions of every operation the process calls, 
 ### Add a translation
 
 - Add the key to `src/i18n/en.json` and `src/i18n/es.json`, nested by area
-  (`fixture.itemResolution.Title`). A test fails if the key sets differ or a value is empty.
+  (`<bc>.<process>.Title`). A test fails if the key sets differ or a value is empty.
 - Templates use `| transloco`; code uses `TranslocoService.translate`.
 - Catalogs are bundled modules: no network. A new language needs its file, an entry in `CATALOGS` of
   `bundled-transloco-loader.ts` and the id in `environment.lang.langs`. The initial language is the
@@ -187,6 +258,9 @@ look at a screen. `pnpm mobile:dev` needs no backend to render the sign-in page.
 | Android                       | see below                                                                                                                                                  |
 | iOS                           | `pnpm --filter aurora-mobile cap run ios --target <simulator id> --url http://localhost:<mobile port>` (`xcrun simctl list devices` lists the ids)         |
 | Bundled build, no live reload | `pnpm --filter aurora-mobile exec ng build --configuration local --define AURORA_BACKEND_PORT=<backend port>`, then `pnpm --filter aurora-mobile cap sync` |
+
+A new project needs four steps before the first native build (`pnpm install`, `catalyst add identity`,
+`pnpm mobile:build`, `cap sync`): `mobile/README.md`, "First native build of a new project".
 
 Android, with JDK 21 and the Android SDK:
 
@@ -226,16 +300,17 @@ Vitest through `ng test` with jsdom; ports are replaced by in-memory adapters.
 | Web bundle         | `pnpm mobile:build` (a bundle-size warning over 1 MB is a warning, not a failure) |
 | Theme              | `pnpm test:theme`                                                                 |
 
-The CSS parse messages printed by jsdom are noise. CI (`.github/workflows/mobile-tests.yml`) runs
-`pnpm mobile:test` and `pnpm mobile:build`; it builds no native package. Device behaviour (return
-from the browser, camera, back gesture) is checked on an emulator and recorded in the pull request.
+The CSS parse messages printed by jsdom are noise. In the aurora-catalyst repository CI
+(`.github/workflows/mobile-tests.yml`) runs `pnpm mobile:test` and `pnpm mobile:build`; a project
+ships no mobile workflow. No CI builds a native package: device behaviour (return from the browser,
+camera, back gesture) is checked on an emulator and recorded in the pull request.
 
 Conventions of the existing specs:
 
 - A page spec provides `provideRouter([])`, `provideIonicAngular({ mode: 'md' })`,
   `...provideLang()` and the in-memory API, awaits `ApplicationInitStatus`, and fires
   `host.dispatchEvent(new CustomEvent('ionViewWillEnter'))`: a spec has no Ionic outlet to fire it.
-- Test the Apollo adapter apart from the pages (`apollo-item-resolution.api.spec.ts`).
+- Test the Apollo adapter apart from the pages, in a spec beside the adapter.
 - Write the failing test first; a test must fail if the logic it covers breaks.
 
 ## Device gotchas

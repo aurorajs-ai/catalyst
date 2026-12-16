@@ -7,6 +7,9 @@ and talks to the backend over GraphQL and the `/api/o-auth` REST endpoints.
 Local development needs **no domain and no Apple developer team**: the sign-in returns to
 `http://localhost`.
 
+This folder lives in the aurora-catalyst repository and in every project created with
+`catalyst new --mobile`. Where a fact differs between the two, the text says which one it names.
+
 ## How the sign-in returns to the application
 
 | Environment                     | Return address (`environment.oAuth.returnAddress`)                   | How the operating system hands it to the application                                                                                                   |
@@ -27,13 +30,13 @@ Each environment (local, dev, QA, production) needs the four things below.
 
 ### 1. An OAuth application and client in the backend
 
-| Entity      | Field                      | Value                                                                                                         |
-| ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Application | code                       | `aurora-mobile` (it is the `client_id`; change it together with `environment.oAuth.applicationCode`)          |
-| Application | token endpoint auth method | `NONE` (a public client: the installable package ships no secret)                                             |
-| Client      | grant type                 | `AUTHORIZATION_CODE`                                                                                          |
-| Client      | redirect                   | the return address of the table above; for a deployed environment `https://<web domain>/mobile/auth/callback` |
-| Client      | active                     | yes, and linked to the application                                                                            |
+| Entity      | Field                      | Value                                                                                                                                   |
+| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Application | code                       | the `client_id`, equal to `environment.oAuth.applicationCode`: `aurora-mobile` in the aurora-catalyst repository, `aurora` in a project |
+| Application | token endpoint auth method | `NONE` (a public client: the installable package ships no secret)                                                                       |
+| Client      | grant type                 | `AUTHORIZATION_CODE`                                                                                                                    |
+| Client      | redirect                   | the return address of the table above; for a deployed environment `https://<web domain>/mobile/auth/callback`                           |
+| Client      | active                     | yes, and linked to the application                                                                                                      |
 
 `OAuthClient.redirect` holds one value, so register one mobile application per environment. The
 post-logout address is `<redirect directory>/signed-out` and must be on the same origin as the
@@ -48,12 +51,19 @@ The session and the first-run mark live in Android shared preferences, which are
 backup and device transfer (`data_extraction_rules.xml`, `backup_rules.xml`): encrypted values are
 useless without the Keystore key of the device that wrote them.
 
-On an empty database the bootstrap seeder can create the application and the client. Start the
-backend with `BOOTSTRAP_OAUTH_APP_CODE=aurora-mobile` and
-`OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:<web port>`; the seeded redirect is
-`<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback`, which matches the loopback return address because the
-port is ignored. On a database that already holds applications nothing is seeded: create both
-records in the administration panel.
+On an empty database the bootstrap seeder creates the application and the client. The seeded
+redirect is `<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback`, which matches the loopback return address
+because the port is ignored. On a database that already holds applications nothing is seeded: create
+both records in the administration panel.
+
+- **Project**: the `identity` package seeds the application `aurora`, the one the web application
+  uses, and `environment.oAuth.applicationCode` is already `aurora`. Local sign-in needs no record
+  and no variable (`OAUTH_SIGN_IN_FRONTEND_URL` defaults to `http://localhost:4200`; set it when the
+  web application serves another port). A deployed environment needs its own application and client,
+  because a client holds one redirect: create them as the table says and set `applicationCode` in
+  that environment file.
+- **aurora-catalyst repository**: start the backend with `BOOTSTRAP_OAUTH_APP_CODE=aurora-mobile`
+  and `OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:<web port>`.
 
 The sign-in page itself is the web application (`OAUTH_SIGN_IN_FRONTEND_URL`), so the web
 application must be reachable from the device browser.
@@ -121,7 +131,7 @@ In the application:
 ## Run it
 
 Prerequisites: Node 24, pnpm, JDK 21 (`JAVA_HOME`), the Android SDK (`ANDROID_HOME`) with an
-emulator, Xcode with an iOS 17.4 or later simulator. From the repository root:
+emulator, Xcode with an iOS 17.4 or later simulator. From the repository or project root:
 
 ```sh
 pnpm dev          # backend and web application; the sign-in page is the web application
@@ -129,6 +139,21 @@ pnpm mobile:dev   # serves this application and prints its port and the backend 
 ```
 
 Both commands print their ports. In a worktree they differ from the main checkout.
+
+### First native build of a new project
+
+The template carries the dependency paths of its native projects for the versions it was built with
+(`android/capacitor.settings.gradle`, `ios/App/CapApp-SPM/Package.swift`) and omits the iOS symlink
+`ios/App/CapApp-SPM/symlinks/capacitor-ios`. `cap sync` rewrites the paths for the versions the
+project installed and recreates the symlink, so run it before the first build, after a web build (it
+copies `dist/mobile/browser`):
+
+```sh
+pnpm install
+catalyst add identity                       # the GraphQL types need its schema
+pnpm mobile:build
+pnpm --filter aurora-mobile cap sync
+```
 
 ### Desktop browser
 
@@ -198,8 +223,9 @@ Ionic runs in `md` mode on both platforms, so a button has one shape everywhere,
 
 1. Add a `.theme-<id>` pair to `frontend/src/styles.css`: `:root .theme-<id>` for light and
    `:root.dark .theme-<id>` for dark, in `oklch(L C H)`, with `--font-sans`. (`pnpm theme:adapt`
-   does this from a TweakCN export.) The web application needs the palette registered in its
-   environment files too; see its own documentation.
+   does this from a TweakCN export in the aurora-catalyst repository; a project has no such script.)
+   The web application needs the palette registered in its environment files too; see its own
+   documentation.
 2. Run `pnpm theme:mobile`. It rewrites `src/themes/palettes.generated.css` and
    `palettes.generated.ts`: the Ionic variables of the palette (`primary`, `secondary`, `tertiary`,
    `success`, `warning`, `danger`, `light`, `medium`, `dark`, each with `-rgb`, `-contrast`,
@@ -215,8 +241,8 @@ Ionic runs in `md` mode on both platforms, so a button has one shape everywhere,
    `public/fonts/` with its licence, and an `@font-face` in `src/themes/fonts.css` that points at
    `/fonts/...`. A font is never requested from the network (a test fails on a `https` font source).
 
-Never edit `palettes.generated.*`: the next `pnpm theme:mobile` overwrites it, and CI fails when the
-committed files differ from the output.
+Never edit `palettes.generated.*`: the next `pnpm theme:mobile` overwrites it, and `pnpm test:theme`
+fails when the committed files differ from the output.
 
 ### Add a style
 
