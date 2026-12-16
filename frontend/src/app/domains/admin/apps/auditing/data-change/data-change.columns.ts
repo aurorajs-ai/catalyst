@@ -6,6 +6,9 @@ import { EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AuditingDataChange } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region AI customizations
+import { DateCell } from '@aurora';
+// #endregion
 
 export const getDataChangeStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -146,5 +149,30 @@ export const getDataChangeStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    // #region AI customizations
+    // The generator leaves out timestamp and id-typed columns; the history of an entity is read
+    // by date and by record id, so both are declared here.
+    {
+      accessorKey: 'auditableId',
+      id: 'auditableId',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('auditing.data-change.AuditableId') ?? 'AuditableId',
+      sortable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'createdAt',
+      id: 'createdAt',
+      size: 165,
+      label: () => translator?.translate('auditing.data-change.CreatedAt') ?? 'CreatedAt',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'dateTime' },
+      exportable: true,
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+    },
+    // #endregion
   ];
 };
