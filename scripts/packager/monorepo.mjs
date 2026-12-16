@@ -312,8 +312,8 @@ export async function removeMobileHarness(publishDir = PUBLISH) {
 
 /**
  * What exists only in a project with the mobile application: its skill, the dev server script, and
- * the palette generator with the drift test that keeps the mobile palettes in step with the web
- * ones. The other tests of `scripts/theme/` check the repository's own tooling and stay here.
+ * the palette generator with the theme tests that `mobile/README.md` promises (drift, contrast,
+ * styles). The other tests of `scripts/theme/` check the repository's own tooling and stay here.
  */
 export const MOBILE_ONLY_FILES = [
   '.claude/skills/catalyst-mobile/**',
@@ -321,6 +321,8 @@ export const MOBILE_ONLY_FILES = [
   'scripts/theme/color.ts',
   'scripts/theme/mobile-palettes.ts',
   'scripts/theme/mobile-palettes.drift.test.ts',
+  'scripts/theme/mobile-contrast.test.ts',
+  'scripts/theme/mobile-styles.test.ts',
 ];
 
 /** Root files that exist in both versions and differ only by the mobile removal `removeMobileHarness` makes. */

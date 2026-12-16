@@ -32,7 +32,7 @@ packages/cli/src/templates/mobile/
   monorepo/      -> <project>/        (replaces or adds root files)
 ```
 
-`monorepo/` holds only the root files that differ or exist only with mobile: `package.json`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.claude/skills/REGISTRY.md`, `.claude/skills/catalyst-mobile/`, `scripts/mobile-dev.ts`, `scripts/theme/{mobile-palettes,color}.ts` and the palette drift test. The packager derives both versions of the four shared files with the same edit functions, with and without the mobile removal.
+`monorepo/` holds only the root files that differ or exist only with mobile: `package.json`, `pnpm-workspace.yaml`, `CLAUDE.md`, `.claude/skills/REGISTRY.md`, `.claude/skills/catalyst-mobile/`, `scripts/mobile-dev.ts`, `scripts/theme/{mobile-palettes,color}.ts` and the palette drift, contrast and style tests. The packager derives both versions of the four shared files with the same edit functions, with and without the mobile removal.
 
 Alternatives: the CLI edits the shared files during the render (rejected: it repeats the knowledge of the packager in a second place); an installable package (rejected: packages have only backend and frontend halves, and existing projects are out of scope).
 

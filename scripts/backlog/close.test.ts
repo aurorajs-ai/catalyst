@@ -1687,12 +1687,12 @@ describe('checkScope — packages/cli/src/templates/codegen/ is hand-written sou
   }
 });
 
-// T-93, the other direction of the same narrowing: the three directories the packager actually
+// T-93, the other direction of the same narrowing: the four directories the packager actually
 // writes must stay a hard violation exactly as before, even though `codegen/` next to them no
 // longer is.
 describe('checkScope — the real packager mirror stays refused after the codegen/ narrowing (T-93)', () => {
   for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
-    for (const dir of ['backend', 'frontend', 'monorepo']) {
+    for (const dir of ['backend', 'frontend', 'mobile', 'monorepo']) {
       it(`${lane}: a hand-written packages/cli/src/templates/${dir}/ edit is still a mirror violation`, () => {
         const file = `packages/cli/src/templates/${dir}/some-file.ts`;
         const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
