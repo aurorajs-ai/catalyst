@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-16T13:49:36Z'
+updated_date: '2026-12-16T15:39:12Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -46,7 +46,6 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-499 [In Progress] - Crear proyectos con o sin aplicación móvil desde el CLI
-  T-500 [In Progress] - provision usa un par de claves OAuth propio de cada entorno
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
