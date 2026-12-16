@@ -182,5 +182,6 @@
   "RelationHostDialogs": "Relation hosts (dialog)",
   "RulesEngineDecision": "Decision",
   "RulesEngineDecisions": "Decisions",
-  "DataChanges": "DataChanges"
+  "DataChanges": "Data changes",
+  "Auditing": "Auditing"
 }
