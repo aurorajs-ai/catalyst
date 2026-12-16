@@ -79,8 +79,8 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 ## 9. Frontend: read-only list and detail with before/after values
 
-- [ ] 9.1 Generate `catalyst generate front module --name=auditing/data-change`; verify the list and detail render with no new, edit or delete action and that `blueprint/auditing/actions.yaml` gained only open actions [AC#8]
-- [ ] 9.2 Write the failing spec of a presentational before/after component (`auditing-data-change-values`: one row per column of `oldValue ∪ newValue`, before and after, `[masked]` shown as is), then implement it with Spartan and wire it into the generated detail; verify `ng test --include` of the component passes [AC#8]
+- [x] 9.1 Generate `catalyst generate front module --name=auditing/data-change`; verify the list and detail render with no new, edit or delete action and that `blueprint/auditing/actions.yaml` gained only open actions [AC#8]
+- [x] 9.2 Write the failing spec of a presentational before/after component (`auditing-data-change-values`: one row per column of `oldValue ∪ newValue`, before and after, `[masked]` shown as is), then implement it with Spartan and wire it into the generated detail; verify `ng test --include` of the component passes [AC#8]
 - [ ] 9.3 Add the i18n keys (es, en) and the navigation entry with its icon; verify the screen in the worktree app (`pnpm dev`) for an `UPDATED` record of `iam/role` [AC#8]
 
 ## 10. End-to-end guarantees
