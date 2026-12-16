@@ -123,7 +123,7 @@ function isReturnAddress(opened: string, returnAddress: string): boolean {
  * `@capacitor/app` on Android keeps the last `appUrlOpen` until a listener is added. The callback of
  * a sign-in that died with the process (the system killed it while the Custom Tab was in front) is
  * then delivered to the next one, at any moment after `addListener` resolved: only the `state` of
- * the request tells them apart. The logout page carries none, and nothing is compared.
+ * the request tells them apart. A request without `state` has nothing to compare.
  */
 function answersRequest(opened: string, requestUrl: string): boolean {
   const expected = new URL(requestUrl).searchParams.get('state');
