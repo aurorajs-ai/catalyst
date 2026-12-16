@@ -75,6 +75,52 @@ describe('AuthenticationService.signOut', () => {
     expect(harness.session.tokens()).toBeNull();
   });
 
+  it('sends a state with the logout, so only the answer to this request can complete it', async () => {
+    const harness = await signedIn();
+    await harness.service.signOut();
+    await harness.service.signOut();
+
+    const [first, second] = harness.browser.opened.map(({ url }) =>
+      new URL(url).searchParams.get('state'),
+    );
+    expect(first).toBeTruthy();
+    expect(second).toBeTruthy();
+    expect(second).not.toBe(first);
+  });
+
+  describe('when the storage of the device fails', () => {
+    const revocations = (harness: Awaited<ReturnType<typeof signedIn>>) =>
+      harness.requests.filter(({ url }) => url.endsWith('/o-auth/revoke'));
+
+    it('signs out even if the pending logout cannot be marked', async () => {
+      const harness = await signedIn();
+      harness.storage.set = async () => {
+        throw new Error('keystore');
+      };
+
+      await expect(harness.service.signOut()).resolves.toBeUndefined();
+
+      expect(harness.session.tokens()).toBeNull();
+      expect(harness.storage.entries.has('session')).toBe(false);
+      expect(revocations(harness)).toHaveLength(2);
+      expect(harness.browser.opened).toHaveLength(1);
+      expect(harness.signInRedirects).toHaveLength(1);
+    });
+
+    it('revokes the tokens and leaves the screen even if nothing can be deleted', async () => {
+      const harness = await signedIn();
+      harness.storage.remove = async () => {
+        throw new Error('keystore');
+      };
+
+      await expect(harness.service.signOut()).resolves.toBeUndefined();
+
+      expect(harness.session.tokens()).toBeNull();
+      expect(revocations(harness)).toHaveLength(2);
+      expect(harness.signInRedirects).toHaveLength(1);
+    });
+  });
+
   describe('on a network that never answers', () => {
     afterEach(() => vi.useRealTimers());
 
