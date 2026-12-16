@@ -63,7 +63,7 @@ Every implementation task starts from its failing test. Runners: design.md D10.
 
 ## 9. Harness
 
-- [ ] 9.1 Review the source, permissions and telemetry of `mobile-mcp`; record the result in the Backlog task and, if accepted, add the pinned version to `.mcp.json` and verify a screenshot of the emulator
+- [x] 9.1 Review the source, permissions and telemetry of `mobile-mcp` and record the result in the Backlog task; the owner left it out of the scope (design.md D9)
 - [x] 9.2 Write the `catalyst-mobile` skill from the verified behaviour and regenerate the skill registry; verify every command in it runs
 - [x] 9.3 Add `mobile/CLAUDE.md` and update the project list of the root `CLAUDE.md`; verify the mirror drift check
 

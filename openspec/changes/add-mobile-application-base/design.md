@@ -126,9 +126,9 @@ The generic `transition` operation does not change. Reads return the photo with 
 
 ### D9. Harness
 
-- `mobile-mcp`: pinned version, added to `.mcp.json` only after a review of its source, permissions and telemetry. A failed review removes it from the scope.
+- `mobile-mcp`: reviewed at version 1.0.22 and left out by decision of the owner (2026-12-16). The review found no malicious code. Its only gain today is to tap and read the iOS screen without an XCUITest; `adb` and `simctl` cover the rest, simulated GPS included. It brings a native binary that could not be audited. Consider it again when mobile screens are built often and the iOS tests slow the work down.
 - `catalyst-mobile` skill: written last, from verified behaviour.
-- The packager removes `mobile` from the workspace file, the root scripts, `.mcp.json` and the skills of the scaffold.
+- The packager removes `mobile` from the workspace file, the root scripts and the skills of the scaffold.
 
 ### D10. Test strategy
 

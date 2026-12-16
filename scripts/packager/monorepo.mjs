@@ -272,23 +272,6 @@ export async function editPnpmWorkspace(publishDir = PUBLISH) {
 }
 
 /**
- * The `mobile-mcp` server drives an Android emulator for this repository's `mobile/` workspace,
- * which a scaffolded app does not have.
- */
-export async function editMcpConfig(publishDir = PUBLISH) {
-  const mcpPath = `${publishDir}/.mcp.json`;
-  const raw = await fse.readFile(mcpPath, 'utf8');
-  const config = JSON.parse(raw);
-
-  delete config.mcpServers['mobile-mcp'];
-
-  // Keep the source's trailing newline (or its absence): the mirror stays byte-equal to the root file.
-  const trailingNewline = raw.endsWith('\n') ? '\n' : '';
-  await fse.writeFile(mcpPath, `${JSON.stringify(config, null, 2)}${trailingNewline}`, 'utf8');
-  console.log('✓ Edited .mcp.json');
-}
-
-/**
  * `.claude/**` and `CLAUDE.md` are copied whole, so the `catalyst-mobile` skill would ship with its
  * registry row, and `CLAUDE.md` with its index entry, its stack row and its pointer to
  * `mobile/CLAUDE.md`. A scaffolded app has no `mobile/` workspace.
@@ -334,7 +317,6 @@ if (invokedDirectly) {
   stripAssistantContractIgnore();
   await editPackageJson();
   await editPnpmWorkspace();
-  await editMcpConfig();
   await removeMobileHarness();
   await copyToCLI(PUBLISH, CLI_DEST);
   cleanPublish(PUBLISH);
