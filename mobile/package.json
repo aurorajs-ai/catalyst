@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "ng": "ng",
+    "prestart": "pnpm graphql:types",
     "start": "ng serve",
+    "prestart:local": "pnpm graphql:types",
     "start:local": "ng serve --configuration local",
+    "prebuild": "pnpm graphql:types",
     "build": "ng build",
+    "pretest": "pnpm graphql:types",
     "test": "ng test --no-watch",
     "format": "prettier --write \"src/**/*.ts\" \"src/**/*.html\" \"src/**/*.css\"",
     "graphql:types": "graphql-codegen",

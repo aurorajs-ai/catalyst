@@ -4,10 +4,10 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 ## 1. Mobile application without a fixed process
 
-- [ ] 1.1 Move the shell tests that need the example process beside it, and leave in `app.spec.ts`, `launcher.spec.ts` and `lang.spec.ts` only tests that need no process nor its translations; verify the count of tests does not drop with `pnpm mobile:test`
-- [ ] 1.2 Create `processes/project-processes.ts` and make `app.config.ts` and `app.routes.ts` read it (D5); verify that neither file names a process and `pnpm mobile:test` and `pnpm mobile:build` pass
-- [ ] 1.3 Make the native camera and photo texts (Info.plist, both `InfoPlist.strings`) describe photos in general, not the example item; verify with a search for item wording
-- [ ] 1.4 Generate the GraphQL types before start, build and test in `mobile/package.json` (D6); verify that deleting `aurora.types.ts` and running `pnpm mobile:build` recreates it
+- [x] 1.1 Move the shell tests that need the example process beside it, and leave in `app.spec.ts`, `launcher.spec.ts` and `lang.spec.ts` only tests that need no process nor its translations; verify the count of tests does not drop with `pnpm mobile:test`
+- [x] 1.2 Create `processes/project-processes.ts` and make `app.config.ts` and `app.routes.ts` read it (D5); verify that neither file names a process and `pnpm mobile:test` and `pnpm mobile:build` pass
+- [x] 1.3 Make the native camera and photo texts (Info.plist, both `InfoPlist.strings`) describe photos in general, not the example item; verify with a search for item wording
+- [x] 1.4 Generate the GraphQL types before start, build and test in `mobile/package.json` (D6); verify that deleting `aurora.types.ts` and running `pnpm mobile:build` recreates it
 
 ## 2. Mobile template in the packager
 
