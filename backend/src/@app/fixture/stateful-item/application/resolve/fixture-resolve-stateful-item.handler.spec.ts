@@ -12,6 +12,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { Readable } from 'node:stream';
+import { FixtureDrizzleStatefulItemRepository } from '../../infrastructure/drizzle/fixture-drizzle-stateful-item.repository.js';
 import { FixtureFindStatefulItemByIdService } from '../find/fixture-find-stateful-item-by-id.service.js';
 import { FixtureUpdateStatefulItemByIdService } from '../update/fixture-update-stateful-item-by-id.service.js';
 import { FixtureResolveStatefulItemHandler } from './fixture-resolve-stateful-item.handler.js';
@@ -51,6 +52,7 @@ describe('FixtureResolveStatefulItemHandler', () => {
   };
 
   const findByIdService = { main: vi.fn() };
+  const repository = { findByIdForUpdate: vi.fn() };
   const updateByIdService = { main: vi.fn() };
   const transitioner = { enter: vi.fn(), transition: vi.fn() };
   const reader = { findStateByCode: vi.fn() };
@@ -71,13 +73,14 @@ describe('FixtureResolveStatefulItemHandler', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    findByIdService.main.mockResolvedValue({
+    repository.findByIdForUpdate.mockResolvedValue({
       id: ITEM_ID,
       code: 'A',
       stateId: ERROR_STATE_ID,
       quantity: null,
       photo: null,
     });
+    findByIdService.main.mockResolvedValue({ id: ITEM_ID, stateId: READY_STATE_ID });
     updateByIdService.main.mockResolvedValue(undefined);
     reader.findStateByCode.mockResolvedValue({ id: READY_STATE_ID, code: 'READY' });
     transitioner.transition.mockResolvedValue({ id: READY_STATE_ID, code: 'READY' });
@@ -90,6 +93,7 @@ describe('FixtureResolveStatefulItemHandler', () => {
         FixtureResolveStatefulItemHandler,
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: FixtureFindStatefulItemByIdService, useValue: findByIdService },
+        { provide: FixtureDrizzleStatefulItemRepository, useValue: repository },
         { provide: FixtureUpdateStatefulItemByIdService, useValue: updateByIdService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
@@ -153,24 +157,36 @@ describe('FixtureResolveStatefulItemHandler', () => {
       expect(fileManager.deleteFile).not.toHaveBeenCalled();
     });
 
-    it('reads the stored state inside the transaction and never trusts a state sent by the client', async () => {
+    it('reads the stored state with a row lock inside the transaction and never trusts a state sent by the client', async () => {
       await resolve({ stateId: 'client-state', fromStateId: 'client-state', toStateId: 'x' });
 
-      expect(findByIdService.main.mock.calls[0][2].repositoryOptions.transaction).toBe(tx);
+      expect(repository.findByIdForUpdate).toHaveBeenCalledWith(ITEM_ID, { transaction: tx });
+      expect(repository.findByIdForUpdate.mock.invocationCallOrder[0]).toBeGreaterThan(
+        db.transaction.mock.invocationCallOrder[0],
+      );
+      expect(repository.findByIdForUpdate.mock.invocationCallOrder[0]).toBeLessThan(
+        transitioner.transition.mock.invocationCallOrder[0],
+      );
       expect(transitioner.transition.mock.calls[0][3]).toBe(ERROR_STATE_ID);
       expect(transitioner.transition.mock.calls[0][4]).toBe(READY_STATE_ID);
       expect(updateByIdService.main.mock.calls[0][0].stateId).toBe(READY_STATE_ID);
     });
 
+    it('looks the target state up before the transaction: a read inside it takes a second pool connection', async () => {
+      await resolve();
+
+      expect(reader.findStateByCode.mock.invocationCallOrder[0]).toBeLessThan(
+        db.transaction.mock.invocationCallOrder[0],
+      );
+    });
+
     it('returns the item with a signed photo url, never the stored reference', async () => {
-      findByIdService.main
-        .mockResolvedValueOnce({ id: ITEM_ID, stateId: ERROR_STATE_ID })
-        .mockResolvedValueOnce({
-          id: ITEM_ID,
-          stateId: READY_STATE_ID,
-          quantity: 3,
-          photo: storedDescriptor,
-        });
+      findByIdService.main.mockResolvedValueOnce({
+        id: ITEM_ID,
+        stateId: READY_STATE_ID,
+        quantity: 3,
+        photo: storedDescriptor,
+      });
 
       const result = await resolve();
 
@@ -295,7 +311,7 @@ describe('FixtureResolveStatefulItemHandler', () => {
     });
 
     it('state changed meanwhile: the port is called with the STORED state and its rejection stops everything', async () => {
-      findByIdService.main.mockResolvedValue({ id: ITEM_ID, stateId: READY_STATE_ID });
+      repository.findByIdForUpdate.mockResolvedValue({ id: ITEM_ID, stateId: READY_STATE_ID });
       const notFound = new BadRequestException('stateMachineManualTransitionNotFound');
       transitioner.transition.mockRejectedValue(notFound);
 
@@ -307,7 +323,7 @@ describe('FixtureResolveStatefulItemHandler', () => {
     });
 
     it('the item does not exist: deletes the stored photo and answers not found', async () => {
-      findByIdService.main.mockResolvedValue(null);
+      repository.findByIdForUpdate.mockResolvedValue(undefined);
 
       await expect(resolve()).rejects.toThrow(NotFoundException);
 
@@ -356,9 +372,7 @@ describe('FixtureResolveStatefulItemHandler', () => {
     });
 
     it('does not delete the photo after a successful commit, even if reading the result fails', async () => {
-      findByIdService.main
-        .mockResolvedValueOnce({ id: ITEM_ID, stateId: ERROR_STATE_ID })
-        .mockRejectedValueOnce(new Error('read failed'));
+      findByIdService.main.mockRejectedValueOnce(new Error('read failed'));
 
       await expect(resolve()).rejects.toThrow('read failed');
 
