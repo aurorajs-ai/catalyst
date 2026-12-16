@@ -105,7 +105,7 @@ permissions that could not be loaded show a retry.
 2. `adapters/`: one per platform. Wrap the plugin behind a small interface of the calls used (see
    `BrowserPluginPort`), so the spec never loads the plugin.
 3. A `testing/` adapter, in memory or scripted (`InMemorySessionStorage`,
-   `ScriptedPermissionSource`).
+   `ScriptedAccountSource`).
 4. `provide<Name>()`: choose the adapter with `Capacitor.isNativePlatform()` or
    `Capacitor.getPlatform()` (`'android'`, `'ios'`, else the browser adapter), as `providePhoto` and
    `provideAuthentication` do. Add it to `app.config.ts`.
@@ -150,7 +150,10 @@ assigned to it there. Add the permissions of every operation the process calls, 
 - Templates use `| transloco`; code uses `TranslocoService.translate`.
 - Catalogs are bundled modules: no network. A new language needs its file, an entry in `CATALOGS` of
   `bundled-transloco-loader.ts` and the id in `environment.lang.langs`. The initial language is the
-  device language when served, else `environment.lang.fallback`.
+  device language when served, else `environment.lang.fallback`. Once the account loads, its language
+  (`user.langId` matched to `coreGetLangs.iso6392`) replaces it when `environment.lang.langs` serves
+  it, through `AppLanguage`; no language, an unserved one or a failed lookup keep the current one,
+  and signing out returns to the device language.
 
 ### Change a palette or a style
 

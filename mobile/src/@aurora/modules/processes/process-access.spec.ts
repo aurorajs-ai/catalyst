@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ApplicationInitStatus, ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { PermissionSource } from '../account';
-import { ScriptedPermissionSource } from '../account/testing/scripted-permission-source';
+import { AccountSource } from '../account';
+import { ScriptedAccountSource } from '../account/testing/scripted-account-source';
 import { FIRST_RUN_CLEANUP } from '../authentication/authentication.tokens';
 import { SessionStorage } from '../authentication/ports/session-storage';
 import { SessionStore } from '../authentication/session-store';
 import { InMemorySessionStorage } from '../authentication/testing/in-memory-session-storage';
+import { provideLang } from '../lang';
 import { landingGuard, processGuard } from './process-access.guards';
 import { ProcessDescriptor } from './process-descriptor';
 import { provideProcesses } from './provide-processes';
@@ -32,17 +33,18 @@ const INVENTORY = process('inventory', ['stock.get']);
 
 describe('process access', () => {
   async function open(
-    answers: ConstructorParameters<typeof ScriptedPermissionSource>[0],
+    answers: ConstructorParameters<typeof ScriptedAccountSource>[0],
     url: string,
   ) {
     const storage = new InMemorySessionStorage();
     storage.entries.set('session', JSON.stringify({ accessToken: 'a', refreshToken: 'r' }));
-    const source = new ScriptedPermissionSource(answers);
+    const source = new ScriptedAccountSource(answers);
     TestBed.configureTestingModule({
       providers: [
+        ...provideLang(),
         { provide: SessionStorage, useValue: storage },
         { provide: FIRST_RUN_CLEANUP, useValue: { run: async () => undefined } },
-        { provide: PermissionSource, useValue: source },
+        { provide: AccountSource, useValue: source },
         provideProcesses([RESOLUTION, INVENTORY]),
         provideRouter([
           { path: '', canActivate: [landingGuard], component: Stub, pathMatch: 'full' },
@@ -51,6 +53,7 @@ describe('process access', () => {
         ]),
       ],
     });
+    await TestBed.inject(ApplicationInitStatus).donePromise;
     await TestBed.inject(SessionStore).hydrate();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
