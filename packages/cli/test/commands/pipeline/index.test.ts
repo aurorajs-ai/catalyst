@@ -227,4 +227,42 @@ describe('pipeline', () => {
       expect(existsSync(join(project, 'backend/Dockerfile'))).to.equal(false);
     });
   });
+
+  describe('mobile application', () => {
+    const MOBILE = { id: 'com.avvale.orion', name: 'Orion' };
+    const mobileFiles = (): string[] => git(project, 'ls-files', 'mobile').split('\n').filter(Boolean);
+
+    it('keeps the mobile files and the lockfile field of a project that declares it', async () => {
+      renderScaffold(getBaseTemplatesDir(), project, version, 'project', { mobile: MOBILE });
+      bootstrapScaffoldRepository(project);
+      process.chdir(project);
+      const before = mobileFiles();
+      const config = readFileSync(join(project, 'mobile/capacitor.config.ts'), 'utf8');
+
+      const { error } = await pipeline([], 'coolify');
+
+      expect(error).to.equal(undefined);
+      expect(before.length).to.be.greaterThan(50);
+      expect(mobileFiles()).to.deep.equal(before);
+      expect(readFileSync(join(project, 'mobile/capacitor.config.ts'), 'utf8')).to.equal(config);
+      expect(readFileSync(join(project, 'aurora.lock.yaml'), 'utf8')).to.contain(
+        'pipeline: github/coolify\nmobile:\n  id: com.avvale.orion\n  name: Orion\n',
+      );
+    });
+
+    it('adds no mobile file to a project without the field and leaves its own mobile folder alone', async () => {
+      createProject();
+      mkdirSync(join(project, 'mobile'));
+      writeFileSync(join(project, 'mobile/own.ts'), '// project owned\n');
+      git(project, 'add', '-A');
+      git(project, 'commit', '-qm', 'feat: own mobile folder');
+
+      const { error } = await pipeline([], 'coolify');
+
+      expect(error).to.equal(undefined);
+      expect(mobileFiles()).to.deep.equal(['mobile/own.ts']);
+      expect(git(project, 'ls-tree', '-r', '--name-only', 'aurora/scaffold')).to.not.match(/^mobile/m);
+      expect(readFileSync(join(project, 'aurora.lock.yaml'), 'utf8')).to.not.contain('mobile');
+    });
+  });
 });

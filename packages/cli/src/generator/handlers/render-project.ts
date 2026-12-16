@@ -12,7 +12,7 @@ import {
   type PackageManifest,
 } from '../domain/package-manifest.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
-import type { LockedPackage } from '../domain/project-lockfile.js';
+import type { LockedPackage, LockfileChoices } from '../domain/project-lockfile.js';
 import { copyDirRecursive, mergeNavigationI18n } from './handler-utils.js';
 import { renderScaffold } from './monorepo.handler.js';
 
@@ -109,13 +109,16 @@ function flaggedPackageModules(dest: string, manifests: PackageManifest[]): Set<
 /**
  * Renders the scaffold plus the package set `manifests` into `dest`: the scaffold copy, each
  * package's declared paths, the composition files and the `package.json` of both halves generated
- * from the whole set, the navigation i18n fragments, the sidecars, the pipeline set the lockfile declares
- * (`pipeline`, `<ci>/<hosting>`; none when absent) and the lockfile listing the set.
- * A pure function of the templates, the set, the CLI version and the project name, so the same inputs render the same
- * bytes. `packageRoots` gives the template root of a package fetched from a repository (by name).
- * Shared by `catalyst add` and, with the locked set, `catalyst upgrade`. The lockfile is
- * written from `locked`, not from the manifests, so a `source` entry survives every render; `pipeline`
- * is carried into it the same way. Throws naming a declared set the CLI does not ship.
+ * from the whole set, the navigation i18n fragments, the sidecars, the choices the lockfile declares
+ * (`choices`: the pipeline set `<ci>/<hosting>` and the mobile application; each none when absent)
+ * and the lockfile listing the set.
+ * A pure function of the templates, the set, the CLI version, the project name and the choices, so the
+ * same inputs render the same bytes. `packageRoots` gives the template root of a package fetched from
+ * a repository (by name). A render without a choice the lockfile declares makes the merge delete what
+ * the project never changed, so the choices travel as one value from the lockfile.
+ * Shared by `catalyst add`, `catalyst pipeline` and, with the locked set, `catalyst upgrade`. The
+ * lockfile is written from `locked`, not from the manifests, so a `source` entry survives every
+ * render; the choices are carried into it the same way. Throws naming a declared set the CLI does not ship.
  */
 export function renderProject(
   templatesDir: string,
@@ -125,13 +128,13 @@ export function renderProject(
   manifests: PackageManifest[],
   locked: LockedPackage[],
   packageRoots: ReadonlyMap<string, string> = new Map(),
-  pipeline?: string,
+  choices: LockfileChoices = {},
 ): void {
   const ordered = orderPackageManifests(manifests);
   // A package the CLI ships reads from `templatesDir`; a fetched one from the root it was cloned into.
   const rootOf = (manifest: PackageManifest): string => packageRoots.get(manifest.name) ?? templatesDir;
 
-  renderScaffold(templatesDir, dest, cliVersion, projectName);
+  renderScaffold(templatesDir, dest, cliVersion, projectName, choices);
 
   for (const manifest of ordered) {
     copyDeclaredPaths(rootOf(manifest), dest, manifest, 'backend');
@@ -177,15 +180,15 @@ export function renderProject(
     );
   }
 
-  if (pipeline !== undefined) {
-    const setDir = join(templatesDir, 'pipeline', ...pipeline.split('/'));
+  if (choices.pipeline !== undefined) {
+    const setDir = join(templatesDir, 'pipeline', ...choices.pipeline.split('/'));
 
     if (!fs.existsSync(setDir)) {
-      throw new Error(`The lockfile declares pipeline set "${pipeline}", which this catalyst-cli does not ship.`);
+      throw new Error(`The lockfile declares pipeline set "${choices.pipeline}", which this catalyst-cli does not ship.`);
     }
 
     copyDirRecursive(setDir, dest);
   }
 
-  writeProjectLockfile(dest, { cliVersion, packages: locked, ...(pipeline === undefined ? {} : { pipeline }) });
+  writeProjectLockfile(dest, { ...choices, cliVersion, packages: locked });
 }

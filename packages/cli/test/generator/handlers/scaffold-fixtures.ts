@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
+import { MOBILE_APP_ID_TOKEN, MOBILE_APP_NAME_TOKEN } from '../../../src/generator/handlers/mobile-scaffold.js';
+
 const GIT_IDENTITY = {
   GIT_AUTHOR_EMAIL: 'test@example.com',
   GIT_AUTHOR_NAME: 'Test',
@@ -81,3 +83,26 @@ export function templatesWithFixturePipeline(
 
   return directory;
 }
+
+/** Every identity file of the mobile declaration, holding both tokens in the shape of its file type. */
+const IDENTITY_FILES_FIXTURE: Record<string, string> = {
+  'mobile/application/README.md': `# ${MOBILE_APP_NAME_TOKEN}\n{ "package_name": "${MOBILE_APP_ID_TOKEN}" }\n`,
+  'mobile/application/android/app/build.gradle': `namespace = "dev.aurorajs.mobile"\napplicationId "${MOBILE_APP_ID_TOKEN}"\n`,
+  'mobile/application/android/app/src/main/res/values/strings.xml': `<string name="app_name">${MOBILE_APP_NAME_TOKEN}</string>\n<string name="package_name">${MOBILE_APP_ID_TOKEN}</string>\n`,
+  'mobile/application/capacitor.config.ts': `appId: '${MOBILE_APP_ID_TOKEN}',\nappName: '${MOBILE_APP_NAME_TOKEN}',\n`,
+  'mobile/application/ios/App/App.xcodeproj/project.pbxproj': `PRODUCT_BUNDLE_IDENTIFIER = ${MOBILE_APP_ID_TOKEN};\nPRODUCT_BUNDLE_IDENTIFIER = ${MOBILE_APP_ID_TOKEN};\n`,
+  'mobile/application/ios/App/App/Info.plist': `<string>${MOBILE_APP_NAME_TOKEN}</string>\n`,
+  'mobile/application/src/index.html': `<title>${MOBILE_APP_NAME_TOKEN}</title>\n`,
+};
+
+/**
+ * A small mobile template, as `templates/mobile/`: the application (with every identity file), a
+ * root file that replaces the base one and a root file that exists only with mobile.
+ */
+export const MOBILE_TEMPLATE_FIXTURE: Record<string, string> = {
+  ...IDENTITY_FILES_FIXTURE,
+  'mobile/application/gitignore': 'dist\n',
+  'mobile/application/src/main.ts': '// mobile v1',
+  'mobile/monorepo/package.json': '{"name":"with-mobile"}',
+  'mobile/monorepo/scripts/mobile-dev.ts': '// dev',
+};

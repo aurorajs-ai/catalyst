@@ -19,21 +19,10 @@ import {
   MOBILE_IDENTITY_FILES,
 } from '../../../src/generator/handlers/mobile-scaffold.js';
 import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { writeTree } from './scaffold-fixtures.js';
+import { MOBILE_TEMPLATE_FIXTURE, writeTree } from './scaffold-fixtures.js';
 
 const ID = 'com.avvale.orion';
 const TOKENS = `${MOBILE_APP_ID_TOKEN}|${MOBILE_APP_NAME_TOKEN}`;
-
-/** Every identity file of the declaration, holding both tokens in the shape of its file type. */
-const IDENTITY_FIXTURE: Record<string, string> = {
-  'mobile/application/README.md': `# ${MOBILE_APP_NAME_TOKEN}\n{ "package_name": "${MOBILE_APP_ID_TOKEN}" }\n`,
-  'mobile/application/android/app/build.gradle': `namespace = "dev.aurorajs.mobile"\napplicationId "${MOBILE_APP_ID_TOKEN}"\n`,
-  'mobile/application/android/app/src/main/res/values/strings.xml': `<string name="app_name">${MOBILE_APP_NAME_TOKEN}</string>\n<string name="package_name">${MOBILE_APP_ID_TOKEN}</string>\n`,
-  'mobile/application/capacitor.config.ts': `appId: '${MOBILE_APP_ID_TOKEN}',\nappName: '${MOBILE_APP_NAME_TOKEN}',\n`,
-  'mobile/application/ios/App/App.xcodeproj/project.pbxproj': `PRODUCT_BUNDLE_IDENTIFIER = ${MOBILE_APP_ID_TOKEN};\nPRODUCT_BUNDLE_IDENTIFIER = ${MOBILE_APP_ID_TOKEN};\n`,
-  'mobile/application/ios/App/App/Info.plist': `<string>${MOBILE_APP_NAME_TOKEN}</string>\n`,
-  'mobile/application/src/index.html': `<title>${MOBILE_APP_NAME_TOKEN}</title>\n`,
-};
 
 function files(root: string): string[] {
   return fs
@@ -63,11 +52,7 @@ describe('renderScaffold with a mobile application', () => {
       'frontend/application/src/main.ts': '// front',
       'monorepo/package.json': '{"name":"base"}',
       'monorepo/pnpm-workspace.yaml': 'packages: [backend]\n',
-      ...IDENTITY_FIXTURE,
-      'mobile/application/gitignore': 'dist\n',
-      'mobile/application/src/main.ts': '// mobile',
-      'mobile/monorepo/package.json': '{"name":"with-mobile"}',
-      'mobile/monorepo/scripts/mobile-dev.ts': '// dev',
+      ...MOBILE_TEMPLATE_FIXTURE,
     });
   });
 
@@ -78,7 +63,7 @@ describe('renderScaffold with a mobile application', () => {
   it('copies the application to mobile/, restores its dotfiles and replaces the shared root files', () => {
     const dest = render('Orion');
 
-    expect(read(dest, 'mobile/src/main.ts')).to.equal('// mobile');
+    expect(read(dest, 'mobile/src/main.ts')).to.equal('// mobile v1');
     expect(read(dest, 'mobile/.gitignore')).to.equal('dist\n');
     expect(read(dest, 'package.json')).to.equal('{"name":"with-mobile"}');
     expect(read(dest, 'scripts/mobile-dev.ts')).to.equal('// dev');
