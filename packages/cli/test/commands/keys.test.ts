@@ -1,8 +1,10 @@
 import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+import { readOauthSource } from '../../src/deploy/domain/oauth-keys.js';
 
 describe('keys', () => {
   it('generates RSA key pair files in the default backend/.keys directory', async () => {
@@ -53,5 +55,91 @@ describe('keys', () => {
     } finally {
       rmSync(outDir, { force: true, recursive: true });
     }
+  });
+
+  describe('--env', () => {
+    const originalCwd = process.cwd();
+    let workDir: string;
+
+    beforeEach(() => {
+      workDir = mkdtempSync(join(tmpdir(), 'catalyst-keys-env-'));
+      mkdirSync(join(workDir, 'api'));
+      writeFileSync(
+        join(workDir, 'aurora.yaml'),
+        [
+          'project:',
+          '  name: example',
+          '  repo: example-org/example',
+          'server:',
+          '  host: 203.0.113.10',
+          'environments:',
+          '  development:',
+          '    source: develop',
+          '    back:',
+          '      dir: api',
+          '  quality:',
+          '    source: main',
+          '    back:',
+          '      dir: api',
+          '  prod:',
+          '    source: main',
+          '',
+        ].join('\n'),
+      );
+      process.chdir(workDir);
+    });
+
+    afterEach(() => {
+      process.chdir(originalCwd);
+      rmSync(workDir, { force: true, recursive: true });
+    });
+
+    it('writes the pair provision reads for that environment, in its back.dir', async () => {
+      const { error } = await runCommand(['keys', '--env', 'quality']);
+
+      expect(error).to.equal(undefined);
+      expect(readdirSync('api').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
+      expect(statSync('api/oauth-private.quality.key').mode.toString(8).slice(-3)).to.equal('600');
+      const source = readOauthSource('api', 'quality');
+      expect('missing' in source).to.equal(false);
+      expect(existsSync('backend')).to.equal(false);
+    });
+
+    it('uses the default backend directory when the environment declares none', async () => {
+      const { error } = await runCommand(['keys', '--env', 'prod']);
+
+      expect(error).to.equal(undefined);
+      expect(readdirSync('backend').sort()).to.deep.equal(['oauth-private.prod.key', 'oauth-public.prod.key']);
+    });
+
+    it('warns that uploading the pair replaces the one the environment already uses', async () => {
+      const { stdout } = await runCommand(['keys', '--env', 'quality']);
+
+      expect(stdout).to.match(/quality already uses another pair/);
+    });
+
+    it('never overwrites an existing pair', async () => {
+      writeFileSync('api/oauth-private.quality.key', 'PRIV');
+      writeFileSync('api/oauth-public.quality.key', 'PUB');
+
+      const { error } = await runCommand(['keys', '--env', 'quality']);
+
+      expect(error?.message).to.include('oauth-private.quality.key').and.to.include('already exist');
+      expect(readOauthSource('api', 'quality')).to.deep.equal({ privateKey: 'PRIV', publicKey: 'PUB' });
+    });
+
+    it('rejects an environment aurora.yaml does not declare', async () => {
+      const { error } = await runCommand(['keys', '--env', 'qualty']);
+
+      expect(error?.message).to.include('qualty');
+      expect(readdirSync('api')).to.deep.equal([]);
+    });
+
+    it('rejects --out together with --env: provision reads only back.dir', async () => {
+      const { error } = await runCommand(['keys', '--env', 'quality', '--out', 'elsewhere']);
+
+      expect(error?.message).to.include('--out');
+      expect(existsSync('elsewhere')).to.equal(false);
+    });
   });
 });
