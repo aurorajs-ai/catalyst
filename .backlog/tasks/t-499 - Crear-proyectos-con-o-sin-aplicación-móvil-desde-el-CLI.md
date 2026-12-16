@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-16T10:39:33Z'
-updated_date: '2026-12-16T17:26:47Z'
+updated_date: '2026-12-16T22:14:31Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -19,6 +19,7 @@ references:
   - openspec/changes/archive/2026-12-16-add-mobile-application-base
   - openspec/changes/archive/2026-12-16-add-mobile-option-to-new-projects
   - https://github.com/aurorajs-ai/catalyst/pull/870
+  - https://github.com/aurorajs-ai/docs/pull/49
 priority: medium
 type: feature
 ordinal: 372001
@@ -52,14 +53,14 @@ Files to touch:
 - [x] #5 El proyecto guarda la elección, y catalyst upgrade actualiza mobile/ solo en los proyectos que la incluyen
 - [x] #6 La CI comprueba la creación y la compilación de un proyecto con móvil y de otro sin él
 - [x] #7 Procesos y reglas de negocio de cli revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -71,21 +72,21 @@ Evidencia de los criterios:
 - #2: pasos del trabajo `mobile` de scaffold-build-check.yml ejecutados en local sobre un proyecto nuevo (creación, `add identity`, build, tests, temas y `upgrade`), todos correctos.
 - #3: inicio y cierre de sesión con backend real en el emulador de Android y en el simulador de iOS; la aplicación muestra que no hay procesos.
 - #4: el mismo trabajo comprueba nombre e identificador en los archivos de Android e iOS; visto también en los dos dispositivos.
-- #5: campo `mobile` en aurora.lock.yaml; tests de `upgrade` con y sin el campo (`pnpm cli:test`: 5657 correctos).
-- #6: trabajos `build` (sin móvil) y `mobile` en scaffold-build-check.yml. Su primera ejecución en GitHub será la de la PR.
+- #5: campo `mobile` en aurora.lock.yaml; tests de `upgrade` con y sin el campo (`pnpm cli:test`: 5668 correctos).
+- #6: trabajos `build` (sin móvil) y `mobile` en scaffold-build-check.yml; los dos pasan en la PR #870.
 - #7: procesos: sin cambios; reglas: sin cambios. No existe `blueprint/cli/`. El cambio mantiene BR-OAUTH-AUTHCODE-008 y BR-OAUTH-HUBSESSION-006.
-- #8: pendiente. La documentación técnica se escribe desde el cambio archivado, después de fusionar.
+- #8: actualizada, aurorajs-ai/docs#49.
 - Lint de barrels: avisa de 54 archivos, ninguno cambiado por esta rama.
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — tier complex por SDD, cambia la forma de la plantilla del CLI
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
-- **Tiempo de ciclo:** desconocido
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** 6h 00m (2026-12-16 12:26 → 2026-12-16 18:26), desde In Progress; no pasó por Queued
 - **Fuente:** PR #870
 <!-- SECTION:NOTES:END -->
 
