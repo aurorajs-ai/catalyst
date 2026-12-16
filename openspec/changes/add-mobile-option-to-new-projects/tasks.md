@@ -41,8 +41,8 @@ Writers follow `superpowers:test-driven-development`: the test task of each pair
 
 ## 6. Integration
 
-- [ ] 6.1 Create a project with `--mobile` from the packed CLI, install `identity`, and check on an Android emulator and an iOS simulator: it installs, shows the project name, uses the project identifier, signs in against its own backend and shows the "no process" explanation; check that the web application still signs in; record the evidence
-- [ ] 6.2 Create a project without the option with the CLI of `main` and with this one, and verify that the two trees differ only in files whose source this change edited
+- [x] 6.1 Create a project with `--mobile` from the packed CLI, install `identity`, and check on an Android emulator and an iOS simulator: it installs, shows the project name, uses the project identifier, signs in against its own backend and shows the "no process" explanation; check that the web application still signs in; record the evidence
+- [x] 6.2 Create a project without the option with the CLI of `main` and with this one, and verify that the two trees differ only in files whose source this change edited
 - [ ] 6.3 SPEC CONFORMITY: a read-only verifier in fresh context classifies every requirement and scenario of the delta specs as implemented, partial or missing, with file and test as evidence; gaps go back to implementation
 - [ ] 6.4 SECURITY REVIEW: `/security-review` over the diff in fresh context (OAuth client configuration of the generated application and input written into native files); confirmed findings are fixed
 - [ ] 6.5 FINAL: `judgment-day` with two blind judges and `/code-review high` over the diff, in fresh context; every severe finding is verified, fixed and judged again once
