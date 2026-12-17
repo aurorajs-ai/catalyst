@@ -20,7 +20,8 @@ import {
   OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token/index.js';
 import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
-import type { Mock } from 'vitest';
+import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
+import type { Mock, MockInstance } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -91,6 +92,7 @@ describe('OAuthCreateTokenRefreshService', () => {
   let createAccessToken: { main: Mock };
   let createRefreshToken: { main: Mock };
   let createCredential: { main: Mock };
+  let setIdentity: MockInstance;
 
   /** Asserts that nothing was issued: no JWT signed, no row written. */
   const expectNothingIssued = (): void => {
@@ -101,6 +103,7 @@ describe('OAuthCreateTokenRefreshService', () => {
   };
 
   beforeEach(async () => {
+    setIdentity = vi.spyOn(RequestContext, 'setIdentity').mockImplementation(() => undefined);
     accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID, isActive: true }) };
     jwtSigner = {
       signAccess: vi.fn().mockResolvedValue({
@@ -518,6 +521,53 @@ describe('OAuthCreateTokenRefreshService', () => {
       // Account loading is verified BEFORE revocation, so the old tokens stay untouched.
       expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
       expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('request-context actor (the token endpoint is public: no guard sets one)', () => {
+    it('sets the account of the validated refresh token as ACCOUNT actor BEFORE the account load that may write dPermissions', async () => {
+      await handler.main(buildInput());
+
+      expect(setIdentity).toHaveBeenCalledTimes(1);
+      expect(setIdentity).toHaveBeenCalledWith({
+        actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.ACCOUNT, id: ACCOUNT_ID },
+        impersonatedBy: null,
+        tenants: [],
+      });
+      expect(setIdentity.mock.invocationCallOrder[0]).toBeLessThan(
+        accountLoader.loadById.mock.invocationCallOrder[0],
+      );
+    });
+
+    it.each([
+      ['unknown token', () => refreshTokenRepo.find.mockResolvedValue(null)],
+      [
+        'expired token',
+        () => refreshTokenRepo.find.mockResolvedValue(buildRefreshRow({ expiresAt: pastDate() })),
+      ],
+      [
+        'revoked (reused) token',
+        () => refreshTokenRepo.find.mockResolvedValue(buildRefreshRow({ isRevoked: true })),
+      ],
+      ['missing access row', () => accessTokenRepo.findById.mockResolvedValue(null)],
+      [
+        'revoked access row',
+        () =>
+          accessTokenRepo.findById.mockResolvedValue({
+            id: ACCESS_TOKEN_ID,
+            clientId: CLIENT_ID,
+            accountId: ACCOUNT_ID,
+            isRevoked: true,
+          }),
+      ],
+      ['invalid client authentication', () => findApplication.main.mockResolvedValue(null)],
+    ])('never sets an actor when the grant fails: %s', async (_name, arrange) => {
+      arrange();
+
+      await expect(handler.main(buildInput())).rejects.toThrow();
+
+      expect(setIdentity).not.toHaveBeenCalled();
+      expect(accountLoader.loadById).not.toHaveBeenCalled();
     });
   });
 });
