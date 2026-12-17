@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-17T19:04:37Z'
+updated_date: '2026-12-17T19:41:54Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -42,7 +42,7 @@ LISTAS — sin dependencias abiertas
   T-459 [Blocked] - Auditoría de cambios de datos: AuditingWriter transaccional e inmutable
   T-460 [To Do] - Monitorización de mensajes con sistemas externos
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
-  T-479 [To Do] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
+  T-479 [In Progress] - Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras HTTP
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-502 [To Do] - El seeder de categorías de informes no debe pisar las ediciones del operador
