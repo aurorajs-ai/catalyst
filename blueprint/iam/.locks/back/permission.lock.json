@@ -81,7 +81,7 @@
       "path": "backend/src/@app/iam/permission/index.ts"
     },
     {
-      "integrity": "sha1:453b8f94f810f9f1df5ed9553d1a45f2fe4e406b",
+      "integrity": "sha1:6050162fe7d4e362f5f1d255e966a6651b99bc69",
       "path": "backend/src/@app/iam/permission/infrastructure/drizzle/iam-drizzle-permission.repository.ts"
     },
     {

@@ -73,7 +73,7 @@
       "path": "backend/src/@app/iam/role/index.ts"
     },
     {
-      "integrity": "sha1:d4b60d83cb995e2b148d36135bb63e8c7d40aa4b",
+      "integrity": "sha1:b38093de5e74fda5fa101a3d978663218db71c69",
       "path": "backend/src/@app/iam/role/infrastructure/drizzle/iam-drizzle-role.repository.ts"
     },
     {

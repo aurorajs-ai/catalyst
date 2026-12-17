@@ -253,6 +253,22 @@ describe('backend codegen — audit declaration of the generated repositories', 
       expect(out).to.match(/this\.auditing = \{/);
     });
 
+    it('records the links of the audited pivot that a delete of the parent cascades', () => {
+      const out = renderWith(REPOSITORY, showcase({ pivot: audited() }));
+      const hookBody = out.slice(out.indexOf('async deletingAggregateHook('));
+
+      expect(hookBody).to.match(/readModels: \(\) => Promise<\(typeof iamDrizzleShowcaseTable\.\$inferSelect\)\[\]>/);
+      expect(hookBody).to.match(/const ids = \(await readModels\(\)\)\.map\(\(model\) => model\.id\);/);
+      expect(hookBody).to.match(/connection\.query\.iamRoleDrizzleShowcase\.findMany\(\{\s*where: \{ drizzleShowcaseId: \{ in: ids \} \},/);
+      expect(hookBody).to.match(
+        /this\.recordPivotLinks\(this\.roleIdsPivotAudit\(\), AuditingSideEffectEvent\.BULK_DELETED, roleIdsLinks, deleteOptions\)/,
+      );
+    });
+
+    it('emits no deletingAggregateHook when no pivot is audited', () => {
+      expect(renderWith(REPOSITORY, showcase({ module: audited() }))).to.not.contain('deletingAggregateHook');
+    });
+
     it('records nothing and does not set hasAuditedPivots when no pivot is audited', () => {
       const out = renderWith(REPOSITORY, showcase({ module: audited() }));
 

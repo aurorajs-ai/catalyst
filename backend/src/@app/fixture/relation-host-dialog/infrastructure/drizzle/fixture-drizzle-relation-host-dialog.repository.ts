@@ -302,4 +302,44 @@ export class FixtureDrizzleRelationHostDialogRepository extends DrizzleCatalystR
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof fixtureRelationHostDialogTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const multipleSelectItemIdsLinks =
+      await connection.query.fixtureRelationHostDialogMultipleSelectItem.findMany({
+        where: { relationHostDialogId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.multipleSelectItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      multipleSelectItemIdsLinks,
+      deleteOptions,
+    );
+    const multipleSearchItemIdsLinks =
+      await connection.query.fixtureRelationHostDialogMultipleSearchItem.findMany({
+        where: { relationHostDialogId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.multipleSearchItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      multipleSearchItemIdsLinks,
+      deleteOptions,
+    );
+    const asyncMultipleItemIdsLinks =
+      await connection.query.fixtureRelationHostDialogAsyncMultipleItem.findMany({
+        where: { relationHostDialogId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.asyncMultipleItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      asyncMultipleItemIdsLinks,
+      deleteOptions,
+    );
+  }
 }

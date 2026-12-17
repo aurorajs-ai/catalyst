@@ -65,7 +65,7 @@
       "path": "backend/src/@app/iam/tenant/index.ts"
     },
     {
-      "integrity": "sha1:3b6af50eefa6c40936cd892ddab936bd4e93164f",
+      "integrity": "sha1:4e3585b1f76c6fc8232ef64492d97ebbc948269d",
       "path": "backend/src/@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.repository.ts"
     },
     {

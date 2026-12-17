@@ -19,24 +19,29 @@ const [P1, P2, P3] = [randomUUID(), randomUUID(), randomUUID()];
 const RUN_KEY = ROLE_ID.slice(0, 8);
 const PERMISSION_NAMES = [0, 1, 2].map((index) => `e2e.pivot.${RUN_KEY}.${index}`);
 const CORRELATION_ID = `e2e-pivot-${randomUUID()}`;
+const DELETE_CORRELATION_ID = `e2e-pivot-delete-${randomUUID()}`;
 
 describe('auditing data-change — pivot links of an updated role (e2e)', () => {
   let e2e: AuditingE2eApp;
 
-  const pivotRecords = async () =>
+  const pivotRecords = async (correlationId = CORRELATION_ID) =>
     (
       await e2e.db.execute<{
         event: string;
         old_value: Record<string, string> | null;
         new_value: Record<string, string> | null;
       }>(
-        sql`SELECT event, old_value, new_value FROM auditing_data_change WHERE model_name = 'IamPermissionRole' AND correlation_id = ${CORRELATION_ID} ORDER BY event`,
+        sql`SELECT event, old_value, new_value FROM auditing_data_change WHERE model_name = 'IamPermissionRole' AND correlation_id = ${correlationId} ORDER BY event`,
       )
     ).rows;
 
   beforeAll(async () => {
     e2e = await bootAuditingApp();
-    await insertAccount(e2e.db, ACCOUNT_ID, 'pivot', ['iam.role.update', ...PERMISSION_NAMES]);
+    await insertAccount(e2e.db, ACCOUNT_ID, 'pivot', [
+      'iam.role.update',
+      'iam.role.delete',
+      ...PERMISSION_NAMES,
+    ]);
     await e2e.db.execute(
       sql`INSERT INTO iam_role (id, name, is_master, created_at) VALUES (${ROLE_ID}, ${`e2e-pivot-${RUN_KEY}`}, false, NOW())`,
     );
@@ -56,7 +61,7 @@ describe('auditing data-change — pivot links of an updated role (e2e)', () => 
   afterAll(async () => {
     if (e2e) {
       await e2e.db.execute(
-        sql`DELETE FROM auditing_data_change WHERE correlation_id = ${CORRELATION_ID} OR auditable_id = ${ROLE_ID}`,
+        sql`DELETE FROM auditing_data_change WHERE correlation_id IN (${CORRELATION_ID}, ${DELETE_CORRELATION_ID}) OR auditable_id = ${ROLE_ID}`,
       );
       await e2e.db.execute(sql`DELETE FROM iam_permission_role WHERE role_id = ${ROLE_ID}`);
       await e2e.db.execute(sql`DELETE FROM iam_role WHERE id = ${ROLE_ID}`);
@@ -97,5 +102,22 @@ describe('auditing data-change — pivot links of an updated role (e2e)', () => 
       record.old_value?.permissionId,
     ]);
     expect(recordedIds).not.toContain(P2);
+  });
+
+  it('records one BULK_DELETED per link the role delete cascades', async () => {
+    const token = await e2e.tokenFor(ACCOUNT_ID);
+
+    const response = await e2e.graphql(
+      token,
+      'mutation ($id: ID!) { iamDeleteRoleById(id: $id) { id } }',
+      { id: ROLE_ID },
+      { 'x-correlation-id': DELETE_CORRELATION_ID },
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    const records = await pivotRecords(DELETE_CORRELATION_ID);
+    expect(records.map((record) => record.event)).toEqual(['BULK_DELETED', 'BULK_DELETED']);
+    expect(records.map((record) => record.old_value?.permissionId).sort()).toEqual([P2, P3].sort());
+    expect(records.every((record) => record.old_value?.roleId === ROLE_ID)).toBe(true);
   });
 });
