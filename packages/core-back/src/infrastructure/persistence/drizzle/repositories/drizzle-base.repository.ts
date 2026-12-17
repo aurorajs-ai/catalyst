@@ -857,18 +857,28 @@ export abstract class DrizzleRepositoryBase {
    * field differs from the proposed one, so a seeder re-run writes (and returns) nothing for
    * unchanged rows. `updatedAt` is left out of the comparison: every write refreshes it, so
    * comparing it would make every row look changed. `undefined` (no `WHERE`) when no field is
-   * left to compare.
+   * left to compare. A plain `json` column is compared as `jsonb`: Postgres has no equality
+   * operator for `json`, so the row comparison would fail the whole statement.
    */
   private buildConflictUpdateGuard(updateFieldNames: string[]): SQL | undefined {
-    const columns = getColumns(this.table as never) as Record<string, { name: string }>;
+    const columns = getColumns(this.table as never) as Record<
+      string,
+      { name: string; getSQLType(): string }
+    >;
     const tableName = getTableConfig(this.table as never).name;
     const compared = updateFieldNames.filter(
       (fieldName) => fieldName !== 'updatedAt' && columns[fieldName],
     );
     if (compared.length === 0) return undefined;
 
-    const current = compared.map((fieldName) => `"${tableName}"."${columns[fieldName].name}"`);
-    const proposed = compared.map((fieldName) => `excluded."${columns[fieldName].name}"`);
+    const cast = (fieldName: string) =>
+      columns[fieldName].getSQLType() === 'json' ? '::jsonb' : '';
+    const current = compared.map(
+      (fieldName) => `"${tableName}"."${columns[fieldName].name}"${cast(fieldName)}`,
+    );
+    const proposed = compared.map(
+      (fieldName) => `excluded."${columns[fieldName].name}"${cast(fieldName)}`,
+    );
     return sql.raw(`(${current.join(', ')}) IS DISTINCT FROM (${proposed.join(', ')})`);
   }
 
