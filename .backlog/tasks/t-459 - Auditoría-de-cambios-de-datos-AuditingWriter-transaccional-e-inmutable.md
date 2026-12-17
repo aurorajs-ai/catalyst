@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T17:31:36Z'
+updated_date: '2026-12-17T18:24:58Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -61,10 +61,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -88,6 +88,17 @@ Evidencia AC#1–#8 (2026-12-17):
 - AC#7: clave auditing.retentionDays sembrada (auditing.seed.ts); auditing-data-change-retention.service.ts borra por lotes con DELETE … WHERE id IN (subconsulta) y pg_try_advisory_xact_lock; data-change-retention.e2e-spec.ts.
 - AC#8: frontend/.../auditing/data-change (lista, detalle de solo lectura, data-change-values con antes/después); manual auditing.data-change.
 Verificación: judgment-day APPROVED (3 rondas, dos jueces) + /code-review high (1 hallazgo verificado, arreglado en 405d68774, rejuicio APPROVED).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con cambios en core-back y en el contrato de generación del CLI
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #873
 <!-- SECTION:NOTES:END -->
 
 ## Comments
