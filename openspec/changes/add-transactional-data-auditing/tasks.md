@@ -92,7 +92,7 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 - [x] 10.5 Write failing tests, then make a bulk insert with a conflict target record only what it wrote (D16): `WHERE ... IS DISTINCT FROM` guard on the `DO UPDATE`, `(xmax = 0)` split into `BULK_CREATED` (inserted) and `UPSERTED` (updated), no record for unchanged rows, flag never returned to callers; verify the core-back repository specs and the backend auditing e2e pass
 
-- [x] 10.6 Write failing tests, then make the `refresh_token` and `authorization_code` grants set the account their validated credential names as the request-context actor before the `dPermissions` refresh (public endpoint, no guard); verify the grant specs and `test/acceptance/auditing/data-change-token-grant-identity.e2e-spec.ts` pass
+- [x] 10.6 Write failing tests, then make the `refresh_token`, `authorization_code` and `client_credentials` grants set the account their validated credential names as the request-context actor before the `dPermissions` refresh (public endpoint, no guard); verify the grant specs and `test/acceptance/auditing/data-change-token-grant-identity.e2e-spec.ts` pass
 
 ## 11. Closing reviews
 
