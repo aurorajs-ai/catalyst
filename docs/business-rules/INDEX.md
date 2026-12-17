@@ -2,17 +2,22 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-15T08:57:04.543Z`
-- Reglas totales: **383**
-  - Activas: 249
+- Generado: `2026-12-17T20:00:17.702Z`
+- Reglas totales: **388**
+  - Activas: 254
   - Derogadas: 134
   - Propuestas: 0
-- Archivos: 44
+- Archivos: 45
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
+| `BR-AUDITING-DATA-CHANGE-001` | Cada escritura de una entidad auditada deja su registro en la misma transacción, con actor, impersonador y tenants del contexto de petición; un rollback no deja registro | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
+| `BR-AUDITING-DATA-CHANGE-002` | Los campos excluidos nunca aparecen en el registro; los enmascarados y los de tipo `secret`, `password` o `encrypted` aparecen como `[masked]`; no se guarda el cuerpo de la petición | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
+| `BR-AUDITING-DATA-CHANGE-003` | El registro de auditoría es inmutable: la API solo lee, y solo la purga por retención borra | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
+| `BR-AUDITING-DATA-CHANGE-004` | Los registros se borran de forma definitiva al superar la retención configurada (`auditing.retentionDays`); un valor ausente o inválido no borra nada | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
+| `BR-AUDITING-DATA-CHANGE-005` | La auditoría solo se desactiva desde el servidor con `AUDITING_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
 | `BR-AUTOMATION-RULES-ENGINE-004` | Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-005` | Un campo, operador o tipo de acción que existe en el catálogo pero no está inscrito en el código produce un resultado de error explícito en la evaluación, nunca un salto silencioso. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-013` | Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
