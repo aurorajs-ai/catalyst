@@ -39,7 +39,7 @@
     },
   ];
   if (audited) {
-    importsArray.push({ items: 'AuditingWriter', path: it.config.AURORA_CORE_BACK });
+    importsArray.push({ items: ['AuditingSideEffectEvent', 'AuditingWriter'], path: it.config.AURORA_CORE_BACK });
   }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -83,6 +83,20 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
     repositoryOptions?: RepositoryOptions,
   ): Promise<void>
   {
+<% if (audited) { -%>
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeUpsert({ ...row, <%= fkName %>: itemId }, {
+        ...options,
+        conflictTarget: [<%= valueTableSymbol %>.<%= fkName %>, <%= valueTableSymbol %>.definitionId],
+        conflictUpdateFields: [
+<% for (const column of writableColumns) { -%>
+          '<%= column %>',
+<% } -%>
+        ],
+      });
+      await audit(AuditingSideEffectEvent.UPSERTED, rows);
+    });
+<% } else { -%>
     await this.executeUpsert({ ...row, <%= fkName %>: itemId }, {
       ...repositoryOptions,
       conflictTarget: [<%= valueTableSymbol %>.<%= fkName %>, <%= valueTableSymbol %>.definitionId],
@@ -92,6 +106,7 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
 <% } -%>
       ],
     });
+<% } -%>
   }
 
   async deleteByDefinitionId(
@@ -106,7 +121,14 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
         definitionId: { eq: definitionId },
       },
     });
+<% if (audited) { -%>
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeDelete(this.compileWhereSql(translation), options);
+      await audit(AuditingSideEffectEvent.BULK_DELETED, rows);
+    });
+<% } else { -%>
     await this.executeDelete(this.compileWhereSql(translation), repositoryOptions);
+<% } -%>
   }
 }
 <% } -%>

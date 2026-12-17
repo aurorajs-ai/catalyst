@@ -190,11 +190,32 @@ describe('backend codegen — audit declaration of the generated repositories', 
       expect(out).to.not.contain('AuditingRunner');
     });
 
+    it('records the upserted value on the write transaction of an audited module', () => {
+      const out = renderWith(CFV_REPOSITORY, cfvSchema(audited()));
+      const upsertBody = out.slice(out.indexOf('async upsert('), out.indexOf('async deleteByDefinitionId('));
+
+      expect(upsertBody).to.match(/this\.runAuditedWrite\(repositoryOptions, async \(options, audit\) =>/);
+      expect(upsertBody).to.match(/\.\.\.options,/);
+      expect(upsertBody).to.match(/await audit\(AuditingSideEffectEvent\.UPSERTED, rows\)/);
+      expect(out).to.match(/import\s*\{[^}]*\bAuditingSideEffectEvent\b[^}]*\}\s*from\s*'@aurorajs\.dev\/core-back'/);
+    });
+
+    it('records the deleted values of an audited module', () => {
+      const out = renderWith(CFV_REPOSITORY, cfvSchema(audited()));
+      const deleteBody = out.slice(out.indexOf('async deleteByDefinitionId('));
+
+      expect(deleteBody).to.match(/this\.runAuditedWrite\(repositoryOptions, async \(options, audit\) =>/);
+      expect(deleteBody).to.match(/this\.executeDelete\(this\.compileWhereSql\(translation\), options\)/);
+      expect(deleteBody).to.match(/await audit\(AuditingSideEffectEvent\.BULK_DELETED, rows\)/);
+    });
+
     it('references no auditing for a non-audited module', () => {
       const out = renderWith(CFV_REPOSITORY, cfvSchema());
 
       expect(out).to.not.contain('AuditingWriter');
       expect(out).to.not.contain('AuditingRunner');
+      expect(out).to.not.contain('runAuditedWrite');
+      expect(out).to.not.contain('AuditingSideEffectEvent');
     });
   });
 

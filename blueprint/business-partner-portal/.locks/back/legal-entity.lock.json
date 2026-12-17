@@ -405,7 +405,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/custom-field-value/business-partner-portal-legal-entity-custom-field-value.service.ts"
     },
     {
-      "integrity": "sha1:e6957285966af108ed7bcd1a87e4da0566ef8915",
+      "integrity": "sha1:a5b507a4bc9aef6c6a5470d71d05a47fd67f0405",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-custom-field-value.repository.ts"
     },
     {

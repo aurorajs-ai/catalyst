@@ -8,6 +8,7 @@
  * `legalEntityId` column; the registration provider hands it to `tools` at boot.
  */
 import {
+  AuditingSideEffectEvent,
   AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
@@ -60,26 +61,29 @@ export class BusinessPartnerPortalDrizzleLegalEntityCustomFieldValueRepository
     row: ToolsCustomFieldValueRow,
     repositoryOptions?: RepositoryOptions,
   ): Promise<void> {
-    await this.executeUpsert(
-      { ...row, legalEntityId: itemId },
-      {
-        ...repositoryOptions,
-        conflictTarget: [
-          businessPartnerPortalLegalEntityCustomFieldValueTable.legalEntityId,
-          businessPartnerPortalLegalEntityCustomFieldValueTable.definitionId,
-        ],
-        conflictUpdateFields: [
-          'valueText',
-          'valueNumber',
-          'valueDate',
-          'valueBoolean',
-          'valueOptionId',
-          'valueOptionIds',
-          'valueEncrypted',
-          'updatedAt',
-        ],
-      },
-    );
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeUpsert(
+        { ...row, legalEntityId: itemId },
+        {
+          ...options,
+          conflictTarget: [
+            businessPartnerPortalLegalEntityCustomFieldValueTable.legalEntityId,
+            businessPartnerPortalLegalEntityCustomFieldValueTable.definitionId,
+          ],
+          conflictUpdateFields: [
+            'valueText',
+            'valueNumber',
+            'valueDate',
+            'valueBoolean',
+            'valueOptionId',
+            'valueOptionIds',
+            'valueEncrypted',
+            'updatedAt',
+          ],
+        },
+      );
+      await audit(AuditingSideEffectEvent.UPSERTED, rows);
+    });
   }
 
   async deleteByDefinitionId(
@@ -93,6 +97,9 @@ export class BusinessPartnerPortalDrizzleLegalEntityCustomFieldValueRepository
         definitionId: { eq: definitionId },
       },
     });
-    await this.executeDelete(this.compileWhereSql(translation), repositoryOptions);
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeDelete(this.compileWhereSql(translation), options);
+      await audit(AuditingSideEffectEvent.BULK_DELETED, rows);
+    });
   }
 }
