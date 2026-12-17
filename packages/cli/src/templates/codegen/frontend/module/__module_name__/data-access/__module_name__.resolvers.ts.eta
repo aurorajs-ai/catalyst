@@ -89,8 +89,6 @@
      can still be reloaded for its label (below), so it stays in relMeta. */
   const optionMeta = relMeta.filter(m => !m.isPicker);
   const hasRelational = optionMeta.length > 0;
-  /* Targets a resolver names: the option loaders and the linked-label reloads. */
-  const usedMeta = relMeta.filter(m => !m.isPicker || m.linkedLabelRelations.length > 0);
 
   /* Linked values whose label reads a relation of the target: the record selects only the target's
      own fields, so with<Mod>LinkedLabels reloads them from the target by id with those relations.
@@ -125,7 +123,23 @@
   const detailEmitted = !it.filters.isOperationExcluded(it.schema, 'findById', 'ui');
   /* A read-only detail has no New screen, so no NewResolver. */
   const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
-  const i18nNew = it.isI18n && detailEmitted;
+  const i18nNew = it.isI18n && detailEmitted && !readOnlyDetail;
+
+  /* The list component reads the relation options only to feed the dialog
+     form, so the ListResolver loads them under the SAME condition as the
+     component (`dialogNeedsRelational` in the list component template):
+     dialog mode with at least one create/update affordance left. New and
+     Detail load them too, except for a read-only detail: its page renders the
+     record alone (`data.item` is the record), so it has no New resolver and a
+     plain Detail resolver. */
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  const dialogEmitted = isDialog
+    && (!it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
+  const listLoadsOptions = dialogEmitted && hasRelational;
+  const detailLoadsOptions = hasRelational && !readOnlyDetail;
+  const loadsOptions = listLoadsOptions || detailLoadsOptions;
+  /* Targets a resolver names: the option loaders and the linked-label reloads. */
+  const usedMeta = relMeta.filter(m => (loadsOptions && !m.isPicker) || m.linkedLabelRelations.length > 0);
 
   // The `relations` node is derived from `get<Mod>StandaloneColumns()`, so it
   // exists only while `<mod>.columns.ts` is emitted — the same `isAllowFile`
@@ -142,8 +156,10 @@
   // Sync option relations preload all rows via queryGet (returns T[] directly);
   // async option relations fetch only the first page via queryPaginate (host
   // loads more via searchChange).
-  const hasSyncOptionRel = optionMeta.some(m => !m.isAsync);
-  const hasAsyncOptionRel = optionMeta.some(m => m.isAsync);
+  const hasSyncOptionRel = loadsOptions && optionMeta.some(m => !m.isAsync);
+  const hasAsyncOptionRel = loadsOptions && optionMeta.some(m => m.isAsync);
+  /* with<Mod>LinkedLabels reloads a sync widget value through queryGet even with no option loader. */
+  const linkedLabelsUseQueryGet = linkedLabelMeta.some(m => !m.isAsync && !m.isPicker);
 
   // ── Build imports — queryPaginate + DEFAULT_PAGE_SIZE are always used for
   // the own aggregate's first-page pagination. queryGet only when at least one
@@ -155,12 +171,12 @@
   // option loaders (`hasRelational`).
   const usesFindById = detailEmitted || i18nNew;
   const auroraItems = [];
-  if (listEmitted || hasRelational) auroraItems.push('buildSortOrder');
+  if (listEmitted || loadsOptions) auroraItems.push('buildSortOrder');
   if (listEmitted || hasAsyncOptionRel) auroraItems.push('DEFAULT_PAGE_SIZE');
   if (usesFindById) auroraItems.push('queryFindById');
   if (listEmitted || hasAsyncOptionRel || hasLinkedLabels) auroraItems.push('queryPaginate');
   if (listEmitted) auroraItems.push('type DataTableData');
-  if (hasSyncOptionRel) auroraItems.push('queryGet');
+  if (hasSyncOptionRel || linkedLabelsUseQueryGet) auroraItems.push('queryGet');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
   if (listUniform) {
     auroraItems.push(
@@ -211,11 +227,13 @@
   // — a type-only narrowing cast (the resolved object is real, just structurally narrower than
   // the canonical type used for component typing; consumers only ever read the selected subset).
   const rxjsItems = new Set();
-  if (!hasRelational && usesFindById) rxjsItems.add('map');
-  if (hasRelational) {
+  if (!loadsOptions && usesFindById) rxjsItems.add('map');
+  if (loadsOptions) {
     rxjsItems.add('forkJoin');
     rxjsItems.add('map');
   }
+  /* The relational ListResolver without URL state wraps its page in forkJoin even with no options. */
+  if (hasRelational && listEmitted && !listUniform) rxjsItems.add('forkJoin');
   if (listUniform) {
     rxjsItems.add('forkJoin');
     rxjsItems.add('of');
@@ -397,16 +415,6 @@ _%>
     : m2mRelationEntries;
   const listRelationsLiteral = '{ ' + listRelationEntries.join(', ') + ' }';
   const needsListRelations = hasM2mInclude || hasCustomFields;
-
-  /* The list component reads the relation options only to feed the dialog
-     form, so the ListResolver loads them under the SAME condition as the
-     component (`dialogNeedsRelational` in the list component template):
-     dialog mode with at least one create/update affordance left. New and
-     Detail always load them. */
-  const isDialog = it.schema.front?.detailMode === 'dialog';
-  const dialogEmitted = isDialog
-    && (!it.filters.isOperationExcluded(it.schema, 'create', 'ui') || !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
-  const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
 <% if (hasLinkedLabels) { -%>
 
@@ -552,10 +560,8 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
   return forkJoin({ <%= emitOptionsForkJoinFields() %> });
 };
 <% } -%>
-<% if (detailEmitted) { -%>
-<% if (!readOnlyDetail) { -%>
+<% if (detailEmitted && detailLoadsOptions) { -%>
 
-<% } -%>
 export const <%= modCamel %>DetailResolver: ResolveFn<{
   item: <%= aggregate %> | null;
 <%= emitOptionsTypeFields() %>
@@ -654,7 +660,8 @@ export const <%= modCamel %>NewResolver: ResolveFn<boolean> = () => {
   return true;
 };
 <% } -%>
-<% if (detailEmitted) { -%>
+<% } -%>
+<% if (detailEmitted && !detailLoadsOptions) { -%>
 <% if (!readOnlyDetail) { -%>
 
 <% } -%>
@@ -710,5 +717,4 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
   );
 <% } -%>
 };
-<% } -%>
 <% } -%>
