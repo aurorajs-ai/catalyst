@@ -120,7 +120,7 @@ first and throws if the row is absent. Same pattern in `delete-by-id` and `find-
 ## `HandlerMeta` flow
 
 ```
-resolver.main()            constructs { timezone, repositoryOptions: { auditing } }
+resolver.main()            constructs { timezone }
   ↓
 handler.main(payload, constraint, handlerMeta)
   ↓
@@ -129,8 +129,8 @@ findByIdService.main(id, constraint, handlerMeta)  ← unchanged passthrough
 updateByIdService.main(payload, constraint, handlerMeta)  ← unchanged passthrough
 ```
 
-The handler never mutates `handlerMeta`. It only forwards it. Any auditing/timezone effect happens
-at the repository layer by reading the meta on the way in.
+The handler never mutates `handlerMeta`. It only forwards it. The repository layer reads the timezone from the meta on the way in. Auditing needs nothing
+from it: an audited repository records the write from `RequestContext`.
 
 ### Managed records (`meta.managedBy`)
 
@@ -142,7 +142,7 @@ bounded-context identity (e.g. `business-partner-portal`), set only by a
 What does not: anything derived from the request (headers, body, arguments, JWT claims), a user or
 permission identity (that is `@Auth` / `dPermissions` / `currentAccount`), or tenant scope
 (`dTenants`). A REST controller or a GraphQL resolver never sets `meta.managedBy` — transports build
-`HandlerMeta` server-side and forward only `{ timezone, repositoryOptions: { auditing } }`, so a
+`HandlerMeta` server-side and forward only `{ timezone }`, so a
 client can never smuggle a managing identity through the wire.
 
 ## Archetype-specific anti-patterns
