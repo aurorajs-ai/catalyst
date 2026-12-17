@@ -4,6 +4,7 @@
  */
 // 1 - export DTOs
 export { FixtureCreateStatefulItemDto } from './dto/fixture-create-stateful-item.dto.js';
+export { FixtureResolveStatefulItemDto } from './dto/fixture-resolve-stateful-item.dto.js';
 export { FixtureStatefulItemDto } from './dto/fixture-stateful-item.dto.js';
 export { FixtureTransitionStatefulItemDto } from './dto/fixture-transition-stateful-item.dto.js';
 export { FixtureUpdateStatefulItemByIdDto } from './dto/fixture-update-stateful-item-by-id.dto.js';
@@ -17,6 +18,7 @@ export {
   FixtureFindStatefulItemController,
   FixtureGetStatefulItemsController,
   FixturePaginateStatefulItemsController,
+  FixtureResolveStatefulItemController,
   FixtureTransitionStatefulItemController,
   FixtureUpdateStatefulItemByIdController,
 };
@@ -29,6 +31,7 @@ export {
   FixtureFindStatefulItemResolver,
   FixtureGetStatefulItemsResolver,
   FixturePaginateStatefulItemsResolver,
+  FixtureResolveStatefulItemResolver,
   FixtureTransitionStatefulItemResolver,
   FixtureUpdateStatefulItemByIdResolver,
 };
@@ -40,6 +43,7 @@ import { FixtureFindStatefulItemByIdController } from './controllers/fixture-fin
 import { FixtureFindStatefulItemController } from './controllers/fixture-find-stateful-item.controller.js';
 import { FixtureGetStatefulItemsController } from './controllers/fixture-get-stateful-items.controller.js';
 import { FixturePaginateStatefulItemsController } from './controllers/fixture-paginate-stateful-items.controller.js';
+import { FixtureResolveStatefulItemController } from './controllers/fixture-resolve-stateful-item.controller.js';
 import { FixtureTransitionStatefulItemController } from './controllers/fixture-transition-stateful-item.controller.js';
 import { FixtureUpdateStatefulItemByIdController } from './controllers/fixture-update-stateful-item-by-id.controller.js';
 
@@ -50,6 +54,7 @@ import { FixtureFindStatefulItemByIdResolver } from './resolvers/fixture-find-st
 import { FixtureFindStatefulItemResolver } from './resolvers/fixture-find-stateful-item.resolver.js';
 import { FixtureGetStatefulItemsResolver } from './resolvers/fixture-get-stateful-items.resolver.js';
 import { FixturePaginateStatefulItemsResolver } from './resolvers/fixture-paginate-stateful-items.resolver.js';
+import { FixtureResolveStatefulItemResolver } from './resolvers/fixture-resolve-stateful-item.resolver.js';
 import { FixtureTransitionStatefulItemResolver } from './resolvers/fixture-transition-stateful-item.resolver.js';
 import { FixtureUpdateStatefulItemByIdResolver } from './resolvers/fixture-update-stateful-item-by-id.resolver.js';
 
@@ -62,6 +67,7 @@ export const FixtureStatefulItemApiControllers = [
   FixtureUpdateStatefulItemByIdController,
   FixtureDeleteStatefulItemByIdController,
   FixtureTransitionStatefulItemController,
+  FixtureResolveStatefulItemController,
 ];
 
 export const FixtureStatefulItemApiResolvers = [
@@ -73,4 +79,5 @@ export const FixtureStatefulItemApiResolvers = [
   FixtureUpdateStatefulItemByIdResolver,
   FixtureDeleteStatefulItemByIdResolver,
   FixtureTransitionStatefulItemResolver,
+  FixtureResolveStatefulItemResolver,
 ];

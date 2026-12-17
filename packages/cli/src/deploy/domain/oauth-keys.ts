@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export interface OauthKeys {
   privateKey: string;
@@ -15,8 +15,8 @@ export interface OauthKeys {
 export interface MissingOauthKeys {
   missing: {
     /**
-     * Generates an RSA pair, writes it to `paths` (private key `0600`) and returns it. When another
-     * environment sharing the directory already wrote the pair, returns that one. Never overwrites a file.
+     * Generates an RSA pair, writes it to the environment's two files (private key `0600`) and returns
+     * it. Never overwrites a file.
      */
     generate(): OauthKeys;
     /** The key files that do not exist (the private one, the public one, or both). */
@@ -26,10 +26,22 @@ export interface MissingOauthKeys {
 
 export type OauthSource = MissingOauthKeys | OauthKeys;
 
-/** Reads `<dir>/oauth-{private,public}.key`; either file missing yields a `MissingOauthKeys` and touches nothing. */
-export function readOauthSource(dir: string): OauthSource {
-  const privPath = join(dir, 'oauth-private.key');
-  const pubPath = join(dir, 'oauth-public.key');
+/** The two files of an environment's pair: `<backDir>/.keys/oauth-{private,public}.<environment>.key`. */
+export function oauthKeyPaths(backDir: string, environment: string): { privatePath: string; publicPath: string } {
+  const dir = join(backDir, '.keys');
+  return {
+    privatePath: join(dir, `oauth-private.${environment}.key`),
+    publicPath: join(dir, `oauth-public.${environment}.key`),
+  };
+}
+
+/**
+ * Reads the pair of `oauthKeyPaths`; either file missing yields a `MissingOauthKeys` and touches
+ * nothing. Environments may share `backDir`, so the pair of another one, one without a suffix, or one
+ * outside `.keys`, is never used in its place: uploading it would replace the keys the environment holds.
+ */
+export function readOauthSource(backDir: string, environment: string): OauthSource {
+  const { privatePath: privPath, publicPath: pubPath } = oauthKeyPaths(backDir, environment);
 
   if (existsSync(privPath) && existsSync(pubPath)) {
     return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
@@ -38,10 +50,6 @@ export function readOauthSource(dir: string): OauthSource {
   return {
     missing: {
       generate() {
-        if (existsSync(privPath) && existsSync(pubPath)) {
-          return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
-        }
-
         // A lone file would end up paired with a different key: refuse before generating anything.
         for (const path of [privPath, pubPath]) {
           if (existsSync(path)) throw new Error(`EEXIST: ${path} exists but its pair does not`);
@@ -53,7 +61,7 @@ export function readOauthSource(dir: string): OauthSource {
           publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
         });
 
-        mkdirSync(dir, { recursive: true });
+        mkdirSync(dirname(privPath), { recursive: true });
         // 'wx': an existing file (a lone key, a symlink) throws instead of being replaced. The private
         // key is born readable by its owner only.
         writeFileSync(privPath, privateKey, { flag: 'wx', mode: 0o600 });

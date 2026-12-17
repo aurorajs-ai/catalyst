@@ -258,7 +258,7 @@ Un CIF se normaliza pasándolo a mayúsculas y eliminando TODO carácter fuera d
 | --------- | ---------------------------------------------------------------------- |
 | Estado    | `active`                                                               |
 | Severidad | `blocking`                                                             |
-| Origen    | PRD del portal F4 (Backlog T-148) |
+| Origen    | Backlog T-148 |
 | Trigger en | business-partner-portal/purchase-invoice-header (paso de validación de impuestos de BR-BPP-PURCHASE-INVOICE-HEADER-010) |
 | Efecto en  | business-partner-portal/purchase-invoice-trace (`TAX_AMOUNT_MISMATCH`); business-partner-portal/purchase-invoice-header (`stateId`) |
 

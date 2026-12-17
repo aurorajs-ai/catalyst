@@ -9,6 +9,7 @@ import {
 } from '@app/fixture/shared/index.js';
 import { FixtureFindStatefulItemByIdService } from '@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.service.js';
 import { FixtureUpdateStatefulItemByIdService } from '@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.js';
+import { fixtureSignStatefulItemPhotoUrl } from '@app/fixture/stateful-item/shared/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   DRIZZLE_CONNECTION,
@@ -20,6 +21,10 @@ import {
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
   type IAutomationStateMachineTransitioner,
 } from '@bridges/automation/state-machine/index.js';
+import {
+  IStorageAccountSignedUrl,
+  STORAGE_ACCOUNT_SIGNED_URL,
+} from '@bridges/storage-account/signed-url/index.js';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -33,6 +38,8 @@ export class FixtureTransitionStatefulItemHandler {
     private readonly db: DrizzleDatabaseLike,
     @Inject(AUTOMATION_STATE_MACHINE_TRANSITIONER)
     private readonly transitioner: IAutomationStateMachineTransitioner,
+    @Inject(STORAGE_ACCOUNT_SIGNED_URL)
+    private readonly signedUrl: IStorageAccountSignedUrl,
   ) {}
 
   // Not decorated with @ApplySchema: the payload is not aggregate-shaped (`toStateId` is no field of
@@ -79,6 +86,10 @@ export class FixtureTransitionStatefulItemHandler {
       );
     });
 
-    return await this.findByIdService.main(payload.id, {}, handlerMeta);
+    // The persisted `photo.url` is UNSIGNED: every read signs it, fail-closed.
+    return fixtureSignStatefulItemPhotoUrl(
+      await this.findByIdService.main(payload.id, {}, handlerMeta),
+      this.signedUrl,
+    );
   }
 }

@@ -283,7 +283,7 @@ Once one fires, delegate or explicitly tell the user why delegation would be uns
 
 ### Before Working in Any Project
 
-ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`; a task that spans both reads both.
+ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`; a task that spans several reads each of them.
 <!-- /catalyst-ai:orchestrator -->
 
 <!-- catalyst-ai:skill-discovery -->

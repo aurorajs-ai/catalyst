@@ -2611,6 +2611,12 @@ export interface FixtureTransitionStatefulItemInput {
     toStateId: string;
 }
 
+export interface FixtureResolveStatefulItemInput {
+    id: string;
+    quantity: GraphQLInt;
+    photo: Upload;
+}
+
 export interface FixtureUpdateStatefulItemsInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
@@ -4847,6 +4853,7 @@ export interface IMutation {
     fixtureUpdateStatefulItemById(payload: FixtureUpdateStatefulItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureDeleteStatefulItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     fixtureTransitionStatefulItem(payload: FixtureTransitionStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureResolveStatefulItem(payload: FixtureResolveStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     hubCreateApp(payload: HubCreateAppInput): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubUpdateAppById(payload: HubUpdateAppByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
     hubDeleteAppById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<HubApp> | Promise<Nullable<HubApp>>;
@@ -6187,6 +6194,8 @@ export interface FixtureStatefulItem {
     channel?: Nullable<GraphQLString>;
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
+    quantity?: Nullable<GraphQLInt>;
+    photo?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

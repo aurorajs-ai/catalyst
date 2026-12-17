@@ -463,7 +463,7 @@ describe('renderProject', () => {
     const fixture = (): string => templatesWithFixturePipeline(templates, join(tempDir, 'templates'), SET);
 
     it('copies the declared set at project paths, dot-directory intact, and keeps the field in the lockfile', () => {
-      renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), 'github/coolify');
+      renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), { pipeline: 'github/coolify' });
 
       expect(fs.readFileSync(project('.github', 'workflows', 'deploy.yml'), 'utf8')).to.equal('workflow\n');
       expect(fs.readFileSync(project('backend', 'Dockerfile'), 'utf8')).to.equal('backend image\n');
@@ -481,7 +481,7 @@ describe('renderProject', () => {
 
     it('throws naming a declared set the CLI does not ship', () => {
       expect(() =>
-        renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), 'gitlab/coolify'),
+        renderProject(fixture(), project(), '2.1.0', 'demo', [], [], new Map(), { pipeline: 'gitlab/coolify' }),
       ).to.throw(/gitlab\/coolify/);
     });
   });

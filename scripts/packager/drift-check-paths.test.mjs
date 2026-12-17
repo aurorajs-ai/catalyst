@@ -135,3 +135,26 @@ describe('the drift-check workflow covers the OpenSpec skill sources', () => {
     );
   });
 });
+
+describe('the drift-check workflow covers the mobile template', () => {
+  // WHY explicit: the mobile application is not a copyMonorepo() root, and the palette generator and
+  // the dev server script that travel with it live in `scripts/`, outside every other listed glob.
+  for (const watched of ['mobile/**', 'scripts/theme/**', 'scripts/mobile-dev.ts']) {
+    it(`lists ${watched} in paths:, so a PR that changes only it runs the check`, () => {
+      assert.ok(
+        extractWorkflowPaths().includes(watched),
+        `the mobile template is built from ${watched}, but the workflow's paths: filter does not list it`,
+      );
+    });
+  }
+
+  it('compares templates/mobile too, so a stale mobile mirror fails the check', () => {
+    const yaml = fs.readFileSync(WORKFLOW_PATH, 'utf8');
+    const compared = [...yaml.matchAll(/git status --porcelain -- packages\/cli\/src\/templates\/\{([^}]+)\}/g)];
+
+    assert.ok(compared.length > 0, 'expected the mirror comparison in the workflow');
+    for (const [, directories] of compared) {
+      assert.ok(directories.split(',').includes('mobile'), `the comparison {${directories}} omits mobile`);
+    }
+  });
+});

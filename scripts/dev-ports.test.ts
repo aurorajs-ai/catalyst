@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
+import { buildCorsOrigins, buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
 
 const BASE = { backend: 9080, frontend: 4200 };
 
@@ -182,6 +183,76 @@ describe('computeDevPorts with a project-declared base', () => {
   });
 });
 
+const mobileAngularJson = (serve: Record<string, unknown> = {}) => ({
+  projects: { mobile: { architect: { serve } } },
+});
+
+describe('the mobile dev port', () => {
+  const mainRoot = mkdtempSync(join(tmpdir(), 'dev-ports-mobile-main-'));
+  const worktreeRoot = mkdtempSync(join(tmpdir(), 'dev-ports-mobile-wt-'));
+  const withMobile = { ...BASE, mobile: 8100 };
+
+  after(() => {
+    rmSync(mainRoot, { recursive: true, force: true });
+    rmSync(worktreeRoot, { recursive: true, force: true });
+  });
+
+  it('is read from the serve options of mobile/angular.json', () => {
+    const ports = readBasePorts(angularJson('9080'), mobileAngularJson({ options: { port: 8110 } }));
+    assert.deepEqual(ports, { backend: 9080, frontend: 4200, mobile: 8110 });
+  });
+
+  it("defaults to 8100 (Ionic's own default) when mobile/angular.json declares none", () => {
+    assert.equal(readBasePorts(angularJson('9080'), mobileAngularJson()).mobile, 8100);
+  });
+
+  it('is absent for a project that has no mobile/angular.json', () => {
+    assert.deepEqual(readBasePorts(angularJson('9080')), { backend: 9080, frontend: 4200 });
+  });
+
+  it('stays fixed on the main checkout', () => {
+    assert.deepEqual(computeDevPorts(mainRoot, mainRoot, withMobile), withMobile);
+  });
+
+  it('moves a worktree by the same offset as its backend and frontend', () => {
+    const offset = computePortOffset(worktreeRoot);
+    assert.deepEqual(computeDevPorts(worktreeRoot, mainRoot, withMobile), {
+      backend: 9080 + offset,
+      frontend: 4200 + offset,
+      mobile: 8100 + offset,
+    });
+  });
+
+  it('leaves a project without mobile with the pair it always had', () => {
+    assert.deepEqual(computeDevPorts(worktreeRoot, mainRoot, BASE), {
+      backend: 9080 + computePortOffset(worktreeRoot),
+      frontend: 4200 + computePortOffset(worktreeRoot),
+    });
+  });
+
+  it('never collides with the backend or frontend port of any checkout, at any offset', () => {
+    const offsets = Array.from({ length: 100 }, (_, offset) => offset);
+    const mobilePorts = new Set(offsets.map((offset) => 8100 + offset));
+    for (const offset of offsets) {
+      assert.equal(mobilePorts.has(9080 + offset), false, `backend ${9080 + offset}`);
+      assert.equal(mobilePorts.has(4200 + offset), false, `frontend ${4200 + offset}`);
+    }
+  });
+});
+
+describe('buildCorsOrigins', () => {
+  it('allows only the web origin for a project without mobile', () => {
+    assert.equal(buildCorsOrigins({ backend: 9100, frontend: 4220 }), 'http://localhost:4220');
+  });
+
+  it('adds the origin of the mobile dev server when the project has a mobile workspace', () => {
+    assert.equal(
+      buildCorsOrigins({ backend: 9100, frontend: 4220, mobile: 8120 }),
+      'http://localhost:4220,http://localhost:8120',
+    );
+  });
+});
+
 describe('buildDevPanes', () => {
   it('starts the core pane first, in magenta, when the root declares core:dev', () => {
     const panes = buildDevPanes({ 'core:dev': 'pnpm --filter x start:dev' }, 'pnpm front:dev');
@@ -204,6 +275,69 @@ describe('buildDevPanes', () => {
     assert.deepEqual(
       buildDevPanes(undefined, 'pnpm front:dev').map((pane) => pane.name),
       ['back', 'front'],
+    );
+  });
+});
+
+describe('mobile-dev.ts', () => {
+  // Real path: the offset of a worktree derives from the path git prints
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'mobile-dev-test-')));
+  const project = join(root, 'project');
+  const worktree = join(root, 'worktree');
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: project });
+  const angularJson = (backend: string, port: number) =>
+    JSON.stringify({
+      projects: {
+        app: {
+          architect: {
+            build: { configurations: { local: { define: { AURORA_BACKEND_PORT: backend } } } },
+            serve: { options: { port } },
+          },
+        },
+      },
+    });
+  // A `pnpm` first on the PATH that prints what it was asked to run
+  const run = (cwd: string) =>
+    execFileSync(join(import.meta.dirname, '../node_modules/.bin/tsx'), ['scripts/mobile-dev.ts'], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+    });
+
+  before(() => {
+    for (const dir of ['bin', 'project/scripts', 'project/frontend', 'project/mobile']) {
+      mkdirSync(join(root, dir), { recursive: true });
+    }
+    writeFileSync(join(root, 'bin/pnpm'), '#!/bin/sh\necho "pnpm $*"\n', { mode: 0o755 });
+    for (const script of ['dev-ports.ts', 'mobile-dev.ts']) {
+      copyFileSync(join(import.meta.dirname, script), join(project, 'scripts', script));
+    }
+    writeFileSync(join(project, 'package.json'), '{ "type": "module" }');
+    writeFileSync(join(project, 'frontend/angular.json'), angularJson('9080', 4200));
+    writeFileSync(join(project, 'mobile/angular.json'), angularJson('8080', 8100));
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'init');
+    git('worktree', 'add', '-q', worktree);
+  });
+
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it('leaves the main checkout the backend port that mobile/angular.json declares', () => {
+    const output = run(project);
+
+    assert.match(output, /backend it talks to: http:\/\/localhost:8080\n/);
+    assert.match(output, /pnpm --filter aurora-mobile start:local\n/);
+  });
+
+  it('gives a worktree the port pnpm dev assigns to its backend', () => {
+    const ports = computeDevPorts(worktree, project, { backend: 9080, frontend: 4200, mobile: 8100 });
+    const output = run(worktree);
+
+    assert.match(output, new RegExp(`backend it talks to: http://localhost:${ports.backend}\\n`));
+    assert.match(
+      output,
+      new RegExp(`start:local --port ${ports.mobile} --define AURORA_BACKEND_PORT=${ports.backend}\\n`),
     );
   });
 });

@@ -18,6 +18,15 @@ const CASES = [
   ['monorepo', '.', '.npmrc'],
   ['backend/application', 'backend', '.gitignore'],
   ['frontend/application', 'frontend', '.gitignore'],
+  ['mobile/application', 'mobile', '.gitignore'],
+];
+
+// The mobile template holds more of them: the native projects carry their own, one level down.
+const MOBILE_NESTED_DOTFILES = [
+  'android/.gitignore',
+  'android/app/.gitignore',
+  'ios/.gitignore',
+  'ios/App/CapApp-SPM/.gitignore',
 ];
 
 describe('scaffold dotfiles in the mirror', () => {
@@ -35,6 +44,19 @@ describe('scaffold dotfiles in the mirror', () => {
 
     it(`${mirrorDir} does not hold ${dotfile}`, () => {
       assert.equal(fs.existsSync(path.join(TEMPLATES, mirrorDir, dotfile)), false);
+    });
+  }
+});
+
+describe('scaffold dotfiles of the mobile native projects in the mirror', () => {
+  for (const dotfile of MOBILE_NESTED_DOTFILES) {
+    const undotted = path.posix.join(path.posix.dirname(dotfile), path.posix.basename(dotfile).slice(1));
+
+    it(`mobile/application holds ${undotted} with the content of mobile/${dotfile}`, () => {
+      const mirrored = path.join(TEMPLATES, 'mobile', 'application', undotted);
+      assert.equal(fs.existsSync(mirrored), true, `${mirrored} is missing`);
+      assert.equal(fs.readFileSync(mirrored, 'utf8'), fs.readFileSync(path.join(REPO_ROOT, 'mobile', dotfile), 'utf8'));
+      assert.equal(fs.existsSync(path.join(TEMPLATES, 'mobile', 'application', dotfile)), false);
     });
   }
 });

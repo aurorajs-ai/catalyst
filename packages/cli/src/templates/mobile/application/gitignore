@@ -1,0 +1,14 @@
+# Compiled output
+/dist
+/out-tsc
+
+# Node
+/node_modules
+
+# Angular
+/.angular/cache
+
+# System files
+.DS_Store
+
+# Native build output and copied web assets are ignored by android/.gitignore and ios/.gitignore

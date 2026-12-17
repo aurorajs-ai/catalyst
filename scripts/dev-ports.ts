@@ -4,10 +4,16 @@ import { statSync } from 'node:fs';
 export interface DevPorts {
   backend: number;
   frontend: number;
+  // Present only where the project has a `mobile/` workspace.
+  mobile?: number;
 }
 
 // `ng serve`'s own default, used when the project declares no frontend port.
 const NG_SERVE_DEFAULT_PORT = 4200;
+
+// Ionic's own default, used when `mobile/angular.json` declares no serve port. With offsets of
+// 0..99 its range (8100-8199) stays clear of the backend (9080+) and frontend (4200+) ranges.
+const IONIC_SERVE_DEFAULT_PORT = 8100;
 
 // Offsets are 1..99 so a worktree never lands on the main checkout's own pair (offset 0).
 const OFFSET_MIN = 1;
@@ -45,14 +51,26 @@ interface AngularJson {
   projects?: Record<string, { architect?: Record<string, AngularTarget> }>;
 }
 
+function readServePort(angularJson: AngularJson, fallback: number): number {
+  return (
+    Object.values(angularJson.projects ?? {})
+      .map((project) => {
+        const serve = project.architect?.serve;
+        return serve?.configurations?.local?.port ?? serve?.options?.port;
+      })
+      .find((port) => port !== undefined) ?? fallback
+  );
+}
+
 /**
  * Extracts the main checkout's port pair from a parsed `frontend/angular.json`, which is where
  * every project already declares them. Backend: `AURORA_BACKEND_PORT` of the `local` build
  * configuration (the one `front:dev` serves). Frontend: the `serve` port — the `local`
  * configuration wins over `options`, as in `ng serve --configuration local` — else 4200.
  * A missing backend port throws: no fallback over a visible misconfiguration.
+ * With the `angular.json` of `mobile/`, the result also carries the serve port of that workspace.
  */
-export function readBasePorts(angularJson: AngularJson): DevPorts {
+export function readBasePorts(angularJson: AngularJson, mobileAngularJson?: AngularJson): DevPorts {
   const projects = Object.values(angularJson.projects ?? {});
   const backendDeclared = projects
     .map((project) => project.architect?.build?.configurations?.local?.define?.AURORA_BACKEND_PORT)
@@ -66,20 +84,15 @@ export function readBasePorts(angularJson: AngularJson): DevPorts {
   if (!Number.isInteger(backend)) {
     throw new Error(`AURORA_BACKEND_PORT must be an integer, got "${backendDeclared}"`);
   }
-  const frontend =
-    projects
-      .map((project) => {
-        const serve = project.architect?.serve;
-        return serve?.configurations?.local?.port ?? serve?.options?.port;
-      })
-      .find((port) => port !== undefined) ?? NG_SERVE_DEFAULT_PORT;
-  return { backend, frontend };
+  const frontend = readServePort(angularJson, NG_SERVE_DEFAULT_PORT);
+  if (mobileAngularJson === undefined) return { backend, frontend };
+  return { backend, frontend, mobile: readServePort(mobileAngularJson, IONIC_SERVE_DEFAULT_PORT) };
 }
 
 /**
  * Computes the dev port pair for a worktree. The main checkout (worktreeRoot and mainRoot are
  * the same directory) keeps `base`; any other worktree gets base+N for its own deterministic
- * offset N.
+ * offset N, the same N for every port.
  */
 export function computeDevPorts(worktreeRoot: string, mainRoot: string, base: DevPorts): DevPorts {
   if (isSameDirectory(worktreeRoot, mainRoot)) {
@@ -89,7 +102,20 @@ export function computeDevPorts(worktreeRoot: string, mainRoot: string, base: De
   return {
     backend: base.backend + offset,
     frontend: base.frontend + offset,
+    ...(base.mobile !== undefined && { mobile: base.mobile + offset }),
   };
+}
+
+/**
+ * The browser origins the backend of a worktree must allow (`APP_CORS_ORIGIN`): the web
+ * application and, where the project has a `mobile/` workspace, its dev server. A device build
+ * that serves its own bundle sends `https://localhost` (Android) or `capacitor://localhost` (iOS)
+ * instead; those belong to the environment, see `mobile/README.md`.
+ */
+export function buildCorsOrigins(ports: DevPorts): string {
+  const origins = [`http://localhost:${ports.frontend}`];
+  if (ports.mobile !== undefined) origins.push(`http://localhost:${ports.mobile}`);
+  return origins.join(',');
 }
 
 export interface DevPane {

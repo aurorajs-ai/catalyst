@@ -15,8 +15,10 @@ import {
   DrizzleCatalystRepository,
   DrizzleCriteria,
   type DrizzleDatabaseLike,
+  type LiteralObject,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class FixtureDrizzleStatefulItemRepository extends DrizzleCatalystRepository<
@@ -42,4 +44,26 @@ export class FixtureDrizzleStatefulItemRepository extends DrizzleCatalystReposit
       maskedFields: [],
     };
   }
+
+  // #region customizations
+  /**
+   * Reads one item by id with `SELECT ... FOR UPDATE`, so a concurrent resolve of the same item
+   * waits until the caller's transaction ends. Pass `options.transaction`: outside a transaction the
+   * lock is released as soon as the statement returns. Returns `undefined` when the row is gone.
+   *
+   * Manually maintained.
+   */
+  async findByIdForUpdate(
+    id: string,
+    options?: LiteralObject,
+  ): Promise<typeof fixtureStatefulItemTable.$inferSelect | undefined> {
+    const [row] = await this.getConnection(options)
+      .select()
+      .from(fixtureStatefulItemTable)
+      .where(eq(fixtureStatefulItemTable.id, id))
+      .for('update');
+
+    return row;
+  }
+  // #endregion
 }

@@ -4,8 +4,10 @@ import { basename, join } from 'node:path';
 
 import { SCAFFOLD_BRANCH } from '../domain/config.js';
 import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
+import type { LockfileChoices, MobileApplication } from '../domain/project-lockfile.js';
 import { getBaseTemplatesDir } from '../engine/template-engine.js';
 import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
+import { copyMobileTemplate } from './mobile-scaffold.js';
 import { writeOAuthKeyPair } from './oauth-key-pair.js';
 
 const BACKLOG_CONFIG_FILE = join('.backlog', 'config.yml');
@@ -30,13 +32,22 @@ function nameBacklogBoard(dest: string, projectName: string): void {
 }
 
 /**
- * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`.
- * Shared by `catalyst new` and `catalyst upgrade`. It runs only the copy: the install, the `.env`
- * copy and the GraphQL codegen stay out, so their output never belongs to a rendering.
+ * Renders the scaffold (monorepo root, `backend/` and `frontend/` applications) into `dest`, plus
+ * the mobile application when `choices.mobile` is set (the template copied over the base one, with
+ * the identity of the project) and records the choice in the lockfile. Shared by `catalyst new` and
+ * `catalyst upgrade`. It runs only the copy: the install, the `.env` copy and the GraphQL codegen
+ * stay out, so their output never belongs to a rendering.
  * `projectName` is the name of the project folder; every rendering of one project must receive the
- * same one, or `catalyst upgrade` would rename what `catalyst new` named.
+ * same one, or `catalyst upgrade` would rename what `catalyst new` named. The pipeline set is not
+ * rendered here: `renderProject` copies it and records it in the lockfile it rewrites.
  */
-export function renderScaffold(templatesDir: string, dest: string, cliVersion: string, projectName: string): void {
+export function renderScaffold(
+  templatesDir: string,
+  dest: string,
+  cliVersion: string,
+  projectName: string,
+  choices: LockfileChoices = {},
+): void {
   const monorepoSrc = join(templatesDir, 'monorepo');
   if (!fs.existsSync(monorepoSrc)) {
     throw new Error(`Monorepo template not found at ${monorepoSrc}`);
@@ -61,8 +72,14 @@ export function renderScaffold(templatesDir: string, dest: string, cliVersion: s
 
   copyDirRecursive(frontAppSrc, join(dest, 'frontend'));
 
+  if (choices.mobile !== undefined) copyMobileTemplate(templatesDir, dest, choices.mobile);
+
   // No package is installed yet: the lockfile is part of every rendering
-  writeProjectLockfile(dest, { cliVersion, packages: [] });
+  writeProjectLockfile(dest, {
+    cliVersion,
+    packages: [],
+    ...(choices.mobile === undefined ? {} : { mobile: choices.mobile }),
+  });
 }
 
 /**
@@ -129,7 +146,7 @@ export function createGraphHolderTask(monorepoRoot: string): void {
 
 export async function newMonorepo(
   appName: string,
-  _flags: { force?: boolean },
+  flags: { force?: boolean; mobile?: MobileApplication },
   cliVersion: string,
 ): Promise<void> {
   if (!appName)
@@ -138,7 +155,7 @@ export async function newMonorepo(
   const templatesDir = getBaseTemplatesDir();
 
   // 1. Render the scaffold
-  renderScaffold(templatesDir, appName, cliVersion, basename(appName));
+  renderScaffold(templatesDir, appName, cliVersion, basename(appName), flags.mobile === undefined ? {} : { mobile: flags.mobile });
 
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
