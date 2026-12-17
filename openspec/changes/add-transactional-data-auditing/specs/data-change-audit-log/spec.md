@@ -15,7 +15,7 @@ Each record of `auditing/data-change` SHALL hold: the event, the model path and 
 
 - **GIVEN** an account authenticated in an open request context with tenants `[t1]` and correlation id `c1`
 - **WHEN** it updates an audited entity
-- **THEN** the record carries actor kind `account`, the account id, tenant ids `[t1]` and correlation id `c1`
+- **THEN** the record carries actor kind `ACCOUNT`, the account id, tenant ids `[t1]` and correlation id `c1`
 - **AND** no column of the record holds the request body, ip, user agent, params, query, method or base URL
 
 #### Scenario: A change made during an impersonation
@@ -28,7 +28,7 @@ Each record of `auditing/data-change` SHALL hold: the event, the model path and 
 
 - **GIVEN** a scheduled job running under a system context with no tenants
 - **WHEN** it writes an audited entity
-- **THEN** the record carries actor kind `system` with the declared system id and an empty tenant list, never a null element
+- **THEN** the record carries actor kind `SYSTEM` with the declared system id and an empty tenant list, never a null element
 
 ### Requirement: The record history of one row is indexed
 

@@ -4,7 +4,7 @@
 
 ### Requirement: Only an audited module's repository receives the audit writer
 
-The generated repository (and its i18n and custom-field-value companions) SHALL inject `AuditingWriter` and declare the module's audit configuration only when the module declares `auditing.isActive: true`. A repository of a non-audited module SHALL reference neither `AuditingWriter` nor `AuditingRunner`.
+The generated repository (and its i18n and custom-field-value companions) SHALL inject `AuditingWriter` and declare the module's audit configuration only when the module declares `auditing.isActive: true`. A repository of a non-audited module SHALL reference neither `AuditingWriter` nor `AuditingRunner`, with one exception: the repository of a non-audited parent that owns an audited many-to-many pivot SHALL inject `AuditingWriter` to record the pivot links (design D3).
 
 #### Scenario: Audited module
 
@@ -14,7 +14,7 @@ The generated repository (and its i18n and custom-field-value companions) SHALL 
 
 #### Scenario: Non-audited module
 
-- **GIVEN** a module without an `auditing` block
+- **GIVEN** a module without an `auditing` block that owns no audited pivot
 - **WHEN** its backend is generated
 - **THEN** the repository file contains no `AuditingWriter` and no `AuditingRunner`
 
