@@ -288,6 +288,28 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
     const exhaustedJob = () => job({ invoiceId: 'inv-1' }, { attempts: 5 }) as never;
     const lastAttempt = () => ({ ...job(), attemptsMade: 5 }) as never;
 
+    it('records the failure inside the context of the job envelope', async () => {
+      inCategory('READY_TO_SEND');
+      const contexts: unknown[] = [];
+      stateMover.moveTo.mockImplementation(async () => {
+        contexts.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
+      });
+
+      await worker.onWorkerFailed(lastAttempt(), transport());
+
+      expect(contexts).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
     it('does nothing while attempts remain for a retryable failure', async () => {
       await worker.onWorkerFailed(exhaustedJob(), transport());
 

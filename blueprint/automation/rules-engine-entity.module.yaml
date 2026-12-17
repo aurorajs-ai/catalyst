@@ -5,7 +5,8 @@ moduleNames: rules-engine-entities
 aggregateName: AutomationRulesEngineEntity
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideBoxes

@@ -19,14 +19,14 @@ export class IamDeleteBaselineDialogByIdResolver
             @Args('id') id: string,
         @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-          ): Promise<IamBaselineDialog>
+      ): Promise<IamBaselineDialog>
   {
     return await this.handler.main(
                   id,
             constraint,
       {
         timezone,
-                      },
+              },
     );
   }
 }

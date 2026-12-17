@@ -4,7 +4,6 @@ moduleNames: picker-dialogs
 aggregateName: IamPickerDialog
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - upsert
 front:

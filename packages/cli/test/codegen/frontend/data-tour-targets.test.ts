@@ -33,7 +33,6 @@ const PLAIN_SCHEMA = {
   ],
   boundedContextName: 'iam',
   front: { detailMode: 'view', outlineIcon: 'lucideKey' },
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'permission-group',

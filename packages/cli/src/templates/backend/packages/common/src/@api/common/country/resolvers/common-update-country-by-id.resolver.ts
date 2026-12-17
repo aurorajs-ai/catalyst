@@ -5,13 +5,7 @@
 import { CommonCountry, CommonUpdateCountryByIdInput } from '@api/graphql.js';
 import { CommonUpdateCountryByIdHandler } from '@app/common/country/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  ContentLanguage,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,12 +19,10 @@ export class CommonUpdateCountryByIdResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @ContentLanguage() contentLanguage?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<CommonCountry> {
     return await this.handler.main(payload, constraint, {
       timezone,
       meta: { contentLanguage },
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -103,7 +103,7 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     await this.db.transaction(async (tx) => {
       const handlerMeta: HandlerMeta = {
         timezone: process.env.TZ,
-        repositoryOptions: { auditing: null, transaction: tx },
+        repositoryOptions: { transaction: tx },
       };
       const { entityType } = declaration;
 
@@ -211,7 +211,6 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
 
     const handlerMeta: HandlerMeta = {
       timezone: process.env.TZ,
-      repositoryOptions: { auditing: null },
     };
     const existingOperator = await this.findOperatorService.main(
       { where: { code: { eq: declaration.code } } },

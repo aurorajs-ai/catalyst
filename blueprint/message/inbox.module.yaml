@@ -5,7 +5,8 @@ moduleNames: inboxes
 aggregateName: MessageInbox
 hasOAuth: true
 hasTenant: true
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: mat_solid:move_to_inbox
   outlineIcon: mat_outline:move_to_inbox

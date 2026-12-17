@@ -32,6 +32,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const ENTITY_TYPE = 'FixtureStatefulItem';
 const STATE_FIELD = 'stateId';
@@ -163,8 +164,12 @@ describe('fixture — resolve a stateful item end to end (e2e)', () => {
     expect(created.body.errors).toBeUndefined();
 
     const transition = moduleRef.get(FixtureTransitionStatefulItemHandler, { strict: false });
-    await transition.main({ id, toStateId: stateIds.READY }, {}, { isAutomatic: true });
-    await transition.main({ id, toStateId: stateIds.ERROR }, {}, { isAutomatic: true });
+    await inSystemContext(() =>
+      transition.main({ id, toStateId: stateIds.READY }, {}, { isAutomatic: true }),
+    );
+    await inSystemContext(() =>
+      transition.main({ id, toStateId: stateIds.ERROR }, {}, { isAutomatic: true }),
+    );
   };
 
   const itemRow = async (id: string) =>

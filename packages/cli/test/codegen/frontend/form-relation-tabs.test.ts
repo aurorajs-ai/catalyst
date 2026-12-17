@@ -184,7 +184,6 @@ describe('frontend codegen — relation sections in form tabs', () => {
       aggregateName: 'IamCfSample',
       aggregateProperties: props,
       boundedContextName: 'iam',
-      hasAuditing: false,
       hasCustomFields: true,
       hasOAuth: false,
       hasTenant: false,

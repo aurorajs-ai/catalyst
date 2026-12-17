@@ -22,7 +22,6 @@ function makeSchema(properties: Property[]): ModuleDefinitionSchema {
     aggregateName: 'ProductionPlanningProductionOrderHeader',
     aggregateProperties: properties,
     boundedContextName: 'production-planning',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'production-order-header',

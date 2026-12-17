@@ -5,7 +5,7 @@
 import { CommonAdministrativeAreaLevel3 } from '@api/graphql.js';
 import { CommonDeleteAdministrativeAreaLevel3ByIdHandler } from '@app/common/administrative-area-level-3/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class CommonDeleteAdministrativeAreaLevel3ByIdResolver {
     @Args('id') id: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<CommonAdministrativeAreaLevel3> {
     return await this.handler.main(id, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

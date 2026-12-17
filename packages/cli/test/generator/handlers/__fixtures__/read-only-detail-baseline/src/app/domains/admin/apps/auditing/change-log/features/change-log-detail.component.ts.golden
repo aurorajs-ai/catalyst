@@ -1,0 +1,96 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+import { DatePipe, JsonPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { useBreadcrumbs } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { type AuditingChangeLog } from '@src/src/app/aurora.types';
+
+@Component({
+  imports: [
+    TranslocoDirective,
+    HlmButtonImports,
+    HlmCardImports,
+    DatePipe,
+    JsonPipe,
+  ],
+  providers: [provideTranslocoScope('auditing')],
+  template: `
+    <ng-container *transloco="let t; scope: 'auditing'">
+      <div class="space-y-3 px-6 pt-2 pb-6">
+        <!-- Header -->
+        <div
+          class="mb-2 flex items-center justify-between"
+          data-tour="auditing.change-log.header"
+        >
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            {{ t('auditing.change-log.ChangeLog') }}
+          </h1>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex items-center justify-end gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            data-tour="auditing.change-log.back"
+            (click)="onBack()"
+          >
+            {{ t('Back') }}
+          </button>
+        </div>
+
+        <!-- Record card -->
+        <section hlmCard>
+          <div hlmCardHeader>
+            <h3 hlmCardTitle>{{ t('auditing.change-log.ChangeLogDetails') }}</h3>
+          </div>
+          <div hlmCardContent>
+            <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <div class="min-w-0">
+                <dt class="text-sm text-muted-foreground">{{ t('auditing.change-log.Event') }}</dt>
+                <dd class="mt-1 text-sm break-words">{{ item()?.event ? t('auditing.change-log.Event.' + item()?.event) : '' }}</dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-sm text-muted-foreground">{{ t('auditing.change-log.ModelName') }}</dt>
+                <dd class="mt-1 text-sm break-words">{{ item()?.modelName }}</dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-sm text-muted-foreground">{{ t('auditing.change-log.OldValue') }}</dt>
+                <dd class="mt-1"><pre class="overflow-x-auto rounded-md bg-muted p-2 text-xs">{{ item()?.oldValue | json }}</pre></dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-sm text-muted-foreground">{{ t('auditing.change-log.CreatedAt') }}</dt>
+                <dd class="mt-1 text-sm">{{ item()?.createdAt | date: 'dd-MM-yyyy HH:mm' }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+  `,
+})
+export default class ChangeLogDetailComponent {
+  // injections
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  // state
+  protected readonly item = signal(this.route.snapshot.data['item'] as AuditingChangeLog | null | undefined);
+
+  // breadcrumb
+  private readonly breadcrumb = useBreadcrumbs([
+    { translation: 'navigation.ChangeLogs', link: '/auditing/change-log' },
+    { translation: 'View' },
+  ]);
+
+  onBack(): void {
+    this.router.navigate(['/auditing/change-log']);
+  }
+}

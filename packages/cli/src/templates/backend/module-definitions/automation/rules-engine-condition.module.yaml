@@ -5,7 +5,8 @@ moduleNames: rules-engine-conditions
 aggregateName: AutomationRulesEngineCondition
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideListFilter

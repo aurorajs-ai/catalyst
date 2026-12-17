@@ -264,6 +264,27 @@ describe('diff-engine', () => {
       expect(diff.propertiesModified).to.have.length(0);
     });
 
+    it('ignores the auditing lists, which the sheet cannot carry', () => {
+      const yamlSchema = makeSchema({
+        auditing: { excludedFields: ['name'], isActive: true, maskedFields: [] },
+      });
+      const sheetSchema = makeSchema({
+        auditing: { excludedFields: [], isActive: true, maskedFields: [] },
+      });
+
+      expect(diffSchemas(yamlSchema, sheetSchema).hasChanges).to.equal(false);
+    });
+
+    it('reports a difference of auditing.isActive', () => {
+      const yamlSchema = makeSchema({
+        auditing: { excludedFields: [], isActive: true, maskedFields: [] },
+      });
+      const diff = diffSchemas(yamlSchema, makeSchema());
+
+      expect(diff.hasChanges).to.equal(true);
+      expect(Object.keys(diff.metadataChanges)).to.deep.equal(['auditing.isActive']);
+    });
+
     it('returns hasChanges: false when schemas are identical', () => {
       const schema = makeSchema();
       const diff = diffSchemas(schema, schema);

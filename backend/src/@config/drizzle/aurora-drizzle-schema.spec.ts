@@ -23,6 +23,7 @@
 // here, no human ever hand-wrote it, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
 // caught it — exactly as intended.
+import { auditingSchema } from '@app/auditing/auditing.relations.js';
 import { automationRelations, automationSchema } from '@app/automation/automation.relations.js';
 import {
   businessPartnerPortalRelations,
@@ -221,6 +222,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     fiscalSchema,
     automationSchema,
     queueManagerSchema,
+    auditingSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {

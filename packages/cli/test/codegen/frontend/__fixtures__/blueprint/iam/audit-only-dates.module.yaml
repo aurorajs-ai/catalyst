@@ -4,7 +4,8 @@ moduleNames: audit-only-dates
 aggregateName: IamAuditOnlyDates
 hasOAuth: false
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   displayField: name
   embedSupport: false

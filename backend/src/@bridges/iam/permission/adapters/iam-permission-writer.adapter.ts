@@ -110,7 +110,7 @@ export class IamPermissionWriterAdapter implements IIamPermissionWriter {
     // the lookup transaction-scoped, which is unnecessary for a committed lookup.
     const roleHandlerMeta = {
       timezone: process.env.TZ,
-      repositoryOptions: { auditing: null },
+      repositoryOptions: {},
     };
     const role = await this.findRoleByIdService.main(roleId, undefined, roleHandlerMeta);
     if (!role) {

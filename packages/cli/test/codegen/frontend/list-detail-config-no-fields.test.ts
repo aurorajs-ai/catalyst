@@ -41,7 +41,6 @@ function plainSchema(): ModuleDefinitionSchema {
       { maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'iam',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'embedded',

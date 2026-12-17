@@ -4,7 +4,7 @@
 */
 import { IamBaselineSample, IamCreateBaselineViewInput, IamUpdateBaselineViewByIdInput, IamUpdateBaselineViewsInput } from '@api/graphql.js';
 import { iamBaselineViewTable } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.schema.js';
-import { AuditingRunner, DRIZZLE_CONNECTION, DrizzleCatalystRepository, DrizzleCriteria, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, DrizzleCatalystRepository, DrizzleCriteria, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -19,7 +19,6 @@ export class IamDrizzleBaselineViewRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   )
   {
     super();

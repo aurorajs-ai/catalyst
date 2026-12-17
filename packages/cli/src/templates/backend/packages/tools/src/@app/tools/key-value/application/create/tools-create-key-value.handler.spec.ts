@@ -64,7 +64,7 @@ describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
       buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: 'encrypted-ciphertext' }),
     );
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       {
@@ -96,7 +96,7 @@ describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
       buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.BOOLEAN, value: 'true' }),
     );
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       {
@@ -118,7 +118,7 @@ describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
       buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.SECRET, value: null }),
     );
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       {
@@ -170,7 +170,7 @@ describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
         isCached: false,
         isActive: true,
       },
-      { timezone: 'UTC', repositoryOptions: { auditing: null } },
+      { timezone: 'UTC' },
     );
 
     expect(result.value).toBeNull();

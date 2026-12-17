@@ -21,7 +21,7 @@ import { Test } from '@nestjs/testing';
 import { ToolsCreateFileStorageHandler } from './create/tools-create-file-storage.handler.js';
 import { ToolsUpdateFileStorageByIdHandler } from './update/tools-update-file-storage-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const VALID = '{"host":"sftp.acme.example"}';
 const MALFORMED = '{"MALFORMED":"SUPER-SECRET-VALUE"}';

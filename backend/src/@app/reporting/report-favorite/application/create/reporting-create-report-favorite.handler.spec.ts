@@ -65,7 +65,7 @@ describe('ReportingCreateReportFavoriteHandler', () => {
 
     await handler.main(
       { reportId: REPORT_ID, accountId: ATTACKER_ACCOUNT_ID, isFavorite: true } as any,
-      { timezone: 'UTC', repositoryOptions: { auditing: null }, currentAccount: account } as any,
+      { timezone: 'UTC', currentAccount: account } as any,
     );
 
     expect(mockCreateService.main).toHaveBeenCalledWith(
@@ -87,7 +87,6 @@ describe('ReportingCreateReportFavoriteHandler', () => {
         { reportId: REPORT_ID, accountId: ATTACKER_ACCOUNT_ID, isFavorite: true } as any,
         {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
         } as any,
       ),
     ).rejects.toThrow(UnauthorizedException);

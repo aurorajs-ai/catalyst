@@ -179,7 +179,7 @@ export class IamUserDto {
   @ApiProperty({
     type: String,
     description:
-      'Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with hasAuditing=true for tracking who made changes.',
+      'Timestamp of the last modification to this user profile. Automatically updated on any field change. Used for tracking profile changes, cache invalidation, and security audits. Important for detecting suspicious account modifications and compliance with data change tracking requirements. Critical for audit logs when combined with `auditing.isActive: true` for tracking who made changes.',
   })
   updatedAt?: string;
 

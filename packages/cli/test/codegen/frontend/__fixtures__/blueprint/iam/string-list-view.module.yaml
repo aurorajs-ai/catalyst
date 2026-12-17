@@ -4,7 +4,6 @@ moduleNames: string-list-views
 aggregateName: IamStringListView
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

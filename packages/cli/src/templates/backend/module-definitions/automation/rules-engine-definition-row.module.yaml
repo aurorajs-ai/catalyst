@@ -5,7 +5,8 @@ moduleNames: rules-engine-definition-rows
 aggregateName: AutomationRulesEngineDefinitionRow
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideRows3

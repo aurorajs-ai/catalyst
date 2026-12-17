@@ -78,7 +78,7 @@ catalyst generate back module --name=<bounded-context>/<module> --force
 Full command documentation, YAML switches, and lockfile interaction:
 [`references/cli-first-workflow.md`](references/cli-first-workflow.md).
 
-**Scaffold refinement details** (the five phases, mutation vs query, tenant/auditing branches):
+**Scaffold refinement details** (the five phases, mutation vs query, tenant branches):
 [`references/additional-apis-workflow.md`](references/additional-apis-workflow.md).
 
 Only after Step 0 has routed the task — and the target file exists on disk — proceed to the
@@ -340,7 +340,7 @@ training-memory instincts, reach for the alternative instead.
 
 2. **Injecting `ICommandBus` / `IQueryBus` to dispatch from a resolver or controller.** → The `@api`
    resolver/controller holds a reference to the handler directly and calls
-   `this.handler.main(payload, { timezone, repositoryOptions: { auditing } })`. There is no bus.
+   `this.handler.main(payload, { timezone })`. There is no bus.
 
 3. **Constructing Value Objects inside the handler.** → Use `@ApplySchema({ schema, operation })`
    and let the `FieldSchema` declare validation (nullable, maxLength, rules, etc.). The decorator
@@ -428,7 +428,7 @@ hand-written handlers match it to keep diffs clean on regeneration.
   `relations` clause.
 - **`catalyst-nestjs-primitives`** — catalyst-authored primitives (`@Auth`,
   `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`), upstream catalog (`@Timezone`,
-  `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`), the
+  `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`), the
   dual REST/GraphQL context pattern via `Api.getRequestFromExecutionContext()`, and the
   `dPermissions.all` convention. Read this when writing or reasoning about any guard, interceptor,
   pipe, filter, or custom decorator.

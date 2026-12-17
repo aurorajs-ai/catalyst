@@ -45,6 +45,13 @@ function makeEvent(type: string, overrides: Partial<SapEvent> = {}): SapEvent {
   };
 }
 
+const FAILED_JOB_ENVELOPE = {
+  correlationId: 'corr-failed-job',
+  actor: { kind: 'account', id: 'account-failed-job' },
+  impersonatedBy: null,
+  tenants: ['tenant-failed-job'],
+} as const;
+
 function makeFailedJob(
   event: SapEvent,
   attemptsMade: number,
@@ -52,7 +59,7 @@ function makeFailedJob(
   connectionId: string | null = null,
 ): Job<SapSyncJobPayload> {
   const stub: Partial<Job<SapSyncJobPayload>> & { opts: { attempts: number } } = {
-    data: { event, connectionId },
+    data: { event, connectionId, __requestContext: FAILED_JOB_ENVELOPE } as SapSyncJobPayload,
     attemptsMade,
     id: 'job-2',
     opts: { attempts: maxAttempts },
@@ -454,6 +461,33 @@ describe('SapSyncWorker — onWorkerFailed()', () => {
     };
     syncState = { updateSyncState: vi.fn().mockResolvedValue(undefined) };
     sapSyncError = { record: vi.fn().mockResolvedValue(undefined) };
+  });
+
+  it('records the failure inside the context of the job envelope', async () => {
+    const contexts: unknown[] = [];
+    const observeContext = async () => {
+      contexts.push({
+        correlationId: RequestContext.correlationId,
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+      });
+    };
+    eventLog.markDeadLettered.mockImplementation(observeContext);
+    syncState.updateSyncState.mockImplementation(observeContext);
+    sapSyncError.record.mockImplementation(observeContext);
+    const worker = buildWorker(makeRegistry([]), sap, eventLog, syncState, sapSyncError);
+
+    await worker.onWorkerFailed(
+      makeFailedJob(makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1'), 3, 3),
+      new Error('exhausted'),
+    );
+
+    const jobContext = {
+      correlationId: FAILED_JOB_ENVELOPE.correlationId,
+      actor: FAILED_JOB_ENVELOPE.actor,
+      tenants: [...FAILED_JOB_ENVELOPE.tenants],
+    };
+    expect(contexts).toEqual([jobContext, jobContext, jobContext]);
   });
 
   it('(e-exhausted) EXHAUSTED job (attemptsMade=3, opts.attempts=3): calls markDeadLettered(eventId, 3) + updateSyncState(null, _, false)', async () => {

@@ -5,7 +5,6 @@ moduleNames: jobs-registry
 aggregateName: QueueManagerJobRegistry
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineFontSetIcon: material-symbols-outlined
   outlineIcon: engineering

@@ -26,6 +26,67 @@ export type Scalars = {
   Upload: { input: File; output: File };
 };
 
+export type AuditingCreateDataChangeInput = {
+  actorId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  actorKind?: InputMaybe<AuditingDataChangeActorKindEnum>;
+  auditableId?: InputMaybe<Scalars['ID']['input']>;
+  correlationId: Scalars['GraphQLString']['input'];
+  event: AuditingDataChangeEventEnum;
+  id: Scalars['ID']['input'];
+  impersonatedBy?: InputMaybe<Scalars['ID']['input']>;
+  modelName: Scalars['GraphQLString']['input'];
+  modelPath: Scalars['GraphQLString']['input'];
+  newValue?: InputMaybe<Scalars['JSON']['input']>;
+  oldValue?: InputMaybe<Scalars['JSON']['input']>;
+  tenantIds: Array<Scalars['ID']['input']>;
+};
+
+export enum AuditingDataChangeActorKindEnum {
+  ACCOUNT = 'ACCOUNT',
+  ANONYMOUS = 'ANONYMOUS',
+  SYSTEM = 'SYSTEM',
+}
+
+export enum AuditingDataChangeEventEnum {
+  BULK_CREATED = 'BULK_CREATED',
+  BULK_DELETED = 'BULK_DELETED',
+  BULK_UPDATED = 'BULK_UPDATED',
+  CREATED = 'CREATED',
+  DELETED = 'DELETED',
+  UPDATED = 'UPDATED',
+  UPSERTED = 'UPSERTED',
+}
+
+export type AuditingUpdateDataChangeByIdInput = {
+  actorId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  actorKind?: InputMaybe<AuditingDataChangeActorKindEnum>;
+  auditableId?: InputMaybe<Scalars['ID']['input']>;
+  correlationId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  event?: InputMaybe<AuditingDataChangeEventEnum>;
+  id: Scalars['ID']['input'];
+  impersonatedBy?: InputMaybe<Scalars['ID']['input']>;
+  modelName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelPath?: InputMaybe<Scalars['GraphQLString']['input']>;
+  newValue?: InputMaybe<Scalars['JSON']['input']>;
+  oldValue?: InputMaybe<Scalars['JSON']['input']>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type AuditingUpdateDataChangesInput = {
+  actorId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  actorKind?: InputMaybe<AuditingDataChangeActorKindEnum>;
+  auditableId?: InputMaybe<Scalars['ID']['input']>;
+  correlationId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  event?: InputMaybe<AuditingDataChangeEventEnum>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  impersonatedBy?: InputMaybe<Scalars['ID']['input']>;
+  modelName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  modelPath?: InputMaybe<Scalars['GraphQLString']['input']>;
+  newValue?: InputMaybe<Scalars['JSON']['input']>;
+  oldValue?: InputMaybe<Scalars['JSON']['input']>;
+  tenantIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
 export type AutomationCreateRulesEngineActionInput = {
   actionTypeId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];

@@ -5,7 +5,8 @@ moduleNames: administrative-areas-level-1
 aggregateName: CommonAdministrativeAreaLevel1
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   solidIcon: lucideMapPin

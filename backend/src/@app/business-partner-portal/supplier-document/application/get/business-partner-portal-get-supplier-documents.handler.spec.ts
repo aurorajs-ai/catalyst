@@ -15,7 +15,7 @@ const NOT_LINKED = {
 describe('BusinessPartnerPortalGetSupplierDocumentsHandler — LINKED exclusion', () => {
   let handler: BusinessPartnerPortalGetSupplierDocumentsHandler;
   const service = { main: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const queryStatement: QueryStatement = { limit: 10 };
 
   beforeEach(async () => {

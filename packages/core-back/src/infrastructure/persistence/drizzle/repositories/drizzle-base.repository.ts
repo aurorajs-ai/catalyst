@@ -1,16 +1,19 @@
 import { ConflictException, InternalServerErrorException } from '@nestjs/common';
-import { getColumns, sql } from 'drizzle-orm';
+import { getColumns, sql, type SQL } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 // lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
 import lodash from 'lodash';
 import {
   AggregationBlock,
-  AuditingRunner,
   QueryStatement,
   WhereClause,
 } from '../../../../domain/persistence/index.js';
-import { CQMetadata, LiteralObject } from '../../../../domain/types/index.js';
+import {
+  AuditingSideEffectEvent,
+  CQMetadata,
+  LiteralObject,
+} from '../../../../domain/types/index.js';
 // Deep import to the leaf file, NEVER through the `modules/type-handlers` barrel (design D3): a
 // barrel import here risks closing an import cycle whose only symptom is a boot-time DI crash
 // (`paramtype undefined`) that a green `nest build` does not catch.
@@ -25,7 +28,12 @@ import {
   DrizzleRqbWith,
   DrizzleTableLike,
 } from '../drizzle.criteria.js';
+import { DrizzleAuditingAgent, RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { assertRelationsDeclaredInFieldSchema } from './declared-relation-query.guard.js';
+
+
+/** `RETURNING` alias of the inserted-vs-updated flag; stripped before rows leave the repository. */
+export const INSERT_OUTCOME_FLAG = '__auditInserted';
 
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction
@@ -45,7 +53,7 @@ export interface DrizzleDatabaseLike {
   insert: (table: unknown) => any;
   update: (table: unknown) => any;
   delete: (table: unknown) => any;
-  transaction?: (callback: (tx: DrizzleDatabaseLike) => Promise<unknown>) => Promise<unknown>;
+  transaction: (callback: (tx: DrizzleDatabaseLike) => Promise<unknown>) => Promise<unknown>;
 }
 
 /**
@@ -75,7 +83,18 @@ export abstract class DrizzleRepositoryBase {
   public aggregateName!: string;
   /** Auditing path identifier (defaults to `aggregateName` when unset). */
   public modelPath?: string;
-  public auditingRunner!: AuditingRunner;
+  /**
+   * The generated audit declaration. Present only on a repository of an entity whose YAML declares
+   * `auditing.isActive: true`; its presence is what turns the audited write path on.
+   */
+  protected auditing?: RepositoryAuditing;
+  /**
+   * Generated declaration: at least one m2m pivot of this entity declares `auditing.isActive: true`.
+   * The write then runs on a transaction (the caller's or its own) so the parent's hook can record
+   * the pivot links on it, even when the entity itself is not audited; no record of the parent is
+   * written in that case.
+   */
+  protected hasAuditedPivots = false;
 
   // ────────────────────────────────────────────────────────────────
   // connection resolution — transaction threading (D6)
@@ -89,6 +108,111 @@ export abstract class DrizzleRepositoryBase {
    */
   protected getConnection(repositoryOptions?: LiteralObject): DrizzleDatabaseLike {
     return (repositoryOptions?.transaction as DrizzleDatabaseLike | undefined) ?? this.db;
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  // audited writes — one transaction for the change and its records (D1)
+  // ────────────────────────────────────────────────────────────────
+
+  /**
+   * Runs a write method body. On a repository with neither `auditing` nor audited pivots it is a
+   * plain call. Otherwise the body, the pre-read, the `*AggregateHook` (m2m link writes) and the audit records all
+   * run on ONE transaction: the caller's when `options.transaction` is present (joined as is, never
+   * a savepoint, so the caller cannot swallow an audit failure), otherwise one opened here. The
+   * request context is read before any transaction opens, so an audited write outside a context
+   * writes nothing.
+   *
+   * `work` receives the effective write options and `audit`, which records the rows on the
+   * transaction (a no-op on a non-audited repository).
+   */
+  protected async runAuditedWrite<T>(
+    options: LiteralObject | undefined,
+    work: (
+      options: LiteralObject | undefined,
+      audit: (
+        event: AuditingSideEffectEvent,
+        rows: LiteralObject[],
+        previousRows?: LiteralObject[],
+      ) => Promise<void>,
+    ) => Promise<T>,
+  ): Promise<T> {
+    const auditing = this.auditing;
+    if (!auditing && !this.hasAuditedPivots) {
+      return work(options, async () => undefined);
+    }
+
+    const identity = DrizzleAuditingAgent.readIdentity();
+    const run = (effectiveOptions: LiteralObject | undefined): Promise<T> =>
+      work(effectiveOptions, async (event, rows, previousRows) => {
+        if (!auditing) return;
+        await DrizzleAuditingAgent.registerSideEffect({
+          auditing,
+          identity,
+          transaction: effectiveOptions?.transaction,
+          event,
+          modelPath: this.modelPath ?? this.aggregateName,
+          modelName: this.aggregateName,
+          columns: Object.keys(getColumns(this.table as never)),
+          keyFields: this.resolvePrimaryKeyFields(),
+          rows,
+          previousRows,
+        });
+      });
+
+    if (options?.transaction) {
+      return run(options);
+    }
+    return this.db.transaction((tx) => run({ ...options, transaction: tx })) as Promise<T>;
+  }
+
+  /**
+   * The metadata a pre-read of an audited write must carry so it runs on the write's transaction,
+   * never on the base connection (a second connection while the transaction holds one is the
+   * pool-starvation pattern). A non-audited repository keeps the caller's metadata untouched.
+   */
+  protected readMetaOnWriteTransaction<M extends { repositoryOptions?: LiteralObject }>(
+    meta: M | undefined,
+    writeOptions: LiteralObject | undefined,
+  ): M | undefined {
+    if (!this.auditing && !this.hasAuditedPivots) return meta;
+    return Object.assign({}, meta, {
+      repositoryOptions: { ...meta?.repositoryOptions, transaction: writeOptions?.transaction },
+    });
+  }
+
+  /**
+   * Records the m2m links an audited pivot gained or lost with its parent write, as `BULK_CREATED`
+   * / `BULK_DELETED` records of the pivot aggregate. Called from the generated `*AggregateHook` of
+   * the parent, whose `options` already carry the write's transaction.
+   */
+  protected async recordPivotLinks(
+    pivot: {
+      aggregateName: string;
+      modelPath?: string;
+      /** The physical columns of the pivot table. */
+      columns: readonly string[];
+      auditing: RepositoryAuditing;
+    },
+    event: AuditingSideEffectEvent.BULK_CREATED | AuditingSideEffectEvent.BULK_DELETED,
+    links: LiteralObject[],
+    options: LiteralObject | undefined,
+  ): Promise<void> {
+    if (!options?.transaction) {
+      throw new InternalServerErrorException(
+        `${this.constructor.name} records links of "${pivot.aggregateName}" outside a transaction`,
+      );
+    }
+
+    await DrizzleAuditingAgent.registerSideEffect({
+      auditing: pivot.auditing,
+      identity: DrizzleAuditingAgent.readIdentity(),
+      transaction: options.transaction,
+      event,
+      modelPath: pivot.modelPath ?? pivot.aggregateName,
+      modelName: pivot.aggregateName,
+      columns: pivot.columns,
+      rows: links,
+    });
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -668,6 +792,20 @@ export abstract class DrizzleRepositoryBase {
     data: LiteralObject | LiteralObject[],
     repositoryOptions?: LiteralObject,
   ): Promise<LiteralObject[]> {
+    const { inserted, updated } = await this.executeInsertWithOutcome(data, repositoryOptions);
+    return [...inserted, ...updated];
+  }
+
+  /**
+   * {@link executeInsert} that tells apart the rows the statement INSERTED from the rows an
+   * `ON CONFLICT DO UPDATE` really UPDATED. The update fires only when one of its fields differs
+   * (see `buildConflictUpdateGuard`), so a re-run with identical values returns nothing. The
+   * inserted flag is a `RETURNING` column of that path only and never reaches the caller.
+   */
+  protected async executeInsertWithOutcome(
+    data: LiteralObject | LiteralObject[],
+    repositoryOptions?: LiteralObject,
+  ): Promise<{ inserted: LiteralObject[]; updated: LiteralObject[] }> {
     const connection = this.getConnection(repositoryOptions);
     const rawConflictTarget = repositoryOptions?.conflictTarget;
 
@@ -675,7 +813,7 @@ export abstract class DrizzleRepositoryBase {
       const builder = connection.insert(this.table).values(data);
 
       if (rawConflictTarget === undefined) {
-        return await builder.returning();
+        return { inserted: await builder.returning(), updated: [] };
       }
 
       const conflictTarget = this.normalizeConflictTarget(rawConflictTarget);
@@ -687,15 +825,61 @@ export abstract class DrizzleRepositoryBase {
       );
 
       if (Object.keys(conflictUpdateSet).length === 0) {
-        return await builder.onConflictDoNothing({ target: conflictTarget }).returning();
+        return {
+          inserted: await builder.onConflictDoNothing({ target: conflictTarget }).returning(),
+          updated: [],
+        };
       }
 
-      return await builder
-        .onConflictDoUpdate({ target: conflictTarget, set: conflictUpdateSet })
-        .returning();
+      const rows = (await builder
+        .onConflictDoUpdate({
+          target: conflictTarget,
+          set: conflictUpdateSet,
+          setWhere: this.buildConflictUpdateGuard(Object.keys(conflictUpdateSet)),
+        })
+        .returning({
+          ...(getColumns(this.table as never) as Record<string, unknown>),
+          [INSERT_OUTCOME_FLAG]: sql<boolean>`(xmax = 0)`,
+        })) as LiteralObject[];
+
+      const outcome = { inserted: [] as LiteralObject[], updated: [] as LiteralObject[] };
+      for (const { [INSERT_OUTCOME_FLAG]: wasInserted, ...model } of rows) {
+        (wasInserted ? outcome.inserted : outcome.updated).push(model);
+      }
+      return outcome;
     } catch (error) {
       throw this.mapUniqueConstraintError(error);
     }
+  }
+
+  /**
+   * `WHERE` of an `ON CONFLICT DO UPDATE`: the row is rewritten only when at least one update
+   * field differs from the proposed one, so a seeder re-run writes (and returns) nothing for
+   * unchanged rows. `updatedAt` is left out of the comparison: every write refreshes it, so
+   * comparing it would make every row look changed. `undefined` (no `WHERE`) when no field is
+   * left to compare. A plain `json` column is compared as `jsonb`: Postgres has no equality
+   * operator for `json`, so the row comparison would fail the whole statement.
+   */
+  private buildConflictUpdateGuard(updateFieldNames: string[]): SQL | undefined {
+    const columns = getColumns(this.table as never) as Record<
+      string,
+      { name: string; getSQLType(): string }
+    >;
+    const tableName = getTableConfig(this.table as never).name;
+    const compared = updateFieldNames.filter(
+      (fieldName) => fieldName !== 'updatedAt' && columns[fieldName],
+    );
+    if (compared.length === 0) return undefined;
+
+    const cast = (fieldName: string) =>
+      columns[fieldName].getSQLType() === 'json' ? '::jsonb' : '';
+    const current = compared.map(
+      (fieldName) => `"${tableName}"."${columns[fieldName].name}"${cast(fieldName)}`,
+    );
+    const proposed = compared.map(
+      (fieldName) => `excluded."${columns[fieldName].name}"${cast(fieldName)}`,
+    );
+    return sql.raw(`(${current.join(', ')}) IS DISTINCT FROM (${proposed.join(', ')})`);
   }
 
   /**
@@ -777,7 +961,11 @@ export abstract class DrizzleRepositoryBase {
       }
 
       return await builder
-        .onConflictDoUpdate({ target: conflictTarget, set: conflictUpdateSet })
+        .onConflictDoUpdate({
+          target: conflictTarget,
+          set: conflictUpdateSet,
+          setWhere: this.buildConflictUpdateGuard(Object.keys(conflictUpdateSet)),
+        })
         .returning();
     } catch (error) {
       throw this.mapUniqueConstraintError(error);

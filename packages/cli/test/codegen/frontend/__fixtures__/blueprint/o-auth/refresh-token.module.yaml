@@ -4,7 +4,6 @@ moduleNames: refresh-tokens
 aggregateName: OAuthRefreshToken
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: token
 aggregateProperties:

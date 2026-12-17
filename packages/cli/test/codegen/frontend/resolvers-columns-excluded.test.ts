@@ -45,7 +45,6 @@ function schemaWithForeignKey(excludedFiles: string[]): ModuleDefinitionSchema {
     ],
     boundedContextName: 'iam',
     excludedFiles,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'embedded',

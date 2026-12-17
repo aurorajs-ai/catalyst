@@ -20,7 +20,7 @@ export class IamUpdateBaselineViewsResolver
         @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-      ): Promise<IamBaselineView[]>
+  ): Promise<IamBaselineView[]>
   {
     return await this.handler.main(
       payload,
@@ -28,7 +28,7 @@ export class IamUpdateBaselineViewsResolver
       constraint,
       {
         timezone,
-              },
+      },
     );
   }
 }

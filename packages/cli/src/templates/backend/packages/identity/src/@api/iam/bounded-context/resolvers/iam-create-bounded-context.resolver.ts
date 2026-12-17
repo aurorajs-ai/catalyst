@@ -5,7 +5,7 @@
 import { IamBoundedContext, IamCreateBoundedContextInput } from '@api/graphql.js';
 import { IamCreateBoundedContextHandler } from '@app/iam/bounded-context/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class IamCreateBoundedContextResolver {
   async main(
     @Args('payload') payload: IamCreateBoundedContextInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<IamBoundedContext> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

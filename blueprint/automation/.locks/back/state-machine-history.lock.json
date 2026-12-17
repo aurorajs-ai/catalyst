@@ -45,7 +45,7 @@
       "path": "backend/src/@app/automation/state-machine-history/application/paginate/automation-paginate-state-machine-histories.service.ts"
     },
     {
-      "integrity": "sha1:cd3f5211feaa74a4d54cf90c36cd706c7de9e41c",
+      "integrity": "sha1:0abd540a1cfcd4b82691f0f0d66e8db43e5aeb1b",
       "path": "backend/src/@app/automation/state-machine-history/domain/automation-state-machine-history.field-schema.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/automation/state-machine-history/index.ts"
     },
     {
-      "integrity": "sha1:8c5d195c8186a811c6008451137f44ccec8b3ff1",
+      "integrity": "sha1:b0bd172b0e5cea6d0a416e8df2c00b715a4fbab1",
       "path": "backend/src/@app/automation/state-machine-history/infrastructure/drizzle/automation-drizzle-state-machine-history.repository.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@api/automation/state-machine-history/dto/automation-update-state-machine-histories.dto.ts"
     },
     {
-      "integrity": "sha1:bd1125fb0366c8c6b5de700273ff434e1601eb85",
+      "integrity": "sha1:63c1ff0022112fdfa51919619e7219d5cc5c48df",
       "path": "backend/src/@api/automation/state-machine-history/dto/index.ts"
     },
     {
@@ -105,7 +105,7 @@
       "path": "backend/src/@api/automation/state-machine-history/graphql/automation-state-machine-history.graphql"
     },
     {
-      "integrity": "sha1:6c09b295b97194ae453e0d8a832ec137f2791920",
+      "integrity": "sha1:7b1c1df1ffd80bfcc35db7f002a8abeca4e40264",
       "path": "backend/src/@api/automation/state-machine-history/index.ts"
     },
     {
@@ -123,6 +123,10 @@
     {
       "integrity": "sha1:7495885a6df0a05ead94ba9f8b551fa3cc0121fb",
       "path": "backend/src/@api/automation/state-machine-history/resolvers/automation-paginate-state-machine-histories.resolver.ts"
+    },
+    {
+      "integrity": "sha1:87a3e20bea120a977cd696fac3c58dc54fb0e183",
+      "path": "backend/src/@api/automation/state-machine-history/dto/automation-update-state-machine-history-by-id.dto.ts"
     }
   ],
   "version": "0.2.0"

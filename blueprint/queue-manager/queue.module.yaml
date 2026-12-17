@@ -5,7 +5,6 @@ moduleNames: queues
 aggregateName: QueueManagerQueue
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineFontSetIcon: material-symbols-outlined
   outlineIcon: chat_paste_go

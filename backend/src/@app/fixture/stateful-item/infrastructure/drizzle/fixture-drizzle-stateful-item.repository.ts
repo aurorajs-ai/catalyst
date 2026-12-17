@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fixtureStatefulItemTable } from '@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -32,12 +32,17 @@ export class FixtureDrizzleStatefulItemRepository extends DrizzleCatalystReposit
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureStatefulItemTable;
     this.queryKey = 'fixtureStatefulItem';
     this.aggregateName = 'FixtureStatefulItem';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 
   // #region customizations

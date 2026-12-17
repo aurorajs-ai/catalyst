@@ -5,7 +5,6 @@ moduleNames: queue-load-snapshots
 aggregateName: QueueManagerQueueLoadSnapshot
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: |
   Module containing one measurement row per registered queue and 5-minute bucket, written only by the load sweep of the queue-manager bounded context. Each row is a detailed, aggregable photo of one queue over its bucket (jobs finished, busy time, queue wait, retries, backlog gauges, worker capacity), enough to rebuild occupancy, throughput, latency and backlog for any hour or day later. Rows are inserted and never updated or deleted, and no CRUD API exposes them: the load read model of the bounded context is the only reader.
 aggregateProperties:

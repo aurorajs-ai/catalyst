@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalUpdatePartnerPaymentMethodByIdHandler } from '@app/business-partner-portal/partner-payment-method/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -23,11 +23,9 @@ export class BusinessPartnerPortalUpdatePartnerPaymentMethodByIdResolver {
     @Args('payload') payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPartnerPaymentMethod> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -16,7 +16,7 @@ describe('BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler', () => {
   const findByIdService = { main: vi.fn() };
   const mailboxInbound = { resolveConnection: vi.fn(), reportCredentialsRejected: vi.fn() };
   const mailboxReader = { ensureFolder: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+  const handlerMeta = { timezone: 'UTC' } as never;
   let handler: BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler;
 
   beforeEach(() => {

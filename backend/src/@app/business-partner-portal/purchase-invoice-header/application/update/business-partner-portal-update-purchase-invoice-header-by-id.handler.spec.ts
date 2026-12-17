@@ -37,11 +37,11 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
   const db = { transaction: vi.fn() };
   let sequence: string[];
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   // What the update service receives: the save always runs in one transaction.
   const txMeta = {
     ...handlerMeta,
-    repositoryOptions: { ...handlerMeta.repositoryOptions, transaction: tx },
+    repositoryOptions: { transaction: tx },
   };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const paymentMethodId = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
@@ -346,7 +346,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       expect(updateByIdService.main).toHaveBeenCalledWith(
         { id, supplierLegalName: 'Corrected name' },
         undefined,
-        { ...assignMeta, repositoryOptions: { ...assignMeta.repositoryOptions, transaction: tx } },
+        { ...assignMeta, repositoryOptions: { transaction: tx } },
       );
     });
 

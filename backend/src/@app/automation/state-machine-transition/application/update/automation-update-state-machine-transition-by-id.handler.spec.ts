@@ -19,7 +19,7 @@ describe('AutomationUpdateStateMachineTransitionByIdHandler', () => {
   const TO_STATE_ID = '55555555-5555-4555-8555-555555555555';
   const NEW_TO_STATE_ID = '66666666-6666-4666-8666-666666666666';
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const updateByIdService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };

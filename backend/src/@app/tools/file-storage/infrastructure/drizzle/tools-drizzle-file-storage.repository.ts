@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { toolsFileStorageTable } from '@app/tools/file-storage/infrastructure/drizzle/tools-drizzle-file-storage.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class ToolsDrizzleFileStorageRepository extends DrizzleCatalystRepository
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = toolsFileStorageTable;
     this.queryKey = 'toolsFileStorage';
     this.aggregateName = 'ToolsFileStorage';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: ['secret'],
+    };
   }
 }

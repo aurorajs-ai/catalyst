@@ -38,7 +38,6 @@ const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,
@@ -53,7 +52,6 @@ const TAG_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'tag',
@@ -65,14 +63,14 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 }
 
 describe('backend codegen — custom-field-value repository template (hasCustomFields: true)', () => {
-  it('extends DrizzleRepositoryBase and wires DI (DRIZZLE_CONNECTION, DrizzleCriteria, AuditingRunner)', () => {
+  it('extends DrizzleRepositoryBase and wires DI (DRIZZLE_CONNECTION, DrizzleCriteria)', () => {
     const rendered = render(REPOSITORY_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
     expect(rendered).to.match(
       /export class IamDrizzleCustomFieldsSampleCustomFieldValueRepository extends DrizzleRepositoryBase/,
     );
     expect(rendered).to.match(/@Inject\(DRIZZLE_CONNECTION\)/);
     expect(rendered).to.contain('public readonly criteria: DrizzleCriteria');
-    expect(rendered).to.contain('public readonly auditingRunner: AuditingRunner');
+    expect(rendered).to.not.contain('AuditingRunner');
   });
 
   it('assigns table/queryKey/aggregateName in the constructor', () => {

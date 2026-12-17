@@ -31,11 +31,11 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
 
   const tx = { marker: 'EDITION_TX' };
   const account = { id: 'account-1', roles: [] };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const accountMeta = { ...handlerMeta, currentAccount: account };
   const txMeta = {
     ...accountMeta,
-    repositoryOptions: { ...handlerMeta.repositoryOptions, transaction: tx },
+    repositoryOptions: { transaction: tx },
   };
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d4aa';

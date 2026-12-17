@@ -5,7 +5,8 @@ moduleNames: taxes
 aggregateName: FiscalTax
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucidePercent
   solidIcon: lucidePercent
@@ -153,7 +154,8 @@ aggregateProperties:
         moduleNames: taxes-positions
         aggregateName: FiscalTaxPosition
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: taxId
             type: id

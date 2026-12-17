@@ -17,12 +17,22 @@ export interface AuroraRelationship {
   type: 'many-to-many' | 'many-to-one' | 'one-to-many' | 'one-to-one';
 }
 
+/**
+ * The sheet has one checkbox column (`Has Auditing`) mapped to `isActive`; the lists live only
+ * in the YAML and are kept by a pull.
+ */
+export interface AuroraAuditing {
+  excludedFields?: string[];
+  isActive: boolean;
+  maskedFields?: string[];
+}
+
 export interface AuroraPivot {
   aggregateName: string;
   aggregateProperties: AuroraProperty[];
+  auditing?: AuroraAuditing;
   boundedContextName: string;
   excludedOperations?: ExcludedOperationEntry[];
-  hasAuditing?: boolean;
   hasOAuth?: boolean;
   hasTenant?: boolean;
   moduleName: string;
@@ -104,12 +114,12 @@ export interface AuroraSchema {
   additionalApis?: AuroraAdditionalApi[];
   aggregateName: string;
   aggregateProperties: AuroraProperty[];
+  auditing?: AuroraAuditing;
   boundedContextName: string;
   description?: string;
   excludedFiles?: string[];
   excludedOperations?: ExcludedOperationEntry[];
   front?: AuroraFront;
-  hasAuditing?: boolean;
   hasOAuth?: boolean;
   hasTenant?: boolean;
   moduleName: string;

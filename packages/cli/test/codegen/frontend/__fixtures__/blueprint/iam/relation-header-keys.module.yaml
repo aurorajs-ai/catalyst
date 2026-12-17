@@ -4,7 +4,6 @@ moduleNames: relation-header-keys
 aggregateName: IamRelationHeaderKeys
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: id
 aggregateProperties:

@@ -5,7 +5,8 @@ moduleNames: mailboxes
 aggregateName: ToolsMailbox
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideMailbox
   solidIcon: lucideMailbox

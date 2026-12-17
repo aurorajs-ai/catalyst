@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { oAuthSessionTable } from '@app/o-auth/session/infrastructure/drizzle/o-auth-drizzle-session.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class OAuthDrizzleSessionRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = oAuthSessionTable;

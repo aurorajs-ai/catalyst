@@ -5,7 +5,6 @@ moduleNames: purchase-invoice-traces
 aggregateName: BusinessPartnerPortalPurchaseInvoiceTrace
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineIcon: lucideFileClock
   solidIcon: lucideFileClock

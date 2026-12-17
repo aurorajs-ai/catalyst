@@ -5,7 +5,7 @@
 import { ReportingCreateReportCategoryInput, ReportingReportCategory } from '@api/graphql.js';
 import { ReportingCreateReportCategoryHandler } from '@app/reporting/report-category/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class ReportingCreateReportCategoryResolver {
   async main(
     @Args('payload') payload: ReportingCreateReportCategoryInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<ReportingReportCategory> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

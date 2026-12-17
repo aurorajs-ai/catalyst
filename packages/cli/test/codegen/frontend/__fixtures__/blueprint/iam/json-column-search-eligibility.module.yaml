@@ -4,7 +4,6 @@ moduleNames: json-column-search-eligibilities
 aggregateName: IamJsonColumnSearchEligibility
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
   embedSupport: false

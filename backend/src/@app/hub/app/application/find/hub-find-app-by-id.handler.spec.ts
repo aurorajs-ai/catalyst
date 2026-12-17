@@ -49,7 +49,7 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppByIdHandler } from './hub-find-app-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 
 describe('HubFindAppByIdHandler — include/relations-stripping security fix (ITEM 2)', () => {
   let handler: HubFindAppByIdHandler;

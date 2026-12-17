@@ -43,10 +43,6 @@
     importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' });
   }
 
-  if (it.schema.hasAuditing && !isQuery) {
-    importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK });
-  }
-
   if (it.schema.hasTenant) {
     importsArray.push({
       items: isQuery
@@ -111,9 +107,6 @@ export class <%= apiClass %>Controller
     @Body('constraint') constraint?: QueryStatement,
 <% } -%>
     @Timezone() timezone?: string,
-<% if (it.schema.hasAuditing && !isQuery) { -%>
-    @Auditing() auditing?: AuditingMeta,
-<% } -%>
   )
   {
     return await this.handler.main(
@@ -132,9 +125,6 @@ export class <%= apiClass %>Controller
 <% } -%>
       {
         timezone,
-<% if (it.schema.hasAuditing && !isQuery) { -%>
-        repositoryOptions: { auditing },
-<% } -%>
       },
     );
   }

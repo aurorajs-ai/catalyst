@@ -18,13 +18,13 @@ export class IamUpsertBaselineViewResolver
     async main(
     @Args('payload') payload: IamUpdateBaselineViewByIdInput,
         @Timezone() timezone?: string,
-      ): Promise<IamBaselineView>
+  ): Promise<IamBaselineView>
   {
     return await this.handler.main(
       payload,
             {
         timezone,
-              },
+      },
     );
   }
 }

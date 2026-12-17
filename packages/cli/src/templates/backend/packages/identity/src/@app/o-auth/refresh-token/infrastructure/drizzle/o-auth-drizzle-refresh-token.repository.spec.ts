@@ -29,7 +29,7 @@ const render = (condition: SQL): { sql: string; params: unknown[] } =>
   new PgDialect().sqlToQuery(condition);
 
 const buildRepository = (db: FakeDb): OAuthDrizzleRefreshTokenRepository =>
-  new OAuthDrizzleRefreshTokenRepository(db as never, {} as never, {} as never);
+  new OAuthDrizzleRefreshTokenRepository(db as never, {} as never);
 
 describe('OAuthDrizzleRefreshTokenRepository', () => {
   describe('revokeIfActive', () => {

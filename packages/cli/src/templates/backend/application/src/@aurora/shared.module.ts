@@ -1,6 +1,4 @@
 import {
-  AuditingRunner,
-  AuditingRunnerDisabledImplementationService,
   CoreAddI18nConstraintService,
   CoreGetContentLanguageObjectService,
   CoreGetFallbackLangService,
@@ -28,10 +26,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     CoreGetContentLanguageObjectService,
     CoreGetSearchKeyLangService,
     CoreI18nEmbeddedService,
-    {
-      provide: AuditingRunner,
-      useClass: AuditingRunnerDisabledImplementationService,
-    },
     // Provider selector (D1): the composition point at `@config/lang` hand-wires
     // each abstract contract (CoreGetLangsService, CoreGetFallbackLangService)
     // to a concrete adapter — this repo's JSON implementation. Provider choice
@@ -40,7 +34,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     ...langProviderBindings,
   ],
   exports: [
-    AuditingRunner,
     CoreAddI18nConstraintService,
     CoreGetContentLanguageObjectService,
     CoreGetFallbackLangService,

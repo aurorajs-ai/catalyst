@@ -19,14 +19,14 @@ export class IamDeleteBaselineViewsResolver
         @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-      ): Promise<IamBaselineView[]>
+  ): Promise<IamBaselineView[]>
   {
     return await this.handler.main(
             queryStatement,
       constraint,
       {
         timezone,
-              },
+      },
     );
   }
 }

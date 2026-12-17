@@ -5,7 +5,6 @@ moduleNames: masked-property-samples
 aggregateName: IamMaskedPropertySample
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - getRaw
 aggregateProperties:

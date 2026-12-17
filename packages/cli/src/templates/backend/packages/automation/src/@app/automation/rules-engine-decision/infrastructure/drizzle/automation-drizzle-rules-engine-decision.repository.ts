@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { automationRulesEngineDecisionTable } from '@app/automation/rules-engine-decision/infrastructure/drizzle/automation-drizzle-rules-engine-decision.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class AutomationDrizzleRulesEngineDecisionRepository extends DrizzleCatal
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = automationRulesEngineDecisionTable;

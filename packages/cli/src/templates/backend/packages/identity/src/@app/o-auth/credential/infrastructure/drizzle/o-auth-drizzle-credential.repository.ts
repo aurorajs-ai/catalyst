@@ -10,7 +10,6 @@
 import { type OAuthCreateCredentialInput, OAuthCredential } from '@api/graphql.js';
 import { oAuthCredentialTable } from '@app/o-auth/credential/infrastructure/drizzle/o-auth-drizzle-credential.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -28,7 +27,6 @@ export class OAuthDrizzleCredentialRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = oAuthCredentialTable;

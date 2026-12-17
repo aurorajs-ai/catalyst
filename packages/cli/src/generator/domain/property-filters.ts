@@ -1134,7 +1134,9 @@ export function isAllowFile(
  *  - `front.detailMode: dialog` AND both `create` and `updateById` are
  *    excluded — no affordance is left to open the dialog the form would
  *    have been embedded in (mirrors the list template's `dialogEmitted`
- *    derivation).
+ *    derivation); OR
+ *  - the detail is read-only (`isReadOnlyDetail`) — it shows the record, so
+ *    there is no form to host.
  */
 export function isFormComponentEmitted(
   schema: ExcludedOperationsSource & {
@@ -1147,6 +1149,9 @@ export function isFormComponentEmitted(
   if (!isAllowFile(`${modKebab}-form.component.ts`, schema.excludedFiles)) {
     return false;
   }
+
+  // A read-only detail shows the record without a form.
+  if (isReadOnlyDetail(schema)) return false;
 
   if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
     const createExcluded = isOperationExcluded(schema, 'create', 'ui');
@@ -1173,16 +1178,23 @@ export function isDetailAvailable(schema: ExcludedOperationsSource): boolean {
 }
 
 /**
- * Whether the row actions menu has at least one entry: `deleteById`, or
- * `updateById` with the detail side available (Edit opens it). The list
+ * Whether the row actions menu has at least one entry: `deleteById`, `updateById` with the detail
+ * side available (Edit opens it), or a read-only detail (View opens it). The list
  * template, the file planner and the features barrel share this predicate for
  * the actions column, `<mod>-list-actions-cell.component.ts` and its export.
- * The cell template keeps its own two gates to hide each item.
+ * The cell template keeps its own gates to hide each item.
  */
-export function hasRowActions(schema: ExcludedOperationsSource): boolean {
+export function hasRowActions(
+  schema: ExcludedOperationsSource & {
+    excludedFiles?: string[];
+    front?: { detailMode?: string };
+    moduleName: string;
+  },
+): boolean {
   return (
     !isOperationExcluded(schema, 'deleteById', 'ui') ||
-    (!isOperationExcluded(schema, 'updateById', 'ui') && isDetailAvailable(schema))
+    (!isOperationExcluded(schema, 'updateById', 'ui') && isDetailAvailable(schema)) ||
+    isReadOnlyDetail(schema)
   );
 }
 
@@ -1219,6 +1231,32 @@ export function isDetailComponentEmitted(
   const modKebab = toKebabCase(schema.moduleName);
 
   return isAllowFile(`${modKebab}-detail.component.ts`, schema.excludedFiles) && isDetailAvailable(schema);
+}
+
+/**
+ * Operations whose `ui` layer is a way to WRITE a record through the detail: the New
+ * screen, the Edit screen and their mutations.
+ */
+const DETAIL_WRITE_OPERATIONS: readonly string[] = ['create', 'createBatch', 'update', 'updateById'];
+
+/**
+ * Whether the detail is a read-only view of the record: it is emitted (`isDetailComponentEmitted`)
+ * and the module excludes EVERY write operation of the `ui` layer. The ONE predicate the detail,
+ * form, list, resolvers, barrel, file planner and route writer read, so none of them can
+ * disagree about whether a form or a `new` / `edit` route exists. Declared, never inferred: the
+ * `excludedOperations` list is the only input.
+ */
+export function isReadOnlyDetail(
+  schema: ExcludedOperationsSource & {
+    excludedFiles?: string[];
+    front?: { detailMode?: string };
+    moduleName: string;
+  },
+): boolean {
+  return (
+    isDetailComponentEmitted(schema) &&
+    DETAIL_WRITE_OPERATIONS.every((operation) => isOperationExcluded(schema, operation, 'ui'))
+  );
 }
 
 /**

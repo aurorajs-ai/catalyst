@@ -10,7 +10,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService', () =>
   const findPaymentMethodByIdService = { main: vi.fn() };
 
   const paymentMethodId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

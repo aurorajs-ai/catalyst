@@ -9,13 +9,7 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalCreatePartnerContactHandler } from '@app/business-partner-portal/partner-contact/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  TenantPolicy,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, TenantPolicy, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -29,11 +23,9 @@ export class BusinessPartnerPortalCreatePartnerContactResolver {
     @Args('payload') payload: BusinessPartnerPortalCreatePartnerContactInput,
     @CurrentAccount() account: IamAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     return await this.handler.main(payload, account, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

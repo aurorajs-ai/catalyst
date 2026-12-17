@@ -310,12 +310,11 @@ describe('ToolsCustomFieldValueStoreAdapter', () => {
         ENTITY_TYPE,
         ITEM_ID,
         { locator_key: 'L-1' },
-        { transaction: callerTx, auditing: null },
+        { transaction: callerTx },
       );
 
       expect(valueRepository.upsert.mock.calls[0][2]).toEqual({
         transaction: callerTx,
-        auditing: null,
       });
     });
   });

@@ -5,13 +5,7 @@
 import { FixtureCustomFieldParent, FixtureUpdateCustomFieldParentByIdInput } from '@api/graphql.js';
 import { FixtureUpdateCustomFieldParentByIdHandler } from '@app/fixture/custom-field-parent/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  ContentLanguage,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,12 +19,10 @@ export class FixtureUpdateCustomFieldParentByIdResolver {
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @ContentLanguage() contentLanguage?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureCustomFieldParent> {
     return await this.handler.main(payload, constraint, {
       timezone,
       meta: { contentLanguage },
-      repositoryOptions: { auditing },
     });
   }
 }

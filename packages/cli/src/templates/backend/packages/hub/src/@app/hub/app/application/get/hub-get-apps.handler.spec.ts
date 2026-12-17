@@ -69,7 +69,7 @@ import { HubGetAppsHandler } from './hub-get-apps.handler.js';
 // Helpers
 // ---------------------------------------------------------------------------
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 
 // ---------------------------------------------------------------------------
 // Suite

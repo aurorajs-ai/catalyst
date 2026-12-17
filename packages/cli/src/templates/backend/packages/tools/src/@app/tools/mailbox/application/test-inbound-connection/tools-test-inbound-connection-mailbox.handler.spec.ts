@@ -19,7 +19,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsTestInboundConnectionMailboxHandler } from './tools-test-inbound-connection-mailbox.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const SECRET = '{"host":"imap.acme.example","password":"TOP-SECRET-PASSWORD"}';
 

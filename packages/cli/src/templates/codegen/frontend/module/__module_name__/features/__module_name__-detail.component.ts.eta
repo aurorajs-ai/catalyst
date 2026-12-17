@@ -2,6 +2,9 @@
  * @aurora-catalyst-generated
  * @source <%= it.config.BLUEPRINT_FOLDER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.module.yaml
  */
+<%_ if (it.filters.isReadOnlyDetail(it.schema)) { _%>
+<%~ include('/partials/form/read-only-detail', it) %>
+<%_ } else { _%>
 <%_
   // ================================================================
   // Setup — Local variables
@@ -857,3 +860,4 @@ export default class <%= modPascal %>DetailComponent {
   }
 <% } -%>
 }
+<% } -%>

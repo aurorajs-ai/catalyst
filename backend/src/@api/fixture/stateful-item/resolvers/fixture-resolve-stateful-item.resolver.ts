@@ -12,7 +12,7 @@ import { FixtureResolveStatefulItemInput, FixtureStatefulItem } from '@api/graph
 import { FixtureResolveStatefulItemHandler } from '@app/fixture/stateful-item/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -25,7 +25,6 @@ export class FixtureResolveStatefulItemResolver {
     @Args('payload') payload: FixtureResolveStatefulItemInput,
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FixtureStatefulItem> {
     const upload = await payload.photo;
 
@@ -42,7 +41,6 @@ export class FixtureResolveStatefulItemResolver {
       {
         currentAccount,
         timezone,
-        repositoryOptions: { auditing },
       },
     );
   }

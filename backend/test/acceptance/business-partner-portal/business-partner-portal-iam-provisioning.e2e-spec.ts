@@ -98,7 +98,7 @@ import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/ser
 // other scenario in this file: bypass HTTP/JWT entirely, since @Auth lives on the
 // resolver/controller, never the handler — see file-header comment). Calling the resolver
 // itself, one layer above the handler, is what proves the TRANSPORT never sets
-// meta.managedBy: the resolver builds `{ timezone, repositoryOptions: { auditing } }` exactly
+// meta.managedBy: the resolver builds `{ timezone }` exactly
 // as the real GraphQL mutation does.
 import type { IamDeleteAccountByIdResolver } from '@api/iam/account/resolvers/iam-delete-account-by-id.resolver.js';
 import type { IamUpdateAccountByIdResolver } from '@api/iam/account/resolvers/iam-update-account-by-id.resolver.js';
@@ -115,6 +115,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed/other-run data
@@ -223,7 +224,7 @@ const currentAccount = {
 } as unknown as IamAccount;
 
 /** Shared handlerMeta for calls that do not need `currentAccount`. */
-const baseHandlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const baseHandlerMeta = { timezone: 'UTC' };
 
 // ---------------------------------------------------------------------------
 // Suite
@@ -311,33 +312,41 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     // Real OAuthClient row — IamCreateAccountHandler's IIamClientReader throws
     // NotFoundException for an unknown clientId (application-level check).
-    const oauthClient = await oauthCreateClientHandler.main(
-      {
-        id: randomUUID(),
-        grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
-        name: 'E2E BPP Contact Portal Client',
-        isMaster: false,
-        isActive: true,
-      },
-      baseHandlerMeta,
+    const oauthClient = await inSystemContext(() =>
+      oauthCreateClientHandler.main(
+        {
+          id: randomUUID(),
+          grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
+          name: 'E2E BPP Contact Portal Client',
+          isMaster: false,
+          isActive: true,
+        },
+        baseHandlerMeta,
+      ),
     );
     oauthClientId = oauthClient.id;
 
     // Seed the 3 key-values for real (they seed as `value: null` — design.md Risks).
-    await toolsKeyValueConfigService.setKeyValue(
-      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID,
-      PARENT_TENANT_ID,
-      ToolsKeyValueTypeEnum.STRING,
+    await inSystemContext(() =>
+      toolsKeyValueConfigService.setKeyValue(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID,
+        PARENT_TENANT_ID,
+        ToolsKeyValueTypeEnum.STRING,
+      ),
     );
-    await toolsKeyValueConfigService.setKeyValue(
-      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID,
-      CONTACT_ROLE_ID,
-      ToolsKeyValueTypeEnum.STRING,
+    await inSystemContext(() =>
+      toolsKeyValueConfigService.setKeyValue(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID,
+        CONTACT_ROLE_ID,
+        ToolsKeyValueTypeEnum.STRING,
+      ),
     );
-    await toolsKeyValueConfigService.setKeyValue(
-      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID,
-      oauthClientId,
-      ToolsKeyValueTypeEnum.STRING,
+    await inSystemContext(() =>
+      toolsKeyValueConfigService.setKeyValue(
+        BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID,
+        oauthClientId,
+        ToolsKeyValueTypeEnum.STRING,
+      ),
     );
 
     // Shared legal-entity fixture — every scenario's create-business-partner payload
@@ -435,28 +444,30 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     let result: Awaited<ReturnType<typeof createBusinessPartnerHandler.main>>;
 
     beforeAll(async () => {
-      result = await createBusinessPartnerHandler.main(
-        {
-          id: S1_BP_ID,
-          tenantId: S1_TENANT_ID, // placeholder — overwritten by provisioning before persist
-          tenant: {
-            id: S1_TENANT_ID,
-            name: 'E2E Partner Co — Scenario 1',
-            code: `E2E-S1-${RUN_SUFFIX}`,
-            isActive: true,
+      result = await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S1_BP_ID,
+            tenantId: S1_TENANT_ID, // placeholder — overwritten by provisioning before persist
+            tenant: {
+              id: S1_TENANT_ID,
+              name: 'E2E Partner Co — Scenario 1',
+              code: `E2E-S1-${RUN_SUFFIX}`,
+              isActive: true,
+            },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s1-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
           },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s1-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+          baseHandlerMeta,
+        ),
       );
     });
 
@@ -510,53 +521,57 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     beforeAll(async () => {
       // Setup: the contact needs a real partner + tenant to attach to.
-      await createBusinessPartnerHandler.main(
-        {
-          id: S2_BP_ID,
-          tenantId: S2_TENANT_ID,
-          tenant: {
-            id: S2_TENANT_ID,
-            name: 'E2E Partner Co — Scenario 2',
-            isActive: true,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S2_BP_ID,
+            tenantId: S2_TENANT_ID,
+            tenant: {
+              id: S2_TENANT_ID,
+              name: 'E2E Partner Co — Scenario 2',
+              isActive: true,
+            },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s2-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
           },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s2-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+          baseHandlerMeta,
+        ),
       );
 
-      result = await createPartnerContactHandler.main(
-        {
-          id: S2_CONTACT_ID,
-          tenantId: S2_TENANT_ID,
-          businessPartnerId: S2_BP_ID,
-          firstName: 'Jane',
-          lastName: 'Doe',
-          email: `jane.doe.e2e-s2-${RUN_SUFFIX}@example.com`,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: false,
-          isActive: true,
-          isUser: true,
-          password: 'S3cur3-E2E-Passw0rd!',
-          notes: null,
-        },
-        currentAccount,
-        baseHandlerMeta,
+      result = await inSystemContext(() =>
+        createPartnerContactHandler.main(
+          {
+            id: S2_CONTACT_ID,
+            tenantId: S2_TENANT_ID,
+            businessPartnerId: S2_BP_ID,
+            firstName: 'Jane',
+            lastName: 'Doe',
+            email: `jane.doe.e2e-s2-${RUN_SUFFIX}@example.com`,
+            position: null,
+            department: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            mobile: null,
+            mobileCountryPrefix: null,
+            mobileSanitized: null,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'S3cur3-E2E-Passw0rd!',
+            notes: null,
+          },
+          currentAccount,
+          baseHandlerMeta,
+        ),
       );
 
       if (result.accountId) provisionedAccountIds.push(result.accountId);
@@ -602,49 +617,53 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     let provisionedAccountId: string;
 
     beforeAll(async () => {
-      await createBusinessPartnerHandler.main(
-        {
-          id: S3_BP_ID,
-          tenantId: S3_TENANT_ID,
-          tenant: { id: S3_TENANT_ID, name: 'E2E Partner Co — Scenario 3', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s3-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S3_BP_ID,
+            tenantId: S3_TENANT_ID,
+            tenant: { id: S3_TENANT_ID, name: 'E2E Partner Co — Scenario 3', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s3-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
-      const created = await createPartnerContactHandler.main(
-        {
-          id: S3_CONTACT_ID,
-          tenantId: S3_TENANT_ID,
-          businessPartnerId: S3_BP_ID,
-          firstName: 'John',
-          lastName: 'Smith',
-          email: `john.smith.e2e-s3-${RUN_SUFFIX}@example.com`,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: false,
-          isActive: true,
-          isUser: true,
-          password: 'An0ther-E2E-Passw0rd!',
-          notes: null,
-        },
-        currentAccount,
-        baseHandlerMeta,
+      const created = await inSystemContext(() =>
+        createPartnerContactHandler.main(
+          {
+            id: S3_CONTACT_ID,
+            tenantId: S3_TENANT_ID,
+            businessPartnerId: S3_BP_ID,
+            firstName: 'John',
+            lastName: 'Smith',
+            email: `john.smith.e2e-s3-${RUN_SUFFIX}@example.com`,
+            position: null,
+            department: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            mobile: null,
+            mobileCountryPrefix: null,
+            mobileSanitized: null,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'An0ther-E2E-Passw0rd!',
+            notes: null,
+          },
+          currentAccount,
+          baseHandlerMeta,
+        ),
       );
       provisionedAccountId = created.accountId as string;
       // NOT pushed to provisionedAccountIds — this scenario deprovisions it
@@ -666,11 +685,13 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       // resolves and scope-checks the caller against the parent tenant UNCONDITIONALLY (D5/D6 run
       // after it, not instead of it) — this is what add-tenant-scope-decorators added on top of the
       // original D5/D6 design, not an artifact of this call's own positional-argument migration.
-      const result = await updatePartnerContactByIdHandler.main(
-        { id: S3_CONTACT_ID, isUser: false },
-        currentAccount,
-        undefined,
-        baseHandlerMeta,
+      const result = await inSystemContext(() =>
+        updatePartnerContactByIdHandler.main(
+          { id: S3_CONTACT_ID, isUser: false },
+          currentAccount,
+          undefined,
+          baseHandlerMeta,
+        ),
       );
       expect(result.accountId).toBeNull();
     });
@@ -698,49 +719,53 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     let provisionedAccountId: string;
 
     beforeAll(async () => {
-      await createBusinessPartnerHandler.main(
-        {
-          id: S4_BP_ID,
-          tenantId: S4_TENANT_ID,
-          tenant: { id: S4_TENANT_ID, name: 'E2E Partner Co — Scenario 4', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s4-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S4_BP_ID,
+            tenantId: S4_TENANT_ID,
+            tenant: { id: S4_TENANT_ID, name: 'E2E Partner Co — Scenario 4', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s4-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
-      const createdContact = await createPartnerContactHandler.main(
-        {
-          id: S4_CONTACT_ID,
-          tenantId: S4_TENANT_ID,
-          businessPartnerId: S4_BP_ID,
-          firstName: 'Alice',
-          lastName: 'Cascade',
-          email: `alice.cascade.e2e-s4-${RUN_SUFFIX}@example.com`,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: false,
-          isActive: true,
-          isUser: true,
-          password: 'Cascade-E2E-Passw0rd!',
-          notes: null,
-        },
-        currentAccount,
-        baseHandlerMeta,
+      const createdContact = await inSystemContext(() =>
+        createPartnerContactHandler.main(
+          {
+            id: S4_CONTACT_ID,
+            tenantId: S4_TENANT_ID,
+            businessPartnerId: S4_BP_ID,
+            firstName: 'Alice',
+            lastName: 'Cascade',
+            email: `alice.cascade.e2e-s4-${RUN_SUFFIX}@example.com`,
+            position: null,
+            department: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            mobile: null,
+            mobileCountryPrefix: null,
+            mobileSanitized: null,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'Cascade-E2E-Passw0rd!',
+            notes: null,
+          },
+          currentAccount,
+          baseHandlerMeta,
+        ),
       );
       provisionedAccountId = createdContact.accountId as string;
       // Added defensively — if the delete assertion below fails, afterAll
@@ -768,7 +793,9 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('handler.main() resolves (delete succeeds)', async () => {
       await expect(
-        deleteBusinessPartnerByIdHandler.main(S4_BP_ID, undefined, baseHandlerMeta),
+        inSystemContext(() =>
+          deleteBusinessPartnerByIdHandler.main(S4_BP_ID, undefined, baseHandlerMeta),
+        ),
       ).resolves.toBeDefined();
     });
 
@@ -823,27 +850,29 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('handler.main() rejects when the child tenant id collides mid-transaction', async () => {
       await expect(
-        createBusinessPartnerHandler.main(
-          {
-            id: S5_BP_ID,
-            tenantId: S5_COLLIDER_TENANT_ID,
-            tenant: {
-              id: S5_COLLIDER_TENANT_ID, // collides with the pre-created row above
-              name: 'E2E Partner Co — Scenario 5 (should never persist)',
-              isActive: true,
+        inSystemContext(() =>
+          createBusinessPartnerHandler.main(
+            {
+              id: S5_BP_ID,
+              tenantId: S5_COLLIDER_TENANT_ID,
+              tenant: {
+                id: S5_COLLIDER_TENANT_ID, // collides with the pre-created row above
+                name: 'E2E Partner Co — Scenario 5 (should never persist)',
+                isActive: true,
+              },
+              type: ['OTHER'],
+              externalId: null,
+              tin: null,
+              email: `partner-s5-${RUN_SUFFIX}@example.com`,
+              website: null,
+              phone: null,
+              phoneCountryPrefix: null,
+              phoneSanitized: null,
+              meta: null,
+              legalEntityIds: [S_LEGAL_ENTITY_ID],
             },
-            type: ['OTHER'],
-            externalId: null,
-            tin: null,
-            email: `partner-s5-${RUN_SUFFIX}@example.com`,
-            website: null,
-            phone: null,
-            phoneCountryPrefix: null,
-            phoneSanitized: null,
-            meta: null,
-            legalEntityIds: [S_LEGAL_ENTITY_ID],
-          },
-          baseHandlerMeta,
+            baseHandlerMeta,
+          ),
         ),
       ).rejects.toThrow();
     });
@@ -870,65 +899,36 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
   describe('Scenario 6 — a second isPrincipal=true contact on the same partner is rejected', () => {
     beforeAll(async () => {
-      await createBusinessPartnerHandler.main(
-        {
-          id: S6_BP_ID,
-          tenantId: S6_TENANT_ID,
-          tenant: { id: S6_TENANT_ID, name: 'E2E Partner Co — Scenario 6', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s6-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S6_BP_ID,
+            tenantId: S6_TENANT_ID,
+            tenant: { id: S6_TENANT_ID, name: 'E2E Partner Co — Scenario 6', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s6-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
-      await createPartnerContactHandler.main(
-        {
-          id: S6_CONTACT_A_ID,
-          tenantId: S6_TENANT_ID,
-          businessPartnerId: S6_BP_ID,
-          firstName: 'Primary',
-          lastName: 'Contact',
-          email: `primary.contact.e2e-s6-${RUN_SUFFIX}@example.com`,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: true,
-          isActive: true,
-          isUser: false,
-          notes: null,
-        },
-        // This create resolves all the way through persistence (unlike CONTACT_B below, which is
-        // rejected by the D7 uniqueness guard before ever reaching account/tenant logic), so it
-        // needs a real in-scope caller — provisionAccountForPartnerContactCreate now scope-checks
-        // unconditionally, regardless of isUser.
-        currentAccount,
-        baseHandlerMeta,
-      );
-    });
-
-    it('creating a second isPrincipal=true contact for the same partner rejects', async () => {
-      await expect(
+      await inSystemContext(() =>
         createPartnerContactHandler.main(
           {
-            id: S6_CONTACT_B_ID,
+            id: S6_CONTACT_A_ID,
             tenantId: S6_TENANT_ID,
             businessPartnerId: S6_BP_ID,
-            firstName: 'Second',
-            lastName: 'Principal',
-            email: `second.principal.e2e-s6-${RUN_SUFFIX}@example.com`,
+            firstName: 'Primary',
+            lastName: 'Contact',
+            email: `primary.contact.e2e-s6-${RUN_SUFFIX}@example.com`,
             position: null,
             department: null,
             phone: null,
@@ -942,8 +942,43 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
             isUser: false,
             notes: null,
           },
-          undefined,
+          // This create resolves all the way through persistence (unlike CONTACT_B below, which is
+          // rejected by the D7 uniqueness guard before ever reaching account/tenant logic), so it
+          // needs a real in-scope caller — provisionAccountForPartnerContactCreate now scope-checks
+          // unconditionally, regardless of isUser.
+          currentAccount,
           baseHandlerMeta,
+        ),
+      );
+    });
+
+    it('creating a second isPrincipal=true contact for the same partner rejects', async () => {
+      await expect(
+        inSystemContext(() =>
+          createPartnerContactHandler.main(
+            {
+              id: S6_CONTACT_B_ID,
+              tenantId: S6_TENANT_ID,
+              businessPartnerId: S6_BP_ID,
+              firstName: 'Second',
+              lastName: 'Principal',
+              email: `second.principal.e2e-s6-${RUN_SUFFIX}@example.com`,
+              position: null,
+              department: null,
+              phone: null,
+              phoneCountryPrefix: null,
+              phoneSanitized: null,
+              mobile: null,
+              mobileCountryPrefix: null,
+              mobileSanitized: null,
+              isPrincipal: true,
+              isActive: true,
+              isUser: false,
+              notes: null,
+            },
+            undefined,
+            baseHandlerMeta,
+          ),
         ),
       ).rejects.toThrow();
     });
@@ -975,65 +1010,71 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     const newEmail = `grace.hopper-murray.e2e-s7-${RUN_SUFFIX}@example.com`;
 
     beforeAll(async () => {
-      await createBusinessPartnerHandler.main(
-        {
-          id: S7_BP_ID,
-          tenantId: S7_TENANT_ID,
-          tenant: { id: S7_TENANT_ID, name: 'E2E Partner Co — Scenario 7', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s7-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S7_BP_ID,
+            tenantId: S7_TENANT_ID,
+            tenant: { id: S7_TENANT_ID, name: 'E2E Partner Co — Scenario 7', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s7-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
-      const created = await createPartnerContactHandler.main(
-        {
-          id: S7_CONTACT_ID,
-          tenantId: S7_TENANT_ID,
-          businessPartnerId: S7_BP_ID,
-          firstName: 'Grace',
-          lastName: 'Hopper',
-          email: originalEmail,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: false,
-          isActive: true,
-          isUser: true,
-          password: 'S7-E2E-Passw0rd!',
-          notes: null,
-        },
-        currentAccount,
-        baseHandlerMeta,
+      const created = await inSystemContext(() =>
+        createPartnerContactHandler.main(
+          {
+            id: S7_CONTACT_ID,
+            tenantId: S7_TENANT_ID,
+            businessPartnerId: S7_BP_ID,
+            firstName: 'Grace',
+            lastName: 'Hopper',
+            email: originalEmail,
+            position: null,
+            department: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            mobile: null,
+            mobileCountryPrefix: null,
+            mobileSanitized: null,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'S7-E2E-Passw0rd!',
+            notes: null,
+          },
+          currentAccount,
+          baseHandlerMeta,
+        ),
       );
       provisionedAccountId = created.accountId as string;
       provisionedAccountIds.push(provisionedAccountId);
     });
 
     it('handler resolves and keeps the SAME accountId (isUser stays true — no re-provisioning)', async () => {
-      const result = await updatePartnerContactByIdHandler.main(
-        {
-          id: S7_CONTACT_ID,
-          firstName: 'Grace M.',
-          lastName: 'Hopper-Murray',
-          email: newEmail,
-        },
-        currentAccount,
-        undefined,
-        baseHandlerMeta,
+      const result = await inSystemContext(() =>
+        updatePartnerContactByIdHandler.main(
+          {
+            id: S7_CONTACT_ID,
+            firstName: 'Grace M.',
+            lastName: 'Hopper-Murray',
+            email: newEmail,
+          },
+          currentAccount,
+          undefined,
+          baseHandlerMeta,
+        ),
       );
 
       expect(result.accountId).toBe(provisionedAccountId);
@@ -1099,23 +1140,25 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     const VICTIM_PASSWORD_HASH = bcrypt.hashSync(VICTIM_ORIGINAL_PASSWORD, 10);
 
     beforeAll(async () => {
-      await createBusinessPartnerHandler.main(
-        {
-          id: S8_BP_ID,
-          tenantId: S8_TENANT_ID,
-          tenant: { id: S8_TENANT_ID, name: 'E2E Partner Co — Scenario 8', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s8-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S8_BP_ID,
+            tenantId: S8_TENANT_ID,
+            tenant: { id: S8_TENANT_ID, name: 'E2E Partner Co — Scenario 8', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s8-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
       // The caller's own contact, seeded directly (not through the create handler) so its
@@ -1277,49 +1320,53 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
         { strict: false },
       );
 
-      await createBusinessPartnerHandler.main(
-        {
-          id: S9_BP_ID,
-          tenantId: S9_TENANT_ID,
-          tenant: { id: S9_TENANT_ID, name: 'E2E Partner Co — Scenario 9', isActive: true },
-          type: ['OTHER'],
-          externalId: null,
-          tin: null,
-          email: `partner-s9-${RUN_SUFFIX}@example.com`,
-          website: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          meta: null,
-          legalEntityIds: [S_LEGAL_ENTITY_ID],
-        },
-        baseHandlerMeta,
+      await inSystemContext(() =>
+        createBusinessPartnerHandler.main(
+          {
+            id: S9_BP_ID,
+            tenantId: S9_TENANT_ID,
+            tenant: { id: S9_TENANT_ID, name: 'E2E Partner Co — Scenario 9', isActive: true },
+            type: ['OTHER'],
+            externalId: null,
+            tin: null,
+            email: `partner-s9-${RUN_SUFFIX}@example.com`,
+            website: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
+          },
+          baseHandlerMeta,
+        ),
       );
 
-      contactResult = await createPartnerContactHandler.main(
-        {
-          id: S9_CONTACT_ID,
-          tenantId: S9_TENANT_ID,
-          businessPartnerId: S9_BP_ID,
-          firstName: 'Marie',
-          lastName: 'Curie',
-          email: `marie.curie.e2e-s9-${RUN_SUFFIX}@example.com`,
-          position: null,
-          department: null,
-          phone: null,
-          phoneCountryPrefix: null,
-          phoneSanitized: null,
-          mobile: null,
-          mobileCountryPrefix: null,
-          mobileSanitized: null,
-          isPrincipal: false,
-          isActive: true,
-          isUser: true,
-          password: 'S3cur3-E2E-Passw0rd!',
-          notes: null,
-        },
-        currentAccount,
-        baseHandlerMeta,
+      contactResult = await inSystemContext(() =>
+        createPartnerContactHandler.main(
+          {
+            id: S9_CONTACT_ID,
+            tenantId: S9_TENANT_ID,
+            businessPartnerId: S9_BP_ID,
+            firstName: 'Marie',
+            lastName: 'Curie',
+            email: `marie.curie.e2e-s9-${RUN_SUFFIX}@example.com`,
+            position: null,
+            department: null,
+            phone: null,
+            phoneCountryPrefix: null,
+            phoneSanitized: null,
+            mobile: null,
+            mobileCountryPrefix: null,
+            mobileSanitized: null,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'S3cur3-E2E-Passw0rd!',
+            notes: null,
+          },
+          currentAccount,
+          baseHandlerMeta,
+        ),
       );
 
       if (contactResult.accountId) provisionedAccountIds.push(contactResult.accountId);
@@ -1355,7 +1402,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           iamAdminAccount,
           undefined,
           undefined,
-          undefined,
         )
         .catch((error: unknown) => error);
 
@@ -1374,7 +1420,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('the IAM delete-tenant mutation refuses the managed tenant with 409, unchanged', async () => {
       const rejection = await deleteTenantByIdResolver
-        .main(S9_TENANT_ID, undefined, undefined, undefined)
+        .main(S9_TENANT_ID, undefined, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1391,7 +1437,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
         .main(
           { id: contactResult.accountId as string, isActive: false },
           iamAdminAccount,
-          undefined,
           undefined,
           undefined,
         )
@@ -1411,7 +1456,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('the IAM delete-account mutation refuses the managed account with 409, unchanged', async () => {
       const rejection = await deleteAccountByIdResolver
-        .main(contactResult.accountId as string, iamAdminAccount, undefined, undefined, undefined)
+        .main(contactResult.accountId as string, iamAdminAccount, undefined, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1447,7 +1492,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           iamAdminAccount,
           AGGREGATION_BYPASS_CONSTRAINT,
           undefined,
-          undefined,
         )
         .catch((error: unknown) => error);
 
@@ -1465,7 +1509,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     it('BYPASS: delete-tenant with a constraint.aggregation must still 409 and leave the row unchanged', async () => {
       const rejection = await deleteTenantByIdResolver
-        .main(S9_TENANT_ID, AGGREGATION_BYPASS_CONSTRAINT, undefined, undefined)
+        .main(S9_TENANT_ID, AGGREGATION_BYPASS_CONSTRAINT, undefined)
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
@@ -1484,7 +1528,6 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           iamAdminAccount,
           AGGREGATION_BYPASS_CONSTRAINT,
           undefined,
-          undefined,
         )
         .catch((error: unknown) => error);
 
@@ -1501,17 +1544,19 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     });
 
     it('renaming the business partner still succeeds — the portal declares its own managing identity', async () => {
-      const renamed = await updateBusinessPartnerByIdHandler.main(
-        {
-          id: S9_BP_ID,
-          tenant: {
-            id: S9_TENANT_ID,
-            name: 'E2E Partner Co — Scenario 9 (Renamed)',
-            isActive: true,
+      const renamed = await inSystemContext(() =>
+        updateBusinessPartnerByIdHandler.main(
+          {
+            id: S9_BP_ID,
+            tenant: {
+              id: S9_TENANT_ID,
+              name: 'E2E Partner Co — Scenario 9 (Renamed)',
+              isActive: true,
+            },
           },
-        },
-        undefined,
-        baseHandlerMeta,
+          undefined,
+          baseHandlerMeta,
+        ),
       );
 
       expect(renamed).toBeDefined();
@@ -1524,7 +1569,9 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     });
 
     it('deleting the business partner still succeeds — cascades the managed tenant and account', async () => {
-      await deleteBusinessPartnerByIdHandler.main(S9_BP_ID, undefined, baseHandlerMeta);
+      await inSystemContext(() =>
+        deleteBusinessPartnerByIdHandler.main(S9_BP_ID, undefined, baseHandlerMeta),
+      );
 
       const tenantRows = await selectRows(
         db,

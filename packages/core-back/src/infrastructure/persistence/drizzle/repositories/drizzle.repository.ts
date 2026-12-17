@@ -12,7 +12,6 @@ import {
 import { UuidValueObject } from '../../../../domain/value-objects/index.js';
 // Deep import — see the note on the same import in drizzle-base.repository.ts (design D3).
 import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
-import { DrizzleAuditingAgent } from '../drizzle-auditing-agent.js';
 import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function.js';
 import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
 
@@ -414,23 +413,25 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
       finderQueryStatement?: (aggregate: Aggregate) => QueryStatement;
     } = {},
   ): Promise<void> {
-    // check if exist object in database, if allow save aggregate with the same
-    // uuid, update this aggregate in database instead of create it
-    const modelInDB = await this.executeFindFirst(finderQueryStatement(aggregate));
-
-    if (modelInDB)
-      throw new ConflictException(
-        `Error to create ${this.aggregateName}, the id ${aggregate.id!['value']} already exist in database`,
+    await this.runAuditedWrite(createOptions, async (options, audit) => {
+      // check if exist object in database, if allow save aggregate with the same
+      // uuid, update this aggregate in database instead of create it
+      const modelInDB = await this.executeFindFirst(
+        finderQueryStatement(aggregate),
+        this.readMetaOnWriteTransaction<CQMetadata>(undefined, options),
       );
 
-    // set auditingRunner to implement DI in auditing meta
-    if (createOptions?.auditing) createOptions.auditing.auditingRunner = this.auditingRunner;
+      if (modelInDB)
+        throw new ConflictException(
+          `Error to create ${this.aggregateName}, the id ${aggregate.id!['value']} already exist in database`,
+        );
 
-    const [model] = await this.executeInsert(dataFactory(aggregate), createOptions);
+      const [model] = await this.executeInsert(dataFactory(aggregate), options);
 
-    this.registerAudit(AuditingSideEffectEvent.CREATED, createOptions, model);
+      await audit(AuditingSideEffectEvent.CREATED, [model]);
 
-    await this.createdAggregateHook(aggregate, model, createOptions);
+      await this.createdAggregateHook(aggregate, model, options);
+    });
   }
 
   // hook called after create aggregate
@@ -452,17 +453,17 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
     } = {},
   ): Promise<void> {
-    // set auditingRunner to implement DI in auditing meta
-    if (insertOptions?.auditing) insertOptions.auditing.auditingRunner = this.auditingRunner;
+    await this.runAuditedWrite(insertOptions, async (options, audit) => {
+      const { inserted, updated } = await this.executeInsertWithOutcome(
+        aggregates.map((item) => dataFactory(item)),
+        options,
+      );
 
-    const models = await this.executeInsert(
-      aggregates.map((item) => dataFactory(item)),
-      insertOptions,
-    );
+      await audit(AuditingSideEffectEvent.BULK_CREATED, inserted);
+      await audit(AuditingSideEffectEvent.UPSERTED, updated);
 
-    this.registerAudit(AuditingSideEffectEvent.BULK_CREATED, insertOptions, models);
-
-    await this.insertedAggregateHook(aggregates, insertOptions);
+      await this.insertedAggregateHook(aggregates, options);
+    });
   }
 
   // hook called after insert aggregates
@@ -492,38 +493,37 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
       exemption?: MaskedPropertyQueryExemption;
     } = {},
   ): Promise<void> {
-    const hookResponse = this.composeStatementUpdateByIdHook(
-      this.criteria.mergeQueryConstraintStatement(
-        { where: this.toEqWhere(findArguments) },
-        constraint,
-      ),
-      cQMetadata,
-      exemption,
-    );
-    const findStatement = hookResponse.queryStatement;
+    await this.runAuditedWrite(updateByIdOptions, async (options, audit) => {
+      const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
+      const hookResponse = this.composeStatementUpdateByIdHook(
+        this.criteria.mergeQueryConstraintStatement(
+          { where: this.toEqWhere(findArguments) },
+          constraint,
+        ),
+        readMeta,
+        exemption,
+      );
+      const findStatement = hookResponse.queryStatement;
 
-    // check that model exist and capture the previous state for auditing
-    const modelInDB = await this.executeFindFirst(findStatement, cQMetadata);
+      // check that model exist and capture the previous state for auditing
+      const modelInDB = await this.executeFindFirst(findStatement, readMeta);
 
-    if (!modelInDB) throw new NotFoundException(`${this.aggregateName} not found`);
+      if (!modelInDB) throw new NotFoundException(`${this.aggregateName} not found`);
 
-    // clean undefined fields, to avoid update undefined fields
-    const payload = Obj.removeUndefined(dataFactory(aggregate));
+      // clean undefined fields, to avoid update undefined fields
+      const payload = Obj.removeUndefined(dataFactory(aggregate));
 
-    // set auditingRunner to implement DI in auditing meta
-    if (updateByIdOptions?.auditing)
-      updateByIdOptions.auditing.auditingRunner = this.auditingRunner;
+      const translation = this.translateStatement(findStatement, readMeta);
+      const [model] = await this.executeUpdate(
+        payload,
+        this.compileWhereSql(translation),
+        options,
+      );
 
-    const translation = this.translateStatement(findStatement, cQMetadata);
-    const [model] = await this.executeUpdate(
-      payload,
-      this.compileWhereSql(translation),
-      updateByIdOptions,
-    );
+      await audit(AuditingSideEffectEvent.UPDATED, [model], [modelInDB]);
 
-    this.registerAudit(AuditingSideEffectEvent.UPDATED, updateByIdOptions, model, modelInDB);
-
-    await this.updatedByIdAggregateHook(aggregate, model, updateByIdOptions);
+      await this.updatedByIdAggregateHook(aggregate, model, options);
+    });
   }
 
   // hook called after update by id aggregate
@@ -565,32 +565,34 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
 
-    // set auditingRunner to implement DI in auditing meta
-    if (updateOptions?.auditing) updateOptions.auditing.auditingRunner = this.auditingRunner;
+    await this.runAuditedWrite(updateOptions, async (options, audit) => {
+      const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
+      const hookResponse = this.composeStatementUpdateHook(
+        this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+        readMeta,
+        exemption,
+      );
+      const mergedStatement = hookResponse.queryStatement;
 
-    const hookResponse = this.composeStatementUpdateHook(
-      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
-      exemption,
-    );
-    const mergedStatement = hookResponse.queryStatement;
+      // previous rows of exactly the rows the UPDATE touches: only its where (no relations, limit,
+      // offset or order) so the audit holds physical columns of those rows (Drizzle has no
+      // _previousDataValues)
+      const previousModels = this.auditing
+        ? await this.executeFindMany({ where: mergedStatement?.where }, readMeta)
+        : [];
 
-    // capture previous rows for auditing (Drizzle has no _previousDataValues)
-    const previousModels = updateOptions?.auditing
-      ? await this.executeFindMany(mergedStatement, cQMetadata)
-      : [];
+      const translation = this.translateStatement(mergedStatement, readMeta);
+      const models = await this.executeUpdate(
+        payload,
+        this.compileWhereSql(translation),
+        options,
+        Boolean(options?.allRows),
+      );
 
-    const translation = this.translateStatement(mergedStatement, cQMetadata);
-    const models = await this.executeUpdate(
-      payload,
-      this.compileWhereSql(translation),
-      updateOptions,
-      Boolean(updateOptions?.allRows),
-    );
+      await audit(AuditingSideEffectEvent.BULK_UPDATED, models, previousModels);
 
-    this.registerBulkUpdateAudit(updateOptions, models, previousModels);
-
-    await this.updatedAggregateHook(aggregate, models, updateOptions);
+      await this.updatedAggregateHook(aggregate, models, options);
+    });
   }
 
   // hook called after update aggregate
@@ -633,32 +635,31 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     // clean undefined fields, to avoid update undefined fields
     const payload = Obj.removeUndefined(dataFactory(aggregate));
 
-    // set auditingRunner to implement DI in auditing meta
-    if (updateAndIncrementOptions?.auditing)
-      updateAndIncrementOptions.auditing.auditingRunner = this.auditingRunner;
+    await this.runAuditedWrite(updateAndIncrementOptions, async (options, audit) => {
+      const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
+      const hookResponse = this.composeStatementUpdateAndIncrementHook(
+        this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+        readMeta,
+        exemption,
+      );
+      const mergedStatement = hookResponse.queryStatement;
 
-    const hookResponse = this.composeStatementUpdateAndIncrementHook(
-      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
-      exemption,
-    );
-    const mergedStatement = hookResponse.queryStatement;
+      const previousModels = this.auditing
+        ? await this.executeFindMany({ where: mergedStatement?.where }, readMeta)
+        : [];
 
-    const previousModels = updateAndIncrementOptions?.auditing
-      ? await this.executeFindMany(mergedStatement, cQMetadata)
-      : [];
+      const translation = this.translateStatement(mergedStatement, readMeta);
+      const models = await this.executeUpdate(
+        setDrizzleIncrementFunction(this.table, payload),
+        this.compileWhereSql(translation),
+        options,
+        Boolean(options?.allRows),
+      );
 
-    const translation = this.translateStatement(mergedStatement, cQMetadata);
-    const models = await this.executeUpdate(
-      setDrizzleIncrementFunction(this.table, payload),
-      this.compileWhereSql(translation),
-      updateAndIncrementOptions,
-      Boolean(updateAndIncrementOptions?.allRows),
-    );
+      await audit(AuditingSideEffectEvent.BULK_UPDATED, models, previousModels);
 
-    this.registerBulkUpdateAudit(updateAndIncrementOptions, models, previousModels);
-
-    await this.updateAndIncrementAggregateHook(aggregate, models, updateAndIncrementOptions);
+      await this.updateAndIncrementAggregateHook(aggregate, models, options);
+    });
   }
 
   // hook called after increment aggregate
@@ -680,14 +681,13 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
       dataFactory?: (aggregate: Aggregate) => LiteralObject;
     } = {},
   ): Promise<void> {
-    // set auditingRunner to implement DI in auditing meta
-    if (upsertOptions?.auditing) upsertOptions.auditing.auditingRunner = this.auditingRunner;
+    await this.runAuditedWrite(upsertOptions, async (options, audit) => {
+      const models = await this.executeUpsert(dataFactory(aggregate), options);
 
-    const models = await this.executeUpsert(dataFactory(aggregate), upsertOptions);
+      await audit(AuditingSideEffectEvent.UPSERTED, models);
 
-    this.registerAudit(AuditingSideEffectEvent.UPSERTED, upsertOptions, models);
-
-    await this.upsertedAggregateHook(aggregate, upsertOptions);
+      await this.upsertedAggregateHook(aggregate, options);
+    });
   }
 
   // hook called after upsert aggregates
@@ -716,31 +716,38 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
   ): Promise<void> {
     const idValue = typeof id === 'string' ? id : id?.value;
 
-    const hookResponse = this.composeStatementDeleteByIdHook(
-      this.criteria.mergeQueryConstraintStatement(
-        {
-          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-          where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
-        },
-        constraint,
-      ),
-      cQMetadata,
-      exemption,
-    );
-    const findStatement = hookResponse.queryStatement;
+    await this.runAuditedWrite(deleteOptions, async (options, audit) => {
+      const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
+      const hookResponse = this.composeStatementDeleteByIdHook(
+        this.criteria.mergeQueryConstraintStatement(
+          {
+            // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+            where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
+          },
+          constraint,
+        ),
+        readMeta,
+        exemption,
+      );
+      const findStatement = hookResponse.queryStatement;
 
-    // check that aggregate exist and capture the previous state for auditing
-    const model = await this.executeFindFirst(findStatement, cQMetadata);
+      // check that aggregate exist and capture the previous state for auditing
+      const model = await this.executeFindFirst(findStatement, readMeta);
 
-    if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
+      if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
 
-    // set auditingRunner to implement DI in auditing meta
-    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
+      await this.deletingAggregateHook(async () => [model as LiteralObject], options);
 
-    const translation = this.translateStatement(findStatement, cQMetadata);
-    await this.executeDelete(this.compileWhereSql(translation), deleteOptions);
+      const translation = this.translateStatement(findStatement, readMeta);
+      const deleted = await this.executeDelete(this.compileWhereSql(translation), options);
 
-    this.registerAudit(AuditingSideEffectEvent.DELETED, deleteOptions, model);
+      // audit what the DELETE removed, not the pre-read: a row that vanished in between is a
+      // not-found, and the transaction rolls back
+      if (this.auditing && deleted.length === 0) {
+        throw new NotFoundException(`${this.aggregateName} not found`);
+      }
+      await audit(AuditingSideEffectEvent.DELETED, deleted);
+    });
   }
 
   async delete({
@@ -763,63 +770,40 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
         'To delete multiple records, you must define a where statement',
       );
 
-    // set auditingRunner to implement DI in auditing meta
-    if (deleteOptions?.auditing) deleteOptions.auditing.auditingRunner = this.auditingRunner;
+    await this.runAuditedWrite(deleteOptions, async (options, audit) => {
+      const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
+      const hookResponse = this.composeStatementDeleteHook(
+        this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
+        readMeta,
+        exemption,
+      );
+      const mergedStatement = hookResponse.queryStatement;
 
-    const hookResponse = this.composeStatementDeleteHook(
-      this.criteria.mergeQueryConstraintStatement(queryStatement, constraint),
-      cQMetadata,
-      exemption,
-    );
-    const mergedStatement = hookResponse.queryStatement;
+      await this.deletingAggregateHook(
+        async () => (await this.executeFindMany(mergedStatement, readMeta)) as LiteralObject[],
+        options,
+      );
 
-    const translation = this.translateStatement(mergedStatement, cQMetadata);
-    const models = await this.executeDelete(
-      this.compileWhereSql(translation),
-      deleteOptions,
-      Boolean(deleteOptions?.allRows),
-    );
+      const translation = this.translateStatement(mergedStatement, readMeta);
+      const models = await this.executeDelete(
+        this.compileWhereSql(translation),
+        options,
+        Boolean(options?.allRows),
+      );
 
-    for (const model of models) {
-      this.registerAudit(AuditingSideEffectEvent.DELETED, deleteOptions, model);
-    }
-  }
-
-  // ────────────────────────────────────────────────────────────────
-  // auditing wiring — explicit calls, no lifecycle hooks (D5)
-  // ────────────────────────────────────────────────────────────────
-
-  protected registerAudit(
-    event: AuditingSideEffectEvent,
-    options: LiteralObject | undefined,
-    data: LiteralObject | LiteralObject[],
-    previousData?: LiteralObject | LiteralObject[],
-  ): void {
-    DrizzleAuditingAgent.registerSideEffect({
-      auditing: options?.auditing,
-      event,
-      modelPath: this.modelPath ?? this.aggregateName,
-      modelName: this.aggregateName,
-      data,
-      previousData,
+      await audit(AuditingSideEffectEvent.BULK_DELETED, models);
     });
   }
 
-  protected registerBulkUpdateAudit(
-    options: LiteralObject | undefined,
-    models: LiteralObject[],
-    previousModels: LiteralObject[],
-  ): void {
-    if (!options?.auditing) return;
-
-    const previousById = new Map(previousModels.map((model) => [model.id, model]));
-    for (const model of models) {
-      this.registerAudit(
-        AuditingSideEffectEvent.UPDATED,
-        options,
-        model,
-        previousById.get(model.id) ?? {},
-      );
-    }
+  /**
+   * Hook called before `deleteById` and `delete` remove their rows, on the write transaction.
+   * `readModels` reads the rows about to be deleted, on that transaction, only when called. A
+   * parent of an audited pivot reads its links here, before the foreign key cascade removes them.
+   */
+  async deletingAggregateHook(
+    _readModels: () => Promise<LiteralObject[]>,
+    _deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    /**/
   }
 }

@@ -17,7 +17,7 @@ describe('AutomationCreateStateMachineTransitionHandler', () => {
   const FROM_STATE_ID = '44444444-4444-4444-8444-444444444444';
   const TO_STATE_ID = '55555555-5555-4555-8555-555555555555';
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const createService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };

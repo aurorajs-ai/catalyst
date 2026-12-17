@@ -18,7 +18,6 @@ const validSchema: ModuleDefinitionSchema = {
   aggregateName: 'User',
   aggregateProperties: [],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: true,
   hasTenant: false,
   moduleName: 'user',
@@ -257,7 +256,7 @@ describe('schema-loader', () => {
       expect(loaded.aggregateName).to.equal(validSchema.aggregateName);
       expect(loaded.hasOAuth).to.equal(validSchema.hasOAuth);
       expect(loaded.hasTenant).to.equal(validSchema.hasTenant);
-      expect(loaded.hasAuditing).to.equal(validSchema.hasAuditing);
+      expect(loaded.auditing).to.equal(validSchema.auditing);
     });
 
     it('strips empty arrays from saved YAML', () => {

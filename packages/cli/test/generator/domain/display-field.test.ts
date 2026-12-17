@@ -28,7 +28,6 @@ function makeSchema(
     aggregateProperties,
     boundedContextName: 'iam',
     front,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'test',

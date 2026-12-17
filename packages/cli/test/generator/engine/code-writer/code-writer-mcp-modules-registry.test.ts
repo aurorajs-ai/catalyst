@@ -83,7 +83,6 @@ function makeSchema(
       { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
     ],
     boundedContextName: 'fixture',
-    hasAuditing: false,
     hasCustomFields: false,
     hasMcp,
     hasOAuth: false,

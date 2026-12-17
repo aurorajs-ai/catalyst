@@ -34,6 +34,7 @@ import {
   isFormComponentEmitted,
   isListComponentEmitted,
   isOperationExcluded,
+  isReadOnlyDetail,
   isRelationSectionProperty,
 } from '../domain/property-filters.js';
 import { loadSchema } from '../domain/schema-loader.js';
@@ -200,6 +201,15 @@ export async function generateModuleFiles(
         `[SPEC-12 warning] tabs declared on module ${schema.moduleName} with detailMode: dialog — tabs are ignored in dialog mode (space too limited). Render proceeds without tabs.`,
       );
     }
+  }
+
+  // A read-only detail shows the record with no form. Dialog mode has no detail
+  // shell, so the predicate is false there and the branch above stays the only one.
+  if (isReadOnlyDetail(schema)) {
+    options.excludedFiles = [
+      ...(options.excludedFiles ?? []),
+      `${modKebab}-form.component.ts`,
+    ];
   }
 
   // `<MOD>_LIST_CONFIG` / `<MOD>_DETAIL_CONFIG` omit `queryPagination` /

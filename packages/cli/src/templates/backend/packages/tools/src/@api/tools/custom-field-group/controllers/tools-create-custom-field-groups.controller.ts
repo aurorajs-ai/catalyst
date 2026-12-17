@@ -8,7 +8,7 @@ import {
 } from '@api/tools/custom-field-group/index.js';
 import { ToolsCreateCustomFieldGroupsHandler } from '@app/tools/custom-field-group/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -25,14 +25,9 @@ export class ToolsCreateCustomFieldGroupsController {
     type: [ToolsCustomFieldGroupDto],
   })
   @ApiBody({ type: [ToolsCreateCustomFieldGroupDto] })
-  async main(
-    @Body() payload: ToolsCreateCustomFieldGroupDto[],
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: ToolsCreateCustomFieldGroupDto[], @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

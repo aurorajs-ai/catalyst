@@ -234,6 +234,33 @@ describe('SapPullWorker.process()', () => {
 });
 
 describe('SapPullWorker.onWorkerFailed()', () => {
+  it('records the failure inside the context of the job envelope', async () => {
+    const h = build();
+    const contexts: unknown[] = [];
+    const observeContext = async () => {
+      contexts.push({
+        correlationId: RequestContext.correlationId,
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+      });
+    };
+    h.findSourceById.main.mockImplementation(async () => {
+      await observeContext();
+      return { id: SOURCE_ID, businessObjectCode: CODE };
+    });
+    h.syncState.updateSyncState.mockImplementation(observeContext);
+    h.sapSyncError.record.mockImplementation(observeContext);
+
+    await h.worker.onWorkerFailed(job(3), new Error('sap down'));
+
+    const jobContext = {
+      correlationId: 'corr-job',
+      actor: { kind: 'account', id: 'account-job' },
+      tenants: ['tenant-job'],
+    };
+    expect(contexts).toEqual([jobContext, jobContext, jobContext]);
+  });
+
   it('(k2) a failure of the handler itself is logged with the source id and both messages, and never rejects', async () => {
     const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const h = build();

@@ -25,7 +25,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema> = {}): ModuleDefi
     boundedContextName: 'tools',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'note',

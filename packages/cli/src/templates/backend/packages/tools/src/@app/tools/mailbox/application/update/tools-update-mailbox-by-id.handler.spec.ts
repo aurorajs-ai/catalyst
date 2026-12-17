@@ -24,7 +24,7 @@ import { Test } from '@nestjs/testing';
 
 import { ToolsUpdateMailboxByIdHandler } from './tools-update-mailbox-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const VALID_SECRET = '{"host":"imap.acme.example","port":993}';
 const OTHER_SECRET = '{"clientId":"c","clientSecret":"s"}';
@@ -493,9 +493,7 @@ describe('ToolsUpdateMailboxByIdHandler', () => {
       const written = updatedPayload();
       expect(written.address).toBe('other@acme.example');
       expect(written.inboundStatus).toBe('CONFIGURED');
-      expect(Crypt.decryptWithAuroraPrivateKey(written.inboundSecret as string)).toBe(
-        OTHER_SECRET,
-      );
+      expect(Crypt.decryptWithAuroraPrivateKey(written.inboundSecret as string)).toBe(OTHER_SECRET);
     });
 
     it('requires no new secret when the address is sent unchanged', async () => {

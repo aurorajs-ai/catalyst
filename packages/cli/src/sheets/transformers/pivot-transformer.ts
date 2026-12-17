@@ -28,7 +28,7 @@ export function createPivotMetadataRows(pivot: AuroraPivot): string[][] {
 
   rows.push(['Bounded Context', pivot.boundedContextName, ...emptyPadding], ['Module Name', pivot.moduleName, ...emptyPadding], ['Module Names', pivot.moduleNames, ...emptyPadding], ['Aggregate Name', pivot.aggregateName, ...emptyPadding], ['Has OAuth', pivot.hasOAuth ? CHECKMARK : '', ...emptyPadding], ['Has Tenant', pivot.hasTenant ? CHECKMARK : '', ...emptyPadding], [
     'Has Auditing',
-    pivot.hasAuditing ? CHECKMARK : '',
+    pivot.auditing?.isActive ? CHECKMARK : '',
     ...emptyPadding,
   ]);
 
@@ -54,7 +54,10 @@ export function parsePivotMetadataRows(rows: string[][]): Partial<AuroraPivot> {
       }
 
       case 'Has Auditing': {
-        metadata.hasAuditing = parseBooleanValue(value);
+        if (parseBooleanValue(value)) {
+          metadata.auditing = { excludedFields: [], isActive: true, maskedFields: [] };
+        }
+
         break;
       }
 
@@ -154,7 +157,7 @@ export function parsePivotFromSheetRows(
     metadata: {
       aggregateName: metadata.aggregateName || '',
       boundedContextName: metadata.boundedContextName || '',
-      hasAuditing: metadata.hasAuditing ? 'TRUE' : 'FALSE',
+      hasAuditing: metadata.auditing?.isActive ? 'TRUE' : 'FALSE',
       hasOAuth: metadata.hasOAuth ? 'TRUE' : 'FALSE',
       hasTenant: metadata.hasTenant ? 'TRUE' : 'FALSE',
       moduleName: metadata.moduleName || pivotName,
@@ -169,8 +172,10 @@ export function sheetPivotDataToPivot(data: SheetPivotData): AuroraPivot {
   return {
     aggregateName: data.metadata.aggregateName,
     aggregateProperties: data.properties.map((p) => sheetRowToProperty(p)),
+    auditing: parseBooleanValue(data.metadata.hasAuditing)
+      ? { excludedFields: [], isActive: true, maskedFields: [] }
+      : undefined,
     boundedContextName: data.metadata.boundedContextName,
-    hasAuditing: parseBooleanValue(data.metadata.hasAuditing),
     hasOAuth: parseBooleanValue(data.metadata.hasOAuth),
     hasTenant: parseBooleanValue(data.metadata.hasTenant),
     moduleName: data.metadata.moduleName,

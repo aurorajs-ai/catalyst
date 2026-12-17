@@ -5,7 +5,6 @@ moduleNames: i18n-table-maskeds
 aggregateName: IamI18nTableMasked
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 i18nStrategy: table
 front:
   displayField: label

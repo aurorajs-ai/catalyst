@@ -12,7 +12,7 @@ const THROTTLE_LIMIT = Number(process.env.THROTTLE_IAM_PASSWORD_RESET_LIMIT ?? 5
 const THROTTLE_TTL_MS = Number(process.env.THROTTLE_IAM_PASSWORD_RESET_TTL_MS ?? 60_000);
 
 /**
- * Public endpoint (no @Auth): the caller has no session. REST only. No @Auditing, @Timezone or
+ * Public endpoint (no @Auth): the caller has no session. REST only. No @Timezone or
  * constraint parameter on purpose — there is no account to attribute, and without the parameter
  * nothing can carry the email into audit data.
  */

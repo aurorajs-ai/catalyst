@@ -220,7 +220,7 @@ Each aggregate module emits feature files under `src/templates/codegen/frontend/
 | `view` (default)  | emitted (fields populated) | emitted (thin shell + `<au-<mod>-form/>`) | standalone list |
 | `dialog`          | emitted (fields populated) | **NOT emitted** (skipped by `front.handler.ts::generateModuleFiles` via `excludedFiles`) | list + `<hlm-dialog>` + `<au-<mod>-form/>` via `dialog-frame.eta` |
 
-`<mod>-form.component.ts` is emitted in every cell. Custom form bodies are reconciled via `.origin` on regen — the developer reviews `catalyst origin diff`, applies their custom hunk on top of the accepted template, and accepts.
+`<mod>-form.component.ts` is emitted in every cell, except a view-mode module whose detail is read-only: `isReadOnlyDetail` (`property-filters.ts`) is true when `create`, `createBatch`, `update` and `updateById` are all excluded from the `ui` layer and `findById` is not. That module emits no form, a `<mod>/:id` route to a label/value detail with a Back button (`partials/form/read-only-detail.eta`), no `new`/`edit` route and no `NewResolver`, and a list whose row actions menu has a View item (`lucideEye`) that opens the detail. Existing modules never meet that combination, so their output is unchanged; the stored emission is `test/generator/handlers/__fixtures__/read-only-detail-baseline/`. Custom form bodies are reconciled via `.origin` on regen — the developer reviews `catalyst origin diff`, applies their custom hunk on top of the accepted template, and accepts.
 
 **Form component contract** (signal-based, dumb leaf — owns FormGroup + validators + layout, NOT mutations/frame/buttons):
 

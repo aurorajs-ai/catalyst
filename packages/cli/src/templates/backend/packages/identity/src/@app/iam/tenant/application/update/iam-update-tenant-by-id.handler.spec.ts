@@ -274,7 +274,6 @@ describe('IamUpdateTenantByIdHandler — managed record guard (T-201 design D3)'
     await expect(
       handler.main(buildPayload({ name: 'Renamed' }), buildCaller(), undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         meta: { managedBy: 'other-module' },
       }),
     ).rejects.toMatchObject({
@@ -290,7 +289,6 @@ describe('IamUpdateTenantByIdHandler — managed record guard (T-201 design D3)'
 
     await handler.main(buildPayload({ name: 'Renamed' }), buildCaller(), undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       meta: { managedBy: 'business-partner-portal' },
     });
 

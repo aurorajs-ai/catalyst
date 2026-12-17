@@ -22,7 +22,10 @@ import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq 
 
 import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
 import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
+
+import { isPermissionSeeded } from '../../domain/excluded-operations.js';
 import type {
+  AdditionalApi,
   DetailMode,
   ModuleDefinitionSchema,
   Property,
@@ -50,6 +53,7 @@ import {
   getFormDetailFieldsProperties,
   getWithoutTimestampsProperties,
   isOperationExcluded,
+  isReadOnlyDetail,
   uuid,
 } from '../../domain/property-filters.js';
 import {
@@ -114,6 +118,8 @@ export interface CodeWriterOptions {
    * is a dead click, not a harmless no-op.
    */
   excludedOperations?: ExcludedOperationEntry[];
+  /** The module's additional APIs: a mutation is guarded by `update`, a query by `get`, so they keep that permission seeded. */
+  additionalApis?: AdditionalApi[];
   /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
   formatCode?: CodeFormatter;
   /** `hasCustomFields: true` emits a companion `<Bc>Drizzle<Mod>CustomFieldValueRepository` that also needs BC-level registration (complete-custom-fields-capability, design.md D2). */
@@ -177,6 +183,7 @@ export class CodeWriter {
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
   public readonly excludedOperations: ExcludedOperationEntry[];
+  public readonly additionalApis: NonNullable<CodeWriterOptions['additionalApis']>;
   public readonly hasCustomFields: boolean;
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
@@ -198,6 +205,7 @@ export class CodeWriter {
     this.boundedContextName = opts.boundedContextName;
     this.detailMode = opts.detailMode;
     this.excludedOperations = opts.excludedOperations ?? [];
+    this.additionalApis = opts.additionalApis ?? [];
     this.formatCode = opts.formatCode ?? formatCode;
     this.hasCustomFields = opts.hasCustomFields ?? false;
     this.hasI18n = opts.hasI18n;
@@ -279,7 +287,13 @@ export class CodeWriter {
       .slice(1, -1);
 
     // Deterministic UUIDs per (module, action) keep regen idempotent.
-    const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'];
+    // An action no endpoint is guarded by is not seeded (`isPermissionSeeded`).
+    const actions = ['access', 'get', 'create', 'update', 'upsert', 'delete'].filter((action) =>
+      isPermissionSeeded(
+        { additionalApis: this.additionalApis, excludedOperations: this.excludedOperations },
+        action,
+      ),
+    );
     const entries = actions.map((action) => {
       const permName = `${regionTag}.${action}`;
       return [
@@ -1313,6 +1327,7 @@ export class CodeWriter {
       `${modKebab}/new/:id/:langId`,
       `${modKebab}/edit/:id`,
       `${modKebab}/edit/:id/:langId`,
+      `${modKebab}/:id`,
     ];
 
     // static-graphql-documents R1 follow-up: a `/new` (or `/edit/:id`) route
@@ -1340,12 +1355,22 @@ export class CodeWriter {
       'ui',
     );
 
+    // A read-only detail (`isReadOnlyDetail`) is reached by `<mod>/:id` and by
+    // no `new` / `edit` route: it shows the record the DetailResolver loads.
+    const readOnlyDetail = isReadOnlyDetail({
+      excludedOperations: this.excludedOperations,
+      front: { detailMode: this.detailMode },
+      moduleName: this.moduleName,
+    });
+
     const expectedDetailPaths: string[] = (
       this.detailMode === DETAIL_MODE.DIALOG
         ? []
-        : this.hasI18n
-          ? allDetailPaths
-          : [`${modKebab}/new`, `${modKebab}/edit/:id`]
+        : readOnlyDetail
+          ? [`${modKebab}/:id`]
+          : this.hasI18n
+            ? allDetailPaths.filter((path) => path !== `${modKebab}/:id`)
+            : [`${modKebab}/new`, `${modKebab}/edit/:id`]
     ).filter((path) => {
       if (findByIdExcluded) return false;
 
@@ -1389,6 +1414,8 @@ export class CodeWriter {
       // column + cell + route; the form/resolver read the extra :id/:langId
       // params in increment 2.
       [`${modKebab}/new/:id/:langId`]: `{\n  path: '${modKebab}/new/:id/:langId',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
+      // Read-only detail: the record only, no mode and no form.
+      [`${modKebab}/:id`]: `{\n  path: '${modKebab}/:id',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  resolve: { item: ${modCamel}DetailResolver },\n}`,
       [`${modKebab}/new`]: `{\n  path: '${modKebab}/new',\n  loadComponent: () => import('./${modKebab}/features/${modKebab}-detail.component'),\n  data: { mode: 'new' },\n  resolve: { init: ${modCamel}NewResolver },\n}`,
     };
 
@@ -1478,9 +1505,15 @@ export class CodeWriter {
       string
     >;
 
-    const visibleProperties = getWithoutTimestampsProperties(properties).filter(
-      (p) => p.name !== 'id',
-    );
+    // A read-only detail shows the timestamps too, so it needs their labels.
+    const readOnlyDetail = isReadOnlyDetail({
+      excludedOperations: this.excludedOperations,
+      front: { detailMode: this.detailMode },
+      moduleName: this.moduleName,
+    });
+    const visibleProperties = (
+      readOnlyDetail ? properties : getWithoutTimestampsProperties(properties)
+    ).filter((p) => p.name !== 'id');
 
     for (const property of visibleProperties) {
       const pascalName = toPascalCase(property.name);

@@ -181,5 +181,7 @@
   "RelationHostViews": "Relation hosts (view)",
   "RelationHostDialogs": "Relation hosts (dialog)",
   "RulesEngineDecision": "Decision",
-  "RulesEngineDecisions": "Decisions"
+  "RulesEngineDecisions": "Decisions",
+  "DataChanges": "Data changes",
+  "Auditing": "Auditing"
 }

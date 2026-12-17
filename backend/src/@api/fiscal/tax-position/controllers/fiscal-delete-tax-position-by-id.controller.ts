@@ -5,7 +5,7 @@
 import { FiscalTaxPositionDto } from '@api/fiscal/tax-position/index.js';
 import { FiscalDeleteTaxPositionByIdHandler } from '@app/fiscal/tax-position/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,11 +26,9 @@ export class FiscalDeleteTaxPositionByIdController {
     @Param('positionId') positionId: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(taxId, positionId, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

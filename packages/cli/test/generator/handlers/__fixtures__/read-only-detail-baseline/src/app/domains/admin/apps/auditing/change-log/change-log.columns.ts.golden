@@ -1,0 +1,51 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type AuditingChangeLog } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+
+export const getChangeLogStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<AuditingChangeLog>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+{
+      accessorKey: 'event',
+      id: 'event',
+      size: 120,
+      label: () => translator?.translate('auditing.change-log.Event') ?? 'Event',
+      sortable: true,
+      filterable: true,
+      filter: { type: 'enum', options: ['CREATED', 'UPDATED'], i18nPrefix: 'auditing.change-log.Event' },
+      exportable: true,
+      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'auditing.change-log.Event' } }),
+    },
+{
+      accessorKey: 'modelName',
+      id: 'modelName',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('auditing.change-log.ModelName') ?? 'ModelName',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      filter: { type: 'text' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+{
+      accessorKey: 'oldValue',
+      id: 'oldValue',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('auditing.change-log.OldValue') ?? 'OldValue',
+      sortable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+  ];
+};

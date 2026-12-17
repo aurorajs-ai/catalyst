@@ -8,7 +8,7 @@ import {
 } from '@api/reporting/report-category/index.js';
 import { ReportingCreateReportCategoryHandler } from '@app/reporting/report-category/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -24,14 +24,9 @@ export class ReportingCreateReportCategoryController {
     description: 'The record has been successfully created.',
     type: ReportingReportCategoryDto,
   })
-  async main(
-    @Body() payload: ReportingCreateReportCategoryDto,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: ReportingCreateReportCategoryDto, @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

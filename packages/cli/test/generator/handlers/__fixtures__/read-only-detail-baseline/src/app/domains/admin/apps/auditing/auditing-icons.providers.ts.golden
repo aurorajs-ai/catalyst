@@ -1,0 +1,6 @@
+/**
+ * @aurora-catalyst-generated
+ * @source frontend/src/app/domains/admin/apps/auditing/auditing.navigation.ts
+ */
+
+export const auditingIcons = {};

@@ -25,6 +25,13 @@
     .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
   const i18nFieldNameUnion = i18nFieldNames.map((name) => `'${name}'`).join(' | ');
   const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
+  const auditedSelf = it.auditing.resolveModuleAuditing(it.schema);
+  const auditedPivots = it.auditing.getAuditedPivots(it.schema);
+  /* The value table cascades from the parent row, so its values are recorded by the parent hook. */
+  const auditedCustomFieldValues = it.schema.hasCustomFields ? it.auditing.resolveCustomFieldValueAuditing(it.schema) : undefined;
+  const hasDeletingHook = auditedPivots.length > 0 || auditedCustomFieldValues !== undefined;
+  const needsAuditingWriter = auditedSelf !== undefined || auditedPivots.length > 0;
+  const nameList = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`;
   const baseCreateInputType = isI18nTable
     ? `Omit<${bcPascal}Create${modPascal}Input, ${i18nFieldNameUnion}> & { ${translatedLocalesField}: string[] }`
     : `${bcPascal}Create${modPascal}Input`;
@@ -36,7 +43,6 @@
     { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
     {
       items: [
-        'AuditingRunner',
         'DRIZZLE_CONNECTION',
         'DrizzleCatalystRepository',
         'DrizzleCriteria',
@@ -69,6 +75,21 @@
       path: `${it.config.APP_CONTAINER}/${pivotBcKebab}/${pivotModKebab}/infrastructure/drizzle/${pivotBcKebab}-drizzle-${pivotModKebab}.schema.js`,
     });
   }
+  if (needsAuditingWriter) {
+    importsArray.push({ items: 'AuditingWriter', path: it.config.AURORA_CORE_BACK });
+  }
+  if (hasDeletingHook) {
+    importsArray.push(
+      { items: ['AuditingSideEffectEvent', 'LiteralObject'], path: it.config.AURORA_CORE_BACK },
+      { items: 'getColumns', path: 'drizzle-orm' },
+    );
+  }
+  if (auditedCustomFieldValues) {
+    importsArray.push({
+      items: [it.customFieldValue.getCustomFieldValueTableSymbol(it.schema)],
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-custom-field-value.schema.js`,
+    });
+  }
   if (manyToManyProperties.length > 0) {
     importsArray.push(
       { items: 'LiteralObject', path: it.config.AURORA_CORE_BACK },
@@ -89,14 +110,60 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+<% if (needsAuditingWriter) { -%>
+    private readonly auditingWriter: AuditingWriter,
+<% } -%>
   )
   {
     super();
     this.table = <%= tableSymbol %>;
     this.queryKey = '<%= queryKey %>';
     this.aggregateName = '<%= it.schema.aggregateName %>';
+<% if (auditedSelf) { -%>
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: <%~ nameList(auditedSelf.excludedFields) %>,
+      maskedFields: <%~ nameList(auditedSelf.maskedFields) %>,
+    };
+<% } -%>
+<% if (auditedPivots.length > 0) { -%>
+    this.hasAuditedPivots = true;
+<% } -%>
   }
+<% for (const audited of auditedPivots) { -%>
+<%_
+  const pivot = audited.property.relationship.pivot;
+  const pivotSymbol = `${it.fmt.toCamelCase(pivot.boundedContextName)}${it.fmt.toPascalCase(pivot.moduleName)}Table`;
+-%>
+
+  private <%= it.fmt.toCamelCase(it.mappers.getPropertyName(audited.property)) %>PivotAudit()
+  {
+    return {
+      aggregateName: '<%= pivot.aggregateName %>',
+      columns: Object.keys(getColumns(<%= pivotSymbol %>)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: <%~ nameList(audited.auditing.excludedFields) %>,
+        maskedFields: <%~ nameList(audited.auditing.maskedFields) %>,
+      },
+    };
+  }
+<% } -%>
+<% if (auditedCustomFieldValues) { -%>
+
+  private customFieldValueAudit()
+  {
+    return {
+      aggregateName: '<%= it.customFieldValue.getCustomFieldValueAggregateName(it.schema) %>',
+      columns: Object.keys(getColumns(<%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %>)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: <%~ nameList(auditedCustomFieldValues.excludedFields) %>,
+        maskedFields: <%~ nameList(auditedCustomFieldValues.maskedFields) %>,
+      },
+    };
+  }
+<% } -%>
 <% if (manyToManyProperties.length > 0) { -%>
 
   // hook called after create aggregate — persists m2m pivot links (D2)
@@ -112,21 +179,20 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
   const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
   const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+  const pivotAudited = auditedPivots.some((audited) => audited.property === prop);
 -%>
     if (Array.isArray(aggregate?.<%= propName %>) && aggregate.<%= propName %>.length > 0)
     {
-      try
-      {
-        const connection = this.getConnection(createOptions);
-        await connection
-          .insert(<%= pivotSymbol %>)
-          .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
-      }
-      catch (error)
-      {
-        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+<% if (pivotAudited) { -%>
+      const links = aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+      await connection.insert(<%= pivotSymbol %>).values(links);
+      await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, createOptions);
+<% } else { -%>
+      await connection
+        .insert(<%= pivotSymbol %>)
+        .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+<% } -%>
     }
 <% } -%>
   }
@@ -145,40 +211,76 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
   const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
   const targetFk = it.fmt.toCamelCase(prop.relationship.singularName) + 'Id';
   const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(prop));
+  const pivotAudited = auditedPivots.some((audited) => audited.property === prop);
 -%>
     if (Array.isArray(aggregate?.<%= propName %>))
     {
-      try
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.<%= pivotQueryKey %>.findMany({
+        where: { <%= ownFk %>: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.<%= targetFk %> as string);
+      const nextIds = aggregate.<%= propName %> as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0)
       {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.<%= pivotQueryKey %>.findMany({
-          where: { <%= ownFk %>: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.<%= targetFk %> as string);
-        const nextIds = aggregate.<%= propName %> as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
-
-        if (idsToAdd.length > 0)
-        {
-          await connection
-            .insert(<%= pivotSymbol %>)
-            .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
-        }
-
-        if (idsToRemove.length > 0)
-        {
-          await connection
-            .delete(<%= pivotSymbol %>)
-            .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
-        }
+<% if (pivotAudited) { -%>
+        const links = idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+        await connection.insert(<%= pivotSymbol %>).values(links);
+        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, updateByIdOptions);
+<% } else { -%>
+        await connection
+          .insert(<%= pivotSymbol %>)
+          .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+<% } -%>
       }
-      catch (error)
+
+      if (idsToRemove.length > 0)
       {
-        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
-        throw error;
+<% if (pivotAudited) { -%>
+        const linksToRemove = existingLinks.filter((link: LiteralObject) => idsToRemove.includes(link.<%= targetFk %> as string));
+<% } -%>
+        await connection
+          .delete(<%= pivotSymbol %>)
+          .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
+<% if (pivotAudited) { -%>
+        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, linksToRemove, updateByIdOptions);
+<% } -%>
       }
     }
+<% } -%>
+  }
+<% } -%>
+<% if (hasDeletingHook) { -%>
+
+  // hook called before delete aggregates — records the audited rows the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof <%= tableSymbol %>.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void>
+  {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+<% for (const audited of auditedPivots) { -%>
+<%_
+  const pivot = audited.property.relationship.pivot;
+  const pivotQueryKey = `${it.fmt.toCamelCase(pivot.boundedContextName)}${it.fmt.toPascalCase(pivot.moduleName)}`;
+  const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
+  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(audited.property));
+-%>
+    const <%= propName %>Links = await connection.query.<%= pivotQueryKey %>.findMany({
+      where: { <%= ownFk %>: { in: ids } },
+    });
+    await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, <%= propName %>Links, deleteOptions);
+<% } -%>
+<% if (auditedCustomFieldValues) { -%>
+    const customFieldValues = await connection.query.<%= it.customFieldValue.getCustomFieldValueQueryKey(it.schema) %>.findMany({
+      where: { <%= it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema) %>: { in: ids } },
+    });
+    await this.recordPivotLinks(this.customFieldValueAudit(), AuditingSideEffectEvent.BULK_DELETED, customFieldValues, deleteOptions);
 <% } -%>
   }
 <% } -%>

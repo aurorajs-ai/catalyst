@@ -58,11 +58,11 @@ pnpm run lint
   value object; reversible encryption at rest is the `encrypted` type handler, not a value object.
 - `persistence/` — `IRepository<T>` interface (paginate, find, get, create, update, delete, etc.)
 - `cqrs/` — Abstract `ICommandBus` / `IQueryBus` interfaces
-- `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, `AuditingMeta`,
-  side-effect enums
+- `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, side-effect
+  enums
 - `shared/` — `AggregateBase`, `Mapper` interface, `Pagination`, `KeysetPagination`, `Crypt`
   (RSA+AES hybrid encryption, bcrypt hashing)
-- `decorators/` — `@Auditing`, `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`,
+- `decorators/` — `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`,
   and the tenant-scoping method decorators `@TenantConstraint` / `@TenantPolicy` (account typed
   structurally as `TenantScopedAccount`, never an IAM type)
 - `services/`, `mailer/` — Domain service interfaces
@@ -71,7 +71,8 @@ pnpm run lint
 
 - `persistence/` — `drizzle/` and `mock/`. `drizzle/` holds `DrizzleRepository` and
   `DrizzleCatalystRepository` (both over the shared `DrizzleRepositoryBase`) implementing
-  `IRepository`, `DrizzleCriteria` for query building, `DrizzleAuditingAgent`, and
+  `IRepository`, `DrizzleCriteria` for query building, `DrizzleAuditingAgent` (builds the audit
+  records and hands them to the `AuditingWriter` port on the write's transaction), and
   `DrizzleConfigModule` wiring a `pg.Pool` from `ConfigService`. `mock/` holds `MockRepository` and
   `MockSeeder` for tests. Sequelize was removed in `c6f1dca`; it survives only in comments naming
   the behaviour the Drizzle successor had to match.
@@ -86,7 +87,7 @@ pnpm run lint
   API surfaces through `src/index.ts`.
 - **Value Object validation**: Validation happens in setters via `ValidationRules` (nullable,
   undefinable, maxLength, minLength, length, decimals, unsigned, enumOptions, default).
-- **CQMetadata**: Carries timezone, content language, and auditing context through the CQRS
+- **CQMetadata**: Carries timezone, content language and repository options through the CQRS
   pipeline.
 - **Query DSL translation**: `DrizzleCriteria` translates an Aurora `QueryStatement` (`where`,
   `relations`, `order`, `aggregation`, `limit`, `offset`) into one `DrizzleQueryTranslation`: RQB v2

@@ -49,6 +49,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
@@ -149,24 +150,25 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     let result: Awaited<ReturnType<typeof handler.main>>;
 
     beforeAll(async () => {
-      result = await handler.main(
-        {
-          id: E2E_APP_ID,
-          code: E2E_CODE,
-          name: 'E2E Satellite App',
-          description: 'Created by e2e smoke test',
-          url: 'https://e2e-satellite.example.com',
-          icon: null,
-          color: null,
-          sort: null,
-          applicationId: E2E_APPLICATION_ID,
-          redirectUri: E2E_REDIRECT_URI,
-          isActive: true,
-        },
-        {
-          timezone: 'UTC',
-          repositoryOptions: { auditing: null },
-        },
+      result = await inSystemContext(() =>
+        handler.main(
+          {
+            id: E2E_APP_ID,
+            code: E2E_CODE,
+            name: 'E2E Satellite App',
+            description: 'Created by e2e smoke test',
+            url: 'https://e2e-satellite.example.com',
+            icon: null,
+            color: null,
+            sort: null,
+            applicationId: E2E_APPLICATION_ID,
+            redirectUri: E2E_REDIRECT_URI,
+            isActive: true,
+          },
+          {
+            timezone: 'UTC',
+          },
+        ),
       );
     });
 
@@ -306,24 +308,25 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     it('handler.main() rejects when a mid-transaction unique-index violation occurs', async () => {
       await expect(
-        handler.main(
-          {
-            id: ROLLBACK_APP_ID,
-            code: ROLLBACK_CODE, // collides with the pre-created application above
-            name: 'Rollback Satellite',
-            description: null,
-            url: 'https://rollback-satellite.example.com',
-            icon: null,
-            color: null,
-            sort: null,
-            applicationId: ROLLBACK_APPLICATION_ID,
-            redirectUri: ROLLBACK_REDIRECT_URI,
-            isActive: true,
-          },
-          {
-            timezone: 'UTC',
-            repositoryOptions: { auditing: null },
-          },
+        inSystemContext(() =>
+          handler.main(
+            {
+              id: ROLLBACK_APP_ID,
+              code: ROLLBACK_CODE, // collides with the pre-created application above
+              name: 'Rollback Satellite',
+              description: null,
+              url: 'https://rollback-satellite.example.com',
+              icon: null,
+              color: null,
+              sort: null,
+              applicationId: ROLLBACK_APPLICATION_ID,
+              redirectUri: ROLLBACK_REDIRECT_URI,
+              isActive: true,
+            },
+            {
+              timezone: 'UTC',
+            },
+          ),
         ),
       ).rejects.toThrow();
     });

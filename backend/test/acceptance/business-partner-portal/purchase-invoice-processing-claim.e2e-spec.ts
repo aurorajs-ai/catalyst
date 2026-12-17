@@ -30,6 +30,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -177,8 +178,8 @@ describe('business-partner-portal — atomic claim of PROCESSING (e2e)', () => {
     await setState(INVOICE_IDS.contended, 'EXTRACTED');
 
     const outcomes = await Promise.all([
-      mover.moveToIfIn(INVOICE_IDS.contended, 'EXTRACTED', 'PROCESSING'),
-      mover.moveToIfIn(INVOICE_IDS.contended, 'EXTRACTED', 'PROCESSING'),
+      inSystemContext(() => mover.moveToIfIn(INVOICE_IDS.contended, 'EXTRACTED', 'PROCESSING')),
+      inSystemContext(() => mover.moveToIfIn(INVOICE_IDS.contended, 'EXTRACTED', 'PROCESSING')),
     ]);
 
     expect(outcomes.filter((outcome) => outcome !== null)).toHaveLength(1);
@@ -191,7 +192,9 @@ describe('business-partner-portal — atomic claim of PROCESSING (e2e)', () => {
     expect((await createInvoice(INVOICE_IDS.moved)).body.errors).toBeUndefined();
     await setState(INVOICE_IDS.moved, 'IN_REVIEW');
 
-    const outcome = await mover.moveToIfIn(INVOICE_IDS.moved, 'EXTRACTED', 'PROCESSING');
+    const outcome = await inSystemContext(() =>
+      mover.moveToIfIn(INVOICE_IDS.moved, 'EXTRACTED', 'PROCESSING'),
+    );
 
     expect(outcome).toBeNull();
     expect(await stateOf(INVOICE_IDS.moved)).toBe(stateIds.IN_REVIEW);

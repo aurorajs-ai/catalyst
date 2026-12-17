@@ -36,7 +36,6 @@ const IAM_TAG_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'name', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,

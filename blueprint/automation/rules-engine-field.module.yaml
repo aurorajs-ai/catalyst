@@ -5,7 +5,8 @@ moduleNames: rules-engine-fields
 aggregateName: AutomationRulesEngineField
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideTextCursorInput
   solidIcon: lucideTextCursorInput

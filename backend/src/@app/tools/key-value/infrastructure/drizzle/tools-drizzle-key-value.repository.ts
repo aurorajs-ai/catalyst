@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { toolsKeyValueTable } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class ToolsDrizzleKeyValueRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = toolsKeyValueTable;
     this.queryKey = 'toolsKeyValue';
     this.aggregateName = 'ToolsKeyValue';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: ['value'],
+    };
   }
 }

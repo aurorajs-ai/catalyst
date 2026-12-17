@@ -15,7 +15,7 @@ import {
 import { AutomationSaveRulesEngineDefinitionHandler } from '@app/automation/rules-engine-definition/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -35,12 +35,10 @@ export class AutomationSaveRulesEngineDefinitionController {
     @Body() payload: AutomationSaveRulesEngineDefinitionDto,
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, {
       currentAccount,
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

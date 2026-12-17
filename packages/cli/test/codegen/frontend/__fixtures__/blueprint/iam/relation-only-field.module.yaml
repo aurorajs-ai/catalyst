@@ -4,7 +4,6 @@ moduleNames: relation-only-fields
 aggregateName: IamRelationOnlyField
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id

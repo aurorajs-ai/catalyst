@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { AutomationUpdateRulesEngineFieldByIdHandler } from '@app/automation/rules-engine-field/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -21,11 +21,9 @@ export class AutomationUpdateRulesEngineFieldByIdResolver {
     @Args('payload') payload: AutomationUpdateRulesEngineFieldByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<AutomationRulesEngineField> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

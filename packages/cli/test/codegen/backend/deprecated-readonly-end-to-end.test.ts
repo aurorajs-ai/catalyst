@@ -63,7 +63,6 @@ describe('backend codegen — deprecated "readonly" YAML spelling emits the cano
           },
         ],
         boundedContextName: 'iam',
-        hasAuditing: false,
         hasOAuth: false,
         hasTenant: false,
         moduleName: 'widget',

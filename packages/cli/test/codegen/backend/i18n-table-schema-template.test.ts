@@ -51,7 +51,6 @@ function buildCountrySchema(overrides: Partial<ModuleDefinitionSchema> = {}): Mo
       { isI18n: true, maxLength: 160, name: 'slug', nullable: true, type: 'varchar' },
     ],
     boundedContextName: 'common',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'table',

@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { iamBoundedContextTable } from '@app/iam/bounded-context/infrastructure/drizzle/iam-drizzle-bounded-context.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class IamDrizzleBoundedContextRepository extends DrizzleCatalystRepositor
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = iamBoundedContextTable;
     this.queryKey = 'iamBoundedContext';
     this.aggregateName = 'IamBoundedContext';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

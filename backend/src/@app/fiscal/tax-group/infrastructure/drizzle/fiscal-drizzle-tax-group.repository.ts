@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fiscalTaxGroupTable } from '@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class FiscalDrizzleTaxGroupRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fiscalTaxGroupTable;
     this.queryKey = 'fiscalTaxGroup';
     this.aggregateName = 'FiscalTaxGroup';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

@@ -22,13 +22,13 @@ export class IamUpsertBaselineViewController
     async main(
     @Body() payload: IamUpdateBaselineViewByIdDto,
         @Timezone() timezone?: string,
-      )
+  )
   {
     return await this.handler.main(
       payload,
             {
         timezone,
-              },
+      },
     );
   }
 }

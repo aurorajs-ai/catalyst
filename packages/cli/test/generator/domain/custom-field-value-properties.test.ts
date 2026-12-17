@@ -26,7 +26,6 @@ const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,

@@ -4,7 +4,6 @@ moduleNames: relation-search-eligibilities
 aggregateName: IamRelationSearchEligibility
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: id
 aggregateProperties:
@@ -67,7 +66,6 @@ aggregateProperties:
         moduleNames: section-id-displays-relation-search-eligibility
         aggregateName: IamSectionIdDisplayRelationSearchEligibility
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: sectionIdDisplayId
             type: id
@@ -106,7 +104,6 @@ aggregateProperties:
         moduleNames: section-tables-relation-search-eligibility
         aggregateName: IamTagRelationSearchEligibility
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: sectionTableId
             type: id

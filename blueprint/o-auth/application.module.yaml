@@ -5,7 +5,8 @@ moduleNames: applications
 aggregateName: OAuthApplication
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   gender: feminine
@@ -83,7 +84,8 @@ aggregateProperties:
         moduleNames: applications-clients
         aggregateName: OAuthApplicationClient
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: applicationId
             type: id

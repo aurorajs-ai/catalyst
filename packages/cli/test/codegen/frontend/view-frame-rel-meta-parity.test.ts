@@ -92,7 +92,6 @@ function schemaWithProperty(property: Property): ModuleDefinitionSchema {
     aggregateName: 'RelMetaParityTarget',
     aggregateProperties: [property],
     boundedContextName: 'rel-meta-parity',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: TARGET_MODULE_NAME,

@@ -4,7 +4,6 @@ moduleNames: sections
 aggregateName: IamSection
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: label
 aggregateProperties:

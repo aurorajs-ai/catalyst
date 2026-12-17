@@ -223,7 +223,6 @@ describe('IamCreateTenantHandler — managedBy (T-201 design D5)', () => {
   it('persists managedBy from handlerMeta.meta.managedBy when the caller declares one', async () => {
     await handler.main(buildPayload(), buildCaller(), {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       meta: { managedBy: 'business-partner-portal' },
     });
 
@@ -234,7 +233,6 @@ describe('IamCreateTenantHandler — managedBy (T-201 design D5)', () => {
   it('persists managedBy = null when no caller identity is declared', async () => {
     await handler.main(buildPayload(), buildCaller(), {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
     });
 
     const persisted = createService.main.mock.calls[0][0];

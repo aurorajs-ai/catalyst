@@ -5,7 +5,6 @@ moduleNames: sessions
 aggregateName: OAuthSession
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: |
   Module containing the server-side state of the hub session cookie. Each row backs one `hub_session` JWT: the cookie carries the row id as its `jti`, and every read of the cookie loads the row, so logout, account deactivation and password change can revoke a session server-side. Rows are created and revoked only by the session flow inside the o-auth bounded context, never through a CRUD API. Expired rows are purged by the token-retention scheduled task.
 aggregateProperties:

@@ -52,6 +52,8 @@
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !detailAvailable;
   /* No row action: no actions column and no cell import (same predicate as the planner and the barrel). */
   const hasRowActions = it.filters.hasRowActions(it.schema);
+  /* A read-only detail has no Edit action: the View action of the row menu opens it. */
+  const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and
@@ -301,7 +303,7 @@
       items: ['ActivatedRoute'].concat(
         isDialog
           ? []
-          : (updateByIdExcluded ? [] : ['Router']).concat(
+          : (updateByIdExcluded && !readOnlyDetail ? [] : ['Router']).concat(
               createExcluded ? [] : ['RouterLink'],
             ),
       ),
@@ -705,7 +707,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
   // injections
   private readonly route = inject(ActivatedRoute);
-<% if (!isDialog && !updateByIdExcluded) { -%>
+<% if (!isDialog && (!updateByIdExcluded || readOnlyDetail)) { -%>
   private readonly router = inject(Router);
 <% } -%>
   private readonly transloco = inject(TranslocoService);
@@ -918,6 +920,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
+<% if (readOnlyDetail) { -%>
+            onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
 <% } -%>
@@ -963,6 +968,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       cell: () =>
         flexRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
+<% if (readOnlyDetail) { -%>
+            onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
             onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
 <% } -%>
@@ -1167,6 +1175,11 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } else if (!updateByIdExcluded) { -%>
   onEdit(<%= modCamel %>: <%= aggregate %>) {
     this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>/edit', <%= modCamel %>.id]);
+  }
+<% } -%>
+<% if (readOnlyDetail) { -%>
+  onOpen(<%= modCamel %>: <%= aggregate %>) {
+    this.router.navigate(['/<%= bcKebab %>/<%= modKebab %>', <%= modCamel %>.id]);
   }
 <% } -%>
 

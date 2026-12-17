@@ -8,7 +8,7 @@ import { BusinessPartnerPortalDeleteSupplierDocumentByIdService } from './busine
 
 describe('BusinessPartnerPortalDeleteSupplierDocumentByIdService', () => {
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+  const handlerMeta = { timezone: 'UTC' } as never;
   const storedFile = {
     id: 'file-1',
     filename: 'invoice.pdf',

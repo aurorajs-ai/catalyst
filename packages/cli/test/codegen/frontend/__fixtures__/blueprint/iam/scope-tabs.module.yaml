@@ -4,7 +4,6 @@ moduleNames: scope-tabs
 aggregateName: IamScopeTabs
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

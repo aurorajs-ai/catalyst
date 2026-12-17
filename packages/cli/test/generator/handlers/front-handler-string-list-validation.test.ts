@@ -39,7 +39,6 @@ function makeSchema(property: Partial<Property>): ModuleDefinitionSchema {
     boundedContextName: 'o-auth',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'client',

@@ -5,7 +5,6 @@ moduleNames: conversations
 aggregateName: WhatsappConversation
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: >
   Represents WhatsApp Business API conversations with customers. Each conversation
   is a 24-hour messaging window initiated by customer or business. Links to timeline

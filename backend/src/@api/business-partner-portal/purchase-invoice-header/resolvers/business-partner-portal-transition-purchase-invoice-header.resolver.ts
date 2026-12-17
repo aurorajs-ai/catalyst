@@ -15,7 +15,7 @@ import {
 import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -30,12 +30,10 @@ export class BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver {
     @Args('payload') payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput,
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     return await this.handler.main(payload, {
       currentAccount,
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

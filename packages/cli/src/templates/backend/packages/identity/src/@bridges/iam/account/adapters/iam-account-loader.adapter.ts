@@ -121,8 +121,10 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
       // D2: write-only-if-changed. Use symmetric key comparison: Obj.diff only iterates
       // keys present in `recomputed`, so an orphan key that exists only in `stored` (e.g. a
       // detached role's [roleId] entry) would produce an empty diff → false negative.
-      // Checking key counts first catches that case. Tradeoff: array element reorder still
-      // triggers a redundant idempotent write — accepted, it's correct and rare.
+      // Checking key counts first catches that case. `recomputed` is sorted at its source
+      // (`iamCreatePermissionsFromRoles`), so the same set in another order compares equal and
+      // writes nothing; a stored snapshot written before that is unsorted and is rewritten once.
+      // @rule BR-IAM-ACCOUNT-007
       const stored = (account.dPermissions ?? {}) as Record<string, string[]>;
       const valueDiff = Obj.diff(recomputed, stored);
       const hasChanges =

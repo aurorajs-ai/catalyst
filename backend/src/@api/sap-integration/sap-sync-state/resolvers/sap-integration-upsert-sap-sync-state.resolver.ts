@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { SapIntegrationUpsertSapSyncStateHandler } from '@app/sap-integration/sap-sync-state/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -20,11 +20,9 @@ export class SapIntegrationUpsertSapSyncStateResolver {
   async main(
     @Args('payload') payload: SapIntegrationUpdateSapSyncStateByIdInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<SapIntegrationSapSyncState> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { automationStateMachineCategoryTable } from '@app/automation/state-machine-category/infrastructure/drizzle/automation-drizzle-state-machine-category.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class AutomationDrizzleStateMachineCategoryRepository extends DrizzleCata
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = automationStateMachineCategoryTable;
     this.queryKey = 'automationStateMachineCategory';
     this.aggregateName = 'AutomationStateMachineCategory';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

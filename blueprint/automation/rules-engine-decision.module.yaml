@@ -5,7 +5,6 @@ moduleNames: rules-engine-decisions
 aggregateName: AutomationRulesEngineDecision
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineIcon: lucideScale
   solidIcon: lucideScale

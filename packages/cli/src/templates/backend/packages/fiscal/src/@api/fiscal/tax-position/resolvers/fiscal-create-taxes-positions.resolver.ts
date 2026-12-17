@@ -5,7 +5,7 @@
 import { FiscalCreateTaxPositionInput } from '@api/graphql.js';
 import { FiscalCreateTaxesPositionsHandler } from '@app/fiscal/tax-position/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -17,11 +17,9 @@ export class FiscalCreateTaxesPositionsResolver {
   async main(
     @Args('payload') payload: FiscalCreateTaxPositionInput[],
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

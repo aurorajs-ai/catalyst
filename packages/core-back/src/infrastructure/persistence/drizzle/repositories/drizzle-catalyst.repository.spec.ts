@@ -116,7 +116,6 @@ function createRepo({
     queryKey,
     criteria: new DrizzleCriteria(),
     aggregateName: 'TestAggregate',
-    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builder, builderCalls };
 }

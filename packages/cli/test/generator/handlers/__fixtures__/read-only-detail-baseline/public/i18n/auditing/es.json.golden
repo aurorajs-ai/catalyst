@@ -1,0 +1,15 @@
+{
+  "change-log": {
+    "Event": "Event",
+    "ModelName": "ModelName",
+    "OldValue": "OldValue",
+    "CreatedAt": "CreatedAt",
+    "Event.CREATED": "Created",
+    "Event.UPDATED": "Updated",
+    "Title": "ChangeLogs",
+    "ChangeLog": "ChangeLog",
+    "ChangeLogDetails": "ChangeLog details",
+    "ChangeLogDetailsDescription": "Fill in the change log information.",
+    "NoChangeLogsFound": "No se encontraron change logs."
+  }
+}

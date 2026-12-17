@@ -7,7 +7,7 @@ import {
 import { defineRelations } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { PgDialect, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { json, jsonb, PgDialect, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
 import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
@@ -15,6 +15,7 @@ import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/mask
 import { registerMaskedPropertySchemas } from '../../../../modules/type-handlers/masked-properties/masked-property-registry.js';
 import { FieldSchema } from '../../../../modules/type-handlers/shared/type-handler.types.js';
 import { DrizzleCriteria } from '../drizzle.criteria.js';
+import { INSERT_OUTCOME_FLAG } from './drizzle-base.repository.js';
 import { DrizzleRepository } from './drizzle.repository.js';
 
 // ────────────────────────────────────────────────────────────────────
@@ -170,7 +171,6 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
     },
     aggregateName: 'User',
     mapper,
-    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builder, builderCalls, mapper };
 }
@@ -848,6 +848,147 @@ describe('DrizzleRepository — write paths', () => {
       expect(builderCalls.returning).toHaveLength(1);
     });
 
+    describe('conflict update guard (DO UPDATE only fires when a field really changes)', () => {
+      class ExposedRepository extends TestRepository {
+        run(data: Record<string, unknown>[], options: Record<string, unknown>) {
+          return this.executeInsertWithOutcome(data, options);
+        }
+        runLegacy(data: Record<string, unknown>[], options: Record<string, unknown>) {
+          return this.executeInsert(data, options);
+        }
+      }
+      const build = (builderResult: unknown) => {
+        const { db, builderCalls } = createMockDb({ builderResult });
+        const repo = new ExposedRepository();
+        Object.assign(repo, { db, table: users, queryKey: 'users', aggregateName: 'User' });
+        return { repo, builderCalls };
+      };
+      const options = { conflictTarget: users.id, conflictUpdateFields: ['name', 'roleId'] };
+      const fullRows = [
+        { id: '1', name: 'A', roleId: null },
+        { id: '2', name: 'B', roleId: null },
+      ];
+
+      it('adds a setWhere comparing exactly the update fields with IS DISTINCT FROM excluded', async () => {
+        const { repo, builderCalls } = build([]);
+
+        await repo.run([{ id: '1', name: 'A', roleId: 'r' }], options);
+
+        const [config] = builderCalls.onConflictDoUpdate[0] as [{ setWhere: unknown }];
+        expect(compileSql(config.setWhere).sql).toBe(
+          '("users"."name", "users"."role_id") IS DISTINCT FROM (excluded."name", excluded."role_id")',
+        );
+      });
+
+      it('never compares updatedAt, which every write refreshes', async () => {
+        const stamped = pgTable('stamped', {
+          id: uuid('id').primaryKey(),
+          name: text('name'),
+          updatedAt: text('updated_at'),
+        });
+        const { db, builderCalls } = createMockDb({ builderResult: [] });
+        const repo = new ExposedRepository();
+        Object.assign(repo, { db, table: stamped, queryKey: 'stamped', aggregateName: 'Stamped' });
+
+        await repo.run([{ id: '1', name: 'A', updatedAt: 'now' }], { conflictTarget: stamped.id });
+
+        const [config] = builderCalls.onConflictDoUpdate[0] as [
+          { set: Record<string, unknown>; setWhere: unknown },
+        ];
+        expect(config.set).toHaveProperty('updatedAt');
+        expect(compileSql(config.setWhere).sql).toBe(
+          '("stamped"."name") IS DISTINCT FROM (excluded."name")',
+        );
+      });
+
+      it('returns the xmax flag next to every column and splits inserted from updated rows', async () => {
+        const { repo, builderCalls } = build([
+          { id: '1', name: 'A', roleId: null, [INSERT_OUTCOME_FLAG]: true },
+          { id: '2', name: 'B', roleId: null, [INSERT_OUTCOME_FLAG]: false },
+        ]);
+
+        const outcome = await repo.run(fullRows, options);
+
+        const [fields] = builderCalls.returning[0] as [Record<string, unknown>];
+        expect(Object.keys(fields)).toEqual(['id', 'name', 'roleId', INSERT_OUTCOME_FLAG]);
+        expect(compileSql(fields[INSERT_OUTCOME_FLAG]).sql).toBe('(xmax = 0)');
+        expect(outcome.inserted.map((row) => row.id)).toEqual(['1']);
+        expect(outcome.updated.map((row) => row.id)).toEqual(['2']);
+      });
+
+      it('returned models never carry the flag column', async () => {
+        const { repo } = build([
+          { id: '1', name: 'A', roleId: null, [INSERT_OUTCOME_FLAG]: true },
+          { id: '2', name: 'B', roleId: null, [INSERT_OUTCOME_FLAG]: false },
+        ]);
+
+        const outcome = await repo.run(fullRows, options);
+        const legacy = await repo.runLegacy(fullRows, options);
+
+        for (const row of [...outcome.inserted, ...outcome.updated, ...legacy]) {
+          expect(row).toEqual({ id: row.id, name: row.name, roleId: null });
+          expect(row).not.toHaveProperty(INSERT_OUTCOME_FLAG);
+        }
+      });
+
+      it('a plain insert (no conflict target) reports every row as inserted and keeps .returning() bare', async () => {
+        const { repo, builderCalls } = build([{ id: '1', name: 'A' }]);
+
+        const outcome = await repo.run([{ id: '1' }], {});
+
+        expect(builderCalls.returning[0]).toEqual([]);
+        expect(outcome.inserted).toHaveLength(1);
+        expect(outcome.updated).toHaveLength(0);
+      });
+
+      it('DO NOTHING keeps its behaviour: rows it returns are all inserted', async () => {
+        const { repo, builderCalls } = build([{ id: '1', name: 'A' }]);
+
+        const outcome = await repo.run([{ id: '1' }], {
+          conflictTarget: users.id,
+          conflictUpdateFields: ['id'],
+        });
+
+        expect(builderCalls.onConflictDoUpdate).toBeUndefined();
+        expect(builderCalls.onConflictDoNothing).toHaveLength(1);
+        expect(outcome.inserted).toHaveLength(1);
+        expect(outcome.updated).toHaveLength(0);
+      });
+
+      it('casts plain json columns to jsonb on both sides (json has no equality operator)', async () => {
+        const documents = pgTable('documents', {
+          id: uuid('id').primaryKey(),
+          payload: json('payload'),
+          meta: jsonb('meta'),
+          name: text('name'),
+        });
+        const { db, builderCalls } = createMockDb({ builderResult: [] });
+        const repo = new ExposedRepository();
+        Object.assign(repo, { db, table: documents, queryKey: 'documents', aggregateName: 'Doc' });
+
+        await repo.run([{ id: '1', payload: {}, meta: {}, name: 'A' }], {
+          conflictTarget: documents.id,
+        });
+
+        const [config] = builderCalls.onConflictDoUpdate[0] as [{ setWhere: unknown }];
+        expect(compileSql(config.setWhere).sql).toBe(
+          '("documents"."payload"::jsonb, "documents"."meta", "documents"."name") IS DISTINCT FROM ' +
+            '(excluded."payload"::jsonb, excluded."meta", excluded."name")',
+        );
+      });
+
+      it('a single upsert gets the same guard', async () => {
+        const { repo, builderCalls } = build([]);
+
+        await (repo as any).executeUpsert({ id: '1', name: 'A' }, { conflictTarget: users.id });
+
+        const [config] = builderCalls.onConflictDoUpdate[0] as [{ setWhere: unknown }];
+        expect(compileSql(config.setWhere).sql).toBe(
+          '("users"."name") IS DISTINCT FROM (excluded."name")',
+        );
+      });
+    });
+
     it('with conflictTarget and an empty computed set: falls back to onConflictDoNothing (no empty SET)', async () => {
       const { repo, builderCalls } = createRepo({
         builderResult: [{ id: '1' }],
@@ -1192,74 +1333,6 @@ describe('DrizzleRepository — write paths', () => {
     });
   });
 
-  describe('explicit auditing wiring (no lifecycle hooks)', () => {
-    const createAuditing = () => ({ account: { id: 'acc-1' } }) as any;
-
-    it('create with auditing meta emits a CREATED audit event through the runner', async () => {
-      const { repo } = createRepo({
-        row: null,
-        builderResult: [{ id: UUID_A, name: 'Ana' }],
-      });
-      const auditing = createAuditing();
-      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
-
-      await repo.create(aggregate, { createOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [meta, , event, , modelName, auditableId, , newValue] = runnerCreate.mock.calls[0];
-      expect(meta).toBe(auditing);
-      expect(event).toBe('CREATED');
-      expect(modelName).toBe('User');
-      expect(auditableId).toBe(UUID_A);
-      expect(newValue).toEqual({ id: UUID_A, name: 'Ana' });
-    });
-
-    it('updateById with auditing meta emits UPDATED with old/new deltas from the pre-read row', async () => {
-      const { repo } = createRepo({
-        row: { id: UUID_A, name: 'Old' },
-        builderResult: [{ id: UUID_A, name: 'New' }],
-      });
-      const auditing = createAuditing();
-      const aggregate = makeAggregate({ id: UUID_A, name: 'New' });
-
-      await repo.updateById(aggregate, { updateByIdOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [, , event, , , , oldValue, newValue] = runnerCreate.mock.calls[0];
-      expect(event).toBe('UPDATED');
-      // previous state captured WITHOUT _previousDataValues: read-before-write
-      expect(oldValue).toEqual({ name: 'Old' });
-      expect(newValue).toEqual({ name: 'New' });
-    });
-
-    it('deleteById with auditing meta emits DELETED carrying the prior row', async () => {
-      const { repo } = createRepo({
-        row: { id: UUID_A, name: 'Ana' },
-        builderResult: [{ id: UUID_A }],
-      });
-      const auditing = createAuditing();
-
-      await repo.deleteById(UUID_A, { deleteOptions: { auditing } });
-
-      const runnerCreate = (repo as any).auditingRunner.create as Mock;
-      expect(runnerCreate).toHaveBeenCalledTimes(1);
-      const [, , event, , , , oldValue] = runnerCreate.mock.calls[0];
-      expect(event).toBe('DELETED');
-      expect(oldValue).toEqual({ id: UUID_A, name: 'Ana' });
-    });
-
-    it('a write WITHOUT auditing meta emits no audit event', async () => {
-      const { repo } = createRepo({ row: null, builderResult: [{ id: UUID_A }] });
-      const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
-
-      await repo.create(aggregate);
-
-      expect((repo as any).auditingRunner.create).not.toHaveBeenCalled();
-    });
-  });
-
   describe('delete', () => {
     it('rejects a delete without a where statement', async () => {
       const { repo } = createRepo();
@@ -1328,7 +1401,6 @@ describe('DrizzleRepository — conflictTarget normalization against the REAL Dr
         mapModelToAggregate: (model: unknown) => model,
         mapModelsToAggregates: (models: unknown[]) => models,
       },
-      auditingRunner: { create: vi.fn() },
     });
     return repo;
   }

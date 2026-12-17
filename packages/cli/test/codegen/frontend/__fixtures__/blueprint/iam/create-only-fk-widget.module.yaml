@@ -4,7 +4,6 @@ moduleNames: create-only-fk-widgets
 aggregateName: IamCreateOnlyFkWidget
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 excludedOperations:
   - upsert
 front:

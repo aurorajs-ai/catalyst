@@ -8,6 +8,22 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export enum AuditingDataChangeEventEnum {
+    CREATED = "CREATED",
+    BULK_CREATED = "BULK_CREATED",
+    UPDATED = "UPDATED",
+    BULK_UPDATED = "BULK_UPDATED",
+    UPSERTED = "UPSERTED",
+    DELETED = "DELETED",
+    BULK_DELETED = "BULK_DELETED"
+}
+
+export enum AuditingDataChangeActorKindEnum {
+    ACCOUNT = "ACCOUNT",
+    SYSTEM = "SYSTEM",
+    ANONYMOUS = "ANONYMOUS"
+}
+
 export enum AutomationRulesEngineDefinitionColumnKindEnum {
     CONDITION = "CONDITION",
     ACTION = "ACTION"
@@ -423,6 +439,51 @@ export enum CoreSearchKeyLang {
     iso6392 = "iso6392",
     iso6393 = "iso6393",
     ietf = "ietf"
+}
+
+export interface AuditingCreateDataChangeInput {
+    id: string;
+    event: AuditingDataChangeEventEnum;
+    modelPath: GraphQLString;
+    modelName: GraphQLString;
+    auditableId?: Nullable<string>;
+    oldValue?: Nullable<JSON>;
+    newValue?: Nullable<JSON>;
+    actorKind?: Nullable<AuditingDataChangeActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds: string[];
+    correlationId: GraphQLString;
+}
+
+export interface AuditingUpdateDataChangeByIdInput {
+    id: string;
+    event?: Nullable<AuditingDataChangeEventEnum>;
+    modelPath?: Nullable<GraphQLString>;
+    modelName?: Nullable<GraphQLString>;
+    auditableId?: Nullable<string>;
+    oldValue?: Nullable<JSON>;
+    newValue?: Nullable<JSON>;
+    actorKind?: Nullable<AuditingDataChangeActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds?: Nullable<string[]>;
+    correlationId?: Nullable<GraphQLString>;
+}
+
+export interface AuditingUpdateDataChangesInput {
+    id?: Nullable<string>;
+    event?: Nullable<AuditingDataChangeEventEnum>;
+    modelPath?: Nullable<GraphQLString>;
+    modelName?: Nullable<GraphQLString>;
+    auditableId?: Nullable<string>;
+    oldValue?: Nullable<JSON>;
+    newValue?: Nullable<JSON>;
+    actorKind?: Nullable<AuditingDataChangeActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds?: Nullable<string[]>;
+    correlationId?: Nullable<GraphQLString>;
 }
 
 export interface AutomationCreateRulesEngineActionTypeInput {
@@ -4187,20 +4248,29 @@ export interface QueryStatementInput {
     offset?: Nullable<GraphQLInt>;
 }
 
-export interface AutomationRulesEngineActionType {
+export interface AuditingDataChange {
     id: string;
     rowId: GraphQLInt;
-    entityId: string;
-    entity?: Nullable<AutomationRulesEngineEntity>;
-    code: GraphQLString;
-    label: GraphQLString;
-    parameters?: Nullable<JSON>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
+    event: AuditingDataChangeEventEnum;
+    modelPath: GraphQLString;
+    modelName: GraphQLString;
+    auditableId?: Nullable<string>;
+    oldValue?: Nullable<JSON>;
+    newValue?: Nullable<JSON>;
+    actorKind?: Nullable<AuditingDataChangeActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds: string[];
+    correlationId: GraphQLString;
+    createdAt: GraphQLISODateTime;
 }
 
 export interface IQuery {
+    auditingFindDataChange(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingDataChange> | Promise<Nullable<AuditingDataChange>>;
+    auditingFindDataChangeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingDataChange> | Promise<Nullable<AuditingDataChange>>;
+    auditingGetDataChanges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingDataChange>[] | Promise<Nullable<AuditingDataChange>[]>;
+    auditingPaginateDataChanges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    auditingCountDataChange(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     automationFindRulesEngineActionType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
     automationFindRulesEngineActionTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
     automationGetRulesEngineActionTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType>[] | Promise<Nullable<AutomationRulesEngineActionType>[]>;
@@ -4594,6 +4664,19 @@ export interface IQuery {
     manualSearch(lang: string, query: string, isFailureLogged?: Nullable<boolean>, route?: Nullable<string>): ManualSearchResult[] | Promise<ManualSearchResult[]>;
     manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
     manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
+}
+
+export interface AutomationRulesEngineActionType {
+    id: string;
+    rowId: GraphQLInt;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
+    code: GraphQLString;
+    label: GraphQLString;
+    parameters?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IMutation {

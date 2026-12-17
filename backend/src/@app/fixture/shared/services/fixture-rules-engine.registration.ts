@@ -19,6 +19,7 @@ import {
   FixtureFindStatefulItemByIdService,
   FixtureUpdateStatefulItemByIdService,
 } from '@app/fixture/stateful-item/index.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineEntityDeclaration,
@@ -70,6 +71,7 @@ export class FixtureRulesEngineRegistration implements OnApplicationBootstrap {
     private readonly updateByIdService: FixtureUpdateStatefulItemByIdService,
   ) {}
 
+  @WithSystemContext('fixture.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.registrar.registerEntity(this.declaration());
   }

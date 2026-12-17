@@ -42,7 +42,7 @@ import { FixtureDrizzleCustomFieldChildCustomFieldValueRepository } from '@app/f
 import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   Crypt,
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
@@ -75,6 +75,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 // ── Permissions ──────────────────────────────────────────────────────────────────────────────
 const PARENT_GET = 'fixture.customFieldParent.get';
@@ -194,9 +195,9 @@ class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldP
   constructor(
     @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
     criteria: DrizzleCriteria,
-    auditingRunner: AuditingRunner,
+    auditingWriter: AuditingWriter,
   ) {
-    super(db, criteria, auditingRunner);
+    super(db, criteria, auditingWriter);
   }
 
   override async upsert(
@@ -218,9 +219,9 @@ class FailingChildCustomFieldValueRepository extends FixtureDrizzleCustomFieldCh
   constructor(
     @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
     criteria: DrizzleCriteria,
-    auditingRunner: AuditingRunner,
+    auditingWriter: AuditingWriter,
   ) {
-    super(db, criteria, auditingRunner);
+    super(db, criteria, auditingWriter);
   }
 
   override async upsert(
@@ -2530,12 +2531,14 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
     }
 
     it('saveByKey then readByKey round-trips NUMBER, DATE and MULTISELECT, keeps unsent keys, and returns ENCRYPTED as ciphertext', async () => {
-      await valueStore.saveByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID, {
-        [`e2eNumber${RUN_KEY}`]: 12.345,
-        [`e2eDate${RUN_KEY}`]: '2026-10-08',
-        [`e2eMulti${RUN_KEY}`]: [MULTI_OPTION_A_ID, MULTI_OPTION_B_ID],
-        [`e2eEncOpt${RUN_KEY}`]: 'locator-secret',
-      });
+      await inSystemContext(() =>
+        valueStore.saveByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID, {
+          [`e2eNumber${RUN_KEY}`]: 12.345,
+          [`e2eDate${RUN_KEY}`]: '2026-10-08',
+          [`e2eMulti${RUN_KEY}`]: [MULTI_OPTION_A_ID, MULTI_OPTION_B_ID],
+          [`e2eEncOpt${RUN_KEY}`]: 'locator-secret',
+        }),
+      );
 
       const values = await valueStore.readByKey(ENTITY_TYPE, CHILD_KEY_PATH_ID);
 
@@ -2588,15 +2591,17 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const before = await valueRowsOf(CHILD_KEY_PATH_ROLLBACK_ID);
 
       await expect(
-        db.transaction(async (tx) => {
-          await valueStore.saveByKey(
-            ENTITY_TYPE,
-            CHILD_KEY_PATH_ROLLBACK_ID,
-            { [`e2eNumber${RUN_KEY}`]: 99 },
-            { transaction: tx },
-          );
-          throw new Error('the caller fails after the save');
-        }),
+        inSystemContext(() =>
+          db.transaction(async (tx) => {
+            await valueStore.saveByKey(
+              ENTITY_TYPE,
+              CHILD_KEY_PATH_ROLLBACK_ID,
+              { [`e2eNumber${RUN_KEY}`]: 99 },
+              { transaction: tx },
+            );
+            throw new Error('the caller fails after the save');
+          }),
+        ),
       ).rejects.toThrow('the caller fails after the save');
 
       expect(await valueRowsOf(CHILD_KEY_PATH_ROLLBACK_ID)).toEqual(before);

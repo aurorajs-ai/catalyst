@@ -61,7 +61,6 @@ describe('ReportingGetReportsFavoritesHandler', () => {
 
     await handler.main(undefined, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -88,7 +87,6 @@ describe('ReportingGetReportsFavoritesHandler', () => {
 
     await handler.main({ where: { accountId: { eq: ATTACKER_ACCOUNT_ID } } } as any, undefined, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -109,7 +107,6 @@ describe('ReportingGetReportsFavoritesHandler', () => {
     await expect(
       handler.main(undefined, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
       } as any),
     ).rejects.toThrow(UnauthorizedException);
 
