@@ -17,7 +17,7 @@
     "Event.BULK_CREATED": "Creación masiva",
     "Event.UPDATED": "Modificado",
     "Event.BULK_UPDATED": "Modificación masiva",
-    "Event.UPSERTED": "Upsert",
+    "Event.UPSERTED": "Creado o modificado",
     "Event.DELETED": "Eliminado",
     "Event.BULK_DELETED": "Eliminación masiva",
     "ActorKind.ACCOUNT": "Cuenta",
