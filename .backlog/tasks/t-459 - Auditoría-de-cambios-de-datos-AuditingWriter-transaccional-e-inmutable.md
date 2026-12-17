@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T18:24:58Z'
+updated_date: '2026-12-17T19:46:20Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -99,6 +99,8 @@ Verificación: judgment-day APPROVED (3 rondas, dos jueces) + /code-review high 
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #873
+
+4.2: PR a SchemaStore abierta tras publicar catalyst-cli 7.0.0 — https://github.com/SchemaStore/schemastore/pull/6909 (rama carlospalacin:feat/aurora-3.0-schema; strict mode OK). 4.3: la verificación del fetch de la URL 3.0 espera al merge de SchemaStore.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
