@@ -4,8 +4,8 @@
 #
 # Por qué existe:
 #   Un worktree no hereda los ficheros gitignored, y el backend no arranca sin ellos:
-#   las claves OAuth (backend/.keys) y el backend/.env descifrado. Este script los enlaza
-#   al checkout principal, que es donde viven.
+#   las claves OAuth de desarrollo y de cada entorno (backend/.keys) y el backend/.env
+#   descifrado. Este script los enlaza al checkout principal, que es donde viven.
 #
 # Qué NO hace ya (y por qué):
 #   Hasta la consolidación de core-back en packages/core-back, este script compartía el
@@ -101,19 +101,6 @@ if [ -e "$MAIN/backend/.keys" ]; then
 else
   echo "[worktree-link] ⚠️  $MAIN/backend/.keys no existe; el backend no arrancará sin claves OAuth."
 fi
-
-# Las claves que `catalyst provision` sube a Coolify, un par por entorno
-# (oauth-{private,public}.<env>.key). Sin ellas en el worktree, provision no puede reutilizar el
-# par del entorno y se niega a generar uno nuevo (invalidaría los secretos ya cifrados).
-# Opcionales: un proyecto sin despliegue no las tiene, y entonces el patrón queda literal y -e lo descarta.
-for SRC in "$MAIN"/backend/oauth-private.*.key "$MAIN"/backend/oauth-public.*.key; do
-  KEY="$(basename "$SRC")"
-  # Lo que ya exista en el worktree (fichero real o symlink) no se toca.
-  if [ -e "$SRC" ] && [ ! -e "$W/backend/$KEY" ] && [ ! -L "$W/backend/$KEY" ]; then
-    ln -sfn "$SRC" "$W/backend/$KEY"
-    echo "[worktree-link] backend/$KEY -> main."
-  fi
-done
 
 if [ ! -e "$W/backend/.env" ] && [ -e "$MAIN/backend/.env" ]; then
   ln -sfn "$MAIN/backend/.env" "$W/backend/.env"
