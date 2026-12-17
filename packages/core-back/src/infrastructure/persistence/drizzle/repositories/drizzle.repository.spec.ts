@@ -7,7 +7,7 @@ import {
 import { defineRelations } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { PgDialect, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { json, jsonb, PgDialect, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
 import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
@@ -953,6 +953,28 @@ describe('DrizzleRepository — write paths', () => {
         expect(builderCalls.onConflictDoNothing).toHaveLength(1);
         expect(outcome.inserted).toHaveLength(1);
         expect(outcome.updated).toHaveLength(0);
+      });
+
+      it('casts plain json columns to jsonb on both sides (json has no equality operator)', async () => {
+        const documents = pgTable('documents', {
+          id: uuid('id').primaryKey(),
+          payload: json('payload'),
+          meta: jsonb('meta'),
+          name: text('name'),
+        });
+        const { db, builderCalls } = createMockDb({ builderResult: [] });
+        const repo = new ExposedRepository();
+        Object.assign(repo, { db, table: documents, queryKey: 'documents', aggregateName: 'Doc' });
+
+        await repo.run([{ id: '1', payload: {}, meta: {}, name: 'A' }], {
+          conflictTarget: documents.id,
+        });
+
+        const [config] = builderCalls.onConflictDoUpdate[0] as [{ setWhere: unknown }];
+        expect(compileSql(config.setWhere).sql).toBe(
+          '("documents"."payload"::jsonb, "documents"."meta", "documents"."name") IS DISTINCT FROM ' +
+            '(excluded."payload"::jsonb, excluded."meta", excluded."name")',
+        );
       });
 
       it('a single upsert gets the same guard', async () => {
