@@ -59,6 +59,14 @@ Every audited write SHALL emit one record per affected row, carrying its event (
 - **WHEN** the repository upserts a row
 - **THEN** one `UPSERTED` record is written with the row's `auditableId`, the resulting row as `newValue` and a null `oldValue`
 
+#### Scenario: A bulk insert with a conflict target records only what it wrote
+
+- **GIVEN** a bulk insert whose conflict target matches existing rows and whose conflict update fields are `name`
+- **WHEN** the rows are new, the rows whose `name` differs are updated, and the rows whose `name` is equal are untouched
+- **THEN** each new row yields one `BULK_CREATED` record and each row whose update field changed yields one `UPSERTED` record, both with a null `oldValue`
+- **AND** a row whose update fields are all equal yields no record and is not written
+- **AND** repeating the same bulk insert with identical values writes no record
+
 #### Scenario: An update that changes nothing recordable writes no record
 
 - **WHEN** an update changes only `updatedAt` or properties declared in `excludedFields`

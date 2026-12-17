@@ -306,6 +306,23 @@ and the factory logs one `warn` line: data-change auditing is disabled by `AUDIT
   the immutable-log purpose; it also costs a lookup or a cache per write. Turning auditing off must
   require server access.
 
+### D16 — A bulk insert with a conflict target records only what it really wrote
+
+Measured on the dev database: every boot recorded ~680 `BULK_CREATED` records for rows the seeders
+had already written (`IamPermission`, `IamBoundedContext`, `ToolsKeyValue`, `ReportingReportCategory`),
+because `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` returns every conflicting row even when the
+update changes nothing, and the agent audits whatever the write returns.
+
+- The `DO UPDATE` carries `WHERE (t.f1, ...) IS DISTINCT FROM (excluded.f1, ...)` over the resolved
+  update fields (without `updatedAt`, which every write refreshes). An unchanged row is neither
+  written nor returned. The single-row upsert gets the same guard.
+- `RETURNING` also carries `(xmax = 0)` under an internal alias: true for an inserted row, false for an
+  updated one. The repository splits the rows on it and strips the alias, so callers see the same row
+  shape as before. Inserted rows are recorded as `BULK_CREATED`, updated rows as `UPSERTED`.
+- *Why not read the existing rows first:* the guard costs no extra query and cannot disagree with the
+  statement that actually ran.
+- The `DO NOTHING` path is untouched: it returns only inserted rows.
+
 ## Risks / Trade-offs
 
 - [Every audited write now opens a transaction and an extra insert] → measured cost is one round trip

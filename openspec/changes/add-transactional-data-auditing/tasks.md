@@ -90,6 +90,8 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 - [x] 10.3 Write failing e2e tests: an `iam/user` password change records `password: "[masked]"`; a `tools/key-value` `SECRET` update records `value: "[masked]"`; a module with `excludedFields` never shows them; no record column holds request body, ip or user agent [AC#4]
 - [x] 10.4 Make 10.1–10.3 pass and run the full backend suites (`pnpm --filter aurora-back test` and the e2e config with `--maxWorkers=4`); verify both are green — e2e: 17 failures in 5 files (purchase-invoice-review, assistant-ask, user-sensitive-fields-masking, core-back-exception-status, storage-account-file-manager-graphql) are pre-existing: the same 17 tests fail on origin/main (measured 2026-12-16), none introduced by this change
 
+- [x] 10.5 Write failing tests, then make a bulk insert with a conflict target record only what it wrote (D16): `WHERE ... IS DISTINCT FROM` guard on the `DO UPDATE`, `(xmax = 0)` split into `BULK_CREATED` (inserted) and `UPSERTED` (updated), no record for unchanged rows, flag never returned to callers; verify the core-back repository specs and the backend auditing e2e pass
+
 ## 11. Closing reviews
 
 - [ ] 11.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of the change's delta specs and classifies each as implemented, partial or missing with evidence (file:line and covering test); checked boxes are not evidence; any partial or missing item returns to implementation before 11.2
