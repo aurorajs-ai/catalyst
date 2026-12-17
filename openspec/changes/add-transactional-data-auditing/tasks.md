@@ -94,6 +94,8 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 - [x] 10.6 Write failing tests, then make the `refresh_token`, `authorization_code` and `client_credentials` grants set the account their validated credential names as the request-context actor before the `dPermissions` refresh (public endpoint, no guard); verify the grant specs and `test/acceptance/auditing/data-change-token-grant-identity.e2e-spec.ts` pass
 
+- [x] 10.7 Write failing tests, then make the `dPermissions` snapshot deterministic (`iamCreatePermissionsFromRoles` sorts `all` and every role array) so the token-issuance refresh writes nothing for a pure reorder and one sorted write for a real change (BR-IAM-ACCOUNT-007); verify the iam bridge unit specs pass. A snapshot stored unsorted is rewritten once on its next refresh
+
 ## 11. Closing reviews
 
 - [ ] 11.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of the change's delta specs and classifies each as implemented, partial or missing with evidence (file:line and covering test); checked boxes are not evidence; any partial or missing item returns to implementation before 11.2
