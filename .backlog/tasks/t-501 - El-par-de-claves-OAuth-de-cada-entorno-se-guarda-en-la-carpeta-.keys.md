@@ -1,9 +1,11 @@
 ---
 id: T-501
 title: El par de claves OAuth de cada entorno se guarda en la carpeta .keys
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-17T08:16:52Z'
+updated_date: '2026-12-17T08:38:59Z'
 labels:
   - tier:medium
   - lane:frontier
