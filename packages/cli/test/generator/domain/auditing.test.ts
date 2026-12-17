@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuditingDeclaration, Property } from '../../../src/generator/domain/model.js';
+import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
 
-import { resolveEffectiveAuditing } from '../../../src/generator/domain/auditing.js';
+import { resolveEffectiveAuditing, resolveModuleAuditing } from '../../../src/generator/domain/auditing.js';
 
 const prop = (name: string, type: Property['type'] = 'varchar'): Property => ({ name, type });
 
@@ -56,6 +56,30 @@ describe('resolveEffectiveAuditing', () => {
     expect(resolveEffectiveAuditing(declaration(), [prop('name')])).to.deep.equal({
       excludedFields: [],
       maskedFields: [],
+    });
+  });
+});
+
+describe('resolveModuleAuditing', () => {
+  const i18nProp = (name: string): Property => ({ isI18n: true, name, type: 'varchar' });
+  const schema = (overrides: Partial<ModuleDefinitionSchema>): ModuleDefinitionSchema =>
+    ({
+      aggregateProperties: [prop('code'), i18nProp('name'), i18nProp('description')],
+      auditing: declaration({ excludedFields: ['description'], maskedFields: ['name'] }),
+      ...overrides,
+    }) as ModuleDefinitionSchema;
+
+  it('lists the physical columns of an embedded i18n property in both lists', () => {
+    expect(resolveModuleAuditing(schema({}))).to.deep.equal({
+      excludedFields: ['descriptionI18n', 'descriptionI18nSearchText'],
+      maskedFields: ['nameI18n', 'nameI18nSearchText'],
+    });
+  });
+
+  it('keeps the property name under the table strategy, whose columns live in the companion', () => {
+    expect(resolveModuleAuditing(schema({ i18nStrategy: 'table' }))).to.deep.equal({
+      excludedFields: ['description'],
+      maskedFields: ['name'],
     });
   });
 });
