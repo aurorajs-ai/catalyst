@@ -67,23 +67,18 @@ export class AutomationDrizzleStateMachineTransitionRepository extends DrizzleCa
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.roleIds) && aggregate.roleIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.roleIds.map((roleId: string) => ({
-          roleId,
-          stateMachineTransitionId: model.id,
-        }));
-        await connection.insert(automationStateMachineTransitionRoleTable).values(links);
-        await this.recordPivotLinks(
-          this.roleIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] AutomationDrizzleStateMachineTransitionRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.roleIds.map((roleId: string) => ({
+        roleId,
+        stateMachineTransitionId: model.id,
+      }));
+      await connection.insert(automationStateMachineTransitionRoleTable).values(links);
+      await this.recordPivotLinks(
+        this.roleIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -94,52 +89,47 @@ export class AutomationDrizzleStateMachineTransitionRepository extends DrizzleCa
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.roleIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.automationStateMachineTransitionRole.findMany({
-          where: { stateMachineTransitionId: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.roleId as string);
-        const nextIds = aggregate.roleIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.automationStateMachineTransitionRole.findMany({
+        where: { stateMachineTransitionId: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.roleId as string);
+      const nextIds = aggregate.roleIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((roleId: string) => ({
-            roleId,
-            stateMachineTransitionId: model.id,
-          }));
-          await connection.insert(automationStateMachineTransitionRoleTable).values(links);
-          await this.recordPivotLinks(
-            this.roleIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((roleId: string) => ({
+          roleId,
+          stateMachineTransitionId: model.id,
+        }));
+        await connection.insert(automationStateMachineTransitionRoleTable).values(links);
+        await this.recordPivotLinks(
+          this.roleIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
+        );
+      }
 
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.roleId as string),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.roleId as string),
+        );
+        await connection
+          .delete(automationStateMachineTransitionRoleTable)
+          .where(
+            and(
+              eq(automationStateMachineTransitionRoleTable.stateMachineTransitionId, model.id),
+              inArray(automationStateMachineTransitionRoleTable.roleId, idsToRemove),
+            ),
           );
-          await connection
-            .delete(automationStateMachineTransitionRoleTable)
-            .where(
-              and(
-                eq(automationStateMachineTransitionRoleTable.stateMachineTransitionId, model.id),
-                inArray(automationStateMachineTransitionRoleTable.roleId, idsToRemove),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.roleIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] AutomationDrizzleStateMachineTransitionRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.roleIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }

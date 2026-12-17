@@ -67,22 +67,18 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.clientIds) && aggregate.clientIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.clientIds.map((clientId: string) => ({
-          clientId,
-          applicationId: model.id,
-        }));
-        await connection.insert(oAuthApplicationClientTable).values(links);
-        await this.recordPivotLinks(
-          this.clientIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] OAuthDrizzleApplicationRepository:', error);
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.clientIds.map((clientId: string) => ({
+        clientId,
+        applicationId: model.id,
+      }));
+      await connection.insert(oAuthApplicationClientTable).values(links);
+      await this.recordPivotLinks(
+        this.clientIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -93,48 +89,44 @@ export class OAuthDrizzleApplicationRepository extends DrizzleCatalystRepository
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.clientIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.oAuthApplicationClient.findMany({
-          where: { applicationId: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.clientId as string);
-        const nextIds = aggregate.clientIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.oAuthApplicationClient.findMany({
+        where: { applicationId: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.clientId as string);
+      const nextIds = aggregate.clientIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((clientId: string) => ({ clientId, applicationId: model.id }));
-          await connection.insert(oAuthApplicationClientTable).values(links);
-          await this.recordPivotLinks(
-            this.clientIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((clientId: string) => ({ clientId, applicationId: model.id }));
+        await connection.insert(oAuthApplicationClientTable).values(links);
+        await this.recordPivotLinks(
+          this.clientIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
+        );
+      }
 
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.clientId as string),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.clientId as string),
+        );
+        await connection
+          .delete(oAuthApplicationClientTable)
+          .where(
+            and(
+              eq(oAuthApplicationClientTable.applicationId, model.id),
+              inArray(oAuthApplicationClientTable.clientId, idsToRemove),
+            ),
           );
-          await connection
-            .delete(oAuthApplicationClientTable)
-            .where(
-              and(
-                eq(oAuthApplicationClientTable.applicationId, model.id),
-                inArray(oAuthApplicationClientTable.clientId, idsToRemove),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.clientIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] OAuthDrizzleApplicationRepository:', error);
+        await this.recordPivotLinks(
+          this.clientIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }
