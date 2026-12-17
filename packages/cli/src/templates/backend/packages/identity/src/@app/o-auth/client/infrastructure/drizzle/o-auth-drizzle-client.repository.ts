@@ -133,4 +133,23 @@ export class OAuthDrizzleClientRepository extends DrizzleCatalystRepository<
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof oAuthClientTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const applicationIdsLinks = await connection.query.oAuthApplicationClient.findMany({
+      where: { clientId: { in: ids } },
+    });
+    await this.recordPivotLinks(
+      this.applicationIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      applicationIdsLinks,
+      deleteOptions,
+    );
+  }
 }

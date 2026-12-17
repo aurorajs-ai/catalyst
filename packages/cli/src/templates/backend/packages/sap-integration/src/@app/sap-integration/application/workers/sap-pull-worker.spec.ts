@@ -234,6 +234,21 @@ describe('SapPullWorker.process()', () => {
 });
 
 describe('SapPullWorker.onWorkerFailed()', () => {
+  it('records the failure inside a system context: the failed hook is called without one', async () => {
+    const h = build();
+    const actors: unknown[] = [];
+    const observeActor = async () => {
+      actors.push(RequestContext.actor);
+    };
+    h.syncState.updateSyncState.mockImplementation(observeActor);
+    h.sapSyncError.record.mockImplementation(observeActor);
+
+    await h.worker.onWorkerFailed(job(3), new Error('sap down'));
+
+    const systemActor = { kind: 'system', id: 'sap-integration.sap-pull-failure' };
+    expect(actors).toEqual([systemActor, systemActor]);
+  });
+
   it('(k2) a failure of the handler itself is logged with the source id and both messages, and never rejects', async () => {
     const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const h = build();
