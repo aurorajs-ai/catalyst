@@ -234,19 +234,31 @@ describe('SapPullWorker.process()', () => {
 });
 
 describe('SapPullWorker.onWorkerFailed()', () => {
-  it('records the failure inside a system context: the failed hook is called without one', async () => {
+  it('records the failure inside the context of the job envelope', async () => {
     const h = build();
-    const actors: unknown[] = [];
-    const observeActor = async () => {
-      actors.push(RequestContext.actor);
+    const contexts: unknown[] = [];
+    const observeContext = async () => {
+      contexts.push({
+        correlationId: RequestContext.correlationId,
+        actor: RequestContext.actor,
+        tenants: [...RequestContext.tenants],
+      });
     };
-    h.syncState.updateSyncState.mockImplementation(observeActor);
-    h.sapSyncError.record.mockImplementation(observeActor);
+    h.findSourceById.main.mockImplementation(async () => {
+      await observeContext();
+      return { id: SOURCE_ID, businessObjectCode: CODE };
+    });
+    h.syncState.updateSyncState.mockImplementation(observeContext);
+    h.sapSyncError.record.mockImplementation(observeContext);
 
     await h.worker.onWorkerFailed(job(3), new Error('sap down'));
 
-    const systemActor = { kind: 'system', id: 'sap-integration.sap-pull-failure' };
-    expect(actors).toEqual([systemActor, systemActor]);
+    const jobContext = {
+      correlationId: 'corr-job',
+      actor: { kind: 'account', id: 'account-job' },
+      tenants: ['tenant-job'],
+    };
+    expect(contexts).toEqual([jobContext, jobContext, jobContext]);
   });
 
   it('(k2) a failure of the handler itself is logged with the source id and both messages, and never rejects', async () => {

@@ -3,7 +3,7 @@ import {
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
 import { SapIntegrationFindSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/index.js';
-import { DRIZZLE_CONNECTION, RequestContext, WithSystemContext } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
 import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { SAP_PULL_CONCURRENCY, SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -114,7 +114,6 @@ export class SapPullWorker extends WorkerHost {
    * Only the last attempt writes monitoring rows; a retry will re-read from the watermark.
    */
   @OnWorkerEvent('failed')
-  @WithSystemContext('sap-integration.sap-pull-failure')
   async onWorkerFailed(job: Job<SapPullJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.sourceId) {
       this.logger.error(`onWorkerFailed: job has no sourceId. error=${error.message}`);
@@ -132,27 +131,30 @@ export class SapPullWorker extends WorkerHost {
 
     // Nest binds this with a plain `.on()`: a rejection here would never be awaited.
     try {
-      const source = await this.findSourceById.main(job.data.sourceId);
-      if (!source) {
-        this.logger.error(
-          `Pull source "${job.data.sourceId}" exhausted its retries but no longer exists: ${error.message}`,
-        );
-        return;
-      }
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        const source = await this.findSourceById.main(job.data.sourceId);
+        if (!source) {
+          this.logger.error(
+            `Pull source "${job.data.sourceId}" exhausted its retries but no longer exists: ${error.message}`,
+          );
+          return;
+        }
 
-      const connectionId = this.configService.get<string>('SAP_CONNECTION_ID') ?? null;
-      await this.syncState.updateSyncState(connectionId, source.businessObjectCode, false);
-      await this.sapSyncError.record({
-        source: SapIntegrationSapSyncErrorSourceEnum.POLLING,
-        // An error born outside the extractor (lock, connection) is not a SAP read.
-        stage:
-          error instanceof SapPullStageError
-            ? error.stage
-            : SapIntegrationSapSyncErrorStageEnum.PROJECT,
-        entityType: source.businessObjectCode,
-        entityKey: null,
-        errorMessage: error.message,
-        connectionId,
+        const connectionId = this.configService.get<string>('SAP_CONNECTION_ID') ?? null;
+        await this.syncState.updateSyncState(connectionId, source.businessObjectCode, false);
+        await this.sapSyncError.record({
+          source: SapIntegrationSapSyncErrorSourceEnum.POLLING,
+          // An error born outside the extractor (lock, connection) is not a SAP read.
+          stage:
+            error instanceof SapPullStageError
+              ? error.stage
+              : SapIntegrationSapSyncErrorStageEnum.PROJECT,
+          entityType: source.businessObjectCode,
+          entityKey: null,
+          errorMessage: error.message,
+          connectionId,
+        });
       });
     } catch (handlerError) {
       this.logger.error(
