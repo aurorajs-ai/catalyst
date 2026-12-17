@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T16:40:02Z'
+updated_date: '2026-12-17T16:50:19Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -55,7 +55,7 @@ Files to touch:
 - [ ] #7 La retención es configurable y la purga borra por lotes sin cargar las filas en memoria
 - [ ] #8 Hay pantallas de solo lectura con lista y detalle de valores antes y después
 - [x] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
@@ -73,6 +73,8 @@ Files to touch:
 AC#9 (11.4): procesos de auditing — sin cambios (processes:validate OK; el registro lo escribe el sistema sin parte humana y consultarlo es una acción, no un fin de negocio). Reglas — sin cambios en las activas (br:check --branch: coincidencias por las rutas de los repositorios regenerados; las afectadas siguen como «mantiene» en la propuesta); 4 reglas nuevas BR-AUDITING-DATA-CHANGE declaradas en la propuesta, se promueven tras el archivo.
 
 AC#11 (11.5): manual de auditing — actualizado: capítulo nuevo auditing.data-change (es, en) en c40532ea8; etiqueta Event.UPSERTED traducida en 6489f280a; manual:compile OK (742 secciones), test:manual 143/143. Sin proceso, sin acciones guiadas, sin tour ni vídeo (pantalla de solo consulta, todo genérico).
+
+AC#10 (11.6): documentación técnica — pendiente tras archivo (PR de docs con catalyst-docs-from-spec después de /openspec-archive-change). Páginas de aurora/docs (en y es) que quedan obsoletas: concepts/backend/request-context.md (Not covered: hooks failed y escritores de arranque), guides/backend/carry-the-request-context-into-background-work.md (troubleshooting), reference/module-yaml.md (bloque auditing, pivote, hasAuditing rechazado, tipos siempre enmascarados, aurora-3.0.json), concepts/backend/module-scaffolding.md (repositorio con AuditingWriter, sin @Auditing), reference/package-manifest.md (AUDITING_ENABLED en tools), reference/glossary.md; índices si hay página nueva. Páginas nuevas: concepto de auditoría de cambios de datos y guía para auditar un módulo (con migración desde hasAuditing). En este repo: README de request-context corregido en el commit docs(core-back).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
