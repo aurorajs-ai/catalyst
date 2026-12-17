@@ -8,6 +8,7 @@ import {
 } from '../../../../domain/index.js';
 import { AuditingRecord } from '../../../../domain/persistence/index.js';
 import { DrizzleCriteria } from '../drizzle.criteria.js';
+import { INSERT_OUTCOME_FLAG } from './drizzle-base.repository.js';
 import { RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { DrizzleCatalystRepository } from './drizzle-catalyst.repository.js';
 import { DrizzleRepository } from './drizzle.repository.js';
@@ -316,6 +317,71 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
         ['BULK_CREATED', ID_A],
         ['BULK_CREATED', ID_B],
       ]);
+    });
+
+    describe('insert with a conflict target (ON CONFLICT DO UPDATE ... WHERE changed)', () => {
+      const options = { insertOptions: { conflictTarget: 'id', conflictUpdateFields: ['name'] } };
+      const rowsIn = [
+        { id: ID_A, name: 'a' },
+        { id: ID_B, name: 'b' },
+      ];
+      const returned = (id: string, name: string, inserted: boolean) => ({
+        id,
+        name,
+        [INSERT_OUTCOME_FLAG]: inserted,
+      });
+
+      it('new rows → one BULK_CREATED per row', async () => {
+        const { catalyst, written } = createHarness({
+          writeRows: [returned(ID_A, 'a', true), returned(ID_B, 'b', true)],
+        });
+
+        await inContext(() => catalyst.insert(rowsIn as any, options));
+
+        expect(written[0].records.map((r) => [r.event, r.auditableId])).toEqual([
+          ['BULK_CREATED', ID_A],
+          ['BULK_CREATED', ID_B],
+        ]);
+      });
+
+      it('identical rows (the write returns nothing) → no audit record', async () => {
+        const { catalyst, written } = createHarness({ writeRows: [] });
+
+        await inContext(() => catalyst.insert(rowsIn as any, options));
+
+        expect(written).toHaveLength(0);
+      });
+
+      it('one changed row → one UPSERTED for it, null oldValue, snapshot without the flag', async () => {
+        const { catalyst, written } = createHarness({
+          writeRows: [returned(ID_B, 'b2', false)],
+        });
+
+        await inContext(() => catalyst.insert(rowsIn as any, options));
+
+        expect(written[0].records).toHaveLength(1);
+        expect(written[0].records[0]).toMatchObject({
+          event: 'UPSERTED',
+          auditableId: ID_B,
+          oldValue: null,
+          newValue: { id: ID_B, name: 'b2' },
+        });
+        expect(written[0].records[0].newValue).not.toHaveProperty(INSERT_OUTCOME_FLAG);
+      });
+
+      it('mixed new + changed + unchanged → BULK_CREATED for new, UPSERTED for changed, none for unchanged', async () => {
+        const ID_C = '33333333-3333-4333-8333-333333333333';
+        const { catalyst, written } = createHarness({
+          writeRows: [returned(ID_A, 'a', true), returned(ID_C, 'c2', false)],
+        });
+
+        await inContext(() => catalyst.insert([...rowsIn, { id: ID_C, name: 'c2' }] as any, options));
+
+        expect(written.flatMap((w) => w.records).map((r) => [r.event, r.auditableId])).toEqual([
+          ['BULK_CREATED', ID_A],
+          ['UPSERTED', ID_C],
+        ]);
+      });
     });
 
     it('updateById → UPDATED with the delta against the pre-read row', async () => {

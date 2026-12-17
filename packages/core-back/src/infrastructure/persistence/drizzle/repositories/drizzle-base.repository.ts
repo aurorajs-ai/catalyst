@@ -1,5 +1,5 @@
 import { ConflictException, InternalServerErrorException } from '@nestjs/common';
-import { getColumns, sql } from 'drizzle-orm';
+import { getColumns, sql, type SQL } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 // lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
@@ -30,6 +30,10 @@ import {
 } from '../drizzle.criteria.js';
 import { DrizzleAuditingAgent, RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { assertRelationsDeclaredInFieldSchema } from './declared-relation-query.guard.js';
+
+
+/** `RETURNING` alias of the inserted-vs-updated flag; stripped before rows leave the repository. */
+export const INSERT_OUTCOME_FLAG = '__auditInserted';
 
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction
@@ -788,6 +792,20 @@ export abstract class DrizzleRepositoryBase {
     data: LiteralObject | LiteralObject[],
     repositoryOptions?: LiteralObject,
   ): Promise<LiteralObject[]> {
+    const { inserted, updated } = await this.executeInsertWithOutcome(data, repositoryOptions);
+    return [...inserted, ...updated];
+  }
+
+  /**
+   * {@link executeInsert} that tells apart the rows the statement INSERTED from the rows an
+   * `ON CONFLICT DO UPDATE` really UPDATED. The update fires only when one of its fields differs
+   * (see `buildConflictUpdateGuard`), so a re-run with identical values returns nothing. The
+   * inserted flag is a `RETURNING` column of that path only and never reaches the caller.
+   */
+  protected async executeInsertWithOutcome(
+    data: LiteralObject | LiteralObject[],
+    repositoryOptions?: LiteralObject,
+  ): Promise<{ inserted: LiteralObject[]; updated: LiteralObject[] }> {
     const connection = this.getConnection(repositoryOptions);
     const rawConflictTarget = repositoryOptions?.conflictTarget;
 
@@ -795,7 +813,7 @@ export abstract class DrizzleRepositoryBase {
       const builder = connection.insert(this.table).values(data);
 
       if (rawConflictTarget === undefined) {
-        return await builder.returning();
+        return { inserted: await builder.returning(), updated: [] };
       }
 
       const conflictTarget = this.normalizeConflictTarget(rawConflictTarget);
@@ -807,15 +825,51 @@ export abstract class DrizzleRepositoryBase {
       );
 
       if (Object.keys(conflictUpdateSet).length === 0) {
-        return await builder.onConflictDoNothing({ target: conflictTarget }).returning();
+        return {
+          inserted: await builder.onConflictDoNothing({ target: conflictTarget }).returning(),
+          updated: [],
+        };
       }
 
-      return await builder
-        .onConflictDoUpdate({ target: conflictTarget, set: conflictUpdateSet })
-        .returning();
+      const rows = (await builder
+        .onConflictDoUpdate({
+          target: conflictTarget,
+          set: conflictUpdateSet,
+          setWhere: this.buildConflictUpdateGuard(Object.keys(conflictUpdateSet)),
+        })
+        .returning({
+          ...(getColumns(this.table as never) as Record<string, unknown>),
+          [INSERT_OUTCOME_FLAG]: sql<boolean>`(xmax = 0)`,
+        })) as LiteralObject[];
+
+      const outcome = { inserted: [] as LiteralObject[], updated: [] as LiteralObject[] };
+      for (const { [INSERT_OUTCOME_FLAG]: wasInserted, ...model } of rows) {
+        (wasInserted ? outcome.inserted : outcome.updated).push(model);
+      }
+      return outcome;
     } catch (error) {
       throw this.mapUniqueConstraintError(error);
     }
+  }
+
+  /**
+   * `WHERE` of an `ON CONFLICT DO UPDATE`: the row is rewritten only when at least one update
+   * field differs from the proposed one, so a seeder re-run writes (and returns) nothing for
+   * unchanged rows. `updatedAt` is left out of the comparison: every write refreshes it, so
+   * comparing it would make every row look changed. `undefined` (no `WHERE`) when no field is
+   * left to compare.
+   */
+  private buildConflictUpdateGuard(updateFieldNames: string[]): SQL | undefined {
+    const columns = getColumns(this.table as never) as Record<string, { name: string }>;
+    const tableName = getTableConfig(this.table as never).name;
+    const compared = updateFieldNames.filter(
+      (fieldName) => fieldName !== 'updatedAt' && columns[fieldName],
+    );
+    if (compared.length === 0) return undefined;
+
+    const current = compared.map((fieldName) => `"${tableName}"."${columns[fieldName].name}"`);
+    const proposed = compared.map((fieldName) => `excluded."${columns[fieldName].name}"`);
+    return sql.raw(`(${current.join(', ')}) IS DISTINCT FROM (${proposed.join(', ')})`);
   }
 
   /**
@@ -897,7 +951,11 @@ export abstract class DrizzleRepositoryBase {
       }
 
       return await builder
-        .onConflictDoUpdate({ target: conflictTarget, set: conflictUpdateSet })
+        .onConflictDoUpdate({
+          target: conflictTarget,
+          set: conflictUpdateSet,
+          setWhere: this.buildConflictUpdateGuard(Object.keys(conflictUpdateSet)),
+        })
         .returning();
     } catch (error) {
       throw this.mapUniqueConstraintError(error);

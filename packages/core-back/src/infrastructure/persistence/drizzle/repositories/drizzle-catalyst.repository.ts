@@ -469,7 +469,7 @@ export abstract class DrizzleCatalystRepository<
     } = {},
   ): Promise<void> {
     await this.runAuditedWrite(insertOptions, async (options, audit) => {
-      const models = await this.executeInsert(
+      const { inserted, updated } = await this.executeInsertWithOutcome(
         aggregates.map((item) => {
           const data = dataFactory(item);
           this.stampTimestamps(data, 'create');
@@ -478,7 +478,8 @@ export abstract class DrizzleCatalystRepository<
         options,
       );
 
-      await audit(AuditingSideEffectEvent.BULK_CREATED, models);
+      await audit(AuditingSideEffectEvent.BULK_CREATED, inserted);
+      await audit(AuditingSideEffectEvent.UPSERTED, updated);
 
       await this.insertedAggregateHook(aggregates, options);
     });
