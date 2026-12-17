@@ -102,7 +102,7 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 - [x] 11.2 SECURITY REVIEW — run `/security-review` over the change's diff in FRESH context (not the implementer): masking of secrets at rest, the new read endpoint and its permission, the raw batched `DELETE`, the writer binding; fix confirmed findings before 11.3
 - [x] 11.3 FINAL VERIFICATION — `judgment-day` with two blind judges in FRESH context, orchestrator verifies every severe finding, fix, one scoped re-judge; add `/code-review high` because the diff touches `packages/`; verify no open severe finding [AC#1–#8]
 - [x] 11.4 Processes and business rules of `auditing` reviewed: `/processes:check` and `/business-rules:check` on the branch; record `sin cambios | actualizados <ids>` in T-459 [AC#9]
-- [ ] 11.5 User manual of `auditing` reviewed with `.claude/skills/catalyst-user-manual/SKILL.md` (task, diff and chapter for the data-change screens); record `sin cambios | actualizado <capítulos>` in T-459 [AC#11]
+- [x] 11.5 User manual of `auditing` reviewed with `.claude/skills/catalyst-user-manual/SKILL.md` (task, diff and chapter for the data-change screens); record `sin cambios | actualizado <capítulos>` in T-459 [AC#11]
 - [ ] 11.6 Technical documentation review with `catalyst-docs-from-spec` (task and diff): list the docs pages the change makes stale (core-back persistence, CLI YAML reference, request context); the docs pull request itself is produced after archive (see Workflow follow-up), so record `pendiente tras archivo` with that list in T-459 [AC#10]
 - [ ] 11.7 Tick every acceptance criterion of T-459 with its evidence and open the pull request to `main`
 
