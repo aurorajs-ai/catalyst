@@ -1,10 +1,11 @@
 ---
 id: T-460
 title: Monitorización de mensajes con sistemas externos
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-11-27T18:55:28Z'
+updated_date: '2026-12-17T19:51:26Z'
 labels:
   - tier:complex
   - lane:frontier
