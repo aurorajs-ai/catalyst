@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-17T08:16:52Z'
-updated_date: '2026-12-17T08:50:25Z'
+updated_date: '2026-12-17T09:07:00Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -55,14 +55,14 @@ Files to touch:
 - [x] #4 `scripts/worktree-link.sh` vuelve a enlazar solo `backend/.keys` y `backend/.env`, sin enlazar los pares uno a uno; su copia en la plantilla del scaffold queda igual
 - [x] #5 README, `packages/cli/CLAUDE.md`, `docs/keys.md` y la spec cli-app-deployment usan la ruta nueva; la sección de migración lleva los pares sin sufijo a `.keys/<nombre con entorno>`
 - [x] #6 Procesos y reglas de negocio de `cli` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #7 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -76,7 +76,7 @@ AC3: commands/keys/index.ts usa oauthKeyPaths; keys.test.ts lee api/.keys y back
 AC4: worktree-link.sh igual que antes de T-500 salvo la cabecera; copia de la plantilla idéntica (cmp).
 AC5: README, packages/cli/CLAUDE.md, docs/keys.md, spec cli-app-deployment.
 AC6: sin cambios; el CLI no tiene contexto delimitado en blueprint/.
-AC7: pendiente hasta la fusión (docs: reference/aurora-yaml-deployment, guides/workflow/deploy-to-coolify; reference/cli-commands/keys con pnpm sync).
+AC7: actualizada en https://github.com/aurorajs-ai/docs/pull/50 — reference/aurora-yaml-deployment, guides/workflow/deploy-to-coolify y reference/cli-commands/keys (EN y ES).
 DoD2: packages/cli no sigue Prettier en main; hr:lint-barrels falla por imports del frontend ajenos (igual que en T-500).
 Revisión: /code-review medium señaló que ln -sfn anida el enlace si el worktree ya tiene una carpeta .keys real. Reproducido; preexistente (la misma línea existía antes de T-500, y catalyst keys sin --env ya creaba la carpeta). Sin incidente: no se cambia.
 Juez: aviso de migración desde la ruta de T-500 refutado; T-500 no está publicada.
