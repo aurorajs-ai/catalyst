@@ -30,6 +30,7 @@ import type {
   OAuthCreateTokenClientCredentialsInput,
   OAuthCreateTokenResponse,
 } from '../../../domain/flows.types.js';
+import { oAuthSetGrantAccountIdentity } from '../../../domain/o-auth-set-grant-account-identity.js';
 
 /**
  * Client Credentials Grant (RFC 6749 §4.4): the client IS the identity, so the token acts as the
@@ -79,10 +80,9 @@ export class OAuthCreateTokenClientCredentialsService {
       OAuthClientGrantTypeEnum.CLIENT_CREDENTIALS,
     );
 
-    const lookup = await this.accountLoader.loadServiceAccountByClientId(client.id, {
-      refreshPermissions: true,
-      refreshTenants: true,
-    });
+    // Resolved WITHOUT the refresh: the refresh may write `dPermissions`, and that write must run
+    // with the account as actor, which only the resolution tells us.
+    const lookup = await this.accountLoader.loadServiceAccountByClientId(client.id);
 
     if (lookup.kind === 'none') throw new UnauthorizedClientError();
     if (lookup.kind === 'ambiguous') {
@@ -91,9 +91,18 @@ export class OAuthCreateTokenClientCredentialsService {
       );
       throw new InternalServerErrorException();
     }
+    if (!lookup.account.isActive) throw new UnauthorizedClientError();
 
-    const account = lookup.account;
-    if (!account.isActive) throw new UnauthorizedClientError();
+    // Client authenticated and exactly one active SERVICE account resolved: it is the actor of
+    // the dPermissions refresh the load below may write.
+    oAuthSetGrantAccountIdentity(lookup.account.id);
+
+    const account = await this.accountLoader.loadById(lookup.account.id, {
+      refreshPermissions: true,
+      refreshTenants: true,
+    });
+    // The row can be deleted or deactivated between the lookup and this load.
+    if (!account || !account.isActive) throw new UnauthorizedClientError();
 
     // The row id is generated first because it is the JWT `jti`: the guard resolves the row from
     // it on every request.
