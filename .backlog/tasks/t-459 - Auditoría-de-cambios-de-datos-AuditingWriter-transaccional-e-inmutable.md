@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T16:50:19Z'
+updated_date: '2026-12-17T17:31:36Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -46,14 +46,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AuditingRunner renombrado a AuditingWriter en core-back, plantillas del CLI y repositorios regenerados
-- [ ] #2 Cada escritura de una entidad con hasAuditing: true guarda su registro en la misma transacción; un rollback no deja registro
-- [ ] #3 Cada registro guarda actor, impersonatedBy y tenant leídos del contexto de petición
-- [ ] #4 Los campos declarados en el YAML como excluidos o enmascarados nunca se guardan en claro, y no se guarda el body de la petición
-- [ ] #5 La API de auditoría es de solo lectura: no hay crear, editar ni borrar
-- [ ] #6 Existe el índice (modelName, auditableId, createdAt) para el historial de un registro
-- [ ] #7 La retención es configurable y la purga borra por lotes sin cargar las filas en memoria
-- [ ] #8 Hay pantallas de solo lectura con lista y detalle de valores antes y después
+- [x] #1 AuditingRunner renombrado a AuditingWriter en core-back, plantillas del CLI y repositorios regenerados
+- [x] #2 Cada escritura de una entidad con hasAuditing: true guarda su registro en la misma transacción; un rollback no deja registro
+- [x] #3 Cada registro guarda actor, impersonatedBy y tenant leídos del contexto de petición
+- [x] #4 Los campos declarados en el YAML como excluidos o enmascarados nunca se guardan en claro, y no se guarda el body de la petición
+- [x] #5 La API de auditoría es de solo lectura: no hay crear, editar ni borrar
+- [x] #6 Existe el índice (modelName, auditableId, createdAt) para el historial de un registro
+- [x] #7 La retención es configurable y la purga borra por lotes sin cargar las filas en memoria
+- [x] #8 Hay pantallas de solo lectura con lista y detalle de valores antes y después
 - [x] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [x] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
@@ -75,6 +75,19 @@ AC#9 (11.4): procesos de auditing — sin cambios (processes:validate OK; el reg
 AC#11 (11.5): manual de auditing — actualizado: capítulo nuevo auditing.data-change (es, en) en c40532ea8; etiqueta Event.UPSERTED traducida en 6489f280a; manual:compile OK (742 secciones), test:manual 143/143. Sin proceso, sin acciones guiadas, sin tour ni vídeo (pantalla de solo consulta, todo genérico).
 
 AC#10 (11.6): documentación técnica — pendiente tras archivo (PR de docs con catalyst-docs-from-spec después de /openspec-archive-change). Páginas de aurora/docs (en y es) que quedan obsoletas: concepts/backend/request-context.md (Not covered: hooks failed y escritores de arranque), guides/backend/carry-the-request-context-into-background-work.md (troubleshooting), reference/module-yaml.md (bloque auditing, pivote, hasAuditing rechazado, tipos siempre enmascarados, aurora-3.0.json), concepts/backend/module-scaffolding.md (repositorio con AuditingWriter, sin @Auditing), reference/package-manifest.md (AUDITING_ENABLED en tools), reference/glossary.md; índices si hay página nueva. Páginas nuevas: concepto de auditoría de cambios de datos y guía para auditar un módulo (con migración desde hasAuditing). En este repo: README de request-context corregido en el commit docs(core-back).
+
+4.2/4.3 (SchemaStore): decisión del usuario 2026-12-17 — la PR a SchemaStore se abre DESPUÉS de publicar la CLI con T-459, para que el editor de los proyectos instalados no marque hasAuditing como error. Rama local feat/aurora-3.0 del repo schema (commit 75790c9, sin push). Comando: npm run publish:schemastore -- --version=3.0 --make-default, y --open-pr solo con aprobación. 4.3 (verificación del fetch) espera a esa PR.
+
+Evidencia AC#1–#8 (2026-12-17):
+- AC#1: 0 referencias a AuditingRunner en core-back, plantillas y backend; puerto en packages/core-back/src/domain/persistence/auditing-writer.ts, usado por drizzle-auditing-agent.ts.
+- AC#2: backend/test/acceptance/auditing/data-change-atomicity.e2e-spec.ts (rollback sin registro); pivotes y valores de campos personalizados en data-change-pivot-links y fixture/custom-field-value-auditing.
+- AC#3: data-change-identity.e2e-spec.ts y data-change-token-grant-identity.e2e-spec.ts; hooks failed de workers con runFromJob (b2b5cacfc).
+- AC#4: data-change-masking.e2e-spec.ts; bloque auditing { isActive, excludedFields, maskedFields } (YAML), tipos secret/password/encrypted siempre [masked]; sin captura del body (@Auditing() eliminado).
+- AC#5: blueprint/auditing/data-change.module.yaml excludedOperations (create, createBatch, delete, deleteById, update…); data-change-read-only.e2e-spec.ts.
+- AC#6: índice auditing_data_change_model_auditable_created en auditing-drizzle-data-change.schema.ts:36.
+- AC#7: clave auditing.retentionDays sembrada (auditing.seed.ts); auditing-data-change-retention.service.ts borra por lotes con DELETE … WHERE id IN (subconsulta) y pg_try_advisory_xact_lock; data-change-retention.e2e-spec.ts.
+- AC#8: frontend/.../auditing/data-change (lista, detalle de solo lectura, data-change-values con antes/después); manual auditing.data-change.
+Verificación: judgment-day APPROVED (3 rondas, dos jueces) + /code-review high (1 hallazgo verificado, arreglado en 405d68774, rejuicio APPROVED).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
