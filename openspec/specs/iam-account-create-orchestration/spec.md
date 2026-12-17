@@ -277,7 +277,7 @@ Los resolvers `IamCreateAccountResolver` e `IamUpdateAccountByIdResolver` MUST d
 #### Scenario: Resolver pasa currentAccount al handler
 
 - **WHEN** un cliente autenticado invoca la mutación `iamCreateAccount`
-- **THEN** el resolver llama a `handler.main(payload, currentAccount, { timezone, repositoryOptions: { auditing } })`
+- **THEN** el resolver llama a `handler.main(payload, currentAccount, { timezone })`, sin metadatos de auditoría: la auditoría la registra el repositorio con la identidad del contexto de petición
 
 #### Scenario: Sin autenticación no llega al handler
 
