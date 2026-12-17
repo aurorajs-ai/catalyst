@@ -456,6 +456,25 @@ describe('SapSyncWorker — onWorkerFailed()', () => {
     sapSyncError = { record: vi.fn().mockResolvedValue(undefined) };
   });
 
+  it('records the failure inside a system context: the failed hook is called without one', async () => {
+    const actors: unknown[] = [];
+    const observeActor = async () => {
+      actors.push(RequestContext.actor);
+    };
+    eventLog.markDeadLettered.mockImplementation(observeActor);
+    syncState.updateSyncState.mockImplementation(observeActor);
+    sapSyncError.record.mockImplementation(observeActor);
+    const worker = buildWorker(makeRegistry([]), sap, eventLog, syncState, sapSyncError);
+
+    await worker.onWorkerFailed(
+      makeFailedJob(makeEvent('sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1'), 3, 3),
+      new Error('exhausted'),
+    );
+
+    const systemActor = { kind: 'system', id: 'sap-integration.sap-sync-failure' };
+    expect(actors).toEqual([systemActor, systemActor, systemActor]);
+  });
+
   it('(e-exhausted) EXHAUSTED job (attemptsMade=3, opts.attempts=3): calls markDeadLettered(eventId, 3) + updateSyncState(null, _, false)', async () => {
     const registry = makeRegistry([]);
     const worker = buildWorker(registry, sap, eventLog, syncState, sapSyncError);

@@ -10,7 +10,7 @@ import {
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { RequestContext, uuid } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid, WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER,
   BusinessPartnerPortalPurchaseInvoiceSendError,
@@ -127,6 +127,7 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
    * worker event listener, so a failed write is logged, never thrown.
    */
   @OnWorkerEvent('failed')
+  @WithSystemContext('business-partner-portal.purchase-invoice-send-failure')
   async onWorkerFailed(
     job: Job<BusinessPartnerPortalPurchaseInvoiceSendJobPayload> | undefined,
     error: Error,
