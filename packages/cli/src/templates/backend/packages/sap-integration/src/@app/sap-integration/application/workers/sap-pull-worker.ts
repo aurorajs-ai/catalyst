@@ -3,7 +3,7 @@ import {
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
 import { SapIntegrationFindSapPullSourceByIdService } from '@app/sap-integration/sap-pull-source/index.js';
-import { DRIZZLE_CONNECTION, RequestContext } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, RequestContext, WithSystemContext } from '@aurorajs.dev/core-back';
 import { sapPullPendingEvent } from '@bridges/sap-integration/sap-pull-record/index.js';
 import { SAP_PULL_CONCURRENCY, SAP_PULL_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -114,6 +114,7 @@ export class SapPullWorker extends WorkerHost {
    * Only the last attempt writes monitoring rows; a retry will re-read from the watermark.
    */
   @OnWorkerEvent('failed')
+  @WithSystemContext('sap-integration.sap-pull-failure')
   async onWorkerFailed(job: Job<SapPullJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.sourceId) {
       this.logger.error(`onWorkerFailed: job has no sourceId. error=${error.message}`);

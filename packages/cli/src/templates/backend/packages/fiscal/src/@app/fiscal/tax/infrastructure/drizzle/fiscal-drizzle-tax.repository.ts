@@ -130,4 +130,23 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof fiscalTaxTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const positionIdsLinks = await connection.query.fiscalTaxPosition.findMany({
+      where: { taxId: { in: ids } },
+    });
+    await this.recordPivotLinks(
+      this.positionIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      positionIdsLinks,
+      deleteOptions,
+    );
+  }
 }

@@ -133,4 +133,23 @@ export class AutomationDrizzleStateMachineTransitionRepository extends DrizzleCa
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof automationStateMachineTransitionTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const roleIdsLinks = await connection.query.automationStateMachineTransitionRole.findMany({
+      where: { stateMachineTransitionId: { in: ids } },
+    });
+    await this.recordPivotLinks(
+      this.roleIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      roleIdsLinks,
+      deleteOptions,
+    );
+  }
 }

@@ -195,4 +195,32 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof iamAccountTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const roleIdsLinks = await connection.query.iamRoleAccount.findMany({
+      where: { accountId: { in: ids } },
+    });
+    await this.recordPivotLinks(
+      this.roleIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      roleIdsLinks,
+      deleteOptions,
+    );
+    const tenantIdsLinks = await connection.query.iamTenantAccount.findMany({
+      where: { accountId: { in: ids } },
+    });
+    await this.recordPivotLinks(
+      this.tenantIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      tenantIdsLinks,
+      deleteOptions,
+    );
+  }
 }

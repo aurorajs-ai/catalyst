@@ -4,7 +4,7 @@ import {
 } from '@api/graphql.js';
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
 import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
-import { RequestContext } from '@aurorajs.dev/core-back';
+import { RequestContext, WithSystemContext } from '@aurorajs.dev/core-back';
 import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/sap-event/index.js';
 import { SAP_SYNC_CONCURRENCY, SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -162,6 +162,7 @@ export class SapSyncWorker extends WorkerHost {
    * exhaustion are projection/mapping errors, not transient network issues).
    */
   @OnWorkerEvent('failed')
+  @WithSystemContext('sap-integration.sap-sync-failure')
   async onWorkerFailed(job: Job<SapSyncJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.event) {
       this.logger.error(

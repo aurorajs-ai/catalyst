@@ -13,7 +13,7 @@ import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { bootAuditingApp, type AuditingE2eApp } from './auditing-e2e.fixture.js';
+import { bootAuditingApp, type AuditingE2eApp } from '../auditing/auditing-e2e.fixture.js';
 
 const EVENT_LOG_ID = randomUUID();
 const CORRELATION_ID = `e2e-json-upsert-${randomUUID()}`;

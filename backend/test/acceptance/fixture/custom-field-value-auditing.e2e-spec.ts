@@ -13,7 +13,7 @@ import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { bootAuditingApp, type AuditingE2eApp } from './auditing-e2e.fixture.js';
+import { bootAuditingApp, type AuditingE2eApp } from '../auditing/auditing-e2e.fixture.js';
 
 const PARENT_ID = randomUUID();
 const VALUE_ID = randomUUID();
