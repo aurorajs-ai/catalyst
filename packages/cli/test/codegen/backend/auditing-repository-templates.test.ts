@@ -150,6 +150,13 @@ describe('backend codegen — audit declaration of the generated repositories', 
       expect(out).to.not.contain('AuditingRunner');
     });
 
+    it('records the translation under the companion model name, not the parent one', () => {
+      const out = renderWith(I18N_REPOSITORY, i18nSchema(audited()));
+
+      expect(out).to.contain("this.aggregateName = 'CommonCountryI18n';");
+      expect(out).to.not.contain("this.aggregateName = 'CommonCountry';");
+    });
+
     it('references no auditing for a non-audited module', () => {
       const out = renderWith(I18N_REPOSITORY, i18nSchema());
 
