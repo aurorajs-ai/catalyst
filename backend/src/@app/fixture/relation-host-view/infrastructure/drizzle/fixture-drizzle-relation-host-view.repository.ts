@@ -377,4 +377,54 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof fixtureRelationHostViewTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const multipleSelectItemIdsLinks =
+      await connection.query.fixtureRelationHostViewMultipleSelectItem.findMany({
+        where: { relationHostViewId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.multipleSelectItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      multipleSelectItemIdsLinks,
+      deleteOptions,
+    );
+    const multipleSearchItemIdsLinks =
+      await connection.query.fixtureRelationHostViewMultipleSearchItem.findMany({
+        where: { relationHostViewId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.multipleSearchItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      multipleSearchItemIdsLinks,
+      deleteOptions,
+    );
+    const asyncMultipleItemIdsLinks =
+      await connection.query.fixtureRelationHostViewAsyncMultipleItem.findMany({
+        where: { relationHostViewId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.asyncMultipleItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      asyncMultipleItemIdsLinks,
+      deleteOptions,
+    );
+    const gridMultipleItemIdsLinks =
+      await connection.query.fixtureRelationHostViewGridMultipleItem.findMany({
+        where: { relationHostViewId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.gridMultipleItemIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      gridMultipleItemIdsLinks,
+      deleteOptions,
+    );
+  }
 }

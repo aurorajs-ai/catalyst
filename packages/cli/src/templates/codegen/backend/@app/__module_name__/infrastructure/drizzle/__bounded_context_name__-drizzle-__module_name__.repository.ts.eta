@@ -229,4 +229,29 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
 <% } -%>
   }
 <% } -%>
+<% if (auditedPivots.length > 0) { -%>
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof <%= tableSymbol %>.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void>
+  {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+<% for (const audited of auditedPivots) { -%>
+<%_
+  const pivot = audited.property.relationship.pivot;
+  const pivotQueryKey = `${it.fmt.toCamelCase(pivot.boundedContextName)}${it.fmt.toPascalCase(pivot.moduleName)}`;
+  const ownFk = it.fmt.toCamelCase(it.schema.moduleName) + 'Id';
+  const propName = it.fmt.toCamelCase(it.mappers.getPropertyName(audited.property));
+-%>
+    const <%= propName %>Links = await connection.query.<%= pivotQueryKey %>.findMany({
+      where: { <%= ownFk %>: { in: ids } },
+    });
+    await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, <%= propName %>Links, deleteOptions);
+<% } -%>
+  }
+<% } -%>
 }

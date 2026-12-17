@@ -69,7 +69,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/index.ts"
     },
     {
-      "integrity": "sha1:f2d2fd115c03c152b232176119db1ac587fa52bb",
+      "integrity": "sha1:71b3d029df0f0164d48c0f4af2fb9df3155624d8",
       "path": "backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.ts"
     },
     {

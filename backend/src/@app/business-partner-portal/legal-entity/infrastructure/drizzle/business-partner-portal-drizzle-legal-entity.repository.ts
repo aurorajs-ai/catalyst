@@ -139,4 +139,24 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof businessPartnerPortalLegalEntityTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const businessPartnerIdsLinks =
+      await connection.query.businessPartnerPortalBusinessPartnerLegalEntity.findMany({
+        where: { legalEntityId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.businessPartnerIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      businessPartnerIdsLinks,
+      deleteOptions,
+    );
+  }
 }

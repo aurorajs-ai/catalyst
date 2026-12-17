@@ -89,7 +89,7 @@
       "path": "backend/src/@app/fiscal/tax/index.ts"
     },
     {
-      "integrity": "sha1:f0015913bbd77e48793de1f9c53deb37472215c5",
+      "integrity": "sha1:056a58049a8279e50604339d0d3f805b5da183ba",
       "path": "backend/src/@app/fiscal/tax/infrastructure/drizzle/fiscal-drizzle-tax.repository.ts"
     },
     {

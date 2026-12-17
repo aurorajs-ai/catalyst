@@ -137,4 +137,24 @@ export class BusinessPartnerPortalDrizzleBusinessPartnerRepository extends Drizz
       }
     }
   }
+
+  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<(typeof businessPartnerPortalBusinessPartnerTable.$inferSelect)[]>,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const legalEntityIdsLinks =
+      await connection.query.businessPartnerPortalBusinessPartnerLegalEntity.findMany({
+        where: { businessPartnerId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.legalEntityIdsPivotAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      legalEntityIdsLinks,
+      deleteOptions,
+    );
+  }
 }
