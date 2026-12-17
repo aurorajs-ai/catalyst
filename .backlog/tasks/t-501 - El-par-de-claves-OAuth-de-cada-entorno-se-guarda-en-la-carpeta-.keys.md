@@ -1,11 +1,11 @@
 ---
 id: T-501
 title: El par de claves OAuth de cada entorno se guarda en la carpeta .keys
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-17T08:16:52Z'
-updated_date: '2026-12-17T09:07:00Z'
+updated_date: '2026-12-17T09:09:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -92,3 +92,15 @@ Juez: aviso de migración desde la ruta de T-500 refutado; T-500 no está public
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #872
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-17T09:09:55Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
