@@ -9,7 +9,7 @@ front:
   outlineIcon: lucideHistory
   solidIcon: lucideHistory
 description: |
-  Immutable audit log of the data changes made through audited repositories. One record per affected row, written in the same transaction as the change, with the before and after values of the columns that changed. Records are written only by the auditing writer, never through the API: every write operation is excluded and every property is read-only, so the screen only reads. There is no rollback and no update or delete of a record; the only removal is the scheduled retention purge. The record carries no updatedAt or deletedAt on purpose: an immutable record is never updated.
+  Immutable audit log of the data changes made through audited repositories. One record per affected row, written in the same transaction as the change, with the before and after values of the columns that changed. Records are written only by the auditing writer, never through the API: every write operation is excluded, so the module is read-only through the API and the screen only reads. There is no rollback and no update or delete of a record; the only removal is the scheduled retention purge. The record carries no updatedAt or deletedAt on purpose: an immutable record is never updated.
 aggregateProperties:
   - name: id
     type: id
