@@ -105,6 +105,13 @@ The actor, the impersonator, the tenant ids and the correlation id of every reco
 - **WHEN** an audited entity is written
 - **THEN** the record carries a null actor kind and id, and the write succeeds
 
+#### Scenario: A write made while a token is issued carries the authenticated account
+
+- **GIVEN** a `refresh_token` or `authorization_code` grant on the public token endpoint whose credential has been validated
+- **WHEN** issuing the token rewrites the `dPermissions` snapshot of that account
+- **THEN** the record carries actor kind `ACCOUNT` and the id of the account the credential names
+- **AND** a grant that fails validation sets no actor and writes nothing
+
 ### Requirement: Declared exclusions never reach the record
 
 A property listed in the entity's `auditing.excludedFields` SHALL NOT appear in `oldValue` or `newValue` of any record, neither with its value nor as a changed key. `createdAt`, `updatedAt` and `deletedAt` SHALL be excluded on every audited entity.

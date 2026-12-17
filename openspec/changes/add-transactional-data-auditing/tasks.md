@@ -92,6 +92,8 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 
 - [x] 10.5 Write failing tests, then make a bulk insert with a conflict target record only what it wrote (D16): `WHERE ... IS DISTINCT FROM` guard on the `DO UPDATE`, `(xmax = 0)` split into `BULK_CREATED` (inserted) and `UPSERTED` (updated), no record for unchanged rows, flag never returned to callers; verify the core-back repository specs and the backend auditing e2e pass
 
+- [x] 10.6 Write failing tests, then make the `refresh_token` and `authorization_code` grants set the account their validated credential names as the request-context actor before the `dPermissions` refresh (public endpoint, no guard); verify the grant specs and `test/acceptance/auditing/data-change-token-grant-identity.e2e-spec.ts` pass
+
 ## 11. Closing reviews
 
 - [ ] 11.1 SPEC CONFORMITY — in FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of the change's delta specs and classifies each as implemented, partial or missing with evidence (file:line and covering test); checked boxes are not evidence; any partial or missing item returns to implementation before 11.2
