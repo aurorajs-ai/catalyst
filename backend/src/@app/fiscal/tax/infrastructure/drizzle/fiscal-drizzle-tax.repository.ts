@@ -67,23 +67,18 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.positionIds) && aggregate.positionIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.positionIds.map((positionId: string) => ({
-          positionId,
-          taxId: model.id,
-        }));
-        await connection.insert(fiscalTaxPositionTable).values(links);
-        await this.recordPivotLinks(
-          this.positionIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] FiscalDrizzleTaxRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.positionIds.map((positionId: string) => ({
+        positionId,
+        taxId: model.id,
+      }));
+      await connection.insert(fiscalTaxPositionTable).values(links);
+      await this.recordPivotLinks(
+        this.positionIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -94,49 +89,44 @@ export class FiscalDrizzleTaxRepository extends DrizzleCatalystRepository<
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.positionIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.fiscalTaxPosition.findMany({
-          where: { taxId: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.positionId as string);
-        const nextIds = aggregate.positionIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.fiscalTaxPosition.findMany({
+        where: { taxId: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.positionId as string);
+      const nextIds = aggregate.positionIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((positionId: string) => ({ positionId, taxId: model.id }));
-          await connection.insert(fiscalTaxPositionTable).values(links);
-          await this.recordPivotLinks(
-            this.positionIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((positionId: string) => ({ positionId, taxId: model.id }));
+        await connection.insert(fiscalTaxPositionTable).values(links);
+        await this.recordPivotLinks(
+          this.positionIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
+        );
+      }
 
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.positionId as string),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.positionId as string),
+        );
+        await connection
+          .delete(fiscalTaxPositionTable)
+          .where(
+            and(
+              eq(fiscalTaxPositionTable.taxId, model.id),
+              inArray(fiscalTaxPositionTable.positionId, idsToRemove),
+            ),
           );
-          await connection
-            .delete(fiscalTaxPositionTable)
-            .where(
-              and(
-                eq(fiscalTaxPositionTable.taxId, model.id),
-                inArray(fiscalTaxPositionTable.positionId, idsToRemove),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.positionIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] FiscalDrizzleTaxRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.positionIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }

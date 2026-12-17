@@ -159,24 +159,16 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
 -%>
     if (Array.isArray(aggregate?.<%= propName %>) && aggregate.<%= propName %>.length > 0)
     {
-      try
-      {
-        const connection = this.getConnection(createOptions);
+      const connection = this.getConnection(createOptions);
 <% if (pivotAudited) { -%>
-        const links = aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
-        await connection.insert(<%= pivotSymbol %>).values(links);
-        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, createOptions);
+      const links = aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+      await connection.insert(<%= pivotSymbol %>).values(links);
+      await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, createOptions);
 <% } else { -%>
-        await connection
-          .insert(<%= pivotSymbol %>)
-          .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+      await connection
+        .insert(<%= pivotSymbol %>)
+        .values(aggregate.<%= propName %>.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
 <% } -%>
-      }
-      catch (error)
-      {
-        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
-        throw error;
-      }
     }
 <% } -%>
   }
@@ -199,47 +191,39 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
 -%>
     if (Array.isArray(aggregate?.<%= propName %>))
     {
-      try
-      {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.<%= pivotQueryKey %>.findMany({
-          where: { <%= ownFk %>: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.<%= targetFk %> as string);
-        const nextIds = aggregate.<%= propName %> as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.<%= pivotQueryKey %>.findMany({
+        where: { <%= ownFk %>: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.<%= targetFk %> as string);
+      const nextIds = aggregate.<%= propName %> as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0)
-        {
+      if (idsToAdd.length > 0)
+      {
 <% if (pivotAudited) { -%>
-          const links = idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
-          await connection.insert(<%= pivotSymbol %>).values(links);
-          await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, updateByIdOptions);
+        const links = idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id }));
+        await connection.insert(<%= pivotSymbol %>).values(links);
+        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_CREATED, links, updateByIdOptions);
 <% } else { -%>
-          await connection
-            .insert(<%= pivotSymbol %>)
-            .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
+        await connection
+          .insert(<%= pivotSymbol %>)
+          .values(idsToAdd.map((<%= targetFk %>: string) => ({ <%= targetFk %>, <%= ownFk %>: model.id })));
 <% } -%>
-        }
-
-        if (idsToRemove.length > 0)
-        {
-<% if (pivotAudited) { -%>
-          const linksToRemove = existingLinks.filter((link: LiteralObject) => idsToRemove.includes(link.<%= targetFk %> as string));
-<% } -%>
-          await connection
-            .delete(<%= pivotSymbol %>)
-            .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
-<% if (pivotAudited) { -%>
-          await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, linksToRemove, updateByIdOptions);
-<% } -%>
-        }
       }
-      catch (error)
+
+      if (idsToRemove.length > 0)
       {
-        console.error('[Error] <%= bcPascal %>Drizzle<%= modPascal %>Repository:', error);
-        throw error;
+<% if (pivotAudited) { -%>
+        const linksToRemove = existingLinks.filter((link: LiteralObject) => idsToRemove.includes(link.<%= targetFk %> as string));
+<% } -%>
+        await connection
+          .delete(<%= pivotSymbol %>)
+          .where(and(eq(<%= pivotSymbol %>.<%= ownFk %>, model.id), inArray(<%= pivotSymbol %>.<%= targetFk %>, idsToRemove)));
+<% if (pivotAudited) { -%>
+        await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, linksToRemove, updateByIdOptions);
+<% } -%>
       }
     }
 <% } -%>

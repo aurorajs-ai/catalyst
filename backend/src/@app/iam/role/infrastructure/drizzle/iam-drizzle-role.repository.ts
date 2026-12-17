@@ -80,40 +80,32 @@ export class IamDrizzleRoleRepository extends DrizzleCatalystRepository<
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.permissionIds) && aggregate.permissionIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.permissionIds.map((permissionId: string) => ({
-          permissionId,
-          roleId: model.id,
-        }));
-        await connection.insert(iamPermissionRoleTable).values(links);
-        await this.recordPivotLinks(
-          this.permissionIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] IamDrizzleRoleRepository:', error);
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.permissionIds.map((permissionId: string) => ({
+        permissionId,
+        roleId: model.id,
+      }));
+      await connection.insert(iamPermissionRoleTable).values(links);
+      await this.recordPivotLinks(
+        this.permissionIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
     if (Array.isArray(aggregate?.accountIds) && aggregate.accountIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.accountIds.map((accountId: string) => ({
-          accountId,
-          roleId: model.id,
-        }));
-        await connection.insert(iamRoleAccountTable).values(links);
-        await this.recordPivotLinks(
-          this.accountIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] IamDrizzleRoleRepository:', error);
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.accountIds.map((accountId: string) => ({
+        accountId,
+        roleId: model.id,
+      }));
+      await connection.insert(iamRoleAccountTable).values(links);
+      await this.recordPivotLinks(
+        this.accountIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -124,96 +116,88 @@ export class IamDrizzleRoleRepository extends DrizzleCatalystRepository<
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.permissionIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.iamPermissionRole.findMany({
-          where: { roleId: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.permissionId as string);
-        const nextIds = aggregate.permissionIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.iamPermissionRole.findMany({
+        where: { roleId: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.permissionId as string);
+      const nextIds = aggregate.permissionIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((permissionId: string) => ({
-            permissionId,
-            roleId: model.id,
-          }));
-          await connection.insert(iamPermissionRoleTable).values(links);
-          await this.recordPivotLinks(
-            this.permissionIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((permissionId: string) => ({
+          permissionId,
+          roleId: model.id,
+        }));
+        await connection.insert(iamPermissionRoleTable).values(links);
+        await this.recordPivotLinks(
+          this.permissionIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
+        );
+      }
 
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.permissionId as string),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.permissionId as string),
+        );
+        await connection
+          .delete(iamPermissionRoleTable)
+          .where(
+            and(
+              eq(iamPermissionRoleTable.roleId, model.id),
+              inArray(iamPermissionRoleTable.permissionId, idsToRemove),
+            ),
           );
-          await connection
-            .delete(iamPermissionRoleTable)
-            .where(
-              and(
-                eq(iamPermissionRoleTable.roleId, model.id),
-                inArray(iamPermissionRoleTable.permissionId, idsToRemove),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.permissionIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] IamDrizzleRoleRepository:', error);
+        await this.recordPivotLinks(
+          this.permissionIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
     if (Array.isArray(aggregate?.accountIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.iamRoleAccount.findMany({
-          where: { roleId: { eq: model.id } },
-        });
-        const existingIds = existingLinks.map((link: LiteralObject) => link.accountId as string);
-        const nextIds = aggregate.accountIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.iamRoleAccount.findMany({
+        where: { roleId: { eq: model.id } },
+      });
+      const existingIds = existingLinks.map((link: LiteralObject) => link.accountId as string);
+      const nextIds = aggregate.accountIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((accountId: string) => ({ accountId, roleId: model.id }));
-          await connection.insert(iamRoleAccountTable).values(links);
-          await this.recordPivotLinks(
-            this.accountIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((accountId: string) => ({ accountId, roleId: model.id }));
+        await connection.insert(iamRoleAccountTable).values(links);
+        await this.recordPivotLinks(
+          this.accountIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
+        );
+      }
 
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.accountId as string),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.accountId as string),
+        );
+        await connection
+          .delete(iamRoleAccountTable)
+          .where(
+            and(
+              eq(iamRoleAccountTable.roleId, model.id),
+              inArray(iamRoleAccountTable.accountId, idsToRemove),
+            ),
           );
-          await connection
-            .delete(iamRoleAccountTable)
-            .where(
-              and(
-                eq(iamRoleAccountTable.roleId, model.id),
-                inArray(iamRoleAccountTable.accountId, idsToRemove),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.accountIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] IamDrizzleRoleRepository:', error);
+        await this.recordPivotLinks(
+          this.accountIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }

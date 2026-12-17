@@ -67,23 +67,18 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.businessPartnerIds) && aggregate.businessPartnerIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.businessPartnerIds.map((businessPartnerId: string) => ({
-          businessPartnerId,
-          legalEntityId: model.id,
-        }));
-        await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(links);
-        await this.recordPivotLinks(
-          this.businessPartnerIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] BusinessPartnerPortalDrizzleLegalEntityRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.businessPartnerIds.map((businessPartnerId: string) => ({
+        businessPartnerId,
+        legalEntityId: model.id,
+      }));
+      await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(links);
+      await this.recordPivotLinks(
+        this.businessPartnerIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -94,60 +89,53 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.businessPartnerIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks =
-          await connection.query.businessPartnerPortalBusinessPartnerLegalEntity.findMany({
-            where: { legalEntityId: { eq: model.id } },
-          });
-        const existingIds = existingLinks.map(
-          (link: LiteralObject) => link.businessPartnerId as string,
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks =
+        await connection.query.businessPartnerPortalBusinessPartnerLegalEntity.findMany({
+          where: { legalEntityId: { eq: model.id } },
+        });
+      const existingIds = existingLinks.map(
+        (link: LiteralObject) => link.businessPartnerId as string,
+      );
+      const nextIds = aggregate.businessPartnerIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((businessPartnerId: string) => ({
+          businessPartnerId,
+          legalEntityId: model.id,
+        }));
+        await connection.insert(businessPartnerPortalBusinessPartnerLegalEntityTable).values(links);
+        await this.recordPivotLinks(
+          this.businessPartnerIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
         );
-        const nextIds = aggregate.businessPartnerIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      }
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((businessPartnerId: string) => ({
-            businessPartnerId,
-            legalEntityId: model.id,
-          }));
-          await connection
-            .insert(businessPartnerPortalBusinessPartnerLegalEntityTable)
-            .values(links);
-          await this.recordPivotLinks(
-            this.businessPartnerIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
-
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.businessPartnerId as string),
-          );
-          await connection
-            .delete(businessPartnerPortalBusinessPartnerLegalEntityTable)
-            .where(
-              and(
-                eq(businessPartnerPortalBusinessPartnerLegalEntityTable.legalEntityId, model.id),
-                inArray(
-                  businessPartnerPortalBusinessPartnerLegalEntityTable.businessPartnerId,
-                  idsToRemove,
-                ),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.businessPartnerId as string),
+        );
+        await connection
+          .delete(businessPartnerPortalBusinessPartnerLegalEntityTable)
+          .where(
+            and(
+              eq(businessPartnerPortalBusinessPartnerLegalEntityTable.legalEntityId, model.id),
+              inArray(
+                businessPartnerPortalBusinessPartnerLegalEntityTable.businessPartnerId,
+                idsToRemove,
               ),
-            );
-          await this.recordPivotLinks(
-            this.businessPartnerIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
+            ),
           );
-        }
-      } catch (error) {
-        console.error('[Error] BusinessPartnerPortalDrizzleLegalEntityRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.businessPartnerIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }

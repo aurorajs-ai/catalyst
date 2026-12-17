@@ -109,86 +109,66 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
       Array.isArray(aggregate?.multipleSelectItemIds) &&
       aggregate.multipleSelectItemIds.length > 0
     ) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
-          multipleSelectItemId,
-          relationHostViewId: model.id,
-        }));
-        await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
-        await this.recordPivotLinks(
-          this.multipleSelectItemIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.multipleSelectItemIds.map((multipleSelectItemId: string) => ({
+        multipleSelectItemId,
+        relationHostViewId: model.id,
+      }));
+      await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
+      await this.recordPivotLinks(
+        this.multipleSelectItemIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
     if (
       Array.isArray(aggregate?.multipleSearchItemIds) &&
       aggregate.multipleSearchItemIds.length > 0
     ) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
-          multipleSearchItemId,
-          relationHostViewId: model.id,
-        }));
-        await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
-        await this.recordPivotLinks(
-          this.multipleSearchItemIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.multipleSearchItemIds.map((multipleSearchItemId: string) => ({
+        multipleSearchItemId,
+        relationHostViewId: model.id,
+      }));
+      await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
+      await this.recordPivotLinks(
+        this.multipleSearchItemIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
     if (
       Array.isArray(aggregate?.asyncMultipleItemIds) &&
       aggregate.asyncMultipleItemIds.length > 0
     ) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
-          asyncMultipleItemId,
-          relationHostViewId: model.id,
-        }));
-        await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
-        await this.recordPivotLinks(
-          this.asyncMultipleItemIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.asyncMultipleItemIds.map((asyncMultipleItemId: string) => ({
+        asyncMultipleItemId,
+        relationHostViewId: model.id,
+      }));
+      await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
+      await this.recordPivotLinks(
+        this.asyncMultipleItemIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
     if (Array.isArray(aggregate?.gridMultipleItemIds) && aggregate.gridMultipleItemIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        const links = aggregate.gridMultipleItemIds.map((gridMultipleItemId: string) => ({
-          gridMultipleItemId,
-          relationHostViewId: model.id,
-        }));
-        await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
-        await this.recordPivotLinks(
-          this.gridMultipleItemIdsPivotAudit(),
-          AuditingSideEffectEvent.BULK_CREATED,
-          links,
-          createOptions,
-        );
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
-      }
+      const connection = this.getConnection(createOptions);
+      const links = aggregate.gridMultipleItemIds.map((gridMultipleItemId: string) => ({
+        gridMultipleItemId,
+        relationHostViewId: model.id,
+      }));
+      await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
+      await this.recordPivotLinks(
+        this.gridMultipleItemIdsPivotAudit(),
+        AuditingSideEffectEvent.BULK_CREATED,
+        links,
+        createOptions,
+      );
     }
   }
 
@@ -199,223 +179,201 @@ export class FixtureDrizzleRelationHostViewRepository extends DrizzleCatalystRep
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.multipleSelectItemIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks =
-          await connection.query.fixtureRelationHostViewMultipleSelectItem.findMany({
-            where: { relationHostViewId: { eq: model.id } },
-          });
-        const existingIds = existingLinks.map(
-          (link: LiteralObject) => link.multipleSelectItemId as string,
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks =
+        await connection.query.fixtureRelationHostViewMultipleSelectItem.findMany({
+          where: { relationHostViewId: { eq: model.id } },
+        });
+      const existingIds = existingLinks.map(
+        (link: LiteralObject) => link.multipleSelectItemId as string,
+      );
+      const nextIds = aggregate.multipleSelectItemIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((multipleSelectItemId: string) => ({
+          multipleSelectItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSelectItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
         );
-        const nextIds = aggregate.multipleSelectItemIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      }
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((multipleSelectItemId: string) => ({
-            multipleSelectItemId,
-            relationHostViewId: model.id,
-          }));
-          await connection.insert(fixtureRelationHostViewMultipleSelectItemTable).values(links);
-          await this.recordPivotLinks(
-            this.multipleSelectItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
-
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.multipleSelectItemId as string),
-          );
-          await connection
-            .delete(fixtureRelationHostViewMultipleSelectItemTable)
-            .where(
-              and(
-                eq(fixtureRelationHostViewMultipleSelectItemTable.relationHostViewId, model.id),
-                inArray(
-                  fixtureRelationHostViewMultipleSelectItemTable.multipleSelectItemId,
-                  idsToRemove,
-                ),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.multipleSelectItemId as string),
+        );
+        await connection
+          .delete(fixtureRelationHostViewMultipleSelectItemTable)
+          .where(
+            and(
+              eq(fixtureRelationHostViewMultipleSelectItemTable.relationHostViewId, model.id),
+              inArray(
+                fixtureRelationHostViewMultipleSelectItemTable.multipleSelectItemId,
+                idsToRemove,
               ),
-            );
-          await this.recordPivotLinks(
-            this.multipleSelectItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
+            ),
           );
-        }
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.multipleSelectItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
     if (Array.isArray(aggregate?.multipleSearchItemIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks =
-          await connection.query.fixtureRelationHostViewMultipleSearchItem.findMany({
-            where: { relationHostViewId: { eq: model.id } },
-          });
-        const existingIds = existingLinks.map(
-          (link: LiteralObject) => link.multipleSearchItemId as string,
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks =
+        await connection.query.fixtureRelationHostViewMultipleSearchItem.findMany({
+          where: { relationHostViewId: { eq: model.id } },
+        });
+      const existingIds = existingLinks.map(
+        (link: LiteralObject) => link.multipleSearchItemId as string,
+      );
+      const nextIds = aggregate.multipleSearchItemIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((multipleSearchItemId: string) => ({
+          multipleSearchItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
+        await this.recordPivotLinks(
+          this.multipleSearchItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
         );
-        const nextIds = aggregate.multipleSearchItemIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      }
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((multipleSearchItemId: string) => ({
-            multipleSearchItemId,
-            relationHostViewId: model.id,
-          }));
-          await connection.insert(fixtureRelationHostViewMultipleSearchItemTable).values(links);
-          await this.recordPivotLinks(
-            this.multipleSearchItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
-
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.multipleSearchItemId as string),
-          );
-          await connection
-            .delete(fixtureRelationHostViewMultipleSearchItemTable)
-            .where(
-              and(
-                eq(fixtureRelationHostViewMultipleSearchItemTable.relationHostViewId, model.id),
-                inArray(
-                  fixtureRelationHostViewMultipleSearchItemTable.multipleSearchItemId,
-                  idsToRemove,
-                ),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.multipleSearchItemId as string),
+        );
+        await connection
+          .delete(fixtureRelationHostViewMultipleSearchItemTable)
+          .where(
+            and(
+              eq(fixtureRelationHostViewMultipleSearchItemTable.relationHostViewId, model.id),
+              inArray(
+                fixtureRelationHostViewMultipleSearchItemTable.multipleSearchItemId,
+                idsToRemove,
               ),
-            );
-          await this.recordPivotLinks(
-            this.multipleSearchItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
+            ),
           );
-        }
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.multipleSearchItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
     if (Array.isArray(aggregate?.asyncMultipleItemIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks =
-          await connection.query.fixtureRelationHostViewAsyncMultipleItem.findMany({
-            where: { relationHostViewId: { eq: model.id } },
-          });
-        const existingIds = existingLinks.map(
-          (link: LiteralObject) => link.asyncMultipleItemId as string,
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks =
+        await connection.query.fixtureRelationHostViewAsyncMultipleItem.findMany({
+          where: { relationHostViewId: { eq: model.id } },
+        });
+      const existingIds = existingLinks.map(
+        (link: LiteralObject) => link.asyncMultipleItemId as string,
+      );
+      const nextIds = aggregate.asyncMultipleItemIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((asyncMultipleItemId: string) => ({
+          asyncMultipleItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
+        await this.recordPivotLinks(
+          this.asyncMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
         );
-        const nextIds = aggregate.asyncMultipleItemIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      }
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((asyncMultipleItemId: string) => ({
-            asyncMultipleItemId,
-            relationHostViewId: model.id,
-          }));
-          await connection.insert(fixtureRelationHostViewAsyncMultipleItemTable).values(links);
-          await this.recordPivotLinks(
-            this.asyncMultipleItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
-          );
-        }
-
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.asyncMultipleItemId as string),
-          );
-          await connection
-            .delete(fixtureRelationHostViewAsyncMultipleItemTable)
-            .where(
-              and(
-                eq(fixtureRelationHostViewAsyncMultipleItemTable.relationHostViewId, model.id),
-                inArray(
-                  fixtureRelationHostViewAsyncMultipleItemTable.asyncMultipleItemId,
-                  idsToRemove,
-                ),
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.asyncMultipleItemId as string),
+        );
+        await connection
+          .delete(fixtureRelationHostViewAsyncMultipleItemTable)
+          .where(
+            and(
+              eq(fixtureRelationHostViewAsyncMultipleItemTable.relationHostViewId, model.id),
+              inArray(
+                fixtureRelationHostViewAsyncMultipleItemTable.asyncMultipleItemId,
+                idsToRemove,
               ),
-            );
-          await this.recordPivotLinks(
-            this.asyncMultipleItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
+            ),
           );
-        }
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.asyncMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
     if (Array.isArray(aggregate?.gridMultipleItemIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks =
-          await connection.query.fixtureRelationHostViewGridMultipleItem.findMany({
-            where: { relationHostViewId: { eq: model.id } },
-          });
-        const existingIds = existingLinks.map(
-          (link: LiteralObject) => link.gridMultipleItemId as string,
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.fixtureRelationHostViewGridMultipleItem.findMany(
+        {
+          where: { relationHostViewId: { eq: model.id } },
+        },
+      );
+      const existingIds = existingLinks.map(
+        (link: LiteralObject) => link.gridMultipleItemId as string,
+      );
+      const nextIds = aggregate.gridMultipleItemIds as string[];
+      const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
+      const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+
+      if (idsToAdd.length > 0) {
+        const links = idsToAdd.map((gridMultipleItemId: string) => ({
+          gridMultipleItemId,
+          relationHostViewId: model.id,
+        }));
+        await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
+        await this.recordPivotLinks(
+          this.gridMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_CREATED,
+          links,
+          updateByIdOptions,
         );
-        const nextIds = aggregate.gridMultipleItemIds as string[];
-        const idsToAdd = nextIds.filter((id) => !existingIds.includes(id));
-        const idsToRemove = existingIds.filter((id) => !nextIds.includes(id));
+      }
 
-        if (idsToAdd.length > 0) {
-          const links = idsToAdd.map((gridMultipleItemId: string) => ({
-            gridMultipleItemId,
-            relationHostViewId: model.id,
-          }));
-          await connection.insert(fixtureRelationHostViewGridMultipleItemTable).values(links);
-          await this.recordPivotLinks(
-            this.gridMultipleItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_CREATED,
-            links,
-            updateByIdOptions,
+      if (idsToRemove.length > 0) {
+        const linksToRemove = existingLinks.filter((link: LiteralObject) =>
+          idsToRemove.includes(link.gridMultipleItemId as string),
+        );
+        await connection
+          .delete(fixtureRelationHostViewGridMultipleItemTable)
+          .where(
+            and(
+              eq(fixtureRelationHostViewGridMultipleItemTable.relationHostViewId, model.id),
+              inArray(fixtureRelationHostViewGridMultipleItemTable.gridMultipleItemId, idsToRemove),
+            ),
           );
-        }
-
-        if (idsToRemove.length > 0) {
-          const linksToRemove = existingLinks.filter((link: LiteralObject) =>
-            idsToRemove.includes(link.gridMultipleItemId as string),
-          );
-          await connection
-            .delete(fixtureRelationHostViewGridMultipleItemTable)
-            .where(
-              and(
-                eq(fixtureRelationHostViewGridMultipleItemTable.relationHostViewId, model.id),
-                inArray(
-                  fixtureRelationHostViewGridMultipleItemTable.gridMultipleItemId,
-                  idsToRemove,
-                ),
-              ),
-            );
-          await this.recordPivotLinks(
-            this.gridMultipleItemIdsPivotAudit(),
-            AuditingSideEffectEvent.BULK_DELETED,
-            linksToRemove,
-            updateByIdOptions,
-          );
-        }
-      } catch (error) {
-        console.error('[Error] FixtureDrizzleRelationHostViewRepository:', error);
-        throw error;
+        await this.recordPivotLinks(
+          this.gridMultipleItemIdsPivotAudit(),
+          AuditingSideEffectEvent.BULK_DELETED,
+          linksToRemove,
+          updateByIdOptions,
+        );
       }
     }
   }

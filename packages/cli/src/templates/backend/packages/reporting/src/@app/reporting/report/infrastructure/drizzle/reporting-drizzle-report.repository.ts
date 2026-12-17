@@ -53,20 +53,16 @@ export class ReportingDrizzleReportRepository extends DrizzleCatalystRepository<
     createOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.favoriteIds) && aggregate.favoriteIds.length > 0) {
-      try {
-        const connection = this.getConnection(createOptions);
-        // favoriteIds carries IamAccount ids (the accounts that favorited this report) —
-        // the pivot's join column is `account_id`, not `favorite_id` (the relation's
-        // singular name does not name a column here). isFavorite uses the table's own
-        // DB default (true), matching Sequelize's $add behavior.
-        await connection
-          .insert(reportingReportFavoriteTable)
-          .values(
-            aggregate.favoriteIds.map((accountId: string) => ({ accountId, reportId: model.id })),
-          );
-      } catch (error) {
-        console.error('[Error] ReportingDrizzleReportRepository:', error);
-      }
+      const connection = this.getConnection(createOptions);
+      // favoriteIds carries IamAccount ids (the accounts that favorited this report) —
+      // the pivot's join column is `account_id`, not `favorite_id` (the relation's
+      // singular name does not name a column here). isFavorite uses the table's own
+      // DB default (true), matching Sequelize's $add behavior.
+      await connection
+        .insert(reportingReportFavoriteTable)
+        .values(
+          aggregate.favoriteIds.map((accountId: string) => ({ accountId, reportId: model.id })),
+        );
     }
   }
 
@@ -77,39 +73,33 @@ export class ReportingDrizzleReportRepository extends DrizzleCatalystRepository<
     updateByIdOptions?: LiteralObject,
   ): Promise<void> {
     if (Array.isArray(aggregate?.favoriteIds)) {
-      try {
-        const connection = this.getConnection(updateByIdOptions);
-        const existingLinks = await connection.query.reportingReportFavorite.findMany({
-          where: { reportId: { eq: model.id } },
-        });
-        // favoriteIds carries IamAccount ids — the pivot's join column is `account_id`.
-        const existingAccountIds = existingLinks.map(
-          (link: LiteralObject) => link.accountId as string,
-        );
-        const nextAccountIds = aggregate.favoriteIds as string[];
-        const accountIdsToAdd = nextAccountIds.filter((id) => !existingAccountIds.includes(id));
-        const accountIdsToRemove = existingAccountIds.filter((id) => !nextAccountIds.includes(id));
+      const connection = this.getConnection(updateByIdOptions);
+      const existingLinks = await connection.query.reportingReportFavorite.findMany({
+        where: { reportId: { eq: model.id } },
+      });
+      // favoriteIds carries IamAccount ids — the pivot's join column is `account_id`.
+      const existingAccountIds = existingLinks.map(
+        (link: LiteralObject) => link.accountId as string,
+      );
+      const nextAccountIds = aggregate.favoriteIds as string[];
+      const accountIdsToAdd = nextAccountIds.filter((id) => !existingAccountIds.includes(id));
+      const accountIdsToRemove = existingAccountIds.filter((id) => !nextAccountIds.includes(id));
 
-        if (accountIdsToAdd.length > 0) {
-          await connection
-            .insert(reportingReportFavoriteTable)
-            .values(
-              accountIdsToAdd.map((accountId: string) => ({ accountId, reportId: model.id })),
-            );
-        }
+      if (accountIdsToAdd.length > 0) {
+        await connection
+          .insert(reportingReportFavoriteTable)
+          .values(accountIdsToAdd.map((accountId: string) => ({ accountId, reportId: model.id })));
+      }
 
-        if (accountIdsToRemove.length > 0) {
-          await connection
-            .delete(reportingReportFavoriteTable)
-            .where(
-              and(
-                eq(reportingReportFavoriteTable.reportId, model.id),
-                inArray(reportingReportFavoriteTable.accountId, accountIdsToRemove),
-              ),
-            );
-        }
-      } catch (error) {
-        console.error('[Error] ReportingDrizzleReportRepository:', error);
+      if (accountIdsToRemove.length > 0) {
+        await connection
+          .delete(reportingReportFavoriteTable)
+          .where(
+            and(
+              eq(reportingReportFavoriteTable.reportId, model.id),
+              inArray(reportingReportFavoriteTable.accountId, accountIdsToRemove),
+            ),
+          );
       }
     }
   }
