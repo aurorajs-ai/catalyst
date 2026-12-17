@@ -351,7 +351,7 @@ describe('permission seeding follows the operations an action guards', () => {
   });
 
   it('does not seed get when every read is excluded', () => {
-    const excludedOperations = [...PERMISSION_OPERATIONS['get']];
+    const excludedOperations = [...PERMISSION_OPERATIONS.get];
     expect(isPermissionSeeded({ excludedOperations }, 'get')).to.equal(false);
   });
 
@@ -361,7 +361,7 @@ describe('permission seeding follows the operations an action guards', () => {
     expect(isPermissionSeeded(mutation as never, 'update')).to.equal(true);
     const hidden = { additionalApis: [{ excludedLayers: ['api'], resolverType: 'mutation' }], excludedOperations };
     expect(isPermissionSeeded(hidden as never, 'update')).to.equal(false);
-    const query = { additionalApis: [{ resolverType: 'query' }], excludedOperations: [...PERMISSION_OPERATIONS['get']] };
+    const query = { additionalApis: [{ resolverType: 'query' }], excludedOperations: [...PERMISSION_OPERATIONS.get] };
     expect(isPermissionSeeded(query as never, 'get')).to.equal(true);
   });
 });
