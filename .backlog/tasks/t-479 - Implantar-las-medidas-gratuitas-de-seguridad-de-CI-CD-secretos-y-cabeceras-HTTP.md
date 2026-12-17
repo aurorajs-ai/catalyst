@@ -3,9 +3,11 @@ id: T-479
 title: >-
   Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras
   HTTP
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-09T11:59:24Z'
+updated_date: '2026-12-17T18:53:12Z'
 labels:
   - tier:medium
   - lane:frontier
