@@ -4,7 +4,6 @@ moduleNames: dotted-targets
 aggregateName: IamDottedTarget
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: '{tenant.name} ({code})'
 # Relation path placeholder fixture (display-field-relation-paths): the label reads `tenant.name`

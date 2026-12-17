@@ -38,12 +38,11 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
 
   const handlerMeta = (permissions: string[] = grantedBoth) => ({
     timezone: 'UTC',
-    repositoryOptions: { auditing: null },
     currentAccount: { dPermissions: { all: permissions } } as never,
   });
   const txMeta = (meta: ReturnType<typeof handlerMeta>) => ({
     ...meta,
-    repositoryOptions: { ...meta.repositoryOptions, transaction: tx },
+    repositoryOptions: { transaction: tx },
   });
 
   const db = {
@@ -264,7 +263,7 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
         where: { id: { eq: 'def-1' } },
         relations: { columns: true, rows: { relations: { cells: true } } },
       });
-      expect(finalRead[2].repositoryOptions.transaction).toBeUndefined();
+      expect(finalRead[2].repositoryOptions?.transaction).toBeUndefined();
     });
   });
 
@@ -418,9 +417,9 @@ describe('AutomationSaveRulesEngineDefinitionHandler', () => {
       const desired = payload();
       desired.name = 'Routing v2';
 
-      await expect(
-        handler.main(desired, { timezone: 'UTC', repositoryOptions: { auditing: null } }),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(handler.main(desired, { timezone: 'UTC' })).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
       expectNoWrite();
     });
   });

@@ -45,7 +45,7 @@
       "path": "backend/src/@app/o-auth/session/index.ts"
     },
     {
-      "integrity": "sha1:98b99caf5538f9364232ac6646d379cf1c59d00c",
+      "integrity": "sha1:54f0352377970053c4255fc0619e1230a00a7e7d",
       "path": "backend/src/@app/o-auth/session/infrastructure/drizzle/o-auth-drizzle-session.repository.ts"
     },
     {

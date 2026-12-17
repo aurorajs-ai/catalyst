@@ -55,7 +55,7 @@ import {
 } from '@app/iam/shared/index.js';
 import { IamCreateUserHandler } from '@app/iam/user/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
-import { QueryStatement } from '@aurorajs.dev/core-back';
+import { QueryStatement, WithSystemContext } from '@aurorajs.dev/core-back';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 // ---------------------------------------------------------------------------
@@ -104,6 +104,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
     private readonly getRolesService: IamGetRolesService,
   ) {}
 
+  @WithSystemContext('iam.bootstrap-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {
       this.logger.log(
@@ -179,7 +180,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         permissionIds: [],
         accountIds: [],
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -232,7 +233,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         roleIds: [],
         tenantIds: [],
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
 
     this.logger.log(
@@ -251,7 +252,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         rememberToken: null,
         meta: null,
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -335,7 +336,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         roleId: BOOTSTRAP_ADMIN_ROLE_ID,
         accountId: BOOTSTRAP_ADMIN_ACCOUNT_ID,
       },
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 
@@ -391,7 +392,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         dPermissions,
       },
       undefined,
-      { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
+      { timezone: process.env.TZ },
     );
   }
 }

@@ -52,6 +52,11 @@ inconsistency and leave the decision to the developer.
 semantics, filtering, frontend wiring) — see `backend/.claude/skills/catalyst-tools/SKILL.md` for
 the full contract before setting it.
 
+`auditing: { isActive: true, excludedFields, maskedFields }` (module and pivot level) opts an entity
+into transactional data auditing; it replaces the legacy `hasAuditing` boolean, which the loader
+rejects. It applies to the entity that declares it and nothing else — see "Module and pivot flag:
+`auditing`" in [`types-reference.md`](types-reference.md).
+
 `hasAssistant: true` (module level) opts a module in to the assistant filling its creation form: the
 manual compile lists the module's `enum` and `boolean` properties as the `prefill` of its `create`
 guided action (`blueprint/<bc>/actions.yaml`, see `catalyst-user-manual`). Both flags must be literal

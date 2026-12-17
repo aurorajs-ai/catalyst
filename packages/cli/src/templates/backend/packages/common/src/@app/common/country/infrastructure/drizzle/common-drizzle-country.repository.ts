@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { commonCountryTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -44,11 +44,16 @@ export class CommonDrizzleCountryRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = commonCountryTable;
     this.queryKey = 'commonCountry';
     this.aggregateName = 'CommonCountry';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

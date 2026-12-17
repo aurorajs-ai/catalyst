@@ -5,7 +5,8 @@ moduleNames: inbox-settings
 aggregateName: MessageInboxSetting
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: mat_solid:language
   outlineIcon: mat_outline:language

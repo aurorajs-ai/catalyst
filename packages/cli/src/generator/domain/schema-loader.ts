@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from './model.js';
 
 import {
   BLUEPRINT_FOLDER,
@@ -150,6 +150,110 @@ export function isModuleMcpExposed(
   return parsed.hasMcp === true;
 }
 
+const AUDITING_LIST_KEYS = ['excludedFields', 'maskedFields'] as const;
+
+/**
+ * Validates the `auditing` block of a module and, recursively, of every many-to-many pivot it
+ * declares. `hasAuditing` is rejected, not translated: the YAML declares, the loader never infers.
+ * Every failure names the file, the module (or pivot) and the fix.
+ */
+function validateAuditingBlock(
+  definition: Record<string, unknown>,
+  label: string,
+  yamlPath: string,
+): void {
+  const where = `YAML schema error in "${yamlPath}": module "${label}"`;
+
+  if ('hasAuditing' in definition) {
+    throw new TypeError(
+      `${where} declares the legacy "hasAuditing" key. Remedy: replace it with ` +
+        `auditing: { isActive: ${definition.hasAuditing === true} }` +
+        (definition.hasAuditing === true ? '' : ' (or remove the key: an absent block means not audited)') +
+        '.',
+    );
+  }
+
+  const properties = Array.isArray(definition.aggregateProperties)
+    ? (definition.aggregateProperties as Record<string, unknown>[])
+    : [];
+  const block = definition.auditing;
+
+  if (block !== undefined) {
+    if (block === null || typeof block !== 'object' || Array.isArray(block)) {
+      throw new TypeError(`${where} declares "auditing" that is not a map. Remedy: use auditing: { isActive: <boolean> }.`);
+    }
+
+    const entries = block as Record<string, unknown>;
+
+    for (const key of Object.keys(entries)) {
+      if (key !== 'isActive' && !AUDITING_LIST_KEYS.includes(key as (typeof AUDITING_LIST_KEYS)[number])) {
+        throw new TypeError(
+          `${where} declares unknown key "auditing.${key}". Allowed keys: isActive, excludedFields, maskedFields.`,
+        );
+      }
+    }
+
+    if (typeof entries.isActive !== 'boolean') {
+      throw new TypeError(
+        `${where} declares "auditing.isActive" as ${JSON.stringify(entries.isActive)}; it is required and must be a boolean.`,
+      );
+    }
+
+    const columns = new Set(
+      properties.filter((p) => p.type !== 'relationship').map((p) => String(p.name)),
+    );
+    const navigations = new Set(
+      properties.filter((p) => p.type === 'relationship').map((p) => String(p.name)),
+    );
+
+    for (const key of AUDITING_LIST_KEYS) {
+      const list = entries[key];
+      if (list === undefined) continue;
+
+      if (!Array.isArray(list) || list.some((entry) => typeof entry !== 'string')) {
+        throw new TypeError(`${where} declares "auditing.${key}" that is not a list of property names.`);
+      }
+
+      for (const entry of list as string[]) {
+        if (navigations.has(entry)) {
+          throw new TypeError(
+            `${where} lists "${entry}" in "auditing.${key}", but "${entry}" is a relationship and has no column. ` +
+              `Remedy: list a property that maps to a column.`,
+          );
+        }
+
+        if (!columns.has(entry)) {
+          throw new TypeError(
+            `${where} lists "${entry}" in "auditing.${key}", which is not a property of the module. ` +
+              `Remedy: use the name of an aggregateProperties entry.`,
+          );
+        }
+      }
+    }
+
+    const excluded = (entries.excludedFields as string[] | undefined) ?? [];
+    const both = ((entries.maskedFields as string[] | undefined) ?? []).find((entry) => excluded.includes(entry));
+    if (both !== undefined) {
+      throw new TypeError(
+        `${where} lists "${both}" in both "auditing.excludedFields" and "auditing.maskedFields". ` +
+          `Remedy: keep it in one list.`,
+      );
+    }
+  }
+
+  for (const property of properties) {
+    const relationship = property.relationship as Record<string, unknown> | undefined;
+    const pivot = relationship?.pivot as Record<string, unknown> | undefined;
+    if (pivot) {
+      validateAuditingBlock(
+        pivot,
+        `${String(pivot.boundedContextName ?? definition.boundedContextName)}/${String(pivot.moduleName ?? definition.moduleName)}`,
+        yamlPath,
+      );
+    }
+  }
+}
+
 function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
   const required: Array<[string, string]> = [
     ['boundedContextName', 'string'],
@@ -158,7 +262,6 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     ['aggregateName', 'string'],
     ['hasOAuth', 'boolean'],
     ['hasTenant', 'boolean'],
-    ['hasAuditing', 'boolean'],
   ];
 
   for (const [field, expectedType] of required) {
@@ -178,6 +281,12 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
   }
 
   validateHasMcp(obj, yamlPath);
+
+  validateAuditingBlock(
+    obj,
+    `${String(obj.boundedContextName)}/${String(obj.moduleName)}`,
+    yamlPath,
+  );
 
   validateFrontBlock(obj);
   validatePropertyTypes(
@@ -799,6 +908,13 @@ function validateDisplayFieldRelationPaths(
   }
 }
 
+function applyAuditingDefaults(definition: { auditing?: AuditingDeclaration }): void {
+  if (definition.auditing) {
+    definition.auditing.excludedFields ??= [];
+    definition.auditing.maskedFields ??= [];
+  }
+}
+
 function applyPropertyDefaults(properties: Property[]): void {
   for (const property of properties) {
     // UUID id properties default to length 36
@@ -811,12 +927,15 @@ function applyPropertyDefaults(properties: Property[]): void {
       property.relationship?.type === 'many-to-many' &&
       Array.isArray(property.relationship.pivot?.aggregateProperties)
     ) {
+      applyAuditingDefaults(property.relationship.pivot);
       applyPropertyDefaults(property.relationship.pivot.aggregateProperties);
     }
   }
 }
 
 function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
+  applyAuditingDefaults(schema);
+
   if (Array.isArray(schema.aggregateProperties)) {
     applyPropertyDefaults(schema.aggregateProperties);
   }
@@ -854,6 +973,14 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
   return withDefaults;
 }
 
+function stripAuditingDefaults(definition: { auditing?: AuditingDeclaration }): void {
+  const block = definition.auditing as Partial<AuditingDeclaration> | undefined;
+  if (!block) return;
+
+  if (block.excludedFields?.length === 0) delete block.excludedFields;
+  if (block.maskedFields?.length === 0) delete block.maskedFields;
+}
+
 function stripPropertyDefaults(properties: Property[]): void {
   for (const property of properties) {
     // Length 36 on `id` is implied — strip before persisting
@@ -866,6 +993,7 @@ function stripPropertyDefaults(properties: Property[]): void {
       property.relationship?.type === 'many-to-many' &&
       Array.isArray(property.relationship.pivot?.aggregateProperties)
     ) {
+      stripAuditingDefaults(property.relationship.pivot);
       stripPropertyDefaults(property.relationship.pivot.aggregateProperties);
     }
   }
@@ -875,6 +1003,8 @@ function stripDefaults(
   schema: ModuleDefinitionSchema,
 ): Record<string, unknown> {
   const { ...rest } = schema;
+
+  stripAuditingDefaults(rest);
 
   if (Array.isArray(rest.aggregateProperties)) {
     stripPropertyDefaults(rest.aggregateProperties);

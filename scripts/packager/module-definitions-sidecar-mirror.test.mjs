@@ -20,6 +20,7 @@ import { publishSolutionTree } from './lib/publish-solution-tree.mjs';
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'module-definitions');
 const PACKAGED_BOUNDED_CONTEXTS = [
+  'auditing',
   'authorization-code',
   'automation',
   'common',

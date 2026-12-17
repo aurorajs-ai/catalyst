@@ -499,14 +499,17 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
 
     try {
-      if (!(await this.isWaitingForStepTwo(invoiceId))) {
-        this.logger.log(
-          `Purchase invoice ${invoiceId} is no longer waiting for step 2 — not recording the failure.`,
-        );
-        return;
-      }
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        if (!(await this.isWaitingForStepTwo(invoiceId))) {
+          this.logger.log(
+            `Purchase invoice ${invoiceId} is no longer waiting for step 2 — not recording the failure.`,
+          );
+          return;
+        }
 
-      await this.sendToReview(invoiceId, BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP, error);
+        await this.sendToReview(invoiceId, BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP, error);
+      });
     } catch (writeError) {
       this.logger.error(
         `Could not record the step 2 failure of purchase invoice ${invoiceId}: ${errorOf(writeError).message}`,

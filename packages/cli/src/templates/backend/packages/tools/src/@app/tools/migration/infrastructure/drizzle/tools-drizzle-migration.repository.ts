@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { toolsMigrationTable } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class ToolsDrizzleMigrationRepository extends DrizzleCatalystRepository<
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = toolsMigrationTable;

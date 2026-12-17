@@ -12,7 +12,7 @@ describe('ToolsDownScriptMigrationHandler', () => {
   const findMigrationByIdService = { main: vi.fn() };
   const executeMigrationService = { executeDdl: vi.fn() };
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

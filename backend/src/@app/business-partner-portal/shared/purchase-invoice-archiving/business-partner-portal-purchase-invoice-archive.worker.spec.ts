@@ -348,6 +348,27 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   describe('onWorkerFailed', () => {
     const lastAttempt = () => ({ ...job(), attemptsMade: 5 }) as never;
 
+    it('records the failure inside the context of the job envelope', async () => {
+      const contexts: unknown[] = [];
+      createTraceService.main.mockImplementation(async () => {
+        contexts.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
+      });
+
+      await worker.onWorkerFailed(lastAttempt(), archiveError(CODE.UPLOAD_FAILED));
+
+      expect(contexts).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
+      ]);
+    });
+
     it('does nothing while attempts remain for a retryable failure', async () => {
       await worker.onWorkerFailed(
         job({ invoiceId: 'inv-1' }, { attempts: 5 }) as never,

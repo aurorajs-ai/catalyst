@@ -28,7 +28,6 @@ function makeSchema(overrides: Partial<ModuleDefinitionSchema> = {}): ModuleDefi
     boundedContextName: 'fixture',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasMcp: true,
     hasOAuth: false,
     hasTenant: false,

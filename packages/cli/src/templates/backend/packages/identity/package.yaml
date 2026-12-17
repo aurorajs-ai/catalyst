@@ -79,6 +79,7 @@ backend:
     - src/@bridges/providers/o-auth-second-factor.bridge.ts
     - test/acceptance/o-auth
     - test/acceptance/authentication/authentication-access-token.fixture.ts
+    - test/acceptance/request-context/system-context.fixture.ts
 frontend:
   routes: [iam, o-auth]
   navigation: { navMain: [iam, o-auth] }

@@ -57,7 +57,6 @@ const TABBED_EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   ],
   boundedContextName: 'iam',
   front: {},
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'label',

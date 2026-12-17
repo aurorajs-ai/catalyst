@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { toolsAssistantUsageTable } from '@app/tools/assistant-usage/infrastructure/drizzle/tools-drizzle-assistant-usage.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -32,7 +31,6 @@ export class ToolsDrizzleAssistantUsageRepository extends DrizzleCatalystReposit
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = toolsAssistantUsageTable;

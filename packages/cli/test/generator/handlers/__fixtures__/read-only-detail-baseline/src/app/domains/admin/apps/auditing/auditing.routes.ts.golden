@@ -1,0 +1,15 @@
+import type { Routes } from '@angular/router';
+import { changeLogListResolver, changeLogDetailResolver } from './change-log/data-access';
+
+export const auditingRoutes: Routes = [
+  {
+    path: 'change-log',
+    loadComponent: () => import('./change-log/features/change-log-list.component'),
+    resolve: { pagination: changeLogListResolver },
+  },
+  {
+    path: 'change-log/:id',
+    loadComponent: () => import('./change-log/features/change-log-detail.component'),
+    resolve: { item: changeLogDetailResolver },
+  }
+];

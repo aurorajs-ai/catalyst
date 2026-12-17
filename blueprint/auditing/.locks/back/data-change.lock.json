@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:f09b681e58f040fd6be0991f2e5d3f6dea9e98ac",
+      "path": "backend/src/@app/auditing/auditing.seed.ts"
+    },
+    {
+      "integrity": "sha1:bee54ab449a014b1bc6cbae93b4bc8412a41047f",
+      "path": "backend/src/@app/auditing/data-change/application/count/auditing-count-data-change.handler.ts"
+    },
+    {
+      "integrity": "sha1:4dfb832073aa366c1796c408adcfeff31874cab1",
+      "path": "backend/src/@app/auditing/data-change/application/count/auditing-count-data-change.service.ts"
+    },
+    {
+      "integrity": "sha1:f89b05b2b269747a60e184aeef8f98526e52444d",
+      "path": "backend/src/@app/auditing/data-change/application/find/auditing-find-data-change-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:e9022e051091fff5ee5b136d91176cc3669943b0",
+      "path": "backend/src/@app/auditing/data-change/application/find/auditing-find-data-change-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2404da014b0b2da034c000db068b79cfaa6a6fc5",
+      "path": "backend/src/@app/auditing/data-change/application/find/auditing-find-data-change.handler.ts"
+    },
+    {
+      "integrity": "sha1:f87262991647a53be353b827c40f3aa2d250df95",
+      "path": "backend/src/@app/auditing/data-change/application/find/auditing-find-data-change.service.ts"
+    },
+    {
+      "integrity": "sha1:8ea527a368f95847fd6ff4aabef2891d19ba4ad9",
+      "path": "backend/src/@app/auditing/data-change/application/get/auditing-get-data-changes.handler.ts"
+    },
+    {
+      "integrity": "sha1:ab412a0677520a6ea1125326716e0f9d122b9504",
+      "path": "backend/src/@app/auditing/data-change/application/get/auditing-get-data-changes.service.ts"
+    },
+    {
+      "integrity": "sha1:5d4f241f16e421608f407cca3bceefc6b88817ca",
+      "path": "backend/src/@app/auditing/data-change/application/paginate/auditing-paginate-data-changes.handler.ts"
+    },
+    {
+      "integrity": "sha1:412ba87f5453968eca33047ab53390de3df8526a",
+      "path": "backend/src/@app/auditing/data-change/application/paginate/auditing-paginate-data-changes.service.ts"
+    },
+    {
+      "integrity": "sha1:5926dcaafccb4c3afa11718d2f4f782eb2949dd9",
+      "path": "backend/src/@app/auditing/data-change/domain/auditing-data-change.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:fae57584c87ba5b4c1b14471362e0cb8004cf738",
+      "path": "backend/src/@app/auditing/data-change/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:aac0dd2a220d444022d30c1264a8f05ee503cc4b",
+      "path": "backend/src/@app/auditing/data-change/index.ts"
+    },
+    {
+      "integrity": "sha1:9fc1dd4cf46199f111e7153eecd7ec75a0b0b700",
+      "path": "backend/src/@app/auditing/data-change/infrastructure/drizzle/auditing-drizzle-data-change.repository.ts"
+    },
+    {
+      "integrity": "sha1:276178a89c1a114d8c2867f336157b6f5854e340",
+      "path": "backend/src/@app/auditing/data-change/infrastructure/drizzle/auditing-drizzle-data-change.schema.ts"
+    },
+    {
+      "integrity": "sha1:070ee7e53e6b89edba93338189d29e960cf1b993",
+      "path": "backend/src/@app/auditing/index.ts"
+    },
+    {
+      "integrity": "sha1:1750e6e5706e27eccec786fd68c80bf0f19a2602",
+      "path": "backend/src/@api/auditing/auditing.module.ts"
+    },
+    {
+      "integrity": "sha1:24699db55ab7e064a8b37ef1a2e826f01ef9a638",
+      "path": "backend/src/@api/auditing/data-change/controllers/auditing-count-data-change.controller.ts"
+    },
+    {
+      "integrity": "sha1:ffa1555351f4b06d4d2a978007b2b5fbad2b2179",
+      "path": "backend/src/@api/auditing/data-change/controllers/auditing-find-data-change-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8fd430ca09bdd92444e357c1d4312cd88e7e99ad",
+      "path": "backend/src/@api/auditing/data-change/controllers/auditing-find-data-change.controller.ts"
+    },
+    {
+      "integrity": "sha1:3c822cb6d7eecb65b1bf1fefc93611db7bb617c3",
+      "path": "backend/src/@api/auditing/data-change/controllers/auditing-get-data-changes.controller.ts"
+    },
+    {
+      "integrity": "sha1:0c37157d719c530c0a538d1beb95452e0084a9a5",
+      "path": "backend/src/@api/auditing/data-change/controllers/auditing-paginate-data-changes.controller.ts"
+    },
+    {
+      "integrity": "sha1:875dbdc1b22e35b64ac67f3f5b162e517b7df5c5",
+      "path": "backend/src/@api/auditing/data-change/dto/auditing-data-change.dto.ts"
+    },
+    {
+      "integrity": "sha1:6e95294f00eabd02061b6a6c96efb7dd0f49470c",
+      "path": "backend/src/@api/auditing/data-change/dto/auditing-update-data-change-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:c2fcc65c1595e50ae8f8d845f55d11ad4f6fe4e3",
+      "path": "backend/src/@api/auditing/data-change/dto/auditing-update-data-changes.dto.ts"
+    },
+    {
+      "integrity": "sha1:b5530bbb771d6e0c831cf4cfe7139f91c0bad046",
+      "path": "backend/src/@api/auditing/data-change/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:412e344259bc78824662a482952d8f12252bbba4",
+      "path": "backend/src/@api/auditing/data-change/graphql/auditing-data-change.graphql"
+    },
+    {
+      "integrity": "sha1:3a913c5998c9ec7af6e75c3ad419d0e88a2eecb9",
+      "path": "backend/src/@api/auditing/data-change/index.ts"
+    },
+    {
+      "integrity": "sha1:805d8f8823c19789ae907d5d259ebe76b80b820a",
+      "path": "backend/src/@api/auditing/data-change/resolvers/auditing-count-data-change.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8674cf0afee8510d749e13a0f668c64da1e670af",
+      "path": "backend/src/@api/auditing/data-change/resolvers/auditing-find-data-change-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e43c88a90718c3c22e5e16450741dca1fd2f3c7b",
+      "path": "backend/src/@api/auditing/data-change/resolvers/auditing-find-data-change.resolver.ts"
+    },
+    {
+      "integrity": "sha1:fba4d6c49c18fe8ea48ed584c77ba1443f34885b",
+      "path": "backend/src/@api/auditing/data-change/resolvers/auditing-get-data-changes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7edabf768f19c40f75ba6b792619c19a0dc57a50",
+      "path": "backend/src/@api/auditing/data-change/resolvers/auditing-paginate-data-changes.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

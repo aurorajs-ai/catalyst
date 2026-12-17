@@ -83,7 +83,7 @@ const TARGET_PARTNER_ID = 'partner-uuid-target-7777';
 const TARGET_PARTNER_TENANT_ID = 'tenant-uuid-target-6666';
 
 const FAKE_TX = Symbol('tx') as any;
-const txOptions = { transaction: FAKE_TX, auditing: null };
+const txOptions = { transaction: FAKE_TX };
 // T-201 design D6 — the literal the service is expected to declare on every port call.
 const BPP_MANAGED_BY = 'business-partner-portal';
 

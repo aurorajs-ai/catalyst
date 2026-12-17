@@ -18,9 +18,6 @@ _%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' }); _%>
 <% } -%>
-<% if (it.schema.hasAuditing) { -%>
-<%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
-<% } -%>
 <%_
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
   const allowedRelationsLiteral = it.filters.getTraversableInTenantScopeRelations(it.schema.aggregateProperties ?? []).map((name) => `'${name}'`).join(', ');
@@ -60,9 +57,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    <% if (it.schema.hasAuditing) { -%>
-    @Auditing() auditing?: AuditingMeta,
-    <% } -%>
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
     return await this.handler.main(
@@ -73,9 +67,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
       constraint,
       {
         timezone,
-        <% if (it.schema.hasAuditing) { -%>
-        repositoryOptions: { auditing },
-        <% } -%>
       },
     );
   }

@@ -5,7 +5,6 @@ moduleNames: snake-case-samples
 aggregateName: IamSnakeCaseSample
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id
@@ -56,7 +55,6 @@ aggregateProperties:
         moduleNames: roles-snake-case-samples
         aggregateName: IamRoleSnakeCaseSample
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: roleId
             type: id

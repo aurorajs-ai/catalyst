@@ -11,8 +11,6 @@ import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-pa
 import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {
-  Auditing,
-  AuditingMeta,
   CurrentAccount,
   QueryStatement,
   TenantConstraint,
@@ -49,11 +47,9 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdResolver {
     @CurrentAccount() account: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     return await this.handler.main(payload, account, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

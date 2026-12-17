@@ -32,7 +32,6 @@ function buildCountrySchema(overrides: Partial<ModuleDefinitionSchema> = {}): Mo
       { maxLength: 2, name: 'iso2', nullable: false, type: 'char' },
     ],
     boundedContextName: 'common',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'table',

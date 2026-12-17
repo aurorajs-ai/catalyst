@@ -5,7 +5,7 @@
 import { BusinessPartnerPortalPartnerExtractionField } from '@api/graphql.js';
 import { BusinessPartnerPortalDeletePartnerExtractionFieldByIdHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -20,11 +20,9 @@ export class BusinessPartnerPortalDeletePartnerExtractionFieldByIdResolver {
     @Args('id') id: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPartnerExtractionField> {
     return await this.handler.main(id, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

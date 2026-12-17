@@ -93,7 +93,6 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
   const account = { id: 'account-1', roles: [] } as never as AuthenticatedAccount;
   const handlerMeta = {
     timezone: 'UTC',
-    repositoryOptions: { auditing: null },
     currentAccount: account,
   };
 

@@ -13,7 +13,7 @@ import { ReportingUpdateReportByIdService } from '@app/reporting/report/applicat
 import { ReportingUpdateReportByIdHandler } from './reporting-update-report-by-id.handler.js';
 
 const REPORT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 
 describe('ReportingUpdateReportByIdHandler — write contract', () => {
   let handler: ReportingUpdateReportByIdHandler;

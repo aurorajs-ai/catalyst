@@ -68,7 +68,7 @@ catálogo de dos maneras:
 ### Security
 
 - OAuth habilitado en todos los módulos (`hasOAuth: true`)
-- Auditing habilitado (`hasAuditing: true`)
+- Auditing habilitado (`auditing.isActive: true`)
 - Sin multi-tenancy (`hasTenant: false`): el catálogo fiscal es global a la instalación, no por tenant
 
 ### Excluded Operations

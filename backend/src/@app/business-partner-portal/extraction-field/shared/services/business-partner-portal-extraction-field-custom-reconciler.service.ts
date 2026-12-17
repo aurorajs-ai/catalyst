@@ -14,7 +14,12 @@ import { BusinessPartnerPortalDeleteExtractionTemplateFieldsHandler } from '@app
 import { BusinessPartnerPortalDeleteLegalEntityExtractionFieldsHandler } from '@app/business-partner-portal/legal-entity-extraction-field/index.js';
 import { BusinessPartnerPortalDeletePartnerExtractionFieldsHandler } from '@app/business-partner-portal/partner-extraction-field/index.js';
 import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  WithSystemContext,
+  type HandlerMeta,
+  type QueryStatement,
+} from '@aurorajs.dev/core-back';
 import {
   IToolsCustomFieldDefinitionReader,
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
@@ -69,6 +74,7 @@ export class BusinessPartnerPortalExtractionFieldCustomReconcilerService impleme
     private readonly deletePartnerExtractionFieldsHandler: BusinessPartnerPortalDeletePartnerExtractionFieldsHandler,
   ) {}
 
+  @WithSystemContext('business-partner-portal.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.main();
   }

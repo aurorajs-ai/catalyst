@@ -29,15 +29,14 @@ describe('purchase invoice review controllers', () => {
     expect(result).toBe('PREVIEW');
   });
 
-  it('the save endpoint requires the update permission and forwards the account, timezone and auditing', async () => {
+  it('the save endpoint requires the update permission and forwards the account, and timezone', async () => {
     const handler = { main: vi.fn().mockResolvedValue('SAVED') };
     const controller = new BusinessPartnerPortalSavePurchaseInvoiceHeaderController(
       handler as never,
     );
     const currentAccount = { id: 'account-1' } as never;
-    const auditing = { id: 'audit' } as never;
 
-    const result = await controller.main(payload, currentAccount, 'Europe/Madrid', auditing);
+    const result = await controller.main(payload, currentAccount, 'Europe/Madrid');
 
     expect(
       Reflect.getMetadata('permissions', BusinessPartnerPortalSavePurchaseInvoiceHeaderController),
@@ -45,7 +44,6 @@ describe('purchase invoice review controllers', () => {
     expect(handler.main).toHaveBeenCalledWith(payload, {
       currentAccount,
       timezone: 'Europe/Madrid',
-      repositoryOptions: { auditing },
     });
     expect(result).toBe('SAVED');
   });

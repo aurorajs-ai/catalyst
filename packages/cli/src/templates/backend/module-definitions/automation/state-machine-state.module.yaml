@@ -5,7 +5,8 @@ moduleNames: state-machine-states
 aggregateName: AutomationStateMachineState
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 i18nStrategy: embedded
 front:
   outlineIcon: lucideCircleDot

@@ -5,6 +5,7 @@
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.
  */
+import { AuditingModule } from '@api/auditing/auditing.module.js';
 import { AutomationModule } from '@api/automation/automation.module.js';
 import { CommonModule } from '@api/common/common.module.js';
 import { FiscalModule } from '@api/fiscal/fiscal.module.js';
@@ -20,6 +21,7 @@ import {
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules/index.js';
+import { AuditingWriter } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_EVALUATOR,
   AUTOMATION_RULES_ENGINE_REGISTRAR,
@@ -49,6 +51,7 @@ import {
   accessTokenStateReaderBridge,
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
+  auditingDataChangeWriterBridge,
   automationRulesEngineEvaluatorBridge,
   automationRulesEngineRegistrarBridge,
   automationStateMachineReaderBridge,
@@ -113,6 +116,7 @@ import { projectBridges } from '../project.composition.js';
   imports: [
     AuthenticationModule,
     ToolsModule,
+    AuditingModule,
     IamModule,
     OAuthModule,
     AutomationModule,
@@ -132,6 +136,7 @@ import { projectBridges } from '../project.composition.js';
     toolsMailboxInboundBridge,
     toolsMailboxSenderBridge,
     toolsFileStorageWriterBridge,
+    auditingDataChangeWriterBridge,
     accountLoaderBridge,
     credentialVerifierBridge,
     iamClientReaderBridge,
@@ -171,6 +176,7 @@ import { projectBridges } from '../project.composition.js';
     TOOLS_MAILBOX_INBOUND,
     TOOLS_MAILBOX_SENDER,
     TOOLS_FILE_STORAGE_WRITER,
+    AuditingWriter,
     ACCOUNT_LOADER,
     CREDENTIAL_VERIFIER,
     IAM_CLIENT_READER,

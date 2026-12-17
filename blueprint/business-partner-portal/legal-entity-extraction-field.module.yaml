@@ -5,7 +5,8 @@ moduleNames: legal-entity-extraction-fields
 aggregateName: BusinessPartnerPortalLegalEntityExtractionField
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideListChecks
   solidIcon: lucideListChecks

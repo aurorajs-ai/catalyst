@@ -5,7 +5,7 @@
 import { ToolsCreateKeyValueDto, ToolsKeyValueDto } from '@api/tools/key-value/index.js';
 import { ToolsCreateKeyValueHandler } from '@app/tools/key-value/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -21,14 +21,9 @@ export class ToolsCreateKeyValueController {
     description: 'The record has been successfully created.',
     type: ToolsKeyValueDto,
   })
-  async main(
-    @Body() payload: ToolsCreateKeyValueDto,
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: ToolsCreateKeyValueDto, @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

@@ -5,7 +5,8 @@ moduleNames: relation-host-dialogs
 aggregateName: FixtureRelationHostDialog
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideLink
   solidIcon: lucideLink
@@ -115,7 +116,8 @@ aggregateProperties:
         moduleNames: relation-host-dialog-multiple-select-items
         aggregateName: FixtureRelationHostDialogMultipleSelectItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostDialogId
             type: id
@@ -175,7 +177,8 @@ aggregateProperties:
         moduleNames: relation-host-dialog-multiple-search-items
         aggregateName: FixtureRelationHostDialogMultipleSearchItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostDialogId
             type: id
@@ -235,7 +238,8 @@ aggregateProperties:
         moduleNames: relation-host-dialog-async-multiple-items
         aggregateName: FixtureRelationHostDialogAsyncMultipleItem
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: relationHostDialogId
             type: id

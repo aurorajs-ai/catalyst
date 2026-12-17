@@ -81,7 +81,6 @@ function createRepo({ row = null as unknown, builderResult = [] as unknown } = {
     queryKey: 'secrets',
     criteria: new DrizzleCriteria(),
     aggregateName: 'Secret',
-    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builderCalls };
 }

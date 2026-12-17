@@ -48,6 +48,11 @@ async process(job: Job<MyJobData>): Promise<void> {
 }
 ```
 
+An `@OnWorkerEvent('failed')` hook runs outside `process()`, so it opens no context of its own. When
+it writes (marks the job dead-lettered, records the failure), wrap those writes in
+`RequestContext.runFromJob(job.data, fn)` as well: the failure record keeps the actor, tenants and
+correlation id of the job. Log-only guards stay outside the wrapper.
+
 ### Producer (`queue.add`)
 
 Wrap the job data in `RequestContext.toJobData(data)`. It snapshots the open context under
@@ -99,6 +104,6 @@ per turn. A message that writes nothing needs no context.
 
 ## Not covered
 
-Seeders, the REPL, `onApplicationBootstrap` hooks and `@OnWorkerEvent('failed')` hooks run without a
-context. Nothing reads it yet, so nothing throws; a consumer that reads the context from any of them
-must open one there first.
+Seeders, the REPL and `onApplicationBootstrap` hooks run without a context. An audited write reads the context (actor, tenants, correlation id of its audit record) and
+throws `RequestContextNotOpenError` outside one, so a boot-time writer of an audited entity must open
+a system context first with `RequestContext.run` and a declared system actor.

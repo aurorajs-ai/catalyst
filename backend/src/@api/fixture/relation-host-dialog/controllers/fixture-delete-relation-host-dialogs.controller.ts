@@ -5,7 +5,7 @@
 import { FixtureRelationHostDialogDto } from '@api/fixture/relation-host-dialog/index.js';
 import { FixtureDeleteRelationHostDialogsHandler } from '@app/fixture/relation-host-dialog/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -27,11 +27,9 @@ export class FixtureDeleteRelationHostDialogsController {
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

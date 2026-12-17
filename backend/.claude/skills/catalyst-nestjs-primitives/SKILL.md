@@ -5,7 +5,7 @@ description: >
   interceptors, pipes, filters. Documents the seven catalyst-authored primitives (`@Auth` composite
   decorator, `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`, `@TenantConstraint`,
   `@TenantPolicy`, the request-context middleware, `@WithSystemContext`), references upstream primitives from `@aurorajs.dev/core-back` (`@Timezone`,
-  `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `Permissions`), the dual REST/GraphQL
+  `@CurrentAccount`, `@ContentLanguage`, `Permissions`), the dual REST/GraphQL
   context pattern via `Api.getRequestFromExecutionContext()`, and the `dPermissions.all` convention
   on IamAccount. Trigger: writing or reasoning about a guard, interceptor, pipe, filter, or custom
   decorator; protecting an endpoint with auth and permission checks; composing a custom composite
@@ -34,7 +34,7 @@ Route every primitive task through one of these four branches.
 Need a NestJS primitive?
   │
   ├── Does `@aurorajs.dev/core-back` already export it?   ───→ REUSE IT
-  │   (@Timezone, @Auditing, @CurrentAccount, @ContentLanguage — genuinely
+  │   (@Timezone, @CurrentAccount, @ContentLanguage — genuinely
   │    upstream; @TenantConstraint, @TenantPolicy also resolve from this
   │    specifier but are catalyst-authored, see the tables below — the
   │    specifier is not proof of origin)
@@ -104,7 +104,6 @@ never at an upstream release note.
 | Primitive               | Purpose (one line)                                                                                                                                                                   | Source                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
 | `@Timezone()`           | Param decorator — extracts timezone from the request headers / context.                                                                                                              | `@aurorajs.dev/core-back` (`decorators`) |
-| `@Auditing()`           | Param decorator — extracts auditing metadata (user id, timestamp, correlation id).                                                                                                   | `@aurorajs.dev/core-back` (`decorators`) |
 | `@CurrentAccount()`     | Param decorator — extracts the authenticated account object from the request.                                                                                                        | `@aurorajs.dev/core-back` (`decorators`) |
 | `@ContentLanguage()`    | Param decorator — extracts the content-language preference from the request.                                                                                                         | `@aurorajs.dev/core-back` (`decorators`) |
 | `Permissions(...names)` | Metadata decorator — sets the `permissions` reflection key read by `AuthorizationPermissionsGuard`. Rarely used directly; prefer `@Auth(...)` composite which wires it consistently. | `@aurorajs.dev/core-back` (`decorators`) |
@@ -336,10 +335,10 @@ it handles edge cases (empty arrays, non-array inputs) consistently.
    enforce what a pipe would re-implement. A pipe duplicates the check and drifts from the
    declarative contract.
 
-2. **Writing an interceptor for audit logging.** → Use the upstream `@Auditing()` decorator on the
-   resolver / controller parameter. It extracts user id, timestamp, and correlation id consistently;
-   an interceptor has to reinvent that extraction and reconcile with
-   `HandlerMeta.repositoryOptions.auditing`.
+2. **Writing an interceptor or a decorator for audit logging.** → Declare `auditing: { isActive: true }`
+   in the module YAML and regenerate. The generated repository records every write of the entity in
+   the write's own transaction, with the actor, tenants and correlation id read from `RequestContext`.
+   No transport-level capture exists, so there is nothing to add to a resolver or controller.
 
 3. **Writing a guard for authentication / authorization.** → Use `@Auth('<pkg>.<mod>.<op>')`
    composite. It applies `Permissions(...)` metadata + both guards in the correct order. A
@@ -376,7 +375,7 @@ naming coherence.
 
 ## Cross-references
 
-- **`catalyst-handler-composer`** — where `@Auth`, `@Timezone`, `@Auditing` land (on resolvers and
+- **`catalyst-handler-composer`** — where `@Auth` and `@Timezone` land (on resolvers and
   controllers). Handler-composer references this skill back; the two are complementary.
 - **`catalyst-field-schema`** — the destination for any "pipe for field validation" redirection. If
   the task is about a field's `maxLength`, `nullable`, `enumOptions`, or `rules`, go there.

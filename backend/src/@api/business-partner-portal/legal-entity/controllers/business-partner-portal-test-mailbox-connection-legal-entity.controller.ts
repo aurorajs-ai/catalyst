@@ -5,7 +5,7 @@
 import { BusinessPartnerPortalUpdateLegalEntityByIdDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalTestMailboxConnectionLegalEntityHandler } from '@app/business-partner-portal/legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BusinessPartnerPortalTestMailboxConnectionResultDto } from '../dto/business-partner-portal-test-mailbox-connection-result.dto.js';
@@ -28,11 +28,9 @@ export class BusinessPartnerPortalTestMailboxConnectionLegalEntityController {
     @Body() payload: BusinessPartnerPortalUpdateLegalEntityByIdDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

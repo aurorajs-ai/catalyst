@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { businessPartnerPortalPurchaseInvoiceTraceTable } from '@app/business-partner-portal/purchase-invoice-trace/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-trace.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,7 +29,6 @@ export class BusinessPartnerPortalDrizzlePurchaseInvoiceTraceRepository extends 
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = businessPartnerPortalPurchaseInvoiceTraceTable;

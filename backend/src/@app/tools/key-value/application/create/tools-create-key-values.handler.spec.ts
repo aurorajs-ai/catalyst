@@ -42,7 +42,7 @@ describe('ToolsCreateKeyValuesHandler — SECRET encryption on batch create', ()
     // Batch handler returns boolean, no @Format masking concern.
     configService.serializeValueByType.mockReturnValue('encrypted-ciphertext');
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(
       [

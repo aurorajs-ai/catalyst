@@ -20,7 +20,7 @@ vi.mock('@app/iam/shared/index.js', () => ({
 vi.mock('@app/hub/app/index.js', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
-vi.mock('@aurorajs.dev/core-back', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({ WithSystemContext: () => () => undefined }));
 vi.mock('@bridges/iam/permission/index.js', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));

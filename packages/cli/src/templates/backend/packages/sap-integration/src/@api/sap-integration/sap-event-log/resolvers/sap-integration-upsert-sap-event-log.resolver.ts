@@ -8,7 +8,7 @@ import {
 } from '@api/graphql.js';
 import { SapIntegrationUpsertSapEventLogHandler } from '@app/sap-integration/sap-event-log/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -20,11 +20,9 @@ export class SapIntegrationUpsertSapEventLogResolver {
   async main(
     @Args('payload') payload: SapIntegrationUpdateSapEventLogByIdInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<SapIntegrationSapEventLog> {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

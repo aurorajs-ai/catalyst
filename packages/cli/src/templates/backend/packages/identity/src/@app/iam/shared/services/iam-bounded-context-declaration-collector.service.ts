@@ -4,6 +4,7 @@ import {
   BoundedContextDeclaration,
   SeederBoundedContext,
   SeederPermission,
+  WithSystemContext,
 } from '@aurorajs.dev/core-back';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
@@ -38,6 +39,7 @@ export class IamBoundedContextDeclarationCollector implements OnApplicationBoots
     private readonly createPermissionsHandler: IamCreatePermissionsHandler,
   ) {}
 
+  @WithSystemContext('iam.bounded-context-collector')
   async onApplicationBootstrap(): Promise<void> {
     const declarations = this.findDeclarations();
     if (declarations.length === 0) return;

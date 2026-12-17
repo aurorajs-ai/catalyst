@@ -90,7 +90,6 @@ describe('ReportingExecuteReportReportHandler', () => {
 
     const result = await handler.main(payload, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -118,7 +117,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     await expect(
       handler.main({ reportId: 'missing-id' }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount(),
       } as any),
     ).rejects.toThrow(NotFoundException);
@@ -133,7 +131,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     await expect(
       handler.main({ reportId: privateReport.id }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount(),
       } as any),
     ).rejects.toThrow(NotFoundException);
@@ -147,7 +144,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     try {
       await handler.main({ reportId: 'missing-id' }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount(),
       } as any);
     } catch (err) {
@@ -160,7 +156,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     try {
       await handler.main({ reportId: privateReport.id }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount(),
       } as any);
     } catch (err) {
@@ -178,7 +173,6 @@ describe('ReportingExecuteReportReportHandler', () => {
 
     await handler.main({ reportId: report.id }, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: account,
     } as any);
 
@@ -201,7 +195,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     await expect(
       handler.main({ reportId: otherTenantReport.id }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: makeAccount({ dTenants: ['tenant-A'] }),
       } as any),
     ).rejects.toThrow(NotFoundException);
@@ -213,7 +206,6 @@ describe('ReportingExecuteReportReportHandler', () => {
     await expect(
       handler.main({ reportId: 'any-id' }, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         currentAccount: null,
       } as any),
     ).rejects.toThrow(UnauthorizedException);
@@ -238,7 +230,6 @@ describe('ReportingExecuteReportReportHandler', () => {
 
     const result = await handler.main({ reportId: report.id }, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: makeAccount(),
     } as any);
 
@@ -258,7 +249,6 @@ describe('ReportingExecuteReportReportHandler', () => {
 
     await handler.main({ reportId: sharedReport.id }, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: makeAccount(),
     } as any);
 
@@ -273,7 +263,6 @@ describe('ReportingExecuteReportReportHandler', () => {
 
     await handler.main({ reportId: tenantReport.id }, {
       timezone: 'UTC',
-      repositoryOptions: { auditing: null },
       currentAccount: makeAccount(),
     } as any);
 

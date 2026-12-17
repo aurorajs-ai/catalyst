@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { businessPartnerPortalExtractionTemplateFieldTable } from '@app/business-partner-portal/extraction-template-field/infrastructure/drizzle/business-partner-portal-drizzle-extraction-template-field.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class BusinessPartnerPortalDrizzleExtractionTemplateFieldRepository exten
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = businessPartnerPortalExtractionTemplateFieldTable;
     this.queryKey = 'businessPartnerPortalExtractionTemplateField';
     this.aggregateName = 'BusinessPartnerPortalExtractionTemplateField';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

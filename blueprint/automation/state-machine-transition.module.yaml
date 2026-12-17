@@ -5,7 +5,8 @@ moduleNames: state-machine-transitions
 aggregateName: AutomationStateMachineTransition
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideArrowRightLeft
@@ -101,7 +102,8 @@ aggregateProperties:
         moduleNames: state-machine-transition-roles
         aggregateName: AutomationStateMachineTransitionRole
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: stateMachineTransitionId
             type: id

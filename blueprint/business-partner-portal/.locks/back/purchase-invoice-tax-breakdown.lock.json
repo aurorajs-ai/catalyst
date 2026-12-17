@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/application/update/business-partner-portal-update-purchase-invoice-tax-breakdown-by-id.service.ts"
     },
     {
-      "integrity": "sha1:e19410d38ff46c80c3dced264ac529756eb163b0",
+      "integrity": "sha1:bcbae962b2571dc11e254570f21fd8370346a0d7",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/business-partner-portal-purchase-invoice-tax-breakdown.field-schema.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/index.ts"
     },
     {
-      "integrity": "sha1:ff23288b4e0a56461ffe23d9a1a368982a7410a7",
+      "integrity": "sha1:c27647a020d66b192f669a20b95a6fe2ef87072b",
       "path": "backend/src/@app/business-partner-portal/purchase-invoice-tax-breakdown/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-tax-breakdown.repository.ts"
     },
     {

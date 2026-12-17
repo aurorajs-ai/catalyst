@@ -4,7 +4,6 @@ moduleNames: embed-select-templates
 aggregateName: IamEmbedSelectTemplate
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 # Regression fixture for the form-embed variant: `tagId` is the FIRST

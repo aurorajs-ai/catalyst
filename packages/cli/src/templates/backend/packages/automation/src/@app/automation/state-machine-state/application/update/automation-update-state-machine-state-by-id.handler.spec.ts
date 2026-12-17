@@ -26,7 +26,7 @@ describe('AutomationUpdateStateMachineStateByIdHandler', () => {
   const CATEGORY_ID = '55555555-5555-4555-8555-555555555555';
   const OTHER_CATEGORY_ID = '66666666-6666-4666-8666-666666666666';
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const tx = { marker: 'FAKE_TX_HANDLE' };
 
   const updateByIdService = { main: vi.fn() };

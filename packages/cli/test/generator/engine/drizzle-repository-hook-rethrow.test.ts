@@ -1,6 +1,6 @@
 /**
  * complete-m2m-dialog-mode-emission — group 4 (D3): m2m pivot repository
- * hooks re-throw after logging.
+ * hooks let a pivot failure propagate (no try/catch, no log-and-rethrow).
  *
  * Both many-to-many hooks in the generated parent repository
  * (`createdAggregateHook` / `updatedByIdAggregateHook`) used to swallow a
@@ -62,8 +62,8 @@ const M2M_AGGREGATE = {
   moduleName: 'account',
 };
 
-describe('drizzle-repository .eta render — m2m pivot hooks re-throw (D3)', () => {
-  it('createdAggregateHook re-throws after logging the pivot insert failure', () => {
+describe('drizzle-repository .eta render — m2m pivot hooks do not catch', () => {
+  it('createdAggregateHook has no try/catch around the pivot insert (the error propagates untouched)', () => {
     const output = render(TEMPLATE, { schema: M2M_AGGREGATE });
 
     const hookBody = output.slice(
@@ -71,21 +71,17 @@ describe('drizzle-repository .eta render — m2m pivot hooks re-throw (D3)', () 
       output.indexOf('async updatedByIdAggregateHook'),
     );
 
-    expect(hookBody).to.match(
-      /console\.error\([^)]*\);\s*\n\s*throw error;/,
-    );
+    expect(hookBody).to.not.match(/\bcatch\b|console\.error/);
   });
 
-  it('updatedByIdAggregateHook re-throws after logging the pivot reconciliation failure', () => {
+  it('updatedByIdAggregateHook has no try/catch around the pivot reconciliation (the error propagates untouched)', () => {
     const output = render(TEMPLATE, { schema: M2M_AGGREGATE });
 
     const hookBody = output.slice(
       output.indexOf('async updatedByIdAggregateHook'),
     );
 
-    expect(hookBody).to.match(
-      /console\.error\([^)]*\);\s*\n\s*throw error;/,
-    );
+    expect(hookBody).to.not.match(/\bcatch\b|console\.error/);
   });
 
   it('no-regression: an aggregate without m2m still emits neither hook (D3 does not add hooks unconditionally)', () => {

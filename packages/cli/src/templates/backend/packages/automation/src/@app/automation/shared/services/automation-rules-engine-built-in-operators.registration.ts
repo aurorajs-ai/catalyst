@@ -1,3 +1,4 @@
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   AUTOMATION_RULES_ENGINE_REGISTRAR,
   type AutomationRulesEngineOperatorDeclaration,
@@ -78,6 +79,7 @@ export class AutomationRulesEngineBuiltInOperatorsRegistration implements OnAppl
     private readonly registrar: IAutomationRulesEngineRegistrar,
   ) {}
 
+  @WithSystemContext('automation.seeder')
   async onApplicationBootstrap(): Promise<void> {
     for (const operator of BUILT_IN_OPERATORS) {
       await this.registrar.registerOperator(operator);

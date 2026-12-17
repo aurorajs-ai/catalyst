@@ -81,7 +81,6 @@ const CONSUMER_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 8, name: 'code', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'common',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'administrative-area-level-1',

@@ -86,6 +86,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const POLICY_KEY = 'iam.twoFactor.required';
 const PASSWORD = 'e2e-2fa-password-123';
@@ -335,7 +336,9 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
   const usernameOf = (accountId: string) => `e2e-2fa-self-service-${accountId}`;
 
   const setPolicy = async (value: boolean): Promise<void> => {
-    await keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN);
+    await inSystemContext(() =>
+      keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN),
+    );
     // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
     // fails here instead of turning every policy test into a false pass.
     expect(await keyValue.getKeyValue(POLICY_KEY)).toBe(value);

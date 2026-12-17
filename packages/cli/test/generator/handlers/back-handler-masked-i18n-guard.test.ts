@@ -43,7 +43,6 @@ function makeSchema(
     boundedContextName: 'iam',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'masked-i18n-sample',

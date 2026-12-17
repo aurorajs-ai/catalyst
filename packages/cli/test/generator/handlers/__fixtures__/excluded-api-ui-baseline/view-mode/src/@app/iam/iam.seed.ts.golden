@@ -41,12 +41,6 @@ export const permissions = [
     roleIds: [],
   },
   {
-    id: 'f944c460-6fc9-50b8-afb7-f1fc3f0b3423',
-    name: 'iam.baselineView.upsert',
-    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
-    roleIds: [],
-  },
-  {
     id: '79a5cb48-515a-5f5e-bc7a-c3f8e7bcb418',
     name: 'iam.baselineView.delete',
     boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',

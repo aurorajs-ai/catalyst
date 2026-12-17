@@ -45,7 +45,7 @@
       "path": "backend/src/@app/o-auth/client/application/paginate/o-auth-paginate-clients.service.ts"
     },
     {
-      "integrity": "sha1:68860cb6573cc3be03db2a73948f7ce3e67ef72f",
+      "integrity": "sha1:fe10ababe0674aae480e0d898737b7a34b940075",
       "path": "backend/src/@app/o-auth/client/application/update/o-auth-update-client-by-id.handler.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/o-auth/client/application/update/o-auth-update-client-by-id.service.ts"
     },
     {
-      "integrity": "sha1:0c00e6a7071526e6aa453e3b416b1f6d936cd176",
+      "integrity": "sha1:3a6bf06e0ce1ba5b3258e4f6e267eb0733081554",
       "path": "backend/src/@app/o-auth/client/domain/o-auth-client.field-schema.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/o-auth/client/index.ts"
     },
     {
-      "integrity": "sha1:d8924f1d5a39d76f35349842d2394842435e43a4",
+      "integrity": "sha1:d46a2876b14596ebeeb27642f860544f99dc04b9",
       "path": "backend/src/@app/o-auth/client/infrastructure/drizzle/o-auth-drizzle-client.repository.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@app/o-auth/application-client/index.ts"
     },
     {
-      "integrity": "sha1:58d88523e94dbe874fd8934eb0a3b9b5702dca8f",
+      "integrity": "sha1:06f97f225c4ecb2810e1531f1dc311e7de3706e1",
       "path": "backend/src/@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.repository.ts"
     },
     {
@@ -137,11 +137,11 @@
       "path": "backend/src/@api/o-auth/client/index.ts"
     },
     {
-      "integrity": "sha1:2958c21ead2cfc6250e69886ca7eab8b50f86538",
+      "integrity": "sha1:c6485eb2e78aae0057b20f1f08b105a329996e0c",
       "path": "backend/src/@api/o-auth/client/resolvers/o-auth-create-client.resolver.ts"
     },
     {
-      "integrity": "sha1:e18b860aebcb09859e6c1e675cce99e7f918e004",
+      "integrity": "sha1:39f27f0a6bd3efd4dc522f87ffd12bbc810bc45c",
       "path": "backend/src/@api/o-auth/client/resolvers/o-auth-delete-client-by-id.resolver.ts"
     },
     {
@@ -157,7 +157,7 @@
       "path": "backend/src/@api/o-auth/client/resolvers/o-auth-paginate-clients.resolver.ts"
     },
     {
-      "integrity": "sha1:218f590f47012d350818c95c1c550c28c982aafa",
+      "integrity": "sha1:0324b2b8ffd6bdd06849307100a932c7732aa970",
       "path": "backend/src/@api/o-auth/client/resolvers/o-auth-update-client-by-id.resolver.ts"
     },
     {

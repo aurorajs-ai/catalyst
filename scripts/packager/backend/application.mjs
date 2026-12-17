@@ -17,7 +17,6 @@ import {
   readTsconfigAliases,
 } from '../lib/bc-pruning.mjs';
 import * as codeWriter from '../lib/code-writer.mjs';
-import { ImportDriver } from '../lib/import-driver.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI, mirrorPath } from '../lib/index.mjs';
 import { loadScaffoldComposition, writeScaffoldComposition } from '../lib/scaffold-composition.mjs';
 
@@ -128,6 +127,10 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 7.0.0 — add-transactional-data-auditing (T-459). The generated repositories inject
+  // `AuditingWriter` and call `recordPivotLinks` / `deletingAggregateHook`; `AuditingRunner`,
+  // `@Auditing()` and `AuditingMeta` no longer exist. Breaking, hence a MAJOR.
+  //
   // 6.4.0 — add-request-context (T-458). The copied sources import `RequestContext` and
   // `WithSystemContext` (authentication guard, request-context middleware, the voice gateway, the
   // scheduled methods, the BullMQ producers and workers). Neither exists before 6.4.0, so a scaffold on
@@ -202,7 +205,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^6.4.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^7.0.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
@@ -279,19 +282,6 @@ function cleanSharedModule() {
   codeWriter.removeImport(sourceFile, '@nestjs/axios');
   codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'imports', 'HttpModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'SharedModule', 'Module', 'exports', 'HttpModule');
-
-  // Disable auditing runner
-  ImportDriver.createImportItems(sourceFile, '@aurorajs.dev/core-back', [
-    'AuditingRunnerDisabledImplementationService',
-  ]);
-  codeWriter.changeProviderUseClass(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'providers',
-    'AuditingRunner',
-    'AuditingRunnerDisabledImplementationService',
-  );
 
   // Lang provider selection needs no packager step: `@config/lang/lang.providers.ts`
   // (copied verbatim — @config is not excluded) is the ONE composition point that wires

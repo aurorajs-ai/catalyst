@@ -5,7 +5,7 @@
       "path": "backend/src/@app/automation/automation.seed.ts"
     },
     {
-      "integrity": "sha1:e649659977a2c14554b3261df234666928fe26fc",
+      "integrity": "sha1:ad2136f40c9131faf27d180fbf7ef5c90ecd92c0",
       "path": "backend/src/@app/automation/state-machine-transition/application/create/automation-create-state-machine-transition.handler.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/automation/state-machine-transition/application/paginate/automation-paginate-state-machine-transitions.service.ts"
     },
     {
-      "integrity": "sha1:47503292add05f3c4c88f2cff630a0af63286eb7",
+      "integrity": "sha1:8b5d35dfd912250b8f9e791d4e0e6d59fd204bac",
       "path": "backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.service.ts"
     },
     {
-      "integrity": "sha1:06dffb24577d65d3017a9b90acabf973173bba5f",
+      "integrity": "sha1:651ae7aee9f19f76735ee2d818aa97cd14937406",
       "path": "backend/src/@app/automation/state-machine-transition/domain/automation-state-machine-transition.field-schema.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "backend/src/@app/automation/state-machine-transition/index.ts"
     },
     {
-      "integrity": "sha1:dac41b85bf7d9895bcaa53409fa7bc30f7128cd2",
+      "integrity": "sha1:f2d7bf84fca388df8010b9678210a6a651004c5e",
       "path": "backend/src/@app/automation/state-machine-transition/infrastructure/drizzle/automation-drizzle-state-machine-transition.repository.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@app/automation/state-machine-transition-role/index.ts"
     },
     {
-      "integrity": "sha1:41f2e0db9c690c4c0fbe238ec44c91dc7fa61d47",
+      "integrity": "sha1:805397df919a75b4b685e1a50564a53c38fb9d75",
       "path": "backend/src/@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.repository.ts"
     },
     {
@@ -189,15 +189,11 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
-    },
-    {
-      "integrity": "sha1:9610bd73267fe46f0cd1abfca2ac98ca2fecaa39",
+      "integrity": "sha1:8c1f73897d8dd3319f360f3e4c80db05f872ae02",
       "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-create-state-machine-transition.controller.ts"
     },
     {
-      "integrity": "sha1:a04aacac30c47d98de771ca66edcf39d92f953a5",
+      "integrity": "sha1:5f70db2bb593b774b3a796dc652be43f6b6ccb1c",
       "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-delete-state-machine-transition-by-id.controller.ts"
     },
     {
@@ -217,7 +213,7 @@
       "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-paginate-state-machine-transitions.controller.ts"
     },
     {
-      "integrity": "sha1:ee3f5e059007c1a53f74a7c8082488a5d72468fc",
+      "integrity": "sha1:eb127a987662f78d6b0817187e44d0a0edfe02fe",
       "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-update-state-machine-transition-by-id.controller.ts"
     },
     {
@@ -249,11 +245,11 @@
       "path": "backend/src/@api/automation/state-machine-transition/index.ts"
     },
     {
-      "integrity": "sha1:dbb26c3967e56b2d32750356ef407bfbbe16dab1",
+      "integrity": "sha1:e07e9f6788008503744604dad150755ca3838650",
       "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-create-state-machine-transition.resolver.ts"
     },
     {
-      "integrity": "sha1:dfd213c9bddbfcc57c575c0ef1255c8ef34c7d6b",
+      "integrity": "sha1:24206711808e1fe9a3080b9788e41f5b8eedf739",
       "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-delete-state-machine-transition-by-id.resolver.ts"
     },
     {
@@ -273,7 +269,7 @@
       "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-paginate-state-machine-transitions.resolver.ts"
     },
     {
-      "integrity": "sha1:3c662456e53d11bd7a75ca29d64404166d7a3767",
+      "integrity": "sha1:a68af70131198844a6b0e6e3b4e5bf0917260ea1",
       "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-update-state-machine-transition-by-id.resolver.ts"
     },
     {
@@ -281,23 +277,19 @@
       "path": "backend/src/@api/automation/automation.module.ts"
     },
     {
-      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
-      "path": "backend/src/@api/automation/automation.seeder.ts"
-    },
-    {
-      "integrity": "sha1:5af80e7e64996cbf8ef33e0cadf96d339ef20b06",
+      "integrity": "sha1:638135dcaa16c1b37cfe49649ca77b92ddd6e399",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-create-state-machine-transition-role.controller.ts"
     },
     {
-      "integrity": "sha1:62a0cf1cbb948bae5829690eaa858c1c97a98859",
+      "integrity": "sha1:f64f9163ddd9c0c559de71922c5785cb699254cd",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-create-state-machine-transition-roles.controller.ts"
     },
     {
-      "integrity": "sha1:eb8f849e2416d9d2fa375686eca453ee818c9a14",
+      "integrity": "sha1:7b2b9e0b5583521c8762d3502816f4e4784a74ef",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-delete-state-machine-transition-role-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:8ff1730bff7b296ef747fe01ad2a2ccc53803c6d",
+      "integrity": "sha1:5956f958dd34e070b7c650726005014b3598da6a",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-delete-state-machine-transition-roles.controller.ts"
     },
     {
@@ -317,11 +309,11 @@
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-paginate-state-machine-transition-roles.controller.ts"
     },
     {
-      "integrity": "sha1:cf2e9f145defe3f089f4afd322a8214c6b744868",
+      "integrity": "sha1:ea24da34ca0025d85b953e43629fccde2244fab4",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-update-state-machine-transition-role-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:a291d504eb77e886d4fce61e2c015b02c69d6975",
+      "integrity": "sha1:9b1a1f3ef4f8de70473b12e15b02ddbbb7214614",
       "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-update-state-machine-transition-roles.controller.ts"
     },
     {
@@ -353,19 +345,19 @@
       "path": "backend/src/@api/automation/state-machine-transition-role/index.ts"
     },
     {
-      "integrity": "sha1:1203acc53efff233ef20446f5d182b216e79df09",
+      "integrity": "sha1:d7f366bff29c708db95f3caacaa58c72a9b6b48a",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-create-state-machine-transition-role.resolver.ts"
     },
     {
-      "integrity": "sha1:66e3e7b74a57f54745b1cd6076b0f7f050e26e8b",
+      "integrity": "sha1:d98e9e431a1c23e6492c36986cfd536665109b71",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-create-state-machine-transition-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:5c1962fc9bc99d8f1c3dede0a30832b7f6856a13",
+      "integrity": "sha1:f4e84915e079229410f10e7296ec0606fb77d538",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-delete-state-machine-transition-role-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:000ddac0b11d6583fe66fcadff2b62e7e18c4f85",
+      "integrity": "sha1:c9773090db65dd281db764482646ad1b3dc1fdc3",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-delete-state-machine-transition-roles.resolver.ts"
     },
     {
@@ -385,11 +377,11 @@
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-paginate-state-machine-transition-roles.resolver.ts"
     },
     {
-      "integrity": "sha1:c303af2d5451429a4f36aa57c553d7f2fffdca4d",
+      "integrity": "sha1:3afe939af4132043563ef8a3f21317a9149db3f4",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-update-state-machine-transition-role-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:d039c110488357baeecc730c8fade3f5eccc73a0",
+      "integrity": "sha1:81db235c96f4e5c1e5f687a8614d963b8c9cf0a9",
       "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-update-state-machine-transition-roles.resolver.ts"
     }
   ],

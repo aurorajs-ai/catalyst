@@ -41,7 +41,8 @@ moduleNames: apps
 aggregateName: HubApp
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 description: probe
 aggregateProperties:
   - name: id
@@ -75,7 +76,6 @@ aggregateProperties:
         moduleNames: apps-accounts
         aggregateName: HubAppAccount
         hasOAuth: true
-        hasAuditing: false
         aggregateProperties:
           - name: appId
             type: id
@@ -108,7 +108,6 @@ moduleNames: tags
 aggregateName: IamTag
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 description: probe, no relationships at all
 aggregateProperties:
   - name: id

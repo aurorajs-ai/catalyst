@@ -8,7 +8,12 @@ import {
   CommonGetCountriesHandler,
 } from '@app/common/country/index.js';
 import { coreLangs } from '@aurora/modules/lang/index.js';
-import { DRIZZLE_CONNECTION, type HandlerMeta, type QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  type HandlerMeta,
+  type QueryStatement,
+  WithSystemContext,
+} from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 /**
@@ -58,6 +63,7 @@ export class CommonGeographySeeder implements OnApplicationBootstrap {
     private readonly createAdministrativeAreasLevel1Handler: CommonCreateAdministrativeAreasLevel1Handler,
   ) {}
 
+  @WithSystemContext('common.seeder')
   async onApplicationBootstrap(): Promise<void> {
     await this.seedCountries();
     await this.seedAdministrativeAreasLevel1();

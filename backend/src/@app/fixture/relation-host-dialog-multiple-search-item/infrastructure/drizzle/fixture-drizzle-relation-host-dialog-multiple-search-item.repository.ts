@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fixtureRelationHostDialogMultipleSearchItemTable } from '@app/fixture/relation-host-dialog-multiple-search-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-multiple-search-item.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class FixtureDrizzleRelationHostDialogMultipleSearchItemRepository extend
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureRelationHostDialogMultipleSearchItemTable;
     this.queryKey = 'fixtureRelationHostDialogMultipleSearchItem';
     this.aggregateName = 'FixtureRelationHostDialogMultipleSearchItem';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

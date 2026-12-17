@@ -13,7 +13,7 @@ import { ToolsDeleteMailboxByIdService } from './tools-delete-mailbox-by-id.serv
 import { ToolsDeleteMailboxesHandler } from './tools-delete-mailboxes.handler.js';
 import { ToolsDeleteMailboxesService } from './tools-delete-mailboxes.service.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const MAILBOX_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const mailbox = { id: MAILBOX_ID, name: 'Supplier invoices', address: 'invoices@acme.example' };
 

@@ -298,7 +298,7 @@ describe('IamBootstrapSeeder', () => {
       );
       expect(updatePayload.dPermissions.all).toHaveLength(2);
       expect(updateConstraint).toBeUndefined();
-      expect(updateMeta).toMatchObject({ repositoryOptions: { auditing: null } });
+      expect(updateMeta).toMatchObject({});
     });
 
     it('queries the admin role via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {

@@ -59,7 +59,7 @@ export class YourInterceptor implements NestInterceptor {
       tap(() => {
         const elapsed = Date.now() - started;
         // Domain side effect — e.g., metrics, tracing. Avoid audit logging:
-        // the upstream @Auditing() decorator already covers that.
+        // the generated repositories already audit every write of an entity that declares `auditing`.
       }),
     );
   }
@@ -176,7 +176,7 @@ async main(@YourParam() value: SomeType, …) { … }
 ```
 
 - The `Api.getRequestFromExecutionContext(ctx)` call is MANDATORY if your param reads the request.
-  Catalyst's upstream param decorators (`@Timezone()`, `@Auditing()`, `@CurrentAccount()`,
+  Catalyst's upstream param decorators (`@Timezone()`, `@CurrentAccount()`,
   `@ContentLanguage()`) all use the same helper — consistency matters.
 - If the param does not read the request (e.g., it resolves from module-scoped state), the helper is
   unnecessary. But that is a rare pattern — most param decorators extract something from the

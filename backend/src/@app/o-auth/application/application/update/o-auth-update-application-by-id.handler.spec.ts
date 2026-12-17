@@ -68,7 +68,6 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
 
   const handlerMeta = {
     timezone: 'UTC',
-    repositoryOptions: { auditing: null },
   };
 
   beforeEach(async () => {

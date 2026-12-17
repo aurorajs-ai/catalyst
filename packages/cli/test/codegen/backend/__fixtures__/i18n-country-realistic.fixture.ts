@@ -72,7 +72,6 @@ export function buildRealisticCountrySchema(
       },
     ],
     boundedContextName: 'common',
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'table',

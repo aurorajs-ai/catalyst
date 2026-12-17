@@ -43,7 +43,6 @@ function schemaWithExclusions(
     ],
     boundedContextName: 'oAuth',
     excludedOperations,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     i18nStrategy: 'embedded',

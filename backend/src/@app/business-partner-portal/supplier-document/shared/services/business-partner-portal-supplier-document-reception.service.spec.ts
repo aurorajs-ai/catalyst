@@ -21,7 +21,7 @@ describe('BusinessPartnerPortalSupplierDocumentReceptionService', () => {
     id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
     status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
   } as never;
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+  const handlerMeta = { timezone: 'UTC' } as never;
 
   const calls: string[] = [];
   const createService = { main: vi.fn() };

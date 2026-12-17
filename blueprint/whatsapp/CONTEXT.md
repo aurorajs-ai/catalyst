@@ -35,7 +35,7 @@ WhatsApp Business API integration for customer communication. Manages bidirectio
 ## Technical Notes
 
 - **WABA IDs**: External WhatsApp Business API identifiers stored as strings (wabaMessageId, wabaConversationId, wabaPhoneNumberId, wabaContactId).
-- **No Auditing**: hasAuditing=false for high-volume message processing performance.
+- **No Auditing**: no `auditing` block for high-volume message processing performance.
 - **Composite Index**: timeline uses composite unique index on (wabaPhoneNumberId, wabaContactId) for efficient lookup.
 - **Message Types**: Supports all WhatsApp types: TEXT, IMAGE, VIDEO, AUDIO, DOCUMENT, TEMPLATE, INTERACTIVE, LOCATION, CONTACTS, STICKER, REACTION, etc.
 - **Payload Storage**: Full message payload stored as JSONB for type-specific content without schema constraints.

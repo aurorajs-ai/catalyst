@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option/infrastructure/drizzle/tools-drizzle-custom-field-option.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class ToolsDrizzleCustomFieldOptionRepository extends DrizzleCatalystRepo
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = toolsCustomFieldOptionTable;
     this.queryKey = 'toolsCustomFieldOption';
     this.aggregateName = 'ToolsCustomFieldOption';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

@@ -5,7 +5,8 @@ moduleNames: sap-sync-states
 aggregateName: SapIntegrationSapSyncState
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideRefreshCw
   solidIcon: lucideRefreshCw

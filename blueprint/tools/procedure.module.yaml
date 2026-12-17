@@ -5,7 +5,6 @@ moduleNames: procedures
 aggregateName: ToolsProcedure
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineIcon: lucideDatabaseBackup
   solidIcon: lucideDatabaseBackup

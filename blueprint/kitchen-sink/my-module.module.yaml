@@ -5,7 +5,6 @@ moduleNames: my-modules
 aggregateName: KitchenSinkMyModule
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   solidFontSetIcon: material-symbols-outlined
   solidIcon: description
@@ -84,7 +83,6 @@ aggregateProperties:
         moduleNames: my-modules-roles
         aggregateName: KitchenSinkMyModuleRole
         hasOAuth: false
-        hasAuditing: false
         aggregateProperties:
           - name: myModuleId
             type: id

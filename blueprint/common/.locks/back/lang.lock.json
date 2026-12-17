@@ -65,7 +65,7 @@
       "path": "backend/src/@app/common/lang/application/update/common-update-lang-by-id.service.ts"
     },
     {
-      "integrity": "sha1:0555199c0e834fe69ec56154fd950c4bb4874f0d",
+      "integrity": "sha1:41bc0b56c3b7f2f97dac6502d56238c60fa2a554",
       "path": "backend/src/@app/common/lang/domain/common-lang.field-schema.ts"
     },
     {
@@ -73,11 +73,11 @@
       "path": "backend/src/@app/common/lang/domain/index.ts"
     },
     {
-      "integrity": "sha1:503b8250242b2b7ad163625acd472aed0a68d290",
+      "integrity": "sha1:d57727392eb53df23aeccb7a21670340bb0228aa",
       "path": "backend/src/@app/common/lang/index.ts"
     },
     {
-      "integrity": "sha1:b8a5184e9e99cf45fc19de0256b9b8742cfe65ae",
+      "integrity": "sha1:bd0ee5378b73c603c713b6af5282b46e41a05909",
       "path": "backend/src/@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository.ts"
     },
     {
@@ -85,19 +85,15 @@
       "path": "backend/src/@app/common/lang/infrastructure/drizzle/common-drizzle-lang.schema.ts"
     },
     {
-      "integrity": "sha1:0b0a46c4753c65004ef551abe7d49d9bd5d3dc0c",
-      "path": "backend/src/@api/common/common.seeder.ts"
-    },
-    {
-      "integrity": "sha1:0362388e5f74223e433688c0bee7f9e07772cdba",
+      "integrity": "sha1:efc1f27fc23e3a037dc9a41ab9ce5c7c08e11c0a",
       "path": "backend/src/@api/common/lang/controllers/common-create-lang.controller.ts"
     },
     {
-      "integrity": "sha1:898c4518bc6d83d15e903f9a457f8bcec9208149",
+      "integrity": "sha1:3961835e4679a9fb05a25fcaec55054a0d788a9d",
       "path": "backend/src/@api/common/lang/controllers/common-create-langs.controller.ts"
     },
     {
-      "integrity": "sha1:9b9028eeec1f17640bf90974ec79f5e11dd93af6",
+      "integrity": "sha1:20048a45aed004aba3de6113298144528d5bb5b7",
       "path": "backend/src/@api/common/lang/controllers/common-delete-lang-by-id.controller.ts"
     },
     {
@@ -117,7 +113,7 @@
       "path": "backend/src/@api/common/lang/controllers/common-paginate-langs.controller.ts"
     },
     {
-      "integrity": "sha1:8dae527321587713b095d1cc16c9a11ef397c930",
+      "integrity": "sha1:23f0881ed7385a61979b36940d97201decc09607",
       "path": "backend/src/@api/common/lang/controllers/common-update-lang-by-id.controller.ts"
     },
     {
@@ -149,15 +145,15 @@
       "path": "backend/src/@api/common/lang/index.ts"
     },
     {
-      "integrity": "sha1:ee5af2daa29043cfac15e1d1b5af3ccffe56f3d8",
+      "integrity": "sha1:40170f3894bd7ed951464c8fe6ed10aedb4b6cd7",
       "path": "backend/src/@api/common/lang/resolvers/common-create-lang.resolver.ts"
     },
     {
-      "integrity": "sha1:b3ff4cb6c346c6f80e2602e03325972db109a945",
+      "integrity": "sha1:b162c2e5639579a0f43386c0fbfbcd0e5b2440ad",
       "path": "backend/src/@api/common/lang/resolvers/common-create-langs.resolver.ts"
     },
     {
-      "integrity": "sha1:ee617a289c1398ffe63fb25e8e39f5f222981b83",
+      "integrity": "sha1:5bf97d65b2aa30de9730a2f87f0f8e32b4064775",
       "path": "backend/src/@api/common/lang/resolvers/common-delete-lang-by-id.resolver.ts"
     },
     {
@@ -177,7 +173,7 @@
       "path": "backend/src/@api/common/lang/resolvers/common-paginate-langs.resolver.ts"
     },
     {
-      "integrity": "sha1:e31bbfa4008ad7517831281c22a1778274503062",
+      "integrity": "sha1:edd31f0ed9856263fb8ff2a477693d82c9888a27",
       "path": "backend/src/@api/common/lang/resolvers/common-update-lang-by-id.resolver.ts"
     }
   ],

@@ -5,6 +5,7 @@
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.
  */
+import { auditingRelations, auditingSchema } from '@app/auditing/auditing.relations.js';
 import { automationRelations, automationSchema } from '@app/automation/automation.relations.js';
 import {
   businessPartnerPortalRelations,
@@ -31,6 +32,7 @@ import { projectDrizzleRelations, projectDrizzleSchema } from '../../project.com
 
 export const auroraDrizzleSchema = {
   ...queueManagerSchema,
+  ...auditingSchema,
   ...toolsSchema,
   ...iamSchema,
   ...oAuthSchema,
@@ -275,6 +277,7 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
 
 export const auroraDrizzleRelations = {
   ...queueManagerRelations,
+  ...auditingRelations,
   ...toolsRelations,
   ...iamRelations,
   ...oAuthRelations,

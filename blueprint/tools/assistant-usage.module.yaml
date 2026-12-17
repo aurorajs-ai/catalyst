@@ -5,7 +5,6 @@ moduleNames: assistant-usages
 aggregateName: ToolsAssistantUsage
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: "{accountId} - {period}"
   outlineIcon: lucideActivity

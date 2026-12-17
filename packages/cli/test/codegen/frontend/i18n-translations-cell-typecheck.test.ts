@@ -43,7 +43,6 @@ const LABEL_SCHEMA: ModuleDefinitionSchema = {
     { isI18n: true, maxLength: 128, name: 'name', nullable: false, type: 'varchar' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasOAuth: false,
   hasTenant: false,
   moduleName: 'label',

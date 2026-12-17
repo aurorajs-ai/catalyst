@@ -4,7 +4,6 @@ moduleNames: equipments
 aggregateName: ProductionPlanningEquipment
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 # Regression fixture for the "phantom array field" layout bug.

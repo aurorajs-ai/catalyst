@@ -1,0 +1,87 @@
+/**
+* @aurora-catalyst-generated
+* @source blueprint/auditing/change-log.module.yaml
+*/
+import gql from 'graphql-tag';
+import { type TypedDocumentNode } from '@apollo/client/core';
+import { type AuditingChangeLogFieldsFragment, type AuditingFindChangeLogByIdQuery, type AuditingFindChangeLogByIdQueryVariables, type AuditingFindChangeLogQuery, type AuditingFindChangeLogQueryVariables, type AuditingGetChangeLogsQuery, type AuditingGetChangeLogsQueryVariables, type AuditingPaginateChangeLogsQuery, type AuditingPaginateChangeLogsQueryVariables } from '@src/src/app/aurora.types';
+
+export const auditingChangeLogFields: TypedDocumentNode<AuditingChangeLogFieldsFragment, unknown> = gql`
+  fragment AuditingChangeLogFields on AuditingChangeLog {
+  event
+  modelName
+  oldValue
+  createdAt
+  }
+`;
+
+// default methods
+export const paginationQuery: TypedDocumentNode<AuditingPaginateChangeLogsQuery, AuditingPaginateChangeLogsQueryVariables> = gql`
+  query AuditingPaginateChangeLogs (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: auditingPaginateChangeLogs (
+      query: $query
+      constraint: $constraint
+    ) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery: TypedDocumentNode<AuditingGetChangeLogsQuery, AuditingGetChangeLogsQueryVariables> = gql`
+  query AuditingGetChangeLogs (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: auditingGetChangeLogs (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...AuditingChangeLogFields
+    }
+  }
+  ${auditingChangeLogFields}
+`;
+
+export const findByIdQuery: TypedDocumentNode<AuditingFindChangeLogByIdQuery, AuditingFindChangeLogByIdQueryVariables> = gql`
+  query AuditingFindChangeLogById (
+    $id: ID
+    $constraint: QueryStatementInput
+  ) {
+    object: auditingFindChangeLogById (
+      id: $id
+      constraint: $constraint
+    ) {
+      id
+      ...AuditingChangeLogFields
+    }
+  }
+  ${auditingChangeLogFields}
+`;
+
+export const findQuery: TypedDocumentNode<AuditingFindChangeLogQuery, AuditingFindChangeLogQueryVariables> = gql`
+  query AuditingFindChangeLog (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    object: auditingFindChangeLog (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...AuditingChangeLogFields
+    }
+  }
+  ${auditingChangeLogFields}
+`;
+
+
+
+
+
+

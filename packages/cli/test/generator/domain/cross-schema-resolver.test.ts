@@ -39,7 +39,6 @@ function makeSchema(
     boundedContextName: bc,
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: mod,

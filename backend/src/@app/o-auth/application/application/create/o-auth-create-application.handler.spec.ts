@@ -28,7 +28,7 @@ describe('OAuthCreateApplicationHandler — confidential application needs a sec
   let handler: OAuthCreateApplicationHandler;
   const createService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const basePayload = {
     id: 'a0000000-0000-4000-8000-000000000001',

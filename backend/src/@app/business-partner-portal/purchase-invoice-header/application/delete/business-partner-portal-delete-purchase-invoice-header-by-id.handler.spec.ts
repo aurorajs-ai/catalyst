@@ -12,7 +12,7 @@ import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService } from './b
 describe('BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler', () => {
   const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
   const tx = { marker: 'DELETE_TX' };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const descriptor = { supplierDocumentId: 'doc-1', file: { filename: 'a.pdf' } };
 
   let sequence: string[];
@@ -67,7 +67,7 @@ describe('BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler', () => {
 
     expect(sequence).toEqual(['begin', 'rows', 'commit', 'file']);
     const meta = deleteByIdService.main.mock.calls[0][2];
-    expect(meta.repositoryOptions).toEqual({ auditing: null, transaction: tx });
+    expect(meta.repositoryOptions).toEqual({ transaction: tx });
     expect(documentDeleteService.deleteStoredFile).toHaveBeenCalledWith(descriptor);
   });
 

@@ -25,14 +25,14 @@ export class IamDeleteBaselineDialogsController
         @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-      )
+  )
   {
     return await this.handler.main(
             queryStatement,
       constraint,
       {
         timezone,
-              },
+      },
     );
   }
 }

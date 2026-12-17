@@ -5,7 +5,8 @@ moduleNames: assistant-usage-policies
 aggregateName: ToolsAssistantUsagePolicy
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   dialogWidth: sm

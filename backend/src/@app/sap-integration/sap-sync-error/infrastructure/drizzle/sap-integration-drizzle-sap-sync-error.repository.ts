@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { sapIntegrationSapSyncErrorTable } from '@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class SapIntegrationDrizzleSapSyncErrorRepository extends DrizzleCatalyst
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = sapIntegrationSapSyncErrorTable;
     this.queryKey = 'sapIntegrationSapSyncError';
     this.aggregateName = 'SapIntegrationSapSyncError';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

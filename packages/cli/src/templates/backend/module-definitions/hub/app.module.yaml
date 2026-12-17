@@ -5,7 +5,8 @@ moduleNames: apps
 aggregateName: HubApp
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   outlineIcon: lucideBlocks
@@ -119,7 +120,6 @@ aggregateProperties:
         moduleNames: apps-accounts
         aggregateName: HubAppAccount
         hasOAuth: true
-        hasAuditing: false
         aggregateProperties:
           - name: appId
             type: id

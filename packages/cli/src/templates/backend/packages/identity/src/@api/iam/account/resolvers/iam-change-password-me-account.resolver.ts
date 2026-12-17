@@ -5,7 +5,7 @@
 import { IamAccount } from '@api/graphql.js';
 import { IamChangePasswordMeAccountHandler } from '@app/iam/account/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,11 +19,9 @@ export class IamChangePasswordMeAccountResolver {
     @Args('newPassword') newPassword: string,
     @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main({ currentPassword, newPassword }, currentAccount, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

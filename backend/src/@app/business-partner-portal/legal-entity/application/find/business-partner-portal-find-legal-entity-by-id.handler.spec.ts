@@ -9,7 +9,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { BusinessPartnerPortalFindLegalEntityByIdHandler } from './business-partner-portal-find-legal-entity-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 describe('BusinessPartnerPortalFindLegalEntityByIdHandler', () => {

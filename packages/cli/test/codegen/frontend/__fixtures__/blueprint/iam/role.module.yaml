@@ -4,7 +4,6 @@ moduleNames: roles
 aggregateName: IamRole
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

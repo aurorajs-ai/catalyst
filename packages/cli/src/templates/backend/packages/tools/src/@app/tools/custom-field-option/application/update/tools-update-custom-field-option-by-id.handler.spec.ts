@@ -31,7 +31,7 @@ describe('ToolsUpdateCustomFieldOptionByIdHandler', () => {
     computeSearchText: vi.fn(),
   };
   const eventEmitter = { emit: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const existingOption = {
     id: OPTION_ID,
     definitionId: DEFINITION_ID,

@@ -75,13 +75,14 @@ The list of meta-properties that live in YAML is non-trivial; consult [`catalyst
 | Relationship rendering (combobox, grid select, async search) | `<property>.widget.type` |
 | Field length, nullability, validators | property attributes |
 | Pivot / many-to-many membership UX | (currently disabled — see CLAUDE.md) |
+| A read-only screen (a log, a ledger: records nobody edits) | `excludedOperations`: `create`, `createBatch`, `update`, `updateById` (the `ui` layer of all four), keeping `findById`. The generator then emits a list whose row menu has a View action that opens a read-only detail at `<mod>/:id`, with no form, no New and no Edit (`isReadOnlyDetail`). Do not exclude `findById` to get a read-only screen: it removes the detail altogether. |
 
 If you cannot find the property in the schema and you believe it should exist, that is a **schema gap**, not a code customization — flag it via the OpenSpec flow rather than papering over it in the emitted file.
 
 ### Schema version discovery
 
 The Aurora YAML schema is versioned and published to SchemaStore. The catalog at
-`https://github.com/SchemaStore/schemastore/blob/master/src/api/json/catalog.json` lists every published version. When you need the canonical grammar for an edit, fetch the latest entry from the `aurora-N.N.json` family (currently `aurora-1.3.json`). See [`references/schema-versioning.md`](references/schema-versioning.md) for the exact fetch procedure.
+`https://github.com/SchemaStore/schemastore/blob/master/src/api/json/catalog.json` lists every published version. When you need the canonical grammar for an edit, fetch the latest entry from the `aurora-N.N.json` family (currently `aurora-3.0.json`). See [`references/schema-versioning.md`](references/schema-versioning.md) for the exact fetch procedure.
 
 ### `.origin` files exist for one reason: hash mismatch
 
@@ -431,4 +432,4 @@ A package is declared by one manifest, `blueprint/packages/<package>.yaml`. What
 - **Documentation**: see [references/](references/) for the conciliation algorithm and schema versioning details.
 - **Package manifest contract**: `packages/cli/src/generator/domain/README.md`; **packager**: `scripts/packager/README.md`.
 - **CLI source of truth**: `packages/cli/` (the source of the published `@aurorajs.dev/catalyst-cli` package). It lives inside this repo but is deliberately **not** a pnpm workspace member — it installs and tests itself independently (`pnpm cli:test` / `pnpm cli:build` from the root, or `cd packages/cli && pnpm test`; `pnpm --filter` does NOT reach it). See `openspec/specs/cli-workspace-package/spec.md` for why.
-- **Schema source of truth**: SchemaStore catalog → `aurora-1.3.json` (or latest) — see `references/schema-versioning.md`.
+- **Schema source of truth**: SchemaStore catalog → `aurora-3.0.json` (or latest) — see `references/schema-versioning.md`.

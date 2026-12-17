@@ -4,7 +4,6 @@ moduleNames: permissions
 aggregateName: IamPermission
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: '{code} - {name}'
 aggregateProperties:

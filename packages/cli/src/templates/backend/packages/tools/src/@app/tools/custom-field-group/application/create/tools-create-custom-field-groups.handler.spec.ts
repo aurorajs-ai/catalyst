@@ -21,7 +21,7 @@ describe('ToolsCreateCustomFieldGroupsHandler', () => {
     computeSearchText: vi.fn(),
   };
   const eventEmitter = { emit: vi.fn() };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

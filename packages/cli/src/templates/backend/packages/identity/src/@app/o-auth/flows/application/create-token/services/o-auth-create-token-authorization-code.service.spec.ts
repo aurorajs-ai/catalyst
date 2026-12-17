@@ -16,7 +16,8 @@ import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorizati
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
 import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
-import type { Mock } from 'vitest';
+import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
+import type { Mock, MockInstance } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -100,8 +101,10 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   let createRefreshToken: { main: Mock };
   let createCredential: { main: Mock };
   let authCodeRepo: { consumeCode: Mock; find: Mock };
+  let setIdentity: MockInstance;
 
   beforeEach(async () => {
+    setIdentity = vi.spyOn(RequestContext, 'setIdentity').mockImplementation(() => undefined);
     accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID, isActive: true }) };
     jwtSigner = {
       signAccess: vi.fn().mockResolvedValue({
@@ -533,6 +536,42 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
       expect(jwtSigner.signAccess).not.toHaveBeenCalled();
       expect(createCredential.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('request-context actor (the token endpoint is public: no guard sets one)', () => {
+    it('sets the code owner as ACCOUNT actor after PKCE and the single-use consume, BEFORE the account load that may write dPermissions', async () => {
+      await service.main(buildInput());
+
+      expect(setIdentity).toHaveBeenCalledTimes(1);
+      expect(setIdentity).toHaveBeenCalledWith({
+        actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.ACCOUNT, id: ACCOUNT_ID },
+        impersonatedBy: null,
+        tenants: [],
+      });
+      const order = setIdentity.mock.invocationCallOrder[0];
+      expect(order).toBeGreaterThan(authCodeRepo.consumeCode.mock.invocationCallOrder[0]);
+      expect(order).toBeLessThan(accountLoader.loadById.mock.invocationCallOrder[0]);
+    });
+
+    it.each([
+      ['unknown code', () => authCodeRepo.find.mockResolvedValue(null)],
+      ['reused code', () => authCodeRepo.consumeCode.mockResolvedValue(false)],
+    ])('never sets an actor when the grant fails: %s', async (_name, arrange) => {
+      arrange();
+
+      await expect(service.main(buildInput())).rejects.toThrow();
+
+      expect(setIdentity).not.toHaveBeenCalled();
+      expect(accountLoader.loadById).not.toHaveBeenCalled();
+    });
+
+    it('never sets an actor on a PKCE mismatch', async () => {
+      await expect(
+        service.main(buildInput({ codeVerifier: 'wrong-verifier-xxxxxxxxxxxxxxxxxxxxxxxxxxx' })),
+      ).rejects.toThrow();
+
+      expect(setIdentity).not.toHaveBeenCalled();
     });
   });
 });

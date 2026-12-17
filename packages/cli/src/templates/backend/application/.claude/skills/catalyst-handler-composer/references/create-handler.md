@@ -62,7 +62,7 @@ Role of each moving part:
   `createOnly` property stay writable here while an update handler rejects it.
 - **`payload`** — the GraphQL input type (or DTO in REST controllers); the type comes from
   `@api/graphql`.
-- **`handlerMeta?`** — carries `timezone` and `repositoryOptions.auditing`. The resolver or
+- **`handlerMeta?`** — carries `timezone` (and, when a caller transaction exists, `repositoryOptions.transaction`). The resolver or
   controller builds it; the handler forwards it to every service call. Do not construct it inside
   the handler.
 - **Return shape** — the entity type from `@api/graphql`. Catalyst handlers return the full entity

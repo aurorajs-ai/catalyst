@@ -30,7 +30,6 @@ describe('ReportingCreateReportCategoryHandler — color validation (BR-REPORT-C
 
   const handlerMeta = {
     timezone: 'UTC',
-    repositoryOptions: { auditing: null },
   };
 
   beforeEach(async () => {

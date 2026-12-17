@@ -2,7 +2,7 @@
 import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
 import { ToolsGetMigrationsService } from '@app/tools/migration/index.js';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
-import { QueryDslValidator, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, QueryDslValidator } from '@aurorajs.dev/core-back';
 import { HttpException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ToolsRunScriptsMigrationHandler } from './tools-run-scripts-migration.handler.js';
@@ -14,7 +14,7 @@ describe('ToolsRunScriptsMigrationHandler', () => {
   const executeMigrationService = { executeDdl: vi.fn() };
   const dbStub = { transaction: vi.fn() };
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

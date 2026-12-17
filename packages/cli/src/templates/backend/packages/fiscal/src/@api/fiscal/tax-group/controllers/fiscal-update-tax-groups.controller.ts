@@ -5,7 +5,7 @@
 import { FiscalTaxGroupDto, FiscalUpdateTaxGroupsDto } from '@api/fiscal/tax-group/index.js';
 import { FiscalUpdateTaxGroupsHandler } from '@app/fiscal/tax-group/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,11 +26,9 @@ export class FiscalUpdateTaxGroupsController {
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

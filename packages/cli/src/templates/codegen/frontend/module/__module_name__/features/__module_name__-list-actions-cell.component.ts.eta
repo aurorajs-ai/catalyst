@@ -18,7 +18,11 @@
   /* Edit opens the detail side, which needs `findById` in the `ui` layer (see the list template). */
   const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui') || !it.filters.isDetailAvailable(it.schema);
 
+  /* A read-only detail has no Edit: the menu opens it with View instead (same predicate as the list). */
+  const readOnlyDetail = it.filters.isReadOnlyDetail(it.schema);
+
   const lucideIcons = ['lucideMoreHorizontal'];
+  if (readOnlyDetail) lucideIcons.push('lucideEye');
   if (!updateByIdExcluded) lucideIcons.push('lucidePencil');
   if (!deleteByIdExcluded) lucideIcons.push('lucideTrash2');
 
@@ -26,7 +30,7 @@
   // are excluded (an aggregate with neither update nor delete exposed to the
   // admin UI) so the component compiles clean under Angular strict mode.
   const angularCoreItems = ['Component'];
-  if (!updateByIdExcluded || !deleteByIdExcluded) angularCoreItems.push('input');
+  if (!updateByIdExcluded || !deleteByIdExcluded || readOnlyDetail) angularCoreItems.push('input');
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
@@ -43,7 +47,7 @@ _%>
 @Component({
   selector: 'au-<%= modKebab %>-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal<% if (!updateByIdExcluded) { %>, lucidePencil<% } %><% if (!deleteByIdExcluded) { %>, lucideTrash2<% } %> })],
+  providers: [provideIcons({ lucideMoreHorizontal<% if (readOnlyDetail) { %>, lucideEye<% } %><% if (!updateByIdExcluded) { %>, lucidePencil<% } %><% if (!deleteByIdExcluded) { %>, lucideTrash2<% } %> })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -61,6 +65,18 @@ _%>
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="min-w-40">
+<% if (readOnlyDetail) { -%>
+            <button
+              hlmDropdownMenuItem
+              (click)="onView()"
+            >
+              <ng-icon
+                name="lucideEye"
+                class="mr-2"
+              />
+              {{ t('View') }}
+            </button>
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
             <button
               hlmDropdownMenuItem
@@ -97,6 +113,9 @@ export class <%= modPascal %>ListActionsCell {
   private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
 
   // inputs
+<% if (readOnlyDetail) { -%>
+  readonly onRequestView = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
   readonly onRequestEdit = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
 <% } -%>
@@ -104,6 +123,12 @@ export class <%= modPascal %>ListActionsCell {
   readonly onRequestDelete = input.required<(<%= modCamel %>: <%= it.schema.aggregateName %>) => void>();
 <% } -%>
 
+<% if (readOnlyDetail) { -%>
+  onView() {
+    this.onRequestView()(this.context.row.original);
+  }
+
+<% } -%>
 <% if (!updateByIdExcluded) { -%>
   onEdit() {
     this.onRequestEdit()(this.context.row.original);

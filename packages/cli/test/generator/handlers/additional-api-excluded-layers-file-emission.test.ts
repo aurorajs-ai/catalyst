@@ -29,7 +29,6 @@ function buildSchema(additionalApis: AdditionalApi[], excludedFiles: string[] = 
     ],
     boundedContextName: 'iam',
     excludedFiles,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'tag',

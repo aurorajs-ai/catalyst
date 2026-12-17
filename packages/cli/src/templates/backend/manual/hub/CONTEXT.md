@@ -257,7 +257,7 @@ client_secret) vive en la `OAuthApplication`.
 ### Security
 
 - OAuth habilitado (`hasOAuth: true`)
-- Auditing habilitado (`hasAuditing: true`)
+- Auditing habilitado (`auditing.isActive: true`)
 - Sin multi-tenancy (`hasTenant: false`) — el HUB es central
 
 ### Datos y borrado

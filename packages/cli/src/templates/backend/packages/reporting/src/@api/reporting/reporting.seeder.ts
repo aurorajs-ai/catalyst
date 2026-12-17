@@ -1,6 +1,7 @@
 import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/index.js';
 import { reportCategories } from '@app/reporting/reporting.seed.js';
 import { ReportingSystemReportLoaderService } from '@app/reporting/shared/index.js';
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class ReportingSeeder implements OnApplicationBootstrap {
     /* #endregion customizations */
   ) {}
 
+  @WithSystemContext('reporting.seeder')
   async onApplicationBootstrap(): Promise<void> {
     /* #region customizations */
     // Report categories are operator-editable CRUD rows (NOT code-owned `isSystem`

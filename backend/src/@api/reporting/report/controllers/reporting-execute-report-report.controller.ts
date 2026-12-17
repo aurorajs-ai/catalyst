@@ -20,7 +20,7 @@ import {
   toExecuteReportInput,
 } from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -40,11 +40,9 @@ export class ReportingExecuteReportReportController {
     @CurrentAccount() currentAccount: IamAccount,
     @Body() payload: ReportingExecuteReportInput,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(toExecuteReportInput(payload), {
       timezone,
-      repositoryOptions: { auditing },
       currentAccount,
     } as any);
   }

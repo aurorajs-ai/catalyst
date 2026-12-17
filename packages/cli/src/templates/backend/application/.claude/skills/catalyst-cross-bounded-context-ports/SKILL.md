@@ -16,7 +16,7 @@ Apply the pattern **every time** code in one bounded context (BC) needs to acces
 **Do NOT apply when**:
 
 - The access is WITHIN the same BC (handler→service, service→repo) → use plain NestJS DI.
-- The access is to an upstream framework abstraction (`AuditingRunner`, `CoreGetLangsService`) → already wired in `SharedModule`.
+- The access is to an upstream framework abstraction (`CoreGetLangsService`) → already wired in `SharedModule`.
 - The communication is asynchronous via events → use `EventEmitter2` with typed event payloads.
 
 ## The architectural rule
@@ -534,7 +534,7 @@ export class BridgesModule {}
 ## When NOT to apply this pattern
 
 - **Within the same BC**: use plain DI. A handler in `iam/account` can inject `IamCreateUserService` (from `iam/user`) directly because both live in the same `IamModule`.
-- **For framework upstream abstractions** (`AuditingRunner`, `CoreGetLangsService`): already wired in `SharedModule`, which is `@Global()`. Inject them directly.
+- **For framework upstream abstractions** (`CoreGetLangsService`): already wired in `SharedModule`, which is `@Global()`. Inject them directly.
 - **For asynchronous, fire-and-forget communication**: use events (`EventEmitter2`). Ports are synchronous by design (`Promise<>` with a direct response).
 - **For cross-BC writes with transactional consistency across multiple supplier mutations**: ports are synchronous and per-call. They cover one-shot writes (idempotent seeders, single mutations) and reads cleanly, but multi-step distributed transactions (sagas, eventual consistency) warrant a dedicated pattern outside this skill.
 

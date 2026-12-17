@@ -2,6 +2,7 @@ name: tools
 label: Tools
 kind: framework
 env:
+  AUDITING_ENABLED: 'true'
   ANTHROPIC_API_KEY: null
   ELEVENLABS_API_KEY: null
   TOOLS_ASSISTANT_LOCAL_MODEL_URL: null
@@ -9,6 +10,8 @@ env:
   TOOLS_ASSISTANT_LOCAL_TTS_MODEL_DIR: null
 backend:
   aggregates:
+    auditing:
+      - data-change
     tools:
       - assistant-conversation
       - assistant-usage
@@ -27,7 +30,7 @@ backend:
     toolsAssistantUsagePolicy:
       role: { one: iamRole, from: roleId, to: id }
   bridges:
-    imports: [tools]
+    imports: [tools, auditing]
     providers:
       - name: tools-key-value-config
         token: { name: TOOLS_KEY_VALUE_CONFIG, from: '@bridges/tools/key-value/index.js' }
@@ -47,11 +50,17 @@ backend:
         token: { name: TOOLS_MAILBOX_SENDER, from: '@bridges/tools/mailbox/index.js' }
       - name: tools-file-storage-writer
         token: { name: TOOLS_FILE_STORAGE_WRITER, from: '@bridges/tools/file-storage/index.js' }
+      - name: auditing-data-change-writer
+        token: { name: AuditingWriter, from: '@aurorajs.dev/core-back' }
   paths:
+    - src/@api/auditing
     - src/@api/tools
+    - src/@app/auditing
     - src/@app/tools
+    - src/@bridges/auditing
     - src/@bridges/tools
     - src/@config/tools-assistant
+    - src/@bridges/providers/auditing-data-change-writer.bridge.ts
     - src/@bridges/providers/tools-key-value-config.bridge.ts
     - src/@bridges/providers/tools-key-value-seeder.bridge.ts
     - src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts
@@ -61,11 +70,12 @@ backend:
     - src/@bridges/providers/tools-mailbox-inbound.bridge.ts
     - src/@bridges/providers/tools-mailbox-sender.bridge.ts
     - src/@bridges/providers/tools-file-storage-writer.bridge.ts
+    - test/acceptance/auditing
     - test/acceptance/tools
     - src/database/migrations/0006_delete_tools_table_view_crud_permissions.sql
 frontend:
-  routes: [tools]
-  navigation: { navMain: [tools] }
+  routes: [tools, auditing]
+  navigation: { navMain: [tools, auditing] }
   bindings:
     - token:
         name: CustomFieldCatalogService
@@ -94,3 +104,5 @@ frontend:
   paths:
     - src/app/domains/admin/apps/tools
     - public/i18n/tools
+    - src/app/domains/admin/apps/auditing
+    - public/i18n/auditing

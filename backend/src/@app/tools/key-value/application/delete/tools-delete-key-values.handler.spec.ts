@@ -75,7 +75,7 @@ describe('ToolsDeleteKeyValuesHandler — cache invalidation (T-207)', () => {
     ];
     getService.main.mockResolvedValue(keyValues);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     await handler.main(undefined, undefined, handlerMeta);
 

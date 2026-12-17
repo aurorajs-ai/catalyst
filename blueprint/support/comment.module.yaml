@@ -5,7 +5,8 @@ moduleNames: comments
 aggregateName: SupportComment
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   solidIcon: comment
   outlineIcon: comment

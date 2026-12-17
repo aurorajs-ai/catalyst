@@ -5,7 +5,7 @@
 import { FiscalTaxPosition, FiscalUpdateTaxesPositionsInput } from '@api/graphql.js';
 import { FiscalUpdateTaxesPositionsHandler } from '@app/fiscal/tax-position/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,11 +19,9 @@ export class FiscalUpdateTaxesPositionsResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<FiscalTaxPosition[]> {
     return await this.handler.main(payload, queryStatement, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

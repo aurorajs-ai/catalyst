@@ -55,7 +55,6 @@ const CUSTOM_FIELDS_ENCRYPTED_SCHEMA: ModuleDefinitionSchema = {
     { maxLength: 255, name: 'apiToken', nullable: false, type: 'encrypted' },
   ],
   boundedContextName: 'iam',
-  hasAuditing: false,
   hasCustomFields: true,
   hasOAuth: false,
   hasTenant: false,

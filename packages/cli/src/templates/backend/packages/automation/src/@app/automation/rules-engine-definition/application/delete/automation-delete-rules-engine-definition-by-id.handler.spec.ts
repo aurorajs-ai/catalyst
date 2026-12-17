@@ -23,10 +23,10 @@ describe('AutomationDeleteRulesEngineDefinitionByIdHandler', () => {
   const DEFINITION_ID = 'def-1';
   const ENTITY_ID = 'entity-1';
   const tx = { marker: 'FAKE_TX_HANDLE' };
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
   const txMeta = {
     ...handlerMeta,
-    repositoryOptions: { ...handlerMeta.repositoryOptions, transaction: tx },
+    repositoryOptions: { transaction: tx },
   };
 
   const definition = { id: DEFINITION_ID, entityId: ENTITY_ID, name: 'Routing', sort: 0 };

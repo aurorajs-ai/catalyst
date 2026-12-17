@@ -5,7 +5,8 @@ moduleNames: state-machine-categories
 aggregateName: AutomationStateMachineCategory
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   gender: feminine
   outlineIcon: lucideTags

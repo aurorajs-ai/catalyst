@@ -81,7 +81,7 @@
       "path": "backend/src/@app/tools/table-view/index.ts"
     },
     {
-      "integrity": "sha1:8a3d06d3b209af39635598c4372956eb52cf42a9",
+      "integrity": "sha1:ec38120f490969dcaa98d32d0b9cd6bf1c301975",
       "path": "backend/src/@app/tools/table-view/infrastructure/drizzle/tools-drizzle-table-view.repository.ts"
     },
     {
@@ -95,38 +95,6 @@
     {
       "integrity": "sha1:c31d1b48419b4b54cbf0496c229403473f45d723",
       "path": "backend/src/@api/tools/tools.module.ts"
-    },
-    {
-      "integrity": "sha1:1541a0cbbac053268511c557746291c789ace040",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-count-table-view.controller.ts"
-    },
-    {
-      "integrity": "sha1:4eefe4a477e04c12fcfa90c89d72e94f1267cabf",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-find-table-view-by-id.controller.ts"
-    },
-    {
-      "integrity": "sha1:0cc6ea5a64d6c0a264a6e075d257d1956a0ffb4f",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-find-table-view.controller.ts"
-    },
-    {
-      "integrity": "sha1:bba78a17ef79c489cbce1ada635ec0b3fb65cc9c",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-get-table-views.controller.ts"
-    },
-    {
-      "integrity": "sha1:5f4a6c28ffba6e89973524a3b6a8cf9125de58ee",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-max-table-view.controller.ts"
-    },
-    {
-      "integrity": "sha1:33f48d3c07f76211f52496724530691c2ba24769",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-min-table-view.controller.ts"
-    },
-    {
-      "integrity": "sha1:11799221d1b8d02baff037fa66ef1d4cdef0cd03",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-paginate-table-views.controller.ts"
-    },
-    {
-      "integrity": "sha1:428eef23f8cf58489fc095951e0880dfe663454e",
-      "path": "backend/src/@api/tools/table-view/controllers/tools-sum-table-view.controller.ts"
     },
     {
       "integrity": "sha1:8b4834b4bd1a1f9809f0a3d9ddb83f7d130be798",
@@ -151,38 +119,6 @@
     {
       "integrity": "sha1:f7450adacfec4c948605a9f0de9e6714f1979161",
       "path": "backend/src/@api/tools/table-view/index.ts"
-    },
-    {
-      "integrity": "sha1:04892ffdcdea769ffecc1b52ecf4ea6a9d782aeb",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-count-table-view.resolver.ts"
-    },
-    {
-      "integrity": "sha1:e6c06357f6bfa189f352beef2ebd4f829031b2e8",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-find-table-view-by-id.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8f05c7272ae0db50163d06c303e368349fc46183",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-find-table-view.resolver.ts"
-    },
-    {
-      "integrity": "sha1:2a355c5e197d405537691560238eb7b3ac239a4d",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-get-table-views.resolver.ts"
-    },
-    {
-      "integrity": "sha1:7a33952856519b970a5514724191c4c882c2578a",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-max-table-view.resolver.ts"
-    },
-    {
-      "integrity": "sha1:e6c52d44cc25e894af4bdbc1c04b52060ebd0979",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-min-table-view.resolver.ts"
-    },
-    {
-      "integrity": "sha1:8f30b6bcb6161ab205fc519e780e1658a2390bf4",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-paginate-table-views.resolver.ts"
-    },
-    {
-      "integrity": "sha1:df6a77e86d3da41a081af57ecfe1d45a7b1110e6",
-      "path": "backend/src/@api/tools/table-view/resolvers/tools-sum-table-view.resolver.ts"
     },
     {
       "integrity": "sha1:8c2bf3efa8aace4a260057b11b80a9d62aefc354",

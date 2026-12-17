@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { fixtureRelationHostDialogAsyncMultipleItemTable } from '@app/fixture/relation-host-dialog-async-multiple-item/infrastructure/drizzle/fixture-drizzle-relation-host-dialog-async-multiple-item.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class FixtureDrizzleRelationHostDialogAsyncMultipleItemRepository extends
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = fixtureRelationHostDialogAsyncMultipleItemTable;
     this.queryKey = 'fixtureRelationHostDialogAsyncMultipleItem';
     this.aggregateName = 'FixtureRelationHostDialogAsyncMultipleItem';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

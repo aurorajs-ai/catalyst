@@ -13,7 +13,7 @@ import { ToolsDeleteFileStorageByIdService } from './tools-delete-file-storage-b
 import { ToolsDeleteFileStoragesHandler } from './tools-delete-file-storages.handler.js';
 import { ToolsDeleteFileStoragesService } from './tools-delete-file-storages.service.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } } as never;
+const handlerMeta = { timezone: 'UTC' } as never;
 const ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const fileStorage = { id: ID, name: 'Archive', provider: 'SFTP' };
 

@@ -1,0 +1,10 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+import { findByIdQuery } from './change-log.graphql';
+
+export const CHANGE_LOG_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+} as const;

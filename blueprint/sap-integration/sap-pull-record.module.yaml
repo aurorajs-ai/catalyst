@@ -5,7 +5,6 @@ moduleNames: sap-pull-records
 aggregateName: SapIntegrationSapPullRecord
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   outlineIcon: lucideInbox
   solidIcon: lucideInbox

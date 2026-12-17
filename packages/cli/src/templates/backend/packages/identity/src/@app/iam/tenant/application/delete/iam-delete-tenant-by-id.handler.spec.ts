@@ -75,7 +75,6 @@ describe('IamDeleteTenantByIdHandler', () => {
       await expect(
         handler.main(TENANT_ID, undefined, {
           timezone: 'UTC',
-          repositoryOptions: { auditing: null },
           meta: { managedBy: 'other-module' },
         }),
       ).rejects.toMatchObject({
@@ -91,7 +90,6 @@ describe('IamDeleteTenantByIdHandler', () => {
 
       await handler.main(TENANT_ID, undefined, {
         timezone: 'UTC',
-        repositoryOptions: { auditing: null },
         meta: { managedBy: 'business-partner-portal' },
       });
 

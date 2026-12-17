@@ -29,7 +29,7 @@ describe('data-table shared constants', () => {
     ]);
   });
 
-  it('declares the nine column filter types', () => {
+  it('declares the ten column filter types', () => {
     expect(Object.values(COLUMN_FILTER_TYPE).sort()).toEqual(
       [
         'boolean',
@@ -37,6 +37,7 @@ describe('data-table shared constants', () => {
         'dateTime',
         'enum',
         'enumArray',
+        'id',
         'number',
         'relation',
         'text',
@@ -44,6 +45,7 @@ describe('data-table shared constants', () => {
       ].sort(),
     );
     expect(COLUMN_FILTER_TYPE.DATE_TIME).toBe('dateTime');
+    expect(COLUMN_FILTER_TYPE.ID).toBe('id');
   });
 
   it('declares exactly the operators of each filter type', () => {
@@ -53,6 +55,7 @@ describe('data-table shared constants', () => {
       date: ['between'],
       dateTime: ['between'],
       boolean: ['equals'],
+      id: ['equals'],
       enum: ['in', 'notIn'],
       relation: ['in', 'notIn'],
       enumArray: ['overlap'],

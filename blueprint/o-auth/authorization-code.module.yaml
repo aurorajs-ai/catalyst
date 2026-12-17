@@ -5,7 +5,6 @@ moduleNames: authorization-codes
 aggregateName: OAuthAuthorizationCode
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: code
   detailMode: dialog

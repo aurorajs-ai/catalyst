@@ -5,7 +5,8 @@ moduleNames: countries
 aggregateName: CommonCountry
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 i18nStrategy: table
 front:
   solidIcon: lucideFlag

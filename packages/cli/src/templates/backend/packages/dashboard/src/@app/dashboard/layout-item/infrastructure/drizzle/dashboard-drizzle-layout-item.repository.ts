@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { dashboardLayoutItemTable } from '@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class DashboardDrizzleLayoutItemRepository extends DrizzleCatalystReposit
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = dashboardLayoutItemTable;
     this.queryKey = 'dashboardLayoutItem';
     this.aggregateName = 'DashboardLayoutItem';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

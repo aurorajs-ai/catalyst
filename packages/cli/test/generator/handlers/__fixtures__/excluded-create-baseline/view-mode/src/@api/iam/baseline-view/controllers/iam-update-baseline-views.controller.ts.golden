@@ -24,7 +24,7 @@ export class IamUpdateBaselineViewsController
         @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-      )
+  )
   {
     return await this.handler.main(
       payload,
@@ -32,7 +32,7 @@ export class IamUpdateBaselineViewsController
       constraint,
       {
         timezone,
-              },
+      },
     );
   }
 }

@@ -6,7 +6,7 @@ import {
 } from '@api/graphql.js';
 import { ToolsGetProceduresService } from '@app/tools/procedure/index.js';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
-import { QueryDslValidator, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, QueryDslValidator } from '@aurorajs.dev/core-back';
 import { HttpException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ToolsRunScriptsProcedureHandler } from './tools-run-scripts-procedure.handler.js';
@@ -18,7 +18,7 @@ describe('ToolsRunScriptsProcedureHandler', () => {
   const executeProcedureService = { executeDdl: vi.fn() };
   const dbStub = { transaction: vi.fn() };
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();

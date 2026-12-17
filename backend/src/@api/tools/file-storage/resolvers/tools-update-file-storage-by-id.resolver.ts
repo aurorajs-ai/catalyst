@@ -5,7 +5,7 @@
 import { ToolsFileStorage, ToolsUpdateFileStorageByIdInput } from '@api/graphql.js';
 import { ToolsUpdateFileStorageByIdHandler } from '@app/tools/file-storage/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,11 +18,9 @@ export class ToolsUpdateFileStorageByIdResolver {
     @Args('payload') payload: ToolsUpdateFileStorageByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<ToolsFileStorage> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

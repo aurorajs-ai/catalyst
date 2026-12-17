@@ -41,7 +41,6 @@ function makeSchema(): ModuleDefinitionSchema {
     boundedContextName: 'iam',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'probe',

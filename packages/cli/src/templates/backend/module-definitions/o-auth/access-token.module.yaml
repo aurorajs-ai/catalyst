@@ -5,7 +5,6 @@ moduleNames: access-tokens
 aggregateName: OAuthAccessToken
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   detailMode: dialog
   solidIcon: lucideHash

@@ -4,7 +4,6 @@ moduleNames: string-list-bares
 aggregateName: IamStringListBare
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 front:
   displayField: name
 aggregateProperties:

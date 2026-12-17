@@ -10,7 +10,7 @@ import {
 } from '@api/graphql.js';
 import { toolsAssistantUsagePolicyTable } from '@app/tools/assistant-usage-policy/infrastructure/drizzle/tools-drizzle-assistant-usage-policy.schema.js';
 import {
-  AuditingRunner,
+  AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -30,11 +30,16 @@ export class ToolsDrizzleAssistantUsagePolicyRepository extends DrizzleCatalystR
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+    private readonly auditingWriter: AuditingWriter,
   ) {
     super();
     this.table = toolsAssistantUsagePolicyTable;
     this.queryKey = 'toolsAssistantUsagePolicy';
     this.aggregateName = 'ToolsAssistantUsagePolicy';
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: [],
+      maskedFields: [],
+    };
   }
 }

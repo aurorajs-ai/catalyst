@@ -229,31 +229,34 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     const now = new Date();
 
     try {
-      // The job may fail after an operator rejected or validated the document: do not overwrite it.
-      const document = await this.findByIdService.main(job.data.documentId);
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        // The job may fail after an operator rejected or validated the document: do not overwrite it.
+        const document = await this.findByIdService.main(job.data.documentId);
 
-      if (!document || !this.isExtractable(document.status)) {
-        this.logger.log(
-          `Supplier document ${job.data.documentId} is ${document?.status ?? 'gone'} — not recording the extraction failure.`,
-        );
-        return;
-      }
+        if (!document || !this.isExtractable(document.status)) {
+          this.logger.log(
+            `Supplier document ${job.data.documentId} is ${document?.status ?? 'gone'} — not recording the extraction failure.`,
+          );
+          return;
+        }
 
-      await this.updateByIdService.main({
-        id: job.data.documentId,
-        errorCode:
-          error instanceof BusinessPartnerPortalSupplierDocumentExtractionError
-            ? error.code
-            : ERROR_CODE_OCR_FAILED,
-        errorMessage: error.message,
-        retryCount: job.attemptsMade,
-        lastRetryAt: now,
-        ...(exhausted
-          ? {
-              status: BusinessPartnerPortalSupplierDocumentStatusEnum.ERROR,
-              processedAt: now,
-            }
-          : {}),
+        await this.updateByIdService.main({
+          id: job.data.documentId,
+          errorCode:
+            error instanceof BusinessPartnerPortalSupplierDocumentExtractionError
+              ? error.code
+              : ERROR_CODE_OCR_FAILED,
+          errorMessage: error.message,
+          retryCount: job.attemptsMade,
+          lastRetryAt: now,
+          ...(exhausted
+            ? {
+                status: BusinessPartnerPortalSupplierDocumentStatusEnum.ERROR,
+                processedAt: now,
+              }
+            : {}),
+        });
       });
     } catch (writeError) {
       this.logger.error(

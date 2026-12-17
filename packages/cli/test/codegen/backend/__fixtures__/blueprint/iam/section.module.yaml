@@ -5,7 +5,6 @@ moduleNames: sections
 aggregateName: IamSection
 hasOAuth: false
 hasTenant: false
-hasAuditing: false
 aggregateProperties:
   - name: id
     type: id

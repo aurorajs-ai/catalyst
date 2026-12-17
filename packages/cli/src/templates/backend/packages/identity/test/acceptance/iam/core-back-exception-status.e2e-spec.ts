@@ -68,6 +68,7 @@ import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const TEST_JWT_SECRET = 'core-back-exception-status-e2e-secret';
 
@@ -180,7 +181,9 @@ describe('core-back exceptions — declared status survives the package boundary
   describe('group A — an exception constructed INSIDE core-back keeps its identity and status', () => {
     it("updateById on a missing id rejects with the backend's own HttpException, 404, core-back's message", async () => {
       const error = await captureRejection(() =>
-        tagRepository.updateById({ id: missingTagId, name: 'does-not-matter' }),
+        inSystemContext(() =>
+          tagRepository.updateById({ id: missingTagId, name: 'does-not-matter' }),
+        ),
       );
 
       // THE load-bearing assertion: a second physical `@nestjs/common` makes this fail.
@@ -197,7 +200,9 @@ describe('core-back exceptions — declared status survives the package boundary
     });
 
     it("deleteById on a missing id rejects with the backend's own HttpException, 404, core-back's message", async () => {
-      const error = await captureRejection(() => tagRepository.deleteById(missingTagId));
+      const error = await captureRejection(() =>
+        inSystemContext(() => tagRepository.deleteById(missingTagId)),
+      );
 
       expect(error).toBeInstanceOf(HttpException);
 

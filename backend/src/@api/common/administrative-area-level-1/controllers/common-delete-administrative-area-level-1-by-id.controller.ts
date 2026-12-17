@@ -5,7 +5,7 @@
 import { CommonAdministrativeAreaLevel1Dto } from '@api/common/administrative-area-level-1/index.js';
 import { CommonDeleteAdministrativeAreaLevel1ByIdHandler } from '@app/common/administrative-area-level-1/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -25,11 +25,9 @@ export class CommonDeleteAdministrativeAreaLevel1ByIdController {
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(id, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

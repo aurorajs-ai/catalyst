@@ -10,13 +10,7 @@ import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from '@ap
 import { Auth } from '@aurora/decorators/index.js';
 // #region customizations
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 // #endregion
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
@@ -32,7 +26,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver {
     @Args('payload') payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
     // #region customizations
     // The user of a manual supplier or legal entity assignment, recorded in its copy trace line.
     @CurrentAccount() currentAccount?: AuthenticatedAccount,
@@ -43,7 +36,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver {
       currentAccount,
       // #endregion
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

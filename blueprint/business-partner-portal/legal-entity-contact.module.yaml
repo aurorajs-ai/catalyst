@@ -5,7 +5,8 @@ moduleNames: legal-entity-contacts
 aggregateName: BusinessPartnerPortalLegalEntityContact
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideContact
   solidIcon: lucideContact

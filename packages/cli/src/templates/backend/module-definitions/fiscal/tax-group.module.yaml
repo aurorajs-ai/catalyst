@@ -5,7 +5,8 @@ moduleNames: tax-groups
 aggregateName: FiscalTaxGroup
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideLayers
   solidIcon: lucideLayers

@@ -130,7 +130,6 @@ export function diffSchemas(
     'boundedContextName',
     'hasOAuth',
     'hasTenant',
-    'hasAuditing',
     'description',
   ];
 
@@ -142,6 +141,14 @@ export function diffSchemas(
       diff.metadataChanges[key] = { sheet: sheetVal, yaml: yamlVal };
       diff.hasChanges = true;
     }
+  }
+
+  // The sheet carries one checkbox for auditing, so only `isActive` is comparable.
+  const yamlAuditing = yamlSchema.auditing?.isActive ?? false;
+  const sheetAuditing = sheetSchema.auditing?.isActive ?? false;
+  if (yamlAuditing !== sheetAuditing) {
+    diff.metadataChanges['auditing.isActive'] = { sheet: sheetAuditing, yaml: yamlAuditing };
+    diff.hasChanges = true;
   }
 
   const yamlProps = new Map<string, AuroraProperty>();

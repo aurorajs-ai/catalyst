@@ -5,7 +5,7 @@
 import { CommonCountryDto, CommonCreateCountryDto } from '@api/common/country/index.js';
 import { CommonCreateCountriesHandler } from '@app/common/country/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -22,14 +22,9 @@ export class CommonCreateCountriesController {
     type: [CommonCountryDto],
   })
   @ApiBody({ type: [CommonCreateCountryDto] })
-  async main(
-    @Body() payload: CommonCreateCountryDto[],
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: CommonCreateCountryDto[], @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

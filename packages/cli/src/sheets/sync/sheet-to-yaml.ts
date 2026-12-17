@@ -947,8 +947,8 @@ function parsePivotSection(
   const pivot: AuroraPivot = {
     aggregateName: metadata.aggregateName || '',
     aggregateProperties: pivotProperties,
+    auditing: metadata.auditing,
     boundedContextName: metadata.boundedContextName || '',
-    hasAuditing: metadata.hasAuditing,
     hasOAuth: metadata.hasOAuth,
     hasTenant: metadata.hasTenant,
     moduleName: metadata.moduleName || pivotName,

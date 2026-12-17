@@ -56,6 +56,7 @@ import { AuthenticationModule } from '@aurora/modules/authentication/authenticat
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { RequestContextModule } from '@aurora/modules/request-context/index.js';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
@@ -85,6 +86,7 @@ const getPermission = storageAccountPermissions.find(
 const authorizedAccount = {
   id: 'e2e-storage-account-authorized',
   dPermissions: { all: [uploadPermission, getPermission] },
+  dTenants: [] as string[],
 };
 
 interface TestUploadValue {
@@ -127,6 +129,7 @@ class TestUploadScalar implements CustomScalar<TestUploadValue, unknown> {
     CacheModule.register({ isGlobal: true }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     AuthenticationModule,
+    RequestContextModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       context: ({ req }: { req: unknown }) => ({ req }),
@@ -322,6 +325,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
     const uploadOnlyAccount = {
       id: 'e2e-storage-account-upload-only',
       dPermissions: { all: [uploadPermission] },
+      dTenants: [] as string[],
     };
     const moduleRef = await Test.createTestingModule({
       imports: [StorageAccountGraphQLTestModule],

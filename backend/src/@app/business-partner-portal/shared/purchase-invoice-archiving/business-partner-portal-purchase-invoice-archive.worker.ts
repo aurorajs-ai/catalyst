@@ -162,39 +162,42 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
     }
 
     try {
-      const invoice = await this.readInvoice(invoiceId);
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        const invoice = await this.readInvoice(invoiceId);
 
-      if (!invoice || !this.isSent(invoice)) {
-        this.logger.log(
-          `Purchase invoice ${invoiceId} is no longer in the sent state — not recording the failure.`,
-        );
-        return;
-      }
+        if (!invoice || !this.isSent(invoice)) {
+          this.logger.log(
+            `Purchase invoice ${invoiceId} is no longer in the sent state — not recording the failure.`,
+          );
+          return;
+        }
 
-      // The trace and the issue commit together; the invoice stays in the sent state.
-      await this.db.transaction(async (tx) => {
-        const txHandlerMeta: HandlerMeta = { repositoryOptions: { transaction: tx } };
+        // The trace and the issue commit together; the invoice stays in the sent state.
+        await this.db.transaction(async (tx) => {
+          const txHandlerMeta: HandlerMeta = { repositoryOptions: { transaction: tx } };
 
-        await this.createTraceService.main(
-          {
-            id: uuid(),
-            purchaseInvoiceHeaderId: invoiceId,
-            eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
-            accountId: null,
-            detail: this.failureDetail(error),
-          },
-          txHandlerMeta,
-        );
-        await this.updateInvoiceService.main(
-          {
-            id: invoiceId,
-            issues: businessPartnerPortalApplyPurchaseInvoiceIssueChanges(invoice.issues, [
-              { set: [ISSUE.ARCHIVE_FAILED], clear: [] },
-            ]),
-          },
-          undefined,
-          txHandlerMeta,
-        );
+          await this.createTraceService.main(
+            {
+              id: uuid(),
+              purchaseInvoiceHeaderId: invoiceId,
+              eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.ARCHIVE_FAILED,
+              accountId: null,
+              detail: this.failureDetail(error),
+            },
+            txHandlerMeta,
+          );
+          await this.updateInvoiceService.main(
+            {
+              id: invoiceId,
+              issues: businessPartnerPortalApplyPurchaseInvoiceIssueChanges(invoice.issues, [
+                { set: [ISSUE.ARCHIVE_FAILED], clear: [] },
+              ]),
+            },
+            undefined,
+            txHandlerMeta,
+          );
+        });
       });
     } catch (writeError) {
       this.logger.error(

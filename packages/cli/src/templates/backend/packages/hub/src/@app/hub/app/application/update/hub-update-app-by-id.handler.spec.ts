@@ -132,7 +132,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
     // First call: fetch-to-check-existence; Second call: fetch-to-return-updated-entity
     findByIdService.main.mockResolvedValue(persistedApp);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     // Payload carries a code different from the persisted one —
     // the strip must prevent it from ever reaching the update service.
@@ -175,7 +175,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
 
     findByIdService.main.mockResolvedValue(persistedApp);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     // UUID is syntactically valid so @Sanitize (id type-handler) does not reject the payload.
     const payload = {
@@ -209,7 +209,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
 
     findByIdService.main.mockResolvedValue(persistedApp);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     const payload = {
       id: APP_ID,
@@ -264,7 +264,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
 
     findByIdService.main.mockResolvedValue(persistedApp);
 
-    const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+    const handlerMeta = { timezone: 'UTC' };
 
     // No code or applicationId in this payload — only mutable fields
     const payload = {

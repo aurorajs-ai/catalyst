@@ -8,7 +8,7 @@ import { Test } from '@nestjs/testing';
 
 import { BusinessPartnerPortalUpdateLegalEntityContactByIdHandler } from './business-partner-portal-update-legal-entity-contact-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 const CONTACT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 const buildPersisted = (overrides: Record<string, unknown> = {}) => ({

@@ -5,7 +5,8 @@ moduleNames: sap-sync-errors
 aggregateName: SapIntegrationSapSyncError
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideAlertCircle
   solidIcon: lucideAlertCircle

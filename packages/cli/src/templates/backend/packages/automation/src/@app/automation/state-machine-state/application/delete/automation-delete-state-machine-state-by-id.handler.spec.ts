@@ -12,7 +12,7 @@ import { AutomationDeleteStateMachineStateByIdService } from './automation-delet
  */
 describe('AutomationDeleteStateMachineStateByIdHandler', () => {
   const STATE_ID = '11111111-1111-4111-8111-111111111111';
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   const deleteByIdService = { main: vi.fn() };
   const findByIdService = { main: vi.fn() };

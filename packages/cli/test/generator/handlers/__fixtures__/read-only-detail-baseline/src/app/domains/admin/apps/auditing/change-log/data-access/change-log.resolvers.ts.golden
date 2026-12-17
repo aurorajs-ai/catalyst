@@ -1,0 +1,50 @@
+/**
+ * @aurora-catalyst-generated
+ * @source blueprint/auditing/change-log.module.yaml
+ */
+import { getChangeLogStandaloneColumns } from '../change-log.columns';
+import { CHANGE_LOG_DETAIL_CONFIG } from './change-log.detail-config';
+import { CHANGE_LOG_LIST_CONFIG } from './change-log.list-config';
+import { type ResolveFn } from '@angular/router';
+import { buildFilterWhere, buildSearchWhere, buildSortOrder, buildWorkingStateMetadata, DEFAULT_PAGE_SIZE, getSearchableColumnIds, queryFindById, queryPaginate, resolveListWorkingState, type DataTableData, type ResolvedWorkingState } from '@aurora';
+import { type AuditingChangeLog } from '@src/src/app/aurora.types';
+import { forkJoin, map, of } from 'rxjs';
+export const changeLogListResolver: ResolveFn<{
+  pagination: DataTableData<AuditingChangeLog> | undefined;
+  workingState: ResolvedWorkingState;
+}> = (route) => {
+  const { queryPagination, paginationKey } = CHANGE_LOG_LIST_CONFIG;
+  const columns = getChangeLogStandaloneColumns();
+  const workingState = resolveListWorkingState(route, {
+    tableId: 'auditing.changeLog.list',
+    metadata: buildWorkingStateMetadata(columns, { defaultPageSize: DEFAULT_PAGE_SIZE }),
+  });
+  const { state } = workingState;
+  const searchWhere = buildSearchWhere(state.search, getSearchableColumnIds(columns));
+  const filterWhere = buildFilterWhere(state.filter, columns);
+  const where = searchWhere && filterWhere ? { and: [searchWhere, filterWhere] } : (searchWhere ?? filterWhere);
+  const query = {
+    offset: state.page * state.size,
+    limit: state.size,
+    order: buildSortOrder(state.sort ? [{ id: state.sort.id, desc: state.sort.desc }] : []),
+    where,
+  };
+  /* A filter on a late column (custom field), or a search in a module that declares them, waits for the
+     component: it fetches once the catalog loads. */
+  const pagination$ = workingState.skipFetch
+    ? of(undefined)
+    : queryPaginate<AuditingChangeLog>(queryPagination, paginationKey, {
+        query,
+        constraint: where ? { where } : undefined,
+      });
+  return forkJoin({ pagination: pagination$, workingState: of(workingState) });
+};
+
+export const changeLogDetailResolver: ResolveFn<AuditingChangeLog | null> = (route) => {
+  const id = route.paramMap.get('id');
+  if (!id) return null;
+  const { queryObject, objectKey } = CHANGE_LOG_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id).pipe(
+    map((item) => (item ?? null) as AuditingChangeLog | null),
+  );
+};

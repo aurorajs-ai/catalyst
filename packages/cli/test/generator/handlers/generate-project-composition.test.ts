@@ -57,7 +57,6 @@ function makeSchema(
       ...extraProperties,
     ],
     boundedContextName,
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName,

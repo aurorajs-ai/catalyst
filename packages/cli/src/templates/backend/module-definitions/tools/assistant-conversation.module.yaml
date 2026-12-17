@@ -5,7 +5,6 @@ moduleNames: assistant-conversations
 aggregateName: ToolsAssistantConversation
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 front:
   displayField: "{accountId} - {coverage}"
   outlineIcon: lucideMessagesSquare

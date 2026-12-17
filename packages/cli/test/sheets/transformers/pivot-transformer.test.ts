@@ -80,7 +80,7 @@ describe('pivot-transformer', () => {
   describe('createPivotMetadataRows / parsePivotMetadataRows', () => {
     it('round-trips pivot metadata', () => {
       const pivot = makePivot({
-        hasAuditing: true,
+        auditing: { excludedFields: ['x'], isActive: true, maskedFields: [] },
         hasOAuth: false,
         hasTenant: true,
       });
@@ -92,8 +92,23 @@ describe('pivot-transformer', () => {
       expect(parsed.moduleNames).to.equal('userRoles');
       expect(parsed.aggregateName).to.equal('UserRole');
       expect(parsed.hasTenant).to.equal(true);
-      expect(parsed.hasAuditing).to.equal(true);
+      expect(parsed.auditing?.isActive).to.equal(true);
       expect(parsed.hasOAuth).to.equal(false);
+    });
+
+    it('writes the auditing checkbox from auditing.isActive only', () => {
+      const cell = (pivot: Partial<AuroraPivot>) =>
+        createPivotMetadataRows(makePivot(pivot)).find((row) => row[0] === 'Has Auditing')?.[1];
+
+      expect(cell({ auditing: { excludedFields: [], isActive: true, maskedFields: [] } })).to.equal('\u2713');
+      expect(cell({ auditing: { excludedFields: ['x'], isActive: false, maskedFields: [] } })).to.equal('');
+      expect(cell({})).to.equal('');
+    });
+
+    it('declares no auditing block for an unchecked checkbox', () => {
+      const parsed = parsePivotMetadataRows(createPivotMetadataRows(makePivot()));
+
+      expect(parsed.auditing).to.equal(undefined);
     });
 
     it('creates expected number of metadata rows', () => {

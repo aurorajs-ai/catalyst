@@ -10,7 +10,6 @@ import {
 } from '@api/graphql.js';
 import { queueManagerQueueLoadSnapshotTable } from '@app/queue-manager/queue-load-snapshot/infrastructure/drizzle/queue-manager-drizzle-queue-load-snapshot.schema.js';
 import {
-  AuditingRunner,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
   DrizzleCriteria,
@@ -68,7 +67,6 @@ export class QueueManagerDrizzleQueueLoadSnapshotRepository extends DrizzleCatal
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike & QueueLoadRawSqlConnection,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
   ) {
     super();
     this.table = queueManagerQueueLoadSnapshotTable;

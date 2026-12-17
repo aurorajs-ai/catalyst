@@ -5,7 +5,8 @@ moduleNames: clients
 aggregateName: OAuthClient
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   detailMode: dialog
   solidIcon: lucideGamepadDirectional
@@ -54,7 +55,8 @@ aggregateProperties:
         moduleNames: applications-clients
         aggregateName: OAuthApplicationClient
         hasOAuth: true
-        hasAuditing: true
+        auditing:
+          isActive: true
         aggregateProperties:
           - name: applicationId
             type: id

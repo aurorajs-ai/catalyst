@@ -5,7 +5,7 @@
 import { CommonCreateLangDto, CommonLangDto } from '@api/common/lang/index.js';
 import { CommonCreateLangsHandler } from '@app/common/lang/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -22,14 +22,9 @@ export class CommonCreateLangsController {
     type: [CommonLangDto],
   })
   @ApiBody({ type: [CommonCreateLangDto] })
-  async main(
-    @Body() payload: CommonCreateLangDto[],
-    @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
-  ) {
+  async main(@Body() payload: CommonCreateLangDto[], @Timezone() timezone?: string) {
     return await this.handler.main(payload, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }

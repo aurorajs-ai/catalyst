@@ -47,6 +47,7 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const ENTITY_TYPE = 'FixtureStatefulItem';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -143,9 +144,11 @@ describe('fixture — state machine capability end to end (e2e)', () => {
 
   /** A consumer job: an automatic transition, requested straight on the handler. */
   const automaticTransition = (id: string, toCode: string) =>
-    moduleRef
-      .get(FixtureTransitionStatefulItemHandler, { strict: false })
-      .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true });
+    inSystemContext(() =>
+      moduleRef
+        .get(FixtureTransitionStatefulItemHandler, { strict: false })
+        .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true }),
+    );
 
   const itemState = async (id: string) =>
     (await rows(sql`SELECT state_id FROM fixture_stateful_item WHERE id = ${id}`))[0]?.state_id;
@@ -584,30 +587,32 @@ describe('fixture — state machine capability end to end (e2e)', () => {
         { strict: false },
       );
 
-      await registrar.register({
-        entityType: ENTITY_TYPE,
-        field: SECOND_FIELD,
-        label: 'Review',
-        categories: [{ code: 'REVIEW', label: 'Review' }],
-        minimumStates: [
-          {
-            code: 'PENDING',
-            nameI18n: { es: 'Pendiente', en: 'Pending' },
-            categoryCode: 'REVIEW',
-            isInitial: true,
-          },
-        ],
-        initialConfiguration: {
-          states: [
+      await inSystemContext(() =>
+        registrar.register({
+          entityType: ENTITY_TYPE,
+          field: SECOND_FIELD,
+          label: 'Review',
+          categories: [{ code: 'REVIEW', label: 'Review' }],
+          minimumStates: [
             {
-              code: 'APPROVED',
-              nameI18n: { es: 'Aprobado', en: 'Approved' },
+              code: 'PENDING',
+              nameI18n: { es: 'Pendiente', en: 'Pending' },
               categoryCode: 'REVIEW',
+              isInitial: true,
             },
           ],
-          transitions: [{ fromCode: 'PENDING', toCode: 'APPROVED', isAutomatic: true }],
-        },
-      });
+          initialConfiguration: {
+            states: [
+              {
+                code: 'APPROVED',
+                nameI18n: { es: 'Aprobado', en: 'Approved' },
+                categoryCode: 'REVIEW',
+              },
+            ],
+            transitions: [{ fromCode: 'PENDING', toCode: 'APPROVED', isAutomatic: true }],
+          },
+        }),
+      );
 
       const machines = await rows(
         sql`SELECT id, field FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
@@ -627,14 +632,8 @@ describe('fixture — state machine capability end to end (e2e)', () => {
       const mainHistoryBefore = await mainHistoryOf();
       const storedStateBefore = await itemState(ITEM_IDS.twoMachines);
 
-      const entered = await transitioner.enter(
-        ENTITY_TYPE,
-        SECOND_FIELD,
-        ITEM_IDS.twoMachines,
-        null,
-        {
-          auditing: null,
-        },
+      const entered = await inSystemContext(() =>
+        transitioner.enter(ENTITY_TYPE, SECOND_FIELD, ITEM_IDS.twoMachines, null, {}),
       );
       const approved = (
         await rows(
@@ -642,15 +641,17 @@ describe('fixture — state machine capability end to end (e2e)', () => {
               WHERE machine_id = ${secondMachineId} AND code = 'APPROVED'`,
         )
       )[0].id as string;
-      await transitioner.transition(
-        ENTITY_TYPE,
-        SECOND_FIELD,
-        ITEM_IDS.twoMachines,
-        entered.id,
-        approved,
-        true,
-        null,
-        { auditing: null },
+      await inSystemContext(() =>
+        transitioner.transition(
+          ENTITY_TYPE,
+          SECOND_FIELD,
+          ITEM_IDS.twoMachines,
+          entered.id,
+          approved,
+          true,
+          null,
+          {},
+        ),
       );
 
       const secondHistory = await rows(

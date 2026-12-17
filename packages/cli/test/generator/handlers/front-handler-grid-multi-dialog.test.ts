@@ -64,7 +64,6 @@ function makeSchema(
     boundedContextName: 'production-planning',
     excludedFiles: [],
     excludedOperations: [],
-    hasAuditing: false,
     hasOAuth: false,
     hasTenant: false,
     moduleName: 'equipment',

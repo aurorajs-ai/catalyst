@@ -15,11 +15,12 @@
   const aggregateName = it.customFieldValue.getCustomFieldValueAggregateName(it.schema);
   const fkName = it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema);
   const writableColumns = it.customFieldValue.getCustomFieldValueWritableColumnNames(it.schema);
+  const audited = it.auditing.resolveCustomFieldValueAuditing(it.schema);
+  const nameList = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`;
   const importsArray = [
     { items: ['Inject', 'Injectable'], path: '@nestjs/common' },
     {
       items: [
-        'AuditingRunner',
         'DRIZZLE_CONNECTION',
         'DrizzleCriteria',
         'DrizzleRepositoryBase',
@@ -37,6 +38,9 @@
       path: `./${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-custom-field-value.schema.js`,
     },
   ];
+  if (audited) {
+    importsArray.push({ items: ['AuditingSideEffectEvent', 'AuditingWriter'], path: it.config.AURORA_CORE_BACK });
+  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -46,13 +50,22 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
     @Inject(DRIZZLE_CONNECTION)
     public readonly db: DrizzleDatabaseLike,
     public readonly criteria: DrizzleCriteria,
-    public readonly auditingRunner: AuditingRunner,
+<% if (audited) { -%>
+    private readonly auditingWriter: AuditingWriter,
+<% } -%>
   )
   {
     super();
     this.table = <%= valueTableSymbol %>;
     this.queryKey = '<%= queryKey %>';
     this.aggregateName = '<%= aggregateName %>';
+<% if (audited) { -%>
+    this.auditing = {
+      writer: this.auditingWriter,
+      excludedFields: <%~ nameList(audited.excludedFields) %>,
+      maskedFields: <%~ nameList(audited.maskedFields) %>,
+    };
+<% } -%>
   }
 
   async findByItemId(itemId: string, repositoryOptions?: RepositoryOptions): Promise<ToolsCustomFieldValueRow[]>
@@ -70,6 +83,20 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
     repositoryOptions?: RepositoryOptions,
   ): Promise<void>
   {
+<% if (audited) { -%>
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeUpsert({ ...row, <%= fkName %>: itemId }, {
+        ...options,
+        conflictTarget: [<%= valueTableSymbol %>.<%= fkName %>, <%= valueTableSymbol %>.definitionId],
+        conflictUpdateFields: [
+<% for (const column of writableColumns) { -%>
+          '<%= column %>',
+<% } -%>
+        ],
+      });
+      await audit(AuditingSideEffectEvent.UPSERTED, rows);
+    });
+<% } else { -%>
     await this.executeUpsert({ ...row, <%= fkName %>: itemId }, {
       ...repositoryOptions,
       conflictTarget: [<%= valueTableSymbol %>.<%= fkName %>, <%= valueTableSymbol %>.definitionId],
@@ -79,6 +106,7 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
 <% } -%>
       ],
     });
+<% } -%>
   }
 
   async deleteByDefinitionId(
@@ -93,7 +121,14 @@ export class <%= repositorySymbol %> extends DrizzleRepositoryBase implements IT
         definitionId: { eq: definitionId },
       },
     });
+<% if (audited) { -%>
+    await this.runAuditedWrite(repositoryOptions, async (options, audit) => {
+      const rows = await this.executeDelete(this.compileWhereSql(translation), options);
+      await audit(AuditingSideEffectEvent.BULK_DELETED, rows);
+    });
+<% } else { -%>
     await this.executeDelete(this.compileWhereSql(translation), repositoryOptions);
+<% } -%>
   }
 }
 <% } -%>

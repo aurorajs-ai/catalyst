@@ -5,7 +5,8 @@ moduleNames: file-storages
 aggregateName: ToolsFileStorage
 hasOAuth: true
 hasTenant: false
-hasAuditing: true
+auditing:
+  isActive: true
 front:
   outlineIcon: lucideFolderOutput
   solidIcon: lucideFolderOutput

@@ -20,6 +20,7 @@
  *
  * MANUALLY MAINTAINED — H2.5, design D6 (boot reconciliation).
  */
+import { WithSystemContext } from '@aurorajs.dev/core-back';
 // From @app/iam/shared, NOT @api/iam/iam-bootstrap.seeder: that
 // reverse-layer import (@app → @api) closes a module-load cycle — NestJS surfaces
 // it as "A circular dependency has been detected inside HubModule" (an undefined
@@ -47,6 +48,7 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
     private readonly boundedContextWriter: IIamBoundedContextWriter,
   ) {}
 
+  @WithSystemContext('hub.per-app-permission-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {
       this.logger.log(
@@ -71,7 +73,7 @@ export class HubPerAppPermissionSeeder implements OnApplicationBootstrap {
       for (const app of apps) {
         const code = app.code as string;
         const canonicalName = hubAppAccessPermissionName(code);
-        const repoOptions = { auditing: null };
+        const repoOptions = {};
 
         // ── Path 1: already reconciled → skip ─────────────────────────────────
         const existingId = await this.permissionWriter.findIdByName(canonicalName, repoOptions);

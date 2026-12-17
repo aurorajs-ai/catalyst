@@ -5,7 +5,6 @@ moduleNames: messages
 aggregateName: WhatsappMessage
 hasOAuth: true
 hasTenant: false
-hasAuditing: false
 description: >
   Represents individual WhatsApp messages (inbound and outbound). Each message
   contains the full payload (text, media, templates, etc.) as JSONB, delivery

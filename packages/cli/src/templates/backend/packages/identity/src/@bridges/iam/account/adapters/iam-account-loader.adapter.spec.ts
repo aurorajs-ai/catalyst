@@ -267,6 +267,76 @@ describe('IamAccountLoaderAdapter', () => {
     });
   });
 
+  describe('refreshPermissions: true — the snapshot is deterministic (same set, any order)', () => {
+    const reversedRoles = () => [
+      {
+        ...buildRolesWithPermissions()[0],
+        permissions: [
+          { id: 'perm-2222', name: 'iam.role.get' },
+          { id: 'perm-1111', name: 'iam.account.get' },
+        ],
+      },
+    ];
+
+    it('does NOT write when the roles return the same permissions in another order', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }),
+      );
+      getRoles.main.mockResolvedValue(reversedRoles());
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(accountCacheInvalidator.invalidate).not.toHaveBeenCalled();
+    });
+
+    it('persists a sorted snapshot when one permission is added', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }),
+      );
+      getRoles.main.mockResolvedValue([
+        {
+          ...buildRolesWithPermissions()[0],
+          permissions: [
+            { id: 'perm-3333', name: 'iam.tag.get' },
+            { id: 'perm-2222', name: 'iam.role.get' },
+            { id: 'perm-1111', name: 'iam.account.get' },
+          ],
+        },
+      ]);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      const sorted = ['iam.account.get', 'iam.role.get', 'iam.tag.get'];
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      expect(updateAccountById.main).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, dPermissions: { all: sorted, [ROLE_ID_A]: sorted } },
+        undefined,
+        undefined,
+      );
+    });
+
+    it('persists a sorted snapshot when one permission is removed', async () => {
+      findAccount.main.mockResolvedValue(
+        buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_MATCH }),
+      );
+      getRoles.main.mockResolvedValue([
+        {
+          ...buildRolesWithPermissions()[0],
+          permissions: [{ id: 'perm-2222', name: 'iam.role.get' }],
+        },
+      ]);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      expect(updateAccountById.main).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, dPermissions: { all: ['iam.role.get'], [ROLE_ID_A]: ['iam.role.get'] } },
+        undefined,
+        undefined,
+      );
+    });
+  });
+
   // ─── (d2) refreshPermissions: true + 0 roles → IamGetRolesService NOT called
 
   describe('refreshPermissions: true — account with 0 roles', () => {

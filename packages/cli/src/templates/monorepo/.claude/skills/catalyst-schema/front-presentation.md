@@ -453,6 +453,8 @@ decides.
 | `array` of anything but `enum` or `varchar` (for example `id`) | not filterable | —                     |
 | `id` (not an FK relation), `password`, `secret`, `encrypted` | no column at all | —                      |
 
+The `@aurora` data-table also has an `id` filter type (uuid pasted as text, `equals` only). The generator never emits it: it exists for hand-written columns, see `catalyst-data-table-management`.
+
 Details that bite:
 
 - **A relation column filters by the FK, whatever the display field is.** It is always filterable;

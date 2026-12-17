@@ -43,7 +43,10 @@ import type { ModuleMetadata } from '@nestjs/common';
 import { defineRelationsPart } from 'drizzle-orm';
 
 /** Modules spread last into `AppModule.imports`. */
-export const projectModules: NonNullable<ModuleMetadata['imports']> = [FixtureModule, NorthwindModule];
+export const projectModules: NonNullable<ModuleMetadata['imports']> = [
+  FixtureModule,
+  NorthwindModule,
+];
 
 /** Drizzle tables of your bounded contexts, spread last into `auroraDrizzleSchema`. */
 export const projectDrizzleSchema = {

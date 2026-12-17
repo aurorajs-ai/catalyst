@@ -79,6 +79,7 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
+import { inSystemContext } from '../request-context/system-context.fixture.js';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-two-factor-sign-in.test';
 const FOREIGN_ORIGIN = 'https://evil.example';
@@ -267,7 +268,9 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
   };
 
   const setPolicy = async (value: boolean): Promise<void> => {
-    await keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN);
+    await inSystemContext(() =>
+      keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN),
+    );
     // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
     // fails here instead of turning every policy test into a false pass.
     expect(await keyValue.getKeyValue(POLICY_KEY)).toBe(value);
