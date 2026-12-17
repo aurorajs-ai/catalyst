@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/auditing.types.ts"
     },
     {
-      "integrity": "sha1:ac7ff4c7adf37092a08d564b4b84a348ead6ffae",
+      "integrity": "sha1:15f3ddb251e6c93457619bb42144ae83474390b0",
       "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-change.columns.ts"
     },
     {

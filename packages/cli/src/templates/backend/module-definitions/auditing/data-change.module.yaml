@@ -64,11 +64,15 @@ aggregateProperties:
   - name: oldValue
     type: jsonb
     nullable: true
+    widget:
+      isListHidden: true
     description: |
       Columns of the row before the write, keyed by property name. For an update only the columns that changed, each whole. NULL for a creation and for an upsert (no pre-read). Masked columns appear as "[masked]"; excluded columns never appear.
   - name: newValue
     type: jsonb
     nullable: true
+    widget:
+      isListHidden: true
     description: |
       Columns of the row after the write, keyed by property name. For an update only the columns that changed, each whole. NULL for a deletion. Masked columns appear as "[masked]"; excluded columns never appear.
   - name: actorKind
