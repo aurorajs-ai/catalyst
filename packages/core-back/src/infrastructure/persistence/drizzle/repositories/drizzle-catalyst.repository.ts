@@ -759,6 +759,8 @@ export abstract class DrizzleCatalystRepository<
 
       if (!model) throw new NotFoundException(`${this.aggregateName} not found`);
 
+      await this.deletingAggregateHook(async () => [model as ModelClass], options);
+
       const translation = this.translateStatement(findStatement, readMeta);
       const deleted = await this.executeDelete(this.compileWhereSql(translation), options);
 
@@ -800,6 +802,11 @@ export abstract class DrizzleCatalystRepository<
       );
       const mergedStatement = hookResponse.queryStatement;
 
+      await this.deletingAggregateHook(
+        async () => (await this.executeFindMany(mergedStatement, readMeta)) as ModelClass[],
+        options,
+      );
+
       const translation = this.translateStatement(mergedStatement, readMeta);
       const models = await this.executeDelete(
         this.compileWhereSql(translation),
@@ -809,6 +816,18 @@ export abstract class DrizzleCatalystRepository<
 
       await audit(AuditingSideEffectEvent.BULK_DELETED, models);
     });
+  }
+
+  /**
+   * Hook called before `deleteById` and `delete` remove their rows, on the write transaction.
+   * `readModels` reads the rows about to be deleted, on that transaction, only when called. A
+   * parent of an audited pivot reads its links here, before the foreign key cascade removes them.
+   */
+  async deletingAggregateHook(
+    _readModels: () => Promise<ModelClass[]>,
+    _deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    /**/
   }
 
   /**

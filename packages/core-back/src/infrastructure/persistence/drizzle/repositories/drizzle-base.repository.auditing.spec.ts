@@ -752,4 +752,96 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       expect(log).toEqual(['db:select', 'db:update']);
     });
   });
+
+  describe('links a parent delete cascades (deletingAggregateHook)', () => {
+    const hookLogging = (
+      repository: { deletingAggregateHook: (...args: any[]) => Promise<void> },
+      log: string[],
+      { read }: { read: boolean },
+    ) => {
+      const seen: { models: unknown[]; options: unknown }[] = [];
+      vi.spyOn(repository, 'deletingAggregateHook').mockImplementation(
+        async (readModels: () => Promise<unknown[]>, options: unknown) => {
+          log.push('hook');
+          seen.push({ models: read ? await readModels() : [], options });
+        },
+      );
+      return seen;
+    };
+
+    it('deleteById hands the hook the pre-read row on the write transaction, before the delete', async () => {
+      const { parent, tx, log } = createHarness({
+        audited: false,
+        auditedPivots: true,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'Old' }],
+      });
+      const seen = hookLogging(parent, log, { read: true });
+
+      await inContext(() => parent.deleteById(ID_A));
+
+      expect(log).toEqual(['db:transaction', 'tx:select', 'hook', 'tx:delete']);
+      expect(seen).toEqual([
+        { models: [{ id: ID_A, name: 'Old' }], options: expect.objectContaining({ transaction: tx }) },
+      ]);
+    });
+
+    it('delete reads the rows only when the hook asks, on the write transaction, before the delete', async () => {
+      const { parent, tx, log } = createHarness({
+        audited: false,
+        auditedPivots: true,
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'Old' }],
+      });
+      const seen = hookLogging(parent, log, { read: true });
+
+      await inContext(() => parent.delete({ queryStatement: { where: { id: { eq: ID_A } } } }));
+
+      expect(log).toEqual(['db:transaction', 'hook', 'tx:select', 'tx:delete']);
+      expect(seen[0].models).toEqual([{ id: ID_A, name: 'Old' }]);
+      expect(seen[0].options).toMatchObject({ transaction: tx });
+    });
+
+    it('delete runs no read when the hook does not ask for the rows', async () => {
+      const { catalyst, log } = createHarness({
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'Old' }],
+      });
+      hookLogging(catalyst, log, { read: false });
+
+      await inContext(() => catalyst.delete({ queryStatement: { where: { id: { eq: ID_A } } } }));
+
+      expect(log).toEqual(['db:transaction', 'hook', 'tx:delete', 'writer:tx']);
+    });
+
+    it('the aggregate flavor calls the hook before deleteById and delete too', async () => {
+      const { aggregate, log } = createHarness({
+        readRows: [{ id: ID_A, name: 'Old' }],
+        writeRows: [{ id: ID_A, name: 'Old' }],
+      });
+      const seen = hookLogging(aggregate, log, { read: true });
+
+      await inContext(async () => {
+        await aggregate.deleteById(ID_A);
+        await aggregate.delete({ queryStatement: { where: { id: { eq: ID_A } } } });
+      });
+
+      expect(log).toEqual([
+        'db:transaction',
+        'tx:select',
+        'hook',
+        'tx:delete',
+        'writer:tx',
+        'db:transaction',
+        'hook',
+        'tx:select',
+        'tx:delete',
+        'writer:tx',
+      ]);
+      expect(seen.map((call) => call.models)).toEqual([
+        [{ id: ID_A, name: 'Old' }],
+        [{ id: ID_A, name: 'Old' }],
+      ]);
+    });
+  });
 });
