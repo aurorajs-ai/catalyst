@@ -227,7 +227,7 @@ within the module tree — are covered by `catalyst-project-structure`.
   to edit the YAML to change what the field-schema generator produces.
 - **`catalyst-nestjs-primitives`** — catalyst's NestJS primitives: `@Auth` composite +
   `AuthenticationJwtGuard` + `AuthorizationPermissionsGuard`, upstream decorator catalog
-  (`@Timezone`, `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`,
+  (`@Timezone`, `@CurrentAccount`, `@ContentLanguage`, `@TenantPolicy`,
   `@TenantConstraint`), the dual REST/GraphQL context pattern, and the `dPermissions.all`
   convention. Read this when writing or reasoning about guards, interceptors, pipes, filters, or
   custom decorators.

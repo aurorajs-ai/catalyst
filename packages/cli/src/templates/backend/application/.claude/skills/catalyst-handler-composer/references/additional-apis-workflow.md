@@ -78,16 +78,13 @@ method. The guesses are conservative but frequently wrong for the real operation
 | Handler body       | `return true;`                                                          | `return [];`                          |
 | Constructor        | empty with `// TODO: inject services`                                   | empty with `// TODO: inject services` |
 
-Tenancy and auditing branches the CLI also emits conditionally:
+Tenancy and i18n branches the CLI also emits conditionally:
 
 - `hasTenant: true` → the handler, resolver, and controller receive `account: IamAccount` (from
   `@api/graphql`), positioned per the decorator's own signature: first for a query
   (`@TenantConstraint()` puts `account` before `queryStatement`/`constraint`), after the payload for
   a mutation (`@TenantPolicy()` is payload-first); the resolver/controller carry the matching
   decorator.
-- `hasAuditing: true` and mutation → the resolver/controller add
-  `@Auditing() auditing?: AuditingMeta` and forward it as `repositoryOptions: { auditing }` into the
-  handler meta.
 - The module has i18n properties → `@ContentLanguage()` is added and forwarded as
   `meta: { contentLanguage }`.
 
@@ -167,11 +164,9 @@ export class IamCloneRoleRoleResolver {
     @Args('payload') payload: IamUpdateRoleByIdInput,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
@@ -197,11 +192,9 @@ export class IamCloneRoleRoleController {
     @Body() payload: IamUpdateRoleByIdDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(payload, constraint, {
       timezone,
-      repositoryOptions: { auditing },
     });
   }
 }
@@ -358,7 +351,6 @@ differ.
 | Default return          | `Promise<boolean>`                          | `Promise<<Bc><Mod>[]>`           |
 | `@Auth` default         | `<bc>.<mod>.update`                         | `<bc>.<mod>.get`                 |
 | Tenant decorator        | `@TenantPolicy()`                           | `@TenantConstraint()`            |
-| `@Auditing()` parameter | Present (resolver + controller)             | Absent                           |
 | Controller `@HttpCode`  | Absent (defaults to 201 Created)            | `@HttpCode(200)`                 |
 | Swagger response        | `@ApiCreatedResponse`                       | `@ApiOkResponse`                 |
 | Handler default body    | `return true;`                              | `return [];`                     |
