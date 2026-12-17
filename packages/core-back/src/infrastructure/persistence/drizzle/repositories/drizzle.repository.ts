@@ -454,12 +454,13 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     } = {},
   ): Promise<void> {
     await this.runAuditedWrite(insertOptions, async (options, audit) => {
-      const models = await this.executeInsert(
+      const { inserted, updated } = await this.executeInsertWithOutcome(
         aggregates.map((item) => dataFactory(item)),
         options,
       );
 
-      await audit(AuditingSideEffectEvent.BULK_CREATED, models);
+      await audit(AuditingSideEffectEvent.BULK_CREATED, inserted);
+      await audit(AuditingSideEffectEvent.UPSERTED, updated);
 
       await this.insertedAggregateHook(aggregates, options);
     });
