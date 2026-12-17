@@ -107,10 +107,10 @@ The actor, the impersonator, the tenant ids and the correlation id of every reco
 
 #### Scenario: A write made while a token is issued carries the authenticated account
 
-- **GIVEN** a `refresh_token` or `authorization_code` grant on the public token endpoint whose credential has been validated
+- **GIVEN** a `refresh_token`, `authorization_code` or `client_credentials` grant on the public token endpoint whose credential has been validated (for `client_credentials`: the client authenticated and exactly one active SERVICE account resolved)
 - **WHEN** issuing the token rewrites the `dPermissions` snapshot of that account
-- **THEN** the record carries actor kind `ACCOUNT` and the id of the account the credential names
-- **AND** a grant that fails validation sets no actor and writes nothing
+- **THEN** the record carries actor kind `ACCOUNT` and the id of the account the credential names (the SERVICE account for `client_credentials`)
+- **AND** a grant that fails validation, or resolves no or several accounts, sets no actor and writes nothing
 
 ### Requirement: Declared exclusions never reach the record
 
