@@ -1,3 +1,4 @@
+import { resolveI18nValue as resolveI18nValueWithBase } from '@aurorajs.dev/core-front';
 import { environment } from 'environments/environment';
 
 /**
@@ -19,12 +20,5 @@ export function resolveI18nValue(
   activeLang: string | undefined,
   translatedLocales?: string[] | null,
 ): string {
-  const m = map ?? {};
-  const fallbackLocale = translatedLocales?.[0];
-  return (
-    (activeLang ? m[activeLang] : undefined) ??
-    m[environment.lang.base] ??
-    (fallbackLocale ? m[fallbackLocale] : undefined) ??
-    ''
-  );
+  return resolveI18nValueWithBase(map, activeLang, environment.lang.base, translatedLocales);
 }

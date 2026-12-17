@@ -200,7 +200,7 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
  *
  * What justifies the classification is narrower, and does hold: `packages/cli/` is never read as
  * INSTRUCTIONS by any process, and the generator itself is never invoked by the close at all — its
- * MIRROR output (`packages/cli/src/templates/{backend,frontend,monorepo}/`, NOT the hand-written
+ * MIRROR output (`packages/cli/src/templates/{backend,frontend,mobile,monorepo}/`, NOT the hand-written
  * `packages/cli/src/templates/codegen/`) is the separate, still-refused case — see `close.ts`'s
  * `MIRROR_OUTPUT_PREFIXES` and its own doc comment. So the reachable outcome of editing it is a
  * test run that behaves differently, which costs the attempt — and is exactly what a person reads

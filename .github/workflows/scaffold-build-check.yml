@@ -1,5 +1,5 @@
-# Fails the PR if the project that `catalyst new` and `catalyst add` of every package assemble does not
-# build.
+# Fails the PR if a project that `catalyst new` and `catalyst add` of every package assemble does not
+# build. Two jobs, two projects: `build` (no option) and `mobile` (`--mobile`).
 #
 # What each gate guarantees:
 #   - cli-template-drift-check.yml: the committed mirror is FRESH (equal to a regeneration of itself).
@@ -8,7 +8,12 @@
 #     the previous ones because each requires them: identity, reporting, dashboard, queue-manager,
 #     common, storage-account, automation, fiscal, sap-integration, mcp, then the framework solution
 #     business-partner-portal. `storage-account` and `mcp` have no frontend half, so they get no
-#     frontend build.
+#     frontend build. The `build` job also checks that the project created without `--mobile` holds
+#     no trace of the mobile application.
+#   - The `mobile` job assembles a project with `--mobile`, installs identity (the mobile GraphQL types
+#     need its schema), builds and tests the mobile workspace, runs the theme tests the
+#     project ships, and runs `catalyst upgrade` to prove the lockfile keeps `mobile/`. It builds no
+#     native package: that is checked on an emulator and recorded in the pull request.
 #   - business-partner-portal is not in the CLI tarball: a project fetches it from its private
 #     repository, which this job cannot read. The job publishes the solution tree from this checkout
 #     with the packager, turns it into a local git repository tagged with the CLI version and runs
@@ -25,14 +30,23 @@
 #
 # `paths:` lists what `catalyst new` and `catalyst add` run or read: the commands, the whole
 # generator (handlers pull in `generator/engine` and `generator/utils`) and the CLI dependencies
-# (a ts-morph bump changes what they emit). `templates/{codegen,ai,pipeline}` are left out on
-# purpose: neither command reads them.
+# (a ts-morph bump changes what they emit), plus what the `mobile` job reads: the mobile workspace and
+# the root files its template derives from, the committed template, and `upgrade`.
+# `templates/{codegen,ai,pipeline}` are left out on purpose: neither command reads them.
 name: Scaffold build check
 
 on:
   pull_request:
     paths:
       - 'scripts/packager/**'
+      - 'mobile/**'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'CLAUDE.md'
+      - '.claude/skills/REGISTRY.md'
+      - '.claude/skills/catalyst-mobile/**'
+      - 'scripts/mobile-dev.ts'
+      - 'scripts/theme/**'
       - 'blueprint/packages/business-partner-portal.yaml'
       - 'backend/src/@api/business-partner-portal/**'
       - 'backend/src/@app/business-partner-portal/**'
@@ -52,8 +66,10 @@ on:
       - 'packages/cli/src/templates/backend/**'
       - 'packages/cli/src/templates/frontend/**'
       - 'packages/cli/src/templates/monorepo/**'
+      - 'packages/cli/src/templates/mobile/**'
       - 'packages/cli/src/commands/new/**'
       - 'packages/cli/src/commands/add/**'
+      - 'packages/cli/src/commands/upgrade/**'
       - 'packages/cli/src/generator/**'
       - 'packages/cli/package.json'
       - 'packages/cli/pnpm-lock.yaml'
@@ -113,6 +129,28 @@ jobs:
 
       - name: Assemble the project with catalyst new
         run: $CATALYST_BIN new "$RUNNER_TEMP/app" < /dev/null
+
+      # `catalyst new` without `--mobile` must create what it created before the option existed. Each
+      # check names one place; `scripts/dev.ts` and `scripts/dev-ports.ts` mention the mobile
+      # workspace on purpose (they serve both kinds of project), so the tree is not searched.
+      - name: Check that a project without the mobile option has no mobile workspace
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          test ! -e mobile || { echo "::error::mobile/ exists in a project created without --mobile"; exit 1; }
+          test ! -e .claude/skills/catalyst-mobile || { echo "::error::the catalyst-mobile skill is installed without --mobile"; exit 1; }
+          if grep -qE '^mobile:' aurora.lock.yaml; then
+            echo "::error::aurora.lock.yaml declares mobile without --mobile"
+            exit 1
+          fi
+          if grep -qE '^[[:space:]]*-[[:space:]]*.?mobile' pnpm-workspace.yaml; then
+            echo "::error::pnpm-workspace.yaml lists the mobile workspace without --mobile"
+            exit 1
+          fi
+          if grep -qi 'capacitor' pnpm-workspace.yaml; then
+            echo "::error::pnpm-workspace.yaml holds a Capacitor override without --mobile"
+            exit 1
+          fi
+          node -e "const scripts = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).scripts; const found = Object.keys(scripts).filter((name) => name.startsWith('mobile:') || name === 'theme:mobile'); if (found.length > 0) { console.error('::error::package.json holds mobile scripts without --mobile: ' + found.join(', ')); process.exit(1); }"
 
       - name: Check the dotfiles npm leaves out of a tarball
         working-directory: ${{ runner.temp }}/app
@@ -333,3 +371,101 @@ jobs:
       - name: Build the frontend with business-partner-portal installed
         working-directory: ${{ runner.temp }}/app
         run: pnpm --filter aurora-front build
+
+  # The same CLI, installed the same way, assembling a project with the mobile application. The set-up
+  # repeats the `build` job because the repository has no shared set-up (no composite action).
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `packages/cli` is not a workspace member: it has its own install and lockfile.
+      - name: Install the CLI's own dependencies
+        run: pnpm --dir packages/cli install --frozen-lockfile
+
+      - name: Build the CLI
+        run: pnpm cli:build
+
+      - name: Install the packed CLI the way a user does
+        working-directory: packages/cli
+        run: |
+          pnpm exec oclif manifest
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+          npm install --prefix "$RUNNER_TEMP/cli" "$RUNNER_TEMP/pack/"*.tgz
+          echo "CATALYST_BIN=$RUNNER_TEMP/cli/node_modules/.bin/catalyst" >> "$GITHUB_ENV"
+
+      - name: Install the board CLI
+        run: npm install --global backlog.md@1.57.4
+
+      - name: Assemble the project with catalyst new --mobile
+        run: $CATALYST_BIN new "$RUNNER_TEMP/app-mobile" --mobile com.example.scaffold --mobile-name "Scaffold Check" < /dev/null
+
+      # The identifier and the name must reach every native and web file that holds them, and the
+      # framework's own identity must stay only where Android keeps it on purpose: the `namespace` and
+      # the Java package of `MainActivity`. `git grep` reads the tracked files, so `node_modules` is out.
+      - name: Check the identity of the mobile application
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: |
+          grep -q 'applicationId "com.example.scaffold"' mobile/android/app/build.gradle \
+            || { echo "::error::the Android applicationId is not the project identifier"; exit 1; }
+          test "$(grep -c 'PRODUCT_BUNDLE_IDENTIFIER = com.example.scaffold;' mobile/ios/App/App.xcodeproj/project.pbxproj)" = 2 \
+            || { echo "::error::the iOS bundle identifier is not the project identifier in both build configurations"; exit 1; }
+          grep -q '<string name="app_name">Scaffold Check</string>' mobile/android/app/src/main/res/values/strings.xml \
+            || { echo "::error::the Android application name is not the project name"; exit 1; }
+          grep -q '<string>Scaffold Check</string>' mobile/ios/App/App/Info.plist \
+            || { echo "::error::the iOS display name is not the project name"; exit 1; }
+          grep -q "appId: 'com.example.scaffold'" mobile/capacitor.config.ts \
+            || { echo "::error::capacitor.config.ts does not hold the project identifier"; exit 1; }
+          left=$(git grep -lE 'Aurora Mobile|dev\.aurorajs\.mobile' -- mobile | grep -vE '^mobile/android/app/(build\.gradle|src/main/java/dev/aurorajs/mobile/MainActivity\.java)$' || true)
+          if [ -n "$left" ]; then
+            echo "::error::the framework identity is left in: $left"
+            exit 1
+          fi
+
+      - name: Install the identity package with catalyst add
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: $CATALYST_BIN add identity < /dev/null
+
+      - name: Build the mobile application
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: pnpm mobile:build
+
+      - name: Test the mobile application
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: pnpm mobile:test
+
+      # The theme tests the project ships: palettes in step with the web ones, contrast and styles.
+      - name: Run the theme tests of the mobile application
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: pnpm test:theme
+
+      # `catalyst upgrade` refuses a dirty working tree, and pnpm rewrites `pnpm-workspace.yaml` during
+      # the installs above (it excludes a framework release younger than `minimumReleaseAge` from the
+      # age check). A person commits that before upgrading; so does this step.
+      - name: Check that catalyst upgrade keeps the mobile application
+        working-directory: ${{ runner.temp }}/app-mobile
+        run: |
+          git add --update
+          git diff --cached --quiet || git commit --quiet --message "chore: keep the output of the installs"
+          $CATALYST_BIN upgrade < /dev/null > "$RUNNER_TEMP/upgrade.log" 2>&1 || { cat "$RUNNER_TEMP/upgrade.log"; exit 1; }
+          cat "$RUNNER_TEMP/upgrade.log"
+          grep -q 'The scaffold is already up to date.' "$RUNNER_TEMP/upgrade.log" \
+            || { echo "::error::catalyst upgrade did not report the project as up to date"; exit 1; }
+          for f in mobile/package.json .claude/skills/catalyst-mobile/SKILL.md; do
+            test -f "$f" || { echo "::error::$f is gone after catalyst upgrade"; exit 1; }
+          done
+          grep -qE '^mobile:' aurora.lock.yaml || { echo "::error::aurora.lock.yaml lost the mobile field"; exit 1; }

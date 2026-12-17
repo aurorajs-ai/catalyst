@@ -1,0 +1,167 @@
+/*
+ * The only place where a style token meets an Ionic component. Ionic has no global radius
+ * variable, so each component is reached through its own CSS variable or, where it has none, its
+ * element. Components and pages never repeat these values (see scripts/theme/mobile-styles.test.ts).
+ */
+
+ion-button {
+  --border-radius: var(--au-radius-control);
+  --border-width: var(--au-border-width);
+  --box-shadow: none;
+  min-height: var(--au-control-height);
+}
+
+/* ion-buttons sets `min-height: 32px` on the buttons of a toolbar in a scoped rule; this outranks it. */
+ion-buttons ion-button.md.hydrated {
+  min-height: var(--au-control-height);
+}
+
+/* The md back button sets `--min-height: 32px` itself when it has a text */
+ion-back-button {
+  --min-height: var(--au-control-height);
+  --min-width: var(--au-control-height);
+}
+
+ion-button.button-has-icon-only {
+  min-width: var(--au-control-height);
+}
+
+/* ion-input and ion-textarea set their own radius and border colour in a scoped rule of two classes
+   (`.input-fill-outline.sc-ion-input-md-h`); `.md.hydrated` raises this selector above it. */
+ion-input.md.hydrated,
+ion-textarea.md.hydrated,
+ion-select {
+  --border-radius: var(--au-radius-control);
+  --border-width: var(--au-border-width);
+  --border-color: var(--au-color-control-border);
+  min-height: var(--au-control-height);
+}
+
+ion-item {
+  --border-radius: var(--au-radius-control);
+  --inner-border-width: 0 0 var(--au-border-width) 0;
+  --min-height: var(--au-control-height);
+}
+
+ion-card {
+  border: var(--au-border-width) solid var(--ion-border-color);
+  border-radius: var(--au-radius-card);
+  box-shadow: var(--au-shadow-card);
+}
+
+/* Dialogs. The alert sets its radius in scoped rules of two classes; `.md.hydrated` outranks them. */
+ion-alert.md.hydrated .alert-wrapper {
+  border: var(--au-border-width) solid var(--ion-border-color);
+  border-radius: var(--au-radius-card);
+  box-shadow: var(--au-shadow-card);
+}
+
+ion-alert.md.hydrated .alert-button {
+  border-radius: var(--au-radius-control);
+  min-height: var(--au-control-height);
+}
+
+/*
+ * Brand colours as TEXT. Ionic paints text with `--ion-color-primary` and `--ion-color-danger`, which
+ * are fills (they must stay the web brand colour) and may not reach 4.5:1 on the surfaces. Each part
+ * that paints brand text reads `--au-color-*-text` instead (generated, see palettes.generated.css).
+ * Parts that mix text and fill under one Ionic variable (the body of ion-datetime) are not mapped.
+ */
+ion-alert.md.hydrated .alert-button {
+  color: var(--au-color-primary-text);
+}
+
+ion-button.button-outline,
+ion-button.button-clear {
+  --color: var(--au-color-primary-text);
+}
+
+ion-button.button-outline {
+  --border-color: var(--au-color-primary-text);
+}
+
+/* `.ion-color-*` sets `--ion-color-base` with !important, so a coloured button is reached through its part. */
+ion-button.ion-color-primary.button-outline::part(native),
+ion-button.ion-color-primary.button-clear::part(native) {
+  color: var(--au-color-primary-text);
+}
+
+ion-button.ion-color-primary.button-outline::part(native) {
+  border-color: var(--au-color-primary-text);
+}
+
+ion-button.ion-color-danger.button-outline::part(native),
+ion-button.ion-color-danger.button-clear::part(native) {
+  color: var(--au-color-danger-text);
+}
+
+ion-button.ion-color-danger.button-outline::part(native) {
+  border-color: var(--au-color-danger-text);
+}
+
+ion-datetime-button {
+  --ion-color-primary: var(--au-color-primary-text);
+}
+
+/* Outranks the `::slotted` rule of ion-item and the `:host-context` rule of ion-label. */
+ion-item.item-has-focus:not(.ion-color) ion-label.label-stacked,
+ion-item.item-has-focus:not(.ion-color) ion-label.label-floating {
+  color: var(--au-color-primary-text);
+}
+
+/* The highlight is also the colour of the focused label and of the error text. */
+ion-input.md.hydrated,
+ion-textarea.md.hydrated,
+ion-select {
+  --highlight-color-focused: var(--au-color-primary-text);
+  --highlight-color-invalid: var(--au-color-danger-text);
+}
+
+/* Their error text is the only use of the danger variable inside these components. */
+ion-checkbox,
+ion-toggle,
+ion-radio-group {
+  --ion-color-danger: var(--au-color-danger-text);
+}
+
+/* Their checked option is the only text painted with the primary variable that matters here. */
+ion-select-popover,
+ion-select-modal {
+  --ion-color-primary: var(--au-color-primary-text);
+}
+
+/*
+ * The toast is an inverted surface (step-800): the page text form would not read on it. A toast with
+ * a colour (`color="danger"`) takes the contrast colour of that fill from Ionic and is left alone.
+ */
+ion-toast:not(.ion-color) {
+  --button-color: var(--ion-color-step-100);
+}
+
+/* Ionic focuses the dialog from code; the ring would frame the whole alert. Its buttons keep theirs. */
+ion-alert.md.hydrated .alert-wrapper:focus {
+  outline: none;
+}
+
+ion-modal {
+  --border-color: var(--ion-border-color);
+  --border-radius: var(--au-radius-card);
+  --border-width: var(--au-border-width);
+  --box-shadow: var(--au-shadow-card);
+}
+
+/* Sheets */
+/* The title defaults to 54% of the text colour, which is below 4.5:1 on light surfaces. */
+ion-action-sheet {
+  --color: var(--ion-color-step-550);
+}
+
+ion-action-sheet .action-sheet-group {
+  border: var(--au-border-width) solid var(--ion-border-color);
+  border-radius: var(--au-radius-card);
+  box-shadow: var(--au-shadow-card);
+}
+
+ion-action-sheet .action-sheet-button {
+  min-height: var(--au-control-height);
+}

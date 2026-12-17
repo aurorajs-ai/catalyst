@@ -11,6 +11,7 @@ A new CLI generated with oclif
 * [Usage](#usage)
 * [Commands](#commands)
 * [Command Topics](#command-topics)
+* [Create a project with the mobile application](#create-a-project-with-the-mobile-application)
 * [Adopt an installed project](#adopt-an-installed-project)
 * [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
@@ -66,7 +67,7 @@ USAGE
 * [`catalyst env`](docs/env.md) - Encrypt/decrypt environment files with SOPS
 * [`catalyst generate`](docs/generate.md) - Generate a module's source code from its YAML definition.
 * [`catalyst help`](docs/help.md) - Display help for catalyst.
-* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys)
+* [`catalyst keys`](docs/keys.md) - Generate RSA private key and public key (defaults to ./backend/.keys, or the pair of one deployment environment with --env)
 * [`catalyst new`](docs/new.md) - Create a new Aurora monorepo project.
 * [`catalyst origin`](docs/origin.md) - Manage `.origin` files emitted by `catalyst generate`
 * [`catalyst pipeline`](docs/pipeline.md) - Install a deploy workflow and its supporting files through the "aurora/scaffold" branch (interactive).
@@ -76,6 +77,31 @@ USAGE
 * [`catalyst upgrade`](docs/upgrade.md) - Merge the current scaffold and the locked packages into an installed project through its "aurora/scaffold" branch.
 
 <!-- commandsstop -->
+
+# Create a project with the mobile application
+
+```bash
+catalyst new orion --mobile com.avvale.orion --mobile-name "Orion"
+```
+
+`--mobile <application-id>` adds the mobile application to the project: the `mobile/` workspace, its root scripts (`mobile:dev`, `mobile:build`, `mobile:test`), its workspace entries and the `catalyst-mobile` skill, all in the `aurora/scaffold` commit. Without it the project holds none of them.
+
+- **Identifier.** Two or more dot-separated segments, each starting with a letter and holding only letters and digits (`com.avvale.orion`). It is the Android application id and the iOS bundle identifier. It is permanent once the application is published.
+- **Name.** `--mobile-name` is the name the device shows; it requires `--mobile`, must be single-line text without control characters, and defaults to the project folder name. Any text is valid: the CLI escapes it for each native, web and configuration file.
+- **Validation.** Both values are validated before anything is written; a wrong one exits non-zero and creates no folder.
+- **Android namespace.** Only the application id changes. The `namespace` and the Java package stay `dev.aurorajs.mobile`.
+
+The choice is recorded in `aurora.lock.yaml`, and the lockfile is the only thing the CLI reads to decide it:
+
+```yaml
+mobile:
+  id: com.avvale.orion
+  name: Orion
+```
+
+Every render of `catalyst upgrade`, `catalyst add` and `catalyst pipeline` carries the declared application with that identifier and name, so a change in the mobile template reaches `mobile/` through the three-way merge: a file the project never changed takes the new content, and a file it changed keeps its edits (the processes the project registers in `mobile/src/app/processes/project-processes.ts` included). A lockfile without the field renders no mobile file, script or skill, even when the project holds its own `mobile/` folder; the CLI never infers the application from the files present. Renaming the project folder does not rename the application.
+
+The option belongs to `catalyst new`: there is no command that adds the mobile application to an existing project. The application generates its GraphQL types from the project backend, so run `catalyst add identity` before `pnpm mobile:build` or `pnpm mobile:test`.
 
 # Adopt an installed project
 
@@ -498,7 +524,7 @@ They are never written to `aurora.yaml`, a file or a log. `gh` must be authentic
 
 ## The encrypted file
 
-`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (read from `<back.dir>/oauth-{private,public}.key`; when either file is missing and the backend application already holds `OAUTH_PRIVATE_KEY`, the run stops without writing a file or a variable, because a new pair would make every stored secret undecryptable, so run it from the checkout that holds the pair or copy the pair there; when the environment holds no key yet, the pair is generated into those files and uploaded), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
+`provision` decrypts `<back.dir>/<dot_env_enc>` in memory and stores its variables as the backend's Coolify variables, together with the ones it derives: `OAUTH_PRIVATE_KEY`/`OAUTH_PUBLIC_KEY` (the environment's own pair, see [The OAuth key pair of each environment](#the-oauth-key-pair-of-each-environment)), `DATABASE_HOST/PORT/USER/PASSWORD/SCHEMA` when `back.database` is declared, and `REDIS_HOST/PORT/PASSWORD` when `back.redis: true`. The application holds exactly that union: a variable added by hand in the Coolify dashboard is removed on the next run.
 
 Declaring a variable the CLI derives for that environment in the file is an error naming the key and the file. Without `back.database`, `DATABASE_*` are yours (an external database).
 
@@ -528,6 +554,45 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 | `APP_TIMEZONE` | Your time zone |
 
 **The first user.** The seeder creates the admin only on a system with no accounts, and only when `BOOTSTRAP_SEED=true` (outside production it runs without the variable). On later boots it creates nothing and never changes the password; it only completes the Administrator role's permissions. A system that already has accounts but no bootstrap admin does not get one back. After the first deployment `BOOTSTRAP_SEED` can be removed from the encrypted file. The email and password are read when the process starts, so set both before the first deploy: they cannot be changed from the variables afterwards, so change the password through the application.
+
+### The OAuth key pair of each environment
+
+Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `oauth-private.<env>.key` and `oauth-public.<env>.key`. The pair signs the tokens and encrypts the stored secrets, so replacing it signs everybody out and makes those secrets undecryptable. `provision` never uses the pair of another environment, the files without a suffix (`oauth-private.key`, `oauth-public.key`, the pair of your local backend) or a pair outside `.keys/`:
+
+| Files of the environment | The backend application holds `OAUTH_PRIVATE_KEY` | `provision` |
+| --- | --- | --- |
+| Both exist | Yes or no | Uploads them |
+| One or both are missing | Yes | Stops without writing a file or a variable, and names the missing files |
+| Both are missing | No | Generates a pair into those files and uploads it |
+| Only one is missing | No | Stops: the file that exists would end up beside a key it does not match |
+
+To create the pair of a new environment before its first `provision`, for example to keep a copy in a safe place, run `catalyst keys --env <env>` (`-c ../aurora.yaml` from another directory). It writes the two files above and never overwrites one. Do not run it for an environment that already uses a pair: `provision` would upload the new one over it.
+
+#### Moving a project to these names
+
+A project provisioned by a version that read `<back.dir>/oauth-private.key` and `<back.dir>/oauth-public.key` must move its pair once, into `<back.dir>/.keys/` with the name of its environment. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
+
+1. Read the `kid` that the environment uses now. It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
+
+   ```bash
+   curl -s https://<backend-domain>/.well-known/jwks.json
+   ```
+
+2. Compute the `kid` of the pair on your laptop, from its public key:
+
+   ```bash
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createHash("sha256").update(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"pem",type:"spki"})).digest("hex").slice(0,16))' backend/oauth-public.key
+   ```
+
+3. If both are equal, the pair is the one of that environment. Copy it to the new names:
+
+   ```bash
+   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
+   ```
+
+4. Repeat the steps for every environment. Two environments that return the same `kid` share the pair: copy it to the names of both. When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
+5. When every environment has its pair, delete `backend/oauth-private.key` and `backend/oauth-public.key`. Keep the files of the same names in `backend/.keys/`: they are the pair of your local backend.
 
 ### A mailer for testing
 

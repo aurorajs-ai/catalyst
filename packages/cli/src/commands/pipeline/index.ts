@@ -12,6 +12,7 @@ import { fetchPackageSources, lockedSourceEntries } from '../../generator/domain
 import { readProjectLockfile } from '../../generator/domain/project-lockfile-io.js';
 import {
   lockedPackageNames,
+  lockfileChoices,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
 } from '../../generator/domain/project-lockfile.js';
@@ -98,13 +99,13 @@ To undo a completed run: git reset --hard ORIG_HEAD`;
       const manifests = catalog.filter((manifest) => lockedNames.includes(manifest.name));
 
       const result = renderAndMergeProject({
+        choices: { ...lockfileChoices(lockfile), pipeline: set },
         cliVersion,
         envPackages: [],
         locked: lockfile.packages,
         log: (message) => this.log(message),
         manifests,
         packageRoots: fetched.rootByName,
-        pipeline: set,
         postMergeSteps: this.postMergeSteps(),
         projectDir,
         templatesDir,

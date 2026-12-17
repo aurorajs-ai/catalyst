@@ -1,8 +1,14 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import { buildDevPanes, computeDevPorts, isSameDirectory, readBasePorts } from './dev-ports.ts';
+import {
+  buildCorsOrigins,
+  buildDevPanes,
+  computeDevPorts,
+  isSameDirectory,
+  readBasePorts,
+} from './dev-ports.ts';
 
 function git(args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -17,7 +23,11 @@ const mainRoot = dirname(gitCommonDir);
 const isMainCheckout = isSameDirectory(worktreeRoot, mainRoot);
 
 const readJson = (relativePath: string) => JSON.parse(readFileSync(join(worktreeRoot, relativePath), 'utf8'));
-const basePorts = readBasePorts(readJson('frontend/angular.json'));
+// A project without `mobile/` (a scaffold) gets no mobile port and no extra origin
+const mobileAngularJson = existsSync(join(worktreeRoot, 'mobile/angular.json'))
+  ? readJson('mobile/angular.json')
+  : undefined;
+const basePorts = readBasePorts(readJson('frontend/angular.json'), mobileAngularJson);
 const ports = computeDevPorts(worktreeRoot, mainRoot, basePorts);
 const frontendOrigin = `http://localhost:${ports.frontend}`;
 
@@ -32,7 +42,7 @@ const backendEnv: NodeJS.ProcessEnv = isMainCheckout
   : {
       ...process.env,
       APP_PORT: String(ports.backend),
-      APP_CORS_ORIGIN: frontendOrigin,
+      APP_CORS_ORIGIN: buildCorsOrigins(ports),
       APP_FRONTEND_URL: frontendOrigin,
       OAUTH_SIGN_IN_FRONTEND_URL: frontendOrigin,
       OAUTH_REDIRECT_URI: `${frontendOrigin}/callback`,

@@ -4,8 +4,10 @@
  * A publishable `packages/*` package declares its shared dependencies as `peerDependencies`. The
  * whole point of bringing it into this workspace (`consolidate-core-back-into-monorepo`, then
  * `consolidate-core-front-into-monorepo`) is that ONE install now satisfies both sides, so every
- * such peer resolves to ONE physical file — whether resolution starts from the consumer app or
- * from the package's own `dist`.
+ * such peer resolves to ONE physical file — whether resolution starts from a consumer app or
+ * from the package's own `dist`. A package with several consumers is checked from each one:
+ * `core-front` is consumed by `frontend` AND `mobile`, and a range skew in either forks a peer
+ * without the other showing it.
  *
  * Two physical copies is not a cosmetic duplication: it produces two distinct CLASSES at runtime.
  * That is what previously broke `nest start` (`TS2345`, two declarations of `ConfigService`'s
@@ -30,7 +32,8 @@
  * appear via `.npmrc`'s `auto-install-peers=true`. Either way they carry no singleton requirement.
  * Reclassifying them is an explicit non-goal, tracked separately (design.md, Open Questions).
  * `core-front`'s peers (`@angular/common`, `@angular/compiler`, `@angular/core`) are all declared
- * outright by `frontend/package.json`, so this class is expected to be empty for it.
+ * outright by `frontend/package.json` and `mobile/package.json`, so this class is expected to be
+ * empty for it.
  */
 
 import fs from 'node:fs';
@@ -49,6 +52,8 @@ export type ResolutionStatus = (typeof RESOLUTION)[keyof typeof RESOLUTION];
 
 export interface PeerResolution {
   peer: string;
+  /** The consumer app the peer was resolved from, e.g. `"mobile"`. */
+  consumer: string;
   status: ResolutionStatus;
   /** Absolute realpath resolved from the consumer side, or null when unresolvable. */
   fromConsumer: string | null;
@@ -58,6 +63,8 @@ export interface PeerResolution {
 
 /** The two directories resolution starts from. */
 export interface ResolutionSides {
+  /** Name of the consumer app, e.g. `"mobile"`. */
+  consumer: string;
   /** Directory inside the consumer app, e.g. `<repo>/backend/src`. */
   consumerDir: string;
   /** Directory inside the package's build output, e.g. `<repo>/packages/core-back/dist`. */
@@ -125,11 +132,11 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
 
   const lines: string[] = [];
 
-  lines.push(`Peers declared: ${results.length}`);
+  lines.push(`Peers checked: ${results.length}`);
   lines.push('');
 
   for (const result of results) {
-    lines.push(`  [${result.status}] ${result.peer}`);
+    lines.push(`  [${result.status}] ${result.peer} (${result.consumer})`);
 
     if (result.status === RESOLUTION.DUPLICATED) {
       lines.push(`      from consumer: ${relative(result.fromConsumer)}`);
@@ -147,7 +154,7 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
     lines.push('');
     lines.push(
       `Note — the ${unresolvable.length} not-resolvable peer(s) ` +
-        `(${unresolvable.map((result) => result.peer).join(', ')}) are a PRE-EXISTING gap, ` +
+        `(${unresolvable.map((result) => `${result.peer} (${result.consumer})`).join(', ')}) are a PRE-EXISTING gap, ` +
         `separately tracked: they are declared as peers by the package but never declared by its ` +
         `consumer, and have no singleton requirement. They do NOT fail this check.`,
     );
@@ -156,7 +163,9 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
   if (duplicated.length > 0) {
     lines.push('');
     lines.push(
-      `FAIL — ${duplicated.length} peer(s) resolve to two physical copies. Two copies means two ` +
+      `FAIL — ${duplicated.length} peer(s) resolve to two physical copies: ` +
+        `${duplicated.map((result) => `${result.peer} (${result.consumer})`).join(', ')}. ` +
+        `Two copies means two ` +
         `runtime classes, which is what the consolidation exists to prevent. Usual cause: a ` +
         `version-range skew between the consumer's package.json and the package's own ` +
         `package.json forks pnpm's peer hash. Align the ranges (or pin via the ` +
@@ -169,14 +178,15 @@ export function formatReport(results: PeerResolution[], repoRoot: string): strin
 
 // ── Filesystem-backed helpers ─────────────────────────────────────────────────
 
-/** Directory each publishable package is consumed from, relative to `repoRoot`.
+/** Directories each publishable package is consumed from, by consumer name, relative to
+ * `repoRoot`.
  *
- * Not derivable from the workspace layout alone — nothing declares "core-front's consumer is
- * frontend/src" anywhere else — so it is spelled out here. Extend this map, not the resolution
- * logic below, whenever a third publishable package joins the workspace. */
-const CONSUMER_DIR_BY_SLUG: Record<string, string> = {
-  'core-back': path.join('backend', 'src'),
-  'core-front': path.join('frontend', 'src'),
+ * Not derivable from the workspace layout alone — nothing declares "core-front's consumers are
+ * frontend/src and mobile/src" anywhere else — so it is spelled out here. Extend this map, not the
+ * resolution logic below, whenever a publishable package joins the workspace or gains a consumer. */
+const CONSUMER_DIRS_BY_SLUG: Record<string, Record<string, string>> = {
+  'core-back': { backend: path.join('backend', 'src') },
+  'core-front': { frontend: path.join('frontend', 'src'), mobile: path.join('mobile', 'src') },
 };
 
 /**
@@ -271,7 +281,7 @@ export function resolveFrom(specifier: string, fromDir: string): string | null {
 }
 
 /**
- * Default resolution sides for one publishable package.
+ * Default resolution sides for one publishable package: one entry per consumer.
  *
  * Throws when `packages/<slug>/dist` is missing instead of resolving from a path that does not
  * exist: the upward walk would simply start one level higher, at the package root, and the check
@@ -279,7 +289,7 @@ export function resolveFrom(specifier: string, fromDir: string): string | null {
  * does not name. `dist` is what the consumer actually resolves (`publishConfig.directory` or
  * `main`/`exports` point inside it), so it is the only honest starting point.
  */
-export function resolutionSides(repoRoot: string, slug: string): ResolutionSides {
+export function resolutionSides(repoRoot: string, slug: string): ResolutionSides[] {
   const packageDir = path.join(repoRoot, 'packages', slug, 'dist');
 
   if (!fs.existsSync(packageDir)) {
@@ -290,37 +300,42 @@ export function resolutionSides(repoRoot: string, slug: string): ResolutionSides
     );
   }
 
-  const consumerRelativeDir = CONSUMER_DIR_BY_SLUG[slug];
+  const consumerRelativeDirs = CONSUMER_DIRS_BY_SLUG[slug];
 
-  if (consumerRelativeDir === undefined) {
+  if (consumerRelativeDirs === undefined) {
     throw new Error(
       `No consumer directory mapping for publishable package "${slug}". Add one to ` +
-        `CONSUMER_DIR_BY_SLUG in check-peer-singleton.ts — the check has nothing to resolve the ` +
+        `CONSUMER_DIRS_BY_SLUG in check-peer-singleton.ts — the check has nothing to resolve the ` +
         `peer against otherwise.`,
     );
   }
 
-  return {
-    consumerDir: path.join(repoRoot, consumerRelativeDir),
+  return Object.entries(consumerRelativeDirs).map(([consumer, relativeDir]) => ({
+    consumer,
+    consumerDir: path.join(repoRoot, relativeDir),
     packageDir,
-  };
+  }));
 }
 
-/** Resolves every declared peer of ONE package from both sides and classifies each one. */
+/** Resolves every declared peer of ONE package from each consumer and from the package, and
+ * classifies each one. Rows come grouped by consumer, in the order the map declares them. */
 export function checkPeerSingletonForPackage(repoRoot: string, slug: string): PeerResolution[] {
-  const { consumerDir, packageDir } = resolutionSides(repoRoot, slug);
+  const peers = declaredPeers(repoRoot, slug);
 
-  return declaredPeers(repoRoot, slug).map((peer) => {
-    const fromConsumer = resolveFrom(peer, consumerDir);
-    const fromPackage = resolveFrom(peer, packageDir);
+  return resolutionSides(repoRoot, slug).flatMap(({ consumer, consumerDir, packageDir }) =>
+    peers.map((peer) => {
+      const fromConsumer = resolveFrom(peer, consumerDir);
+      const fromPackage = resolveFrom(peer, packageDir);
 
-    return {
-      peer,
-      status: classifyResolution(fromConsumer, fromPackage),
-      fromConsumer,
-      fromPackage,
-    };
-  });
+      return {
+        peer,
+        consumer,
+        status: classifyResolution(fromConsumer, fromPackage),
+        fromConsumer,
+        fromPackage,
+      };
+    }),
+  );
 }
 
 /** Resolves every declared peer of every publishable workspace package, aggregated by slug. */

@@ -1,6 +1,9 @@
 /* eslint-disable camelcase -- Coolify API field names are snake_case */
 import { expect } from 'chai';
 import { createHash, createHmac, pbkdf2Sync } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
 import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
@@ -17,6 +20,7 @@ import {
 } from '../../src/deploy/adapters/coolify-application.adapter.js';
 import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
 import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import { readOauthSource } from '../../src/deploy/domain/oauth-keys.js';
 import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
 import { type ReportsRoleDeclaration } from '../../src/deploy/domain/reports-role.js';
 import { findProductName } from './fixtures/product-context.js';
@@ -703,7 +707,7 @@ describe('CoolifyApplicationAdapter', () => {
   });
 
   describe('OAuth keys missing on the laptop', () => {
-    const MISSING_PATHS = ['/proj/backend/oauth-private.key', '/proj/backend/oauth-public.key'];
+    const MISSING_PATHS = ['/proj/backend/oauth-private.prod.key', '/proj/backend/oauth-public.prod.key'];
     const GENERATED = { privateKey: 'GENERATED-PRIVATE-SECRET', publicKey: 'GENERATED-PUBLIC' };
 
     function missing(): { generate: () => typeof GENERATED; generated: () => number; source: { missing: { generate: () => typeof GENERATED; paths: string[] } } } {
@@ -733,6 +737,7 @@ describe('CoolifyApplicationAdapter', () => {
 
       expect(message).to.include(MISSING_PATHS[0]).and.to.include(MISSING_PATHS[1]);
       expect(message).to.match(/checkout|copy/);
+      expect(message).to.include('Do not create them with "catalyst keys --env prod"');
       expect(message).to.include('do not exist');
       expect(message).to.not.include(PEM_PRIVATE.trim().split('\n')[1]);
       expect(message).to.not.include('GENERATED-PRIVATE-SECRET');
@@ -740,6 +745,32 @@ describe('CoolifyApplicationAdapter', () => {
       expect(server.api.filter((call) => call.path.endsWith('/envs/bulk'))).to.have.length(bulkBefore);
       expect(JSON.stringify(server.rows.get(backendOf(server).uuid as string))).to.equal(before);
       expect(server.kinds()).to.include('revoke');
+    });
+
+    it('refuses, writing no file, when only other pairs are on disk: another environment, unsuffixed, or outside .keys', async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'adapter-oauth-'));
+      try {
+        const keys = join(dir, '.keys');
+        mkdirSync(keys);
+        const others = ['oauth-private.key', 'oauth-private.quality.key', 'oauth-public.key', 'oauth-public.quality.key'];
+        for (const name of others) writeFileSync(join(keys, name), 'OTHER');
+        const outside = ['.keys', 'oauth-private.prod.key', 'oauth-public.prod.key'];
+        for (const name of outside.slice(1)) writeFileSync(join(dir, name), 'OUTSIDE');
+        const server = new FakeServer();
+        await arrange({ server }).adapter.ensureApplications(makeTarget());
+        const before = JSON.stringify(server.rows.get(backendOf(server).uuid as string));
+
+        const message = await rejection(
+          arrange({ oauth: readOauthSource(dir, 'prod'), server }).adapter.ensureApplications(makeTarget()),
+        );
+
+        expect(message).to.include(join(keys, 'oauth-private.prod.key')).and.to.include(join(keys, 'oauth-public.prod.key'));
+        expect(readdirSync(keys).sort()).to.deep.equal(others);
+        expect(readdirSync(dir).sort()).to.deep.equal(outside);
+        expect(JSON.stringify(server.rows.get(backendOf(server).uuid as string))).to.equal(before);
+      } finally {
+        rmSync(dir, { force: true, recursive: true });
+      }
     });
 
     it('refuses when the private key row exists with a null value: nothing is generated', async () => {
