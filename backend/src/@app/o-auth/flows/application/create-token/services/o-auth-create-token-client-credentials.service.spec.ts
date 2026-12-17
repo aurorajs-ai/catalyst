@@ -16,9 +16,10 @@ import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 // `domain/ports` are both zero-side-effect (plain error classes; interfaces + Symbol tokens).
 import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors/index.js';
 import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import type { Mock } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 import {
   InvalidClientError,
   TokenIssuanceUnavailableError,
@@ -71,6 +72,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
   let jwtSigner: { signAccess: Mock; signRefresh: Mock };
   let createAccessToken: { main: Mock };
   let createCredential: { main: Mock };
+  let setIdentity: MockInstance;
 
   const expectNothingSignedOrWritten = () => {
     expect(jwtSigner.signAccess).not.toHaveBeenCalled();
@@ -80,9 +82,10 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
   };
 
   beforeEach(async () => {
+    setIdentity = vi.spyOn(RequestContext, 'setIdentity').mockImplementation(() => undefined);
     findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
     accountLoader = {
-      loadById: vi.fn(),
+      loadById: vi.fn().mockResolvedValue(buildServiceAccount()),
       loadServiceAccountByClientId: vi
         .fn()
         .mockResolvedValue({ kind: 'found', account: buildServiceAccount() }),
@@ -190,14 +193,32 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       expect(response.expires_in).toBeGreaterThan(3_500);
     });
 
-    it('looks the account up through the loader with the issuance refresh options, by the CC client id', async () => {
+    it('resolves the account WITHOUT the refresh, then refreshes it by id through the loader', async () => {
       await service.main(buildInput());
 
       expect(accountLoader.loadServiceAccountByClientId).toHaveBeenCalledTimes(1);
-      expect(accountLoader.loadServiceAccountByClientId).toHaveBeenCalledWith(CC_CLIENT_ID, {
+      expect(accountLoader.loadServiceAccountByClientId).toHaveBeenCalledWith(CC_CLIENT_ID);
+      expect(accountLoader.loadById).toHaveBeenCalledTimes(1);
+      expect(accountLoader.loadById).toHaveBeenCalledWith(SERVICE_ID, {
         refreshPermissions: true,
         refreshTenants: true,
       });
+    });
+
+    it('sets the resolved SERVICE account as ACCOUNT actor between the lookup and the refreshing load', async () => {
+      await service.main(buildInput());
+
+      expect(setIdentity).toHaveBeenCalledTimes(1);
+      expect(setIdentity).toHaveBeenCalledWith({
+        actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.ACCOUNT, id: SERVICE_ID },
+        impersonatedBy: null,
+        tenants: [],
+      });
+      const order = setIdentity.mock.invocationCallOrder[0];
+      expect(order).toBeGreaterThan(
+        accountLoader.loadServiceAccountByClientId.mock.invocationCallOrder[0],
+      );
+      expect(order).toBeLessThan(accountLoader.loadById.mock.invocationCallOrder[0]);
     });
 
     it('accepts a SERVICE account with no linked user', async () => {
@@ -205,6 +226,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
         kind: 'found',
         account: buildServiceAccount({ user: null }),
       });
+      accountLoader.loadById.mockResolvedValue(buildServiceAccount({ user: null }));
 
       await expect(service.main(buildInput())).resolves.toBeDefined();
     });
@@ -224,6 +246,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       ).rejects.toBeInstanceOf(UnauthorizedClientError);
 
       expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -237,6 +260,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
 
       expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -250,6 +274,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
 
       expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -275,6 +300,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       );
 
       expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -286,6 +312,7 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       );
 
       expect(accountLoader.loadServiceAccountByClientId).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
   });
@@ -296,6 +323,8 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
 
+      expect(setIdentity).not.toHaveBeenCalled();
+      expect(accountLoader.loadById).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -311,6 +340,8 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
       expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(APPLICATION_CODE));
       expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(CC_CLIENT_ID));
       expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('2 active SERVICE accounts'));
+      expect(setIdentity).not.toHaveBeenCalled();
+      expect(accountLoader.loadById).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
 
@@ -322,6 +353,8 @@ describe('OAuthCreateTokenClientCredentialsService', () => {
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(UnauthorizedClientError);
 
+      expect(setIdentity).not.toHaveBeenCalled();
+      expect(accountLoader.loadById).not.toHaveBeenCalled();
       expectNothingSignedOrWritten();
     });
   });
