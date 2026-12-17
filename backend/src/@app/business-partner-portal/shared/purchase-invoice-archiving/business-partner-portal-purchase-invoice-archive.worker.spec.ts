@@ -348,16 +348,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
   describe('onWorkerFailed', () => {
     const lastAttempt = () => ({ ...job(), attemptsMade: 5 }) as never;
 
-    it('records the failure inside a system context: the failed hook is called without one', async () => {
-      const actors: unknown[] = [];
+    it('records the failure inside the context of the job envelope', async () => {
+      const contexts: unknown[] = [];
       createTraceService.main.mockImplementation(async () => {
-        actors.push(RequestContext.actor);
+        contexts.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
       });
 
       await worker.onWorkerFailed(lastAttempt(), archiveError(CODE.UPLOAD_FAILED));
 
-      expect(actors).toEqual([
-        { kind: 'system', id: 'business-partner-portal.purchase-invoice-archive-failure' },
+      expect(contexts).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
       ]);
     });
 

@@ -1728,21 +1728,29 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
   describe('onWorkerFailed', () => {
     const failed = (attemptsMade: number, attempts = 5) => ({
-      data: { invoiceId: 'inv-1' },
+      data: { invoiceId: 'inv-1', __requestContext: JOB_ENVELOPE },
       attemptsMade,
       opts: { attempts },
     });
 
-    it('records the failure inside a system context: the failed hook is called without one', async () => {
-      const actors: unknown[] = [];
+    it('records the failure inside the context of the job envelope', async () => {
+      const contexts: unknown[] = [];
       stateMover.moveTo.mockImplementation(async () => {
-        actors.push(RequestContext.actor);
+        contexts.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
       });
 
       await worker.onWorkerFailed(failed(5) as never, new Error('overloaded'));
 
-      expect(actors).toEqual([
-        { kind: 'system', id: 'business-partner-portal.extraction-step-two-failure' },
+      expect(contexts).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
       ]);
     });
 

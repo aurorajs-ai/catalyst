@@ -10,7 +10,6 @@ import {
   REQUEST_CONTEXT_JOB_KEY,
   RequestContext,
   uuid,
-  WithSystemContext,
   type HandlerMeta,
 } from '@aurorajs.dev/core-back';
 import {
@@ -481,7 +480,6 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
    * a worker event listener, so a failed write is logged, never thrown.
    */
   @OnWorkerEvent('failed')
-  @WithSystemContext('business-partner-portal.extraction-step-two-failure')
   async onWorkerFailed(
     job: Job<BusinessPartnerPortalExtractionStepTwoJobData> | undefined,
     error: Error,
@@ -501,14 +499,17 @@ export class BusinessPartnerPortalExtractionStepTwoWorker extends WorkerHost {
     }
 
     try {
-      if (!(await this.isWaitingForStepTwo(invoiceId))) {
-        this.logger.log(
-          `Purchase invoice ${invoiceId} is no longer waiting for step 2 — not recording the failure.`,
-        );
-        return;
-      }
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        if (!(await this.isWaitingForStepTwo(invoiceId))) {
+          this.logger.log(
+            `Purchase invoice ${invoiceId} is no longer waiting for step 2 — not recording the failure.`,
+          );
+          return;
+        }
 
-      await this.sendToReview(invoiceId, BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP, error);
+        await this.sendToReview(invoiceId, BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STEP, error);
+      });
     } catch (writeError) {
       this.logger.error(
         `Could not record the step 2 failure of purchase invoice ${invoiceId}: ${errorOf(writeError).message}`,
