@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export interface OauthKeys {
   privateKey: string;
@@ -26,14 +26,22 @@ export interface MissingOauthKeys {
 
 export type OauthSource = MissingOauthKeys | OauthKeys;
 
+/** The two files of an environment's pair: `<backDir>/.keys/oauth-{private,public}.<environment>.key`. */
+export function oauthKeyPaths(backDir: string, environment: string): { privatePath: string; publicPath: string } {
+  const dir = join(backDir, '.keys');
+  return {
+    privatePath: join(dir, `oauth-private.${environment}.key`),
+    publicPath: join(dir, `oauth-public.${environment}.key`),
+  };
+}
+
 /**
- * Reads `<dir>/oauth-{private,public}.<environment>.key`; either file missing yields a `MissingOauthKeys`
- * and touches nothing. Environments may share `dir`, so the pair of another one, or one without a
- * suffix, is never used in its place: uploading it would replace the keys the environment holds.
+ * Reads the pair of `oauthKeyPaths`; either file missing yields a `MissingOauthKeys` and touches
+ * nothing. Environments may share `backDir`, so the pair of another one, one without a suffix, or one
+ * outside `.keys`, is never used in its place: uploading it would replace the keys the environment holds.
  */
-export function readOauthSource(dir: string, environment: string): OauthSource {
-  const privPath = join(dir, `oauth-private.${environment}.key`);
-  const pubPath = join(dir, `oauth-public.${environment}.key`);
+export function readOauthSource(backDir: string, environment: string): OauthSource {
+  const { privatePath: privPath, publicPath: pubPath } = oauthKeyPaths(backDir, environment);
 
   if (existsSync(privPath) && existsSync(pubPath)) {
     return { privateKey: readFileSync(privPath, 'utf8'), publicKey: readFileSync(pubPath, 'utf8') };
@@ -53,7 +61,7 @@ export function readOauthSource(dir: string, environment: string): OauthSource {
           publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
         });
 
-        mkdirSync(dir, { recursive: true });
+        mkdirSync(dirname(privPath), { recursive: true });
         // 'wx': an existing file (a lone key, a symlink) throws instead of being replaced. The private
         // key is born readable by its owner only.
         writeFileSync(privPath, privateKey, { flag: 'wx', mode: 0o600 });

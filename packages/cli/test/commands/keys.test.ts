@@ -94,12 +94,12 @@ describe('keys', () => {
       rmSync(workDir, { force: true, recursive: true });
     });
 
-    it('writes the pair provision reads for that environment, in its back.dir', async () => {
+    it('writes the pair provision reads for that environment, in the .keys folder of its back.dir', async () => {
       const { error } = await runCommand(['keys', '--env', 'quality']);
 
       expect(error).to.equal(undefined);
-      expect(readdirSync('api').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
-      expect(statSync('api/oauth-private.quality.key').mode.toString(8).slice(-3)).to.equal('600');
+      expect(readdirSync('api/.keys').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
+      expect(statSync('api/.keys/oauth-private.quality.key').mode.toString(8).slice(-3)).to.equal('600');
       const source = readOauthSource('api', 'quality');
       expect('missing' in source).to.equal(false);
       expect(existsSync('backend')).to.equal(false);
@@ -111,14 +111,14 @@ describe('keys', () => {
       const { error } = await runCommand(['keys', '--env', 'quality', '--config', '../aurora.yaml']);
 
       expect(error).to.equal(undefined);
-      expect(readdirSync('.').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
+      expect(readdirSync('.keys').sort()).to.deep.equal(['oauth-private.quality.key', 'oauth-public.quality.key']);
     });
 
     it('uses the default backend directory when the environment declares none', async () => {
       const { error } = await runCommand(['keys', '--env', 'prod']);
 
       expect(error).to.equal(undefined);
-      expect(readdirSync('backend').sort()).to.deep.equal(['oauth-private.prod.key', 'oauth-public.prod.key']);
+      expect(readdirSync('backend/.keys').sort()).to.deep.equal(['oauth-private.prod.key', 'oauth-public.prod.key']);
     });
 
     it('warns that uploading the pair replaces the one the environment already uses', async () => {
@@ -128,8 +128,9 @@ describe('keys', () => {
     });
 
     it('never overwrites an existing pair', async () => {
-      writeFileSync('api/oauth-private.quality.key', 'PRIV');
-      writeFileSync('api/oauth-public.quality.key', 'PUB');
+      mkdirSync('api/.keys');
+      writeFileSync('api/.keys/oauth-private.quality.key', 'PRIV');
+      writeFileSync('api/.keys/oauth-public.quality.key', 'PUB');
 
       const { error } = await runCommand(['keys', '--env', 'quality']);
 

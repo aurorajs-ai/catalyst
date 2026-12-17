@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,9 +21,10 @@ describe('readCoolifyAppSecrets OAuth pairs', () => {
 
   it('hands each environment its own pair when both share the backend directory', () => {
     const names = ['development', 'quality'];
+    mkdirSync(join(dir, '.keys'));
     for (const name of names) {
-      writeFileSync(join(dir, `oauth-private.${name}.key`), `PRIV-${name}`);
-      writeFileSync(join(dir, `oauth-public.${name}.key`), `PUB-${name}`);
+      writeFileSync(join(dir, '.keys', `oauth-private.${name}.key`), `PRIV-${name}`);
+      writeFileSync(join(dir, '.keys', `oauth-public.${name}.key`), `PUB-${name}`);
     }
 
     const deployment = {
