@@ -16,7 +16,7 @@ import { FixtureResolveStatefulItemHandler } from '@app/fixture/stateful-item/in
 import { FIXTURE_STATEFUL_ITEM_PHOTO_MAX_BYTES } from '@app/fixture/stateful-item/shared/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
-import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
+import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import {
   BadRequestException,
   Body,
@@ -58,7 +58,6 @@ export class FixtureResolveStatefulItemController {
     @UploadedFile() photo: MulterMemoryFile | undefined,
     @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
-    @Auditing() auditing?: AuditingMeta,
   ) {
     if (!photo) {
       throw new BadRequestException('Missing "photo" multipart part.');
@@ -78,7 +77,6 @@ export class FixtureResolveStatefulItemController {
       {
         currentAccount,
         timezone,
-        repositoryOptions: { auditing },
       },
     );
   }
