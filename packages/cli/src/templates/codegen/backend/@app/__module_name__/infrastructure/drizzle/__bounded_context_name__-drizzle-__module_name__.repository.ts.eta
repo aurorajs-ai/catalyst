@@ -27,6 +27,9 @@
   const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
   const auditedSelf = it.auditing.resolveModuleAuditing(it.schema);
   const auditedPivots = it.auditing.getAuditedPivots(it.schema);
+  /* The value table cascades from the parent row, so its values are recorded by the parent hook. */
+  const auditedCustomFieldValues = it.schema.hasCustomFields ? it.auditing.resolveCustomFieldValueAuditing(it.schema) : undefined;
+  const hasDeletingHook = auditedPivots.length > 0 || auditedCustomFieldValues !== undefined;
   const needsAuditingWriter = auditedSelf !== undefined || auditedPivots.length > 0;
   const nameList = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`;
   const baseCreateInputType = isI18nTable
@@ -75,11 +78,17 @@
   if (needsAuditingWriter) {
     importsArray.push({ items: 'AuditingWriter', path: it.config.AURORA_CORE_BACK });
   }
-  if (auditedPivots.length > 0) {
+  if (hasDeletingHook) {
     importsArray.push(
-      { items: 'AuditingSideEffectEvent', path: it.config.AURORA_CORE_BACK },
+      { items: ['AuditingSideEffectEvent', 'LiteralObject'], path: it.config.AURORA_CORE_BACK },
       { items: 'getColumns', path: 'drizzle-orm' },
     );
+  }
+  if (auditedCustomFieldValues) {
+    importsArray.push({
+      items: [it.customFieldValue.getCustomFieldValueTableSymbol(it.schema)],
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-custom-field-value.schema.js`,
+    });
   }
   if (manyToManyProperties.length > 0) {
     importsArray.push(
@@ -136,6 +145,21 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
         writer: this.auditingWriter,
         excludedFields: <%~ nameList(audited.auditing.excludedFields) %>,
         maskedFields: <%~ nameList(audited.auditing.maskedFields) %>,
+      },
+    };
+  }
+<% } -%>
+<% if (auditedCustomFieldValues) { -%>
+
+  private customFieldValueAudit()
+  {
+    return {
+      aggregateName: '<%= it.customFieldValue.getCustomFieldValueAggregateName(it.schema) %>',
+      columns: Object.keys(getColumns(<%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %>)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: <%~ nameList(auditedCustomFieldValues.excludedFields) %>,
+        maskedFields: <%~ nameList(auditedCustomFieldValues.maskedFields) %>,
       },
     };
   }
@@ -229,9 +253,9 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
 <% } -%>
   }
 <% } -%>
-<% if (auditedPivots.length > 0) { -%>
+<% if (hasDeletingHook) { -%>
 
-  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  // hook called before delete aggregates — records the audited rows the delete cascades
   async deletingAggregateHook(
     readModels: () => Promise<(typeof <%= tableSymbol %>.$inferSelect)[]>,
     deleteOptions?: LiteralObject,
@@ -251,6 +275,12 @@ export class <%= bcPascal %>Drizzle<%= modPascal %>Repository extends DrizzleCat
       where: { <%= ownFk %>: { in: ids } },
     });
     await this.recordPivotLinks(this.<%= propName %>PivotAudit(), AuditingSideEffectEvent.BULK_DELETED, <%= propName %>Links, deleteOptions);
+<% } -%>
+<% if (auditedCustomFieldValues) { -%>
+    const customFieldValues = await connection.query.<%= it.customFieldValue.getCustomFieldValueQueryKey(it.schema) %>.findMany({
+      where: { <%= it.customFieldValue.getCustomFieldValueForeignKeyName(it.schema) %>: { in: ids } },
+    });
+    await this.recordPivotLinks(this.customFieldValueAudit(), AuditingSideEffectEvent.BULK_DELETED, customFieldValues, deleteOptions);
 <% } -%>
   }
 <% } -%>

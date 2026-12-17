@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/index.ts"
     },
     {
-      "integrity": "sha1:1ddcd7110a06dca6738cfb6505224f3c744e4339",
+      "integrity": "sha1:3e2684b4d7e4033f5b9e83c9d43cf9a3f42066df",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.ts"
     },
     {

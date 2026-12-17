@@ -4,12 +4,14 @@
  * their module's declaration).
  *
  * `fixture/custom-field-parent` is audited. An upsert of a value records one UPSERTED and a delete
- * by definition records one BULK_DELETED under the value model; neither carries the ciphertext.
+ * by definition records one BULK_DELETED under the value model; neither carries the ciphertext. A
+ * delete of the parent records the values its foreign key cascades as BULK_DELETED too.
  *
  * FIXTURE ISOLATION. The parent row (its values cascade) and the records of the suite are removed in
  * `afterAll`.
  */
 import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
+import { FixtureDrizzleCustomFieldParentRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent.repository.js';
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
@@ -20,14 +22,17 @@ const VALUE_ID = randomUUID();
 const DEFINITION_ID = randomUUID();
 const CIPHERTEXT = `e2e-custom-field-ciphertext-${randomUUID()}`;
 const CORRELATION_ID = `e2e-custom-field-value-${randomUUID()}`;
+const CASCADE_PARENT_ID = randomUUID();
+const CASCADE_VALUE_ID = randomUUID();
+const CASCADE_CORRELATION_ID = `e2e-custom-field-value-cascade-${randomUUID()}`;
 
 describe('auditing data-change — custom-field values of an audited entity (e2e)', () => {
   let e2e: AuditingE2eApp;
 
-  const inSystemContext = <T>(fn: () => Promise<T>): Promise<T> =>
+  const inSystemContext = <T>(fn: () => Promise<T>, correlationId = CORRELATION_ID): Promise<T> =>
     RequestContext.run(
       {
-        correlationId: CORRELATION_ID,
+        correlationId,
         actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.SYSTEM, id: 'e2e.custom-field-value' },
         impersonatedBy: null,
         tenants: [],
@@ -40,14 +45,19 @@ describe('auditing data-change — custom-field values of an audited entity (e2e
     await e2e.db.execute(
       sql`INSERT INTO fixture_custom_field_parent (id, code, created_at) VALUES (${PARENT_ID}, ${`e2e-${PARENT_ID.slice(0, 8)}`}, NOW())`,
     );
+    await e2e.db.execute(
+      sql`INSERT INTO fixture_custom_field_parent (id, code, created_at) VALUES (${CASCADE_PARENT_ID}, ${`e2e-${CASCADE_PARENT_ID.slice(0, 8)}`}, NOW())`,
+    );
   }, 60_000);
 
   afterAll(async () => {
     if (e2e) {
       await e2e.db.execute(
-        sql`DELETE FROM auditing_data_change WHERE correlation_id = ${CORRELATION_ID}`,
+        sql`DELETE FROM auditing_data_change WHERE correlation_id IN (${CORRELATION_ID}, ${CASCADE_CORRELATION_ID})`,
       );
-      await e2e.db.execute(sql`DELETE FROM fixture_custom_field_parent WHERE id = ${PARENT_ID}`);
+      await e2e.db.execute(
+        sql`DELETE FROM fixture_custom_field_parent WHERE id IN (${PARENT_ID}, ${CASCADE_PARENT_ID})`,
+      );
     }
     await e2e?.close();
   }, 30_000);
@@ -95,5 +105,54 @@ describe('auditing data-change — custom-field values of an audited entity (e2e
     });
     expect(new Set(records.map((record) => record.model_name)).size).toBe(1);
     expect(JSON.stringify(records)).not.toContain(CIPHERTEXT);
+  });
+
+  it('records the values that the delete of the parent cascades, with the encrypted column masked', async () => {
+    const valueRepository = e2e.app.get(FixtureDrizzleCustomFieldParentCustomFieldValueRepository, {
+      strict: false,
+    });
+    const parentRepository = e2e.app.get(FixtureDrizzleCustomFieldParentRepository, {
+      strict: false,
+    });
+    const now = Date.now();
+
+    await inSystemContext(
+      () =>
+        valueRepository.upsert(CASCADE_PARENT_ID, {
+          id: CASCADE_VALUE_ID,
+          definitionId: DEFINITION_ID,
+          valueEncrypted: CIPHERTEXT,
+          createdAt: now,
+          updatedAt: now,
+        } as never),
+      CASCADE_CORRELATION_ID,
+    );
+    await inSystemContext(
+      () => parentRepository.deleteById(CASCADE_PARENT_ID),
+      CASCADE_CORRELATION_ID,
+    );
+
+    const remaining = await e2e.db.execute<{ id: string }>(
+      sql`SELECT id FROM fixture_custom_field_parent_custom_field_value WHERE id = ${CASCADE_VALUE_ID}`,
+    );
+    expect(remaining.rows).toHaveLength(0);
+
+    const cascaded = (
+      await e2e.db.execute<{
+        auditable_id: string;
+        old_value: Record<string, unknown> | null;
+      }>(
+        sql`SELECT auditable_id, old_value FROM auditing_data_change WHERE correlation_id = ${CASCADE_CORRELATION_ID} AND model_name = 'FixtureCustomFieldParentCustomFieldValue' AND event = 'BULK_DELETED'`,
+      )
+    ).rows;
+
+    expect(cascaded).toHaveLength(1);
+    expect(cascaded[0].auditable_id).toBe(CASCADE_VALUE_ID);
+    expect(cascaded[0].old_value).toMatchObject({
+      customFieldParentId: CASCADE_PARENT_ID,
+      definitionId: DEFINITION_ID,
+      valueEncrypted: '[masked]',
+    });
+    expect(JSON.stringify(cascaded)).not.toContain(CIPHERTEXT);
   });
 });

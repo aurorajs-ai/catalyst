@@ -8,8 +8,10 @@ import {
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput,
 } from '@api/graphql.js';
+import { businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.schema.js';
 import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.schema.js';
 import {
+  AuditingSideEffectEvent,
   AuditingWriter,
   DRIZZLE_CONNECTION,
   DrizzleCatalystRepository,
@@ -18,7 +20,7 @@ import {
   type LiteralObject,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, getColumns } from 'drizzle-orm';
 
 @Injectable()
 export class BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository extends DrizzleCatalystRepository<
@@ -43,6 +45,42 @@ export class BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository extends
       excludedFields: [],
       maskedFields: [],
     };
+  }
+
+  private customFieldValueAudit() {
+    return {
+      aggregateName: 'BusinessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue',
+      columns: Object.keys(
+        getColumns(businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable),
+      ),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: ['valueEncrypted'],
+      },
+    };
+  }
+
+  // hook called before delete aggregates — records the audited rows the delete cascades
+  async deletingAggregateHook(
+    readModels: () => Promise<
+      (typeof businessPartnerPortalPurchaseInvoiceHeaderTable.$inferSelect)[]
+    >,
+    deleteOptions?: LiteralObject,
+  ): Promise<void> {
+    const ids = (await readModels()).map((model) => model.id);
+    if (ids.length === 0) return;
+    const connection = this.getConnection(deleteOptions);
+    const customFieldValues =
+      await connection.query.businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValue.findMany({
+        where: { purchaseInvoiceHeaderId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.customFieldValueAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      customFieldValues,
+      deleteOptions,
+    );
   }
 
   // #region customizations
