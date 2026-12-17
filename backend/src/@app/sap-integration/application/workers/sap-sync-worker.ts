@@ -4,7 +4,7 @@ import {
 } from '@api/graphql.js';
 import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
 import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
-import { RequestContext, WithSystemContext } from '@aurorajs.dev/core-back';
+import { RequestContext } from '@aurorajs.dev/core-back';
 import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/sap-event/index.js';
 import { SAP_SYNC_CONCURRENCY, SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -162,7 +162,6 @@ export class SapSyncWorker extends WorkerHost {
    * exhaustion are projection/mapping errors, not transient network issues).
    */
   @OnWorkerEvent('failed')
-  @WithSystemContext('sap-integration.sap-sync-failure')
   async onWorkerFailed(job: Job<SapSyncJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.event) {
       this.logger.error(
@@ -183,27 +182,30 @@ export class SapSyncWorker extends WorkerHost {
       return;
     }
 
-    this.logger.error(
-      `[SapSyncWorker] Job exhausted for event "${event.id}" type="${event.type}": ${error.message}`,
-    );
+    // The failed hook runs outside any context: restore the job's, as process() does.
+    await RequestContext.runFromJob(job.data, async () => {
+      this.logger.error(
+        `[SapSyncWorker] Job exhausted for event "${event.id}" type="${event.type}": ${error.message}`,
+      );
 
-    // job.attemptsMade is already the real 1-indexed count when onWorkerFailed fires:
-    // BullMQ increments it inside moveToFailed() BEFORE emitting the 'failed' event.
-    await this.eventLog.markDeadLettered(event.id, job.attemptsMade);
-    await this.syncState.updateSyncState(connectionId ?? null, event.type, false);
+      // job.attemptsMade is already the real 1-indexed count when onWorkerFailed fires:
+      // BullMQ increments it inside moveToFailed() BEFORE emitting the 'failed' event.
+      await this.eventLog.markDeadLettered(event.id, job.attemptsMade);
+      await this.syncState.updateSyncState(connectionId ?? null, event.type, false);
 
-    // W2/D5: persist error detail for the Sync Errors dashboard.
-    // sapSyncError.record() is log-and-swallow — a write failure here never
-    // causes a retry or breaks the dead-letter flow.
-    await this.sapSyncError.record({
-      source: SapIntegrationSapSyncErrorSourceEnum.EVENT_MESH,
-      entityType: event.type,
-      entityKey: keyOf(event),
-      stage: SapIntegrationSapSyncErrorStageEnum.PROJECT,
-      errorMessage: error.message,
-      payload: event,
-      eventId: event.id,
-      connectionId: connectionId ?? null,
+      // W2/D5: persist error detail for the Sync Errors dashboard.
+      // sapSyncError.record() is log-and-swallow — a write failure here never
+      // causes a retry or breaks the dead-letter flow.
+      await this.sapSyncError.record({
+        source: SapIntegrationSapSyncErrorSourceEnum.EVENT_MESH,
+        entityType: event.type,
+        entityKey: keyOf(event),
+        stage: SapIntegrationSapSyncErrorStageEnum.PROJECT,
+        errorMessage: error.message,
+        payload: event,
+        eventId: event.id,
+        connectionId: connectionId ?? null,
+      });
     });
   }
 }

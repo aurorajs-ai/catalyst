@@ -10,7 +10,7 @@ import {
 } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-machine.registration.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateMoverService } from '@app/business-partner-portal/purchase-invoice-header/shared/services/business-partner-portal-purchase-invoice-header-state-mover.service.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceTraceService } from '@app/business-partner-portal/purchase-invoice-trace/application/create/business-partner-portal-create-purchase-invoice-trace.service.js';
-import { RequestContext, uuid, WithSystemContext } from '@aurorajs.dev/core-back';
+import { RequestContext, uuid } from '@aurorajs.dev/core-back';
 import {
   BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_SENDER,
   BusinessPartnerPortalPurchaseInvoiceSendError,
@@ -127,7 +127,6 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
    * worker event listener, so a failed write is logged, never thrown.
    */
   @OnWorkerEvent('failed')
-  @WithSystemContext('business-partner-portal.purchase-invoice-send-failure')
   async onWorkerFailed(
     job: Job<BusinessPartnerPortalPurchaseInvoiceSendJobPayload> | undefined,
     error: Error,
@@ -147,30 +146,33 @@ export class BusinessPartnerPortalPurchaseInvoiceSendWorker extends WorkerHost {
     }
 
     try {
-      if (!this.isReady(await this.readInvoice(invoiceId))) {
-        this.logger.log(
-          `Purchase invoice ${invoiceId} is no longer ready to send — not recording the failure.`,
-        );
-        return;
-      }
+      // The failed hook runs outside any context: restore the job's, as process() does.
+      await RequestContext.runFromJob(job.data, async () => {
+        if (!this.isReady(await this.readInvoice(invoiceId))) {
+          this.logger.log(
+            `Purchase invoice ${invoiceId} is no longer ready to send — not recording the failure.`,
+          );
+          return;
+        }
 
-      await this.stateMover.moveTo(
-        invoiceId,
-        STATE.ERROR,
-        undefined,
-        (handlerMeta) =>
-          this.createTraceService.main(
-            {
-              id: uuid(),
-              purchaseInvoiceHeaderId: invoiceId,
-              eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SEND_FAILED,
-              accountId: null,
-              detail: this.failureDetail(error),
-            },
-            handlerMeta,
-          ),
-        { issueChanges: { add: [ISSUE.SEND_ERP_ERROR] } },
-      );
+        await this.stateMover.moveTo(
+          invoiceId,
+          STATE.ERROR,
+          undefined,
+          (handlerMeta) =>
+            this.createTraceService.main(
+              {
+                id: uuid(),
+                purchaseInvoiceHeaderId: invoiceId,
+                eventType: BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum.SEND_FAILED,
+                accountId: null,
+                detail: this.failureDetail(error),
+              },
+              handlerMeta,
+            ),
+          { issueChanges: { add: [ISSUE.SEND_ERP_ERROR] } },
+        );
+      });
     } catch (writeError) {
       this.logger.error(
         `Could not record the send failure of purchase invoice ${invoiceId}: ${errorOf(writeError).message}`,

@@ -588,7 +588,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   describe('onWorkerFailed', () => {
     const job = (attemptsMade: number, attempts = 5) =>
       ({
-        data: { documentId: DOCUMENT_ID },
+        data: { documentId: DOCUMENT_ID, __requestContext: JOB_ENVELOPE },
         attemptsMade,
         opts: { attempts },
       }) as never;
@@ -602,16 +602,24 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       vi.useRealTimers();
     });
 
-    it('records the failure inside a system context: the failed hook is called without one', async () => {
-      const actors: unknown[] = [];
+    it('records the failure inside the context of the job envelope', async () => {
+      const contexts: unknown[] = [];
       updateByIdService.main.mockImplementation(async () => {
-        actors.push(RequestContext.actor);
+        contexts.push({
+          correlationId: RequestContext.correlationId,
+          actor: RequestContext.actor,
+          tenants: [...RequestContext.tenants],
+        });
       });
 
       await worker.onWorkerFailed(job(5), new Error('Anthropic timeout'));
 
-      expect(actors).toEqual([
-        { kind: 'system', id: 'business-partner-portal.supplier-document-extraction-failure' },
+      expect(contexts).toEqual([
+        {
+          correlationId: 'corr-job',
+          actor: { kind: 'account', id: 'account-job' },
+          tenants: ['tenant-job'],
+        },
       ]);
     });
 
@@ -641,7 +649,11 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
 
     it('treats a job without configured attempts as exhausted after its first failure', async () => {
       await worker.onWorkerFailed(
-        { data: { documentId: DOCUMENT_ID }, attemptsMade: 1, opts: {} } as never,
+        {
+          data: { documentId: DOCUMENT_ID, __requestContext: JOB_ENVELOPE },
+          attemptsMade: 1,
+          opts: {},
+        } as never,
         new Error('boom'),
       );
 
