@@ -1,7 +1,7 @@
 /* eslint-disable camelcase -- Coolify API field names are snake_case */
 import { expect } from 'chai';
 import { createHash, createHmac, pbkdf2Sync } from 'node:crypto';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -747,11 +747,15 @@ describe('CoolifyApplicationAdapter', () => {
       expect(server.kinds()).to.include('revoke');
     });
 
-    it('refuses, writing no file, when only the pair of another environment and the unsuffixed one are on disk', async () => {
+    it('refuses, writing no file, when only other pairs are on disk: another environment, unsuffixed, or outside .keys', async () => {
       const dir = mkdtempSync(join(tmpdir(), 'adapter-oauth-'));
       try {
+        const keys = join(dir, '.keys');
+        mkdirSync(keys);
         const others = ['oauth-private.key', 'oauth-private.quality.key', 'oauth-public.key', 'oauth-public.quality.key'];
-        for (const name of others) writeFileSync(join(dir, name), 'OTHER');
+        for (const name of others) writeFileSync(join(keys, name), 'OTHER');
+        const outside = ['.keys', 'oauth-private.prod.key', 'oauth-public.prod.key'];
+        for (const name of outside.slice(1)) writeFileSync(join(dir, name), 'OUTSIDE');
         const server = new FakeServer();
         await arrange({ server }).adapter.ensureApplications(makeTarget());
         const before = JSON.stringify(server.rows.get(backendOf(server).uuid as string));
@@ -760,8 +764,9 @@ describe('CoolifyApplicationAdapter', () => {
           arrange({ oauth: readOauthSource(dir, 'prod'), server }).adapter.ensureApplications(makeTarget()),
         );
 
-        expect(message).to.include(join(dir, 'oauth-private.prod.key')).and.to.include(join(dir, 'oauth-public.prod.key'));
-        expect(readdirSync(dir).sort()).to.deep.equal(others);
+        expect(message).to.include(join(keys, 'oauth-private.prod.key')).and.to.include(join(keys, 'oauth-public.prod.key'));
+        expect(readdirSync(keys).sort()).to.deep.equal(others);
+        expect(readdirSync(dir).sort()).to.deep.equal(outside);
         expect(JSON.stringify(server.rows.get(backendOf(server).uuid as string))).to.equal(before);
       } finally {
         rmSync(dir, { force: true, recursive: true });

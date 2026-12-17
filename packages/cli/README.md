@@ -557,7 +557,7 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 
 ### The OAuth key pair of each environment
 
-Each environment has its own pair, beside its `.env.<env>`: `<back.dir>/oauth-private.<env>.key` and `<back.dir>/oauth-public.<env>.key`. The pair signs the tokens and encrypts the stored secrets, so replacing it signs everybody out and makes those secrets undecryptable. `provision` never uses the pair of another environment, nor the files without a suffix (`oauth-private.key`, `oauth-public.key`):
+Each environment has its own pair in `<back.dir>/.keys/`, beside the age key: `oauth-private.<env>.key` and `oauth-public.<env>.key`. The pair signs the tokens and encrypts the stored secrets, so replacing it signs everybody out and makes those secrets undecryptable. `provision` never uses the pair of another environment, the files without a suffix (`oauth-private.key`, `oauth-public.key`, the pair of your local backend) or a pair outside `.keys/`:
 
 | Files of the environment | The backend application holds `OAUTH_PRIVATE_KEY` | `provision` |
 | --- | --- | --- |
@@ -570,7 +570,7 @@ To create the pair of a new environment before its first `provision`, for exampl
 
 #### Moving a project to these names
 
-A project provisioned by a version that read `oauth-private.key` and `oauth-public.key` must rename its pair once. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
+A project provisioned by a version that read `<back.dir>/oauth-private.key` and `<back.dir>/oauth-public.key` must move its pair once, into `<back.dir>/.keys/` with the name of its environment. Do not guess which environment a pair belongs to; compare its `kid`, the identifier of the key:
 
 1. Read the `kid` that the environment uses now. It needs `OAUTH_STRATEGY=local-provider`; with any other value the list of keys is empty.
 
@@ -587,12 +587,12 @@ A project provisioned by a version that read `oauth-private.key` and `oauth-publ
 3. If both are equal, the pair is the one of that environment. Copy it to the new names:
 
    ```bash
-   cp -p backend/oauth-private.key backend/oauth-private.<env>.key
-   cp -p backend/oauth-public.key backend/oauth-public.<env>.key
+   cp -p backend/oauth-private.key backend/.keys/oauth-private.<env>.key
+   cp -p backend/oauth-public.key backend/.keys/oauth-public.<env>.key
    ```
 
 4. Repeat the steps for every environment. Two environments that return the same `kid` share the pair: copy it to the names of both. When no pair on any laptop matches, the running backend container still holds it, in `/app/backend/.keys/` unless the encrypted file overrides the paths. Copy it from there **before the next deployment**, which replaces the container.
-5. When every environment has its pair, delete `oauth-private.key` and `oauth-public.key`.
+5. When every environment has its pair, delete `backend/oauth-private.key` and `backend/oauth-public.key`. Keep the files of the same names in `backend/.keys/`: they are the pair of your local backend.
 
 ### A mailer for testing
 
