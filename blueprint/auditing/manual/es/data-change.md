@@ -20,7 +20,7 @@ El **Evento** indica qué ocurrió con el registro:
 | Modificado | Se modificó un registro |
 | Eliminado | Se eliminó un registro |
 | Creación masiva, Modificación masiva, Eliminación masiva | Una misma operación afectó a varios registros; cada registro tiene su propia entrada |
-| Upsert | Se creó o se modificó un registro en una sola operación |
+| Creado o modificado | Se creó el registro o, si ya existía, se modificó, en una sola operación |
 
 El **Tipo de actor** indica quién hizo el cambio: una **Cuenta** (una persona con sesión iniciada), el **Sistema** (un proceso automático) o **Anónimo**.
 
