@@ -17,6 +17,7 @@ import {
   HandlerMeta,
   RequestContext,
   uuid,
+  WithSystemContext,
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import {
@@ -143,6 +144,7 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
    * logged, never thrown.
    */
   @OnWorkerEvent('failed')
+  @WithSystemContext('business-partner-portal.purchase-invoice-archive-failure')
   async onWorkerFailed(
     job: Job<BusinessPartnerPortalPurchaseInvoiceArchiveJobPayload> | undefined,
     error: Error,

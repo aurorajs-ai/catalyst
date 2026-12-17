@@ -288,6 +288,20 @@ describe('BusinessPartnerPortalPurchaseInvoiceSendWorker', () => {
     const exhaustedJob = () => job({ invoiceId: 'inv-1' }, { attempts: 5 }) as never;
     const lastAttempt = () => ({ ...job(), attemptsMade: 5 }) as never;
 
+    it('records the failure inside a system context: the failed hook is called without one', async () => {
+      inCategory('READY_TO_SEND');
+      const actors: unknown[] = [];
+      stateMover.moveTo.mockImplementation(async () => {
+        actors.push(RequestContext.actor);
+      });
+
+      await worker.onWorkerFailed(lastAttempt(), transport());
+
+      expect(actors).toEqual([
+        { kind: 'system', id: 'business-partner-portal.purchase-invoice-send-failure' },
+      ]);
+    });
+
     it('does nothing while attempts remain for a retryable failure', async () => {
       await worker.onWorkerFailed(exhaustedJob(), transport());
 

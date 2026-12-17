@@ -602,6 +602,19 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       vi.useRealTimers();
     });
 
+    it('records the failure inside a system context: the failed hook is called without one', async () => {
+      const actors: unknown[] = [];
+      updateByIdService.main.mockImplementation(async () => {
+        actors.push(RequestContext.actor);
+      });
+
+      await worker.onWorkerFailed(job(5), new Error('Anthropic timeout'));
+
+      expect(actors).toEqual([
+        { kind: 'system', id: 'business-partner-portal.supplier-document-extraction-failure' },
+      ]);
+    });
+
     it('records errorCode, message, retryCount and lastRetryAt but leaves the status alone while retries remain', async () => {
       await worker.onWorkerFailed(job(2), new Error('Anthropic timeout'));
 

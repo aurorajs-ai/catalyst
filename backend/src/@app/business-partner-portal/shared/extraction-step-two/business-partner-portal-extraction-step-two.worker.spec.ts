@@ -1733,6 +1733,19 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       opts: { attempts },
     });
 
+    it('records the failure inside a system context: the failed hook is called without one', async () => {
+      const actors: unknown[] = [];
+      stateMover.moveTo.mockImplementation(async () => {
+        actors.push(RequestContext.actor);
+      });
+
+      await worker.onWorkerFailed(failed(5) as never, new Error('overloaded'));
+
+      expect(actors).toEqual([
+        { kind: 'system', id: 'business-partner-portal.extraction-step-two-failure' },
+      ]);
+    });
+
     it('writes nothing while attempts remain', async () => {
       await worker.onWorkerFailed(failed(2) as never, new Error('overloaded'));
 
