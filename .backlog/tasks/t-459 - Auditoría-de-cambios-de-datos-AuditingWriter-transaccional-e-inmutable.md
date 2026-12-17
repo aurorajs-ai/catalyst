@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T22:09:24Z'
+updated_date: '2026-12-17T22:24:42Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -103,6 +103,8 @@ Verificación: judgment-day APPROVED (3 rondas, dos jueces) + /code-review high 
 4.2: PR a SchemaStore abierta tras publicar catalyst-cli 7.0.0 — https://github.com/SchemaStore/schemastore/pull/6909 (rama carlospalacin:feat/aurora-3.0-schema; strict mode OK). 4.3: la verificación del fetch de la URL 3.0 espera al merge de SchemaStore.
 
 Archivo: openspec/changes/archive/2026-12-17-add-transactional-data-auditing (specs sincronizadas). /business-rules:promote: promovidas BR-AUDITING-DATA-CHANGE-001..005 (active, blocking) en blueprint/auditing/business-rules/data-change.md; mantiene BR-TOOLS-ASSISTANT-CONVERSATION-001, BR-TOOLS-KEY-VALUE-001, BR-TOOLS-MAILBOX-001, BR-OAUTH-CREDENTIAL-006. Fusionado en PR #874 (312b17b71).
+
+AC#10: documentación técnica actualizada con catalyst-docs-from-spec — PR de docs https://github.com/aurorajs-ai/docs/pull/51 (concepto data-change-auditing, guía audit-a-module, y request-context, module-yaml, module-scaffolding, package-manifest, glossary). Pendiente: actualizar en module-yaml la mención a la PR de SchemaStore #6909 cuando se fusione, y 4.3 (fetch de la URL 3.0).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
