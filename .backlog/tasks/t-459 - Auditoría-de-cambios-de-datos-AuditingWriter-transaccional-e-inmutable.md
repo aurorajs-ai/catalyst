@@ -5,7 +5,7 @@ status: Blocked
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T16:33:09Z'
+updated_date: '2026-12-17T16:40:02Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,7 +56,7 @@ Files to touch:
 - [ ] #8 Hay pantallas de solo lectura con lista y detalle de valores antes y después
 - [x] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,6 +71,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 AC#9 (11.4): procesos de auditing — sin cambios (processes:validate OK; el registro lo escribe el sistema sin parte humana y consultarlo es una acción, no un fin de negocio). Reglas — sin cambios en las activas (br:check --branch: coincidencias por las rutas de los repositorios regenerados; las afectadas siguen como «mantiene» en la propuesta); 4 reglas nuevas BR-AUDITING-DATA-CHANGE declaradas en la propuesta, se promueven tras el archivo.
+
+AC#11 (11.5): manual de auditing — actualizado: capítulo nuevo auditing.data-change (es, en) en c40532ea8; etiqueta Event.UPSERTED traducida en 6489f280a; manual:compile OK (742 secciones), test:manual 143/143. Sin proceso, sin acciones guiadas, sin tour ni vídeo (pantalla de solo consulta, todo genérico).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
