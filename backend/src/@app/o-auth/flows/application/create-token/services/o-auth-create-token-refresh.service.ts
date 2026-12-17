@@ -31,6 +31,7 @@ import type {
   OAuthCreateTokenRefreshInput,
   OAuthCreateTokenResponse,
 } from '../../../domain/flows.types.js';
+import { oAuthSetGrantAccountIdentity } from '../../../domain/o-auth-set-grant-account-identity.js';
 
 @Injectable()
 export class OAuthCreateTokenRefreshService {
@@ -109,6 +110,10 @@ export class OAuthCreateTokenRefreshService {
     if (payload.resource !== undefined && payload.resource !== (audience ?? undefined)) {
       throw new InvalidTargetError();
     }
+
+    // The refresh token and its binding are validated: the account it names is the actor of the
+    // dPermissions refresh the load below may write.
+    oAuthSetGrantAccountIdentity(accountId);
 
     // 5. Confirm the account is still loadable and active.
     // Also refreshes dPermissions and dTenants from the account's current roles/tenant

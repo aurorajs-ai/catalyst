@@ -26,6 +26,7 @@ import type {
   OAuthCreateTokenAuthorizationCodeInput,
   OAuthCreateTokenResponse,
 } from '../../../domain/flows.types.js';
+import { oAuthSetGrantAccountIdentity } from '../../../domain/o-auth-set-grant-account-identity.js';
 import { oAuthVerifyPkceS256 } from '../../../shared/pkce/o-auth-verify-pkce-s256.js';
 
 /**
@@ -116,6 +117,10 @@ export class OAuthCreateTokenAuthorizationCodeService {
     // 6. Atomic single-use mark: UPDATE WHERE is_used = false; 0 rows affected → reused code (D4).
     const consumed = await this.authCodeRepo.consumeCode(authCode.id);
     if (!consumed) throw new InvalidGrantError();
+
+    // Code, client binding, PKCE and the single-use consume are validated: the code's owner is the
+    // actor of the dPermissions refresh the load below may write.
+    oAuthSetGrantAccountIdentity(authCode.accountId);
 
     // 7. Load the account from IAM via the cross-BC ACCOUNT_LOADER port.
     // Also refreshes dPermissions and dTenants from the account's current roles/tenant
