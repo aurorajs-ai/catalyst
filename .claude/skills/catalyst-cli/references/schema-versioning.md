@@ -23,13 +23,14 @@ Inside, the Aurora entry looks like:
   "name": "Aurora Agile Meta-Framework",
   "description": "Yaml for Aurora Agile Meta-Framework",
   "fileMatch": ["*.aurora.yaml", "*.aurora.yml", "**/blueprint/*/*.module.yaml"],
-  "url": "https://www.schemastore.org/aurora-2.0.json",
+  "url": "https://www.schemastore.org/aurora-3.0.json",
   "versions": {
     "1.0": "https://www.schemastore.org/aurora-1.0.json",
     "1.1": "https://www.schemastore.org/aurora-1.1.json",
     "1.2": "https://www.schemastore.org/aurora-1.2.json",
     "1.3": "https://www.schemastore.org/aurora-1.3.json",
-    "2.0": "https://www.schemastore.org/aurora-2.0.json"
+    "2.0": "https://www.schemastore.org/aurora-2.0.json",
+    "3.0": "https://www.schemastore.org/aurora-3.0.json"
   }
 }
 ```
@@ -46,10 +47,10 @@ Use `WebFetch` (preferred) or `curl` to load the catalog and locate the Aurora e
 # Quick lookup of the current version
 curl -fsS https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/api/json/catalog.json \
   | jq -r '.schemas[] | select(.name == "Aurora Agile Meta-Framework") | .url'
-# → https://www.schemastore.org/aurora-1.3.json
+# → https://www.schemastore.org/aurora-3.0.json
 ```
 
-From the URL, parse the major.minor (`1.3`) and either:
+From the URL, parse the major.minor (`3.0`) and either:
 
 - Validate the YAML against that exact schema (download the schema, run an Ajv-style validator).
 - Reference the schema in the YAML's IDE configuration (most editors auto-discover from `fileMatch`).
@@ -67,7 +68,7 @@ When designing a new feature or auditing a YAML edit, both must align:
 | Is field name `tenantId` correct, or should it be `tenant`? | `catalyst-schema` (style and DDD opinions) |
 | Is `widget.type: async-multiple-search-select` a valid value? | JSON schema (structural validity) |
 | What are the allowed values of `front.detailMode`? | JSON schema (`enum`) |
-| Is `front.embedSupport` documented and supported in 1.3? | JSON schema + check published version |
+| Is `front.embedSupport` documented and supported in 3.0? | JSON schema + check published version |
 | Should this aggregate have a description? | `catalyst-schema` (says yes) |
 
 If a field is **valid in the JSON schema** but **not yet supported by the codegen**, the gap should land as an OpenSpec proposal against the relevant capability. Likewise, if the codegen supports a field that has not yet made it into the JSON schema, the JSON schema needs a bump.
@@ -76,10 +77,10 @@ If a field is **valid in the JSON schema** but **not yet supported by the codege
 
 ## Pinning the project to a specific version
 
-Editors associate the `blueprint/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `1.2` while you migrate to `1.3`), add a YAML directive at the top of each schema file:
+Editors associate the `blueprint/<bounded-context>/<module>.module.yaml` files with the default schema through the `fileMatch` above. To pin a project to a specific version (e.g. force editors to validate against `2.0` while you migrate to `3.0`), add a YAML directive at the top of each schema file:
 
 ```yaml
-# yaml-language-server: $schema=https://www.schemastore.org/aurora-1.2.json
+# yaml-language-server: $schema=https://www.schemastore.org/aurora-2.0.json
 version: 0.0.1
 boundedContextName: iam
 moduleName: account
@@ -94,8 +95,8 @@ The `# yaml-language-server` line is honoured by VS Code's YAML extension and mo
 
 A version bump in SchemaStore signals that the schema vocabulary has grown. The codegen may or may not have caught up. To check:
 
-1. Note the latest version from the catalog (e.g. `1.3`).
+1. Note the latest version from the catalog (e.g. `3.0`).
 2. Inspect `packages/cli/CHANGELOG.md` and `openspec/specs/` (this repo's single planning home — the CLI's specs live there too, not in a separate `packages/cli/openspec/`) for recent capability additions.
-3. If a property exists in `aurora-1.3.json` but no spec or codegen path references it → that property is **forward-declared in the schema** but not yet emitted by the codegen. Edit the YAML to use it freely, but understand the regen will not act on it until the codegen catches up.
+3. If a property exists in `aurora-3.0.json` but no spec or codegen path references it → that property is **forward-declared in the schema** but not yet emitted by the codegen. Edit the YAML to use it freely, but understand the regen will not act on it until the codegen catches up.
 
 This is rare in practice but it does happen during multi-version migrations.
