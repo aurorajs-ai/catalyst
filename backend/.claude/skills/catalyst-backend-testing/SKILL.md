@@ -8,7 +8,7 @@ description: >
   both REST and GraphQL `ExecutionContext`, e2e tests with `supertest` against REST and GraphQL, and
   the `dPermissions.all` seed pattern required for any `@Auth`-protected endpoint test. Trigger:
   writing any `.spec.ts` or `.e2e-spec.ts` in `backend/`; setting up `TestingModule`; faking
-  `HandlerMeta` with `timezone` + `repositoryOptions.auditing`; mocking `EventEmitter2` because the
+  `HandlerMeta` with `timezone`; mocking `EventEmitter2` because the
   handler uses `@EmitEvent`; composing a supertest request against a protected endpoint;
   understanding why `expect(result.password).toBeDefined()` fails on a read handler. Fires even when
   the user says only "write a test for this handler". Does NOT apply to testing upstream
@@ -123,7 +123,7 @@ describe('ReportingCreateReportCategoryHandler — color validation (BR-REPORT-C
   const findByIdService = { main: vi.fn() };
   const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
-  const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+  const handlerMeta = { timezone: 'UTC' };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -175,7 +175,7 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppByIdHandler } from './hub-find-app-by-id.handler.js';
 
-const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+const handlerMeta = { timezone: 'UTC' };
 
 describe('HubFindAppByIdHandler', () => {
   let handler: HubFindAppByIdHandler;
