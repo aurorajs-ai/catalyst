@@ -9,6 +9,7 @@ import {
   BusinessPartnerPortalUpdateLegalEntityByIdInput,
 } from '@api/graphql.js';
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.schema.js';
+import { businessPartnerPortalLegalEntityCustomFieldValueTable } from '@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity-custom-field-value.schema.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.schema.js';
 import {
   AuditingSideEffectEvent,
@@ -56,6 +57,18 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
         writer: this.auditingWriter,
         excludedFields: [],
         maskedFields: [],
+      },
+    };
+  }
+
+  private customFieldValueAudit() {
+    return {
+      aggregateName: 'BusinessPartnerPortalLegalEntityCustomFieldValue',
+      columns: Object.keys(getColumns(businessPartnerPortalLegalEntityCustomFieldValueTable)),
+      auditing: {
+        writer: this.auditingWriter,
+        excludedFields: [],
+        maskedFields: ['valueEncrypted'],
       },
     };
   }
@@ -140,7 +153,7 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
     }
   }
 
-  // hook called before delete aggregates — records the links of audited pivots the delete cascades
+  // hook called before delete aggregates — records the audited rows the delete cascades
   async deletingAggregateHook(
     readModels: () => Promise<(typeof businessPartnerPortalLegalEntityTable.$inferSelect)[]>,
     deleteOptions?: LiteralObject,
@@ -156,6 +169,16 @@ export class BusinessPartnerPortalDrizzleLegalEntityRepository extends DrizzleCa
       this.businessPartnerIdsPivotAudit(),
       AuditingSideEffectEvent.BULK_DELETED,
       businessPartnerIdsLinks,
+      deleteOptions,
+    );
+    const customFieldValues =
+      await connection.query.businessPartnerPortalLegalEntityCustomFieldValue.findMany({
+        where: { legalEntityId: { in: ids } },
+      });
+    await this.recordPivotLinks(
+      this.customFieldValueAudit(),
+      AuditingSideEffectEvent.BULK_DELETED,
+      customFieldValues,
       deleteOptions,
     );
   }

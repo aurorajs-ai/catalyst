@@ -217,6 +217,50 @@ describe('backend codegen — audit declaration of the generated repositories', 
       expect(out).to.not.contain('runAuditedWrite');
       expect(out).to.not.contain('AuditingSideEffectEvent');
     });
+
+    it('records the values that a delete of the audited parent cascades, under the value model', () => {
+      const out = renderWith(REPOSITORY, cfvSchema(audited()));
+      const hookBody = out.slice(out.indexOf('async deletingAggregateHook('));
+
+      expect(hookBody).to.match(/const ids = \(await readModels\(\)\)\.map\(\(model\) => model\.id\);/);
+      expect(hookBody).to.match(
+        /const customFieldValues = await connection\.query\.iamSampleCustomFieldValue\.findMany\(\{\s*where: \{ sampleId: \{ in: ids \} \},/,
+      );
+      expect(hookBody).to.match(
+        /this\.recordPivotLinks\(this\.customFieldValueAudit\(\), AuditingSideEffectEvent\.BULK_DELETED, customFieldValues, deleteOptions\)/,
+      );
+      expect(out).to.match(/aggregateName: 'IamSampleCustomFieldValue'/);
+      expect(out).to.match(/columns: Object\.keys\(getColumns\(iamSampleCustomFieldValueTable\)\)/);
+      expect(out).to.match(/maskedFields: \['valueEncrypted'\]/);
+      expect(out).to.match(
+        /import\s*\{[^}]*\biamSampleCustomFieldValueTable\b[^}]*\}\s*from\s*'@app\/iam\/sample\/infrastructure\/drizzle\/iam-drizzle-sample-custom-field-value\.schema\.js'/,
+      );
+    });
+
+    it('emits no deletingAggregateHook for a non-audited parent with custom fields', () => {
+      const out = renderWith(REPOSITORY, cfvSchema());
+
+      expect(out).to.not.contain('deletingAggregateHook');
+      expect(out).to.not.contain('customFieldValueAudit');
+    });
+
+    it('emits no custom-field recording for an audited parent without custom fields', () => {
+      const out = renderWith(REPOSITORY, { ...cfvSchema(audited()), hasCustomFields: false });
+
+      expect(out).to.not.contain('deletingAggregateHook');
+      expect(out).to.not.contain('customFieldValueAudit');
+    });
+
+    it('records pivot links and custom-field values from one hook on a parent declaring both', () => {
+      const schema = showcase({ module: audited(), pivot: audited() });
+      schema.hasCustomFields = true;
+      const out = renderWith(REPOSITORY, schema);
+
+      expect(out.match(/async deletingAggregateHook\(/g)).to.have.lengthOf(1);
+      const hookBody = out.slice(out.indexOf('async deletingAggregateHook('));
+      expect(hookBody).to.match(/this\.recordPivotLinks\(this\.roleIdsPivotAudit\(\), AuditingSideEffectEvent\.BULK_DELETED/);
+      expect(hookBody).to.match(/this\.recordPivotLinks\(this\.customFieldValueAudit\(\), AuditingSideEffectEvent\.BULK_DELETED/);
+    });
   });
 
   describe('parent of an audited pivot (3.2)', () => {
