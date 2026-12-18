@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-18T09:04:05Z'
-updated_date: '2026-12-18T13:05:39Z'
+updated_date: '2026-12-18T15:39:04Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -94,4 +94,6 @@ Evidencia de los criterios (2026-12-18):
 - #10 (documentación técnica) queda para después del archivado, con catalyst-docs-from-spec.
 
 PR #893 abierta a main.
+
+Archivado (2026-12-18): openspec/changes/archive/2026-12-18-adopt-mailer-v4-apis; specs sincronizadas (backend-mail-classes nueva, backend-mailbox-sending, backend-mailer-templating, tools-mailbox-catalog). /business-rules:promote: sin cambios (la propuesta solo declara reglas que se mantienen).
 <!-- SECTION:NOTES:END -->
