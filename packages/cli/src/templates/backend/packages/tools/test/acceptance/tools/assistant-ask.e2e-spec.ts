@@ -531,7 +531,8 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
       });
 
       it('reports the switch to an account that may ask', async () => {
-        expect(await status(transport, tokens.asker)).toEqual({
+        // Only the switch: the voice-mode flags in the same body follow their own keys.
+        expect(await status(transport, tokens.asker)).toMatchObject({
           status: 200,
           body: { isAvailable: true },
         });
@@ -608,7 +609,7 @@ describe('tools assistant — ask, usage and conversations (e2e, fake model)', (
         const usageBefore = await usageRow(OTHER_ASKER_ID);
 
         expect((await ask(transport, tokens.other)).status).toBe(503);
-        expect((await status(transport, tokens.other)).body).toEqual({ isAvailable: false });
+        expect((await status(transport, tokens.other)).body).toMatchObject({ isAvailable: false });
 
         expect(fake.calls).toHaveLength(calls);
         expect(await usageRow(OTHER_ASKER_ID)).toEqual(usageBefore);
