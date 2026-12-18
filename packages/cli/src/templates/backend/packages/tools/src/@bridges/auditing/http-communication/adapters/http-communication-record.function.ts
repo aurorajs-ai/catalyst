@@ -8,6 +8,7 @@ import {
   cutToLength,
   normalizeHeaders,
   processBody,
+  replaceNul,
   type AuditingHttpCommunicationRecord,
 } from '@app/auditing/http-communication/index.js';
 import { REQUEST_CONTEXT_ACTOR_KIND, type RequestContextActorKind } from '@aurorajs.dev/core-back';
@@ -63,7 +64,9 @@ function bodyColumns(
   part: CapturedBody | null,
   maskedBodyFields: readonly string[],
 ): { body: string | null; size: number | null; truncated: boolean } {
-  return part ? processBody(part, maskedBodyFields) : NO_BODY;
+  if (!part) return NO_BODY;
+  const text = part.text === undefined ? undefined : replaceNul(part.text);
+  return processBody({ ...part, text }, maskedBodyFields);
 }
 
 /**
@@ -89,17 +92,19 @@ export function buildHttpCommunicationRecord(
     system: declaration.system,
     captureLevel: AuditingHttpCommunicationCaptureLevelEnum[declaration.level],
     method: call.method.toUpperCase(),
-    url: cutToLength(call.url, HTTP_COMMUNICATION_URL_MAX_LENGTH),
+    url: cutToLength(replaceNul(call.url), HTTP_COMMUNICATION_URL_MAX_LENGTH),
     status: call.status,
     durationMs: Math.max(0, Math.round(performance.now() - seed.startedAtMs)),
     error:
-      call.error === null ? null : cutToLength(call.error, HTTP_COMMUNICATION_ERROR_MAX_LENGTH),
+      call.error === null
+        ? null
+        : cutToLength(replaceNul(call.error), HTTP_COMMUNICATION_ERROR_MAX_LENGTH),
     actorKind: identity.actorKind === null ? null : ACTOR_KIND[identity.actorKind],
-    actorId: identity.actorId,
+    actorId: identity.actorId === null ? null : replaceNul(identity.actorId),
     impersonatedBy: identity.impersonatedBy,
     tenantIds: identity.tenantIds,
-    correlationId: identity.correlationId,
-    businessKey: seed.businessKey,
+    correlationId: replaceNul(identity.correlationId),
+    businessKey: seed.businessKey === null ? null : replaceNul(seed.businessKey),
     requestHeaders: isPayload ? normalizeHeaders(call.requestHeaders) : null,
     responseHeaders:
       isPayload && call.status !== null ? normalizeHeaders(call.responseHeaders) : null,

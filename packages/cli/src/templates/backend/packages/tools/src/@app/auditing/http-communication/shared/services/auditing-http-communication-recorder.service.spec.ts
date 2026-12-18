@@ -189,8 +189,25 @@ describe('AuditingHttpCommunicationRecorder', () => {
 
     expect(insert).toHaveBeenCalledTimes(2);
     expect(error).toHaveBeenCalledTimes(1);
-    expect(String(error.mock.calls[0]![0])).toContain('db down');
     expect(String(error.mock.calls[0]![0])).toContain(String(RECORDER_INSERT_CHUNK_SIZE));
+  });
+
+  it('logs the count and the driver code of a failed insert, never the query or its parameters', async () => {
+    recorder.record(record({ requestBody: 'SECRET-BODY-VALUE' }));
+    const failure = Object.assign(
+      new Error('Failed query: insert into t values ($1) params: SECRET-BODY-VALUE'),
+      { cause: { code: '22P05', constraint: 'some_check', message: 'unsupported Unicode escape' } },
+    );
+    insert.mockRejectedValueOnce(failure);
+
+    await recorder.flush();
+
+    const logged = String(error.mock.calls[0]![0]);
+    expect(logged).not.toContain('SECRET-BODY-VALUE');
+    expect(logged).not.toContain('Failed query');
+    expect(logged).toContain('1 HTTP communication record');
+    expect(logged).toContain('22P05');
+    expect(logged).toContain('some_check');
   });
 
   it('beforeApplicationShutdown stops the timer and flushes what is pending', async () => {
