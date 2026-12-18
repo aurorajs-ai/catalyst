@@ -84,6 +84,9 @@ env:
   GIT_COMMITTER_NAME: catalyst-ci
   GIT_COMMITTER_EMAIL: catalyst-ci@users.noreply.github.com
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

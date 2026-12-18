@@ -11,7 +11,7 @@ import timezone from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
 import weekOfYear from 'dayjs/plugin/weekOfYear.js';
 import { json, urlencoded } from 'express';
-import { logger } from './@aurora/services/index.js';
+import { applySecurityHeaders, logger } from './@aurora/services/index.js';
 import { AppModule } from './app.module.js';
 
 // dayjs configuration
@@ -25,6 +25,10 @@ dayjs.extend(dayOfYear);
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { logger: logger() });
   const configService = app.get(ConfigService);
+
+  applySecurityHeaders(app, {
+    graphqlPlayground: configService.get<string>('GRAPHQL_PLAYGROUND') === 'true',
+  });
 
   if (configService.get<string>('SWAGGER') === 'true') {
     const options = new DocumentBuilder()

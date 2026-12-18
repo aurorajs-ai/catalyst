@@ -68,6 +68,9 @@ on:
 env:
   NODE_VERSION: 26
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

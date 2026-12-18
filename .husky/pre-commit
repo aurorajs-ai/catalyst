@@ -121,3 +121,20 @@ if [ -n "$staged_front_ts" ]; then
   fi
   echo "✓ cycles: sin ciclos de imports."
 fi
+
+# Secrets: gitleaks scans the staged changes and aborts the commit when it finds a secret
+# (API key, token, private key). `--redact` keeps the value out of the terminal output.
+# gitleaks must be installed (macOS: `brew install gitleaks`): with no binary the commit fails, so
+# a machine without it never commits unscanned. A false positive goes to `.gitleaksignore` with
+# its fingerprint and the reason.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "✗ gitleaks: no está instalado. Instálalo (macOS: brew install gitleaks) y vuelve a commitear."
+  exit 1
+fi
+echo "› gitleaks: buscando secretos en los cambios staged…"
+if ! gitleaks git --pre-commit --staged --redact --no-banner; then
+  echo "✗ gitleaks: hay un secreto en los cambios staged."
+  echo "  Sácalo del commit. Si es un falso positivo, añade su fingerprint a .gitleaksignore."
+  exit 1
+fi
+echo "✓ gitleaks: sin secretos."
