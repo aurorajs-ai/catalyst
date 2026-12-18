@@ -3,9 +3,11 @@ id: T-507
 title: >-
   Dejar en verde hr:lint-barrels sobre todo el repositorio y la validación
   estricta de backend-mailer-templating
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-18T13:14:17Z'
+updated_date: '2026-12-18T17:32:23Z'
 labels:
   - tier:medium
   - lane:frontier
