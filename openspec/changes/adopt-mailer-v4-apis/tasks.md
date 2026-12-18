@@ -47,14 +47,14 @@ then implement (red → green → refactor, `superpowers:test-driven-development
 
 ## 7. Process and business-rule checks
 
-- [ ] 7.1 Run `/processes:check` and `/business-rules:check` on the working tree for `iam`; record "sin cambios" or the updated ids (T-505 AC #9)
-- [ ] 7.2 Run `/processes:check` and `/business-rules:check` on the working tree for `business-partner-portal`; record the result (T-505 AC #10)
-- [ ] 7.3 Run `/processes:check` and `/business-rules:check` on the working tree for `tools`; record the result (T-505 AC #11)
+- [x] 7.1 Run `/processes:check` and `/business-rules:check` on the working tree for `iam`; record "sin cambios" or the updated ids (T-505 AC #9) — result: sin cambios (processes and rules of iam)
+- [x] 7.2 Run `/processes:check` and `/business-rules:check` on the working tree for `business-partner-portal`; record the result (T-505 AC #10) — result: sin cambios (processes and rules of business-partner-portal)
+- [x] 7.3 Run `/processes:check` and `/business-rules:check` on the working tree for `tools`; record the result (T-505 AC #11) — result: sin cambios; optional upkeep only: stale `Implementa` line pointers in `blueprint/tools/business-rules/mailbox.md`
 
 ## 8. Verification gates
 
-- [ ] 8.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the delta specs `backend-mail-classes`, `backend-mailbox-sending`, `tools-mailbox-catalog` and `backend-mailer-templating`, classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to its group before 8.2
-- [ ] 8.2 SECURITY REVIEW (fresh context, not the implementer): `/security-review` over the change's diff — it touches the password-reset link mail (`iam`) and the classification of mailbox credential failures (`tools`); fix confirmed findings before 8.3
+- [x] 8.1 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the delta specs `backend-mail-classes`, `backend-mailbox-sending`, `tools-mailbox-catalog` and `backend-mailer-templating`, classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to its group before 8.2 — result: 4 partial items; 3 closed with tests in a66bfecd8; the type-level "no body" check is enforced by `tsc --noEmit -p tsconfig.json` locally but no CI step type-checks specs (recorded in T-505, no new CI step)
+- [x] 8.2 SECURITY REVIEW (fresh context, not the implementer): `/security-review` over the change's diff — it touches the password-reset link mail (`iam`) and the classification of mailbox credential failures (`tools`); fix confirmed findings before 8.3 — result: no high-confidence vulnerabilities
 - [ ] 8.3 FINAL VERIFICATION (fresh context, not the implementer): `judgment-day` with two blind judges → orchestrator verifies every severe finding → fix → one scoped re-judge, plus `/code-review high` because the diff touches `packages/`; the judges also check test quality ("would this test fail if the logic broke?")
 
 ## Workflow follow-up
