@@ -10,7 +10,7 @@ import {
 } from '@aurora/modules/mailbox/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
 import type { ToolsMailboxOutgoingMail } from '@bridges/tools/mailbox/index.js';
-import { MailerService } from '@nestjs-modules/mailer';
+import { MailerError, MailerService } from '@nestjs-modules/mailer';
 import { Injectable, Optional } from '@nestjs/common';
 
 import {
@@ -93,7 +93,7 @@ export class ToolsMailboxSenderService {
     }
 
     try {
-      await this.mailerService.sendMail({
+      await this.mailerService.send({
         transporterName,
         // Never taken from the caller: a mailbox sends as itself, under its own display name.
         from: mailbox.senderName
@@ -130,7 +130,7 @@ export class ToolsMailboxSenderService {
     );
 
     try {
-      await this.mailerService.sendMail({
+      await this.mailerService.send({
         transporterName,
         from: connection.address,
         ...this.mailFields(mail),
@@ -158,17 +158,25 @@ export class ToolsMailboxSenderService {
 }
 
 // A library error can quote the server's reply or the envelope: only a category survives, and no
-// `cause`.
+// `cause`. Mailer 4 wraps whatever the transport raises in a `MailerError` (the raw error stays as
+// its `cause`), so a port error raised inside a provider transport is unwrapped, and an SMTP
+// authentication failure is read from the wrapper's `code`.
 function toSenderError(error: unknown): MailboxReaderError {
   if (error instanceof MailboxReaderError) return error;
 
-  const code = (error as { code?: unknown }).code;
+  if (error instanceof MailerError) {
+    if (error.cause instanceof MailboxReaderError) return error.cause;
+
+    if (error.code === 'EAUTH') {
+      return new MailboxReaderError(
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+        'The outbound provider rejected the credentials',
+      );
+    }
+  }
+
   return new MailboxReaderError(
-    code === 'EAUTH'
-      ? MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS
-      : MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
-    code === 'EAUTH'
-      ? 'The outbound provider rejected the credentials'
-      : 'The outbound provider did not accept the message',
+    MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+    'The outbound provider did not accept the message',
   );
 }

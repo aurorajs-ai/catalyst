@@ -4,8 +4,8 @@ import { CoreGetFallbackLangService, CoreGetLangsService } from '@aurorajs.dev/c
 import { MailerService } from '@nestjs-modules/mailer';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { I18nService } from 'nestjs-i18n';
 import type { Mock } from 'vitest';
+import { IamPasswordResetMail } from '../mails/iam-password-reset.mail.js';
 import { IamSendPasswordResetEmailService } from './iam-send-password-reset-email.service.js';
 
 const FRONTEND_URL = 'https://app.example.com';
@@ -24,8 +24,7 @@ const buildInput = (overrides: Partial<{ langId: string | null; ttlMinutes: numb
 });
 
 describe('IamSendPasswordResetEmailService', () => {
-  let mailer: { sendMail: Mock };
-  let i18n: { t: Mock };
+  let mailer: { send: Mock };
   let langs: { get: Mock };
   let fallbackLang: { get: Mock };
   let config: { get: Mock };
@@ -34,8 +33,7 @@ describe('IamSendPasswordResetEmailService', () => {
   let service: IamSendPasswordResetEmailService;
 
   beforeEach(() => {
-    mailer = { sendMail: vi.fn().mockResolvedValue(undefined) };
-    i18n = { t: vi.fn((key: string, options: { lang: string }) => `${options.lang}|${key}`) };
+    mailer = { send: vi.fn().mockResolvedValue(undefined) };
     langs = { get: vi.fn().mockResolvedValue([LANG_ES, LANG_EN]) };
     fallbackLang = { get: vi.fn().mockResolvedValue(LANG_EN) };
     config = {
@@ -48,7 +46,6 @@ describe('IamSendPasswordResetEmailService', () => {
 
     service = new IamSendPasswordResetEmailService(
       mailer as unknown as MailerService,
-      i18n as unknown as I18nService,
       langs as unknown as CoreGetLangsService,
       fallbackLang as unknown as CoreGetFallbackLangService,
       config as unknown as ConfigService,
@@ -56,27 +53,36 @@ describe('IamSendPasswordResetEmailService', () => {
     );
   });
 
-  const sentOptions = () => mailer.sendMail.mock.calls[0][0];
+  const sentOptions = () => mailer.send.mock.calls[0][1];
 
   it('builds the link from the configured frontend URL and the token, never from the request', async () => {
     await service.send(buildInput());
 
-    expect(sentOptions().context.resetLink).toBe(`${FRONTEND_URL}/auth/reset-password/${TOKEN}`);
+    expect(sentOptions().data.resetLink).toBe(`${FRONTEND_URL}/auth/reset-password/${TOKEN}`);
     expect(sentOptions().to).toBe('ana@example.com');
   });
 
-  it('renders the forgot-password template with the full context and the TTL in hours', async () => {
+  it('sends the mail class with the recipient and the business data, with the TTL in hours', async () => {
     await service.send(buildInput({ ttlMinutes: 90 }));
 
-    expect(sentOptions().template).toBe('forgot-password.mjml');
-    expect(sentOptions().subject).toBe('es|iam.PasswordRecovery');
-    expect(sentOptions().context).toEqual({
-      lang: 'es',
-      resetLink: `${FRONTEND_URL}/auth/reset-password/${TOKEN}`,
-      username: 'ana.q',
-      email: 'ana@example.com',
-      validHours: 1.5,
+    expect(mailer.send).toHaveBeenCalledTimes(1);
+    expect(mailer.send.mock.calls[0][0]).toBe(IamPasswordResetMail);
+    expect(mailer.send.mock.calls[0][1]).toEqual({
+      to: 'ana@example.com',
+      data: {
+        lang: 'es',
+        resetLink: `${FRONTEND_URL}/auth/reset-password/${TOKEN}`,
+        username: 'ana.q',
+        email: 'ana@example.com',
+        validHours: 1.5,
+      },
     });
+  });
+
+  it('passes no idempotency key: every request mints a new link', async () => {
+    await service.send(buildInput());
+
+    expect(sentOptions()).not.toHaveProperty('idempotencyKey');
   });
 
   it('reads the username from the stored account of the user', async () => {
@@ -90,18 +96,18 @@ describe('IamSendPasswordResetEmailService', () => {
     await service.send(buildInput({ langId: null }));
     await service.send(buildInput({ langId: 'lang-unknown' }));
 
-    expect(mailer.sendMail.mock.calls.map(([options]) => options.context.lang)).toEqual([
+    expect(mailer.send.mock.calls.map(([, options]) => options.data.lang)).toEqual([
       'en',
       'en',
       'en',
     ]);
     fallbackLang.get.mockResolvedValue(LANG_ES);
     await service.send(buildInput({ langId: null }));
-    expect(mailer.sendMail.mock.calls[3][0].context.lang).toBe('es');
+    expect(mailer.send.mock.calls[3][1].data.lang).toBe('es');
   });
 
   it('logs a send failure with the user id, never rejects, and never logs the token or the link', async () => {
-    mailer.sendMail.mockRejectedValue(new Error('SMTP down'));
+    mailer.send.mockRejectedValue(new Error('SMTP down'));
 
     await expect(service.send(buildInput())).resolves.toBeUndefined();
 

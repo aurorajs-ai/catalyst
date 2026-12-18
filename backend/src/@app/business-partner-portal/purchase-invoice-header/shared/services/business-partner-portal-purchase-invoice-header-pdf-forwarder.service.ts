@@ -73,7 +73,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService {
         visibility: file.visibility,
       });
 
-      await this.mailerService.sendMail({
+      await this.mailerService.send({
         to: recipients,
         subject: subject ?? `Purchase invoice ${file.originFilename}`,
         text:
