@@ -1,9 +1,11 @@
 ---
 id: T-506
 title: Corregir los e2e del backend que fallan de forma permanente o puntual
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-18T11:12:33Z'
+updated_date: '2026-12-18T16:23:14Z'
 labels:
   - tier:medium
   - lane:frontier
