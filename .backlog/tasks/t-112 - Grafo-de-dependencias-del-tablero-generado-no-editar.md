@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-18T09:02:15Z'
+updated_date: '2026-12-18T09:23:00Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,8 +43,7 @@ LISTAS — sin dependencias abiertas
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
-  T-502 [In Progress] - El seeder de categorías de informes no debe pisar las ediciones del operador
-  T-503 [To Do] - Verificar si el e2e de bloqueo del doble factor es inestable
+  T-503 [In Progress] - Verificar si el e2e de bloqueo del doble factor es inestable
   T-504 [To Do] - Eliminar las vulnerabilidades altas y críticas de las dependencias de desarrollo
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
