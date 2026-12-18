@@ -36,9 +36,24 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion auditing.dataChange */
+
+  /* #region auditing.httpCommunication */
+  {
+    id: '3284ee47-8f04-5878-83f4-737bb4aa7e0c',
+    name: 'auditing.httpCommunication.access',
+    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
+    roleIds: [],
+  },
+  {
+    id: 'c2ec534d-2dbf-51ef-a925-898cc2fddf22',
+    name: 'auditing.httpCommunication.get',
+    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
+    roleIds: [],
+  },
+  /* #endregion auditing.httpCommunication */
 ];
 
-// #region AI customizations — auditing.retentionDays key-value, seeded through TOOLS_KEY_VALUE_SEEDER
+// #region AI customizations — retention key-values, seeded through TOOLS_KEY_VALUE_SEEDER
 export const keyValues = [
   {
     // uuidv5('auditing.retentionDays', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
@@ -50,6 +65,17 @@ export const keyValues = [
     isActive: true,
     description:
       'Days a data-change audit record is kept before the daily purge deletes it. An integer of 1 or more; any other value deletes nothing.',
+  },
+  {
+    // uuidv5('auditing.httpCommunication.retentionDays', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
+    id: 'bf9b23d3-81ec-5ed9-9789-ae6158d1dca0',
+    key: 'auditing.httpCommunication.retentionDays',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '30',
+    isCached: true,
+    isActive: true,
+    description:
+      'Days an HTTP communication record is kept before the daily purge deletes it. An integer of 1 or more; any other value deletes nothing. Independent of auditing.retentionDays.',
   },
 ];
 // #endregion AI customizations

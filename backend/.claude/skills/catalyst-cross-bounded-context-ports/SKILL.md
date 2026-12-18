@@ -232,6 +232,8 @@ When both hold, the **supplier** owns the one contract every future consumer sha
 
 When in doubt: writes default to **write port** (reuse upstream, port in supplier territory); reads default to **read port** (hand-write DTO, port in consumer territory) unless both platform-capability conditions above hold. Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
 
+**Scaffold-declared token.** When scaffold code (`@aurora/modules`, `@config`) must consume a capability a package implements, declare the port and its token in the scaffold and bind it with a bridges provider of the package that owns the implementation (references: `AUDITING_HTTP_MONITOR` bound by the `tools` package, and `ACCOUNT_LOADER`).
+
 ## Declaration and collector vs port
 
 A port answers a question at runtime. A declaration hands data over and expects no answer. Pick by what the dependency does, not by which BC receives the data.

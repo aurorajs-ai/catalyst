@@ -16,6 +16,8 @@ import { businessPartnerPortalProviderBindings } from './business-partner-portal
 
 const API_KEY_ENV_KEY = 'ANTHROPIC_API_KEY';
 const fakeKeyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
+// Pass-through monitor: the bindings are checked for construction, not for capture.
+const httpMonitor = { createFetch: () => globalThis.fetch } as never;
 
 function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   const binding = bindings.find(
@@ -61,7 +63,7 @@ describe('businessPartnerPortalProviderBindings', () => {
       BusinessPartnerPortalInvoiceOcrService,
     );
 
-    expect(() => new useClass(fakeKeyValueConfig)).not.toThrow();
+    expect(() => new useClass(fakeKeyValueConfig, httpMonitor)).not.toThrow();
   });
 
   it('fails the OCR adapter closed naming the variable when the Anthropic key is missing', () => {
@@ -71,7 +73,7 @@ describe('businessPartnerPortalProviderBindings', () => {
       BusinessPartnerPortalInvoiceOcrService,
     );
 
-    expect(() => new useClass(fakeKeyValueConfig)).toThrow(API_KEY_ENV_KEY);
+    expect(() => new useClass(fakeKeyValueConfig, httpMonitor)).toThrow(API_KEY_ENV_KEY);
   });
 
   it('binds no Azure adapter', () => {
@@ -98,7 +100,7 @@ describe('businessPartnerPortalProviderBindings', () => {
       BusinessPartnerPortalExtractionStepTwoService,
     );
 
-    expect(() => new useClass(fakeKeyValueConfig)).not.toThrow();
+    expect(() => new useClass(fakeKeyValueConfig, httpMonitor)).not.toThrow();
   });
 
   it('fails closed naming the Anthropic variable, and no value, when the key is missing', () => {
@@ -108,7 +110,7 @@ describe('businessPartnerPortalProviderBindings', () => {
       BusinessPartnerPortalExtractionStepTwoService,
     );
 
-    expect(() => new useClass(fakeKeyValueConfig)).toThrow(API_KEY_ENV_KEY);
+    expect(() => new useClass(fakeKeyValueConfig, httpMonitor)).toThrow(API_KEY_ENV_KEY);
   });
 
   it('binds the send port by class to the empty adapter', () => {

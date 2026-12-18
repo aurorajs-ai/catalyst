@@ -2,6 +2,7 @@ export * from './authentication/index.js';
 export * from './criteria/index.js';
 export * from './graphql/index.js';
 export * from './handler-registry/index.js';
+export * from './http-monitor/index.js';
 export * from './health/index.js';
 export * from './lang/index.js';
 export * from './mailbox/index.js';

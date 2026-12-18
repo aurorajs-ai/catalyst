@@ -8,6 +8,10 @@ import {
   type BusinessPartnerPortalExtractionStepTwoResult,
 } from '@app/business-partner-portal/shared/index.js';
 import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import {
   TOOLS_KEY_VALUE_CONFIG,
   type IToolsKeyValueConfig,
 } from '@bridges/tools/key-value/ports/index.js';
@@ -40,9 +44,13 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
   // Fail-closed: the resolver throws without the API key, so boot fails while this adapter is wired.
   constructor(
     @Inject(TOOLS_KEY_VALUE_CONFIG) private readonly keyValueConfig: IToolsKeyValueConfig,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
   ) {
     super();
-    this.client = new Anthropic({ apiKey: businessPartnerPortalResolveAnthropicApiKey() });
+    this.client = new Anthropic({
+      apiKey: businessPartnerPortalResolveAnthropicApiKey(),
+      fetch: httpMonitor.createFetch({ system: 'anthropic', level: 'METADATA' }),
+    });
   }
 
   async submit(

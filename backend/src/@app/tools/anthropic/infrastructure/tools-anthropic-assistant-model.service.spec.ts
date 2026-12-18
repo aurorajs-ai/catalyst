@@ -67,7 +67,11 @@ describe('ToolsAnthropicAssistantModelService', () => {
     getKeyValue: vi.fn((key: string) => Promise.resolve(values[key])),
   };
 
-  const service = () => new ToolsAnthropicAssistantModelService(keyValueConfig as never);
+  const monitoredFetch = vi.fn();
+  const httpMonitor = { createFetch: vi.fn(() => monitoredFetch) };
+
+  const service = () =>
+    new ToolsAnthropicAssistantModelService(keyValueConfig as never, httpMonitor as never);
 
   const rejection = async (promise: Promise<unknown>): Promise<ToolsAssistantModelError> => {
     try {
@@ -151,8 +155,26 @@ describe('ToolsAnthropicAssistantModelService', () => {
     process.env[API_KEY_ENV] = 'sk-ant-fictitious-rotated';
     await adapter.ask(input);
 
-    expect(sdk.client).toHaveBeenNthCalledWith(1, { apiKey: FICTITIOUS_API_KEY });
-    expect(sdk.client).toHaveBeenNthCalledWith(2, { apiKey: 'sk-ant-fictitious-rotated' });
+    expect(sdk.client).toHaveBeenNthCalledWith(1, {
+      apiKey: FICTITIOUS_API_KEY,
+      fetch: monitoredFetch,
+    });
+    expect(sdk.client).toHaveBeenNthCalledWith(2, {
+      apiKey: 'sk-ant-fictitious-rotated',
+      fetch: monitoredFetch,
+    });
+  });
+
+  it('monitors its calls as system anthropic at METADATA level, with one fetch for every client', async () => {
+    const adapter = service();
+    await adapter.ask(input);
+    await adapter.ask(input);
+
+    expect(httpMonitor.createFetch).toHaveBeenCalledTimes(1);
+    expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+      system: 'anthropic',
+      level: 'METADATA',
+    });
   });
 
   it('sends the question, the sections and the actions to the SDK', async () => {
@@ -330,7 +352,10 @@ describe('ToolsAnthropicAssistantModelService', () => {
 
       await collect(service().askStream(input));
 
-      expect(sdk.client).toHaveBeenCalledWith({ apiKey: FICTITIOUS_API_KEY });
+      expect(sdk.client).toHaveBeenCalledWith({
+        apiKey: FICTITIOUS_API_KEY,
+        fetch: monitoredFetch,
+      });
       const params = sdk.stream.mock.calls[0][0];
       expect(params.model).toBe(FICTITIOUS_MODEL);
       expect(params.output_config.format.type).toBe('json_schema');

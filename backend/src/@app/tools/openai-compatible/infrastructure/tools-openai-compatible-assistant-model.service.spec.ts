@@ -75,7 +75,11 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     getKeyValue: vi.fn((key: string) => Promise.resolve(values[key])),
   };
 
-  const service = () => new ToolsOpenAiCompatibleAssistantModelService(keyValueConfig as never);
+  const monitoredFetch = vi.fn();
+  const httpMonitor = { createFetch: vi.fn(() => monitoredFetch) };
+
+  const service = () =>
+    new ToolsOpenAiCompatibleAssistantModelService(keyValueConfig as never, httpMonitor as never);
 
   const rejection = async (promise: Promise<unknown>): Promise<ToolsAssistantModelError> => {
     try {
@@ -131,6 +135,12 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
 
     expect(sdk.client.mock.calls[0][0].baseURL).toBe(FICTITIOUS_URL);
     expect(sdk.client.mock.calls[1][0].baseURL).toBe('http://localhost:9999/v1');
+    expect(sdk.client.mock.calls[0][0].fetch).toBe(monitoredFetch);
+    expect(sdk.client.mock.calls[1][0].fetch).toBe(monitoredFetch);
+    expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+      system: 'openai-compatible',
+      level: 'METADATA',
+    });
   });
 
   it('reads the model from key-value on every call', async () => {

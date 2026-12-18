@@ -9,7 +9,7 @@
  * When pull() is called without a connectionId, it reads SAP_CONNECTION_ID from
  * ConfigService (a non-secret logical label) or falls back to null.
  */
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { of, throwError } from 'rxjs';
@@ -38,24 +38,35 @@ const buildConfigService = (connectionId?: string) => ({
 describe('SapEventMeshConsumer', () => {
   let consumer: SapEventMeshConsumer;
   let httpService: { get: Mock; post: Mock };
+  let monitor: { createHttpService: Mock };
   let ingestHandler: { ingest: Mock };
 
   beforeEach(async () => {
     vi.clearAllMocks();
 
     httpService = { get: vi.fn(), post: vi.fn() };
+
+    monitor = { createHttpService: vi.fn(() => httpService) };
     ingestHandler = { ingest: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         SapEventMeshConsumer,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         { provide: ConfigService, useValue: buildConfigService(CONNECTION_LABEL) },
         { provide: SapIngestHandler, useValue: ingestHandler },
       ],
     }).compile();
 
     consumer = moduleRef.get(SapEventMeshConsumer);
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'sap',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -177,7 +188,7 @@ describe('SapEventMeshConsumer', () => {
       const moduleRef: TestingModule = await Test.createTestingModule({
         providers: [
           SapEventMeshConsumer,
-          { provide: HttpService, useValue: httpService },
+          { provide: AUDITING_HTTP_MONITOR, useValue: { createHttpService: () => httpService } },
           { provide: ConfigService, useValue: buildConfigService(undefined) },
           { provide: SapIngestHandler, useValue: ingestHandler },
         ],

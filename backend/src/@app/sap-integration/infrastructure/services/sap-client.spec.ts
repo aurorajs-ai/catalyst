@@ -1,4 +1,4 @@
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
@@ -41,6 +41,7 @@ const buildAxiosError = (status: number, body: unknown = {}): AxiosError => {
 describe('SapClient', () => {
   let client: SapClient;
   let httpService: { get: Mock };
+  let monitor: { createHttpService: Mock };
   let connectionPort: ReturnType<typeof buildConnectionPort>;
 
   beforeEach(async () => {
@@ -48,12 +49,14 @@ describe('SapClient', () => {
     vi.useFakeTimers();
 
     httpService = { get: vi.fn() };
+
+    monitor = { createHttpService: vi.fn(() => httpService) };
     connectionPort = buildConnectionPort();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         SapClient,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
         { provide: ConfigService, useValue: buildConfigService() },
       ],
@@ -64,6 +67,14 @@ describe('SapClient', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'sap',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   describe('fetch() — OData V2 URL construction', () => {
@@ -352,7 +363,7 @@ describe('SapClient', () => {
       const moduleRef = await Test.createTestingModule({
         providers: [
           SapClient,
-          { provide: HttpService, useValue: httpService },
+          { provide: AUDITING_HTTP_MONITOR, useValue: { createHttpService: () => httpService } },
           { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
           { provide: ConfigService, useValue: insecureConfigService },
         ],
@@ -391,7 +402,7 @@ describe('SapClient', () => {
       const moduleRef = await Test.createTestingModule({
         providers: [
           SapClient,
-          { provide: HttpService, useValue: httpService },
+          { provide: AUDITING_HTTP_MONITOR, useValue: { createHttpService: () => httpService } },
           { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
           { provide: ConfigService, useValue: secureConfigService },
         ],
@@ -424,7 +435,7 @@ describe('SapClient.fetchCollection()', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         SapClient,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: { createHttpService: () => httpService } },
         { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
         { provide: ConfigService, useValue: buildConfigService() },
       ],
@@ -625,7 +636,7 @@ describe('SapClient.fetchCollection()', () => {
       const moduleRef = await Test.createTestingModule({
         providers: [
           SapClient,
-          { provide: HttpService, useValue: httpService },
+          { provide: AUDITING_HTTP_MONITOR, useValue: { createHttpService: () => httpService } },
           { provide: SAP_CONNECTION_PORT, useValue: connectionPort },
           {
             provide: ConfigService,

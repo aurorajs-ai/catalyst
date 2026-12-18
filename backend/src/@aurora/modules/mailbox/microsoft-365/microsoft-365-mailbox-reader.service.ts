@@ -48,13 +48,18 @@ function hasCode(error: unknown, code: MailboxReaderErrorCode): boolean {
 }
 
 /**
- * Microsoft 365 adapter of the mailbox port: Microsoft Graph over the global `fetch`, app-only
+ * Microsoft 365 adapter of the mailbox port: Microsoft Graph over the `fetch` it is built with, app-only
  * OAuth2 client credentials. The token cache lives on the instance, so the provider must stay a
  * singleton. It logs nothing: logging is the consumer's decision.
  */
 @Injectable()
 export class Microsoft365MailboxReaderService extends MailboxReaderService {
-  private readonly tokenCache = new Microsoft365TokenCache();
+  private readonly tokenCache: Microsoft365TokenCache;
+
+  constructor(private readonly fetchImpl: typeof fetch) {
+    super();
+    this.tokenCache = new Microsoft365TokenCache(fetchImpl);
+  }
 
   async listMessages(connection: MailboxConnection, folder: string): Promise<MailboxMessage[]> {
     const parsed = parseMicrosoft365Connection(connection);
@@ -312,7 +317,7 @@ export class Microsoft365MailboxReaderService extends MailboxReaderService {
     request: GraphRequest,
   ): Promise<Response> {
     const send = (token: string): Promise<Response> =>
-      sendMicrosoftRequest({
+      sendMicrosoftRequest(this.fetchImpl, {
         url: request.url,
         method: request.method,
         body: request.body,

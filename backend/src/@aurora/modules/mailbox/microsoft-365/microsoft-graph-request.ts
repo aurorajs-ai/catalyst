@@ -109,18 +109,21 @@ function mapFinalStatus(status: number, request: MicrosoftRequest): MailboxReade
 }
 
 /**
- * The single door to Microsoft: host allow-list, per-attempt timeout, bounded retry on
+ * The single door to Microsoft, through the `fetch` it receives: host allow-list, per-attempt timeout, bounded retry on
  * 429/503/504 and network errors (a non-idempotent POST only on 429), and status-to-error mapping.
  * Returns only 2xx responses; the caller owns that body, every other body is cancelled here.
  */
-export async function sendMicrosoftRequest(request: MicrosoftRequest): Promise<Response> {
+export async function sendMicrosoftRequest(
+  fetchImpl: typeof fetch,
+  request: MicrosoftRequest,
+): Promise<Response> {
   assertAllowedUrl(request.url);
   const isIdempotent = (request.method ?? 'GET') === 'GET' || request.idempotent === true;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let response: Response | undefined;
     try {
-      response = await fetch(request.url, {
+      response = await fetchImpl(request.url, {
         method: request.method ?? 'GET',
         headers: request.headers,
         body: request.body,

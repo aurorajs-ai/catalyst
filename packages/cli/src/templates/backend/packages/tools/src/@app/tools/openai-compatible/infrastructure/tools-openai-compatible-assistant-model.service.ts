@@ -13,7 +13,11 @@ import {
   toolsAssistantParseModelAnswer,
 } from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
-import { Injectable } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import { Inject, Injectable } from '@nestjs/common';
 import OpenAI from 'openai';
 
 const URL_ENV = 'TOOLS_ASSISTANT_LOCAL_MODEL_URL';
@@ -21,7 +25,18 @@ const KEY_MODEL = 'tools.assistant.model';
 
 @Injectable()
 export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistantModel {
-  constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
+  // One monitored fetch for every client: the SDK client itself is rebuilt per call.
+  private readonly monitoredFetch: typeof fetch;
+
+  constructor(
+    private readonly keyValueConfig: ToolsKeyValueConfigService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
+  ) {
+    this.monitoredFetch = httpMonitor.createFetch({
+      system: 'openai-compatible',
+      level: 'METADATA',
+    });
+  }
 
   async ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput> {
     // Both read on every call, not at boot: `tools` ships to every project with the assistant off,
@@ -32,9 +47,11 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     let completion: OpenAI.Chat.ChatCompletion;
     try {
       // The SDK refuses to build a client without a key; a local server ignores it.
-      completion = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create(
-        this.buildRequest(input, model),
-      );
+      completion = await new OpenAI({
+        baseURL,
+        apiKey: 'local',
+        fetch: this.monitoredFetch,
+      }).chat.completions.create(this.buildRequest(input, model));
     } catch (error) {
       // Neither the SDK message nor its cause is kept: a failed request may echo the text.
       throw new ToolsAssistantModelError(
@@ -67,7 +84,11 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
     let answeredModel = '';
 
     try {
-      const stream = await new OpenAI({ baseURL, apiKey: 'local' }).chat.completions.create({
+      const stream = await new OpenAI({
+        baseURL,
+        apiKey: 'local',
+        fetch: this.monitoredFetch,
+      }).chat.completions.create({
         ...this.buildRequest(input, model),
         stream: true,
         stream_options: { include_usage: true },

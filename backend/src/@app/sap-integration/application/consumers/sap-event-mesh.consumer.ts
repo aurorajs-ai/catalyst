@@ -1,7 +1,12 @@
-import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import type { HttpService } from '@nestjs/axios';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { SAP_HTTP_MONITOR_DECLARATION } from '../../infrastructure/sap-http-monitor.declaration.js';
 import { SapIngestHandler } from './sap-ingest-handler.js';
 
 /**
@@ -54,11 +59,14 @@ export class SapEventMeshConsumer {
   private readonly meshUrl: string | undefined;
   private readonly queueName: string | undefined;
 
+  private readonly httpService: HttpService;
+
   constructor(
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
     private readonly configService: ConfigService,
     private readonly ingestHandler: SapIngestHandler,
   ) {
+    this.httpService = httpMonitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION);
     this.meshUrl = this.configService.get<string>('SAP_EVENT_MESH_URL');
     this.queueName = this.configService.get<string>('SAP_EVENT_MESH_QUEUE');
   }
