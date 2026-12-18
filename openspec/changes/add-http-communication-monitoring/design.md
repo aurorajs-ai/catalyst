@@ -132,8 +132,11 @@ scaffold code. That code compiles in a project without `tools` (the `catalyst ne
   `response.headers` and `response.data`. `response.data` is already transformed: a string or
   buffer is taken as text, an object is re-serialized with `JSON.stringify`. The recorded size is
   that of the captured text, not of the wire. This is documented.
-- **The interceptors return the response, or re-throw the same error, untouched.** All capture work
-  runs inside `try/catch` and then hands a record to the recorder (D8) without awaiting it.
+- **The interceptors return the response, or re-throw the same error, untouched.** They take the end
+  instant synchronously and defer the capture (serialize, mask, truncate, record) to `setImmediate`,
+  inside `try/catch`, so the caller never waits for it (D8). Consequence: the capture reads
+  `response.data` after the caller's continuation ran, so a consumer that mutates `response.data` in
+  place records the mutated value. No declared consumer does (measured); a new one must not.
 - **Per-request options keep working** (`httpsAgent`, `auth`, `timeout`): the instance has no
   defaults of its own. Credentials passed through `auth` are never visible to the interceptors, so
   they are never stored.
