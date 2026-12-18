@@ -12,9 +12,9 @@ import {
   MailboxCatalogProviders,
   MailboxReaderError,
 } from '@aurora/modules/mailbox/index.js';
+import { MjmlHandlebarsAdapter } from '@aurora/modules/mailer/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
 import { MailerService } from '@nestjs-modules/mailer';
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -403,8 +403,8 @@ describe('ToolsMailboxSenderService', () => {
     );
   });
 
-  // The platform mailer installs its template compile plugin on every transporter: a mail without
-  // `html` is compiled as a template and fails. The real MailerService proves the send goes through.
+  // The platform mailer installs its template compile plugin on every transporter. The real
+  // MailerService proves the send goes through it.
   describe('with the real platform mailer', () => {
     const buildReal = async (): Promise<ToolsMailboxSenderService> => {
       const realMailer = new MailerService(
@@ -412,7 +412,7 @@ describe('ToolsMailboxSenderService', () => {
           transport: { jsonTransport: true },
           template: {
             dir: tmpdir(),
-            adapter: new MjmlAdapter('handlebars', { inlineCssEnabled: false }),
+            adapter: new MjmlHandlebarsAdapter({}, { inlineCssEnabled: false }),
           },
         } as never,
         undefined as never,
@@ -439,13 +439,13 @@ describe('ToolsMailboxSenderService', () => {
       await expect(sender.send(MAILBOX_ID, MAIL)).resolves.toBeUndefined();
     });
 
-    it('fails when the html body is missing, which the port type forbids', async () => {
+    // Mailer 4 sends a text-only mail even with a template adapter configured; mailer 2 compiled
+    // a template for it and failed. The port type still requires `html`.
+    it('sends a mail without an html body', async () => {
       const sender = await buildReal();
       const { html: _html, ...withoutHtml } = MAIL;
 
-      await expect(sender.send(MAILBOX_ID, withoutHtml as never)).rejects.toMatchObject({
-        code: MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
-      });
+      await expect(sender.send(MAILBOX_ID, withoutHtml as never)).resolves.toBeUndefined();
     });
   });
 });
