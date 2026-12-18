@@ -264,7 +264,12 @@ only the API and UI layers are excluded.
     rows, one statement per chunk, sequentially, on the base connection. That means one pool
     connection at a time, never a transaction held open.
   - A failed chunk logs `error` with the count and drops that chunk. There is no retry: retrying
-    grows memory for a log, with no measured need.
+    grows memory for a log, with no measured need. The log carries only the count and the driver's
+    safe fields (`code`, `constraint`, `column`, `table`): a Drizzle query error embeds the statement
+    and its parameters, which are record bodies and headers.
+  - Postgres `text` and `jsonb` reject U+0000, so one such record would fail its whole chunk. Every
+    stored string of a record (URL, error, business key, actor, correlation id, bodies, header names
+    and values) has U+0000 replaced by U+FFFD when the record is built, and no row-by-row retry exists.
   - When `dropped > 0`, the flush logs one `warn` with the count and resets it, so a full buffer
     produces one line per interval, not one per call.
 - **Shutdown.** `beforeApplicationShutdown` stops the timer and awaits one final flush. That runs on

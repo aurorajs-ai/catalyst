@@ -281,6 +281,18 @@ is full, new records SHALL be dropped and the drop SHALL be logged.
 - **THEN** the caller receives the call's normal result
 - **AND** the write failure is logged
 
+#### Scenario: A failed write does not log the record content
+
+- **GIVEN** the insert of a chunk fails with an error that embeds the statement and its parameters
+- **WHEN** the failure is logged
+- **THEN** the log line holds the record count and the driver's code and constraint, and none of the bodies or headers of the chunk
+
+#### Scenario: A NUL character does not fail the batch
+
+- **GIVEN** a monitored call whose body, URL or error text contains U+0000
+- **WHEN** the record is built
+- **THEN** each U+0000 is stored as U+FFFD and the batch holding the record is written
+
 #### Scenario: Caller does not wait for the write
 
 - **GIVEN** the record write takes longer than the external call
