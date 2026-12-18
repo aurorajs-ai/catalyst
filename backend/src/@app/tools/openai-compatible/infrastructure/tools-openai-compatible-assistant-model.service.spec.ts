@@ -139,7 +139,7 @@ describe('ToolsOpenAiCompatibleAssistantModelService', () => {
     expect(sdk.client.mock.calls[1][0].fetch).toBe(monitoredFetch);
     expect(httpMonitor.createFetch).toHaveBeenCalledWith({
       system: 'openai-compatible',
-      level: 'PAYLOAD',
+      level: 'METADATA',
     });
   });
 

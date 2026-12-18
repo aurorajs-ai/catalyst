@@ -167,7 +167,7 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
       });
       expect(httpMonitor.createFetch).toHaveBeenCalledWith({
         system: 'anthropic',
-        level: 'PAYLOAD',
+        level: 'METADATA',
       });
     });
 

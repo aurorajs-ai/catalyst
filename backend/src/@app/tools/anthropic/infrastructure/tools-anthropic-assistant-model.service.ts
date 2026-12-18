@@ -31,7 +31,7 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
     private readonly keyValueConfig: ToolsKeyValueConfigService,
     @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
   ) {
-    this.monitoredFetch = httpMonitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' });
+    this.monitoredFetch = httpMonitor.createFetch({ system: 'anthropic', level: 'METADATA' });
   }
 
   async ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput> {

@@ -34,7 +34,7 @@ export class ToolsOpenAiCompatibleAssistantModelService implements ToolsAssistan
   ) {
     this.monitoredFetch = httpMonitor.createFetch({
       system: 'openai-compatible',
-      level: 'PAYLOAD',
+      level: 'METADATA',
     });
   }
 

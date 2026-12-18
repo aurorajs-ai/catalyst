@@ -35,7 +35,7 @@ The backend SHALL monitor these integrations at these levels:
 - northwind push, SAP auth and Datasphere: system `northwind`, `PAYLOAD`.
 - Google mailbox token: system `google`, `METADATA`.
 - Microsoft mailbox reader, token cache and outbound transport: system `microsoft-graph`, `PAYLOAD`.
-- Anthropic and OpenAI-compatible model calls: systems `anthropic` and `openai-compatible`, `PAYLOAD`.
+- Anthropic and OpenAI-compatible model calls: systems `anthropic` and `openai-compatible`, `METADATA`.
 
 #### Scenario: The Google token request stores no body
 
@@ -43,10 +43,11 @@ The backend SHALL monitor these integrations at these levels:
 - **THEN** a record with system `google` and capture level `METADATA` exists
 - **AND** its headers and bodies are null
 
-#### Scenario: An AI SDK call is recorded through its fetch
+#### Scenario: An AI SDK call is recorded through its fetch at metadata level
 
 - **WHEN** the tools assistant calls the Anthropic messages API
-- **THEN** a record with system `anthropic`, method `POST` and capture level `PAYLOAD` holds the request body sent by the SDK and the response body
+- **THEN** a record with system `anthropic`, method `POST` and capture level `METADATA` exists
+- **AND** its headers and bodies are null
 
 #### Scenario: The SAP insecure-TLS option keeps working
 

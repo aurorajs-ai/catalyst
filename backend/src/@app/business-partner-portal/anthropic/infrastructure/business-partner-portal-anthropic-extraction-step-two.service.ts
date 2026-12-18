@@ -49,7 +49,7 @@ export class BusinessPartnerPortalAnthropicExtractionStepTwoService extends Busi
     super();
     this.client = new Anthropic({
       apiKey: businessPartnerPortalResolveAnthropicApiKey(),
-      fetch: httpMonitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' }),
+      fetch: httpMonitor.createFetch({ system: 'anthropic', level: 'METADATA' }),
     });
   }
 

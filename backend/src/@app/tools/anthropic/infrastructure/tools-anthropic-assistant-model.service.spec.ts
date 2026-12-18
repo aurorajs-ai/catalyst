@@ -165,13 +165,16 @@ describe('ToolsAnthropicAssistantModelService', () => {
     });
   });
 
-  it('monitors its calls as system anthropic at PAYLOAD level, with one fetch for every client', async () => {
+  it('monitors its calls as system anthropic at METADATA level, with one fetch for every client', async () => {
     const adapter = service();
     await adapter.ask(input);
     await adapter.ask(input);
 
     expect(httpMonitor.createFetch).toHaveBeenCalledTimes(1);
-    expect(httpMonitor.createFetch).toHaveBeenCalledWith({ system: 'anthropic', level: 'PAYLOAD' });
+    expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+      system: 'anthropic',
+      level: 'METADATA',
+    });
   });
 
   it('sends the question, the sections and the actions to the SDK', async () => {

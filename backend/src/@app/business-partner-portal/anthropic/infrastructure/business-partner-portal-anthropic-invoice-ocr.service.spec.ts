@@ -114,7 +114,7 @@ describe('BusinessPartnerPortalAnthropicInvoiceOcrService', () => {
       });
       expect(httpMonitor.createFetch).toHaveBeenCalledWith({
         system: 'anthropic',
-        level: 'PAYLOAD',
+        level: 'METADATA',
       });
     });
 
