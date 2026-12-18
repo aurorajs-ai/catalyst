@@ -1,0 +1,262 @@
+import {
+  AuditingHttpCommunicationActorKindEnum,
+  AuditingHttpCommunicationCaptureLevelEnum,
+} from '@api/graphql.js';
+import type { AuditingHttpCommunicationRecord } from '@app/auditing/http-communication/index.js';
+import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
+import { Logger } from '@nestjs/common';
+import {
+  AxiosError,
+  type AxiosAdapter,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios';
+import { Agent } from 'node:https';
+import { firstValueFrom } from 'rxjs';
+import { AuditingHttpMonitorAdapter } from './auditing-http-monitor.adapter.js';
+
+const identity = {
+  actor: { kind: REQUEST_CONTEXT_ACTOR_KIND.ACCOUNT, id: 'account-1' },
+  impersonatedBy: null,
+  tenants: ['t1'],
+  correlationId: 'c1',
+};
+
+const inContext = <T>(fn: () => T): T => RequestContext.run(identity, fn);
+
+const respond = (
+  config: InternalAxiosRequestConfig,
+  status: number,
+  data: unknown,
+  headers: Record<string, string> = { 'content-type': 'application/json' },
+): AxiosResponse => ({ data, status, statusText: String(status), headers, config, request: {} });
+
+describe('AuditingHttpMonitorAdapter — axios capture', () => {
+  let recorded: AuditingHttpCommunicationRecord[];
+  let record: ReturnType<typeof vi.fn>;
+  let monitor: AuditingHttpMonitorAdapter;
+  let warn: ReturnType<typeof vi.spyOn>;
+  let error: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    recorded = [];
+    record = vi.fn((r: AuditingHttpCommunicationRecord) => recorded.push(r));
+    monitor = new AuditingHttpMonitorAdapter({ record } as never);
+    warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  });
+
+  const client = (
+    declaration: Parameters<AuditingHttpMonitorAdapter['createHttpService']>[0],
+    adapter: AxiosAdapter,
+  ) => {
+    const http = monitor.createHttpService(declaration);
+    http.axiosRef.defaults.adapter = adapter;
+    return http;
+  };
+
+  it('returns to the caller the same response it would receive without monitoring', async () => {
+    let produced: AxiosResponse | undefined;
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      produced = respond(config, 200, { ok: true });
+      return produced;
+    });
+
+    const response = await inContext(() => firstValueFrom(http.get('http://sap/odata')));
+
+    expect(response).toBe(produced);
+  });
+
+  it('records a METADATA call with system, method, full URL, status and duration', async () => {
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) =>
+      respond(config, 200, { ok: true }),
+    );
+
+    await inContext(() => firstValueFrom(http.get('http://sap/odata/Entity?$top=1')));
+
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({
+      system: 'sap',
+      captureLevel: AuditingHttpCommunicationCaptureLevelEnum.METADATA,
+      method: 'GET',
+      url: 'http://sap/odata/Entity?$top=1',
+      status: 200,
+      error: null,
+      requestHeaders: null,
+      responseHeaders: null,
+      requestBody: null,
+      responseBody: null,
+      requestBodySize: null,
+      responseBodySize: null,
+      requestBodyTruncated: false,
+      responseBodyTruncated: false,
+    });
+    expect(recorded[0]!.durationMs).toBeGreaterThanOrEqual(0);
+    expect(new Date(recorded[0]!.createdAt).toString()).not.toBe('Invalid Date');
+  });
+
+  it('records PAYLOAD headers (sensitive ones masked) and the serialized bodies', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) =>
+        respond(
+          config,
+          200,
+          { data: { access_token: 'x', expires_in: 3600 } },
+          { 'content-type': 'application/json', 'set-cookie': 'a=b' },
+        ),
+    );
+
+    await inContext(() =>
+      firstValueFrom(
+        http.post(
+          'http://sap/token',
+          { hello: 'world' },
+          { headers: { Authorization: 'Bearer abc', 'X-Request-Id': 'r1' } },
+        ),
+      ),
+    );
+
+    const [r] = recorded;
+    expect(r!.requestHeaders).toMatchObject({ authorization: '[masked]', 'x-request-id': 'r1' });
+    expect(r!.responseHeaders).toMatchObject({ 'set-cookie': '[masked]' });
+    expect(r!.requestBody).toBe('{"hello":"world"}');
+    expect(r!.requestBodySize).toBe(Buffer.byteLength('{"hello":"world"}'));
+    expect(r!.responseBody).toBe('{"data":{"access_token":"[masked]","expires_in":3600}}');
+    expect(JSON.stringify(r)).not.toContain('Bearer abc');
+  });
+
+  it('never stores an `auth` credential passed through the axios option', async () => {
+    const http = client({ system: 'sap', level: 'PAYLOAD' }, async (config) =>
+      respond(config, 200, {}),
+    );
+
+    await inContext(() =>
+      firstValueFrom(
+        http.get('http://sap/token', { auth: { username: 'client-id', password: 'p4ssw0rd' } }),
+      ),
+    );
+
+    const stored = JSON.stringify(recorded[0]);
+    expect(stored).not.toContain('p4ssw0rd');
+    expect(stored).not.toContain(Buffer.from('client-id:p4ssw0rd').toString('base64'));
+  });
+
+  it('honours a per-request httpsAgent', async () => {
+    const agent = new Agent({ rejectUnauthorized: false });
+    let seen: unknown;
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      seen = config.httpsAgent;
+      return respond(config, 200, {});
+    });
+
+    await inContext(() => firstValueFrom(http.get('https://sap/x', { httpsAgent: agent })));
+
+    expect(seen).toBe(agent);
+  });
+
+  it('records a status-less failure with a null status and the error, and re-throws the same error', async () => {
+    let thrown: AxiosError | undefined;
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      thrown = new AxiosError('connect ECONNREFUSED', 'ECONNREFUSED', config);
+      throw thrown;
+    });
+
+    const caught = await inContext(() =>
+      firstValueFrom(http.get('http://sap/x')).catch((e: unknown) => e),
+    );
+
+    expect(caught).toBe(thrown);
+    expect(recorded[0]!.status).toBeNull();
+    expect(recorded[0]!.error).toContain('ECONNREFUSED');
+    expect(recorded[0]!.error).toContain('connect ECONNREFUSED');
+  });
+
+  it('records an error status with its response body and re-throws the same AxiosError', async () => {
+    let thrown: AxiosError | undefined;
+    const http = client({ system: 'sap', level: 'PAYLOAD' }, async (config) => {
+      thrown = new AxiosError(
+        'Request failed with status code 500',
+        'ERR_BAD_RESPONSE',
+        config,
+        {},
+        respond(config, 500, { fault: 'boom' }),
+      );
+      throw thrown;
+    });
+
+    const caught = await inContext(() =>
+      firstValueFrom(http.get('http://sap/x')).catch((e: unknown) => e),
+    );
+
+    expect(caught).toBe(thrown);
+    expect(recorded[0]).toMatchObject({ status: 500, responseBody: '{"fault":"boom"}' });
+    expect(recorded[0]!.error).toContain('ERR_BAD_RESPONSE');
+  });
+
+  it('reads the identity from the open request context', async () => {
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) =>
+      respond(config, 200, {}),
+    );
+
+    await inContext(() => firstValueFrom(http.get('http://sap/x')));
+
+    expect(recorded[0]).toMatchObject({
+      actorKind: AuditingHttpCommunicationActorKindEnum.ACCOUNT,
+      actorId: 'account-1',
+      impersonatedBy: null,
+      tenantIds: ['t1'],
+      correlationId: 'c1',
+      businessKey: null,
+    });
+  });
+
+  it('with no request context the call succeeds, nothing is recorded and one warn names the system', async () => {
+    const http = client({ system: 'lacrem', level: 'PAYLOAD' }, async (config) =>
+      respond(config, 200, { ok: 1 }),
+    );
+
+    const response = await firstValueFrom(http.get('http://lacrem/x'));
+
+    expect(response.data).toEqual({ ok: 1 });
+    expect(record).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain("'lacrem'");
+  });
+
+  it('a throw inside the capture is logged and never reaches the caller', async () => {
+    record.mockImplementation(() => {
+      throw new Error('capture exploded');
+    });
+    const http = client({ system: 'sap', level: 'PAYLOAD' }, async (config) =>
+      respond(config, 200, { ok: true }),
+    );
+
+    const response = await inContext(() => firstValueFrom(http.get('http://sap/x')));
+
+    expect(response.data).toEqual({ ok: true });
+    expect(error).toHaveBeenCalled();
+    expect(String(error.mock.calls[0]![0])).toContain('capture exploded');
+  });
+
+  it('a throw inside the capture does not hide the original error of a failed call', async () => {
+    record.mockImplementation(() => {
+      throw new Error('capture exploded');
+    });
+    let thrown: AxiosError | undefined;
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      thrown = new AxiosError('nope', 'ECONNRESET', config);
+      throw thrown;
+    });
+
+    const caught = await inContext(() =>
+      firstValueFrom(http.get('http://sap/x')).catch((e: unknown) => e),
+    );
+
+    expect(caught).toBe(thrown);
+  });
+
+  it('rejects an invalid declaration when the client is created', () => {
+    expect(() => monitor.createHttpService({ system: 'SAP', level: 'PAYLOAD' })).toThrow(/'SAP'/);
+  });
+});

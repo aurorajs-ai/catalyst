@@ -14,6 +14,7 @@ export * from './tools-mailbox-inbound.bridge.js';
 export * from './tools-mailbox-sender.bridge.js';
 export * from './tools-file-storage-writer.bridge.js';
 export * from './auditing-data-change-writer.bridge.js';
+export * from './auditing-http-monitor.bridge.js';
 export * from './account-loader.bridge.js';
 export * from './credential-verifier.bridge.js';
 export * from './iam-client-reader.bridge.js';
