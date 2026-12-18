@@ -68,10 +68,24 @@ export function maskJsonBody(text: string, fields: readonly string[]): string | 
   }
 }
 
-export function maskFormBody(text: string, fields: readonly string[]): string {
+/**
+ * Masks the declared keys of a form body. Returns null when the text is not a well-formed form
+ * (JSON or XML that a client labelled as a form would parse as one odd key and stay in clear), or
+ * when an unmasked key or value still names a declared field, so the caller can fail closed.
+ */
+export function maskFormBody(text: string, fields: readonly string[]): string | null {
+  const head = text.replace(/^\uFEFF/, '').trimStart();
+  if (/^[{[<]/.test(head)) return null;
+
   const masked = new URLSearchParams();
   for (const [key, value] of new URLSearchParams(text)) {
-    masked.append(key, fields.includes(key) ? HTTP_COMMUNICATION_MASK : value);
+    if (fields.includes(key)) {
+      masked.append(key, HTTP_COMMUNICATION_MASK);
+    } else if (namesDeclaredField(key, fields) || namesDeclaredField(value, fields)) {
+      return null;
+    } else {
+      masked.append(key, value);
+    }
   }
   return masked.toString();
 }

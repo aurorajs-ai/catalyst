@@ -235,6 +235,27 @@ describe('AuditingHttpMonitorAdapter — fetch capture', () => {
     );
   });
 
+  it('still writes the record when the caller never reads an oversized body', async () => {
+    const chunk = new Uint8Array(1024 * 1024).fill(97);
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 12) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    fakeFetch.mockResolvedValue(
+      new Response(stream, { headers: { 'content-type': 'text/plain' } }),
+    );
+    const monitored = monitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' });
+
+    await inContext(() => monitored('https://api/huge'));
+    await settle();
+
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toMatchObject({ responseBody: null, responseBodyTruncated: true });
+  });
+
   it('uses Content-Length as the size of an oversized body when the server announced it', async () => {
     const chunk = new Uint8Array(1024 * 1024).fill(97);
     let sent = 0;
