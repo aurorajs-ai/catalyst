@@ -86,13 +86,11 @@ describe('DrizzleAuditingAgent — record building', () => {
         ],
       });
 
-      expect(records.map((record) => [record.event, record.auditableId, record.newValue])).toEqual(
-        [
-          ['BULK_CREATED', '1', { id: '1', name: 'a' }],
-          ['BULK_CREATED', '2', { id: '2', name: 'b' }],
-          ['BULK_CREATED', '3', { id: '3', name: 'c' }],
-        ],
-      );
+      expect(records.map((record) => [record.event, record.auditableId, record.newValue])).toEqual([
+        ['BULK_CREATED', '1', { id: '1', name: 'a' }],
+        ['BULK_CREATED', '2', { id: '2', name: 'b' }],
+        ['BULK_CREATED', '3', { id: '3', name: 'c' }],
+      ]);
     });
 
     it('UPSERTED records the resulting row with a null oldValue', async () => {
