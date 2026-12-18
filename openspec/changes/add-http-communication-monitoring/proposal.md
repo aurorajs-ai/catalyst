@@ -29,8 +29,12 @@ auditing bounded context with data-change auditing (P2, T-459). Backlog task: T-
   - Google mailbox token (`google`), `METADATA`;
   - Microsoft Graph (`microsoft-graph`): reader, token cache and outbound transport, `PAYLOAD`;
   - Anthropic (`anthropic`): tools assistant model and the two business-partner-portal services,
-    `PAYLOAD`;
-  - OpenAI-compatible (`openai-compatible`), `PAYLOAD`.
+    `METADATA`;
+  - OpenAI-compatible (`openai-compatible`), `METADATA`.
+
+  The AI integrations are `METADATA` on purpose: their payload duplicates what their own modules
+  already store (assistant turns: question, answer, tokens and model; supplier document: `ocrData`
+  and the stored PDF).
   `SapClient` keeps its optional insecure-TLS `httpsAgent`.
 - `METADATA` stores the system, method, URL, status, duration, error, identity (actor, impersonator,
   tenants, correlation id) and business key. `PAYLOAD` also stores:
@@ -91,7 +95,8 @@ None. The communication screens are consultation screens. No process of `auditin
   status. A monitored call made by that test is recorded with its secret fields masked.
 - `BR-TOOLS-ASSISTANT-CONVERSATION-001` — mantiene. The communication purge mirrors its retention
   semantics (configured days, definitive deletion, an invalid value deletes nothing) without changing
-  it.
+  it. The assistant is captured at `METADATA`, so no question or answer is copied into the
+  communication log and the rule's own read permission and retention stay the only path to them.
 - `BR-TOOLS-ASSISTANT-USAGE-001` — mantiene. The monitored `fetch` is transparent to the SDK, so the
   token usage the provider reports is recorded as before.
 - `BR-LACREM-SHIPMENT-003` — mantiene. Each retry of a lacrem push is a separate call and leaves its

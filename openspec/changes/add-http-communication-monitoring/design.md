@@ -366,8 +366,12 @@ Each bounded context keeps its declaration as a constant beside the consumer and
 | `lacrem` | PAYLOAD | `access_token` | `LacremPushService`, `LacremSapAuthService`, `LacremDatasphereService` |
 | `google` | METADATA | — | `GoogleTokenCache` (through `GoogleMailboxReaderService`) |
 | `microsoft-graph` | PAYLOAD | `client_secret`, `access_token`, `refresh_token` | `Microsoft365MailboxReaderService`, `Microsoft365TokenCache`, `Microsoft365GraphTransport` |
-| `anthropic` | PAYLOAD | — | `ToolsAnthropicAssistantModelService`, the two `BusinessPartnerPortalAnthropic*` services |
-| `openai-compatible` | PAYLOAD | — | `ToolsOpenaiCompatibleAssistantModelService` |
+| `anthropic` | METADATA | — | `ToolsAnthropicAssistantModelService`, the two `BusinessPartnerPortalAnthropic*` services |
+| `openai-compatible` | METADATA | — | `ToolsOpenaiCompatibleAssistantModelService` |
+
+The AI integrations are `METADATA` (owner decision): their payload duplicates what their own modules
+store, and for the help-center assistant `PAYLOAD` would bypass `BR-TOOLS-ASSISTANT-CONVERSATION-001`
+(own read permission and retention).
 
 - **HTTP consumers.** They replace the injected `HttpService` with
   `monitor.createHttpService(<DECLARATION>)` in their constructor. `SapClient` keeps passing its

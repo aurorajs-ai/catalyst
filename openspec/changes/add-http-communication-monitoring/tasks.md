@@ -155,7 +155,7 @@ Runners:
   Verify `pnpm --filter aurora-back test src/@app/sap-integration/` passes, including the existing insecure-TLS spec [AC#1, AC#2]
 - [x] 6.2 lacrem: the same for `LacremPushService`, `LacremSapAuthService` and `LacremDatasphereService` with `{ system: 'lacrem', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }`. Wrap each shipment push in `withBusinessKey(<shipment key>)` so its calls are searchable. Verify `pnpm --filter aurora-back test src/@app/lacrem/` passes, with `BR-LACREM-SHIPMENT-003` retry behavior unchanged [AC#1, AC#2, AC#4]
 - [x] 6.3 AI:
-  - failing spec per service asserting `fetch: monitor.createFetch({ system: 'anthropic' | 'openai-compatible', level: 'PAYLOAD' })` is passed to the SDK constructor;
+  - failing spec per service asserting `fetch: monitor.createFetch({ system: 'anthropic' | 'openai-compatible', level: 'METADATA' })` is passed to the SDK constructor;
   - then wire `ToolsAnthropicAssistantModelService`, `ToolsOpenaiCompatibleAssistantModelService` and the two `BusinessPartnerPortalAnthropic*` services. The `BR-BPP-SUPPLIER-DOCUMENT-*` behavior is unchanged.
 
   Verify `pnpm --filter aurora-back test src/@app/tools/anthropic/ src/@app/tools/openai-compatible/ src/@app/business-partner-portal/anthropic/` passes and `BR-TOOLS-ASSISTANT-USAGE-001` token recording specs stay green [AC#1, AC#2]
