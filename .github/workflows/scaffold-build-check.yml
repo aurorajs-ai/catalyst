@@ -77,6 +77,9 @@ on:
 
 env:
   NODE_VERSION: 26
+  # The pre-commit hook runs gitleaks, which a runner does not install; the gitleaks workflow
+  # scans every pull request instead. HUSKY=0 keeps the local hooks out of the bot commits.
+  HUSKY: '0'
   # `catalyst new` and `catalyst add` commit to `aurora/scaffold` and merge it, and a runner has no
   # git identity.
   GIT_AUTHOR_NAME: catalyst-ci
