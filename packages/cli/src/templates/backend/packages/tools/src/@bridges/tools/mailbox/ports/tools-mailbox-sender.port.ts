@@ -5,17 +5,19 @@ export interface ToolsMailboxOutgoingAttachment {
 }
 
 // No `from`: the sender address is always the mailbox's own address.
-export interface ToolsMailboxOutgoingMail {
+interface ToolsMailboxOutgoingEnvelope {
   to: string | string[];
   cc?: string | string[];
   bcc?: string | string[];
   replyTo?: string;
   subject: string;
-  text?: string;
-  // Required: the platform mailer compiles a template for any mail without `html` and fails.
-  html: string;
   attachments?: ToolsMailboxOutgoingAttachment[];
 }
+
+// A mail carries an HTML body, a text body or both; one of the two is required by the type.
+type ToolsMailboxOutgoingBody = { html: string; text?: string } | { text: string; html?: string };
+
+export type ToolsMailboxOutgoingMail = ToolsMailboxOutgoingEnvelope & ToolsMailboxOutgoingBody;
 
 /**
  * Port contract of the `tools/mailbox` outbound capability, in supplier territory. Fully wrapped:

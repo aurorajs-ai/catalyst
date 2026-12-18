@@ -344,6 +344,63 @@ helper as cross-BC infrastructure plumbing.
 A new-file write of any `@app/**/shared/functions/*.function.ts` triggers an advisory nudge from the
 `architecture-checkpoint` hook restating this decision tree.
 
+## Mail classes — shape and placement
+
+A **mail class** is the single place that composes one template mail: it receives only the business
+data of that mail and returns the subject, the template and the template data. It is compatible with
+the official `@nestjs/mail` model of `@nestjs-modules/mailer` 4. The code that sends it passes
+recipients and business data and never builds the subject, picks the template or shapes the context.
+
+```ts
+@Injectable()
+export class IamPasswordResetMail implements Mailable<IamPasswordResetMailData> {
+  constructor(private readonly i18n: I18nService) {}
+
+  render(data: IamPasswordResetMailData): MailableContent {
+    return {
+      subject: this.i18n.t('iam.PasswordRecovery', { lang: data.lang }), // translated INSIDE the class
+      template: 'forgot-password.mjml',
+      context: { lang: data.lang, resetLink: data.resetLink /* ... */ },
+    };
+  }
+}
+
+await this.mailerService.send(IamPasswordResetMail, { to: email, data });
+```
+
+- **Registration:** a provider of the BC composition root (the module's `*Services` array in its
+  barrel customization region, or the customization region of `@api/<bc>/<bc>.module.ts`). The send
+  still passes the CLASS; registering it makes a missing dependency fail the boot instead of the
+  first send.
+- **Language:** the sender resolves the recipient's language and passes it in `data`.
+- **No `idempotencyKey` by default:** a key gives the mail a fixed `Message-ID`, and then the mailer
+  also retries a send that timed out after the data may have gone out, so a second copy can arrive.
+  Pass one only where that duplicate is acceptable and the call is not awaited inline.
+- **Naming:** file `<bc>-<name>.mail.ts` (spec beside it), class `<Bc><Name>Mail`, data type
+  `<Bc><Name>MailData`.
+- **A mail with its own bodies** (a forward, a mailbox send) is not a mail class: it goes through the
+  same `send()` with plain options.
+
+### Placement — where the senders live
+
+```
+Who sends this mail?
+├─ ONE module only
+│     → @app/<bc>/<module>/application/mails/<bc>-<name>.mail.ts   (imported by the module barrel)
+│
+├─ SEVERAL modules of the SAME bounded context
+│     → @app/<bc>/shared/mails/<bc>-<name>.mail.ts                 (two barrels: shared/mails/index.ts
+│                                                                   + shared/index.ts)
+│
+└─ SEVERAL bounded contexts
+      → the mail STAYS in the bounded context that owns its content. The others ask for the send
+        through a port of their own in @bridges/ (HR-BRIDGES-004) — never import it from @app/<other-bc>/.
+```
+
+There is no `<module>/shared/mails/`: a module-level `shared/` contradicts "used by one module".
+`application/mails/` is a folder because `application/` holds intention folders (`create/`,
+`forgot-password/`, ...); a loose file would break that reading.
+
 ---
 
 ## Decision trees
@@ -367,6 +424,12 @@ Is it a hand-written REST/GraphQL endpoint, NOT a Catalyst aggregate op?
 Is it a PURE auxiliary/helper function (plain fn, no DI, no decorators)?
 ├─ YES → § "Auxiliary / helper functions". Place by reuse scope; naming <bc>-<verb>-<noun>.function.ts;
 │         two barrels required. NEVER under @bridges/.../adapters/.
+└─ NO  → ↓
+
+Is it a template e-mail (a class that renders a subject + template + data for MailerService.send)?
+├─ YES → § "Mail classes — shape and placement". One sending module: @app/<bc>/<module>/application/mails/;
+│         several modules of one BC: @app/<bc>/shared/mails/ (two barrels); another BC needs it: it stays
+│         in the owner BC and the other asks through an @bridges port. Naming <bc>-<name>.mail.ts.
 └─ NO  → ↓
 
 Is it a report cube (ReportCube — a whitelist for the report engine)?

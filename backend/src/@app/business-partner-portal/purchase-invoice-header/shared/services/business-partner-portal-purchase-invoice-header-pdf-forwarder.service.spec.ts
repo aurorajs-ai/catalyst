@@ -16,7 +16,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
   const bytes = Buffer.from('%PDF-original');
   const findSupplierDocumentService = { main: vi.fn() };
   const fileManager = { readFile: vi.fn() };
-  const mailerService = { sendMail: vi.fn() };
+  const mailerService = { send: vi.fn() };
   const createTraceService = { main: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService;
 
@@ -24,7 +24,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
     vi.clearAllMocks();
     findSupplierDocumentService.main.mockResolvedValue({ id: 'document-1', file });
     fileManager.readFile.mockResolvedValue(bytes);
-    mailerService.sendMail.mockResolvedValue(undefined);
+    mailerService.send.mockResolvedValue(undefined);
     createTraceService.main.mockResolvedValue(undefined);
     service = new BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService(
       findSupplierDocumentService as never,
@@ -59,7 +59,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       containerName: 'private',
       visibility: 'private',
     });
-    const [mail] = mailerService.sendMail.mock.calls[0];
+    const [mail] = mailerService.send.mock.calls[0];
     expect(mail.attachments).toEqual([
       { filename: 'invoice F-1.pdf', content: bytes, contentType: 'application/pdf' },
     ]);
@@ -81,8 +81,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
     it('uses the configured subject and body, and still attaches the original file', async () => {
       await send({ subject: 'Please review', body: 'Details inside.' });
 
-      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
-      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mailerService.send).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.send.mock.calls[0];
       expect(mail.subject).toBe('Please review');
       expect(mail.text).toBe('Details inside.');
       expect(mail.attachments).toEqual([
@@ -95,7 +95,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
 
       await send({ body });
 
-      const [mail] = mailerService.sendMail.mock.calls[0];
+      const [mail] = mailerService.send.mock.calls[0];
 
       expect(mail.text).toBe(body);
     });
@@ -103,8 +103,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
     it('keeps the current subject and text when neither is informed', async () => {
       await send({});
 
-      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
-      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mailerService.send).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.send.mock.calls[0];
       expect(mail.subject).toBe(defaults.subject);
       expect(mail.text).toBe(defaults.text);
     });
@@ -112,8 +112,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
     it('keeps the current subject and text when they are null', async () => {
       await send({ subject: null, body: null });
 
-      expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
-      const [mail] = mailerService.sendMail.mock.calls[0];
+      expect(mailerService.send).toHaveBeenCalledTimes(1);
+      const [mail] = mailerService.send.mock.calls[0];
       expect(mail.subject).toBe(defaults.subject);
       expect(mail.text).toBe(defaults.text);
     });
@@ -122,9 +122,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       await send({ subject: 'Only subject' });
       await send({ body: 'Only body' });
 
-      expect(mailerService.sendMail).toHaveBeenCalledTimes(2);
-      const [first] = mailerService.sendMail.mock.calls[0];
-      const [second] = mailerService.sendMail.mock.calls[1];
+      expect(mailerService.send).toHaveBeenCalledTimes(2);
+      const [first] = mailerService.send.mock.calls[0];
+      const [second] = mailerService.send.mock.calls[1];
       expect([first.subject, first.text]).toEqual(['Only subject', defaults.text]);
       expect([second.subject, second.text]).toEqual([defaults.subject, 'Only body']);
     });
@@ -137,7 +137,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       accountId: 'account-1',
     });
 
-    const [mail] = mailerService.sendMail.mock.calls[0];
+    const [mail] = mailerService.send.mock.calls[0];
     expect(JSON.stringify({ ...mail, attachments: undefined })).not.toContain('unsigned-reference');
     expect(mail.attachments[0]).not.toHaveProperty('path');
     expect(mail.attachments[0]).not.toHaveProperty('href');
@@ -150,8 +150,8 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       accountId: 'account-1',
     });
 
-    expect(mailerService.sendMail).toHaveBeenCalledTimes(1);
-    expect(mailerService.sendMail.mock.calls[0][0].to).toEqual(['a@x.test', 'b@x.test']);
+    expect(mailerService.send).toHaveBeenCalledTimes(1);
+    expect(mailerService.send.mock.calls[0][0].to).toEqual(['a@x.test', 'b@x.test']);
   });
 
   it('sends the mail again on every call: nothing remembers a previous forward', async () => {
@@ -166,7 +166,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       accountId: 'account-1',
     });
 
-    expect(mailerService.sendMail).toHaveBeenCalledTimes(2);
+    expect(mailerService.send).toHaveBeenCalledTimes(2);
   });
 
   it('writes no trace row when the forward succeeds', async () => {
@@ -189,7 +189,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       accountId: 'account-1',
     });
 
-    expect(mailerService.sendMail).not.toHaveBeenCalled();
+    expect(mailerService.send).not.toHaveBeenCalled();
     expect(createTraceService.main).toHaveBeenCalledTimes(1);
     expect(createTraceService.main).toHaveBeenCalledWith({
       id: expect.any(String),
@@ -227,7 +227,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
 
   it('traces the error message as the cause when the delivery fails', async () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    mailerService.sendMail.mockRejectedValue(new Error('smtp down'));
+    mailerService.send.mockRejectedValue(new Error('smtp down'));
 
     await service.main({
       invoiceId: 'invoice-1',
@@ -263,7 +263,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
 
   it('does not throw when the trace write itself fails, and logs it', async () => {
     const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    mailerService.sendMail.mockRejectedValue(new Error('smtp down'));
+    mailerService.send.mockRejectedValue(new Error('smtp down'));
     createTraceService.main.mockRejectedValue(new Error('db down'));
 
     await expect(
@@ -280,7 +280,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       service.main({ invoiceId: 'invoice-1', recipients: ['a@x.test'], accountId: 'account-1' }),
     ).resolves.toBeUndefined();
 
-    expect(mailerService.sendMail).not.toHaveBeenCalled();
+    expect(mailerService.send).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledWith(expect.stringContaining('invoice-1'));
   });
 
@@ -294,13 +294,13 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderPdfForwarderService', () => 
       accountId: 'account-1',
     });
 
-    expect(mailerService.sendMail).not.toHaveBeenCalled();
+    expect(mailerService.send).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalled();
   });
 
   it('logs and does not throw when the read or the delivery fails: the evaluation already committed', async () => {
     const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-    mailerService.sendMail.mockRejectedValue(new Error('smtp down'));
+    mailerService.send.mockRejectedValue(new Error('smtp down'));
 
     await expect(
       service.main({ invoiceId: 'invoice-1', recipients: ['a@x.test'], accountId: 'account-1' }),
