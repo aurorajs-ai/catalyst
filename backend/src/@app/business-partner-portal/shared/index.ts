@@ -14,6 +14,7 @@ export * from './extraction-step-two/business-partner-portal-read-printed-invoic
 export * from './extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.js';
 export * from './invoice-ocr/index.js';
 export * from './mailbox-ingestion/index.js';
+export * from './mails/index.js';
 export * from './purchase-invoice-extraction/index.js';
 export * from './purchase-invoice-identification/index.js';
 export * from './services/business-partner-portal-extraction-profile.merge.js';

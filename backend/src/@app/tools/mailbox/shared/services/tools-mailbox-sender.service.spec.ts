@@ -12,9 +12,9 @@ import {
   MailboxCatalogProviders,
   MailboxReaderError,
 } from '@aurora/modules/mailbox/index.js';
+import { MjmlHandlebarsAdapter } from '@aurora/modules/mailer/index.js';
 import { Crypt } from '@aurorajs.dev/core-back';
-import { MailerService } from '@nestjs-modules/mailer';
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
+import { MailerService, TestMailbox } from '@nestjs-modules/mailer';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -56,7 +56,7 @@ describe('ToolsMailboxSenderService', () => {
   });
 
   const findByIdService = { main: vi.fn() };
-  const mailer = { addTransporter: vi.fn(), removeTransporter: vi.fn(), sendMail: vi.fn() };
+  const mailer = { addTransporter: vi.fn(), removeTransporter: vi.fn(), send: vi.fn() };
   const createTransport = vi.fn();
   const providers = { inboundDescriptor: vi.fn(), outboundDescriptor: vi.fn() };
 
@@ -90,7 +90,7 @@ describe('ToolsMailboxSenderService', () => {
       template: '{}',
       createTransport,
     });
-    mailer.sendMail.mockResolvedValue({});
+    mailer.send.mockResolvedValue({});
   });
 
   it('always sends from the mailbox address, whatever the caller tries', async () => {
@@ -98,7 +98,7 @@ describe('ToolsMailboxSenderService', () => {
 
     await sender.send(MAILBOX_ID, { ...MAIL, from: 'ceo@acme.example' } as never);
 
-    expect(mailer.sendMail).toHaveBeenCalledWith(
+    expect(mailer.send).toHaveBeenCalledWith(
       expect.objectContaining({
         transporterName: TRANSPORTER,
         from: 'invoices@acme.example',
@@ -116,7 +116,7 @@ describe('ToolsMailboxSenderService', () => {
 
     await sender.send(MAILBOX_ID, { ...MAIL, from: 'ceo@acme.example' } as never);
 
-    expect(mailer.sendMail).toHaveBeenCalledWith(
+    expect(mailer.send).toHaveBeenCalledWith(
       expect.objectContaining({
         from: { name: 'Acme Invoices', address: 'invoices@acme.example' },
       }),
@@ -131,7 +131,7 @@ describe('ToolsMailboxSenderService', () => {
 
       await sender.send(MAILBOX_ID, MAIL);
 
-      expect(mailer.sendMail).toHaveBeenCalledWith(
+      expect(mailer.send).toHaveBeenCalledWith(
         expect.objectContaining({ from: 'invoices@acme.example' }),
       );
     },
@@ -153,7 +153,7 @@ describe('ToolsMailboxSenderService', () => {
       attachments,
     });
 
-    expect(mailer.sendMail).toHaveBeenCalledWith({
+    expect(mailer.send).toHaveBeenCalledWith({
       transporterName: TRANSPORTER,
       from: 'invoices@acme.example',
       to: ['a@x.com', 'b@x.com'],
@@ -183,7 +183,7 @@ describe('ToolsMailboxSenderService', () => {
     expect(mailer.addTransporter).toHaveBeenCalledTimes(1);
     expect(mailer.addTransporter).toHaveBeenCalledWith(TRANSPORTER, { transport: 'options' });
     expect(mailer.removeTransporter).not.toHaveBeenCalled();
-    expect(mailer.sendMail).toHaveBeenCalledTimes(2);
+    expect(mailer.send).toHaveBeenCalledTimes(2);
   });
 
   it('replaces the transport when the stored ciphertext changed', async () => {
@@ -242,7 +242,7 @@ describe('ToolsMailboxSenderService', () => {
     });
     await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBeInstanceOf(NotFoundException);
 
-    expect(mailer.sendMail).not.toHaveBeenCalled();
+    expect(mailer.send).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -255,7 +255,7 @@ describe('ToolsMailboxSenderService', () => {
     await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBeInstanceOf(BadRequestException);
 
     expect(mailer.addTransporter).not.toHaveBeenCalled();
-    expect(mailer.sendMail).not.toHaveBeenCalled();
+    expect(mailer.send).not.toHaveBeenCalled();
   });
 
   it('fails visibly when the platform mailer is absent', async () => {
@@ -278,36 +278,8 @@ describe('ToolsMailboxSenderService', () => {
     });
 
     expect(mailer.addTransporter).not.toHaveBeenCalled();
-    expect(mailer.sendMail).not.toHaveBeenCalled();
+    expect(mailer.send).not.toHaveBeenCalled();
   });
-
-  it('lets a port error of the transport through unchanged', async () => {
-    const failure = new MailboxReaderError(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE, 'down');
-    mailer.sendMail.mockRejectedValue(failure);
-    const sender = await build();
-
-    await expect(sender.send(MAILBOX_ID, MAIL)).rejects.toBe(failure);
-  });
-
-  it.each([
-    ['EAUTH', MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS],
-    ['ECONNECTION', MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
-  ])(
-    'turns a nodemailer %s failure into a port error that carries no provider text',
-    async (code, expected) => {
-      mailer.sendMail.mockRejectedValue(
-        Object.assign(new Error('535 5.7.8 TOP-SECRET-PASSWORD rejected'), { code }),
-      );
-      const sender = await build();
-
-      const failure = await sender.send(MAILBOX_ID, MAIL).catch((error: unknown) => error);
-
-      expect(failure).toBeInstanceOf(MailboxReaderError);
-      expect((failure as MailboxReaderError).code).toBe(expected);
-      expect((failure as MailboxReaderError).message).not.toContain('TOP-SECRET-PASSWORD');
-      expect((failure as MailboxReaderError).cause).toBeUndefined();
-    },
-  );
 
   // The stateless unsaved test: a one-shot transporter under a unique name, never the per-mailbox
   // cache, and no repository read.
@@ -337,7 +309,7 @@ describe('ToolsMailboxSenderService', () => {
 
       expect(providers.outboundDescriptor).toHaveBeenCalledWith('SMTP');
       expect(createTransport).toHaveBeenCalledWith(CONNECTION);
-      expect(mailer.sendMail).toHaveBeenCalledWith(
+      expect(mailer.send).toHaveBeenCalledWith(
         expect.objectContaining({
           transporterName: unsavedNames()[0],
           from: 'invoices@acme.example',
@@ -360,7 +332,7 @@ describe('ToolsMailboxSenderService', () => {
     });
 
     it('removes the transporter also when the send fails', async () => {
-      mailer.sendMail.mockRejectedValue(new Error('boom'));
+      mailer.send.mockRejectedValue(new Error('boom'));
       const sender = await build();
 
       await sender.sendUnsaved(CONNECTION, MAIL).catch(() => undefined);
@@ -381,38 +353,23 @@ describe('ToolsMailboxSenderService', () => {
       expect(unsavedNames().filter((name) => name === TRANSPORTER)).toHaveLength(1);
       expect(createTransport).toHaveBeenCalledTimes(2);
     });
-
-    it.each([
-      ['EAUTH', MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS],
-      ['ECONNECTION', MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE],
-    ])(
-      'turns a nodemailer %s failure into a port error that carries no provider text',
-      async (code, expected) => {
-        mailer.sendMail.mockRejectedValue(
-          Object.assign(new Error('535 5.7.8 TOP-SECRET-PASSWORD rejected'), { code }),
-        );
-        const sender = await build();
-
-        const failure = await sender.sendUnsaved(CONNECTION, MAIL).catch((error: unknown) => error);
-
-        expect(failure).toBeInstanceOf(MailboxReaderError);
-        expect((failure as MailboxReaderError).code).toBe(expected);
-        expect((failure as MailboxReaderError).message).not.toContain('TOP-SECRET-PASSWORD');
-        expect((failure as MailboxReaderError).cause).toBeUndefined();
-      },
-    );
   });
 
-  // The platform mailer installs its template compile plugin on every transporter: a mail without
-  // `html` is compiled as a template and fails. The real MailerService proves the send goes through.
+  // The platform mailer installs its template compile plugin on every transporter and wraps a
+  // transport failure in a typed error (attempt >= 1). The real MailerService, with a TestMailbox
+  // as the transport, proves the send goes through it and that the mapping sees what mailer 4
+  // really throws; `retry: false` keeps one armed failure from being retried into a success.
   describe('with the real platform mailer', () => {
+    let testMailbox: TestMailbox;
+
     const buildReal = async (): Promise<ToolsMailboxSenderService> => {
       const realMailer = new MailerService(
         {
-          transport: { jsonTransport: true },
+          transport: new TestMailbox(),
+          retry: false,
           template: {
             dir: tmpdir(),
-            adapter: new MjmlAdapter('handlebars', { inlineCssEnabled: false }),
+            adapter: new MjmlHandlebarsAdapter({}, { inlineCssEnabled: false }),
           },
         } as never,
         undefined as never,
@@ -430,22 +387,94 @@ describe('ToolsMailboxSenderService', () => {
     };
 
     beforeEach(() => {
-      createTransport.mockReturnValue({ jsonTransport: true });
+      testMailbox = new TestMailbox();
+      createTransport.mockReturnValue(testMailbox);
     });
 
     it('sends a mail that carries an html body', async () => {
       const sender = await buildReal();
 
       await expect(sender.send(MAILBOX_ID, MAIL)).resolves.toBeUndefined();
+
+      expect(testMailbox.assertSent({ to: 'ops@example.com' }).subject).toBe('Hello');
     });
 
-    it('fails when the html body is missing, which the port type forbids', async () => {
+    // Mailer 4 sends a text-only mail even with a template adapter configured; mailer 2 compiled
+    // a template for it and failed.
+    it('sends a mail without an html body', async () => {
       const sender = await buildReal();
-      const { html: _html, ...withoutHtml } = MAIL;
 
-      await expect(sender.send(MAILBOX_ID, withoutHtml as never)).rejects.toMatchObject({
-        code: MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
-      });
+      await expect(
+        sender.send(MAILBOX_ID, { to: MAIL.to, subject: MAIL.subject, text: MAIL.text }),
+      ).resolves.toBeUndefined();
+
+      expect(testMailbox.assertSent({ to: 'ops@example.com' }).subject).toBe('Hello');
+    });
+
+    // What the transport throws, as the mailer receives it: an SMTP authentication failure shaped
+    // like nodemailer's, the port error a provider transport raises, and a refused connection.
+    const failures: [string, () => Error, string][] = [
+      [
+        'an SMTP authentication failure',
+        () =>
+          Object.assign(new Error('Invalid login: 535 5.7.8 TOP-SECRET-PASSWORD rejected'), {
+            code: 'EAUTH',
+            responseCode: 535,
+            response: '535 5.7.8 TOP-SECRET-PASSWORD rejected',
+          }),
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+      ],
+      [
+        'a refused client secret raised as a port error',
+        () =>
+          new MailboxReaderError(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS, 'secret refused'),
+        MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
+      ],
+      [
+        'a mailbox the provider cannot reach, raised as a port error',
+        () => new MailboxReaderError(MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE, 'HTTP 403'),
+        MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
+      ],
+      [
+        'an unavailable provider raised as a port error',
+        () => new MailboxReaderError(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE, 'down'),
+        MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+      ],
+      [
+        'a refused connection',
+        () =>
+          Object.assign(new Error('connect ECONNREFUSED TOP-SECRET-PASSWORD'), {
+            code: 'ECONNECTION',
+          }),
+        MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
+      ],
+    ];
+
+    describe.each([
+      ['send', (sender: ToolsMailboxSenderService) => sender.send(MAILBOX_ID, MAIL)],
+      [
+        'sendUnsaved',
+        (sender: ToolsMailboxSenderService) =>
+          sender.sendUnsaved(
+            { address: 'invoices@acme.example', provider: 'SMTP', secret: SECRET },
+            MAIL,
+          ),
+      ],
+    ])('%s', (_name, run) => {
+      it.each(failures)(
+        'reports %s as a category with no provider text and no cause',
+        async (_label, makeError, expected) => {
+          const sender = await buildReal();
+          testMailbox.failNext(makeError());
+
+          const failure = await run(sender).catch((error: unknown) => error);
+
+          expect(failure).toBeInstanceOf(MailboxReaderError);
+          expect((failure as MailboxReaderError).code).toBe(expected);
+          expect((failure as MailboxReaderError).message).not.toContain('TOP-SECRET-PASSWORD');
+          expect((failure as MailboxReaderError).cause).toBeUndefined();
+        },
+      );
     });
   });
 });

@@ -195,7 +195,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     authorizedToken = new JwtService({ secret: TEST_JWT_SECRET }).sign({
       sub: authorizedAccount.id,
@@ -347,7 +347,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
       })
       .compile();
     const scopedApp = moduleRef.createNestApplication();
-    await scopedApp.init();
+    await scopedApp.listen(0, '127.0.0.1');
 
     try {
       const token = new JwtService({ secret: TEST_JWT_SECRET }).sign({

@@ -1,4 +1,4 @@
-import type { Transport } from 'nodemailer';
+import type { SentMessageInfo, Transport, TransportCallback } from 'nodemailer';
 
 import { Microsoft365Connection } from '../../microsoft-365/microsoft-365-connection.js';
 import { Microsoft365TokenCache } from '../../microsoft-365/microsoft-365-token-cache.js';
@@ -25,14 +25,14 @@ export class Microsoft365GraphTransport implements Transport {
     private readonly fetchImpl: typeof fetch,
   ) {}
 
-  send(mail: TransportMail, callback: (error: Error | null, info: unknown) => void): void {
+  send(mail: TransportMail, callback: TransportCallback<SentMessageInfo>): void {
     this.submit(mail).then(
       (info) => callback(null, info),
-      (error: Error) => callback(error, undefined),
+      (error: Error) => callback(error),
     );
   }
 
-  private async submit(mail: TransportMail): Promise<unknown> {
+  private async submit(mail: TransportMail): Promise<SentMessageInfo> {
     // Nodemailer drops Bcc from the generated headers by default, and Graph takes the recipients
     // of a MIME submission from them.
     mail.message.keepBcc = true;

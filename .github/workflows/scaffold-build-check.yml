@@ -77,12 +77,18 @@ on:
 
 env:
   NODE_VERSION: 26
+  # The local git hooks are for people and need tools a runner does not install. HUSKY=0 keeps
+  # them out of the bot commits.
+  HUSKY: '0'
   # `catalyst new` and `catalyst add` commit to `aurora/scaffold` and merge it, and a runner has no
   # git identity.
   GIT_AUTHOR_NAME: catalyst-ci
   GIT_AUTHOR_EMAIL: catalyst-ci@users.noreply.github.com
   GIT_COMMITTER_NAME: catalyst-ci
   GIT_COMMITTER_EMAIL: catalyst-ci@users.noreply.github.com
+
+permissions:
+  contents: read
 
 jobs:
   build:

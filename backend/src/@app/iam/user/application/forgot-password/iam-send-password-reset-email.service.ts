@@ -6,7 +6,7 @@ import { CoreGetFallbackLangService, CoreGetLangsService } from '@aurorajs.dev/c
 import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { I18nService } from 'nestjs-i18n';
+import { IamPasswordResetMail } from '../mails/iam-password-reset.mail.js';
 
 export interface IamSendPasswordResetEmailInput {
   userId: string;
@@ -22,6 +22,8 @@ export interface IamSendPasswordResetEmailInput {
  * waiting for it, and a delivery failure must not be visible to the client (non-enumeration).
  * The link origin comes only from server configuration. A failure is logged with the user id
  * alone — the token and the link are credentials and never reach a log.
+ *
+ * @rule BR-IAM-USER-007
  */
 @Injectable()
 export class IamSendPasswordResetEmailService {
@@ -29,7 +31,6 @@ export class IamSendPasswordResetEmailService {
 
   constructor(
     private readonly mailerService: MailerService,
-    private readonly i18nService: I18nService,
     private readonly getLangsService: CoreGetLangsService,
     private readonly getFallbackLangService: CoreGetFallbackLangService,
     private readonly configService: ConfigService,
@@ -56,12 +57,9 @@ export class IamSendPasswordResetEmailService {
         'http://localhost:4200',
       );
 
-      await this.mailerService.sendMail({
+      await this.mailerService.send(IamPasswordResetMail, {
         to: email,
-        subject: this.i18nService.t('iam.PasswordRecovery', { lang }),
-        // The Handlebars adapter defaults a bare name to `.hbs`; the extension must be explicit.
-        template: 'forgot-password.mjml',
-        context: {
+        data: {
           lang,
           resetLink: `${frontendUrl}/auth/reset-password/${token}`,
           username: account.username,

@@ -4,7 +4,7 @@
  * Tests what is realistically unit-testable (per design D5):
  * (a) Disabled path: forRootAsync() returns a bare module with no imports when MAILER_ENABLED !== 'true'.
  * (b) Enabled path: forRootAsync() includes imports (MailerModule + I18nModule).
- * (c) Adapter type: the useFactory builds a config whose template.adapter is a MjmlAdapter instance.
+ * (c) Adapter type: the useFactory builds a config whose template.adapter is a MjmlHandlebarsAdapter instance.
  * (d) t helper: the t helper is a callable function that delegates to I18nService.t.
  *
  * Strategy: mock @nestjs-modules/mailer and nestjs-i18n so their module bootstrapping
@@ -12,8 +12,8 @@
  * to test the adapter config in isolation.
  */
 
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { DynamicModule } from '@nestjs/common';
+import { MjmlHandlebarsAdapter } from './mjml-handlebars.adapter.js';
 
 // Capture the factory that the module registers via MailerModule.forRootAsync.
 // We set this variable inside the mock so the test can call the factory directly.
@@ -111,7 +111,7 @@ describe('MailerCLientModule.forRootAsync()', () => {
       expect((mod.imports as unknown[]).length).toBeGreaterThan(0);
     });
 
-    it('configures the template adapter as an instance of MjmlAdapter, not HandlebarsAdapter', () => {
+    it('configures the template adapter as an instance of MjmlHandlebarsAdapter, not HandlebarsAdapter', () => {
       MailerCLientModule.forRootAsync(); // triggers capturedFactory capture via the mock
 
       expect(capturedFactory).toBeDefined();
@@ -130,8 +130,22 @@ describe('MailerCLientModule.forRootAsync()', () => {
 
       const adapter = config?.template?.adapter;
 
-      // (b) The adapter MUST be an instance of MjmlAdapter, NOT a bare HandlebarsAdapter.
-      expect(adapter).toBeInstanceOf(MjmlAdapter);
+      // (b) The adapter MUST be an instance of MjmlHandlebarsAdapter, NOT a bare HandlebarsAdapter.
+      expect(adapter).toBeInstanceOf(MjmlHandlebarsAdapter);
+    });
+
+    // CSS inlining is MJML's job: the wrapped Handlebars adapter must not inline it a second time.
+    // Read from the adapter the factory built, not from a value the test passes.
+    it('builds the adapter with the wrapped-engine CSS inlining disabled', () => {
+      MailerCLientModule.forRootAsync();
+
+      const config = capturedFactory(
+        { get: vi.fn().mockReturnValue('noreply@example.com') },
+        { t: vi.fn() },
+        { getTransport: vi.fn().mockReturnValue({ host: 'smtp.example.com' }) },
+      ) as { template: { adapter: { handlebars: { config: { inlineCssEnabled: boolean } } } } };
+
+      expect(config.template.adapter.handlebars.config.inlineCssEnabled).toBe(false);
     });
 
     it('invokes the wired t helper (backed by I18nService) when a template renders {{t}}', async () => {
@@ -144,7 +158,7 @@ describe('MailerCLientModule.forRootAsync()', () => {
         { get: vi.fn().mockReturnValue('noreply@example.com') },
         { t: i18nSpy },
         { getTransport: vi.fn().mockReturnValue({ host: 'smtp.example.com' }) },
-      ) as { template: { adapter: InstanceType<typeof MjmlAdapter>; dir: string } };
+      ) as { template: { adapter: MjmlHandlebarsAdapter; dir: string } };
 
       const mail: { data: { template: string; context: Record<string, unknown>; html?: string } } =
         {
@@ -159,7 +173,7 @@ describe('MailerCLientModule.forRootAsync()', () => {
           },
         };
 
-      // MjmlAdapter.compile() takes a Node-style (err, ...) callback, not a Promise — wrapped
+      // MjmlHandlebarsAdapter.compile() takes a Node-style (err, ...) callback, not a Promise — wrapped
       // here rather than using the test's own `done` parameter: Vitest 4 removed that legacy
       // Mocha-style API ("done() callback is deprecated, use promise instead").
       await new Promise<void>((resolve, reject) => {

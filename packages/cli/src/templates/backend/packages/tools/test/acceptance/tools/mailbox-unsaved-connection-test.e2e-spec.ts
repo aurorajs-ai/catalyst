@@ -28,6 +28,7 @@ import {
   MailboxReaderService,
 } from '@aurora/modules/mailbox/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { toMailerError } from '@nestjs-modules/mailer';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
@@ -71,7 +72,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
     transports: new Map<string, { rejected: boolean }>(),
     addTransporter: vi.fn(),
     removeTransporter: vi.fn(),
-    sendMail: vi.fn(),
+    send: vi.fn(),
   };
 
   const parseHost = (secret: string) => {
@@ -186,11 +187,11 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
     const moduleRef = await compile(true);
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     const moduleWithoutMailer = await compile(false);
     appWithoutMailer = moduleWithoutMailer.createNestApplication();
-    await appWithoutMailer.init();
+    await appWithoutMailer.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
@@ -228,9 +229,15 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
         mailer.transports.set(name, transport);
       });
     mailer.removeTransporter.mockReset();
-    mailer.sendMail.mockReset().mockImplementation(async ({ transporterName }) => {
+    mailer.send.mockReset().mockImplementation(async ({ transporterName }) => {
       if (mailer.transports.get(transporterName)?.rejected) {
-        throw Object.assign(new Error(`535 ${PASSWORD} rejected`), { code: 'EAUTH' });
+        // The shape mailer 4 gives a transport failure: the raw error wrapped, never raw.
+        throw toMailerError(
+          Object.assign(new Error(`535 ${PASSWORD} rejected`), {
+            code: 'EAUTH',
+            responseCode: 535,
+          }),
+        );
       }
     });
   });
@@ -317,8 +324,8 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
       expect(res.status).toBe(201);
       expect(res.body).toEqual({ success: true });
-      expect(mailer.sendMail).toHaveBeenCalledTimes(1);
-      expect(mailer.sendMail).toHaveBeenCalledWith(
+      expect(mailer.send).toHaveBeenCalledTimes(1);
+      expect(mailer.send).toHaveBeenCalledWith(
         expect.objectContaining({ from: ADDRESS, to: 'ops@example.com' }),
       );
       const [name] = mailer.addTransporter.mock.calls[0];
@@ -347,7 +354,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
       expect(res.status).toBe(201);
       expect(res.body).toEqual({ success: false, errorCode: 'MAILER_DISABLED' });
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -358,7 +365,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
       expect(res.status).toBe(400);
       expect(res.body.translation).toBe(`tools.error.${key}`);
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
 
     it('a malformed secret is a 400 naming the field and nothing is sent', async () => {
@@ -367,7 +374,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
       expect(res.status).toBe(400);
       expect(res.body.message).toContain('host');
       expect(JSON.stringify(res.body)).not.toContain(PASSWORD);
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
   });
 
@@ -418,7 +425,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
       expect(inboundRes.status).toBe(403);
       expect(outboundRes.status).toBe(403);
       expect(readerTest).not.toHaveBeenCalled();
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
 
     it('an account with only get is forbidden on GraphQL', async () => {
@@ -433,7 +440,7 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
       expect(res.body.errors[0].extensions.code).toBe('FORBIDDEN');
       expect(res.body.data).toBeNull();
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
     });
   });
 });

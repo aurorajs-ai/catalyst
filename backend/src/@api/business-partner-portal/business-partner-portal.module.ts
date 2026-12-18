@@ -18,6 +18,7 @@ import { BusinessPartnerPortalExtractionFieldSharedProviders } from '@app/busine
 import {
   BusinessPartnerPortalExtractionProfileService,
   BusinessPartnerPortalIamProvisioningService,
+  BusinessPartnerPortalNoticeMail,
   BusinessPartnerPortalNoticeNotificationService,
   BusinessPartnerPortalPartnerContactAccountUpdatedListener,
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
@@ -250,7 +251,9 @@ import {
     // Profile -> contact sync on `iam.account.updated` (the contact -> account side is the service above).
     BusinessPartnerPortalPartnerContactAccountUpdatedListener,
     // PRD F13 notice emails. Hard dependency on the platform Mailer: boot fails with a DI error
-    // naming MailerService when MAILER_ENABLED is not 'true'.
+    // naming MailerService when MAILER_ENABLED is not 'true'. The mail class is registered so a
+    // missing dependency fails the boot instead of the first send, which runs in a worker.
+    BusinessPartnerPortalNoticeMail,
     BusinessPartnerPortalNoticeNotificationService,
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,

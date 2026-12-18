@@ -1,11 +1,11 @@
 ---
 id: T-459
 title: 'Auditoría de cambios de datos: AuditingWriter transaccional e inmutable'
-status: Blocked
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T19:46:20Z'
+updated_date: '2026-12-18T08:00:41Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -62,7 +62,7 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -101,6 +101,23 @@ Verificación: judgment-day APPROVED (3 rondas, dos jueces) + /code-review high 
 - **Fuente:** PR #873
 
 4.2: PR a SchemaStore abierta tras publicar catalyst-cli 7.0.0 — https://github.com/SchemaStore/schemastore/pull/6909 (rama carlospalacin:feat/aurora-3.0-schema; strict mode OK). 4.3: la verificación del fetch de la URL 3.0 espera al merge de SchemaStore.
+
+Archivo: openspec/changes/archive/2026-12-17-add-transactional-data-auditing (specs sincronizadas). /business-rules:promote: promovidas BR-AUDITING-DATA-CHANGE-001..005 (active, blocking) en blueprint/auditing/business-rules/data-change.md; mantiene BR-TOOLS-ASSISTANT-CONVERSATION-001, BR-TOOLS-KEY-VALUE-001, BR-TOOLS-MAILBOX-001, BR-OAUTH-CREDENTIAL-006. Fusionado en PR #874 (312b17b71).
+
+AC#10: documentación técnica actualizada con catalyst-docs-from-spec — PR de docs https://github.com/aurorajs-ai/docs/pull/51 (concepto data-change-auditing, guía audit-a-module, y request-context, module-yaml, module-scaffolding, package-manifest, glossary). Pendiente: actualizar en module-yaml la mención a la PR de SchemaStore #6909 cuando se fusione, y 4.3 (fetch de la URL 3.0).
+
+DoD #2: Prettier aplicado en PR #875 (10 ficheros escritos a mano de #873 y 2 copias del scaffold). Quedan fuera los generados (graphql.ts, snapshot.json, @bridges/providers/index.ts). Barrels: solo avisos HR-BARRELS-005. Blocked del 2026-12-16 = falso huérfano del reconciliador; la sesión seguía activa.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con cambio en packages/core-back (SUPERVISED_ONLY_PATHS)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: judgment-day
+- **Arreglos posteriores al merge:** PR #875 (formato Prettier, DoD #2)
+- **Intervenciones humanas:** desconocido — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #873
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -111,6 +128,14 @@ created: 2026-12-16T19:22:17Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-459/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-12-18T08:00:41Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->

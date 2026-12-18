@@ -98,6 +98,10 @@ describe('the emitted .husky/pre-commit', () => {
     assert.match(content, /br:generate/);
     assert.match(content, /br:validate/);
   });
+
+  it('drops the gitleaks block, which belongs to this repository only', () => {
+    assert.doesNotMatch(content, /gitleaks/);
+  });
 });
 
 describe('the emitted pnpm patches', () => {

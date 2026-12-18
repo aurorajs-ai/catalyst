@@ -170,6 +170,21 @@ function normalizeGeneratedTimestamps() {
  * Drop the ignore line of the assistant contract suite's results: the suite is this repository's
  * evaluation tool and does not ship (`test/load/results/` stays, as it always has).
  */
+/**
+ * Removes the gitleaks block of the emitted pre-commit hook, from its `# >>> gitleaks` marker to
+ * `# <<< gitleaks`. The block stays in this repository only: a scaffolded app ships no
+ * `.gitleaksignore`, and the package templates carry fake keys in tests and a seed that gitleaks
+ * flags, so the hook would block the commit that ends a conflicted `catalyst add` or `upgrade`.
+ */
+function stripGitleaksHook() {
+  const file = `${PUBLISH}/${mirrorPath('.husky/pre-commit')}`;
+  const content = fs.readFileSync(file, 'utf8');
+  const stripped = content.replace(/\n# >>> gitleaks[\s\S]*?# <<< gitleaks\n/, '');
+  if (stripped === content) throw new Error(`No gitleaks block found in ${file}`);
+  fs.writeFileSync(file, stripped, 'utf8');
+  console.log('✓ Stripped the gitleaks block of the pre-commit hook');
+}
+
 function stripAssistantContractIgnore() {
   const file = `${PUBLISH}/${mirrorPath('.gitignore')}`;
   const content = fs.readFileSync(file, 'utf8');
@@ -352,8 +367,9 @@ export async function buildMobileMonorepo({ publishDir = PUBLISH, sourceRoot = '
   console.log(`✓ Wrote ${files.length} mobile root files`);
 }
 
-// `.husky/**` is copied verbatim by `copyMonorepo()` and stays that way: every block in the emitted
-// pre-commit hook is now executable in a scaffolded app. The harness-rules `run_catalog` call and the
+// `.husky/**` is copied verbatim by `copyMonorepo()`, and only the gitleaks block is stripped
+// (`stripGitleaksHook()`): every other block in the emitted pre-commit hook is executable in a
+// scaffolded app. The harness-rules `run_catalog` call and the
 // barrel-lint block used to be stripped here because they invoked `hr:*` scripts the template did not
 // ship; both the scripts and the runtime they need travel now, so there is nothing left to strip.
 // `monorepo-mirror-artifacts.test.mjs` asserts all three catalog blocks survive.
@@ -373,6 +389,7 @@ if (invokedDirectly) {
   writeEnvrc();
   normalizeGeneratedTimestamps();
   stripAssistantContractIgnore();
+  stripGitleaksHook();
   await editPackageJson();
   await editPnpmWorkspace();
   await removeMobileHarness();
