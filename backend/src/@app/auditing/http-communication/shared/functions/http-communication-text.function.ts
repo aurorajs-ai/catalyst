@@ -24,15 +24,20 @@ export function normalizeHeaders(headers: unknown): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [rawName, rawValue] of headerEntries(headers)) {
     if (rawValue === undefined || rawValue === null) continue;
-    const name = rawName.toLowerCase();
+    const name = replaceNul(rawName.toLowerCase());
     const value = ALWAYS_MASKED_HEADERS.has(name)
       ? HTTP_COMMUNICATION_MASK
       : Array.isArray(rawValue)
-        ? rawValue.join(', ')
-        : String(rawValue);
+        ? replaceNul(rawValue.join(', '))
+        : replaceNul(String(rawValue));
     out[name] = name in out && !ALWAYS_MASKED_HEADERS.has(name) ? `${out[name]}, ${value}` : value;
   }
   return out;
+}
+
+/** Postgres `text` and `jsonb` reject U+0000: one such record would fail its whole chunk insert. */
+export function replaceNul(value: string): string {
+  return value.includes('\u0000') ? value.replaceAll('\u0000', '\uFFFD') : value;
 }
 
 /** Cuts to a column length without leaving half a surrogate pair at the end. */

@@ -2,6 +2,7 @@ import {
   HTTP_COMMUNICATION_URL_MAX_LENGTH,
   cutToLength,
   normalizeHeaders,
+  replaceNul,
 } from './http-communication-text.function.js';
 
 describe('normalizeHeaders', () => {
@@ -60,5 +61,21 @@ describe('cutToLength', () => {
   it('does not leave half a surrogate pair at the cut', () => {
     const out = cutToLength('a' + '😀', 2);
     expect(out).toBe('a');
+  });
+});
+
+describe('replaceNul', () => {
+  it('replaces every U+0000 with U+FFFD, which Postgres text and jsonb accept', () => {
+    expect(replaceNul('a\u0000b\u0000')).toBe('a\uFFFDb\uFFFD');
+  });
+
+  it('returns a text without U+0000 unchanged', () => {
+    expect(replaceNul('plain')).toBe('plain');
+  });
+});
+
+describe('normalizeHeaders with U+0000', () => {
+  it('replaces U+0000 in names and values', () => {
+    expect(normalizeHeaders({ 'x-a\u0000': 'v\u0000' })).toEqual({ 'x-a\uFFFD': 'v\uFFFD' });
   });
 });
