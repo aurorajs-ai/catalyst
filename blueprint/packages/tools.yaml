@@ -12,6 +12,7 @@ backend:
   aggregates:
     auditing:
       - data-change
+      - http-communication
     tools:
       - assistant-conversation
       - assistant-usage

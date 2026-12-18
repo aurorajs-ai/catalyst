@@ -36,6 +36,21 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion auditing.dataChange */
+
+  /* #region auditing.httpCommunication */
+  {
+    id: '3284ee47-8f04-5878-83f4-737bb4aa7e0c',
+    name: 'auditing.httpCommunication.access',
+    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
+    roleIds: [],
+  },
+  {
+    id: 'c2ec534d-2dbf-51ef-a925-898cc2fddf22',
+    name: 'auditing.httpCommunication.get',
+    boundedContextId: '01775be3-d195-53f3-b89d-f126190f30a6',
+    roleIds: [],
+  },
+  /* #endregion auditing.httpCommunication */
 ];
 
 // #region AI customizations — auditing.retentionDays key-value, seeded through TOOLS_KEY_VALUE_SEEDER

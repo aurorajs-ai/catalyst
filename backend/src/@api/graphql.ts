@@ -24,6 +24,17 @@ export enum AuditingDataChangeActorKindEnum {
     ANONYMOUS = "ANONYMOUS"
 }
 
+export enum AuditingHttpCommunicationCaptureLevelEnum {
+    METADATA = "METADATA",
+    PAYLOAD = "PAYLOAD"
+}
+
+export enum AuditingHttpCommunicationActorKindEnum {
+    ACCOUNT = "ACCOUNT",
+    SYSTEM = "SYSTEM",
+    ANONYMOUS = "ANONYMOUS"
+}
+
 export enum AutomationRulesEngineDefinitionColumnKindEnum {
     CONDITION = "CONDITION",
     ACTION = "ACTION"
@@ -484,6 +495,81 @@ export interface AuditingUpdateDataChangesInput {
     impersonatedBy?: Nullable<string>;
     tenantIds?: Nullable<string[]>;
     correlationId?: Nullable<GraphQLString>;
+}
+
+export interface AuditingCreateHttpCommunicationInput {
+    id: string;
+    system: GraphQLString;
+    captureLevel: AuditingHttpCommunicationCaptureLevelEnum;
+    method: GraphQLString;
+    url: GraphQLString;
+    status?: Nullable<GraphQLInt>;
+    durationMs: GraphQLInt;
+    error?: Nullable<GraphQLString>;
+    actorKind?: Nullable<AuditingHttpCommunicationActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds: string[];
+    correlationId: GraphQLString;
+    businessKey?: Nullable<GraphQLString>;
+    requestHeaders?: Nullable<JSON>;
+    responseHeaders?: Nullable<JSON>;
+    requestBody?: Nullable<GraphQLString>;
+    responseBody?: Nullable<GraphQLString>;
+    requestBodySize?: Nullable<GraphQLInt>;
+    responseBodySize?: Nullable<GraphQLInt>;
+    requestBodyTruncated: GraphQLBoolean;
+    responseBodyTruncated: GraphQLBoolean;
+}
+
+export interface AuditingUpdateHttpCommunicationByIdInput {
+    id: string;
+    system?: Nullable<GraphQLString>;
+    captureLevel?: Nullable<AuditingHttpCommunicationCaptureLevelEnum>;
+    method?: Nullable<GraphQLString>;
+    url?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLInt>;
+    durationMs?: Nullable<GraphQLInt>;
+    error?: Nullable<GraphQLString>;
+    actorKind?: Nullable<AuditingHttpCommunicationActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds?: Nullable<string[]>;
+    correlationId?: Nullable<GraphQLString>;
+    businessKey?: Nullable<GraphQLString>;
+    requestHeaders?: Nullable<JSON>;
+    responseHeaders?: Nullable<JSON>;
+    requestBody?: Nullable<GraphQLString>;
+    responseBody?: Nullable<GraphQLString>;
+    requestBodySize?: Nullable<GraphQLInt>;
+    responseBodySize?: Nullable<GraphQLInt>;
+    requestBodyTruncated?: Nullable<GraphQLBoolean>;
+    responseBodyTruncated?: Nullable<GraphQLBoolean>;
+}
+
+export interface AuditingUpdateHttpCommunicationsInput {
+    id?: Nullable<string>;
+    system?: Nullable<GraphQLString>;
+    captureLevel?: Nullable<AuditingHttpCommunicationCaptureLevelEnum>;
+    method?: Nullable<GraphQLString>;
+    url?: Nullable<GraphQLString>;
+    status?: Nullable<GraphQLInt>;
+    durationMs?: Nullable<GraphQLInt>;
+    error?: Nullable<GraphQLString>;
+    actorKind?: Nullable<AuditingHttpCommunicationActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds?: Nullable<string[]>;
+    correlationId?: Nullable<GraphQLString>;
+    businessKey?: Nullable<GraphQLString>;
+    requestHeaders?: Nullable<JSON>;
+    responseHeaders?: Nullable<JSON>;
+    requestBody?: Nullable<GraphQLString>;
+    responseBody?: Nullable<GraphQLString>;
+    requestBodySize?: Nullable<GraphQLInt>;
+    responseBodySize?: Nullable<GraphQLInt>;
+    requestBodyTruncated?: Nullable<GraphQLBoolean>;
+    responseBodyTruncated?: Nullable<GraphQLBoolean>;
 }
 
 export interface AutomationCreateRulesEngineActionTypeInput {
@@ -4271,6 +4357,11 @@ export interface IQuery {
     auditingGetDataChanges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingDataChange>[] | Promise<Nullable<AuditingDataChange>[]>;
     auditingPaginateDataChanges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     auditingCountDataChange(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    auditingFindHttpCommunication(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingHttpCommunication> | Promise<Nullable<AuditingHttpCommunication>>;
+    auditingFindHttpCommunicationById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingHttpCommunication> | Promise<Nullable<AuditingHttpCommunication>>;
+    auditingGetHttpCommunications(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AuditingHttpCommunication>[] | Promise<Nullable<AuditingHttpCommunication>[]>;
+    auditingPaginateHttpCommunications(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    auditingCountHttpCommunication(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     automationFindRulesEngineActionType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
     automationFindRulesEngineActionTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
     automationGetRulesEngineActionTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType>[] | Promise<Nullable<AutomationRulesEngineActionType>[]>;
@@ -4664,6 +4755,32 @@ export interface IQuery {
     manualSearch(lang: string, query: string, isFailureLogged?: Nullable<boolean>, route?: Nullable<string>): ManualSearchResult[] | Promise<ManualSearchResult[]>;
     manualIndex(lang: string): ManualIndexChapter[] | Promise<ManualIndexChapter[]>;
     manualChapter(lang: string, id: string): ManualChapter | Promise<ManualChapter>;
+}
+
+export interface AuditingHttpCommunication {
+    id: string;
+    system: GraphQLString;
+    captureLevel: AuditingHttpCommunicationCaptureLevelEnum;
+    method: GraphQLString;
+    url: GraphQLString;
+    status?: Nullable<GraphQLInt>;
+    durationMs: GraphQLInt;
+    error?: Nullable<GraphQLString>;
+    actorKind?: Nullable<AuditingHttpCommunicationActorKindEnum>;
+    actorId?: Nullable<GraphQLString>;
+    impersonatedBy?: Nullable<string>;
+    tenantIds: string[];
+    correlationId: GraphQLString;
+    businessKey?: Nullable<GraphQLString>;
+    requestHeaders?: Nullable<JSON>;
+    responseHeaders?: Nullable<JSON>;
+    requestBody?: Nullable<GraphQLString>;
+    responseBody?: Nullable<GraphQLString>;
+    requestBodySize?: Nullable<GraphQLInt>;
+    responseBodySize?: Nullable<GraphQLInt>;
+    requestBodyTruncated: GraphQLBoolean;
+    responseBodyTruncated: GraphQLBoolean;
+    createdAt: GraphQLISODateTime;
 }
 
 export interface AutomationRulesEngineActionType {
