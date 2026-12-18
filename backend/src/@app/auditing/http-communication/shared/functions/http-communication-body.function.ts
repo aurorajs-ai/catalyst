@@ -42,30 +42,46 @@ export function classifyBody(contentType: string | null | undefined, text?: stri
   return 'binary';
 }
 
-function maskValue(value: unknown, fields: ReadonlySet<string>): unknown {
-  if (Array.isArray(value)) return value.map((item) => maskValue(item, fields));
-  if (value !== null && typeof value === 'object') {
-    // `fromEntries` defines own properties, so a `__proto__` key from the wire stays data.
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        fields.has(key) ? HTTP_COMMUNICATION_MASK : maskValue(item, fields),
-      ]),
-    );
-  }
-  return value;
-}
+export type JsonMaskResult =
+  { verdict: 'masked'; body: string } | { verdict: 'omit' } | { verdict: 'unparseable' };
 
 const BYTE_ORDER_MARK = '\uFEFF';
 
-/** Masks the declared keys at any depth. Returns null for a body that does not parse. */
-export function maskJsonBody(text: string, fields: readonly string[]): string | null {
+/**
+ * Masks the declared keys at any depth. The verdict is `omit` when an unmasked string value still
+ * names a declared field (a note, or JSON stringified inside a value), and `unparseable` for a body
+ * that does not parse. The name check is literal on the decoded text.
+ */
+export function maskJsonBody(text: string, fields: readonly string[]): JsonMaskResult {
+  let parsed: unknown;
   try {
-    const json = text.startsWith(BYTE_ORDER_MARK) ? text.slice(1) : text;
-    return JSON.stringify(maskValue(JSON.parse(json), new Set(fields)));
+    parsed = JSON.parse(text.startsWith(BYTE_ORDER_MARK) ? text.slice(1) : text);
   } catch {
-    return null;
+    return { verdict: 'unparseable' };
   }
+
+  const declared = new Set(fields);
+  let leaks = false;
+  const walk = (value: unknown): unknown => {
+    if (typeof value === 'string') {
+      if (namesDeclaredField(value, fields)) leaks = true;
+      return value;
+    }
+    if (Array.isArray(value)) return value.map(walk);
+    if (value !== null && typeof value === 'object') {
+      // `fromEntries` defines own properties, so a `__proto__` key from the wire stays data.
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          declared.has(key) ? HTTP_COMMUNICATION_MASK : walk(item),
+        ]),
+      );
+    }
+    return value;
+  };
+
+  const body = JSON.stringify(walk(parsed));
+  return leaks ? { verdict: 'omit' } : { verdict: 'masked', body };
 }
 
 export type FormMaskResult =
@@ -144,12 +160,20 @@ export function processBody(
   }
 
   let stored: string | null = text;
-  if (kind === 'json') stored = maskJsonBody(text, maskedBodyFields);
-  else if (kind === 'form') {
+  if (kind === 'json') {
+    const json = maskJsonBody(text, maskedBodyFields);
+    if (json.verdict === 'omit') return { body: null, size, truncated: true };
+    stored = json.verdict === 'masked' ? json.body : null;
+  } else if (kind === 'form') {
     const form = maskFormBody(text, maskedBodyFields);
     if (form.verdict === 'omit') return { body: null, size, truncated: true };
-    // JSON or XML labelled as a form: JSON still masks by key, and `JSON.parse` decodes \u escapes.
-    stored = form.verdict === 'masked' ? form.body : maskJsonBody(text, maskedBodyFields);
+    if (form.verdict === 'masked') stored = form.body;
+    else {
+      // JSON or XML labelled as a form: JSON still masks by key, and `JSON.parse` decodes \u escapes.
+      const json = maskJsonBody(text, maskedBodyFields);
+      if (json.verdict === 'omit') return { body: null, size, truncated: true };
+      stored = json.verdict === 'masked' ? json.body : null;
+    }
   } else if (maskedBodyFields.length > 0) stored = null;
 
   if (stored === null) {
