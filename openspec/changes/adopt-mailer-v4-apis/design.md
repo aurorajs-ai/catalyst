@@ -193,9 +193,9 @@ Test-first per unit:
 
 - Mail classes: unit specs with a stub `I18nService` asserting subject key + args, template and context
   (would fail if a key, the template name or a context field changed).
-- Sending services: assert `send` is called with the class, `to`, `data` (and, for the notice, a key that differs
-  per contact and per call but is passed unchanged to the mailer); `sendMail` is absent from the mock so a stray
-  call throws.
+- Sending services: assert `send` is called with the class, `to` and `data`, and no `idempotencyKey`; `sendMail` is
+  absent from the mock so a stray call throws. For the notice, a real-mailer test proves that a timed-out send is
+  not retried (D7).
 - `toSenderError`: D5 test strategy.
 - Port union: type-level test.
 - E2E: D8.
@@ -206,8 +206,8 @@ Test-first per unit:
   already fail to boot without `MailerService`. Registration (D2) makes the failure explicit at boot.
 - [Changing the error mapping changes what the outbound test reports for Microsoft 365] → It returns to the
   pre-T-479 answer (`INVALID_CREDENTIALS`), which the spec already states.
-- [Default mailer retries (3) now apply to every send] → Already true since T-479; this change adds no retry. The
-  notice key lets a timed-out notice be retried instead of failing.
+- [Default mailer retries (3) now apply to every send] → Already true since T-479; this change adds no retry. No send
+  passes a key, so a send that may have been delivered is never retried (D7).
 - [Mirror drift] → packager run plus `pnpm test:packager` are explicit tasks.
 
 ## Migration Plan
