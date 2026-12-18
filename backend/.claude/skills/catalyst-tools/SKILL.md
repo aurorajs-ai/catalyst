@@ -824,6 +824,8 @@ await monitor.withBusinessKey(shipmentKey, () => this.push(shipment)); // key 1.
   included, and a callback that outlives the scope keeps the key it started with.
 - Recording is buffered and never awaited: records flush every 2 s or at 100, a full buffer drops
   records with a warning, and a SIGTERM before the flush loses the buffer.
+- **Never mutate `response.data` of a monitored `HttpService` in place**: the axios capture runs in
+  `setImmediate`, after your code, so the record would show your mutation instead of the wire payload.
 - **Switch**: `HTTP_MONITORING_ENABLED` (absent or `true` records; `false` binds a no-record adapter;
   anything else aborts the boot). Retention: key-value `auditing.httpCommunication.retentionDays`
   (default 30), purged daily.
