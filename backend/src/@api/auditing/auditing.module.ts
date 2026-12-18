@@ -14,10 +14,14 @@ import {
   AuditingDataChangeApiControllers,
   AuditingDataChangeApiResolvers,
 } from './data-change/index.js';
+import {
+  AuditingHttpCommunicationApiControllers,
+  AuditingHttpCommunicationApiResolvers,
+} from './http-communication/index.js';
 
 @Module({
   imports: [SharedModule],
-  controllers: [...AuditingDataChangeApiControllers],
+  controllers: [...AuditingDataChangeApiControllers, ...AuditingHttpCommunicationApiControllers],
   providers: [
     {
       provide: BoundedContextDeclaration,
@@ -34,6 +38,7 @@ import {
     AuditingSeeder,
     // manually maintained, re-apply after regen: daily purge of expired records (design D9)
     AuditingDataChangeRetentionService,
+    ...AuditingHttpCommunicationApiResolvers,
   ],
   exports: [AuditingDataChangeWriterAdapter],
 })

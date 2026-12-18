@@ -128,3 +128,26 @@ export async function insertDataChange(
   `);
   return id;
 }
+
+/** Inserts an http-communication row directly; `createdAt` lets a test age it past the retention. */
+export async function insertHttpCommunication(
+  db: NodePgDatabase,
+  row: {
+    correlationId: string;
+    createdAt?: Date;
+    system?: string;
+    businessKey?: string | null;
+    actorKind?: string | null;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  await db.execute(sql`
+    INSERT INTO auditing_http_communication (id, system, capture_level, method, url, status, duration_ms, actor_kind, actor_id, tenant_ids, correlation_id, business_key, created_at)
+    VALUES (
+      ${id}, ${row.system ?? 'e2e-fixture'}, 'METADATA', 'GET', 'http://localhost/e2e', 200, 5,
+      ${row.actorKind ?? 'SYSTEM'}, 'e2e.fixture', ARRAY[]::uuid[], ${row.correlationId},
+      ${row.businessKey ?? null}, ${(row.createdAt ?? new Date()).toISOString()}
+    )
+  `);
+  return id;
+}
