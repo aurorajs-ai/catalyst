@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T08:35:12.412Z",
-  "totalFiles": 45,
-  "totalRules": 388,
-  "activeRules": 254,
+  "generatedAt": "2026-12-18T23:41:56.494Z",
+  "totalFiles": 46,
+  "totalRules": 393,
+  "activeRules": 259,
   "derogatedRules": 134,
   "proposedRules": 0,
   "byId": {
@@ -205,6 +205,211 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-12-17"
+    },
+    "BR-AUDITING-HTTP-COMMUNICATION-001": {
+      "id": "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "title": "Solo se registran las llamadas de una integración declarada, con el nivel que declara (metadatos o payload); sin declaración no se registra nada",
+      "filePath": "blueprint/auditing/business-rules/http-communication.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/http-communication"
+      ],
+      "paths": [
+        "blueprint/auditing/http-communication.module.yaml",
+        "backend/src/@aurora/modules/http-monitor/**",
+        "backend/src/@app/auditing/http-communication/**",
+        "backend/src/@api/auditing/http-communication/**",
+        "backend/src/@bridges/auditing/http-communication/**",
+        "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/http-communication/**"
+      ],
+      "keywords": [
+        "monitorización HTTP",
+        "HTTP monitoring",
+        "comunicación con sistemas externos",
+        "outbound HTTP call",
+        "integración declarada",
+        "monitored integration",
+        "nivel de captura",
+        "capture level",
+        "clave de negocio",
+        "business key",
+        "enmascarado",
+        "masked field",
+        "retención",
+        "retention purge",
+        "HTTP_MONITORING_ENABLED"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-19"
+    },
+    "BR-AUDITING-HTTP-COMMUNICATION-002": {
+      "id": "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "title": "Las cabeceras sensibles se guardan siempre como `[masked]`; los campos de cuerpo declarados se enmascaran antes de truncar cada cuerpo a 64 KiB, y se conservan el tamaño original y la marca de truncado",
+      "filePath": "blueprint/auditing/business-rules/http-communication.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/http-communication"
+      ],
+      "paths": [
+        "blueprint/auditing/http-communication.module.yaml",
+        "backend/src/@aurora/modules/http-monitor/**",
+        "backend/src/@app/auditing/http-communication/**",
+        "backend/src/@api/auditing/http-communication/**",
+        "backend/src/@bridges/auditing/http-communication/**",
+        "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/http-communication/**"
+      ],
+      "keywords": [
+        "monitorización HTTP",
+        "HTTP monitoring",
+        "comunicación con sistemas externos",
+        "outbound HTTP call",
+        "integración declarada",
+        "monitored integration",
+        "nivel de captura",
+        "capture level",
+        "clave de negocio",
+        "business key",
+        "enmascarado",
+        "masked field",
+        "retención",
+        "retention purge",
+        "HTTP_MONITORING_ENABLED"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-19"
+    },
+    "BR-AUDITING-HTTP-COMMUNICATION-003": {
+      "id": "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "title": "Un fallo al capturar o escribir el registro nunca rompe ni retrasa la llamada real; una llamada sin contexto de petición no se registra y deja un aviso en el log",
+      "filePath": "blueprint/auditing/business-rules/http-communication.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/http-communication"
+      ],
+      "paths": [
+        "blueprint/auditing/http-communication.module.yaml",
+        "backend/src/@aurora/modules/http-monitor/**",
+        "backend/src/@app/auditing/http-communication/**",
+        "backend/src/@api/auditing/http-communication/**",
+        "backend/src/@bridges/auditing/http-communication/**",
+        "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/http-communication/**"
+      ],
+      "keywords": [
+        "monitorización HTTP",
+        "HTTP monitoring",
+        "comunicación con sistemas externos",
+        "outbound HTTP call",
+        "integración declarada",
+        "monitored integration",
+        "nivel de captura",
+        "capture level",
+        "clave de negocio",
+        "business key",
+        "enmascarado",
+        "masked field",
+        "retención",
+        "retention purge",
+        "HTTP_MONITORING_ENABLED"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-19"
+    },
+    "BR-AUDITING-HTTP-COMMUNICATION-004": {
+      "id": "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "title": "El registro de comunicaciones es inmutable: la API solo lee, y solo la purga por retención (`auditing.httpCommunication.retentionDays`) borra; un valor ausente o inválido no borra nada",
+      "filePath": "blueprint/auditing/business-rules/http-communication.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/http-communication"
+      ],
+      "paths": [
+        "blueprint/auditing/http-communication.module.yaml",
+        "backend/src/@aurora/modules/http-monitor/**",
+        "backend/src/@app/auditing/http-communication/**",
+        "backend/src/@api/auditing/http-communication/**",
+        "backend/src/@bridges/auditing/http-communication/**",
+        "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/http-communication/**"
+      ],
+      "keywords": [
+        "monitorización HTTP",
+        "HTTP monitoring",
+        "comunicación con sistemas externos",
+        "outbound HTTP call",
+        "integración declarada",
+        "monitored integration",
+        "nivel de captura",
+        "capture level",
+        "clave de negocio",
+        "business key",
+        "enmascarado",
+        "masked field",
+        "retención",
+        "retention purge",
+        "HTTP_MONITORING_ENABLED"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-19"
+    },
+    "BR-AUDITING-HTTP-COMMUNICATION-005": {
+      "id": "BR-AUDITING-HTTP-COMMUNICATION-005",
+      "title": "La monitorización solo se desactiva desde el servidor con `HTTP_MONITORING_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose",
+      "filePath": "blueprint/auditing/business-rules/http-communication.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/http-communication"
+      ],
+      "paths": [
+        "blueprint/auditing/http-communication.module.yaml",
+        "backend/src/@aurora/modules/http-monitor/**",
+        "backend/src/@app/auditing/http-communication/**",
+        "backend/src/@api/auditing/http-communication/**",
+        "backend/src/@bridges/auditing/http-communication/**",
+        "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/http-communication/**"
+      ],
+      "keywords": [
+        "monitorización HTTP",
+        "HTTP monitoring",
+        "comunicación con sistemas externos",
+        "outbound HTTP call",
+        "integración declarada",
+        "monitored integration",
+        "nivel de captura",
+        "capture level",
+        "clave de negocio",
+        "business key",
+        "enmascarado",
+        "masked field",
+        "retención",
+        "retention purge",
+        "HTTP_MONITORING_ENABLED"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-19"
     },
     "BR-AUTOMATION-RULES-ENGINE-004": {
       "id": "BR-AUTOMATION-RULES-ENGINE-004",
@@ -20398,7 +20603,12 @@
       "BR-AUDITING-DATA-CHANGE-002",
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
-      "BR-AUDITING-DATA-CHANGE-005"
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
     ],
     "automation": [
       "BR-AUTOMATION-RULES-ENGINE-004",
@@ -20732,6 +20942,13 @@
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
       "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "auditing/http-communication": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
     ],
     "automation/rules-engine-entity": [
       "BR-AUTOMATION-RULES-ENGINE-004",
@@ -21559,6 +21776,11 @@
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
       "BR-AUDITING-DATA-CHANGE-005",
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005",
       "BR-IAM-USER-003",
       "BR-IAM-USER-004",
       "BR-IAM-USER-006",
@@ -21586,7 +21808,12 @@
       "BR-AUDITING-DATA-CHANGE-002",
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
-      "BR-AUDITING-DATA-CHANGE-005"
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
     ],
     "campo excluido": [
       "BR-AUDITING-DATA-CHANGE-001",
@@ -21608,6 +21835,11 @@
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
       "BR-AUDITING-DATA-CHANGE-005",
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005",
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
       "BR-BPP-PURCHASE-INVOICE-HEADER-003",
       "BR-BPP-PURCHASE-INVOICE-HEADER-011",
@@ -21658,6 +21890,11 @@
       "BR-AUDITING-DATA-CHANGE-003",
       "BR-AUDITING-DATA-CHANGE-004",
       "BR-AUDITING-DATA-CHANGE-005",
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005",
       "BR-SAP-PULL-RECORD-001",
       "BR-SAP-PULL-RECORD-002"
     ],
@@ -21707,6 +21944,83 @@
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-005",
       "BR-OAUTH-CREDENTIAL-006"
+    ],
+    "monitorización http": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "http monitoring": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "comunicación con sistemas externos": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "outbound http call": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "integración declarada": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "monitored integration": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "nivel de captura": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "capture level": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "clave de negocio": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "business key": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
+    ],
+    "http_monitoring_enabled": [
+      "BR-AUDITING-HTTP-COMMUNICATION-001",
+      "BR-AUDITING-HTTP-COMMUNICATION-002",
+      "BR-AUDITING-HTTP-COMMUNICATION-003",
+      "BR-AUDITING-HTTP-COMMUNICATION-004",
+      "BR-AUDITING-HTTP-COMMUNICATION-005"
     ],
     "motor de reglas": [
       "BR-AUTOMATION-RULES-ENGINE-004",
@@ -32607,7 +32921,12 @@
         "BR-AUDITING-DATA-CHANGE-002",
         "BR-AUDITING-DATA-CHANGE-003",
         "BR-AUDITING-DATA-CHANGE-004",
-        "BR-AUDITING-DATA-CHANGE-005"
+        "BR-AUDITING-DATA-CHANGE-005",
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
       ]
     },
     {
@@ -32618,6 +32937,76 @@
         "BR-AUDITING-DATA-CHANGE-003",
         "BR-AUDITING-DATA-CHANGE-004",
         "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "blueprint/auditing/http-communication.module.yaml",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@aurora/modules/http-monitor/**",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/auditing/http-communication/**",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/auditing/http-communication/**",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/auditing/http-communication/**",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/providers/auditing-http-monitor.bridge.ts",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/auditing/http-communication/**",
+      "ruleIds": [
+        "BR-AUDITING-HTTP-COMMUNICATION-001",
+        "BR-AUDITING-HTTP-COMMUNICATION-002",
+        "BR-AUDITING-HTTP-COMMUNICATION-003",
+        "BR-AUDITING-HTTP-COMMUNICATION-004",
+        "BR-AUDITING-HTTP-COMMUNICATION-005"
       ]
     },
     {

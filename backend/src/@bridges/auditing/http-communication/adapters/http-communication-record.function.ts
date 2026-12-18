@@ -75,8 +75,9 @@ function bodyColumns(
  * Builds the row from what the capture saw. At `METADATA` level no header and no body is read, so
  * nothing sensitive is ever held in memory for those integrations.
  *
- * @rule BR-AUDITING-HTTP-COMMUNICATION (placeholder: the proposal declares the rules by
- * description only; they are promoted after the archive)
+ * @rule BR-AUDITING-HTTP-COMMUNICATION-001 — the level decides whether headers and bodies are kept.
+ * @rule BR-AUDITING-HTTP-COMMUNICATION-002 — sensitive headers and declared body fields are masked
+ * before each body is truncated.
  */
 export function buildHttpCommunicationRecord(
   declaration: HttpMonitorDeclaration,

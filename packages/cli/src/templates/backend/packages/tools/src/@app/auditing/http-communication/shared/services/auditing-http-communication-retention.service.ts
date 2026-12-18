@@ -35,9 +35,8 @@ export class AuditingHttpCommunicationRetentionService {
    * pool connection while this one is held). A missing or invalid value deletes nothing:
    * configuration declares the period, the framework does not pick one.
    *
-   * Mirrors `BR-TOOLS-ASSISTANT-CONVERSATION-001` (a record older than the configured period is
-   * deleted; with no valid value nothing is deleted) until the BR-AUDITING-HTTP-COMMUNICATION retention
-   * rule is promoted after the archive; a valid value is an integer of 1 or more.
+   * @rule BR-AUDITING-HTTP-COMMUNICATION-004 — a record older than the configured period is deleted;
+   * with no valid value (an integer of 1 or more) nothing is deleted.
    *
    * @returns the rows deleted, or `null` when the retention value is not valid.
    */
