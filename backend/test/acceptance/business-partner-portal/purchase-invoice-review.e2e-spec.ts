@@ -294,7 +294,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
     moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });

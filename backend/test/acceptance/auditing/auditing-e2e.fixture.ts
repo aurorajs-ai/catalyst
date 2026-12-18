@@ -55,7 +55,7 @@ export async function bootAuditingApp(env: Record<string, string> = {}): Promise
     imports: [AppModule],
   }).compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
-  await app.init();
+  await app.listen(0, '127.0.0.1');
 
   const db: NodePgDatabase = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
   const jwtSigner: IJwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
