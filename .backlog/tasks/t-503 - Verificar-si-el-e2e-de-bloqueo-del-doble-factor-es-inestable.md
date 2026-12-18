@@ -1,9 +1,11 @@
 ---
 id: T-503
 title: Verificar si el e2e de bloqueo del doble factor es inestable
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-17T08:37:58Z'
+updated_date: '2026-12-18T09:11:42Z'
 labels:
   - tier:minor
   - lane:frontier

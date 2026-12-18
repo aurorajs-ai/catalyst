@@ -1,11 +1,11 @@
 ---
 id: T-502
 title: El seeder de categorías de informes no debe pisar las ediciones del operador
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-17T08:37:57Z'
-updated_date: '2026-12-18T08:35:34Z'
+updated_date: '2026-12-18T09:10:46Z'
 labels:
   - tier:minor
   - lane:local
@@ -60,4 +60,27 @@ Evidencia (PR #877, commit 423a2f5ce):
 - AC3: reporting no tiene processes.yaml (sin cambios). Reglas: actualizada la evidencia de BR-REPORT-CATEGORY-002 (enunciado intacto); br:validate 0 errores.
 - AC4: manual sin cambios: report-category.md:37 (es/en) ya dice que las categorías no vuelven a su valor al reiniciar; el arreglo lo hace cierto.
 - DoD: tests 25/25; Prettier y hr:lint-barrels limpios en el diff.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #877
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T09:10:46Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
