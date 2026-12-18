@@ -1,5 +1,5 @@
-import type { AuditingDataChangeWriterAdapter } from '@bridges/auditing/data-change/adapters/auditing-data-change-writer.adapter.js';
 import { AuditingDataChangeWriterDisabledAdapter } from '@bridges/auditing/data-change/adapters/auditing-data-change-writer-disabled.adapter.js';
+import type { AuditingDataChangeWriterAdapter } from '@bridges/auditing/data-change/adapters/auditing-data-change-writer.adapter.js';
 import { Logger } from '@nestjs/common';
 import { createAuditingWriter } from './auditing-data-change-writer.bridge.js';
 

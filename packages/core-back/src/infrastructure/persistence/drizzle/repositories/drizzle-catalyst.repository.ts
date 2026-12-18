@@ -534,11 +534,7 @@ export abstract class DrizzleCatalystRepository<
       this.stampTimestamps(payload, 'update');
 
       const translation = this.translateStatement(findStatement, readMeta);
-      const [model] = await this.executeUpdate(
-        payload,
-        this.compileWhereSql(translation),
-        options,
-      );
+      const [model] = await this.executeUpdate(payload, this.compileWhereSql(translation), options);
 
       await audit(AuditingSideEffectEvent.UPDATED, [model], [modelInDB]);
 
