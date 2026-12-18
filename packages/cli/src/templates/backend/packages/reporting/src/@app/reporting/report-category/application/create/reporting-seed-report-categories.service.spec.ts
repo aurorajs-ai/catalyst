@@ -29,21 +29,21 @@ describe('ReportingSeedReportCategoriesService', () => {
     await service.seedAll(categories);
 
     expect(repository.insert).toHaveBeenCalledWith(categories, {
-      insertOptions: { conflictTarget: ['name'] },
+      insertOptions: { conflictTarget: ['name'], conflictUpdateFields: [] },
     });
   });
 
   // Load-bearing: report-category is an operator-editable CRUD entity (`reportCategory.update`
   // permission exists), NOT a code-owned `isSystem` row. Seeding a category MUST be INSERT-ONLY
   // — it must never overwrite an operator's color edit on reboot. The policy is now OWNED by the
-  // SERVICE (there is no `options` parameter a caller could misuse): this test fails if the
-  // service's own implementation is ever changed to also set `conflictUpdateFields` (which would
-  // make the Drizzle engine emit `ON CONFLICT ... DO UPDATE` instead of `DO NOTHING`).
-  it('the service itself always omits conflictUpdateFields (DO NOTHING, never DO UPDATE)', async () => {
+  // SERVICE (there is no `options` parameter a caller could misuse). The Drizzle engine treats an
+  // OMITTED `conflictUpdateFields` as "update every column" (`ON CONFLICT ... DO UPDATE`); only an
+  // EMPTY list yields an empty SET and therefore `DO NOTHING`. This test fails if the service ever
+  // drops the empty list or puts a column in it.
+  it('the service passes an empty conflictUpdateFields (DO NOTHING, never DO UPDATE)', async () => {
     await service.seedAll(categories);
 
     const [, forwardedCall] = repository.insert.mock.calls[0];
-    expect(forwardedCall.insertOptions).toEqual({ conflictTarget: ['name'] });
-    expect(forwardedCall.insertOptions.conflictUpdateFields).toBeUndefined();
+    expect(forwardedCall.insertOptions.conflictUpdateFields).toEqual([]);
   });
 });
