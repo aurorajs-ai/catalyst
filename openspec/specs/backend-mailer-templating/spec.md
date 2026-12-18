@@ -1,7 +1,7 @@
 ## Purpose
 
 This capability defines how the backend mailer renders transactional email templates: MJML markup
-compiled through NestJS's `MjmlAdapter`, using Handlebars only as the wrapped data-injection engine,
+compiled through the hand-written `MjmlHandlebarsAdapter`, using Handlebars only as the wrapped data-injection engine,
 with CSS inlining delegated entirely to MJML's own compiler. It exists to replace a standalone
 Handlebars template pipeline — which pulled in the abandoned, security-deprecated `handlebars-helpers`
 package for a rarely-used generic helper set — with a smaller, purpose-built pipeline that keeps the
