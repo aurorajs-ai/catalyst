@@ -440,12 +440,13 @@ describe('ToolsMailboxSenderService', () => {
     });
 
     // Mailer 4 sends a text-only mail even with a template adapter configured; mailer 2 compiled
-    // a template for it and failed. The port type still requires `html`.
+    // a template for it and failed.
     it('sends a mail without an html body', async () => {
       const sender = await buildReal();
-      const { html: _html, ...withoutHtml } = MAIL;
 
-      await expect(sender.send(MAILBOX_ID, withoutHtml as never)).resolves.toBeUndefined();
+      await expect(
+        sender.send(MAILBOX_ID, { to: MAIL.to, subject: MAIL.subject, text: MAIL.text }),
+      ).resolves.toBeUndefined();
     });
   });
 });
