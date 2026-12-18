@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-18T09:04:05Z'
-updated_date: '2026-12-18T13:05:19Z'
+updated_date: '2026-12-18T13:05:39Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -69,7 +69,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -92,4 +92,6 @@ Evidencia de los criterios (2026-12-18):
 - #15: business-partner-portal-notice-notification.service.ts envía sin clave; test con MailerService real: un ETIMEDOUT no se reintenta.
 - Verificación: suite unitaria del backend 722 ficheros, 9220 tests; e2e password-reset y mailbox-unsaved-connection 28 tests tras fusionar main; tsc 0; test:packager 617/617.
 - #10 (documentación técnica) queda para después del archivado, con catalyst-docs-from-spec.
+
+PR #893 abierta a main.
 <!-- SECTION:NOTES:END -->
