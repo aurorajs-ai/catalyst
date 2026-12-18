@@ -159,7 +159,7 @@ describe('tools/file-storage catalog (e2e)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });

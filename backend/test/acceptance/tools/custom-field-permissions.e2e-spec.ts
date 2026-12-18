@@ -264,7 +264,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     const jwt = new JwtService({ secret: TEST_JWT_SECRET });
     tokensById = Object.fromEntries(
