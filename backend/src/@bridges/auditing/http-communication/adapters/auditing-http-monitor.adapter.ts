@@ -114,7 +114,8 @@ function urlOf(input: Parameters<typeof fetch>[0]): string {
  * guarded blocks and hands a finished record to the recorder without awaiting it, so a capture
  * failure never reaches the real call and the call never waits for the log.
  *
- * @rule BR-AUDITING-HTTP-COMMUNICATION (placeholder: the proposal declares it without a number; promoted after archive)
+ * @rule BR-AUDITING-HTTP-COMMUNICATION-001 — only a declared client is recorded, at its declared level.
+ * @rule BR-AUDITING-HTTP-COMMUNICATION-003 — capture never breaks or delays the real call.
  */
 @Injectable()
 export class AuditingHttpMonitorAdapter implements HttpMonitor {
