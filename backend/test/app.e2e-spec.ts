@@ -16,7 +16,7 @@ describe('AppController (e2e)', () => {
     const nestApp = moduleFixture.createNestApplication<INestApplication<App>>();
     // Same call as main.ts: the testing module does not run the bootstrap.
     applySecurityHeaders(nestApp, { graphqlPlayground });
-    await nestApp.init();
+    await nestApp.listen(0, '127.0.0.1');
     return nestApp;
   };
 

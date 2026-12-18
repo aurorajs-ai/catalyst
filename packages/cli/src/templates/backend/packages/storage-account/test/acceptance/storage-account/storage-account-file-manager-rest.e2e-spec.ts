@@ -146,7 +146,7 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
 
     const moduleRef = await buildApp(fullyAuthorizedAccount);
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     authorizedToken = new JwtService({ secret: TEST_JWT_SECRET }).sign({
       sub: fullyAuthorizedAccount.id,
@@ -305,7 +305,7 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
     };
     const moduleRef = await buildApp(uploadOnlyAccount);
     const scopedApp = moduleRef.createNestApplication();
-    await scopedApp.init();
+    await scopedApp.listen(0, '127.0.0.1');
 
     try {
       const token = new JwtService({ secret: TEST_JWT_SECRET }).sign({ sub: uploadOnlyAccount.id });
