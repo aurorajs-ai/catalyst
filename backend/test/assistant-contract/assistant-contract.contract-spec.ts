@@ -58,10 +58,11 @@ vi.mock('@app/tools/assistant-usage/shared/index.js', async (importOriginal) => 
 // The production adapter: the key (or the server URL) comes from the environment and the model id
 // from the same key-value the application reads, faked here so the suite needs no database.
 function buildAdapter(): ToolsAssistantModel {
+  const httpMonitor = { createFetch: () => globalThis.fetch } as never;
   const keyValue = { getKeyValue: async () => MODEL } as unknown as ToolsKeyValueConfigService;
   return IS_LOCAL
-    ? new ToolsOpenAiCompatibleAssistantModelService(keyValue)
-    : new ToolsAnthropicAssistantModelService(keyValue);
+    ? new ToolsOpenAiCompatibleAssistantModelService(keyValue, httpMonitor)
+    : new ToolsAnthropicAssistantModelService(keyValue, httpMonitor);
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
