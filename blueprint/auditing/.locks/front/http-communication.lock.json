@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/auditing/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/auditing/es.json"
+    },
+    {
+      "integrity": "sha1:41ee07ee939b5d6d5a69d821ff2dd2cd4ea1b83c",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.navigation.ts"
+    },
+    {
+      "integrity": "sha1:29365a61bdf642862d8e8a5e2d0254230d420d1a",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.routes.ts"
+    },
+    {
+      "integrity": "sha1:3521d0a798de33f10a09d97a32f9e5c0cb0a02bf",
+      "path": "frontend/src/app/domains/admin/apps/auditing/auditing.types.ts"
+    },
+    {
+      "integrity": "sha1:4a28c5d77bf010433cbb746ac8b189daa9b4bf72",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/http-communication.columns.ts"
+    },
+    {
+      "integrity": "sha1:11591454a7426bd349a88ebd2a652cd6182f2a9a",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/data-access/http-communication.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:a3b8e298cdf0c3433729bb17eb144e8e903f0773",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/data-access/http-communication.graphql.ts"
+    },
+    {
+      "integrity": "sha1:3de947f83fee5fadc0122fb45810fdcb7b97e934",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/data-access/http-communication.list-config.ts"
+    },
+    {
+      "integrity": "sha1:eb07dbcf409e19a28b283b8c4e384c111ec6004f",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/data-access/http-communication.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:6de622b81851e42253c48cd49684f4d8dad0a597",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:12dfcdc5d16de283fa5f2c379cae81e4d1088df6",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:d36f9fca751958395c14767db59ff6736afb5ee1",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:d33960bf4850e21c1b83d9367244ec3ceebd8148",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-list.component.ts"
+    },
+    {
+      "integrity": "sha1:6896dea1d1d369cf26939842bbf56f29ce587a85",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/index.ts"
+    },
+    {
+      "integrity": "sha1:f7f715e0f31de925a08836e3720d8b08b3eac548",
+      "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/index.ts"
+    },
+    {
+      "integrity": "sha1:748fcfc2b165d5f406a7b3ac2cd1aadd24666525",
+      "path": "frontend/src/app/domains/admin/apps/auditing/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

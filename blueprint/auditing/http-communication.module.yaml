@@ -133,6 +133,7 @@ aggregateProperties:
     nullable: true
     widget:
       isListHidden: true
+      isDetailHidden: true
     description: |
       Request body as text after masking the declared fields (JSON and form-urlencoded only) and truncating to 65,536 bytes. NULL at METADATA level, for a binary or unreadable body, and for a text body above 8 MiB.
   - name: responseBody
@@ -140,6 +141,7 @@ aggregateProperties:
     nullable: true
     widget:
       isListHidden: true
+      isDetailHidden: true
     description: |
       Response body as text after masking the declared fields (JSON and form-urlencoded only) and truncating to 65,536 bytes. NULL at METADATA level, when no response arrived, for a binary body, and for a text body above 8 MiB.
   - name: requestBodySize
