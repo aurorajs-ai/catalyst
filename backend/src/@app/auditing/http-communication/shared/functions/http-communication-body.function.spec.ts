@@ -88,12 +88,28 @@ describe('maskFormBody', () => {
     const out = maskFormBody('grant_type=client_credentials&client_secret=s3cr3t', [
       'client_secret',
     ]);
-    expect(out).toBe('grant_type=client_credentials&client_secret=%5Bmasked%5D');
-    expect(out).not.toContain('s3cr3t');
+    expect(out).toEqual({
+      verdict: 'masked',
+      body: 'grant_type=client_credentials&client_secret=%5Bmasked%5D',
+    });
+    expect(JSON.stringify(out)).not.toContain('s3cr3t');
   });
 
   it('masks every occurrence of a repeated key and keeps order', () => {
-    expect(maskFormBody('a=1&k=2&b=3&k=4', ['k'])).toBe('a=1&k=%5Bmasked%5D&b=3&k=%5Bmasked%5D');
+    expect(maskFormBody('a=1&k=2&b=3&k=4', ['k'])).toEqual({
+      verdict: 'masked',
+      body: 'a=1&k=%5Bmasked%5D&b=3&k=%5Bmasked%5D',
+    });
+  });
+
+  it('gives the omit verdict when a decoded key or value still names a declared field', () => {
+    expect(maskFormBody('note=access%5Ftoken%3DSECRET', ['access_token'])).toEqual({
+      verdict: 'omit',
+    });
+  });
+
+  it('gives the not-form verdict for a JSON or XML head', () => {
+    expect(maskFormBody('{"a":1}', ['a'])).toEqual({ verdict: 'not-form' });
   });
 });
 
@@ -239,6 +255,30 @@ describe('processBody', () => {
 
   it('omits a form whose unmasked key or value still names a declared field', () => {
     const text = 'note=access_token%3Dleak&ok=1';
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it.each([
+    [
+      'a percent-encoded declared key with a percent-encoded note',
+      'access%5Ftoken=SECRET&note=access%5Ftoken',
+    ],
+    ['a percent-encoded declared name inside a value', 'note=access%5Ftoken%3DSECRET'],
+    ['a plus-and-percent encoded declared name in a key', 'x=1&access%5Ftoken%2Bmore=SECRET'],
+  ])('omits a form with %s, never storing the raw encoded text', (_label, text) => {
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it('omits an encoded JSON head labelled as a form when its decoded text names a declared field', () => {
+    const text = '%7B%22access%5Ftoken%22%3A%22x%22%7D';
     const out = processBody(
       { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
       masked,

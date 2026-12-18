@@ -68,26 +68,30 @@ export function maskJsonBody(text: string, fields: readonly string[]): string | 
   }
 }
 
+export type FormMaskResult =
+  { verdict: 'masked'; body: string } | { verdict: 'omit' } | { verdict: 'not-form' };
+
 /**
- * Masks the declared keys of a form body. Returns null when the text is not a well-formed form
- * (JSON or XML that a client labelled as a form would parse as one odd key and stay in clear), or
- * when an unmasked key or value still names a declared field, so the caller can fail closed.
+ * Masks the declared keys of a form body. The verdict is `not-form` for JSON or XML that a client
+ * labelled as a form (it would parse as one odd key and stay in clear), and `omit` when a decoded,
+ * unmasked key or value still names a declared field. `omit` is final: the caller must not fall
+ * back to checking the raw text, whose percent-encoding hides the name the decoded text shows.
  */
-export function maskFormBody(text: string, fields: readonly string[]): string | null {
+export function maskFormBody(text: string, fields: readonly string[]): FormMaskResult {
   const head = text.replace(/^\uFEFF/, '').trimStart();
-  if (/^[{[<]/.test(head)) return null;
+  if (/^[{[<]/.test(head)) return { verdict: 'not-form' };
 
   const masked = new URLSearchParams();
   for (const [key, value] of new URLSearchParams(text)) {
     if (fields.includes(key)) {
       masked.append(key, HTTP_COMMUNICATION_MASK);
     } else if (namesDeclaredField(key, fields) || namesDeclaredField(value, fields)) {
-      return null;
+      return { verdict: 'omit' };
     } else {
       masked.append(key, value);
     }
   }
-  return masked.toString();
+  return { verdict: 'masked', body: masked.toString() };
 }
 
 /** Cuts to `maxBytes` of UTF-8, stepping back so the last character is whole. */
@@ -103,6 +107,16 @@ export function truncateUtf8(text: string, maxBytes: number): { text: string; tr
 /** Whether the text names a declared field, so storing it unmasked could leak the field's value. */
 function namesDeclaredField(text: string, fields: readonly string[]): boolean {
   return fields.some((field) => text.includes(field));
+}
+
+/** The raw text and its percent-decoded form: encoding must not hide a declared name. */
+function namesDeclaredFieldEncoded(text: string, fields: readonly string[]): boolean {
+  if (namesDeclaredField(text, fields)) return true;
+  try {
+    return namesDeclaredField(decodeURIComponent(text), fields);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -127,12 +141,17 @@ export function processBody(
 
   let stored: string | null = text;
   if (kind === 'json') stored = maskJsonBody(text, maskedBodyFields);
-  else if (kind === 'form') stored = maskFormBody(text, maskedBodyFields);
-  else if (maskedBodyFields.length > 0) stored = null;
+  else if (kind === 'form') {
+    const form = maskFormBody(text, maskedBodyFields);
+    if (form.verdict === 'omit') return { body: null, size, truncated: true };
+    stored = form.verdict === 'masked' ? form.body : null;
+  } else if (maskedBodyFields.length > 0) stored = null;
 
   if (stored === null) {
     // Not maskable by key: keep it only when it cannot hold the value of a declared field.
-    if (namesDeclaredField(text, maskedBodyFields)) return { body: null, size, truncated: true };
+    if (namesDeclaredFieldEncoded(text, maskedBodyFields)) {
+      return { body: null, size, truncated: true };
+    }
     stored = text;
   }
 
