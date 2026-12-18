@@ -97,7 +97,7 @@ four CRUD archetype files (`create-handler.md`, `update-handler.md`, `read-handl
 findById / get / paginate, `delete-handler.md`), plus `cli-first-workflow.md` (YAML switches +
 `catalyst load` command + lockfile interaction) and `additional-apis-workflow.md` (scaffold shape +
 emitted surface per layer + `excludedLayers` + CLI defaults + refinement phases + mutation/query
-variants + conditional tenancy/auditing/i18n).
+variants + conditional tenancy/i18n).
 
 The four CRUD references MUST anchor their primary code example to the corresponding real handler
 under `backend/src/@app/iam/tag/application/`. The `additional-apis-workflow.md` reference MUST
@@ -145,7 +145,8 @@ has been superseded by `additional-apis-workflow.md`.
   body stub)
 - **AND** the reference describes the five refinement phases the AI executes, in order
 - **AND** the reference covers both `resolverType: mutation` and `resolverType: query`, as well as
-  conditional `hasTenant` / `hasAuditing` / i18n branches
+  conditional `hasTenant` / i18n branches
+- **AND** the reference shows no `@Auditing()` parameter and no `repositoryOptions: { auditing }` in the emitted transports
 
 #### Scenario: AI declares a REST-only endpoint
 
