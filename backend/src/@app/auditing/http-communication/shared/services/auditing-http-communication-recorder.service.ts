@@ -99,11 +99,22 @@ export class AuditingHttpCommunicationRecorder implements OnModuleInit, BeforeAp
         await this.repository.insert(chunk);
       } catch (error) {
         this.logger.error(
-          `Could not write ${chunk.length} HTTP communication records: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Could not write ${chunk.length} HTTP communication records${safeDriverFields(error)}`,
         );
       }
     }
   }
+}
+
+/**
+ * A Drizzle query error carries the statement and its parameters, which hold the record bodies and
+ * headers: only the driver's code and constraint or column are logged.
+ */
+function safeDriverFields(error: unknown): string {
+  const driver = (error as { cause?: unknown } | null)?.cause ?? error;
+  const fields = ['code', 'constraint', 'column', 'table']
+    .map((name) => [name, (driver as Record<string, unknown> | null)?.[name]] as const)
+    .filter(([, value]) => typeof value === 'string' && value !== '')
+    .map(([name, value]) => `${name}=${String(value)}`);
+  return fields.length > 0 ? ` (${fields.join(', ')})` : '';
 }

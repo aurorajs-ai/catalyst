@@ -127,6 +127,30 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
     expect(JSON.stringify(r)).not.toContain('Bearer abc');
   });
 
+  it('stores U+FFFD in place of U+0000 in every string of the record', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) =>
+        respond(config, 200, 'reply\u0000text', {
+          'content-type': 'text/plain',
+        }),
+    );
+
+    await inContext(() =>
+      firstValueFrom(
+        http.post('http://sap/x\u0000y', 'body\u0000text', {
+          headers: { 'Content-Type': 'text/plain' },
+        }),
+      ),
+    );
+
+    const [r] = recorded;
+    expect(JSON.stringify(r)).not.toContain('\\u0000');
+    expect(r!.requestBody).toBe('body\uFFFDtext');
+    expect(r!.responseBody).toBe('reply\uFFFDtext');
+    expect(r!.url).toContain('x\uFFFDy');
+  });
+
   it('masks a JSON string posted without a Content-Type by key', async () => {
     const http = client(
       { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
