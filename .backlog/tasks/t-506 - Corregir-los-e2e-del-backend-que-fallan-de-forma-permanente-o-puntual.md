@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-18T11:12:33Z'
-updated_date: '2026-12-18T16:23:14Z'
+updated_date: '2026-12-18T17:03:29Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -49,26 +49,42 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 purchase-invoice-review: causa de los 7 fallos medida y corregida en origen, o descartada con medición
-- [ ] #2 core-back-exception-status: causa de los 2 fallos (dTenants is not iterable) medida y corregida en origen
-- [ ] #3 user-sensitive-fields-masking: causa de los 3 fallos (casos 2, 3 y 4) medida y corregida en origen
-- [ ] #4 assistant-ask: causa de los 2 fallos (casos REST access y refusal) medida y corregida en origen
-- [ ] #5 Rechazo puntual de códigos TOTP en two-factor-sign-in: se mide si se repite (N ejecuciones con sonda de reloj host↔Postgres) y, si se repite, se corrige en origen; si no, se cierra con la medición
-- [ ] #6 Suite e2e completa (pnpm test:e2e --maxWorkers=4) en verde, o cada fallo restante explicado
-- [ ] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #9 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #10 Procesos y reglas de negocio de `o-auth` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #11 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #12 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #13 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #14 Manual de `o-auth` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 purchase-invoice-review: causa de los 7 fallos medida y corregida en origen, o descartada con medición
+- [x] #2 core-back-exception-status: causa de los 2 fallos (dTenants is not iterable) medida y corregida en origen
+- [x] #3 user-sensitive-fields-masking: causa de los 3 fallos (casos 2, 3 y 4) medida y corregida en origen
+- [x] #4 assistant-ask: causa de los 2 fallos (casos REST access y refusal) medida y corregida en origen
+- [x] #5 Rechazo puntual de códigos TOTP en two-factor-sign-in: se mide si se repite (N ejecuciones con sonda de reloj host↔Postgres) y, si se repite, se corrige en origen; si no, se cierra con la medición
+- [x] #6 Suite e2e completa (pnpm test:e2e --maxWorkers=4) en verde, o cada fallo restante explicado
+- [x] #7 Procesos y reglas de negocio de `business-partner-portal` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #9 Procesos y reglas de negocio de `tools` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #10 Procesos y reglas de negocio de `o-auth` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #11 Manual de `business-partner-portal` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #12 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #13 Manual de `tools` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #14 Manual de `o-auth` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (rama task/T-506, commit 987ce1357; todos los fallos eran tests desactualizados frente al código):
+- #1 purchase-invoice-review: 6 pruebas creaban la factura sin proveedor; desde 47424e295 (BR-BPP-PURCHASE-INVOICE-HEADER-079) sin proveedor el catálogo de impuestos está vacío y el impuesto deriva 0. Fix: createInvoice({ withSupplier }) e impuestos en el país de la dirección de facturación. La 7.ª esperaba evidence/operator en DOUBT_ACTION; 69b03be55 (-082) lo reduce a { field, kind, from, to }: aserción toEqual estricta. El DrizzleQueryError sobre legal_entity de T-503 no se reprodujo (0 apariciones en 4 ejecuciones).
+- #2 core-back-exception-status y #3 user-sensitive-fields-masking: la cuenta falsa no llevaba dTenants, requerido por el puerto AuthenticatedAccount y copiado por authenticatedAccountToRequestIdentity desde a258a1058. Fix: dTenants: [] en las cuentas falsas.
+- #4 assistant-ask: 5c27eb992 añadió isPushToTalkEnabled/isHandsFreeEnabled al estado; el test REST comparaba el cuerpo entero. Fix: toMatchObject sobre isAvailable (los modos de voz los cubre el spec del handler).
+- #5 TOTP: 100 ejecuciones de two-factor-sign-in, 0 fallos (23/23 en cada una); sonda de reloj host↔Postgres antes de cada ejecución: desfase < 620 ms en todas (cota común [-37, 530] ms), muy por debajo de la ventana TOTP de 30 s. Hipótesis de desfase descartada; no se repite.
+- #6 Suite e2e completa (pnpm test:e2e --maxWorkers=4 desde backend/): 73 ficheros OK, 1 omitido; 1123 tests OK, 3 omitidos; 0 fallos.
+- #7-#10 br:check --branch: 0 reglas impactadas; processes:validate OK (9 ficheros). Sin cambios en los 4 BC.
+- #11-#14 Manual: el diff solo toca 4 *.e2e-spec.ts (sin src/, blueprint/ ni frontend), sin comportamiento visible: sin cambios.
+- Gates: judgment-day (1 juez, Medium) 0 hallazgos, conformidad #1-#4 present; /code-review medium sin hallazgos importantes; Prettier OK; hr:lint-barrels: 114 avisos previos, ninguno en el diff.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/895
+<!-- SECTION:NOTES:END -->
