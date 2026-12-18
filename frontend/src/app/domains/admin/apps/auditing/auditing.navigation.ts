@@ -19,6 +19,13 @@ export const auditingNavigation: NavItem[] = [
         icon: 'lucideHistory',
         permission: 'auditing.dataChange.access',
       },
+      {
+        title: 'HttpCommunications',
+        translation: 'navigation.HttpCommunications',
+        url: '/auditing/http-communication',
+        icon: 'lucideGlobe',
+        permission: 'auditing.httpCommunication.access',
+      },
     ],
   },
 ];

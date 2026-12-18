@@ -183,5 +183,6 @@
   "RulesEngineDecision": "Decision",
   "RulesEngineDecisions": "Decisions",
   "DataChanges": "Data changes",
-  "Auditing": "Auditing"
+  "Auditing": "Auditing",
+  "HttpCommunications": "HTTP communications"
 }
