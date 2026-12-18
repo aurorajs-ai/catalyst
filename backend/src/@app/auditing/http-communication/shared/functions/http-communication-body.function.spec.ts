@@ -215,6 +215,37 @@ describe('processBody', () => {
     expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
   });
 
+  it.each([
+    ['a JSON string', '{"access_token":"x"}'],
+    ['a JSON array', '[{"access_token":"x"}]'],
+    ['a BOM-prefixed JSON string', '\uFEFF {"access_token":"x"}'],
+    ['an XML string', '<r><access_token>x</access_token></r>'],
+  ])('omits %s labelled as a form when it names a declared field', (_label, text) => {
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it('stores a JSON string labelled as a form as received when it names no declared field', () => {
+    const text = '{"a":1}';
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out.body).toBe(text);
+  });
+
+  it('omits a form whose unmasked key or value still names a declared field', () => {
+    const text = 'note=access_token%3Dleak&ok=1';
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
   it('masks a form body', () => {
     const form = 'a=1&access_token=zzz';
     const out = processBody(

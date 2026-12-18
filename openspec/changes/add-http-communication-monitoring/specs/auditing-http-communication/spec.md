@@ -203,6 +203,24 @@ object SHALL be treated as JSON.
 - **WHEN** a monitored call receives a JSON response that starts with U+FEFF
 - **THEN** the stored body has `access_token` masked
 
+### Requirement: A body labelled as a form is checked before it is trusted
+
+A body labelled as a form that is not well formed (it starts with `{`, `[` or `<`) SHALL count as
+not maskable by key. A form with an unmasked entry whose key or value still names a declared field
+SHALL NOT be stored.
+
+#### Scenario: String body labelled as a form is not trusted as a form
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a monitored call posts the string `{"access_token":"x"}` (or XML naming the field) without a Content-Type, so axios labels it `application/x-www-form-urlencoded`
+- **THEN** the request body is null, its size is recorded and the truncated flag is true
+
+#### Scenario: Form whose unmasked entry still names a declared field is omitted
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a form body has an entry that is not masked but whose key or value contains `access_token`
+- **THEN** the body is null, its size is recorded and the truncated flag is true
+
 ### Requirement: The fetch capture stops reading at the ceiling
 
 While reading a response body through `fetch`, the capture SHALL stop and cancel its branch once it

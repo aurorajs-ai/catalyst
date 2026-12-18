@@ -127,6 +127,32 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
     expect(JSON.stringify(r)).not.toContain('Bearer abc');
   });
 
+  it.each([
+    ['a JSON string', '{"access_token":"leak-me"}'],
+    ['an XML string', '<r><access_token>leak-me</access_token></r>'],
+  ])('omits %s posted without a Content-Type when it names a declared field', async (_l, body) => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) => respond(config, 200, {}),
+    );
+
+    await inContext(() => firstValueFrom(http.post('http://sap/token', body)));
+
+    expect(recorded[0]).toMatchObject({ requestBody: null, requestBodyTruncated: true });
+    expect(JSON.stringify(recorded[0])).not.toContain('leak-me');
+  });
+
+  it('stores a JSON string posted without a Content-Type as received when it names no declared field', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) => respond(config, 200, {}),
+    );
+
+    await inContext(() => firstValueFrom(http.post('http://sap/token', '{"a":1}')));
+
+    expect(recorded[0]!.requestBody).toBe('{"a":1}');
+  });
+
   it('stores startedAt as the instant the call started, not the instant it finished', async () => {
     const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
       await new Promise((resolve) => setTimeout(resolve, 40));

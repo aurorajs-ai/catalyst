@@ -180,7 +180,11 @@ without I/O:
 3. **Mask.**
    - JSON: parse, replace the value of every key in `maskedBodyFields` at any depth (objects and
      arrays) with `"[masked]"`, then re-stringify compactly.
-   - Form: `URLSearchParams`, set each listed key to `[masked]`, then `toString()`.
+   - Form: `URLSearchParams`, set each listed key to `[masked]`, then `toString()`. A text that starts
+     with `{`, `[` or `<` (after a BOM and leading whitespace) is not a form, whatever its label
+     (axios labels a string body without a Content-Type as a form): it is treated as not maskable
+     and goes through the fail-closed rule below. A form with an unmasked key or value that still
+     contains a declared name is omitted too.
    - JSON: a leading U+FEFF is stripped before parsing.
    - **Fail closed.** When the declaration has `maskedBodyFields` and the body cannot be masked by
      key (other text, or JSON that does not parse) and its text contains any declared field name, the

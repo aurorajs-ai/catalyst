@@ -326,7 +326,7 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
       if (byteLength > BODY_CAPTURE_CEILING_BYTES) {
         overflowed = true;
         chunks.length = 0;
-        await reader.cancel();
+        void reader.cancel().catch(() => undefined);
         break;
       }
       chunks.push(value);
