@@ -1,11 +1,11 @@
 ---
 id: T-459
 title: 'Auditoría de cambios de datos: AuditingWriter transaccional e inmutable'
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-18T00:01:32Z'
+updated_date: '2026-12-18T08:00:41Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -128,6 +128,14 @@ created: 2026-12-16T19:22:17Z
 ---
 
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-459/, y con updated_date de hace 24.1h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+
+---
+
+created: 2026-12-18T08:00:41Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
