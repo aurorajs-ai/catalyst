@@ -110,12 +110,12 @@ El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_r
 
 - `blueprint/reporting/report-category.module.yaml:37` — `index: unique` en el campo `name`; fuente de la declaración del índice único de la columna.
 - `backend/src/@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.schema.ts:22-25` — `indexes: [{ fields: ['name'], unique: true }]` en el decorator `@Table`; materialización del índice único en Sequelize.
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.ts:17-19` — `seedAll()`: inserta las categorías vía `repository.insert(categories, { insertOptions: { ignoreDuplicates: true } })`, apoyándose en el índice único de `name` para implementar idempotencia en el seed de arranque.
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.ts:21-25` — `seedAll()`: inserta las categorías vía `repository.insert(categories, { insertOptions: { conflictTarget: ['name'], conflictUpdateFields: [] } })`; la lista vacía hace que el motor Drizzle emita `ON CONFLICT ... DO NOTHING`, apoyándose en el índice único de `name` para implementar idempotencia en el seed de arranque sin sobrescribir las ediciones del operador.
 
 ### Tests
 
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'forwards the categories and wraps ignoreDuplicates as insertOptions'` — verifica que el seed inserta vía `ignoreDuplicates: true`.
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'the service itself always constructs ignoreDuplicates:true and never updateOnDuplicate'` — verifica que el reseed nunca sobreescribe una fila existente (no duplica ni actualiza).
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'forwards the categories and wraps the name-unique conflictTarget as insertOptions'` — verifica que el seed inserta con `conflictTarget: ['name']` y `conflictUpdateFields: []`.
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'the service passes an empty conflictUpdateFields (DO NOTHING, never DO UPDATE)'` — verifica que el reseed nunca sobrescribe una fila existente (no duplica ni actualiza).
 
 ### Reglas relacionadas
 
