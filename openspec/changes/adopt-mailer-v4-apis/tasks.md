@@ -18,8 +18,8 @@ then implement (red → green → refactor, `superpowers:test-driven-development
 
 ## 3. Mail-class convention in the project-structure skill
 
-- [ ] 3.1 Add a "Mail classes — shape and placement" section to `backend/.claude/skills/catalyst-project-structure/SKILL.md` (shape: `@Injectable()`, `implements Mailable<TData>`, `render` returns `{ subject, template, context }` with the subject translated inside; registered as a provider of the BC composition root; sent by class with `mailerService.send(Cls, { to, data })`; the three placement tiers and the `@bridges` port rule; no `<module>/shared/mails/`; naming `<bc>-<name>.mail.ts`), plus a branch in "I need a new file. Where does it go?" pointing to it; verify the tree routes a mail to the section and the section matches spec `backend-mail-classes`
-- [ ] 3.2 Run the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`) for the two edited skills (this one and `catalyst-tools`); verify `.claude/skills/REGISTRY.md` is regenerated and `git diff` shows only the expected entries
+- [x] 3.1 Add a "Mail classes — shape and placement" section to `backend/.claude/skills/catalyst-project-structure/SKILL.md` (shape: `@Injectable()`, `implements Mailable<TData>`, `render` returns `{ subject, template, context }` with the subject translated inside; registered as a provider of the BC composition root; sent by class with `mailerService.send(Cls, { to, data })`; the three placement tiers and the `@bridges` port rule; no `<module>/shared/mails/`; naming `<bc>-<name>.mail.ts`), plus a branch in "I need a new file. Where does it go?" pointing to it; verify the tree routes a mail to the section and the section matches spec `backend-mail-classes`
+- [x] 3.2 Run the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`) for the two edited skills (this one and `catalyst-tools`); verify `.claude/skills/REGISTRY.md` is regenerated and `git diff` shows only the expected entries
 
 ## 4. iam: password-reset mail class
 
