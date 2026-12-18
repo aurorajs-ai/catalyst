@@ -90,5 +90,9 @@ b6b663b2874a41e54fe5e9364dd506e558e0190e:src/templates/backend/packages/o-auth/s
 
 # False positive: a list of environment variable names with empty values.
 e810ba1def1c5261b7f960f381398b5e5fecb8fa:gap-finder/PRD-valuation-gap-finder-v1.1.md:generic-api-key:517
+# False positive: the UUIDv5 namespace of the auditing key-value seed (a public constant, not a key).
+1d011bd4a2b8f3d4b372d15e3a74c9a3ba6c788b:backend/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
+8f531db1c197e6c3554e804bb0c82011a1848be9:packages/cli/src/templates/backend/packages/tools/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
+
 # Revoked GitHub token: removed from .mcp.json in bd82db059 (2026-04-11); revoked by its owner; the MCP server that used it is gone.
 b4f8ab0af7bd9a512580a797a4711a6398763ebe:.mcp.json:github-fine-grained-pat:10
