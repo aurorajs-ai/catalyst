@@ -21,10 +21,15 @@ describe('Microsoft365TokenCache', () => {
 
   beforeEach(() => {
     fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('The global fetch must not be used');
+      }),
+    );
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
-    cache = new Microsoft365TokenCache();
+    cache = new Microsoft365TokenCache(fetchMock as never);
   });
 
   afterEach(() => {
