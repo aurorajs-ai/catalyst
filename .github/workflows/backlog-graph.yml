@@ -34,6 +34,9 @@ permissions:
 
 env:
   NODE_VERSION: 26
+  # The pre-commit hook runs gitleaks, which a runner does not install; the gitleaks workflow
+  # scans every pull request instead. HUSKY=0 keeps the local hooks out of the bot commits.
+  HUSKY: '0'
   BACKLOG_MD_VERSION: 1.57.4
 
 jobs:
