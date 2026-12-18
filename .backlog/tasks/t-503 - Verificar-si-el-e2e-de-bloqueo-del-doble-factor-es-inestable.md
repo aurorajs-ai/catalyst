@@ -1,11 +1,11 @@
 ---
 id: T-503
 title: Verificar si el e2e de bloqueo del doble factor es inestable
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-17T08:37:58Z'
-updated_date: '2026-12-18T10:36:44Z'
+updated_date: '2026-12-18T11:00:14Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -68,4 +68,27 @@ Files to touch:
 **AC #3 / #4 — sin cambios.** El diff solo toca `backend/test/**` y la skill: ni `src/` ni `blueprint/`; no cambia comportamiento de `o-auth`, así que procesos, reglas de negocio y manual quedan sin cambios.
 
 **Verificación.** `tsc --noEmit -p tsconfig.json` (backend) limpio; Prettier `--check` limpio en los 57 ficheros; `hr:lint-barrels` exit 2 (solo HR-BARRELS-005 informativo, imports preexistentes). Suite e2e completa: 14 fallos en 4 ficheros ajenos (purchase-invoice-review, core-back-exception-status, user-sensitive-fields-masking, assistant-ask) que fallan igual con `init()` restaurado: preexistentes, fuera del alcance.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #889
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T11:00:14Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
