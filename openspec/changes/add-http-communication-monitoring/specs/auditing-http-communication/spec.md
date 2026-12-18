@@ -206,14 +206,34 @@ object SHALL be treated as JSON.
 ### Requirement: A body labelled as a form is checked before it is trusted
 
 A body labelled as a form that is not well formed (it starts with `{`, `[` or `<`) SHALL count as
-not maskable by key. A form with an unmasked entry whose key or value still names a declared field
-SHALL NOT be stored.
+not a form: JSON is masked by key and anything else follows the fail-closed rule. A form with an
+unmasked entry whose decoded key or value still names a declared field SHALL NOT be stored, and that
+verdict SHALL NOT be overridden by a check of the raw encoded text. An unmasked JSON string value
+that names a declared field SHALL also make the body not stored.
 
 #### Scenario: String body labelled as a form is not trusted as a form
 
 - **GIVEN** masked body fields `[access_token]`
-- **WHEN** a monitored call posts the string `{"access_token":"x"}` (or XML naming the field) without a Content-Type, so axios labels it `application/x-www-form-urlencoded`
+- **WHEN** a monitored call posts the string `{"access_token":"x"}` without a Content-Type, so axios labels it `application/x-www-form-urlencoded`
+- **THEN** the request body is stored masked by key: `{"access_token":"[masked]"}`
+
+#### Scenario: XML labelled as a form that names a declared field is omitted
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a monitored call posts XML naming the field without a Content-Type
 - **THEN** the request body is null, its size is recorded and the truncated flag is true
+
+#### Scenario: Percent-encoded declared name in a form is omitted
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a form body is `note=access%5Ftoken%3DSECRET` or `access%5Ftoken=SECRET&note=access%5Ftoken`
+- **THEN** the body is null, its size is recorded and the truncated flag is true
+
+#### Scenario: JSON value that names a declared field is omitted
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a JSON body is `{"note":"access_token=SECRET"}` or holds stringified JSON naming the field in a value
+- **THEN** the body is null, its size is recorded and the truncated flag is true
 
 #### Scenario: Form whose unmasked entry still names a declared field is omitted
 
@@ -315,11 +335,17 @@ Every read endpoint of `auditing/http-communication` SHALL require the permissio
 
 ### Requirement: The log is searchable by business key and system
 
-The `auditing/http-communication` table SHALL carry an index on the business key and a composite
+The `auditing/http-communication` table SHALL carry a sequential `rowId`, an index on the business key and a composite
 index on `(system, startedAt)`. The admin application SHALL offer a read-only list that can be
 searched by business key and filtered by system. It SHALL also offer a read-only detail showing the
 headers, the bodies, their sizes and the truncated flags. Neither screen SHALL offer a new, edit or
 delete action.
+
+#### Scenario: Default order of the list
+
+- **GIVEN** records written in a flush, with different `startedAt`
+- **WHEN** a user opens the list without choosing a sort
+- **THEN** the records are listed by `rowId` descending (write order), and `startedAt` is a visible, sortable column
 
 #### Scenario: Search by business key
 
@@ -331,6 +357,11 @@ delete action.
 
 - **WHEN** the migrations of the change are applied
 - **THEN** the database holds an index on `business_key` and one on `(system, started_at)` of the http-communication table
+
+#### Scenario: Detail tells an omitted body from an uncaptured one
+
+- **WHEN** a user opens a record whose body is null with the truncated flag true, and one of `METADATA` level
+- **THEN** the first shows the body as "not stored" and the second as "not captured"
 
 #### Scenario: Detail shows the masked payload
 

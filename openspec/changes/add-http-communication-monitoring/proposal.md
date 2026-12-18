@@ -47,7 +47,7 @@ auditing bounded context with data-change auditing (P2, T-459). Backlog task: T-
   awaited by it.
 - **BREAKING** (blueprint only, no table or code exists): `blueprint/auditing/http-communication.module.yaml`
   and its CLI template copy are rewritten:
-  - columns removed: `rowId`, `tags`, `event`, `requestData`, `responseData`, `requestError`,
+  - columns removed: `tags`, `event`, `requestData`, `responseData`, `requestError`,
     `responseError`, `isReprocessing`, `originalCommunicationId`, `updatedAt`, `deletedAt`;
   - the record is immutable, like `data-change`: every write operation is excluded from the API;
   - an index on `businessKey` and a composite index on `(system, startedAt)`.

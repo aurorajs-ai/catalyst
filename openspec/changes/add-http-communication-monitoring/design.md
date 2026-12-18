@@ -183,15 +183,23 @@ without I/O:
    - Form: `URLSearchParams`, set each listed key to `[masked]`, then `toString()`. A text that starts
      with `{`, `[` or `<` (after a BOM and leading whitespace) is not a form, whatever its label
      (axios labels a string body without a Content-Type as a form): it is treated as not maskable
-     and goes through the fail-closed rule below. A form with an unmasked key or value that still
-     contains a declared name is omitted too.
+     and goes through the JSON path first, then the fail-closed rule below. A form whose decoded,
+     unmasked key or value still contains a declared name is omitted, and that verdict is final: the
+     raw encoded text is never re-checked to override it.
+   - JSON: an unmasked string value (not a key) that contains a declared name makes the whole body
+     omitted (a note, or JSON stringified inside a value).
    - JSON: a leading U+FEFF is stripped before parsing.
    - **Fail closed.** When the declaration has `maskedBodyFields` and the body cannot be masked by
      key (other text, or JSON that does not parse) and its text contains any declared field name, the
      body is not stored: the body is null, the size is kept and the truncated flag is true, the same
      pair as the ceiling. The screen reads it as "not stored". No new column or enum value is
      needed. A body that names no declared field, and every body of a declaration without
-     `maskedBodyFields`, is stored as received.
+     `maskedBodyFields`, is stored as received. Text that cannot be percent-decoded counts as
+     naming a declared field, and so does JSON too deeply nested to walk: both are omitted.
+   - **Residual risk (documented, not mitigated).** The name check is literal on the decoded text.
+     A deliberately obfuscated name inside an unstructured body, names embedded in other keys, or
+     names inside encoded string values, are not detected: the masking rules are frozen for this
+     change.
 
    Key matching is exact and case-sensitive, because JSON keys are exact.
 4. **Truncate.** Take the UTF-8 bytes. Above 65,536 bytes, cut at 65,536 and step back over
@@ -283,6 +291,7 @@ packager) are rewritten.
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | id | primary key |
+| `rowId` | bigint, autoincrement, unique index | write order; the front-end framework orders every list by `rowId` desc and fails on a module without it |
 | `system` | varchar(63) | heads the composite index `(system, startedAt)`, named `auditing_http_communication_system_started` |
 | `captureLevel` | enum | `METADATA`, `PAYLOAD` |
 | `method` | varchar(16) | |
@@ -296,7 +305,7 @@ packager) are rewritten.
 | `requestBody`, `responseBody` | text, nullable | list-hidden |
 | `requestBodySize`, `responseBodySize` | integer, nullable | |
 | `requestBodyTruncated`, `responseBodyTruncated` | boolean, NOT NULL, default `false` | |
-| `startedAt` | dateTime, NOT NULL, `index: index` | instant the call started, set by the monitor; the list orders by it |
+| `startedAt` | dateTime, NOT NULL, `index: index` | instant the call started, set by the monitor; visible and sortable in the list, whose default order is `rowId` desc |
 | `createdAt` | dateTime, NOT NULL, `index: index` | write time, stamped by the repository at insert (the flush time); the retention purge deletes by it and its index serves that range scan |
 
 `createdAt` cannot carry the call start: the repository overwrites it at insert, and the framework
@@ -307,8 +316,10 @@ behaviour is not changed. Two columns keep each instant honest.
   `createBatch`, `delete`, `deleteById`, `getRaw`, `max`, `min`, `sum`, `update`,
   `updateAndIncrement`, `updateById` and `upsert`.
 - **Module settings:** no `auditing` block, `hasTenant: false`, `hasOAuth: true`, a lucide icon.
-- **`rowId`, `updatedAt` and `deletedAt` are omitted on purpose**, as stated in the module
-  description. Modules without `rowId` already generate (`o-auth/session`).
+- **`updatedAt` and `deletedAt` are omitted on purpose**, as stated in the module description.
+  `rowId` is declared exactly as in `data-change`: the list framework sends `order: rowId desc` by
+  default (`buildSortOrder`), measured in the browser to fail with "unknown column" on a module
+  without it.
 - **Index names fit the 63-character limit.** `auditing_http_communication_business_key` is 40
   characters, and the composite index has its explicit `indexName`.
 - **`CONTEXT.md` is corrected:** immutability is enforced by `excludedOperations`, not by read-only
@@ -403,12 +414,18 @@ and `catalyst generate front module --name=auditing/http-communication`:
 
 - The permission `auditing.httpCommunication.get` is seeded and granted to administrators only, with
   no tenant scoping (as in P2 D8).
-- The list shows system, method, status, duration, business key, actor and `startedAt`. Business key
+- The list shows system, method, status, duration, business key, actor and `startedAt`, ordered by
+  `rowId` desc by default (write order); `startedAt` is sortable. Business key
   and system use the generated column filters, and the business key is the free-text search field.
 - The detail is the generated read-only detail, which shows the headers, bodies, sizes and flags as
   stored.
-- No custom component is built unless the generated detail cannot show a `jsonb` or `text` field
-  readably. That would be a measured gap, recorded in the task.
+- The generated detail shows the headers (`jsonb`) readably, with `[masked]` values. It cannot tell
+  an omitted body from a body that was never captured: both render empty. The measured gap is closed
+  by one hand-written component, `http-communication-body`, inside the detail's
+  `#region AI customizations`: the bodies are `widget.isDetailHidden` in the YAML and the component
+  shows a stored body with `whitespace-pre-wrap`, and otherwise one of three messages: "not stored"
+  (null and truncated, or a payload body with a size), "not captured" (METADATA level) and "no
+  body".
 - The lock-free bounded-context files (`auditing.seed.ts`, `auditing.navigation.ts`,
   `auditing-icons.providers.ts`) keep only the entries of this module.
 
