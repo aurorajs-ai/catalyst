@@ -14,7 +14,7 @@ import { IamPermissions } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 import { IamUpdateUserByIdService } from '@app/iam/user/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/index.js';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

@@ -930,6 +930,26 @@ describe('checkBarrels002()', () => {
     assert.equal(violations.length, 0);
   });
 
+  it('002-B: import of @bridges/.../adapters from a providers *.bridge.spec.ts → OK', () => {
+    const importer = `${BACKEND}/@bridges/providers/auditing-data-change-writer.bridge.spec.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/auditing/data-change/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B: import of @bridges/.../adapters from a .spec.ts outside providers → violation', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.spec.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
   it('002-B: import de @bridges/.../adapters desde bridges.module.ts → OK', () => {
     const importer = `${BACKEND}/@bridges/bridges.module.ts`;
     const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
@@ -1240,5 +1260,40 @@ describe('computeExitCode()', () => {
     ];
     const code = computeExitCode(findings, 'blocking', 'blocking', true, true);
     assert.equal(code, 1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// classifyImport() — declared per-file alias (HR-BARRELS-005 case 9)
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — declared per-file tsconfig alias (HR-BARRELS-005 case 9)', () => {
+  const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
+  const storeFile = `${REPO}/frontend/src/@aurora/components/data-table/services/data-table-views-store.ts`;
+  const declaredPaths: Record<string, string[]> = {
+    '@aurora/*': [`${REPO}/frontend/src/@aurora/*`],
+    '@aurora/components/data-table/services/data-table-views-store': [storeFile],
+  };
+
+  it('a specifier that is an exact declared alias key resolving to an implementation file → ok', () => {
+    const result = classifyImport(
+      importer,
+      '@aurora/components/data-table/services/data-table-views-store',
+      declaredPaths,
+      existsIn(storeFile),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  it('a deeper specifier under an alias prefix that is not itself a declared key → violation', () => {
+    const result = classifyImport(
+      importer,
+      '@aurora/components/data-table/cells/boolean-cell.component',
+      declaredPaths,
+      existsIn(`${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`),
+      REPO,
+    );
+    assert.equal(result, 'violation');
   });
 });

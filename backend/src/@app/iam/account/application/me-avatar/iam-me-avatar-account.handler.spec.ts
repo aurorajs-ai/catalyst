@@ -1,6 +1,6 @@
 import { IamAccount } from '@api/graphql.js';
 import { IamFindUserByIdService } from '@app/iam/user/index.js';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { IamMeAvatarAccountHandler } from './iam-me-avatar-account.handler.js';
