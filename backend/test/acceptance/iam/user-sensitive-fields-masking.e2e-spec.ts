@@ -77,10 +77,15 @@ const REMEMBER_TOKEN_SENTINEL = '  SENTINEL REMEMBER TOKEN  ';
 const PLAINTEXT_PASSWORD = 'Sentinel-Password-123!';
 const BCRYPT_HASH_PATTERN = /^\$2[aby]?\$\d{2}\$/;
 
-const accountNoPerms = { id: 'e2e-user-masking-no-perms', dPermissions: { all: [] as string[] } };
+const accountNoPerms = {
+  id: 'e2e-user-masking-no-perms',
+  dPermissions: { all: [] as string[] },
+  dTenants: [],
+};
 const accountWithAccountGet = {
   id: 'e2e-user-masking-with-account-get',
   dPermissions: { all: ['iam.account.get'] },
+  dTenants: [],
 };
 
 describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
