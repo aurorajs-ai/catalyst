@@ -109,13 +109,17 @@ function namesDeclaredField(text: string, fields: readonly string[]): boolean {
   return fields.some((field) => text.includes(field));
 }
 
-/** The raw text and its percent-decoded form: encoding must not hide a declared name. */
+/**
+ * The raw text and its percent-decoded form: encoding must not hide a declared name. Text that
+ * cannot be decoded cannot be checked, so with declared fields it counts as naming one.
+ */
 function namesDeclaredFieldEncoded(text: string, fields: readonly string[]): boolean {
+  if (fields.length === 0) return false;
   if (namesDeclaredField(text, fields)) return true;
   try {
     return namesDeclaredField(decodeURIComponent(text), fields);
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -144,7 +148,8 @@ export function processBody(
   else if (kind === 'form') {
     const form = maskFormBody(text, maskedBodyFields);
     if (form.verdict === 'omit') return { body: null, size, truncated: true };
-    stored = form.verdict === 'masked' ? form.body : null;
+    // JSON or XML labelled as a form: JSON still masks by key, and `JSON.parse` decodes \u escapes.
+    stored = form.verdict === 'masked' ? form.body : maskJsonBody(text, maskedBodyFields);
   } else if (maskedBodyFields.length > 0) stored = null;
 
   if (stored === null) {

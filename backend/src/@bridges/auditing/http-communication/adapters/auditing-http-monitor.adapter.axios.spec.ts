@@ -127,16 +127,29 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
     expect(JSON.stringify(r)).not.toContain('Bearer abc');
   });
 
-  it.each([
-    ['a JSON string', '{"access_token":"leak-me"}'],
-    ['an XML string', '<r><access_token>leak-me</access_token></r>'],
-  ])('omits %s posted without a Content-Type when it names a declared field', async (_l, body) => {
+  it('masks a JSON string posted without a Content-Type by key', async () => {
     const http = client(
       { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
       async (config) => respond(config, 200, {}),
     );
 
-    await inContext(() => firstValueFrom(http.post('http://sap/token', body)));
+    await inContext(() =>
+      firstValueFrom(http.post('http://sap/token', '{"access_token":"leak-me"}')),
+    );
+
+    expect(recorded[0]).toMatchObject({ requestBody: '{"access_token":"[masked]"}' });
+    expect(JSON.stringify(recorded[0])).not.toContain('leak-me');
+  });
+
+  it('omits an XML string posted without a Content-Type when it names a declared field', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) => respond(config, 200, {}),
+    );
+
+    await inContext(() =>
+      firstValueFrom(http.post('http://sap/token', '<r><access_token>leak-me</access_token></r>')),
+    );
 
     expect(recorded[0]).toMatchObject({ requestBody: null, requestBodyTruncated: true });
     expect(JSON.stringify(recorded[0])).not.toContain('leak-me');
