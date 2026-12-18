@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-18T16:19:15Z'
+updated_date: '2026-12-18T16:32:41Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -44,7 +44,7 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-504 [To Do] - Eliminar las vulnerabilidades altas y críticas de las dependencias de desarrollo
-  T-506 [To Do] - Corregir los e2e del backend que fallan de forma permanente o puntual
+  T-506 [In Progress] - Corregir los e2e del backend que fallan de forma permanente o puntual
   T-507 [To Do] - Dejar en verde hr:lint-barrels sobre todo el repositorio y la validación estricta de backend-mailer-templating
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de IAG7 y desplegarlo en su VM de Azure  espera a: T-341.1
