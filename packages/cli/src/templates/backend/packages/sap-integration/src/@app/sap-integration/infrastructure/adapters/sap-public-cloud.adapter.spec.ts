@@ -14,14 +14,14 @@
  *   (e) invalidate() clears the cached token.
  */
 
-import type { Mock } from 'vitest';
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
 import { of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 import { SapPublicCloudAdapter } from './sap-public-cloud.adapter.js';
 
 const TOKEN_URL = 'https://my-tenant.authentication.eu10.hana.ondemand.com/oauth/token';
@@ -79,14 +79,15 @@ const buildConfigServiceWithType = (
 describe('SapPublicCloudAdapter', () => {
   let adapter: SapPublicCloudAdapter;
   let httpService: { post: Mock };
+  let monitor: { createHttpService: Mock };
   let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   const createModule = async (
     configOverridesOrService:
-      | Record<string, string | null>
-      | ReturnType<typeof buildConfigService> = {},
+      Record<string, string | null> | ReturnType<typeof buildConfigService> = {},
   ) => {
     httpService = { post: vi.fn() };
+    monitor = { createHttpService: vi.fn(() => httpService) };
     cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     // Accept either a plain overrides map or a pre-built config service object.
@@ -98,7 +99,7 @@ describe('SapPublicCloudAdapter', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         SapPublicCloudAdapter,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         { provide: CACHE_MANAGER, useValue: cacheManager },
         { provide: ConfigService, useValue: configService },
       ],
@@ -113,6 +114,14 @@ describe('SapPublicCloudAdapter', () => {
     adapter = moduleRef.get(SapPublicCloudAdapter);
     // Fully-configured by default → enable the adapter so getAuthorizationHeader/getBaseUrl tests run.
     await adapter.onModuleInit();
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'sap',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   describe('onModuleInit()', () => {

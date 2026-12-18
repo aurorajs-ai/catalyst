@@ -11,6 +11,7 @@
   "CustomFields": "Campos",
   "DataChanges": "Cambios de datos",
   "FileStorages": "Almacenamiento",
+  "HttpCommunications": "Comunicaciones HTTP",
   "KeyValues": "Clave-Valor",
   "Mailboxes": "Mailboxes",
   "Migrations": "Migraciones",

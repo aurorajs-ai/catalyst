@@ -14,6 +14,7 @@ import {
   ToolsSherpaSpeechToTextService,
   ToolsSherpaTextToSpeechService,
 } from '@app/tools/sherpa/index.js';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { Provider } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { toolsAssistantProviderBindings } from './tools-assistant.providers.js';
@@ -41,6 +42,7 @@ describe('local profile bindings', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         { provide: ToolsKeyValueConfigService, useValue: { getKeyValue: vi.fn() } },
+        { provide: AUDITING_HTTP_MONITOR, useValue: { createFetch: () => globalThis.fetch } },
         ...localBindings,
       ],
     }).compile();
