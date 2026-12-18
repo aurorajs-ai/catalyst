@@ -20,7 +20,7 @@ export interface ProcessedBody {
   truncated: boolean;
 }
 
-const TEXT_TYPE = /^(text\/|application\/(javascript|ecmascript)\b)|xml/;
+const TEXT_TYPE = /^(text\/|application\/(javascript|ecmascript|xml)$)|\+xml$/;
 
 function looksLikeJsonContainer(text: string): boolean {
   const first = text.trimStart()[0];
