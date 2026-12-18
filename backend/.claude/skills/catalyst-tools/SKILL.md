@@ -12,7 +12,9 @@ description: >
   encrypted secret per row, consumed by id through one write-only port), and assistant (the usage policies, the monthly token ledger and
   the quota check of the help-center assistant, plus the manual section reader it consumes), and
   table-view (server-side saved views of a list: filter, sort and column layout, personal or shared
-  by tenant, plus the automatic default view that stores only the active view of each account).
+  by tenant, plus the automatic default view that stores only the active view of each account), and
+  http-monitor (the contract that records the outbound HTTP calls of a declared integration: system,
+  status, duration, identity, optional business key and, at PAYLOAD level, masked headers and bodies).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
@@ -34,14 +36,17 @@ description: >
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
   `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, `TOOLS_CUSTOM_FIELD_VALUE_STORE` or
   `CustomFieldCatalogService`, or when a backend handler must WRITE OR READ custom-field values of
-  another bounded context's entity (e.g. filling fields after OCR). Does NOT cover the webhook
+  another bounded context's entity (e.g. filling fields after OCR), or when an integration must
+  LEAVE A TRAIL OF ITS OUTBOUND HTTP CALLS: `AUDITING_HTTP_MONITOR`, `createHttpService`,
+  `createFetch`, `withBusinessKey`, `HttpMonitorDeclaration`, `HTTP_MONITORING_ENABLED`,
+  `AuditingHttpCommunication`, `auditing.httpCommunication.*`. Does NOT cover the webhook
   module (not yet implemented), the state machine and rules engine of the `automation` BC
   (`catalyst-automation`), nor replace `catalyst-cross-bounded-context-ports` for the wiring
   mechanics — it points there.
 license: MIT
 metadata:
   author: aurora
-  version: '1.3'
+  version: '1.4'
 ---
 
 ## When to Use
@@ -57,6 +62,7 @@ provides eight capabilities. Ask yourself, while shaping any feature:
 - "Does a BC need to write a file to an external storage (SFTP) an administrator configures?" → **file-storage**
 - "Does a feature call an LLM on behalf of an account and need a per-role monthly token limit and a global cap?" → **assistant**
 - "Does a list need views the user saves and may share with the tenant (filter, sort, columns)?" → **table-view**
+- "Does an integration call an external system and someone must be able to see what was sent and received?" → **http-monitor**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -69,6 +75,7 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Read or send e-mail through an administrator-configured address           | **mailbox**         | **Runtime (you call it)**      | Store a `mailboxId`; inject `TOOLS_MAILBOX_INBOUND` or `TOOLS_MAILBOX_SENDER`      |
 | Write a file to an administrator-configured external storage (SFTP)       | **file-storage**    | **Runtime (you call it)**      | Store a `fileStorageId`; inject `TOOLS_FILE_STORAGE_WRITER`, call `write`           |
 | Bound the tokens an account may spend on the manual assistant             | **assistant**       | **Generated modules + in-BC service** | Per-role policy rows; call `ToolsAssistantQuotaService.check` before the provider |
+| Leave a queryable trail of the HTTP calls an integration makes to an external system | **http-monitor** | **Runtime (you call it)** | Declare `{ system, level, maskedBodyFields? }`, inject `AUDITING_HTTP_MONITOR`, create the client once |
 | Saved views of a list (filter, sort, columns), personal or shared by tenant | **table-view**    | **Generated module + hand-written owner operations** | Frontend only: the views manager (`DataTableViewsStore` adapter) calls its five operations |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
@@ -764,6 +771,76 @@ file storage makes Postgres raise `23503`; `toolsFileStorageTranslateDeleteError
 
 ---
 
+## http-monitor — a queryable trail of outbound HTTP calls
+
+The contract `AUDITING_HTTP_MONITOR` (`HttpMonitor`) is declared in the **scaffold**
+(`backend/src/@aurora/modules/http-monitor/`) so scaffold code can use it with no package installed; the
+**implementation** (adapter, recorder, `http-communication` module, retention) lives in the `auditing`
+bounded context and ships inside the `tools` package, bound by the bridges provider
+`@bridges/providers/auditing-http-monitor.bridge.ts`. This is the scaffold-token pattern of
+`catalyst-cross-bounded-context-ports`.
+
+### When to use it
+
+- An integration calls an external system and a user must be able to find what was sent and received
+  (SAP, northwind, mailbox token endpoints, AI providers).
+- It does NOT belong to: inbound requests, loopback or internal calls, a global "log every request"
+  interceptor (there is none: an unmonitored client is never recorded), and anything that needs to
+  replay or retry a call.
+
+### Use
+
+```ts
+export const SAP_HTTP_MONITOR_DECLARATION: HttpMonitorDeclaration = {
+  system: 'sap', // kebab-case, <= 63 chars
+  level: 'PAYLOAD', // or 'METADATA': no headers, no bodies
+  maskedBodyFields: ['access_token'], // exact, case-sensitive keys
+};
+
+constructor(@Inject(AUDITING_HTTP_MONITOR) monitor: HttpMonitor) {
+  this.http = monitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION); // once per instance
+  // or: new Anthropic({ fetch: monitor.createFetch({ system: 'anthropic', level: 'METADATA' }) })
+}
+
+await monitor.withBusinessKey(shipmentKey, () => this.push(shipment)); // key 1..255 chars
+```
+
+- `createHttpService` returns an axios instance wrapped as `HttpService`; `createFetch` returns a
+  `fetch` for global-fetch callers and for SDKs that accept one. Create the client once, never per call.
+- Declare the integration where the consumer knows its system, in a `*.declaration.ts` beside it.
+
+### Rules worth remembering
+
+- **Levels**: `METADATA` stores no headers and no bodies; `PAYLOAD` stores both. Sensitive headers
+  (`authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`) are always `[masked]`.
+- **Masking by key** applies to JSON (any depth) and form bodies. A body that cannot be masked and
+  names a declared field (other text, unparseable or too deeply nested JSON, a value naming a field,
+  undecodable text) is NOT stored: body null, size kept, truncated true. The name check is literal on
+  decoded text; obfuscated names are a documented residual risk.
+- Bodies are cut to 64 KiB after masking; above 8 MiB a text body is not stored; binary stores its size.
+- **Identity** comes from the request context. A call with no open context is NOT recorded and logs one
+  warning naming the system: fix the caller (`@WithSystemContext`, `RequestContext.runFromJob`).
+- **Business key** is an `AsyncLocalStorage` scope: it reaches every call made inside, SDK internals
+  included, and a callback that outlives the scope keeps the key it started with.
+- Recording is buffered and never awaited: records flush every 2 s or at 100, a full buffer drops
+  records with a warning, and a SIGTERM before the flush loses the buffer.
+- **Switch**: `HTTP_MONITORING_ENABLED` (absent or `true` records; `false` binds a no-record adapter;
+  anything else aborts the boot). Retention: key-value `auditing.httpCommunication.retentionDays`
+  (default 30), purged daily.
+- Reads need `auditing.httpCommunication.get`; the screens are read-only (`rowId` desc, search by
+  business key, filter by system).
+
+### Gotchas
+
+- Do not inject `HttpService` for a monitored integration: inject the monitor and create the client
+  from it, or the call is invisible.
+- Keep a per-request `httpsAgent` or `auth` on the request as before: the capture never reads credentials.
+- Do not add a second capture layer around a monitored client.
+
+References: `blueprint/auditing/CONTEXT.md`, `openspec/changes/add-http-communication-monitoring/`.
+
+---
+
 ## assistant — usage policies, token ledger and quota
 
 Present state: the policies, the ledger, the quota check and the manual section reader. The assistant
@@ -1038,6 +1115,10 @@ GET  /tools/file-storage/get-secret-template  # provider
 - **Mailbox**: ports in `backend/src/@bridges/tools/mailbox/ports/`; reader port and provider
   descriptors in `backend/src/@aurora/modules/mailbox/`; composition point
   `backend/src/@config/mailbox/` (see `catalyst-provider-composition`).
+- **HTTP monitor**: contract in `backend/src/@aurora/modules/http-monitor/`, adapter in
+  `backend/src/@bridges/auditing/http-communication/adapters/`, recorder and body functions in
+  `backend/src/@app/auditing/http-communication/shared/`, binding in
+  `backend/src/@bridges/providers/auditing-http-monitor.bridge.ts`, declarations beside each consumer.
 - **File storage**: port in `backend/src/@bridges/tools/file-storage/ports/`; provider-neutral types,
   `FileStorageError` and the SFTP descriptor in `backend/src/@aurora/modules/file-storage/`;
   composition point `backend/src/@config/file-storage/` (see `catalyst-provider-composition`).
