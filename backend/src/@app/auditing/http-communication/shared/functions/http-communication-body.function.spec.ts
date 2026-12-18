@@ -232,15 +232,37 @@ describe('processBody', () => {
   });
 
   it.each([
-    ['a JSON string', '{"access_token":"x"}'],
-    ['a JSON array', '[{"access_token":"x"}]'],
-    ['a BOM-prefixed JSON string', '\uFEFF {"access_token":"x"}'],
-    ['an XML string', '<r><access_token>x</access_token></r>'],
-  ])('omits %s labelled as a form when it names a declared field', (_label, text) => {
+    ['a JSON string', '{"access_token":"x"}', '{"access_token":"[masked]"}'],
+    ['a JSON array', '[{"access_token":"x"}]', '[{"access_token":"[masked]"}]'],
+    ['a BOM-prefixed JSON string', '\uFEFF {"access_token":"x"}', '{"access_token":"[masked]"}'],
+    [
+      'a JSON string with an escaped key',
+      '{"access\\u005ftoken":"x"}',
+      '{"access_token":"[masked]"}',
+    ],
+  ])('masks %s labelled as a form through the JSON path', (_label, text, expected) => {
     const out = processBody(
       { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
       masked,
     );
+    expect(out.body).toBe(expected);
+    expect(out.truncated).toBe(false);
+  });
+
+  it('omits an XML string labelled as a form when it names a declared field', () => {
+    const text = '<r><access_token>x</access_token></r>';
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it.each([
+    ['a stray percent next to an encoded declared name', 'access%5Ftoken%zz'],
+    ['an invalid UTF-8 escape in a text body', 'status 100% ok access%5Ftoken=%E0%A4%A'],
+  ])('omits %s when decoding fails (fail closed)', (_label, text) => {
+    const out = processBody({ contentType: 'text/plain', text, byteLength: bytes(text) }, masked);
     expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
   });
 
