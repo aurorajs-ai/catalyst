@@ -15,13 +15,13 @@ vi.mock(
 
 import { BusinessPartnerPortalGetLegalEntityContactsService } from '@app/business-partner-portal/legal-entity-contact/application/get/business-partner-portal-get-legal-entity-contacts.service.js';
 import { BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_CONTACT_NOTIFICATION_TYPES } from '@app/business-partner-portal/legal-entity-contact/shared/index.js';
+import { MjmlHandlebarsAdapter } from '@aurora/modules/mailer/index.js';
 import {
   CoreGetFallbackLangService,
   CoreGetLangsService,
   type QueryStatement,
 } from '@aurorajs.dev/core-back';
 import { MailerService } from '@nestjs-modules/mailer';
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { Logger } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { readFileSync } from 'node:fs';
@@ -361,11 +361,7 @@ describe('notice i18n catalog and template (AC4)', () => {
         const args = context?.hash ?? {};
         return text.replace(/\{(\w+)\}/g, (_, name) => String(args[name]));
       };
-      const adapter = new MjmlAdapter(
-        'handlebars',
-        { inlineCssEnabled: false },
-        { handlebar: { helper: { t: translate } } },
-      );
+      const adapter = new MjmlHandlebarsAdapter({ t: translate }, { inlineCssEnabled: false });
       const mailerOptions = {
         template: { dir: join(srcDir, 'assets', 'email', 'templates'), options: { strict: true } },
       };
@@ -407,11 +403,7 @@ describe('notice i18n catalog and template (AC4)', () => {
         const args = context?.hash ?? {};
         return text.replace(/\{(\w+)\}/g, (_, name) => String(args[name]));
       };
-      const adapter = new MjmlAdapter(
-        'handlebars',
-        { inlineCssEnabled: false },
-        { handlebar: { helper: { t: translate } } },
-      );
+      const adapter = new MjmlHandlebarsAdapter({ t: translate }, { inlineCssEnabled: false });
       const mailerOptions = {
         template: { dir: join(srcDir, 'assets', 'email', 'templates'), options: { strict: true } },
       };

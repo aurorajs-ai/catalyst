@@ -1,0 +1,36 @@
+# Scans the commits of every pull request for secrets (API keys, tokens, private keys).
+#
+# - Only the commits the pull request adds are scanned (`base..head`): the full history was scanned
+#   once by hand, and its findings are recorded in `.gitleaksignore` (fingerprint + reason).
+# - gitleaks runs from its official image pinned by digest, not from `gitleaks/gitleaks-action`:
+#   that action requires a license key for repositories owned by an organization.
+# - `--user` runs the container as the runner's user: git refuses a repository owned by another
+#   user ("dubious ownership").
+# - `--redact` keeps the secret out of the job log, which every reader of the repository can open.
+name: gitleaks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Scan the pull request commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo "$GITLEAKS_IMAGE" \
+            git /repo --redact --no-banner --verbose --log-opts="$BASE_SHA..$HEAD_SHA"

@@ -1,0 +1,37 @@
+# Dependency updates for the two pnpm installs and the pinned GitHub Actions.
+#
+# - `/` covers the whole pnpm workspace (backend, frontend, mobile, core-back, core-front): one
+#   lockfile. `packages/cli` installs on its own with its own lockfile (pnpm-workspace.yaml, D8), so
+#   it is a separate entry.
+# - Actions stay pinned by commit SHA: Dependabot rewrites the SHA when a new release appears.
+# - `cooldown` waits one day after a release, the same age pnpm requires before it installs a
+#   version (minimumReleaseAge); a younger version would make the update pull request fail install.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /packages/cli
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 1
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

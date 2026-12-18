@@ -34,6 +34,9 @@ permissions:
 
 env:
   NODE_VERSION: 26
+  # The local git hooks are for people and need tools a runner does not install. HUSKY=0 keeps
+  # them out of the bot commits.
+  HUSKY: '0'
   BACKLOG_MD_VERSION: 1.57.4
 
 jobs:

@@ -45,6 +45,9 @@ on:
 env:
   NODE_VERSION: 26
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
