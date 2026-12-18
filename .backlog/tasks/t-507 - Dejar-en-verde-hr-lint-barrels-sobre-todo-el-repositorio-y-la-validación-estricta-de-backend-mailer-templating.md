@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-18T13:14:17Z'
-updated_date: '2026-12-18T17:32:23Z'
+updated_date: '2026-12-18T23:30:44Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -43,9 +43,9 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm hr:lint-barrels sobre todo el repositorio termina con código 0
-- [ ] #2 openspec validate backend-mailer-templating --type spec --strict termina sin avisos, sin cambiar el comportamiento que describe la spec
-- [ ] #3 Los falsos positivos de HR-BARRELS-005, si los hay, están resueltos con una decisión del dueño (corregir el import o la regla)
+- [x] #1 pnpm hr:lint-barrels sobre todo el repositorio termina con código 0
+- [x] #2 openspec validate backend-mailer-templating --type spec --strict termina sin avisos, sin cambiar el comportamiento que describe la spec
+- [x] #3 Los falsos positivos de HR-BARRELS-005, si los hay, están resueltos con una decisión del dueño (corregir el import o la regla)
 - [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -56,3 +56,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (rama task/T-507, commit 19f86ff8f):
+- AC1: pnpm hr:lint-barrels sobre todo el repo → exit 0. Los 96 hallazgos en generados eran informativos (no cuentan en el exit code); los 16 manuales se corrigieron.
+- AC2: openspec validate backend-mailer-templating --type spec --strict → valid, sin avisos. El primer requisito se divide en tres; el juez comprobó que no se pierde ni cambia ningún enunciado.
+- AC3: un falso positivo real (alias por fichero declarados en frontend/tsconfig.json, caso 9) → el dueño decidió corregir la regla (linter + texto de HR-BARRELS-005). Decisiones del dueño también para mover mapToAuthenticatedAccount al barrel de @bridges/iam/account (HR-BARRELS-002 caso 4) y aceptar @bridges/providers/*.bridge.spec.ts como composition root (002-B).
+- Pruebas: lint-barrels.test.ts 124/124; vitest backend 446 tests; tsc backend exit 0; spec de rutas frontend 2/2; test:packager 617/617; judgment-day APPROVED (ronda 2).
+<!-- SECTION:NOTES:END -->
