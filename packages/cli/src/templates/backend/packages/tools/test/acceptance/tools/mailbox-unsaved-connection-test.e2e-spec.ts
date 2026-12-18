@@ -187,11 +187,11 @@ describe('tools/mailbox unsaved connection tests (e2e)', () => {
 
     const moduleRef = await compile(true);
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     const moduleWithoutMailer = await compile(false);
     appWithoutMailer = moduleWithoutMailer.createNestApplication();
-    await appWithoutMailer.init();
+    await appWithoutMailer.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
