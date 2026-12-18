@@ -88,6 +88,13 @@ describe('maskJsonBody', () => {
     );
   });
 
+  it('gives the omit verdict instead of throwing on deeply nested JSON', () => {
+    const depth = 6000;
+    const text = '['.repeat(depth) + '1' + ']'.repeat(depth);
+    expect(() => maskJsonBody(text, ['a'])).not.toThrow();
+    expect(jsonResult(text, ['a'])).toBe('omit');
+  });
+
   it('strips a leading byte order mark before parsing', () => {
     expect(jsonResult('\uFEFF{"a":1}', ['a'])).toBe('{"a":"[masked]"}');
   });
