@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-18T23:30:19Z'
+updated_date: '2026-12-18T23:45:24Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -52,7 +52,7 @@ Files to touch:
 - [x] #7 Hay pantallas de solo lectura: lista, detalle y búsqueda por clave de negocio
 - [x] #8 Ningún campo ni estado existe solo para las piezas futuras del PRD (P4–P8)
 - [x] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
@@ -94,6 +94,10 @@ PR abierta: https://github.com/aurorajs-ai/catalyst/pull/896. Tareas 6.4 y 7.4 v
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #896
+
+Cierre SDD: change archivado como 2026-12-19-add-http-communication-monitoring; spec principal auditing-http-communication creada. /business-rules:promote: promovidas BR-AUDITING-HTTP-COMMUNICATION-001..005 (activas); mantiene sin cambios BR-TOOLS-MAILBOX-001/006, BR-TOOLS-ASSISTANT-CONVERSATION-001, BR-TOOLS-ASSISTANT-USAGE-001, BR-NORTHWIND-SHIPMENT-003, BR-SAP-PULL-SOURCE-001. PR de cierre: https://github.com/aurorajs-ai/catalyst/pull/898. Pendiente: #10 (docs técnicas).
+
+#10: documentación técnica actualizada en https://github.com/aurorajs-ai/docs/pull/53 (2 páginas nuevas y 6 actualizadas, EN+ES; pnpm verify en verde). Nombres de sistema comprobados contra el código.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
