@@ -41,10 +41,10 @@ error, and a mailbox with no configured outbound direction SHALL be rejected, bo
 
 ### Requirement: An outbound send failure reaches the caller as a category only
 
-A failed send through a mailbox, by the port or by an outbound test, SHALL reject with the mailbox error carrying
-only a category: invalid credentials when the provider refused the credentials, provider unavailable for any other
-failure. The category SHALL be the same whether or not the platform mailer wrapped the transport's error, and the
-error SHALL carry no provider text and no cause (BR-TOOLS-MAILBOX-001).
+A failed send through a mailbox, by the port or by an outbound test, SHALL reject with the mailbox error and never
+with provider text or a cause (BR-TOOLS-MAILBOX-001). A port error raised by the provider transport SHALL keep its
+own category, whether or not the platform mailer wrapped it. A library error SHALL map to invalid credentials when the
+provider refused the credentials and to provider unavailable for any other failure.
 
 #### Scenario: An SMTP server refuses the login
 
@@ -60,3 +60,8 @@ error SHALL carry no provider text and no cause (BR-TOOLS-MAILBOX-001).
 
 - **WHEN** the send fails because the connection to the provider is refused or times out
 - **THEN** the send rejects with provider unavailable and carries no provider text
+
+#### Scenario: A provider transport raises its own category
+
+- **WHEN** a Microsoft 365 mailbox sends and Graph answers that the mailbox cannot be reached
+- **THEN** the send rejects with that same mailbox-unreachable category, not provider unavailable, with no provider text

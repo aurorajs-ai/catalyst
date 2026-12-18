@@ -399,7 +399,7 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
       await sleep(250);
       expect(tokensFor(principal.email)).toHaveLength(1);
       expect(testMailbox.filter({ to: unknownEmail })).toHaveLength(0);
-      // The mail went out as the password-reset mail class, rendered with its template.
+      // The mail was sent by the password-reset mail class through the app's MailerService.
       expect(testMailbox.assertSent({ to: principal.email }).mailable).toBe(IamPasswordResetMail);
     });
 

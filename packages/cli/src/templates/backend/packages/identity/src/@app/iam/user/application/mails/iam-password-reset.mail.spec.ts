@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
+import { IamUserServices } from '../../index.js';
 import { IamPasswordResetMail } from './iam-password-reset.mail.js';
 
 describe('IamPasswordResetMail', () => {
@@ -47,5 +48,11 @@ describe('IamPasswordResetMail', () => {
     }).compile();
 
     expect(moduleRef.get(IamPasswordResetMail)).toBeInstanceOf(IamPasswordResetMail);
+  });
+
+  // Mailer 4 would build an unregistered class at the first send, so only this registration makes
+  // a missing dependency fail the boot.
+  it('is registered as a provider of the iam user composition root', () => {
+    expect(IamUserServices).toContain(IamPasswordResetMail);
   });
 });

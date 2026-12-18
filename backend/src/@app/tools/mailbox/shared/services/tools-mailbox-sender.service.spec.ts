@@ -431,6 +431,11 @@ describe('ToolsMailboxSenderService', () => {
         MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS,
       ],
       [
+        'a mailbox the provider cannot reach, raised as a port error',
+        () => new MailboxReaderError(MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE, 'HTTP 403'),
+        MAILBOX_READER_ERROR_CODE.MAILBOX_UNREACHABLE,
+      ],
+      [
         'an unavailable provider raised as a port error',
         () => new MailboxReaderError(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE, 'down'),
         MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,

@@ -1,3 +1,4 @@
+import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
 import type { Mock } from 'vitest';
@@ -5,7 +6,6 @@ import type { BusinessPartnerPortalNoticeInvoice } from '../services/business-pa
 import { BusinessPartnerPortalNoticeMail } from './business-partner-portal-notice.mail.js';
 
 const invoice: BusinessPartnerPortalNoticeInvoice = {
-  id: 'invoice-1',
   invoiceNumber: 'INV-2026-0042',
   supplierLegalName: 'Proveedor Uno S.L.',
   supplierTin: 'B12345678',
@@ -87,6 +87,14 @@ describe('BusinessPartnerPortalNoticeMail', () => {
     }).compile();
 
     expect(moduleRef.get(BusinessPartnerPortalNoticeMail)).toBeInstanceOf(
+      BusinessPartnerPortalNoticeMail,
+    );
+  });
+
+  // Mailer 4 would build an unregistered class at the first send, which for the notice runs in a
+  // worker: only this registration makes a missing dependency fail the boot.
+  it('is registered as a provider of the business-partner-portal module', () => {
+    expect(Reflect.getMetadata('providers', BusinessPartnerPortalModule)).toContain(
       BusinessPartnerPortalNoticeMail,
     );
   });
