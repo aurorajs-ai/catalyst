@@ -3,8 +3,8 @@
 ## Purpose
 
 Defines how the backend composes and sends e-mail through the platform mailer: template mails as mail classes that
-render their own content, one send entry point, where a mail class lives in the code tree, and the stable
-`Message-ID` of a mail that a retryable job may send again.
+render their own content, one send entry point, where a mail class lives in the code tree, and how a notice
+behaves when its delivery fails in an ambiguous way.
 
 ## ADDED Requirements
 
@@ -94,24 +94,13 @@ cannot receive fails the application boot instead of the first send.
 - **WHEN** a mail class depends on a service that no module of the application provides
 - **THEN** the application does not boot, and the error names the mail class and the missing dependency
 
-### Requirement: A notice sent again by a retry keeps its Message-ID
+### Requirement: A notice whose delivery may have succeeded is not retried
 
-A notice mail of `business-partner-portal` SHALL carry a `Message-ID` derived from a key that identifies that notice
-to that contact, so that a send repeated by a retry produces the same `Message-ID` and a recipient's mail system can
-recognise the repetition. The key SHALL NOT be stored, and the platform SHALL NOT suppress a send because of it. The
-password-reset mail SHALL NOT carry such a key, because every request mints a new link.
+A notice mail of `business-partner-portal` SHALL be sent without an idempotency key, so that the platform mailer does
+not retry a send that may already have delivered the mail (a timeout, a connection dropped after the data). A failure
+SHALL be logged and SHALL NOT stop the notice to the other contacts.
 
-#### Scenario: A retried notice keeps its Message-ID
+#### Scenario: A timed-out notice is not retried
 
-- **WHEN** the platform mailer retries the send of one notice to one contact after a timeout
-- **THEN** every attempt carries the same `Message-ID`, and a later notice raised again for the same invoice and contact carries a new one
-
-#### Scenario: Different contacts get different Message-IDs
-
-- **WHEN** one notice goes to two contacts of the same legal entity
-- **THEN** each mail carries a different `Message-ID`
-
-#### Scenario: A password-reset mail has no derived Message-ID
-
-- **WHEN** a user requests two reset links
-- **THEN** each mail carries the `Message-ID` the mailer assigns by default, and they differ
+- **WHEN** the send of a notice to one contact fails with a timeout
+- **THEN** the mailer makes no second attempt, nothing is delivered to that contact, the failure is logged, and the notice is still sent to the next contact

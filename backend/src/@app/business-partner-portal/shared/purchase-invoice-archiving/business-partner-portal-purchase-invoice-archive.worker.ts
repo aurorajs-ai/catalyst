@@ -242,7 +242,6 @@ export class BusinessPartnerPortalPurchaseInvoiceArchiveWorker extends WorkerHos
         legalEntityId: invoice.legalEntityId,
         noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
         invoice: {
-          id: invoice.id,
           invoiceNumber: invoice.invoiceNumber,
           supplierLegalName: invoice.supplierLegalName ?? null,
           supplierTin: invoice.supplierTin ?? null,

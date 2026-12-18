@@ -240,7 +240,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceArchiveWorker', () => {
           legalEntityId: 'le-1',
           noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
           invoice: {
-            id: 'inv-1',
             invoiceNumber: '2026/000001',
             supplierLegalName: 'Acme Supplies',
             supplierTin: 'B123',

@@ -24,7 +24,6 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService', () => 
     issues: [] as string[],
   };
   const noticeInvoice = {
-    id: 'inv-1',
     invoiceNumber: 'PINV-2026-0001',
     supplierLegalName: 'ACME SL',
     supplierTin: 'B12345678',

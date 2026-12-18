@@ -114,7 +114,6 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService {
         legalEntityId: released.legalEntityId,
         noticeType: 'HOLD_RELEASED',
         invoice: {
-          id: released.id,
           invoiceNumber: released.invoiceNumber,
           supplierLegalName: released.supplierLegalName ?? null,
           supplierTin: released.supplierTin ?? null,

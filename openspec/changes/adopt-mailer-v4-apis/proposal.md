@@ -23,7 +23,8 @@ the convention before more mails are written in the old shape.
   `@app/business-partner-portal/shared/mails/`.
 - A placement convention for mail classes is documented in the `catalyst-project-structure` backend skill and
   routed from its "I need a new file. Where does it go?" decision tree.
-- The BPP notice is sent with an `idempotencyKey`, so a retried send carries a stable `Message-ID`.
+- The BPP notice is sent without an `idempotencyKey` (design D7): a key would make the mailer retry sends that may
+  have been delivered.
 - `toSenderError` in `tools` maps mailer 4 typed errors, including a port error the mailer wrapped.
 - **BREAKING (type only)**: `ToolsMailboxOutgoingMail` requires `html` OR `text` (at least one) instead of a
   required `html`. Every current consumer sends `html`, so none breaks; a consumer may now send text-only mail.
@@ -37,8 +38,8 @@ the convention before more mails are written in the old shape.
 ### New Capabilities
 
 - `backend-mail-classes`: how the backend composes and sends a mail through the platform mailer — mail classes for
-  template mails, the single `send()` entry point, where a mail class lives, and the stable `Message-ID` of a mail
-  sent from a retryable job.
+  template mails, the single `send()` entry point, where a mail class lives, and the behaviour of a notice
+  whose delivery fails in an ambiguous way (not retried).
 
 ### Modified Capabilities
 

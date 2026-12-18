@@ -373,8 +373,9 @@ await this.mailerService.send(IamPasswordResetMail, { to: email, data });
   still passes the CLASS; registering it makes a missing dependency fail the boot instead of the
   first send.
 - **Language:** the sender resolves the recipient's language and passes it in `data`.
-- **Idempotency:** a retryable job passes `idempotencyKey` to `send()` (it derives a stable
-  `Message-ID`); a mail whose every request is new (a reset link) passes none.
+- **No `idempotencyKey` by default:** a key gives the mail a fixed `Message-ID`, and then the mailer
+  also retries a send that timed out after the data may have gone out, so a second copy can arrive.
+  Pass one only where that duplicate is acceptable and the call is not awaited inline.
 - **Naming:** file `<bc>-<name>.mail.ts` (spec beside it), class `<Bc><Name>Mail`, data type
   `<Bc><Name>MailData`.
 - **A mail with its own bodies** (a forward, a mailbox send) is not a mail class: it goes through the
