@@ -19,6 +19,7 @@ import {
 // (`paramtype undefined`) that a green `nest build` does not catch.
 import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
 import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard.js';
+import { DrizzleAuditingAgent, RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import {
   DrizzleCriteria,
   DrizzleProcessedRelation,
@@ -28,9 +29,7 @@ import {
   DrizzleRqbWith,
   DrizzleTableLike,
 } from '../drizzle.criteria.js';
-import { DrizzleAuditingAgent, RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { assertRelationsDeclaredInFieldSchema } from './declared-relation-query.guard.js';
-
 
 /** `RETURNING` alias of the inserted-vs-updated flag; stripped before rows leave the repository. */
 export const INSERT_OUTCOME_FLAG = '__auditInserted';

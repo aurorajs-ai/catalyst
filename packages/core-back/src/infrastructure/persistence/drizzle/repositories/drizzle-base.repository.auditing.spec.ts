@@ -7,9 +7,9 @@ import {
   RequestContextNotOpenError,
 } from '../../../../domain/index.js';
 import { AuditingRecord } from '../../../../domain/persistence/index.js';
+import { RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { DrizzleCriteria } from '../drizzle.criteria.js';
 import { INSERT_OUTCOME_FLAG } from './drizzle-base.repository.js';
-import { RepositoryAuditing } from '../drizzle-auditing-agent.js';
 import { DrizzleCatalystRepository } from './drizzle-catalyst.repository.js';
 import { DrizzleRepository } from './drizzle.repository.js';
 
@@ -137,7 +137,16 @@ function createHarness({
     return repo;
   };
 
-  return { catalyst: make(CatalystItems), parent: make(ParentOfAuditedPivot), aggregate: make(AggregateItems), db, tx, log, state, written };
+  return {
+    catalyst: make(CatalystItems),
+    parent: make(ParentOfAuditedPivot),
+    aggregate: make(AggregateItems),
+    db,
+    tx,
+    log,
+    state,
+    written,
+  };
 }
 
 const inContext = <T>(fn: () => Promise<T>): Promise<T> => RequestContext.run(CONTEXT_SEED, fn);
@@ -203,9 +212,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       });
       const hook = vi.spyOn(catalyst, 'updatedByIdAggregateHook');
 
-      await expect(
-        inContext(() => catalyst.updateById({ id: ID_A, name: 'New' })),
-      ).rejects.toThrow('audit insert failed');
+      await expect(inContext(() => catalyst.updateById({ id: ID_A, name: 'New' }))).rejects.toThrow(
+        'audit insert failed',
+      );
 
       expect(state.rolledBack).toBe(true);
       expect(hook).not.toHaveBeenCalled();
@@ -218,9 +227,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       });
       vi.spyOn(catalyst, 'updatedByIdAggregateHook').mockRejectedValue(new Error('link failed'));
 
-      await expect(
-        inContext(() => catalyst.updateById({ id: ID_A, name: 'New' })),
-      ).rejects.toThrow('link failed');
+      await expect(inContext(() => catalyst.updateById({ id: ID_A, name: 'New' }))).rejects.toThrow(
+        'link failed',
+      );
 
       expect(state.rolledBack).toBe(true);
     });
@@ -375,7 +384,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
           writeRows: [returned(ID_A, 'a', true), returned(ID_C, 'c2', false)],
         });
 
-        await inContext(() => catalyst.insert([...rowsIn, { id: ID_C, name: 'c2' }] as any, options));
+        await inContext(() =>
+          catalyst.insert([...rowsIn, { id: ID_C, name: 'c2' }] as any, options),
+        );
 
         expect(written.flatMap((w) => w.records).map((r) => [r.event, r.auditableId])).toEqual([
           ['BULK_CREATED', ID_A],
@@ -406,10 +417,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       });
 
       await inContext(() =>
-        catalyst.update(
-          { name: 'New' } as any,
-          { queryStatement: { where: { id: { eq: ID_A } } } },
-        ),
+        catalyst.update({ name: 'New' } as any, {
+          queryStatement: { where: { id: { eq: ID_A } } },
+        }),
       );
 
       expect(log).toEqual(['db:transaction', 'tx:select', 'tx:update', 'writer:tx']);
@@ -430,16 +440,13 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       const preRead = vi.spyOn(catalyst as any, 'executeFindMany');
 
       await inContext(() =>
-        catalyst.update(
-          { name: 'New' } as any,
-          {
-            queryStatement: {
-              where: { name: { ne: 'x' } },
-              limit: 1,
-              order: [{ field: 'name', dir: 'asc' }],
-            } as any,
-          },
-        ),
+        catalyst.update({ name: 'New' } as any, {
+          queryStatement: {
+            where: { name: { ne: 'x' } },
+            limit: 1,
+            order: [{ field: 'name', dir: 'asc' }],
+          } as any,
+        }),
       );
 
       expect(Object.keys(preRead.mock.calls[0][0] as object)).toEqual(['where']);
@@ -454,10 +461,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
 
       await expect(
         inContext(() =>
-          catalyst.update(
-            { name: 'New' } as any,
-            { queryStatement: { where: { id: { eq: ID_A } } } },
-          ),
+          catalyst.update({ name: 'New' } as any, {
+            queryStatement: { where: { id: { eq: ID_A } } },
+          }),
         ),
       ).rejects.toThrow(/no previous row/);
 
@@ -472,10 +478,9 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       });
 
       await inContext(() =>
-        catalyst.updateAndIncrement(
-          { name: 'New' } as any,
-          { queryStatement: { where: { id: { eq: ID_A } } } },
-        ),
+        catalyst.updateAndIncrement({ name: 'New' } as any, {
+          queryStatement: { where: { id: { eq: ID_A } } },
+        }),
       );
 
       expect(written[0].records[0].event).toBe('BULK_UPDATED');
@@ -677,7 +682,11 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       vi.spyOn(parent, 'updatedByIdAggregateHook').mockImplementation(
         async (_aggregate, _model, options) => {
           await parent.linkHook(
-            { aggregateName: 'IamPermissionRole', columns: ['roleId', 'permissionId'], auditing: { writer, excludedFields: [], maskedFields: [] } },
+            {
+              aggregateName: 'IamPermissionRole',
+              columns: ['roleId', 'permissionId'],
+              auditing: { writer, excludedFields: [], maskedFields: [] },
+            },
             AuditingSideEffectEvent.BULK_CREATED,
             [{ roleId: ID_A, permissionId: 'p1' }],
             options,
@@ -782,7 +791,10 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
 
       expect(log).toEqual(['db:transaction', 'tx:select', 'hook', 'tx:delete']);
       expect(seen).toEqual([
-        { models: [{ id: ID_A, name: 'Old' }], options: expect.objectContaining({ transaction: tx }) },
+        {
+          models: [{ id: ID_A, name: 'Old' }],
+          options: expect.objectContaining({ transaction: tx }),
+        },
       ]);
     });
 
