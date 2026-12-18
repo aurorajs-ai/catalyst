@@ -7,12 +7,10 @@ import { type BusinessPartnerPortalLegalEntityContactNotificationType } from '@a
 import { CoreGetFallbackLangService, CoreGetLangsService } from '@aurorajs.dev/core-back';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
 
 /** What a notice email shows about the invoice that raised it. */
 export interface BusinessPartnerPortalNoticeInvoice {
-  id: string;
   invoiceNumber: string;
   supplierLegalName: string | null;
   supplierTin: string | null;
@@ -65,21 +63,16 @@ export class BusinessPartnerPortalNoticeNotificationService {
     const langs = await this.getLangsService.get<{ id: string; iso6392: string }>();
     const fallbackLang = await this.getFallbackLangService.get<{ iso6392: string }>();
 
-    // Minted once per call: every attempt of the mailer's own retry of ONE send carries the same
-    // `Message-ID`, while a notice raised again for the same invoice and contact (an invoice that
-    // re-enters review) gets a new one and is not taken for a duplicate by the recipient's mailbox.
-    const occurrenceId = randomUUID();
-
     for (const contact of contacts) {
       const lang =
         langs.find((candidate) => candidate.id === contact.langId)?.iso6392 ?? fallbackLang.iso6392;
 
       try {
+        // No `idempotencyKey`: with a Message-ID the mailer retries a timed-out send that may have been
+        // delivered, and this call is awaited inline by invoice transitions.
         await this.mailerService.send(BusinessPartnerPortalNoticeMail, {
           to: contact.email,
           data: { lang, contactName: contact.name, noticeType, invoice },
-          // Ids only, never an address.
-          idempotencyKey: `${invoice?.id ?? legalEntityId}:${contact.id}:${noticeType}:${occurrenceId}`,
         });
       } catch (error) {
         this.logger.error(

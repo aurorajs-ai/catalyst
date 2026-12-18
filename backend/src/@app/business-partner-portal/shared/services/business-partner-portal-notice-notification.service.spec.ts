@@ -25,7 +25,6 @@ import { MAILER_OPTIONS, MailerService, TestMailbox } from '@nestjs-modules/mail
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
@@ -40,7 +39,6 @@ const LANG_ES = { id: 'lang-es', iso6392: 'es' };
 const LANG_EN = { id: 'lang-en', iso6392: 'en' };
 
 const invoice: BusinessPartnerPortalNoticeInvoice = {
-  id: 'invoice-1',
   invoiceNumber: 'INV-2026-0042',
   supplierLegalName: 'Proveedor Uno S.L.',
   supplierTin: 'B12345678',
@@ -234,68 +232,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
       expect(mailer.send.mock.calls[0][1]).toEqual({
         to: 'eligible@example.com',
         data: { lang: 'es', contactName: 'Ana', noticeType: 'SAP_SEND_ERROR', invoice },
-        idempotencyKey: expect.any(String),
       });
-    });
-  });
-
-  describe('idempotency key', () => {
-    const keysOf = (): string[] =>
-      mailer.send.mock.calls.map(([, options]) => options.idempotencyKey);
-
-    it('differs between two contacts of one notice and carries no e-mail address', async () => {
-      contacts = [contact({ id: 'c1' }), contact({ id: 'c2' })];
-
-      await service.notify({
-        legalEntityId: LEGAL_ENTITY_ID,
-        noticeType: 'DUPLICATE_INVOICE',
-        invoice,
-      });
-
-      const [first, second] = keysOf();
-      expect(first).not.toBe(second);
-      for (const key of keysOf()) expect(key).not.toContain('@');
-    });
-
-    it('differs between two notices raised for the same invoice and contact', async () => {
-      contacts = [contact({ id: 'c1' })];
-
-      await service.notify({
-        legalEntityId: LEGAL_ENTITY_ID,
-        noticeType: 'DUPLICATE_INVOICE',
-        invoice,
-      });
-      await service.notify({
-        legalEntityId: LEGAL_ENTITY_ID,
-        noticeType: 'DUPLICATE_INVOICE',
-        invoice,
-      });
-
-      const [first, second] = keysOf();
-      expect(first).not.toBe(second);
-    });
-
-    it('identifies the invoice, or the legal entity when the notice has no invoice', async () => {
-      contacts = [
-        contact({
-          id: 'c1',
-          notificationTypes: ['DUPLICATE_INVOICE', 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION'],
-        }),
-      ];
-
-      await service.notify({
-        legalEntityId: LEGAL_ENTITY_ID,
-        noticeType: 'DUPLICATE_INVOICE',
-        invoice,
-      });
-      await service.notify({
-        legalEntityId: LEGAL_ENTITY_ID,
-        noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-      });
-
-      const [withInvoice, withoutInvoice] = keysOf();
-      expect(withInvoice.startsWith(`${invoice.id}:c1:`)).toBe(true);
-      expect(withoutInvoice.startsWith(`${LEGAL_ENTITY_ID}:c1:`)).toBe(true);
     });
   });
 
@@ -323,7 +260,6 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
           noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
           invoice: undefined,
         },
-        idempotencyKey: expect.any(String),
       });
     });
 
@@ -348,16 +284,14 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
   });
 });
 
-// Spec backend-mail-classes, "A notice sent again by a retry keeps its Message-ID". The real
-// MailerService, the real mail class and a TestMailbox transport that times out once, with a retry
-// policy of tiny backoff. TestMailbox records only the mails it accepts, so the retry shows as the
-// notice arriving after the armed failure, carrying the Message-ID derived from the key.
-describe('notice retried by the platform mailer', () => {
-  const ETIMEDOUT = () => Object.assign(new Error('connection timed out'), { code: 'ETIMEDOUT' });
-  const derivedMessageId = (key: string) =>
-    `<${createHash('sha256').update(key).digest('hex').slice(0, 32)}@notices.test>`;
+// Spec backend-mail-classes, "An ambiguous delivery failure of a notice is not retried". The real
+// MailerService, the real mail class and a TestMailbox that times out once. A timeout may have
+// delivered the mail, and the notice carries no Message-ID the recipient could use to drop a second
+// copy, so mailer 4 refuses to retry: the send fails, nothing is sent twice, the failure is logged.
+describe('notice failing with an ambiguous delivery error', () => {
   let testMailbox: TestMailbox;
   let realMailer: MailerService;
+  let loggerError: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
     testMailbox = new TestMailbox();
@@ -377,63 +311,35 @@ describe('notice retried by the platform mailer', () => {
       ],
     }).compile();
     realMailer = moduleRef.get(MailerService);
-    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    loggerError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
   });
 
   const buildService = (): BusinessPartnerPortalNoticeNotificationService =>
     new BusinessPartnerPortalNoticeNotificationService(
       {
-        main: vi.fn().mockResolvedValue([contact({ id: 'c1' })]),
+        main: vi.fn().mockResolvedValue([contact({ id: 'c1' }), contact({ id: 'c2' })]),
       } as unknown as BusinessPartnerPortalGetLegalEntityContactsService,
       realMailer,
       { get: vi.fn().mockResolvedValue([LANG_ES]) } as unknown as CoreGetLangsService,
       { get: vi.fn().mockResolvedValue(LANG_ES) } as unknown as CoreGetFallbackLangService,
     );
 
-  it('delivers the notice after a timeout with the Message-ID derived from its key', async () => {
-    const send = vi.spyOn(realMailer, 'send');
-    testMailbox.failNext(ETIMEDOUT());
-
-    await buildService().notify({
-      legalEntityId: LEGAL_ENTITY_ID,
-      noticeType: 'DUPLICATE_INVOICE',
-      invoice,
-    });
-
-    const { idempotencyKey } = send.mock.calls[0][1] as { idempotencyKey: string };
-    const delivered = testMailbox.assertSent({ to: 'c1@example.com' });
-    expect(delivered.messageId).toBe(derivedMessageId(idempotencyKey));
-    expect(delivered.mailable).toBe(BusinessPartnerPortalNoticeMail);
-    expect(testMailbox.mails).toHaveLength(1);
-  });
-
-  it('gives a notice raised again for the same invoice and contact a new Message-ID', async () => {
-    const service = buildService();
-    const notice = {
-      legalEntityId: LEGAL_ENTITY_ID,
-      noticeType: 'DUPLICATE_INVOICE' as const,
-      invoice,
-    };
-
-    await service.notify(notice);
-    await service.notify(notice);
-
-    const [first, second] = testMailbox.mails;
-    expect(first.messageId).not.toBe(second.messageId);
-  });
-
-  // The contrast that gives the key its meaning: without a Message-ID the mailer cannot tell a
-  // timed-out send from a delivered one, so it refuses to retry rather than risk a duplicate.
-  it('does not retry a timed-out send that carries no key', async () => {
-    testMailbox.failNext(ETIMEDOUT());
+  it('does not retry a timed-out send: nothing is captured, the failure is logged, the next contact is sent', async () => {
+    testMailbox.failNext(Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' }));
 
     await expect(
-      realMailer.send(BusinessPartnerPortalNoticeMail, {
-        to: 'c1@example.com',
-        data: { lang: 'es', contactName: 'Ana', noticeType: 'DUPLICATE_INVOICE', invoice },
+      buildService().notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
       }),
-    ).rejects.toMatchObject({ code: 'ETIMEDOUT' });
-    expect(testMailbox.mails).toHaveLength(0);
+    ).resolves.toBeUndefined();
+
+    // One failure armed, one failed send, no second attempt of the same mail: only the second
+    // contact, whose send is not failing, was delivered.
+    expect(loggerError).toHaveBeenCalledTimes(1);
+    expect(String(loggerError.mock.calls[0][0])).toContain('c1');
+    expect(testMailbox.mails.map((mail) => mail.to[0])).toEqual(['c2@example.com']);
   });
 });
 

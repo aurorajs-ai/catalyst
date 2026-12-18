@@ -143,22 +143,19 @@ export type ToolsMailboxOutgoingMail = ToolsMailboxOutgoingEnvelope & ToolsMailb
 mail with neither body) proves the union. The comment on the port and `catalyst-tools` SKILL.md (send-port section)
 lose the "html is required" explanation, which mailer 4 made false (Context, text-only).
 
-### D7 — The BPP notice carries an `idempotencyKey`
+### D7 — `idempotencyKey` is not used
 
-`BusinessPartnerPortalNoticeInvoice` gains `id`; the four callers already hold it. The notice service passes
-`idempotencyKey` per contact, identical across the mailer's retries of one call and different for every new call:
+No send passes an `idempotencyKey`. A key only derives a `Message-ID`, but that changes the retry decision: mailer 4's
+`wouldDuplicate` (`mailer.service.js`) refuses to retry a failure that may have been delivered (`ETIMEDOUT`,
+`ECONNRESET` after the data) only while the mail has no `messageId`. With a key the mailer retries up to three times,
+and the BPP notice is awaited inline by the hold releaser and the state-entered service, so one contact could block an
+invoice transition for several socket timeouts and still receive a second copy. Without a key nodemailer mints a random
+128-bit `Message-ID` per mail and the mailer retries only failures that were not delivered. The delta requirement states
+the resulting behaviour (ambiguous failure: not retried, logged, next contact still sent).
 
-```
-idempotencyKey = `${invoiceId ?? legalEntityId}:${contact.id}:${bodyKey}:${occurrenceId}`
-occurrenceId   = randomUUID() minted once per notify() call
-```
-
-- Why a per-occurrence part: `<invoiceId>:<contactId>:<bodyKey>` alone repeats for a LEGITIMATE second notice (an
-  invoice that re-enters `IN_REVIEW` after a reprocess gets the same notice again), and Gmail is reported to discard a
-  message whose `Message-ID` it already holds, so that notice could be lost silently.
-- Accepted trade-off: a full BullMQ job retry calls `notify()` again and gets a new key, so the receiver cannot
-  dedupe that repetition. The key protects only the mailer's own retries of a send (timeout, dropped connection).
-- Forgot-password passes no key (each request mints a new link).
+- Alternative rejected: a per-occurrence key (`invoiceId:contactId:type:uuid`). It protects only the mailer's own
+  retries and gives the receiver nothing to dedupe against, while still enabling the blocking retries above.
+- Consequence: `BusinessPartnerPortalNoticeInvoice` gets no `id` and the callers add nothing.
 
 ### D8 — The password-reset e2e captures mail with `TestMailbox`
 
