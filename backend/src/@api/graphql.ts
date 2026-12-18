@@ -4762,6 +4762,7 @@ export interface IQuery {
 
 export interface AuditingHttpCommunication {
     id: string;
+    rowId: GraphQLInt;
     system: GraphQLString;
     captureLevel: AuditingHttpCommunicationCaptureLevelEnum;
     method: GraphQLString;

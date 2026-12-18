@@ -17,6 +17,13 @@ export class AuditingHttpCommunicationDto {
   id: string;
 
   @ApiProperty({
+    type: Number,
+    description:
+      'Sequential numeric identifier for sorting and pagination. Auto-incremented, unique per record. The admin list orders by it by default (write order), as the front-end framework expects.',
+  })
+  rowId: number;
+
+  @ApiProperty({
     type: String,
     description:
       "Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, startedAt) that serves the list filtered by system.",

@@ -45,7 +45,7 @@
       "path": "backend/src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.service.ts"
     },
     {
-      "integrity": "sha1:b447359a5bd56d582bb0e5f32df3dde234778336",
+      "integrity": "sha1:b7fc5d3f27939f423868cc848b32e159c2367d71",
       "path": "backend/src/@app/auditing/http-communication/domain/auditing-http-communication.field-schema.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/auditing/http-communication/infrastructure/drizzle/auditing-drizzle-http-communication.repository.ts"
     },
     {
-      "integrity": "sha1:ce520ce69587176e2f0505a09eb4a44423b72e88",
+      "integrity": "sha1:694e0ecf6ad98ed5f1ec7e7c66a9a862c8dfd345",
       "path": "backend/src/@app/auditing/http-communication/infrastructure/drizzle/auditing-drizzle-http-communication.schema.ts"
     },
     {
@@ -93,7 +93,7 @@
       "path": "backend/src/@api/auditing/http-communication/controllers/auditing-paginate-http-communications.controller.ts"
     },
     {
-      "integrity": "sha1:f6b2d669d66ef38debcbfd70b4a371e0ab6921f4",
+      "integrity": "sha1:a4477ae8673a6799bd80931d2118c5f6ca6346f9",
       "path": "backend/src/@api/auditing/http-communication/dto/auditing-http-communication.dto.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@api/auditing/http-communication/dto/index.ts"
     },
     {
-      "integrity": "sha1:1b1eafbc844c098d22b8e508bff22b6b3fc96e7a",
+      "integrity": "sha1:fe631af3b7cffbadd1fbc703ebdc39f922e7a765",
       "path": "backend/src/@api/auditing/http-communication/graphql/auditing-http-communication.graphql"
     },
     {
