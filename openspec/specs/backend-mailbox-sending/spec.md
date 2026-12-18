@@ -90,7 +90,12 @@ send-mail request only when the provider answers 429, and SHALL NOT add any Micr
 #### Scenario: A mail without an HTML body is not accepted
 
 - **WHEN** a consumer composes a mail for the outbound port
-- **THEN** the HTML body is required by the type, because the platform mailer compiles a template for any mail without `html` and the send would fail
+- **THEN** the type accepts an HTML body, a text body or both, and rejects at compile time a mail with neither
+
+#### Scenario: A text-only mail is sent
+
+- **WHEN** a consumer sends a mail with a text body and no HTML body through an outbound mailbox
+- **THEN** the mail is sent with that text body, and the platform mailer compiles no template for it
 
 #### Scenario: A send answered 503 is not repeated
 
