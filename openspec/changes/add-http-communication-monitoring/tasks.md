@@ -230,8 +230,10 @@ Runners:
 
 ## 11. Closing reviews
 
-- [ ] 11.1 SPEC CONFORMITY. In FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of `specs/auditing-http-communication/spec.md` and classifies each one as implemented, partial or missing, with evidence (file:line and the covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 11.2
-- [ ] 11.2 SECURITY REVIEW. Run `/security-review` over the change's diff in FRESH context (not the implementer). It covers:
+- [x] 11.1 SPEC CONFORMITY. In FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of `specs/auditing-http-communication/spec.md` and classifies each one as implemented, partial or missing, with evidence (file:line and the covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 11.2
+  - Evidence: spec conformity verified in fresh context; findings fixed: xml classification (anchored to `application/xml`, `text/xml`, `+xml`), duration and shutdown spec wording, data-change independence test; screens verified manually in Chrome per 8.2.
+- [x] 11.2 SECURITY REVIEW. Run `/security-review` over the change's diff in FRESH context (not the implementer). It covers:
+  - Evidence: /security-review in fresh context: no confirmed findings.
   - secrets at rest: header masking, body masking before truncation, the 8 MiB rule, URL query strings;
   - the new read endpoint and its permission;
   - the server-only switch;
