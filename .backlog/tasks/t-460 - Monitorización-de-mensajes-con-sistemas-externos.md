@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-17T19:51:26Z'
+updated_date: '2026-12-18T16:05:51Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -43,17 +43,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada llamada saliente por HttpService o fetch de una integración declarada queda registrada con sistema, método, URL, estado, duración, error, actor, tenant y correlation-id
-- [ ] #2 El nivel de captura (metadatos o payload) se declara por integración; sin declaración no se captura nada
-- [ ] #3 Con nivel payload se guardan los cuerpos de petición y respuesta, con cabeceras sensibles enmascaradas y un límite de tamaño por cuerpo
-- [ ] #4 Cada mensaje admite una clave de negocio opcional, buscable desde la pantalla
-- [ ] #5 Un fallo al escribir el registro nunca rompe ni retrasa la llamada real
-- [ ] #6 La retención es configurable
-- [ ] #7 Hay pantallas de solo lectura: lista, detalle y búsqueda por clave de negocio
-- [ ] #8 Ningún campo ni estado existe solo para las piezas futuras del PRD (P4–P8)
-- [ ] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 Cada llamada saliente por HttpService o fetch de una integración declarada queda registrada con sistema, método, URL, estado, duración, error, actor, tenant y correlation-id
+- [x] #2 El nivel de captura (metadatos o payload) se declara por integración; sin declaración no se captura nada
+- [x] #3 Con nivel payload se guardan los cuerpos de petición y respuesta, con cabeceras sensibles enmascaradas y un límite de tamaño por cuerpo
+- [x] #4 Cada mensaje admite una clave de negocio opcional, buscable desde la pantalla
+- [x] #5 Un fallo al escribir el registro nunca rompe ni retrasa la llamada real
+- [x] #6 La retención es configurable
+- [x] #7 Hay pantallas de solo lectura: lista, detalle y búsqueda por clave de negocio
+- [x] #8 Ningún campo ni estado existe solo para las piezas futuras del PRD (P4–P8)
+- [x] #9 Procesos y reglas de negocio de `auditing` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #11 Manual de `auditing` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,3 +63,22 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-460, change add-http-communication-monitoring):
+- #1: adaptador auditing-http-monitor (axios + fetch) y builder http-communication-record.function.ts; specs del adaptador axios/fetch/business-key y e2e test/acceptance/auditing (66 tests).
+- #2: HttpMonitorDeclaration { system, level METADATA|PAYLOAD } por integración (sap, northwind, google, microsoft-graph, anthropic, openai); un cliente no monitorizado nunca registra (no hay interceptor global).
+- #3: http-communication-body.function.ts (enmascarado por clave antes de truncar a 64 KiB; >8 MiB solo tamaño; regla fail-closed) y cabeceras sensibles enmascaradas; specs del body.
+- #4/#7: campo businessKey (withBusinessKey); pantallas de solo lectura lista/detalle, búsqueda solo por businessKey (http-communication.columns.spec.ts); verificado en Chrome.
+- #5: captura fuera del camino del llamante (setImmediate en axios, clon desacoplado en fetch) y buffer en memoria con insert por lotes sin await; specs "the caller gets the response before the record is built".
+- #6: clave key-value auditing.httpCommunication.retentionDays (30 por defecto) y purga diaria; specs del servicio de retención.
+- #8: el YAML no lleva campos de P4–P8 (revisado en la conformidad 11.1).
+- #9: /processes:check: sin cambios (auditing no tiene processes.yaml; bpp, sap-integration y tools solo cambian el cliente HTTP, ningún recorrido de usuario). /business-rules:check: sin cambios en reglas existentes (45 reglas por paths revisadas; BR-TOOLS-MAILBOX-001/006 se cumplen: client_secret y tokens enmascarados, Google a METADATA). Reglas nuevas BR-AUDITING-HTTP-COMMUNICATION declaradas en la propuesta, se promueven tras el archivo.
+- #11: manual actualizado: blueprint/auditing/manual/{es,en}/http-communication.md (pnpm manual:compile OK).
+- Verificación: judgment-day APPROVED; /code-review high con 1 hallazgo documentado (D3 y catalyst-tools); /security-review sin hallazgos; suite unitaria backend 9419 tests OK; e2e completa: los 14 fallos de 4 ficheros fallan igual en origin/main.
+- Pendiente: #10 se cierra tras el archivo con catalyst-docs-from-spec (modo B). Tareas 6.4/7.4 (prueba con credenciales reales) sin marcar.
+
+#10 pendiente tras archivo (catalyst-docs-from-spec, revisión en modo A). Páginas de docs desactualizadas (EN+ES): reference/package-manifest.md (fila HTTP_MONITORING_ENABLED), concepts/backend/data-change-auditing.md (agregado hermano y clave auditing.httpCommunication.retentionDays), concepts/backend/mailbox.md (fetch monitorizado), concepts/backend/module-scaffolding.md y concepts/backend/cross-bounded-context-ports.md (contrato AUDITING_HTTP_MONITOR), índices concepts/guides. Páginas nuevas: concepts/backend/http-communication-monitoring.md y guides/backend/monitor-an-http-integration.md.
+<!-- SECTION:NOTES:END -->
