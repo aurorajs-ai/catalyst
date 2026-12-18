@@ -7,8 +7,8 @@
  * opens its own, gives each action a savepoint of that transaction and, after the last action,
  * writes the decision row of the call in that same transaction.
  */
-import { AutomationCreateRulesEngineDecisionService } from '@app/automation/rules-engine-decision/application/create/automation-create-rules-engine-decision.service.js';
-import { AutomationFindRulesEngineEntityService } from '@app/automation/rules-engine-entity/application/find/automation-find-rules-engine-entity.service.js';
+import { AutomationCreateRulesEngineDecisionService } from '@app/automation/rules-engine-decision/index.js';
+import { AutomationFindRulesEngineEntityService } from '@app/automation/rules-engine-entity/index.js';
 import { AutomationGetRulesEngineRulesService } from '@app/automation/rules-engine-rule/index.js';
 import {
   AutomationRulesEngineMoveToStateService,

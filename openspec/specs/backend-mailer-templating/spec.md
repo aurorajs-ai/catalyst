@@ -16,19 +16,35 @@ exercised, while leaving the mailer's default-disabled boot behavior untouched.
 
 The backend mailer SHALL configure its template engine with the hand-written `MjmlHandlebarsAdapter` in
 `@aurora/modules/mailer/`, which fills the template with Handlebars and then compiles the result with MJML, so that
-templates are authored as MJML with Handlebars data injection and compiled to responsive HTML. The adapter MUST be
-constructed as `new MjmlHandlebarsAdapter(<helpers>, <config>)`, where `<helpers>` is the Handlebars helper map and
-`<config>` is a `TemplateAdapterConfig`. The mailer MUST NOT use the built-in `MjmlAdapter` of
-`@nestjs-modules/mailer`: in version 4.0.0 its module loads the Pug and EJS adapters at load time, and those engines
-are optional peers that the backend does not install. The mailer MUST NOT use a standalone `HandlebarsAdapter` as its
-template adapter. This change touches `@aurora/modules/mailer/` and COMPLIES with HR-PORTS-001 (no `@aurora → app`
-dependency is introduced).
+templates are authored as MJML with Handlebars data injection and compiled to responsive HTML. This change touches
+`@aurora/modules/mailer/` and COMPLIES with HR-PORTS-001 (no `@aurora → app` dependency is introduced).
 
 #### Scenario: Adapter is an MjmlAdapter wrapping Handlebars when the mailer is enabled
 
 - **WHEN** `MAILER_ENABLED` is `'true'` and `MailerCLientModule.forRootAsync()` builds the MailerModule template configuration
 - **THEN** the configured template adapter is an instance of `MjmlHandlebarsAdapter`
 - **AND** a Handlebars MJML template rendered through it produces HTML compiled by MJML
+
+### Requirement: The adapter is constructed with a helper map and a config
+
+The mailer SHALL construct the adapter as `new MjmlHandlebarsAdapter(<helpers>, <config>)`, where `<helpers>` is the
+Handlebars helper map and `<config>` is a `TemplateAdapterConfig`.
+
+#### Scenario: Adapter constructor receives helpers and config
+
+- **WHEN** `MailerCLientModule.forRootAsync()` constructs the template adapter
+- **THEN** it calls `new MjmlHandlebarsAdapter(<helpers>, <config>)` with the Handlebars helper map first and a `TemplateAdapterConfig` second
+
+### Requirement: Built-in MjmlAdapter and standalone HandlebarsAdapter are not used
+
+The mailer MUST NOT use the built-in `MjmlAdapter` of `@nestjs-modules/mailer`: in version 4.0.0 its module loads the
+Pug and EJS adapters at load time, and those engines are optional peers that the backend does not install. The mailer
+MUST NOT use a standalone `HandlebarsAdapter` as its template adapter.
+
+#### Scenario: Built-in MjmlAdapter is not used
+
+- **WHEN** the mailer template configuration is inspected
+- **THEN** the template adapter is not an instance of the `MjmlAdapter` of `@nestjs-modules/mailer`
 
 #### Scenario: Standalone HandlebarsAdapter is not used as the template adapter
 

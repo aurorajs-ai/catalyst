@@ -406,9 +406,11 @@ interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar 
 (`@aurora/modules/<module>`, `@aurora/decorators`, …; ficheros sueltos de primer nivel sin barrel
 se importan directamente). Frontend: `@aurora` expone un **barrel raíz** (`from '@aurora'`) MÁS un
 conjunto de **sub-barrel aliases declarados explícitamente** en `frontend/tsconfig.json`
-(`@aurora/components`, `@aurora/modules/health`, …) — importar de un alias declarado es válido; un
-specifier que nombra un fichero de implementación sigue prohibido y, al no estar en esa tabla,
-simplemente NO RESUELVE. Y los BC bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared`
+(`@aurora/components`, `@aurora/modules/health`, …) — importar de un alias declarado es válido,
+también cuando apunta a un solo fichero (un puerto que una instalación sustituye, p.ej.
+`@aurora/components/data-table/services/data-table-views-store`); un specifier NO declarado que
+nombra un fichero de implementación sigue prohibido y, al no estar en esa tabla, simplemente NO
+RESUELVE. Y los BC bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared`
 (cada uno con su `index.ts`).
 
 La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo puede importar de cuál
@@ -432,7 +434,7 @@ commit. Cuando un barrel raíz cierra un ciclo, la salida es el sub-barrel acota
 | 6   | Imports relativos DENTRO del mismo módulo (`./…`) o los re-exports del propio `index.ts`                             | SÍ          | Lo interno del módulo usa rutas relativas; la regla aplica a imports ENTRE módulos.        |
 | 7   | Fichero suelto de primer nivel de `@aurora` (backend) sin barrel (`@aurora/shared.module`, `@aurora/core.module`)    | SÍ          | No es un módulo con barrel: el import directo del fichero es correcto.                     |
 | 8   | Frontend — deep-path a un fichero de otro módulo BC: `from '…/apps/iam/user/data-access/user.list-config'` | **NO**      | Importar del barrel del módulo: `…/apps/iam/user` (o `iam/shared`).            |
-| 9   | Frontend — importar de un sub-barrel `@aurora` declarado en `frontend/tsconfig.json`: `from '@aurora'`, `from '@aurora/components'`, `from '@aurora/modules/health'` | SÍ          | Barrel raíz o alias declarado — ambos son superficie pública; un specifier que nombra un fichero de implementación no está en la tabla y no resuelve. |
+| 9   | Frontend — importar de un sub-barrel `@aurora` declarado en `frontend/tsconfig.json`: `from '@aurora'`, `from '@aurora/components'`, `from '@aurora/modules/health'` | SÍ          | Barrel raíz o alias declarado — ambos son superficie pública, también un alias declarado que apunta a un solo fichero (un puerto sustituible); un specifier no declarado que nombra un fichero de implementación no está en la tabla y no resuelve. |
 | 10  | Frontend — `import()` dinámico con literal como target de una ruta lazy, en un `*.routes.ts`: `loadComponent: () => import('./queue/features/queue-list.component')` | SÍ          | Excepción por FORMA (T-45): el specifier de un `import()` dinámico es el límite de code-splitting que Angular usa para emitir un chunk propio por ruta — enrutarlo por un barrel arrastraría el módulo entero al chunk, la regresión que esta regla existe para evitar. La excepción es de la FORMA del import, NUNCA del fichero: un `import ... from '...'` ESTÁTICO al mismo target, o en el mismo `*.routes.ts` (p.ej. un resolver), sigue siendo deep-path prohibido. |
 | 11  | Backend — import cuyo origen está bajo `@app/<bc>/` y cuyo destino resuelto está bajo `@app/<bc>/` (mismo BC), por alias o relativo, en código o spec: `from '@app/iam/role/application/create/iam-create-role.service.js'` desde `@app/iam/user/…` | SÍ          | Excepción por BC compartido (T-235): el deep-path (hoja) entre módulos del mismo BC es el arreglo documentado de un require circular. NO exime `@api/<bc>` → `@app/<bc>`, `@bridges`, `@aurora`, cross-BC ni frontend: siguen gobernados (casos 3, 5 y 8). |
 
@@ -501,7 +503,9 @@ adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: expo
 concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
 `@bridges/bridges.module.ts`, el `project.composition.ts` del proyecto (su `projectBridges`), los
 `@api/<supplier-bc>/*.module.ts` que registran el adapter y los
-`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto).
+`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto). El spec
+de un `@bridges/providers/*.bridge.ts` (`*.bridge.spec.ts`) también puede importarlo: prueba la
+factory que construye el root.
 Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
 un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
 acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
@@ -530,7 +534,7 @@ Un futuro guard (lint) debe vigilar:
 - Un `backend/src/@bridges/<bc>/<module>/index.ts` que contenga `export * from './adapters'` o un
   re-export de un fichero `*.adapter` — adapter filtrado a la superficie de consumo (caso 3).
 - Un import `from '@bridges/<bc>/<module>/adapters'` en un fichero que NO sea
-  `@bridges/providers/*.bridge.ts`, `@bridges/bridges.module.ts`, `@api/**/*.module.ts` ni
+  `@bridges/providers/*.bridge.ts` (ni su `*.bridge.spec.ts`), `@bridges/bridges.module.ts`, `@api/**/*.module.ts` ni
   `@config/<bc>/<bc>.providers.ts` —
   implementación consumida fuera del wiring (caso 4).
 - Un fichero `backend/src/@bridges/<bc>/index.ts` — barrel de BC prohibido (caso 5).
