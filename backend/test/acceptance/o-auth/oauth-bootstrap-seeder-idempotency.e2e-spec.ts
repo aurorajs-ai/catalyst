@@ -148,7 +148,7 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
 
     app = moduleRef.createNestApplication();
     // init() triggers OnApplicationBootstrap — the seeder runs here (first boot).
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     iamSeeder = moduleRef.get(IamBootstrapSeeder, { strict: false });
     oAuthSeeder = moduleRef.get(OAuthBootstrapSeeder, { strict: false });
