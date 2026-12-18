@@ -122,6 +122,7 @@ if [ -n "$staged_front_ts" ]; then
   echo "✓ cycles: sin ciclos de imports."
 fi
 
+# >>> gitleaks: this repository only. The packager strips the block up to the closing marker.
 # Secrets: gitleaks scans the staged changes and aborts the commit when it finds a secret
 # (API key, token, private key). `--redact` keeps the value out of the terminal output.
 # gitleaks must be installed (macOS: `brew install gitleaks`): with no binary the commit fails, so
@@ -138,3 +139,4 @@ if ! gitleaks git --pre-commit --staged --redact --no-banner; then
   exit 1
 fi
 echo "✓ gitleaks: sin secretos."
+# <<< gitleaks
