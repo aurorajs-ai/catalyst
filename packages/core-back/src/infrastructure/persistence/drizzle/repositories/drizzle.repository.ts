@@ -514,11 +514,7 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
       const payload = Obj.removeUndefined(dataFactory(aggregate));
 
       const translation = this.translateStatement(findStatement, readMeta);
-      const [model] = await this.executeUpdate(
-        payload,
-        this.compileWhereSql(translation),
-        options,
-      );
+      const [model] = await this.executeUpdate(payload, this.compileWhereSql(translation), options);
 
       await audit(AuditingSideEffectEvent.UPDATED, [model], [modelInDB]);
 
