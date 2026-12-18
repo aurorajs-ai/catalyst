@@ -80,8 +80,13 @@ export function maskJsonBody(text: string, fields: readonly string[]): JsonMaskR
     return value;
   };
 
-  const body = JSON.stringify(walk(parsed));
-  return leaks ? { verdict: 'omit' } : { verdict: 'masked', body };
+  try {
+    const body = JSON.stringify(walk(parsed));
+    return leaks ? { verdict: 'omit' } : { verdict: 'masked', body };
+  } catch {
+    // Too deeply nested to walk: the row is still written, without the body it could not mask.
+    return { verdict: 'omit' };
+  }
 }
 
 export type FormMaskResult =
