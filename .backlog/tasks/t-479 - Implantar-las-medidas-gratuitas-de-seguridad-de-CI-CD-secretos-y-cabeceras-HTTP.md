@@ -3,11 +3,11 @@ id: T-479
 title: >-
   Implantar las medidas gratuitas de seguridad de CI/CD, secretos y cabeceras
   HTTP
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-09T11:59:24Z'
-updated_date: '2026-12-18T08:26:11Z'
+updated_date: '2026-12-18T08:50:40Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -83,4 +83,27 @@ Verificación: backend unit 719 ficheros / 9201 tests; e2e app 4/4 y password-re
 Pendiente fuera de esta tarea: dependencias de desarrollo con 77 altas / 4 críticas (raíz) y 6 / 2 (CLI), en una tarea aparte. Adopción de las API de mailer 4 en un cambio OpenSpec.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/876
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #876
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T08:50:40Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
