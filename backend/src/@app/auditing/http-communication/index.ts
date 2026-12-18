@@ -9,6 +9,10 @@ export * from './domain/index.js';
 export { AuditingDrizzleHttpCommunicationRepository } from './infrastructure/drizzle/auditing-drizzle-http-communication.repository.js';
 export { auditingHttpCommunicationTable } from './infrastructure/drizzle/auditing-drizzle-http-communication.schema.js';
 
+// #region AI customizations — hand-written capture functions and the recorder, kept across regens
+export * from './shared/index.js';
+// #endregion AI customizations
+
 // 3 - import services
 import { AuditingCountHttpCommunicationService } from './application/count/auditing-count-http-communication.service.js';
 import { AuditingFindHttpCommunicationByIdService } from './application/find/auditing-find-http-communication-by-id.service.js';

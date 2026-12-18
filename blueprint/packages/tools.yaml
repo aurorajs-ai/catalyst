@@ -3,6 +3,7 @@ label: Tools
 kind: framework
 env:
   AUDITING_ENABLED: 'true'
+  HTTP_MONITORING_ENABLED: 'true'
   ANTHROPIC_API_KEY: null
   ELEVENLABS_API_KEY: null
   TOOLS_ASSISTANT_LOCAL_MODEL_URL: null
@@ -53,6 +54,8 @@ backend:
         token: { name: TOOLS_FILE_STORAGE_WRITER, from: '@bridges/tools/file-storage/index.js' }
       - name: auditing-data-change-writer
         token: { name: AuditingWriter, from: '@aurorajs.dev/core-back' }
+      - name: auditing-http-monitor
+        token: { name: AUDITING_HTTP_MONITOR, from: '@aurora/modules/index.js' }
   paths:
     - src/@api/auditing
     - src/@api/tools
@@ -62,6 +65,7 @@ backend:
     - src/@bridges/tools
     - src/@config/tools-assistant
     - src/@bridges/providers/auditing-data-change-writer.bridge.ts
+    - src/@bridges/providers/auditing-http-monitor.bridge.ts
     - src/@bridges/providers/tools-key-value-config.bridge.ts
     - src/@bridges/providers/tools-key-value-seeder.bridge.ts
     - src/@bridges/providers/tools-custom-field-definition-reader.bridge.ts

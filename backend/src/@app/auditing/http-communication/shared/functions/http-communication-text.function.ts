@@ -42,3 +42,6 @@ export function cutToLength(value: string, max: number): string {
   const last = cut.charCodeAt(cut.length - 1);
   return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
 }
+
+/** Error messages go into a `text` column, but one runaway message must not bloat a batch insert. */
+export const HTTP_COMMUNICATION_ERROR_MAX_LENGTH = 2046;
