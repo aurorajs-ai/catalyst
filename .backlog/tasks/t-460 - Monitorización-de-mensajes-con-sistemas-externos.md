@@ -1,11 +1,11 @@
 ---
 id: T-460
 title: Monitorización de mensajes con sistemas externos
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-18T17:31:40Z'
+updated_date: '2026-12-18T23:30:19Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -83,4 +83,27 @@ Evidencia de los criterios (rama task/T-460, change add-http-communication-monit
 #10 pendiente tras archivo (catalyst-docs-from-spec, revisión en modo A). Páginas de docs desactualizadas (EN+ES): reference/package-manifest.md (fila HTTP_MONITORING_ENABLED), concepts/backend/data-change-auditing.md (agregado hermano y clave auditing.httpCommunication.retentionDays), concepts/backend/mailbox.md (fetch monitorizado), concepts/backend/module-scaffolding.md y concepts/backend/cross-bounded-context-ports.md (contrato AUDITING_HTTP_MONITOR), índices concepts/guides. Páginas nuevas: concepts/backend/http-communication-monitoring.md y guides/backend/monitor-an-http-integration.md.
 
 PR abierta: https://github.com/aurorajs-ai/catalyst/pull/896. Tareas 6.4 y 7.4 verificadas con credenciales reales en la app del worktree (SAP, northwind, Microsoft 365, Anthropic).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #896
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T23:30:19Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
