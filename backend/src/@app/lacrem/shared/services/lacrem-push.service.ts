@@ -15,10 +15,15 @@
  *   LACREM_PASSWORD — HTTP Basic password
  */
 
-import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import type { HttpService } from '@nestjs/axios';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { LACREM_HTTP_MONITOR_DECLARATION } from './lacrem-http-monitor.declaration.js';
 import type { LacremStockRecord } from './lacrem-stock.mapper.js';
 
 /** Timeout for the push request in milliseconds (5 minutes). */
@@ -31,10 +36,13 @@ export class LacremPushService {
   private readonly lacremUsername: string;
   private readonly lacremPassword: string;
 
+  private readonly httpService: HttpService;
+
   constructor(
     private readonly configService: ConfigService,
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
   ) {
+    this.httpService = httpMonitor.createHttpService(LACREM_HTTP_MONITOR_DECLARATION);
     this.lacremApiUrl = this.configService.getOrThrow<string>('LACREM_API_URL');
     this.lacremUsername = this.configService.getOrThrow<string>('LACREM_USERNAME');
     this.lacremPassword = this.configService.getOrThrow<string>('LACREM_PASSWORD');

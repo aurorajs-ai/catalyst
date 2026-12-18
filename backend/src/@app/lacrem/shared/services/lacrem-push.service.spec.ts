@@ -12,7 +12,7 @@
  * HttpService is always mocked — zero network.
  */
 
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
@@ -44,16 +44,19 @@ const FAKE_RECORDS: LacremStockRecord[] = [
 describe('LacremPushService', () => {
   let service: LacremPushService;
   let httpService: { post: Mock };
+  let monitor: { createHttpService: Mock };
 
   beforeEach(async () => {
     vi.clearAllMocks();
 
     httpService = { post: vi.fn() };
 
+    monitor = { createHttpService: vi.fn(() => httpService) };
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         LacremPushService,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         {
           provide: ConfigService,
           useValue: {
@@ -73,6 +76,14 @@ describe('LacremPushService', () => {
     }).compile();
 
     service = moduleRef.get(LacremPushService);
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'lacrem',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   // ---------------------------------------------------------------------------

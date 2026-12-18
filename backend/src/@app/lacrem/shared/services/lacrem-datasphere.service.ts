@@ -13,10 +13,15 @@
  *   LACREM_SAP_API_BASE_URL — base URL of the Datasphere OData service
  */
 
-import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import type { HttpService } from '@nestjs/axios';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { LACREM_HTTP_MONITOR_DECLARATION } from './lacrem-http-monitor.declaration.js';
 import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
 import type { SapDatasphereStockResponse } from './lacrem-stock.mapper.js';
 
@@ -32,11 +37,14 @@ export class LacremDatasphereService {
   private readonly logger = new Logger(LacremDatasphereService.name);
   private readonly apiBaseUrl: string;
 
+  private readonly httpService: HttpService;
+
   constructor(
     private readonly configService: ConfigService,
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
     private readonly sapAuthService: LacremSapAuthService,
   ) {
+    this.httpService = httpMonitor.createHttpService(LACREM_HTTP_MONITOR_DECLARATION);
     this.apiBaseUrl = this.configService.getOrThrow<string>('LACREM_SAP_API_BASE_URL');
   }
 

@@ -12,7 +12,11 @@ import {
   toolsAssistantParseModelAnswer,
 } from '@app/tools/assistant-usage/shared/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
-import { Injectable } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import { Inject, Injectable } from '@nestjs/common';
 import { toolsAnthropicBuildAssistantRequest } from '../shared/index.js';
 
 const API_KEY_ENV = 'ANTHROPIC_API_KEY';
@@ -20,7 +24,15 @@ const KEY_MODEL = 'tools.assistant.model';
 
 @Injectable()
 export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel {
-  constructor(private readonly keyValueConfig: ToolsKeyValueConfigService) {}
+  // One monitored fetch for every client: the SDK client itself is rebuilt per call.
+  private readonly monitoredFetch: typeof fetch;
+
+  constructor(
+    private readonly keyValueConfig: ToolsKeyValueConfigService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
+  ) {
+    this.monitoredFetch = httpMonitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' });
+  }
 
   async ask(input: ToolsAssistantModelInput): Promise<ToolsAssistantModelOutput> {
     // Both read on every call, not at boot: `tools` ships to every project with the assistant off,
@@ -31,7 +43,7 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
 
     let message: Anthropic.Message;
     try {
-      message = await new Anthropic({ apiKey }).messages.create(
+      message = await new Anthropic({ apiKey, fetch: this.monitoredFetch }).messages.create(
         toolsAnthropicBuildAssistantRequest(input, model),
       );
     } catch (error) {
@@ -60,7 +72,7 @@ export class ToolsAnthropicAssistantModelService implements ToolsAssistantModel 
     let message: Anthropic.Message;
     let stream: ReturnType<Anthropic['messages']['stream']> | undefined;
     try {
-      stream = new Anthropic({ apiKey }).messages.stream(
+      stream = new Anthropic({ apiKey, fetch: this.monitoredFetch }).messages.stream(
         toolsAnthropicBuildAssistantRequest(input, model),
       );
 

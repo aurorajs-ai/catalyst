@@ -24,7 +24,11 @@ import { randomUUID } from 'crypto';
 
 import { LacremShipmentStatusEnum } from '@api/graphql.js';
 import { LacremCreateShipmentHandler } from '@app/lacrem/shipment/index.js';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { LacremDatasphereService } from './lacrem-datasphere.service.js';
 import { LacremPushService } from './lacrem-push.service.js';
 import { LacremStockMapper } from './lacrem-stock.mapper.js';
@@ -40,6 +44,7 @@ export class LacremShipmentSyncService {
     private readonly datasphereService: LacremDatasphereService,
     private readonly pushService: LacremPushService,
     private readonly createShipmentHandler: LacremCreateShipmentHandler,
+    @Inject(AUDITING_HTTP_MONITOR) private readonly httpMonitor: HttpMonitor,
   ) {}
 
   /**
@@ -60,23 +65,34 @@ export class LacremShipmentSyncService {
     this.logger.log('Starting Lacrem stock sync...');
 
     for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+      // The shipment id doubles as the business key of the attempt's HTTP calls.
+      const shipmentId = randomUUID();
+
       try {
-        this.logger.log(`Attempt ${attempt}/${MAX_RETRIES} — fetching from SAP Datasphere`);
-        const rawData = await this.datasphereService.getStockData();
+        const { lacremRecords, pushResponse } = await this.httpMonitor.withBusinessKey(
+          shipmentId,
+          async () => {
+            this.logger.log(`Attempt ${attempt}/${MAX_RETRIES} — fetching from SAP Datasphere`);
+            const rawData = await this.datasphereService.getStockData();
 
-        this.logger.log(`Attempt ${attempt}/${MAX_RETRIES} — transforming data`);
-        // payload is typed JSON (= any in @api/graphql) — no cast needed.
-        const lacremRecords = LacremStockMapper.toLacremFormat(rawData);
+            this.logger.log(`Attempt ${attempt}/${MAX_RETRIES} — transforming data`);
+            // payload is typed JSON (= any in @api/graphql) — no cast needed.
+            const records = LacremStockMapper.toLacremFormat(rawData);
 
-        this.logger.log(
-          `Attempt ${attempt}/${MAX_RETRIES} — pushing ${lacremRecords.length} records to Lacrem`,
+            this.logger.log(
+              `Attempt ${attempt}/${MAX_RETRIES} — pushing ${records.length} records to Lacrem`,
+            );
+            return {
+              lacremRecords: records,
+              pushResponse: await this.pushService.sendStock(records),
+            };
+          },
         );
-        const pushResponse = await this.pushService.sendStock(lacremRecords);
 
         // Persist success log.
         await this.createShipmentHandler.main(
           {
-            id: randomUUID(),
+            id: shipmentId,
             executedAt: new Date(),
             status: LacremShipmentStatusEnum.SUCCESS,
             attemptNumber: attempt,
@@ -98,7 +114,7 @@ export class LacremShipmentSyncService {
         // Persist failure log regardless of whether more retries remain.
         await this.createShipmentHandler.main(
           {
-            id: randomUUID(),
+            id: shipmentId,
             executedAt: new Date(),
             status: LacremShipmentStatusEnum.FAIL,
             attemptNumber: attempt,

@@ -146,15 +146,15 @@ Runners:
 
 ## 6. Consumers: SAP, lacrem and AI providers (design D12)
 
-- [ ] 6.1 SAP:
+- [x] 6.1 SAP:
   - failing spec per consumer (`SapClient`, `SapPublicCloudAdapter`, `SapEventMeshConsumer`), asserting it creates its client with `{ system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }` through the injected monitor;
   - then replace the injected `HttpService` with `monitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION)`;
   - keep the per-request insecure-TLS `httpsAgent`;
   - drop the `HttpModule` import of `@api/sap-integration/sap-integration.module.ts` if nothing else needs it.
 
   Verify `pnpm --filter aurora-back test src/@app/sap-integration/` passes, including the existing insecure-TLS spec [AC#1, AC#2]
-- [ ] 6.2 lacrem: the same for `LacremPushService`, `LacremSapAuthService` and `LacremDatasphereService` with `{ system: 'lacrem', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }`. Wrap each shipment push in `withBusinessKey(<shipment key>)` so its calls are searchable. Verify `pnpm --filter aurora-back test src/@app/lacrem/` passes, with `BR-LACREM-SHIPMENT-003` retry behavior unchanged [AC#1, AC#2, AC#4]
-- [ ] 6.3 AI:
+- [x] 6.2 lacrem: the same for `LacremPushService`, `LacremSapAuthService` and `LacremDatasphereService` with `{ system: 'lacrem', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }`. Wrap each shipment push in `withBusinessKey(<shipment key>)` so its calls are searchable. Verify `pnpm --filter aurora-back test src/@app/lacrem/` passes, with `BR-LACREM-SHIPMENT-003` retry behavior unchanged [AC#1, AC#2, AC#4]
+- [x] 6.3 AI:
   - failing spec per service asserting `fetch: monitor.createFetch({ system: 'anthropic' | 'openai-compatible', level: 'PAYLOAD' })` is passed to the SDK constructor;
   - then wire `ToolsAnthropicAssistantModelService`, `ToolsOpenaiCompatibleAssistantModelService` and the two `BusinessPartnerPortalAnthropic*` services. The `BR-BPP-SUPPLIER-DOCUMENT-*` behavior is unchanged.
 

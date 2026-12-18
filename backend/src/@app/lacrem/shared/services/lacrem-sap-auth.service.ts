@@ -16,12 +16,17 @@
  *   LACREM_SAP_CLIENT_SECRET — OAuth2 client secret
  */
 
-import { HttpService } from '@nestjs/axios';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import type { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
 import { firstValueFrom } from 'rxjs';
+import { LACREM_HTTP_MONITOR_DECLARATION } from './lacrem-http-monitor.declaration.js';
 
 /**
  * Shape of the token response returned by the SAP UAA endpoint.
@@ -44,11 +49,15 @@ export class LacremSapAuthService {
 
   private readonly logger = new Logger(LacremSapAuthService.name);
 
+  private readonly httpService: HttpService;
+
   constructor(
     private readonly configService: ConfigService,
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-  ) {}
+  ) {
+    this.httpService = httpMonitor.createHttpService(LACREM_HTTP_MONITOR_DECLARATION);
+  }
 
   /**
    * Evicts the cached token so that the next call to getAccessToken() fetches

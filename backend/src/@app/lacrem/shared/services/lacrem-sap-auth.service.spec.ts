@@ -14,7 +14,7 @@
  *   (d) Does NOT retry a second 401 — propagates the error.
  */
 
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -47,6 +47,7 @@ const buildTokenResponse = (expiresIn = 3600): { data: SapTokenResponse } => ({
 describe('LacremSapAuthService', () => {
   let service: LacremSapAuthService;
   let httpService: { post: Mock };
+  let monitor: { createHttpService: Mock };
   let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   beforeEach(async () => {
@@ -54,6 +55,8 @@ describe('LacremSapAuthService', () => {
     vi.useFakeTimers();
 
     httpService = { post: vi.fn() };
+
+    monitor = { createHttpService: vi.fn(() => httpService) };
     cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     const configMap: Record<string, string> = {
@@ -65,7 +68,7 @@ describe('LacremSapAuthService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         LacremSapAuthService,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         { provide: CACHE_MANAGER, useValue: cacheManager },
         {
           provide: ConfigService,
@@ -86,6 +89,14 @@ describe('LacremSapAuthService', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'lacrem',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   describe('getAccessToken()', () => {

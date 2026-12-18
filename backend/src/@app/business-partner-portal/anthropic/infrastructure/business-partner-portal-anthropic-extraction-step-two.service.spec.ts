@@ -104,7 +104,14 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     setKeyValue: vi.fn(),
   };
 
-  const service = () => new BusinessPartnerPortalAnthropicExtractionStepTwoService(keyValueConfig);
+  const monitoredFetch = vi.fn();
+  const httpMonitor = { createFetch: vi.fn(() => monitoredFetch) };
+
+  const service = () =>
+    new BusinessPartnerPortalAnthropicExtractionStepTwoService(
+      keyValueConfig,
+      httpMonitor as never,
+    );
 
   const rejection = async (promise: Promise<unknown>): Promise<Error> => {
     try {
@@ -154,7 +161,14 @@ describe('BusinessPartnerPortalAnthropicExtractionStepTwoService', () => {
     it('is the step 2 port and builds the client once from the key', () => {
       expect(service()).toBeInstanceOf(BusinessPartnerPortalExtractionStepTwoService);
       expect(sdk.client).toHaveBeenCalledTimes(1);
-      expect(sdk.client).toHaveBeenCalledWith({ apiKey: FICTITIOUS_API_KEY });
+      expect(sdk.client).toHaveBeenCalledWith({
+        apiKey: FICTITIOUS_API_KEY,
+        fetch: monitoredFetch,
+      });
+      expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+        system: 'anthropic',
+        level: 'PAYLOAD',
+      });
     });
 
     it('throws naming the variable, and no value, when the key is missing (fail-closed)', () => {

@@ -2,7 +2,9 @@
 // Reconcile when additional integration coverage lands.
 import { LacremShipmentStatusEnum } from '@api/graphql.js';
 import { LacremCreateShipmentHandler } from '@app/lacrem/shipment/index.js';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { Test } from '@nestjs/testing';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { LacremDatasphereService } from './lacrem-datasphere.service.js';
 import { LacremPushService } from './lacrem-push.service.js';
 import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
@@ -39,6 +41,11 @@ describe('LacremShipmentSyncService', () => {
   const datasphereService = { getStockData: vi.fn() };
   const pushService = { sendStock: vi.fn() };
   const createHandler = { main: vi.fn() };
+  // Pass-through monitor that scopes the key through async hops, like the real one.
+  const scope = new AsyncLocalStorage<string>();
+  const monitor = {
+    withBusinessKey: vi.fn(<T>(key: string, fn: () => T): T => scope.run(key, fn)),
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -49,6 +56,7 @@ describe('LacremShipmentSyncService', () => {
         { provide: LacremDatasphereService, useValue: datasphereService },
         { provide: LacremPushService, useValue: pushService },
         { provide: LacremCreateShipmentHandler, useValue: createHandler },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
       ],
     }).compile();
 
@@ -78,6 +86,27 @@ describe('LacremShipmentSyncService', () => {
     expect(shipmentPayload.executedAt).toBeInstanceOf(Date);
     // SUCCESS shipment carries the transformed records in `payload`.
     expect(shipmentPayload.payload).toEqual(FAKE_LACREM_RECORDS);
+  });
+
+  // ---------------------------------------------------------------------------
+  // (a1) Business key — the HTTP calls of an attempt are searchable by its shipment id
+  // ---------------------------------------------------------------------------
+  it('runs the SAP pull and the Lacrem push inside a business-key scope equal to the shipment id', async () => {
+    const keysSeen: Array<string | undefined> = [];
+    datasphereService.getStockData.mockImplementation(async () => {
+      keysSeen.push(scope.getStore());
+      return FAKE_SAP_RESPONSE;
+    });
+    pushService.sendStock.mockImplementation(async () => {
+      keysSeen.push(scope.getStore());
+      return 'HTTP 200';
+    });
+    createHandler.main.mockResolvedValue({});
+
+    await service.syncStock();
+
+    const [shipmentPayload] = createHandler.main.mock.calls[0];
+    expect(keysSeen).toEqual([shipmentPayload.id, shipmentPayload.id]);
   });
 
   // ---------------------------------------------------------------------------
