@@ -1,0 +1,34 @@
+import { I18nService } from 'nestjs-i18n';
+import { IamPasswordResetMail } from './iam-password-reset.mail.js';
+
+describe('IamPasswordResetMail', () => {
+  const i18n = { t: vi.fn((key: string, options: { lang: string }) => `${options.lang}|${key}`) };
+  const mail = new IamPasswordResetMail(i18n as unknown as I18nService);
+  const data = {
+    lang: 'es',
+    resetLink: 'https://app.example.com/auth/reset-password/tok',
+    username: 'ana.q',
+    email: 'ana@example.com',
+    validHours: 24,
+  };
+
+  it('renders the subject translated in the language of the data', () => {
+    const { subject } = mail.render(data);
+
+    expect(subject).toBe('es|iam.PasswordRecovery');
+    expect(i18n.t).toHaveBeenCalledWith('iam.PasswordRecovery', { lang: 'es' });
+  });
+
+  it('renders the forgot-password template with an explicit extension and the full context', () => {
+    const { template, context } = mail.render(data);
+
+    expect(template).toBe('forgot-password.mjml');
+    expect(context).toEqual({
+      lang: 'es',
+      resetLink: 'https://app.example.com/auth/reset-password/tok',
+      username: 'ana.q',
+      email: 'ana@example.com',
+      validHours: 24,
+    });
+  });
+});

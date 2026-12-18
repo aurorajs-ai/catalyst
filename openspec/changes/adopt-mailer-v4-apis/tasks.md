@@ -39,11 +39,11 @@ then implement (red → green → refactor, `superpowers:test-driven-development
 
 ## 6. Specs and scaffold mirrors
 
-- [ ] 6.1 Edit the Purpose paragraph of `openspec/specs/backend-mailer-templating/spec.md` to name the hand-written `MjmlHandlebarsAdapter` instead of NestJS's `MjmlAdapter` (a delta cannot carry a Purpose); verify `openspec validate backend-mailer-templating --type spec --strict` passes
-- [ ] 6.2 Verify no legacy send remains: `grep -rn "\.sendMail(" backend/src backend/test` returns only nodemailer transporter calls and the Graph `/sendMail` URL in `@aurora/modules/mailbox/` (none on `MailerService`)
-- [ ] 6.3 Regenerate the scaffold mirrors with `node scripts/packager/publish.mjs` and check the diff touches only `packages/cli/src/templates/backend/{application,packages/identity,packages/tools}/` files of this change (no BPP mirror exists); verify `pnpm test:packager` is green
-- [ ] 6.4 Run Prettier from inside `backend/` on every touched backend file (`pnpm exec prettier --write <files>`), then `pnpm hr:lint-barrels` and `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`; verify all three exit 0 and Prettier leaves no further diff
-- [ ] 6.5 Run the scoped suites `pnpm --filter aurora-back test src/@app/iam/user/ src/@app/business-partner-portal/ src/@app/tools/mailbox/ src/@aurora/modules/mailer/ src/@bridges/tools/mailbox/` and both e2e files; verify all green
+- [x] 6.1 Edit the Purpose paragraph of `openspec/specs/backend-mailer-templating/spec.md` to name the hand-written `MjmlHandlebarsAdapter` instead of NestJS's `MjmlAdapter` (a delta cannot carry a Purpose); verify `openspec validate backend-mailer-templating --type spec --strict` passes
+- [x] 6.2 Verify no legacy send remains: `grep -rn "\.sendMail(" backend/src backend/test` returns only nodemailer transporter calls and the Graph `/sendMail` URL in `@aurora/modules/mailbox/` (none on `MailerService`)
+- [x] 6.3 Regenerate the scaffold mirrors with `node scripts/packager/publish.mjs` and check the diff touches only `packages/cli/src/templates/backend/{application,packages/identity,packages/tools}/` files of this change (no BPP mirror exists); verify `pnpm test:packager` is green
+- [x] 6.4 Run Prettier from inside `backend/` on every touched backend file (`pnpm exec prettier --write <files>`), then `pnpm hr:lint-barrels` and `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`; verify all three exit 0 and Prettier leaves no further diff
+- [x] 6.5 Run the scoped suites `pnpm --filter aurora-back test src/@app/iam/user/ src/@app/business-partner-portal/ src/@app/tools/mailbox/ src/@aurora/modules/mailer/ src/@bridges/tools/mailbox/` and both e2e files; verify all green
 
 ## 7. Process and business-rule checks
 
