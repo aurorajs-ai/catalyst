@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "6f064feb-a463-412e-b6e8-c8148786410b",
+  "id": "7f913524-2282-4200-8faa-760897a3356f",
   "prevIds": [
     "28bee963-3285-4c1b-86de-2b32c0709f90",
     "8772321c-3d09-4c2b-a671-fa706681fe22"
@@ -25,6 +25,26 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auditing_http_communication",
+        "auditing_http_communication_row_id"
+      ],
+      "writes": [
+        "s|idx|public.auditing_http_communication_row_id",
+        "n|idx|public.auditing_http_communication_row_id",
+        "e|idx|public.auditing_http_communication_row_id",
+        "n|rel|public.auditing_http_communication_row_id"
+      ],
+      "reads": [
+        "n|tbl|public.auditing_http_communication",
+        "n|sch|public",
+        "n|col|public.auditing_http_communication.row_id"
       ]
     },
     {
@@ -132,6 +152,31 @@
         "default": null,
         "generated": null,
         "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auditing_http_communication",
+        "name": "row_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "byDefault",
+          "name": "auditing_http_communication_row_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
         "entityType": "columns"
       }
     },
@@ -501,6 +546,30 @@
         "generated": null,
         "identity": null,
         "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auditing_http_communication",
+        "name": "auditing_http_communication_row_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "row_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
       }
     },
     {

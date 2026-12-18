@@ -3,6 +3,7 @@
  * @source blueprint/auditing/http-communication.module.yaml
  */
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -11,6 +12,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
@@ -19,6 +21,7 @@ export const auditingHttpCommunicationTable = pgTable(
   'auditing_http_communication',
   {
     id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     system: varchar('system', { length: 63 }).notNull(),
     captureLevel: varchar('capture_level').notNull(),
     method: varchar('method', { length: 16 }).notNull(),
@@ -44,6 +47,7 @@ export const auditingHttpCommunicationTable = pgTable(
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }).notNull(),
   },
   (table) => [
+    uniqueIndex('auditing_http_communication_row_id').on(table.rowId),
     index('auditing_http_communication_system_started').on(table.system, table.startedAt),
     index('auditing_http_communication_business_key').on(table.businessKey),
     index('auditing_http_communication_started_at').on(table.startedAt),

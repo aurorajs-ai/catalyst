@@ -16,6 +16,12 @@ export const AuditingHttpCommunicationFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'rowId',
+    type: 'bigint',
+    nullable: false,
+    readOnly: true,
+  },
+  {
     name: 'system',
     type: 'varchar',
     nullable: false,
