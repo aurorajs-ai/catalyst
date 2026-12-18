@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-18T09:04:05Z'
-updated_date: '2026-12-18T15:39:04Z'
+updated_date: '2026-12-18T15:40:16Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,7 +56,7 @@ Files to touch:
 - [x] #7 Procesos y reglas de negocio de iam revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #8 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #9 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #11 Manual de iam revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #12 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #13 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
@@ -96,4 +96,6 @@ Evidencia de los criterios (2026-12-18):
 PR #893 abierta a main.
 
 Archivado (2026-12-18): openspec/changes/archive/2026-12-18-adopt-mailer-v4-apis; specs sincronizadas (backend-mail-classes nueva, backend-mailbox-sending, backend-mailer-templating, tools-mailbox-catalog). /business-rules:promote: sin cambios (la propuesta solo declara reglas que se mantienen).
+
+Documentación técnica (catalyst-docs-from-spec): actualizada en aurorajs-ai/docs PR #52 (concepts/backend/mailbox.md en EN y ES: el puerto de envío acepta html, text o los dos).
 <!-- SECTION:NOTES:END -->
