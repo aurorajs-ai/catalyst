@@ -45,7 +45,7 @@ Runners:
 
 - [x] 3.1 Rewrite `blueprint/auditing/http-communication.module.yaml` per design D9, following `.claude/skills/catalyst-schema/SKILL.md`:
   - exactly the columns of D9, each with a WHY description;
-  - no `rowId`, `updatedAt` or `deletedAt`, explained in the module description;
+  - no `updatedAt` or `deletedAt`, explained in the module description;
   - `tenantIds` NOT NULL, default `[]`;
   - `businessKey` index;
   - composite index `(system, startedAt)` through `indexFields` with an explicit `indexName` of at most 63 characters;
@@ -71,6 +71,7 @@ Runners:
 
   Verify they pass against the generated module [AC#7, AC#8]
 - [x] 3.4 Owner decision: add `startedAt` (dateTime, NOT NULL, indexed) as the call start. `createdAt` stays the repository write time and keeps its index for the purge. The composite index is `(system, startedAt)`. Regenerated the module (one `.origin` on `@app/auditing/http-communication/index.ts` rejected: its only hunk dropped the hand-written `#region AI customizations`), and replaced the unpushed migration `20261218084225_add-auditing-http-communication` with `20261218120910_add-auditing-http-communication` (local table and journal row reset first). `pnpm db:check` shows no drift.
+- [x] 3.5 Owner decision: re-add `rowId` exactly as `data-change` declares it (bigint, autoincrement, unique index). The front-end framework orders every list by `rowId` desc, and the list of a module without it failed with "unknown column" in the browser. Regenerated the back module (one `.origin` on `@app/auditing/http-communication/index.ts` rejected: its only hunk dropped the hand-written `#region AI customizations`), replaced the unpushed migration with `20261218130545_add-auditing-http-communication` after dropping the local table and its journal row, `pnpm db:check` shows no drift. The generated `project.composition.ts` patch (field-schema entry already served by `aurora-field-schemas.ts`) was reverted as codegen noise.
 
 ## 4. Recorder, monitor adapter, business key, switch and binding (design D3, D4, D6, D7, D8, D10)
 
@@ -130,6 +131,7 @@ Runners:
 - [x] 4.10 Owner decision, fail-closed masking: when `maskedBodyFields` is non-empty and a body cannot be masked by key (text that is not JSON or form, or JSON that does not parse) and names a declared field, store a null body with the original size and the truncated flag true. A leading U+FEFF is stripped before `JSON.parse`; an already-parsed object body is classified as JSON whatever the header. Red then green in `http-communication-body.function.spec.ts` and the axios spec; the specs asserting the raw body is kept now assert it only when no declared name appears.
 - [x] 4.11 Owner decision, fetch ceiling: the capture branch of `response.clone()` cancels its reader once it passes 8 MiB and records `Content-Length` when announced, else the bytes read. Tested with a 20 MiB stream the caller reads in full, and with an announced length. The recorder and adapter now pass `startedAt` and no longer pass `createdAt`; an e2e assertion checks `startedAt` is the call start and that order inside one flush is kept.
 - [x] 4.12 Security-review fixes. `maskFormBody` returns null for a text that is not a well-formed form (starts with `{`, `[` or `<`) and for a form with an unmasked key or value naming a declared field, so the fail-closed rule applies; tests in the body spec and through axios (JSON and XML strings without Content-Type). The fetch capture no longer awaits `reader.cancel()` (a tee branch only settles when the other branch is also read or cancelled): `void reader.cancel().catch(...)`, tested with a caller that never reads the body. The aggregate count pin in `aurora-field-schemas.spec.ts` is 112.
+- [x] 4.13 Security-review fixes, masking rules now frozen. `maskFormBody` returns `masked`, `omit` or `not-form`, and `omit` is final (percent-encoded names such as `access%5Ftoken` are no longer re-checked against the raw text). A JSON or XML head labelled as a form tries the JSON path first. Text that cannot be percent-decoded, and JSON too deeply nested to walk, are omitted. `maskJsonBody` returns `masked`, `omit` or `unparseable`: an unmasked string value naming a declared field omits the body. Red then green in the body spec (new cases failed against the previous implementation) and in the axios spec. The residual risk (obfuscated names, names in other keys or encoded string values) is documented in design D5.
 
 ## 5. Retention (design D11)
 
@@ -184,11 +186,13 @@ Runners:
 
 ## 8. Frontend read-only screens (design D13)
 
-- [ ] 8.1 Run `catalyst generate front module --name=auditing/http-communication` and reconcile `.origin` one file at a time. Verify:
+- [x] 8.1 Run `catalyst generate front module --name=auditing/http-communication` and reconcile `.origin` one file at a time. Verify:
   - the list and detail render with no new, edit or delete action;
   - `blueprint/auditing/actions.yaml` gained only open actions;
   - the business-key search and the system filter work [AC#7]
-- [ ] 8.2 Add the i18n keys (es, en), the navigation entry and the icon. In the worktree app (`pnpm dev`), open a `PAYLOAD` SAP record and a `METADATA` Google record. Verify that headers, masked values, bodies, sizes and flags are readable in the generated detail. If they are not, record the measured gap in T-460 before building any component [AC#7]
+- [x] 8.2 Add the i18n keys (es, en), the navigation entry and the icon. In the worktree app (`pnpm dev`), open a `PAYLOAD` SAP record and a `METADATA` Google record. Verify that headers, masked values, bodies, sizes and flags are readable in the generated detail. If they are not, record the measured gap in T-460 before building any component [AC#7]
+
+  Measured (Chrome, worktree app, temporary fixtures removed afterwards): the list loads ordered by `rowId` desc; searching `2026/000123` lists one record; the system filter was checked through the same `where` the screen builds, not through the filter drawer. The generated detail showed headers and masked values readably, but an omitted body rendered empty like a METADATA record. Gap closed with the `http-communication-body` component (spec first) and `widget.isDetailHidden` on both bodies. `blueprint/auditing/actions.yaml` does not exist, so the generator added no action entry.
 
 ## 9. Packaging and scaffold mirror (design D2, D9)
 
