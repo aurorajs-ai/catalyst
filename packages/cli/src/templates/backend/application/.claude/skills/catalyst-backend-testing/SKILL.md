@@ -324,6 +324,17 @@ delegates to Passport's base implementation — that pattern is in the same file
 Both variants assume an already-bootstrapped `INestApplication` set up in `beforeAll`. The
 authenticated account MUST hold the permission the endpoint's `@Auth(...)` decorator requires.
 
+Bring the app up with `await app.listen(0, '127.0.0.1')`, never with `init()` alone, before any
+`request(app.getHttpServer())`. `listen` runs `init()` itself when the app is not initialized
+yet, so it replaces the `init()` call. Why: handed an unbound server, supertest calls
+`listen(0)` with no host, and Node binds the dual-stack `::` on a fresh port per request, then
+sends the request to `127.0.0.1:<port>`. On macOS that bind succeeds even when another process
+(an editor, a desktop app) already listens on `127.0.0.1` on that port, so the request reaches
+the foreign process and the test sees a random 404. A server that is already listening is
+reused by supertest, and binding it to `127.0.0.1` makes the OS pick a port free there. Every
+secondary app (`scopedApp`, a variant without a module) follows the same rule; an app that
+never receives HTTP requests keeps `init()`.
+
 Real: `backend/test/acceptance/o-auth/token-masking.e2e-spec.ts` seeds an account with
 `d_permissions` via a raw insert and mints a bearer for it. A bearer is only valid with a live
 `o_auth_access_token` row, so e2e specs mint it with `test/acceptance/authentication/authentication-access-token.fixture.ts` (inserts the row and signs through the real port):
