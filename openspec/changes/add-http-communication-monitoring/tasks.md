@@ -163,14 +163,14 @@ Runners:
 
 ## 7. Mail consumers in the scaffold (design D2, D12)
 
-- [ ] 7.1 Write failing specs:
+- [x] 7.1 Write failing specs:
   - `sendMicrosoftRequest` uses the `fetch` it receives and never the global one;
   - `GoogleTokenCache` and `Microsoft365TokenCache` use the injected `fetch`;
   - `Microsoft365GraphTransport` and `createMicrosoft365OutboundDescriptor(fetch)` use it too, with no module-level cache.
 
   Verify they fail [AC#1]
-- [ ] 7.2 Implement in `backend/src/@aurora/modules/mailbox/**`: constructor arguments for the readers and caches, the descriptor factory replacing the singleton, the explicit `fetch` argument. Keep the existing behavior specs green. Add `@rule BR-TOOLS-MAILBOX-001` to the JSDoc of the Microsoft declaration in 7.4. Verify `pnpm --filter aurora-back test src/@aurora/modules/mailbox/` passes
-- [ ] 7.3 Write failing specs in `@config/mailbox`:
+- [x] 7.2 Implement in `backend/src/@aurora/modules/mailbox/**`: constructor arguments for the readers and caches, the descriptor factory replacing the singleton, the explicit `fetch` argument. Keep the existing behavior specs green. Add `@rule BR-TOOLS-MAILBOX-001` to the JSDoc of the Microsoft declaration in 7.4. Verify `pnpm --filter aurora-back test src/@aurora/modules/mailbox/` passes
+- [x] 7.3 Write failing specs in `@config/mailbox`:
   - the Google and Microsoft reader providers are factories injecting `AUDITING_HTTP_MONITOR`;
   - `MailboxCatalogProvidersService` builds the Microsoft outbound descriptor from the monitor;
   - Google is declared `{ system: 'google', level: 'METADATA' }` and Microsoft `{ system: 'microsoft-graph', level: 'PAYLOAD', maskedBodyFields: ['client_secret', 'access_token', 'refresh_token'] }`.

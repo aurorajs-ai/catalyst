@@ -36,7 +36,12 @@ describe('sendMicrosoftRequest', () => {
 
   beforeEach(() => {
     fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('The global fetch must not be used');
+      }),
+    );
     vi.useFakeTimers();
   });
 
@@ -46,11 +51,20 @@ describe('sendMicrosoftRequest', () => {
   });
 
   describe('success', () => {
+    it('sends through the fetch it receives and never through the global one', async () => {
+      fetchMock.mockResolvedValueOnce(respond(200));
+
+      await sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(globalThis.fetch).not.toHaveBeenCalled();
+    });
+
     it('returns the 2xx response and forwards method, headers and body', async () => {
       const ok = respond(200);
       fetchMock.mockResolvedValueOnce(ok);
 
-      const response = await sendMicrosoftRequest({
+      const response = await sendMicrosoftRequest(fetchMock as never, {
         url: GRAPH_URL,
         method: 'POST',
         headers: { Authorization: 'Bearer t' },
@@ -69,7 +83,7 @@ describe('sendMicrosoftRequest', () => {
     it('defaults to GET', async () => {
       fetchMock.mockResolvedValueOnce(respond(200));
 
-      await sendMicrosoftRequest({ url: GRAPH_URL });
+      await sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
 
       expect(fetchMock.mock.calls[0][1].method).toBe('GET');
     });
@@ -77,7 +91,7 @@ describe('sendMicrosoftRequest', () => {
     it('carries an abort signal on every attempt and never follows redirects', async () => {
       fetchMock.mockResolvedValueOnce(respond(503)).mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(1000);
       await pending;
 
@@ -101,7 +115,7 @@ describe('sendMicrosoftRequest', () => {
       'ftp://graph.microsoft.com/v1.0/users',
       'not a url',
     ])('refuses %j without sending anything', async (url) => {
-      expect(await codeOf(sendMicrosoftRequest({ url }))).toBe(
+      expect(await codeOf(sendMicrosoftRequest(fetchMock as never, { url }))).toBe(
         MAILBOX_READER_ERROR_CODE.UNEXPECTED_RESPONSE,
       );
       expect(fetchMock).not.toHaveBeenCalled();
@@ -110,8 +124,8 @@ describe('sendMicrosoftRequest', () => {
     it('allows the identity platform host and the Graph v1.0 host', async () => {
       fetchMock.mockResolvedValue(respond(200));
 
-      await sendMicrosoftRequest({ url: TOKEN_URL });
-      await sendMicrosoftRequest({ url: GRAPH_URL });
+      await sendMicrosoftRequest(fetchMock as never, { url: TOKEN_URL });
+      await sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -123,7 +137,7 @@ describe('sendMicrosoftRequest', () => {
         .mockResolvedValueOnce(respond(429, { 'Retry-After': '2' }))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(1999);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -139,7 +153,7 @@ describe('sendMicrosoftRequest', () => {
         .mockResolvedValueOnce(respond(503, { 'Retry-After': 'Thu, 01 Jan 2026 00:00:05 GMT' }))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(4999);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -153,7 +167,7 @@ describe('sendMicrosoftRequest', () => {
         .mockResolvedValueOnce(respond(429, { 'Retry-After': '3600' }))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(59_999);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -169,7 +183,7 @@ describe('sendMicrosoftRequest', () => {
         .mockResolvedValueOnce(respond(504))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(999);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -189,7 +203,7 @@ describe('sendMicrosoftRequest', () => {
     it('gives up with PROVIDER_UNAVAILABLE after exactly 4 attempts of 503', async () => {
       fetchMock.mockImplementation(() => Promise.resolve(respond(503)));
 
-      const outcome = codeOf(sendMicrosoftRequest({ url: GRAPH_URL }));
+      const outcome = codeOf(sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL }));
       await vi.advanceTimersByTimeAsync(60_000);
 
       expect(await outcome).toBe(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE);
@@ -201,7 +215,7 @@ describe('sendMicrosoftRequest', () => {
         .mockRejectedValueOnce(new TypeError('fetch failed'))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(1000);
       const response = await pending;
 
@@ -212,7 +226,9 @@ describe('sendMicrosoftRequest', () => {
     it('maps persistent network failure to PROVIDER_UNAVAILABLE without a cause', async () => {
       fetchMock.mockImplementation(() => Promise.reject(new TypeError('fetch failed')));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL }).catch((error: unknown) => error);
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL }).catch(
+        (error: unknown) => error,
+      );
       await vi.advanceTimersByTimeAsync(60_000);
       const error = (await pending) as MailboxReaderError;
 
@@ -228,7 +244,9 @@ describe('sendMicrosoftRequest', () => {
     it('does not retry a POST answered 503', async () => {
       fetchMock.mockImplementation(() => Promise.resolve(respond(503)));
 
-      const outcome = await codeOf(sendMicrosoftRequest({ url: MOVE_URL, method: 'POST' }));
+      const outcome = await codeOf(
+        sendMicrosoftRequest(fetchMock as never, { url: MOVE_URL, method: 'POST' }),
+      );
 
       expect(outcome).toBe(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -237,7 +255,9 @@ describe('sendMicrosoftRequest', () => {
     it('does not retry a POST answered 504', async () => {
       fetchMock.mockImplementation(() => Promise.resolve(respond(504)));
 
-      const outcome = await codeOf(sendMicrosoftRequest({ url: MOVE_URL, method: 'POST' }));
+      const outcome = await codeOf(
+        sendMicrosoftRequest(fetchMock as never, { url: MOVE_URL, method: 'POST' }),
+      );
 
       expect(outcome).toBe(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -246,7 +266,9 @@ describe('sendMicrosoftRequest', () => {
     it('does not retry a POST after a network error', async () => {
       fetchMock.mockImplementation(() => Promise.reject(new TypeError('fetch failed')));
 
-      const outcome = await codeOf(sendMicrosoftRequest({ url: MOVE_URL, method: 'POST' }));
+      const outcome = await codeOf(
+        sendMicrosoftRequest(fetchMock as never, { url: MOVE_URL, method: 'POST' }),
+      );
 
       expect(outcome).toBe(MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -257,7 +279,7 @@ describe('sendMicrosoftRequest', () => {
         .mockResolvedValueOnce(respond(429, { 'Retry-After': '2' }))
         .mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: MOVE_URL, method: 'POST' });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: MOVE_URL, method: 'POST' });
       await vi.advanceTimersByTimeAsync(1999);
       expect(fetchMock).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(1);
@@ -271,7 +293,11 @@ describe('sendMicrosoftRequest', () => {
       fetchMock.mockImplementation(() => Promise.resolve(respond(503)));
 
       const outcome = codeOf(
-        sendMicrosoftRequest({ url: TOKEN_URL, method: 'POST', idempotent: true }),
+        sendMicrosoftRequest(fetchMock as never, {
+          url: TOKEN_URL,
+          method: 'POST',
+          idempotent: true,
+        }),
       );
       await vi.advanceTimersByTimeAsync(60_000);
 
@@ -285,7 +311,7 @@ describe('sendMicrosoftRequest', () => {
       const retried = observableResponse(503);
       fetchMock.mockResolvedValueOnce(retried.response).mockResolvedValueOnce(respond(200));
 
-      const pending = sendMicrosoftRequest({ url: GRAPH_URL });
+      const pending = sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
       await vi.advanceTimersByTimeAsync(1000);
       await pending;
 
@@ -297,7 +323,7 @@ describe('sendMicrosoftRequest', () => {
       fetchMock.mockResolvedValueOnce(missing.response);
 
       await codeOf(
-        sendMicrosoftRequest({
+        sendMicrosoftRequest(fetchMock as never, {
           url: GRAPH_URL,
           notFoundCode: MAILBOX_READER_ERROR_CODE.MESSAGE_NOT_FOUND,
         }),
@@ -310,7 +336,7 @@ describe('sendMicrosoftRequest', () => {
       const last = observableResponse(503);
       fetchMock.mockResolvedValueOnce(last.response);
 
-      await codeOf(sendMicrosoftRequest({ url: GRAPH_URL, method: 'POST' }));
+      await codeOf(sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL, method: 'POST' }));
 
       expect(last.cancelled()).toBe(true);
     });
@@ -319,7 +345,7 @@ describe('sendMicrosoftRequest', () => {
       const success = observableResponse(200);
       fetchMock.mockResolvedValueOnce(success.response);
 
-      const response = await sendMicrosoftRequest({ url: GRAPH_URL });
+      const response = await sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL });
 
       expect(success.cancelled()).toBe(false);
       expect(response.bodyUsed).toBe(false);
@@ -337,14 +363,14 @@ describe('sendMicrosoftRequest', () => {
     ])('maps %i to %s', async (status, code) => {
       fetchMock.mockResolvedValueOnce(respond(status));
 
-      expect(await codeOf(sendMicrosoftRequest({ url: GRAPH_URL }))).toBe(code);
+      expect(await codeOf(sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL }))).toBe(code);
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it('maps a non-retried 5xx to PROVIDER_UNAVAILABLE without retrying', async () => {
       fetchMock.mockResolvedValueOnce(respond(500));
 
-      expect(await codeOf(sendMicrosoftRequest({ url: GRAPH_URL }))).toBe(
+      expect(await codeOf(sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL }))).toBe(
         MAILBOX_READER_ERROR_CODE.PROVIDER_UNAVAILABLE,
       );
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -357,23 +383,25 @@ describe('sendMicrosoftRequest', () => {
     ])('maps 404 to the caller-chosen %s', async (notFoundCode) => {
       fetchMock.mockResolvedValueOnce(respond(404));
 
-      expect(await codeOf(sendMicrosoftRequest({ url: GRAPH_URL, notFoundCode }))).toBe(
-        notFoundCode,
-      );
+      expect(
+        await codeOf(sendMicrosoftRequest(fetchMock as never, { url: GRAPH_URL, notFoundCode })),
+      ).toBe(notFoundCode);
     });
 
     it('maps the extra credential statuses the caller declares to INVALID_CREDENTIALS', async () => {
       fetchMock.mockResolvedValueOnce(respond(400));
 
       expect(
-        await codeOf(sendMicrosoftRequest({ url: TOKEN_URL, credentialStatuses: [400] })),
+        await codeOf(
+          sendMicrosoftRequest(fetchMock as never, { url: TOKEN_URL, credentialStatuses: [400] }),
+        ),
       ).toBe(MAILBOX_READER_ERROR_CODE.INVALID_CREDENTIALS);
     });
 
     it('never puts the response body or request headers in the error', async () => {
       fetchMock.mockResolvedValueOnce(respond(400, {}, '{"error":"leaky-body-token"}'));
 
-      const error = (await sendMicrosoftRequest({
+      const error = (await sendMicrosoftRequest(fetchMock as never, {
         url: GRAPH_URL,
         headers: { Authorization: 'Bearer leaky-header-token' },
       }).catch((caught: unknown) => caught)) as MailboxReaderError;

@@ -75,7 +75,7 @@ describe('@aurora/modules/mailbox isolation', () => {
 
   it.each([
     ['smtp', 'smtpOutboundDescriptor'],
-    ['microsoft-365', 'microsoft365OutboundDescriptor'],
+    ['microsoft-365', 'createMicrosoft365OutboundDescriptor'],
     ['google', 'googleOutboundDescriptor'],
   ])('exports only the descriptor from the outbound %s sub-barrel', async (folder, descriptor) => {
     const subBarrel = await import(`@aurora/modules/mailbox/outbound/${folder}/index.js`);

@@ -20,7 +20,12 @@ const GMAIL_IMAP_PORT = 993;
  */
 @Injectable()
 export class GoogleMailboxReaderService extends ImapMailboxReaderService {
-  private readonly tokens = new GoogleTokenCache();
+  private readonly tokens: GoogleTokenCache;
+
+  constructor(fetchImpl: typeof fetch) {
+    super();
+    this.tokens = new GoogleTokenCache(fetchImpl);
+  }
 
   protected override async resolveClientOptions(
     connection: MailboxConnection,

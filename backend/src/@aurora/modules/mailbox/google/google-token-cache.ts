@@ -78,6 +78,8 @@ function mapRefusal(status: number): MailboxReaderError {
 export class GoogleTokenCache {
   private readonly tokens = new Map<string, CachedToken>();
 
+  constructor(private readonly fetchImpl: typeof fetch) {}
+
   async getToken(identity: TokenIdentity): Promise<string> {
     const key = this.keyOf(identity);
     const cached = this.tokens.get(key);
@@ -98,7 +100,7 @@ export class GoogleTokenCache {
   private async requestToken(identity: TokenIdentity): Promise<CachedToken> {
     let response: Response;
     try {
-      response = await fetch(TOKEN_URL, {
+      response = await this.fetchImpl(TOKEN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({

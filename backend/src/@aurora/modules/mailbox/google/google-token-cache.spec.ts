@@ -50,10 +50,15 @@ describe('GoogleTokenCache', () => {
 
   beforeEach(() => {
     fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('The global fetch must not be used');
+      }),
+    );
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
-    cache = new GoogleTokenCache();
+    cache = new GoogleTokenCache(fetchMock as never);
   });
 
   afterEach(() => {
