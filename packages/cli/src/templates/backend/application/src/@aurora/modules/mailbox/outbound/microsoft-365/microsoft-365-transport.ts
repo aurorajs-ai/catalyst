@@ -22,6 +22,7 @@ export class Microsoft365GraphTransport implements Transport {
   constructor(
     private readonly connection: Microsoft365Connection,
     private readonly tokens: Microsoft365TokenCache,
+    private readonly fetchImpl: typeof fetch,
   ) {}
 
   send(mail: TransportMail, callback: TransportCallback<SentMessageInfo>): void {
@@ -40,7 +41,7 @@ export class Microsoft365GraphTransport implements Transport {
     });
     const accessToken = await this.tokens.getToken(this.connection);
 
-    const response = await sendMicrosoftRequest({
+    const response = await sendMicrosoftRequest(this.fetchImpl, {
       url: `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(this.connection.address)}/sendMail`,
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'text/plain' },

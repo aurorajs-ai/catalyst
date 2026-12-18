@@ -1,10 +1,15 @@
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
 import type { SapFetchSpec } from '@bridges/sap-integration/sap-event/index.js';
-import { HttpService } from '@nestjs/axios';
+import type { HttpService } from '@nestjs/axios';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Agent as HttpsAgent } from 'node:https';
 import { firstValueFrom } from 'rxjs';
 import { SAP_CONNECTION_PORT, type SapConnectionPort } from '../ports/sap-connection.port.js';
+import { SAP_HTTP_MONITOR_DECLARATION } from '../sap-http-monitor.declaration.js';
 
 export class SapODataError extends Error {
   constructor(
@@ -258,11 +263,14 @@ export class SapClient {
    */
   private readonly insecureTlsAgent: HttpsAgent | undefined;
 
+  private readonly httpService: HttpService;
+
   constructor(
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
     @Inject(SAP_CONNECTION_PORT) private readonly connectionPort: SapConnectionPort,
     private readonly configService: ConfigService,
   ) {
+    this.httpService = httpMonitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION);
     this.maxRetries = this.configService.get<number>('SAP_CLIENT_MAX_RETRIES', 3);
     this.backoffBaseMs = this.configService.get<number>('SAP_CLIENT_BACKOFF_BASE_MS', 1000);
     const maxConcurrency = this.configService.get<number>('SAP_CLIENT_MAX_CONCURRENCY', 15);

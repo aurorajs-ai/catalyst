@@ -5,7 +5,7 @@ import {
   MAILBOX_OUTBOUND_PROVIDER,
   MailboxOutboundConnection,
 } from '../../mailbox-reader.types.js';
-import { microsoft365OutboundDescriptor } from './microsoft-365-outbound-descriptor.js';
+import { createMicrosoft365OutboundDescriptor } from './microsoft-365-outbound-descriptor.js';
 
 const ADDRESS = 'invoices@acme.example';
 const SECRET = {
@@ -64,12 +64,19 @@ async function failureOf(action: () => Promise<unknown>): Promise<unknown> {
   throw new Error('Expected the send to reject');
 }
 
-describe('microsoft365OutboundDescriptor', () => {
+describe('createMicrosoft365OutboundDescriptor', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
+  let microsoft365OutboundDescriptor: ReturnType<typeof createMicrosoft365OutboundDescriptor>;
 
   beforeEach(() => {
     fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    microsoft365OutboundDescriptor = createMicrosoft365OutboundDescriptor(fetchMock as never);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('The global fetch must not be used');
+      }),
+    );
   });
 
   afterEach(() => {
@@ -101,6 +108,26 @@ describe('microsoft365OutboundDescriptor', () => {
     expect(mime).toContain('text/html');
     expect(mime).toContain('filename=invoice.pdf');
     expect(mime).toContain(PDF_BYTES.toString('base64'));
+  });
+
+  it('keeps no token cache between descriptors: each one asks the fetch it was built with', async () => {
+    const otherFetch = vi.fn();
+    const connection = connectionOf();
+    fetchMock
+      .mockResolvedValueOnce(tokenResponse())
+      .mockResolvedValueOnce(new Response(null, { status: 202 }));
+    otherFetch
+      .mockResolvedValueOnce(tokenResponse('other-token-SENTINEL'))
+      .mockResolvedValueOnce(new Response(null, { status: 202 }));
+
+    await transporter(connection).sendMail(sendableMessage());
+    await createTransport(
+      createMicrosoft365OutboundDescriptor(otherFetch as never).createTransport(connection),
+    ).sendMail(sendableMessage());
+
+    expect(otherFetch.mock.calls.map(([url]) => url)).toEqual([TOKEN_URL, SEND_URL]);
+    const [, init] = sendCalls(otherFetch)[0] as [string, any];
+    expect(init.headers['Authorization']).toBe('Bearer other-token-SENTINEL');
   });
 
   it('keeps the Bcc header in the submitted message, because Graph reads the recipients from it', async () => {

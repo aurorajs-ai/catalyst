@@ -1,4 +1,5 @@
-import { ClassProvider, Provider } from '@nestjs/common';
+import { AUDITING_HTTP_MONITOR } from '@aurora/modules/index.js';
+import { ClassProvider, FactoryProvider, Provider } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,7 +29,29 @@ function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   return binding;
 }
 
+const monitoredFetch = vi.fn();
+const httpMonitor = { createFetch: vi.fn(() => monitoredFetch) };
+const monitorProvider = { provide: AUDITING_HTTP_MONITOR, useValue: httpMonitor };
+
+function findFactoryBinding(bindings: Provider[], token: unknown): FactoryProvider {
+  const binding = bindings.find(
+    (candidate): candidate is FactoryProvider =>
+      typeof candidate === 'object' &&
+      candidate !== null &&
+      (candidate as FactoryProvider).provide === token &&
+      'useFactory' in candidate,
+  );
+  if (!binding) {
+    throw new Error('No factory binding found for the requested token');
+  }
+  return binding;
+}
+
 describe('mailboxReaderProviderBindings', () => {
+  beforeEach(() => {
+    httpMonitor.createFetch.mockClear();
+  });
+
   it('binds MailboxReaderService to MailboxReaderDispatcherService by useClass', () => {
     expect(findClassBinding(mailboxReaderProviderBindings, MailboxReaderService).useClass).toBe(
       MailboxReaderDispatcherService,
@@ -36,16 +59,43 @@ describe('mailboxReaderProviderBindings', () => {
   });
 
   it('registers every adapter class for the dispatcher to receive', () => {
-    expect(mailboxReaderProviderBindings).toContain(Microsoft365MailboxReaderService);
     expect(mailboxReaderProviderBindings).toContain(ImapMailboxReaderService);
-    expect(mailboxReaderProviderBindings).toContain(GoogleMailboxReaderService);
+    for (const adapter of [Microsoft365MailboxReaderService, GoogleMailboxReaderService]) {
+      expect(findFactoryBinding(mailboxReaderProviderBindings, adapter).inject).toEqual([
+        AUDITING_HTTP_MONITOR,
+      ]);
+    }
+  });
+
+  it('builds the Google adapter with a fetch monitored as system google at METADATA level', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [monitorProvider, ...mailboxReaderProviderBindings],
+    }).compile();
+
+    expect(moduleRef.get(GoogleMailboxReaderService)).toBeInstanceOf(GoogleMailboxReaderService);
+    expect(httpMonitor.createFetch).toHaveBeenCalledWith({ system: 'google', level: 'METADATA' });
+  });
+
+  it('builds the Microsoft adapter with a fetch monitored as microsoft-graph, masking the OAuth secrets', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [monitorProvider, ...mailboxReaderProviderBindings],
+    }).compile();
+
+    expect(moduleRef.get(Microsoft365MailboxReaderService)).toBeInstanceOf(
+      Microsoft365MailboxReaderService,
+    );
+    expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+      system: 'microsoft-graph',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['client_secret', 'access_token', 'refresh_token'],
+    });
   });
 
   it('resolves the port to a dispatcher built from the real adapters', async () => {
     // Instantiating proves nothing on its own: what matters is that the container can build the
     // bound class from the registered adapters, and that it satisfies the abstract port.
     const moduleRef = await Test.createTestingModule({
-      providers: [...mailboxReaderProviderBindings],
+      providers: [monitorProvider, ...mailboxReaderProviderBindings],
     }).compile();
     const port = moduleRef.get(MailboxReaderService);
 
@@ -67,7 +117,7 @@ describe('mailboxReaderProviderBindings', () => {
     'routes %s connections to their real adapter',
     async (provider, expectedAdapter, otherAdapter) => {
       const moduleRef = await Test.createTestingModule({
-        providers: [...mailboxReaderProviderBindings],
+        providers: [monitorProvider, ...mailboxReaderProviderBindings],
       }).compile();
       const expected = vi
         .spyOn(moduleRef.get(expectedAdapter), 'testConnection')

@@ -3,7 +3,6 @@
  * @source blueprint/sap-integration
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *   - HttpModule import (required by SapPublicCloudAdapter and SapEventMeshConsumer)
  *   - SapQueueModule import (BullMQ queue registration for SAP_SYNC_QUEUE)
  *   - ScheduleModule import — no forRoot() here; forRoot() is already registered
  *     by OAuthModule and LacremModule in this app. Adding a second forRoot() throws.
@@ -52,7 +51,6 @@ import { SapIntegrationFindSapPullSourceService } from '@app/sap-integration/sap
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { SapQueueModule } from '@config/bullmq/index.js';
-import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { sapConnectionPortProvider } from './sap-connection-port.provider.js';
@@ -80,7 +78,6 @@ import {
 @Module({
   imports: [
     SharedModule,
-    HttpModule,
     SapQueueModule,
     // ScheduleModule without forRoot() — forRoot() is already called by OAuthModule
     // and LacremModule. Calling it a second time throws a NestJS bootstrap error.

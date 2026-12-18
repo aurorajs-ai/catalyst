@@ -26,6 +26,19 @@ describe('createAuditingWriter', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('stays on the real adapter when only HTTP monitoring is switched off', () => {
+    const originalHttp = process.env.HTTP_MONITORING_ENABLED;
+    delete process.env.AUDITING_ENABLED;
+    process.env.HTTP_MONITORING_ENABLED = 'false';
+    try {
+      expect(createAuditingWriter(enabledAdapter)).toBe(enabledAdapter);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      if (originalHttp === undefined) delete process.env.HTTP_MONITORING_ENABLED;
+      else process.env.HTTP_MONITORING_ENABLED = originalHttp;
+    }
+  });
+
   it('binds the disabled adapter and logs exactly one warning when the variable is false', async () => {
     process.env.AUDITING_ENABLED = 'false';
 

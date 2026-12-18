@@ -151,8 +151,13 @@ describe('GoogleMailboxReaderService', () => {
     harness.state.messages = [];
     harness.state.failures = {};
     fetchMock = vi.fn().mockImplementation(() => Promise.resolve(tokenResponse()));
-    vi.stubGlobal('fetch', fetchMock);
-    service = new GoogleMailboxReaderService();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        throw new Error('The global fetch must not be used');
+      }),
+    );
+    service = new GoogleMailboxReaderService(fetchMock as never);
   });
 
   afterEach(() => {

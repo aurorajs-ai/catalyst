@@ -66,7 +66,11 @@ describe('BusinessPartnerPortalAnthropicInvoiceOcrService', () => {
     setKeyValue: vi.fn(),
   };
 
-  const service = () => new BusinessPartnerPortalAnthropicInvoiceOcrService(keyValueConfig);
+  const monitoredFetch = vi.fn();
+  const httpMonitor = { createFetch: vi.fn(() => monitoredFetch) };
+
+  const service = () =>
+    new BusinessPartnerPortalAnthropicInvoiceOcrService(keyValueConfig, httpMonitor as never);
 
   const rejection = async (promise: Promise<unknown>): Promise<Error> => {
     try {
@@ -104,7 +108,14 @@ describe('BusinessPartnerPortalAnthropicInvoiceOcrService', () => {
     it('is the OCR port and builds the client once from the key', () => {
       expect(service()).toBeInstanceOf(BusinessPartnerPortalInvoiceOcrService);
       expect(sdk.client).toHaveBeenCalledTimes(1);
-      expect(sdk.client).toHaveBeenCalledWith({ apiKey: 'sk-ant-fictitious-0000' });
+      expect(sdk.client).toHaveBeenCalledWith({
+        apiKey: 'sk-ant-fictitious-0000',
+        fetch: monitoredFetch,
+      });
+      expect(httpMonitor.createFetch).toHaveBeenCalledWith({
+        system: 'anthropic',
+        level: 'METADATA',
+      });
     });
 
     it('fails closed without ANTHROPIC_API_KEY', () => {

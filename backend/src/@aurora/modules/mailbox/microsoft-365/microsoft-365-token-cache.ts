@@ -32,6 +32,8 @@ function isTokenResponse(body: unknown): body is GraphTokenResponse {
 export class Microsoft365TokenCache {
   private readonly tokens = new Map<string, CachedToken>();
 
+  constructor(private readonly fetchImpl: typeof fetch) {}
+
   async getToken(identity: TokenIdentity): Promise<string> {
     const key = this.keyOf(identity);
     const cached = this.tokens.get(key);
@@ -54,7 +56,7 @@ export class Microsoft365TokenCache {
   }
 
   private async requestToken(identity: TokenIdentity): Promise<CachedToken> {
-    const response = await sendMicrosoftRequest({
+    const response = await sendMicrosoftRequest(this.fetchImpl, {
       url: `https://login.microsoftonline.com/${encodeURIComponent(identity.tenantId)}/oauth2/v2.0/token`,
       method: 'POST',
       // A client-credentials token request has no side effect, so repeating it is safe.

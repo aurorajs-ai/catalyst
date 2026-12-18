@@ -6,6 +6,7 @@
  * project.composition.ts instead of editing this file.
  */
 import { AuditingDataChangeFieldSchema } from '@app/auditing/data-change/domain/index.js';
+import { AuditingHttpCommunicationFieldSchema } from '@app/auditing/http-communication/domain/index.js';
 import { AutomationRulesEngineActionTypeFieldSchema } from '@app/automation/rules-engine-action-type/domain/index.js';
 import { AutomationRulesEngineActionFieldSchema } from '@app/automation/rules-engine-action/domain/index.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
@@ -119,6 +120,7 @@ import { projectFieldSchemas, projectMcpModules } from '../../project.compositio
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   QueueManagerQueueLoadSnapshot: QueueManagerQueueLoadSnapshotFieldSchema,
   AuditingDataChange: AuditingDataChangeFieldSchema,
+  AuditingHttpCommunication: AuditingHttpCommunicationFieldSchema,
   ToolsAssistantConversation: ToolsAssistantConversationFieldSchema,
   ToolsAssistantUsage: ToolsAssistantUsageFieldSchema,
   ToolsAssistantUsagePolicy: ToolsAssistantUsagePolicyFieldSchema,

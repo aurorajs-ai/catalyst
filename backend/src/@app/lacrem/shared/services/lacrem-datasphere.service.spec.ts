@@ -12,7 +12,7 @@
  * HttpService is always mocked — zero network.
  */
 
-import { HttpService } from '@nestjs/axios';
+import { AUDITING_HTTP_MONITOR } from '@bridges/auditing/http-communication/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
@@ -73,18 +73,21 @@ const build503Error = (): AxiosError =>
 describe('LacremDatasphereService', () => {
   let service: LacremDatasphereService;
   let httpService: { get: Mock };
+  let monitor: { createHttpService: Mock };
   let sapAuthService: { getAccessToken: Mock; invalidateToken: Mock };
 
   beforeEach(async () => {
     vi.clearAllMocks();
 
     httpService = { get: vi.fn() };
+
+    monitor = { createHttpService: vi.fn(() => httpService) };
     sapAuthService = { getAccessToken: vi.fn(), invalidateToken: vi.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         LacremDatasphereService,
-        { provide: HttpService, useValue: httpService },
+        { provide: AUDITING_HTTP_MONITOR, useValue: monitor },
         { provide: LacremSapAuthService, useValue: sapAuthService },
         {
           provide: ConfigService,
@@ -99,6 +102,14 @@ describe('LacremDatasphereService', () => {
     }).compile();
 
     service = moduleRef.get(LacremDatasphereService);
+  });
+
+  it('creates its HTTP client through the monitor with its declaration', () => {
+    expect(monitor.createHttpService).toHaveBeenCalledWith({
+      system: 'lacrem',
+      level: 'PAYLOAD',
+      maskedBodyFields: ['access_token'],
+    });
   });
 
   // ---------------------------------------------------------------------------

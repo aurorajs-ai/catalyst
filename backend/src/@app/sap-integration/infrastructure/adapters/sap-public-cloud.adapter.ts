@@ -1,4 +1,8 @@
-import { HttpService } from '@nestjs/axios';
+import {
+  AUDITING_HTTP_MONITOR,
+  type HttpMonitor,
+} from '@bridges/auditing/http-communication/index.js';
+import type { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
   Inject,
@@ -12,6 +16,7 @@ import { Cache } from 'cache-manager';
 import { firstValueFrom } from 'rxjs';
 import type { SapConnectionPort } from '../ports/sap-connection.port.js';
 import { SAP_CONNECTION_TYPES, resolveSapConnectionType } from '../sap-connection-type.js';
+import { SAP_HTTP_MONITOR_DECLARATION } from '../sap-http-monitor.declaration.js';
 
 /** Minimum TTL floor in ms — tokens with a very short window are still cached briefly. */
 const TOKEN_CACHE_FLOOR_MS = 5000;
@@ -40,11 +45,15 @@ export class SapPublicCloudAdapter implements SapConnectionPort, OnModuleInit {
   /** False until onModuleInit confirms the full SAP connection config is present. */
   private configured = false;
 
+  private readonly httpService: HttpService;
+
   constructor(
     private readonly configService: ConfigService,
-    private readonly httpService: HttpService,
+    @Inject(AUDITING_HTTP_MONITOR) httpMonitor: HttpMonitor,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-  ) {}
+  ) {
+    this.httpService = httpMonitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION);
+  }
 
   /**
    * Validates the SAP connection config at bootstrap WITHOUT crashing app boot when
