@@ -197,18 +197,20 @@ Runners:
 
 ## 9. Packaging and scaffold mirror (design D2, D9)
 
-- [ ] 9.1 Regenerate the packager mirror (`node scripts/packager/publish.mjs`):
+- [x] 9.1 Regenerate the packager mirror (`node scripts/packager/publish.mjs`):
   - the scaffold copy of `@aurora/modules/http-monitor/`, `@aurora/modules/mailbox/**` and `@config/mailbox/**` under `packages/cli/src/templates/backend/application/src/`;
   - the `module-definitions/auditing/http-communication.module.yaml` sidecar.
 
   Verify `pnpm test:packager` passes and the template drift check is clean (HR-ARTIFACTS-001)
-- [ ] 9.2 Run the scaffold build check locally per `.github/workflows/scaffold-build-check.yml`. Verify:
+- [x] 9.2 Run the scaffold build check locally per `.github/workflows/scaffold-build-check.yml`. Verify:
   - the `catalyst new` backend (no package) builds and loads its module graph with the scaffold contract and mail code;
   - after the step that installs `tools` (`catalyst add identity` requires it) the backend builds, loads the module graph with `AUDITING_HTTP_MONITOR` bound, and `HTTP_MONITORING_ENABLED` is written to `backend/.env`.
 
+  Done: `node scripts/packager/publish.mjs` and `pnpm test:packager` (615 tests pass); a second `publish.mjs` run after the commit leaves `git status --porcelain -- packages/cli/src/templates/{backend,frontend,mobile,monorepo}` empty. Scaffold check run locally with the CLI packed by `npm pack` and installed like the workflow does: `catalyst new` builds (`pnpm --filter aurora-back build`) and loads `dist/src/app.module.js`; after `catalyst add identity` (which installs `tools`) the backend builds, the module graph loads, `AUDITING_HTTP_MONITOR` is exported and `backend/.env` holds `HTTP_MONITORING_ENABLED=true`.
+
 ## 10. Documentation for future AI executions (design D14)
 
-- [ ] 10.1 Rewrite `blueprint/auditing/CONTEXT.md` to the present state:
+- [x] 10.1 Rewrite `blueprint/auditing/CONTEXT.md` to the present state:
   - immutability through `excludedOperations`, correcting the "read-only properties" sentence;
   - the http-communication module and how to monitor a new integration;
   - levels, masking limits, the 8 MiB and binary rules;
@@ -217,14 +219,14 @@ Runners:
   - `HTTP_MONITORING_ENABLED` and the retention key.
 
   Verify it names no reprocessing or retry behavior
-- [ ] 10.2 Add the "http-monitor" section to `backend/.claude/skills/catalyst-tools/SKILL.md`:
+- [x] 10.2 Add the "http-monitor" section to `backend/.claude/skills/catalyst-tools/SKILL.md`:
   - when to use it, and what does not belong;
   - contract in the scaffold, implementation in auditing / `tools`;
   - declarations, levels, masking, business key, switch and gotchas;
   - trigger tokens in the description.
 
   Add the one-line scaffold-token pattern to `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`. Regenerate their packager mirrors and invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify `.claude/skills/REGISTRY.md` reflects both skills
-- [ ] 10.3 Write the `http-communication` chapter of the `auditing` manual (es, en) with `.claude/skills/catalyst-user-manual/SKILL.md` and its guided-tour file if the chapter template requires one. Verify `pnpm manual:compile` passes [AC#11]
+- [x] 10.3 Write the `http-communication` chapter of the `auditing` manual (es, en) with `.claude/skills/catalyst-user-manual/SKILL.md` and its guided-tour file if the chapter template requires one. Verify `pnpm manual:compile` passes [AC#11]
 
 ## 11. Closing reviews
 
