@@ -40,11 +40,13 @@ export const auditingHttpCommunicationTable = pgTable(
     responseBodySize: integer('response_body_size'),
     requestBodyTruncated: boolean('request_body_truncated').notNull().default(false),
     responseBodyTruncated: boolean('response_body_truncated').notNull().default(false),
+    startedAt: timestamp('started_at', { mode: 'string', withTimezone: true }).notNull(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }).notNull(),
   },
   (table) => [
-    index('auditing_http_communication_system_created').on(table.system, table.createdAt),
+    index('auditing_http_communication_system_started').on(table.system, table.startedAt),
     index('auditing_http_communication_business_key').on(table.businessKey),
+    index('auditing_http_communication_started_at').on(table.startedAt),
     index('auditing_http_communication_created_at').on(table.createdAt),
   ],
 );

@@ -77,14 +77,14 @@ function toCapturedBody(data: unknown, contentType: string | undefined): Capture
     // Axios hands back an already-parsed JSON body: the size is that of this re-serialization.
     const text = JSON.stringify(data);
     return {
-      contentType: contentType ?? 'application/json',
+      contentType: 'application/json',
       text,
       byteLength: Buffer.byteLength(text),
     };
   }
   if (typeof data === 'number' || typeof data === 'boolean') {
     const text = JSON.stringify(data);
-    return { contentType: contentType ?? 'application/json', text, byteLength: text.length };
+    return { contentType: 'application/json', text, byteLength: text.length };
   }
   return null;
 }
@@ -226,8 +226,8 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
           correlationId: RequestContext.correlationId,
         },
         businessKey: this.businessKey.getStore() ?? null,
-        startedAt: performance.now(),
-        createdAt: new Date().toISOString(),
+        startedAtMs: performance.now(),
+        startedAtIso: new Date().toISOString(),
       };
     } catch (error) {
       if (!(error instanceof RequestContextNotOpenError)) throw error;
@@ -300,7 +300,13 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
     );
   }
 
-  /** Counts every chunk, keeps them only for a text body that stays under the ceiling. */
+  /**
+   * Counts every chunk and keeps them only for a text body under the ceiling. Past the ceiling a text
+   * body is never stored, so the branch is cancelled: an unread tee branch would otherwise buffer
+   * the whole body for as long as the caller takes to consume it. The size is then the announced
+   * Content-Length when there is one, else the bytes read so far (a lower bound). A binary body is
+   * read to the end, since it keeps nothing and its exact size is the record.
+   */
   private async readBody(
     response: Response,
     contentType: string | undefined,
@@ -316,20 +322,25 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
       const { done, value } = await reader.read();
       if (done) break;
       byteLength += value.byteLength;
-      if (!keep || overflowed) continue;
+      if (!keep) continue;
       if (byteLength > BODY_CAPTURE_CEILING_BYTES) {
         overflowed = true;
         chunks.length = 0;
-      } else {
-        chunks.push(value);
+        await reader.cancel();
+        break;
       }
+      chunks.push(value);
     }
     if (byteLength === 0) return null;
 
+    const announced = Number(response.headers.get('content-length'));
     return {
       contentType,
       text: keep && !overflowed ? TEXT_DECODER.decode(Buffer.concat(chunks)) : undefined,
-      byteLength,
+      byteLength:
+        overflowed && Number.isSafeInteger(announced)
+          ? Math.max(byteLength, announced)
+          : byteLength,
     };
   }
 

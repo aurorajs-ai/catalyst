@@ -11,7 +11,7 @@ front:
   solidFontSetIcon: material-symbols-outlined
   solidIcon: http
 description: |
-  Immutable log of the outbound HTTP calls that an integration declares as monitored. One record per call, written outside the real call by a buffered recorder, holding who made it (actor, impersonator, tenants, correlation id), what happened (system, method, URL, status, duration, error) and, at PAYLOAD level, the headers and bodies with secrets masked. Records are written only by the HTTP monitor, never through the API: every write operation is excluded, so the module is read-only through the API and the screens only read. The only removal is the scheduled retention purge. The record carries no rowId, updatedAt or deletedAt on purpose: it is ordered by createdAt, an immutable record is never updated, and the purge is a hard delete. It holds nothing for reprocessing, retries, tags or a systems catalog.
+  Immutable log of the outbound HTTP calls that an integration declares as monitored. One record per call, written outside the real call by a buffered recorder, holding who made it (actor, impersonator, tenants, correlation id), what happened (system, method, URL, status, duration, error) and, at PAYLOAD level, the headers and bodies with secrets masked. Records are written only by the HTTP monitor, never through the API: every write operation is excluded, so the module is read-only through the API and the screens only read. The only removal is the scheduled retention purge. The record carries no rowId, updatedAt or deletedAt on purpose: it is ordered by startedAt, an immutable record is never updated, and the purge is a hard delete. It holds nothing for reprocessing, retries, tags or a systems catalog.
 aggregateProperties:
   - name: id
     type: id
@@ -24,12 +24,12 @@ aggregateProperties:
     maxLength: 63
     nullable: false
     index: index
-    indexName: auditing_http_communication_system_created
+    indexName: auditing_http_communication_system_started
     indexFields:
       - system
-      - createdAt
+      - startedAt
     description: |
-      Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, createdAt) that serves the list filtered by system.
+      Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, startedAt) that serves the list filtered by system.
   - name: captureLevel
     type: enum
     enumOptions:
@@ -167,12 +167,18 @@ aggregateProperties:
       isListHidden: true
     description: |
       True when the stored response body is shorter than the original: it was cut to 64 KiB, or it was above 8 MiB and not stored.
+  - name: startedAt
+    type: dateTime
+    nullable: false
+    index: index
+    description: |
+      Instant the call started, set by the monitor when it builds the record. The list orders by it, and the (system, startedAt) index serves the filter by system. Differs from createdAt, which is the write time.
   - name: createdAt
     type: dateTime
     nullable: false
     index: index
     description: |
-      Instant the call started, set by the monitor when it builds the record. Indexed for the retention purge's range scan and the list order.
+      Instant the record was written, stamped by the repository at insert (the flush time, up to a few seconds after the call). Indexed for the retention purge's range scan, which deletes by this column.
 excludedOperations:
   - create
   - createBatch

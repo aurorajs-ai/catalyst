@@ -30,8 +30,8 @@ Runners:
   - content-type classification: JSON, `+json`, form, text, xml, event-stream, binary, and an absent type with a JSON body;
   - recursive JSON key masking: nested objects and arrays, exact case-sensitive match;
   - form masking (`[masked]` form-encoded);
-  - text and XML stored unmasked;
-  - unparseable JSON kept as is;
+  - text and XML stored as received when no declared name appears;
+  - unparseable JSON kept as is when no declared name appears;
   - the 8 MiB ceiling: body null, truncated true;
   - truncation to 65,536 bytes on a UTF-8 boundary with multi-byte characters at the cut;
   - size taken before masking;
@@ -48,8 +48,8 @@ Runners:
   - no `rowId`, `updatedAt` or `deletedAt`, explained in the module description;
   - `tenantIds` NOT NULL, default `[]`;
   - `businessKey` index;
-  - composite index `(system, createdAt)` through `indexFields` with an explicit `indexName` of at most 63 characters;
-  - `createdAt` index;
+  - composite index `(system, startedAt)` through `indexFields` with an explicit `indexName` of at most 63 characters;
+  - `startedAt` index and `createdAt` index (the purge);
   - headers and bodies list-hidden;
   - no `readOnly` and no `auditing` block;
   - `hasTenant: false`;
@@ -70,6 +70,7 @@ Runners:
   - the table has no `is_reprocessing`, `original_communication_id`, `tags`, `event`, `updated_at` or `deleted_at` column.
 
   Verify they pass against the generated module [AC#7, AC#8]
+- [x] 3.4 Owner decision: add `startedAt` (dateTime, NOT NULL, indexed) as the call start. `createdAt` stays the repository write time and keeps its index for the purge. The composite index is `(system, startedAt)`. Regenerated the module (one `.origin` on `@app/auditing/http-communication/index.ts` rejected: its only hunk dropped the hand-written `#region AI customizations`), and replaced the unpushed migration `20261218084225_add-auditing-http-communication` with `20261218120910_add-auditing-http-communication` (local table and journal row reset first). `pnpm db:check` shows no drift.
 
 ## 4. Recorder, monitor adapter, business key, switch and binding (design D3, D4, D6, D7, D8, D10)
 
@@ -126,6 +127,8 @@ Runners:
 
   Then regenerate the composition files through the packager or render, never by hand. Verify 4.7 passes, `package-manifest-catalog.test.ts` passes, and the app boots with the variable absent, `true` and `false` [AC#5]
 - [x] 4.9 Write an e2e test: a monitored `HttpService` and a monitored `fetch`, both of system `fixture`, call a local `node:http` server inside a business-key scope under an authenticated context. After a flush, each call has one record with level, identity, business key, masked `authorization`, masked declared body field, sizes and flags. A second app booted with `HTTP_MONITORING_ENABLED=false` makes the same calls and writes nothing. Verify it passes [AC#1–#5]
+- [x] 4.10 Owner decision, fail-closed masking: when `maskedBodyFields` is non-empty and a body cannot be masked by key (text that is not JSON or form, or JSON that does not parse) and names a declared field, store a null body with the original size and the truncated flag true. A leading U+FEFF is stripped before `JSON.parse`; an already-parsed object body is classified as JSON whatever the header. Red then green in `http-communication-body.function.spec.ts` and the axios spec; the specs asserting the raw body is kept now assert it only when no declared name appears.
+- [x] 4.11 Owner decision, fetch ceiling: the capture branch of `response.clone()` cancels its reader once it passes 8 MiB and records `Content-Length` when announced, else the bytes read. Tested with a 20 MiB stream the caller reads in full, and with an announced length. The recorder and adapter now pass `startedAt` and no longer pass `createdAt`; an e2e assertion checks `startedAt` is the call start and that order inside one flush is kept.
 
 ## 5. Retention (design D11)
 

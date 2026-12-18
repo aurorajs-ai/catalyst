@@ -520,6 +520,7 @@ export interface AuditingCreateHttpCommunicationInput {
     responseBodySize?: Nullable<GraphQLInt>;
     requestBodyTruncated: GraphQLBoolean;
     responseBodyTruncated: GraphQLBoolean;
+    startedAt: GraphQLISODateTime;
 }
 
 export interface AuditingUpdateHttpCommunicationByIdInput {
@@ -545,6 +546,7 @@ export interface AuditingUpdateHttpCommunicationByIdInput {
     responseBodySize?: Nullable<GraphQLInt>;
     requestBodyTruncated?: Nullable<GraphQLBoolean>;
     responseBodyTruncated?: Nullable<GraphQLBoolean>;
+    startedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface AuditingUpdateHttpCommunicationsInput {
@@ -570,6 +572,7 @@ export interface AuditingUpdateHttpCommunicationsInput {
     responseBodySize?: Nullable<GraphQLInt>;
     requestBodyTruncated?: Nullable<GraphQLBoolean>;
     responseBodyTruncated?: Nullable<GraphQLBoolean>;
+    startedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface AutomationCreateRulesEngineActionTypeInput {
@@ -4780,6 +4783,7 @@ export interface AuditingHttpCommunication {
     responseBodySize?: Nullable<GraphQLInt>;
     requestBodyTruncated: GraphQLBoolean;
     responseBodyTruncated: GraphQLBoolean;
+    startedAt: GraphQLISODateTime;
     createdAt: GraphQLISODateTime;
 }
 

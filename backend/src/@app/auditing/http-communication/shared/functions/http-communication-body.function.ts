@@ -56,12 +56,15 @@ function maskValue(value: unknown, fields: ReadonlySet<string>): unknown {
   return value;
 }
 
-/** Masks the declared keys at any depth. A body that does not parse is returned as received. */
-export function maskJsonBody(text: string, fields: readonly string[]): string {
+const BYTE_ORDER_MARK = '\uFEFF';
+
+/** Masks the declared keys at any depth. Returns null for a body that does not parse. */
+export function maskJsonBody(text: string, fields: readonly string[]): string | null {
   try {
-    return JSON.stringify(maskValue(JSON.parse(text), new Set(fields)));
+    const json = text.startsWith(BYTE_ORDER_MARK) ? text.slice(1) : text;
+    return JSON.stringify(maskValue(JSON.parse(json), new Set(fields)));
   } catch {
-    return text;
+    return null;
   }
 }
 
@@ -83,7 +86,17 @@ export function truncateUtf8(text: string, maxBytes: number): { text: string; tr
   return { text: buffer.subarray(0, cut).toString('utf8'), truncated: true };
 }
 
-/** Classify, then mask, then truncate: masking first so a secret never survives the cut. */
+/** Whether the text names a declared field, so storing it unmasked could leak the field's value. */
+function namesDeclaredField(text: string, fields: readonly string[]): boolean {
+  return fields.some((field) => text.includes(field));
+}
+
+/**
+ * Classify, then mask, then truncate: masking first so a secret never survives the cut. Fails
+ * closed: a body that cannot be masked by key (not JSON or form, or JSON that does not parse) and
+ * names a declared field is not stored; the size is kept and `truncated` is true, like a body above
+ * the ceiling. Without declared fields there is nothing to protect and the body is stored as is.
+ */
 export function processBody(
   input: ProcessBodyInput,
   maskedBodyFields: readonly string[],
@@ -98,9 +111,16 @@ export function processBody(
     return { body: null, size, truncated: true };
   }
 
-  let stored = text;
+  let stored: string | null = text;
   if (kind === 'json') stored = maskJsonBody(text, maskedBodyFields);
   else if (kind === 'form') stored = maskFormBody(text, maskedBodyFields);
+  else if (maskedBodyFields.length > 0) stored = null;
+
+  if (stored === null) {
+    // Not maskable by key: keep it only when it cannot hold the value of a declared field.
+    if (namesDeclaredField(text, maskedBodyFields)) return { body: null, size, truncated: true };
+    stored = text;
+  }
 
   const cut = truncateUtf8(stored, BODY_STORED_MAX_BYTES);
   return { body: cut.text, size, truncated: cut.truncated };

@@ -34,9 +34,9 @@ export interface CaptureSeed {
   identity: CaptureIdentity;
   businessKey: string | null;
   /** `performance.now()` at the start, for the duration. */
-  startedAt: number;
-  /** Wall clock at the start, stored as the record's `createdAt`. */
-  createdAt: string;
+  startedAtMs: number;
+  /** Wall clock at the start, stored as the record's `startedAt`. */
+  startedAtIso: string;
 }
 
 /** A body as the capture saw it; `text` is undefined when it was not retained. */
@@ -91,7 +91,7 @@ export function buildHttpCommunicationRecord(
     method: call.method.toUpperCase(),
     url: cutToLength(call.url, HTTP_COMMUNICATION_URL_MAX_LENGTH),
     status: call.status,
-    durationMs: Math.max(0, Math.round(performance.now() - seed.startedAt)),
+    durationMs: Math.max(0, Math.round(performance.now() - seed.startedAtMs)),
     error:
       call.error === null ? null : cutToLength(call.error, HTTP_COMMUNICATION_ERROR_MAX_LENGTH),
     actorKind: identity.actorKind === null ? null : ACTOR_KIND[identity.actorKind],
@@ -109,6 +109,6 @@ export function buildHttpCommunicationRecord(
     responseBodySize: response.size,
     requestBodyTruncated: request.truncated,
     responseBodyTruncated: response.truncated,
-    createdAt: seed.createdAt,
+    startedAt: seed.startedAtIso,
   };
 }

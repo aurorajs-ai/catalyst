@@ -46,7 +46,7 @@ auditing bounded context with data-change auditing (P2, T-459). Backlog task: T-
   - columns removed: `rowId`, `tags`, `event`, `requestData`, `responseData`, `requestError`,
     `responseError`, `isReprocessing`, `originalCommunicationId`, `updatedAt`, `deletedAt`;
   - the record is immutable, like `data-change`: every write operation is excluded from the API;
-  - an index on `businessKey` and a composite index on `(system, createdAt)`.
+  - an index on `businessKey` and a composite index on `(system, startedAt)`.
 - A read-only API with the single permission `auditing.httpCommunication.get` (administrators only).
   Read-only list and detail screens offer search by business key and filter by system.
 - Retention: the new key-value `auditing.httpCommunication.retentionDays` (`NUMBER`, seeded `30`). A

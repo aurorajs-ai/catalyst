@@ -21,9 +21,11 @@ CREATE TABLE "auditing_http_communication" (
 	"response_body_size" integer,
 	"request_body_truncated" boolean DEFAULT false NOT NULL,
 	"response_body_truncated" boolean DEFAULT false NOT NULL,
+	"started_at" timestamp with time zone NOT NULL,
 	"created_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
-CREATE INDEX "auditing_http_communication_system_created" ON "auditing_http_communication" ("system","created_at");--> statement-breakpoint
+CREATE INDEX "auditing_http_communication_system_started" ON "auditing_http_communication" ("system","started_at");--> statement-breakpoint
 CREATE INDEX "auditing_http_communication_business_key" ON "auditing_http_communication" ("business_key");--> statement-breakpoint
+CREATE INDEX "auditing_http_communication_started_at" ON "auditing_http_communication" ("started_at");--> statement-breakpoint
 CREATE INDEX "auditing_http_communication_created_at" ON "auditing_http_communication" ("created_at");
