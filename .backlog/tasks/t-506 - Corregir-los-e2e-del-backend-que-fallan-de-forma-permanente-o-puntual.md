@@ -1,11 +1,11 @@
 ---
 id: T-506
 title: Corregir los e2e del backend que fallan de forma permanente o puntual
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-18T11:12:33Z'
-updated_date: '2026-12-18T17:03:29Z'
+updated_date: '2026-12-18T17:25:24Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -87,4 +87,27 @@ Evidencia (rama task/T-506, commit 987ce1357; todos los fallos eran tests desact
 - Gates: judgment-day (1 juez, Medium) 0 hallazgos, conformidad #1-#4 present; /code-review medium sin hallazgos importantes; Prettier OK; hr:lint-barrels: 114 avisos previos, ninguno en el diff.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/895
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised del triaje; ejecutada en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #895
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T17:25:24Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
