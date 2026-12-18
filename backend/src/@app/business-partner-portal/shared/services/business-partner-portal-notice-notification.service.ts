@@ -7,10 +7,12 @@ import { type BusinessPartnerPortalLegalEntityContactNotificationType } from '@a
 import { CoreGetFallbackLangService, CoreGetLangsService } from '@aurorajs.dev/core-back';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable, Logger } from '@nestjs/common';
-import { I18nService } from 'nestjs-i18n';
+import { randomUUID } from 'node:crypto';
+import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
 
 /** What a notice email shows about the invoice that raised it. */
 export interface BusinessPartnerPortalNoticeInvoice {
+  id: string;
   invoiceNumber: string;
   supplierLegalName: string | null;
   supplierTin: string | null;
@@ -40,7 +42,6 @@ export class BusinessPartnerPortalNoticeNotificationService {
   constructor(
     private readonly getLegalEntityContactsService: BusinessPartnerPortalGetLegalEntityContactsService,
     private readonly mailerService: MailerService,
-    private readonly i18nService: I18nService,
     private readonly getLangsService: CoreGetLangsService,
     private readonly getFallbackLangService: CoreGetFallbackLangService,
   ) {}
@@ -64,32 +65,21 @@ export class BusinessPartnerPortalNoticeNotificationService {
     const langs = await this.getLangsService.get<{ id: string; iso6392: string }>();
     const fallbackLang = await this.getFallbackLangService.get<{ iso6392: string }>();
 
-    const subjectKey = invoice
-      ? `businessPartnerPortal.notice.subject.${noticeType}`
-      : `businessPartnerPortal.notice.subjectWithoutInvoice.${noticeType}`;
-    const bodyKey = invoice
-      ? `businessPartnerPortal.notice.body.${noticeType}`
-      : `businessPartnerPortal.notice.bodyWithoutInvoice.${noticeType}`;
+    // Minted once per call: every attempt of the mailer's own retry of ONE send carries the same
+    // `Message-ID`, while a notice raised again for the same invoice and contact (an invoice that
+    // re-enters review) gets a new one and is not taken for a duplicate by the recipient's mailbox.
+    const occurrenceId = randomUUID();
 
     for (const contact of contacts) {
       const lang =
         langs.find((candidate) => candidate.id === contact.langId)?.iso6392 ?? fallbackLang.iso6392;
 
       try {
-        await this.mailerService.sendMail({
+        await this.mailerService.send(BusinessPartnerPortalNoticeMail, {
           to: contact.email,
-          subject: this.i18nService.t(subjectKey, {
-            lang,
-            args: invoice ? { invoiceNumber: invoice.invoiceNumber } : {},
-          }),
-          // The Handlebars adapter defaults a bare name to `.hbs`; the extension must be explicit.
-          template: 'business-partner-portal-notice.mjml',
-          context: {
-            lang,
-            contactName: contact.name,
-            bodyKey,
-            invoice: invoice ?? null,
-          },
+          data: { lang, contactName: contact.name, noticeType, invoice },
+          // Ids only, never an address.
+          idempotencyKey: `${invoice?.id ?? legalEntityId}:${contact.id}:${noticeType}:${occurrenceId}`,
         });
       } catch (error) {
         this.logger.error(

@@ -84,6 +84,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderHoldReleaserService', () => 
         legalEntityId: 'legal-entity-1',
         noticeType: 'HOLD_RELEASED',
         invoice: {
+          id: INVOICE_ID,
           invoiceNumber: 'PINV-1',
           supplierLegalName: 'Acme',
           supplierTin: 'ES-B1',

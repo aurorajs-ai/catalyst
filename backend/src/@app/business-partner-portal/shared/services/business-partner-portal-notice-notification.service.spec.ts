@@ -23,9 +23,9 @@ import {
 } from '@aurorajs.dev/core-back';
 import { MailerService } from '@nestjs-modules/mailer';
 import { Logger } from '@nestjs/common';
-import { I18nService } from 'nestjs-i18n';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
 import {
   type BusinessPartnerPortalNoticeInvoice,
   BusinessPartnerPortalNoticeNotificationService,
@@ -37,6 +37,7 @@ const LANG_ES = { id: 'lang-es', iso6392: 'es' };
 const LANG_EN = { id: 'lang-en', iso6392: 'en' };
 
 const invoice: BusinessPartnerPortalNoticeInvoice = {
+  id: 'invoice-1',
   invoiceNumber: 'INV-2026-0042',
   supplierLegalName: 'Proveedor Uno S.L.',
   supplierTin: 'B12345678',
@@ -84,8 +85,7 @@ const matches = (row: ContactFixture, where: any): boolean => {
 describe('BusinessPartnerPortalNoticeNotificationService', () => {
   let contacts: ContactFixture[];
   let getContactsService: { main: ReturnType<typeof vi.fn> };
-  let mailer: { sendMail: ReturnType<typeof vi.fn> };
-  let i18n: { t: ReturnType<typeof vi.fn> };
+  let mailer: { send: ReturnType<typeof vi.fn> };
   let langs: { get: ReturnType<typeof vi.fn> };
   let fallbackLang: { get: ReturnType<typeof vi.fn> };
   let loggerError: ReturnType<typeof vi.spyOn>;
@@ -98,8 +98,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         contacts.filter((row) => matches(row, queryStatement.where)),
       ),
     };
-    mailer = { sendMail: vi.fn().mockResolvedValue(undefined) };
-    i18n = { t: vi.fn((key: string, options: { lang: string }) => `${options.lang}|${key}`) };
+    mailer = { send: vi.fn().mockResolvedValue(undefined) };
     langs = { get: vi.fn().mockResolvedValue([LANG_ES, LANG_EN]) };
     fallbackLang = { get: vi.fn().mockResolvedValue(LANG_ES) };
     loggerError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -107,14 +106,13 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
     service = new BusinessPartnerPortalNoticeNotificationService(
       getContactsService as unknown as BusinessPartnerPortalGetLegalEntityContactsService,
       mailer as unknown as MailerService,
-      i18n as unknown as I18nService,
       langs as unknown as CoreGetLangsService,
       fallbackLang as unknown as CoreGetFallbackLangService,
     );
   });
 
   const recipients = (): string[] =>
-    mailer.sendMail.mock.calls.map(([options]) => options.to as string).sort();
+    mailer.send.mock.calls.map(([, options]) => options.to as string).sort();
 
   describe('recipient filter (AC1)', () => {
     it('sends only to active contacts of the legal entity subscribed to the notice type', async () => {
@@ -169,7 +167,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         }),
       ).resolves.toBeUndefined();
 
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
       expect(loggerError).not.toHaveBeenCalled();
     });
   });
@@ -177,7 +175,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
   describe('Mailer failure (AC3)', () => {
     it('does not throw to the caller, logs the failure and keeps sending to the other contacts', async () => {
       contacts = [contact({ id: 'fails' }), contact({ id: 'works' })];
-      mailer.sendMail.mockImplementation(async (options: { to: string }) => {
+      mailer.send.mockImplementation(async (_mail: unknown, options: { to: string }) => {
         if (options.to === 'fails@example.com') throw new Error('SMTP down');
       });
 
@@ -210,22 +208,16 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
       });
 
       const sent = Object.fromEntries(
-        mailer.sendMail.mock.calls.map(([options]) => [options.to, options]),
+        mailer.send.mock.calls.map(([, options]) => [options.to, options]),
       );
-      expect(sent['spanish@example.com'].context.lang).toBe('es');
-      expect(sent['english@example.com'].context.lang).toBe('en');
+      expect(sent['spanish@example.com'].data.lang).toBe('es');
+      expect(sent['english@example.com'].data.lang).toBe('en');
       // The platform fallback is Spanish in this fixture, so 'es' can only come from it, never
       // from a hardcoded 'en' default.
-      expect(sent['no-lang@example.com'].context.lang).toBe('es');
-      expect(sent['spanish@example.com'].subject).toBe(
-        'es|businessPartnerPortal.notice.subject.DUPLICATE_INVOICE',
-      );
-      expect(sent['english@example.com'].subject).toBe(
-        'en|businessPartnerPortal.notice.subject.DUPLICATE_INVOICE',
-      );
+      expect(sent['no-lang@example.com'].data.lang).toBe('es');
     });
 
-    it('passes the template, the body key of the notice type and the invoice data', async () => {
+    it('sends the mail class with the recipient and only the business data', async () => {
       contacts = [contact({ id: 'eligible', name: 'Ana', notificationTypes: ['SAP_SEND_ERROR'] })];
 
       await service.notify({
@@ -234,26 +226,78 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         invoice,
       });
 
-      expect(mailer.sendMail).toHaveBeenCalledWith({
+      expect(mailer.send).toHaveBeenCalledTimes(1);
+      expect(mailer.send.mock.calls[0][0]).toBe(BusinessPartnerPortalNoticeMail);
+      expect(mailer.send.mock.calls[0][1]).toEqual({
         to: 'eligible@example.com',
-        subject: 'es|businessPartnerPortal.notice.subject.SAP_SEND_ERROR',
-        template: 'business-partner-portal-notice.mjml',
-        context: {
-          lang: 'es',
-          contactName: 'Ana',
-          bodyKey: 'businessPartnerPortal.notice.body.SAP_SEND_ERROR',
-          invoice,
-        },
-      });
-      expect(i18n.t).toHaveBeenCalledWith('businessPartnerPortal.notice.subject.SAP_SEND_ERROR', {
-        lang: 'es',
-        args: { invoiceNumber: invoice.invoiceNumber },
+        data: { lang: 'es', contactName: 'Ana', noticeType: 'SAP_SEND_ERROR', invoice },
+        idempotencyKey: expect.any(String),
       });
     });
   });
 
+  describe('idempotency key', () => {
+    const keysOf = (): string[] =>
+      mailer.send.mock.calls.map(([, options]) => options.idempotencyKey);
+
+    it('differs between two contacts of one notice and carries no e-mail address', async () => {
+      contacts = [contact({ id: 'c1' }), contact({ id: 'c2' })];
+
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
+      });
+
+      const [first, second] = keysOf();
+      expect(first).not.toBe(second);
+      for (const key of keysOf()) expect(key).not.toContain('@');
+    });
+
+    it('differs between two notices raised for the same invoice and contact', async () => {
+      contacts = [contact({ id: 'c1' })];
+
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
+      });
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
+      });
+
+      const [first, second] = keysOf();
+      expect(first).not.toBe(second);
+    });
+
+    it('identifies the invoice, or the legal entity when the notice has no invoice', async () => {
+      contacts = [
+        contact({
+          id: 'c1',
+          notificationTypes: ['DUPLICATE_INVOICE', 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION'],
+        }),
+      ];
+
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
+      });
+      await service.notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+      });
+
+      const [withInvoice, withoutInvoice] = keysOf();
+      expect(withInvoice.startsWith(`${invoice.id}:c1:`)).toBe(true);
+      expect(withoutInvoice.startsWith(`${LEGAL_ENTITY_ID}:c1:`)).toBe(true);
+    });
+  });
+
   describe('notice without an invoice', () => {
-    it('uses the invoice-less subject and body keys and sends no invoice data', async () => {
+    it('sends the notice with no invoice data', async () => {
       contacts = [
         contact({
           id: 'eligible',
@@ -267,23 +311,17 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
       });
 
-      expect(mailer.sendMail).toHaveBeenCalledWith({
+      expect(mailer.send.mock.calls[0][0]).toBe(BusinessPartnerPortalNoticeMail);
+      expect(mailer.send.mock.calls[0][1]).toEqual({
         to: 'eligible@example.com',
-        subject:
-          'es|businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-        template: 'business-partner-portal-notice.mjml',
-        context: {
+        data: {
           lang: 'es',
           contactName: 'Ana',
-          bodyKey:
-            'businessPartnerPortal.notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-          invoice: null,
+          noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+          invoice: undefined,
         },
+        idempotencyKey: expect.any(String),
       });
-      expect(i18n.t).toHaveBeenCalledWith(
-        'businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-        { lang: 'es', args: {} },
-      );
     });
 
     it('still filters recipients by legal entity, active flag and notice type', async () => {

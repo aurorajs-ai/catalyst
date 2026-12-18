@@ -118,6 +118,7 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService {
       legalEntityId,
       noticeType,
       invoice: {
+        id: invoice.id,
         invoiceNumber: invoice.invoiceNumber,
         supplierLegalName: invoice.supplierLegalName ?? null,
         supplierTin: invoice.supplierTin ?? null,
