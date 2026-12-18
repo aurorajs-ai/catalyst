@@ -1,11 +1,11 @@
 ---
 id: T-505
 title: Adoptar las API de mailer 4 y las clases de correo en el backend
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-18T09:04:05Z'
-updated_date: '2026-12-18T15:40:16Z'
+updated_date: '2026-12-18T15:50:13Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -98,4 +98,27 @@ PR #893 abierta a main.
 Archivado (2026-12-18): openspec/changes/archive/2026-12-18-adopt-mailer-v4-apis; specs sincronizadas (backend-mail-classes nueva, backend-mailbox-sending, backend-mailer-templating, tools-mailbox-catalog). /business-rules:promote: sin cambios (la propuesta solo declara reglas que se mantienen).
 
 Documentación técnica (catalyst-docs-from-spec): actualizada en aurorajs-ai/docs PR #52 (concepts/backend/mailbox.md en EN y ES: el puerto de envío acepta html, text o los dos).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #894
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-18T15:50:13Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
