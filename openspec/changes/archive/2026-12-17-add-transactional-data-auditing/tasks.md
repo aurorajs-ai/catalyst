@@ -40,7 +40,7 @@ Runners: core-back `pnpm --filter @aurorajs.dev/core-back test <file>`; CLI `pnp
 ## 4. JSON schema (separate repository `/Users/carlos/Projects/aurora/schema`)
 
 - [x] 4.1 In the `schema` repository (not this one), add `aurora-3.0.json`: module and pivot `auditing` block (`isActive` required boolean, `excludedFields`/`maskedFields` arrays of strings), no `hasAuditing`; keep `aurora-2.0.json` unchanged; verify a migrated YAML validates and a legacy one fails with the repository's own validator and `negative_test`
-- [ ] 4.2 In the `schema` repository, update `catalog.json` (`url` → 3.0, `versions` gains `3.0`), commit on its own branch and open the SchemaStore pull request from there; record the PR link in the T-459 notes
+- [x] 4.2 In the `schema` repository, update `catalog.json` (`url` → 3.0, `versions` gains `3.0`), commit on its own branch and open the SchemaStore pull request from there; record the PR link in the T-459 notes
 - [x] 4.3 Update `.claude/skills/catalyst-cli/references/schema-versioning.md` and `.claude/skills/catalyst-cli/SKILL.md` (current version `aurora-3.0.json`); verify the documented fetch command returns the new URL once SchemaStore merges, otherwise state "pending SchemaStore" in the T-459 notes
 
 ## 5. YAML migration and regeneration of every bounded context

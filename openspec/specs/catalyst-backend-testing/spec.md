@@ -107,8 +107,8 @@ handlers:
   `@EmitEvent('iam.tag.created')` +
   `@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })` over
   `main(payload, handlerMeta?)`). The template MUST include a mocked `EventEmitter2`, mocked
-  `IamCreateTagService`, mocked `IamFindTagByIdService`, a faked `HandlerMeta` with `timezone` and
-  `repositoryOptions.auditing`, and at least one assertion about each of: the service mock call, the
+  `IamCreateTagService`, mocked `IamFindTagByIdService`, a faked `HandlerMeta` with `timezone` (and no
+  `repositoryOptions.auditing`, which no longer exists), and at least one assertion about each of: the service mock call, the
   event emitter emit, and the returned entity. The template MUST include a note explaining the
   password-sanitize caveat for entities that have `type: 'password'` fields (e.g., IamUser) even
   though IamTag does not.
@@ -126,8 +126,8 @@ to mark their starting-point status.
   `IamCreateTagHandler`
 - **THEN** the template shows the `TestingModule.createTestingModule` setup with mocks for the event
   emitter and services
-- **AND** the template demonstrates faking `HandlerMeta` with `timezone` and
-  `repositoryOptions.auditing`
+- **AND** the template demonstrates faking `HandlerMeta` with `timezone` only
+- **AND** the template contains no `repositoryOptions.auditing`
 - **AND** the template includes an assertion on the event emitter mock
 
 #### Scenario: AI composes a test for a read handler that throws on missing

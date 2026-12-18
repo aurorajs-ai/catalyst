@@ -1,11 +1,211 @@
 {
-  "generatedAt": "2026-12-15T08:57:04.543Z",
-  "totalFiles": 44,
-  "totalRules": 383,
-  "activeRules": 249,
+  "generatedAt": "2026-12-17T20:00:17.702Z",
+  "totalFiles": 45,
+  "totalRules": 388,
+  "activeRules": 254,
   "derogatedRules": 134,
   "proposedRules": 0,
   "byId": {
+    "BR-AUDITING-DATA-CHANGE-001": {
+      "id": "BR-AUDITING-DATA-CHANGE-001",
+      "title": "Cada escritura de una entidad auditada deja su registro en la misma transacción, con actor, impersonador y tenants del contexto de petición; un rollback no deja registro",
+      "filePath": "blueprint/auditing/business-rules/data-change.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/data-change"
+      ],
+      "paths": [
+        "blueprint/auditing/data-change.module.yaml",
+        "backend/src/@app/auditing/**",
+        "backend/src/@api/auditing/**",
+        "backend/src/@bridges/auditing/**",
+        "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/**"
+      ],
+      "keywords": [
+        "auditoría de datos",
+        "data change auditing",
+        "registro de cambios",
+        "data-change record",
+        "enmascarado",
+        "masked field",
+        "campo excluido",
+        "excluded field",
+        "retención",
+        "retention purge",
+        "registro inmutable",
+        "immutable audit log",
+        "AUDITING_ENABLED",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-17"
+    },
+    "BR-AUDITING-DATA-CHANGE-002": {
+      "id": "BR-AUDITING-DATA-CHANGE-002",
+      "title": "Los campos excluidos nunca aparecen en el registro; los enmascarados y los de tipo `secret`, `password` o `encrypted` aparecen como `[masked]`; no se guarda el cuerpo de la petición",
+      "filePath": "blueprint/auditing/business-rules/data-change.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/data-change"
+      ],
+      "paths": [
+        "blueprint/auditing/data-change.module.yaml",
+        "backend/src/@app/auditing/**",
+        "backend/src/@api/auditing/**",
+        "backend/src/@bridges/auditing/**",
+        "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/**"
+      ],
+      "keywords": [
+        "auditoría de datos",
+        "data change auditing",
+        "registro de cambios",
+        "data-change record",
+        "enmascarado",
+        "masked field",
+        "campo excluido",
+        "excluded field",
+        "retención",
+        "retention purge",
+        "registro inmutable",
+        "immutable audit log",
+        "AUDITING_ENABLED",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-17"
+    },
+    "BR-AUDITING-DATA-CHANGE-003": {
+      "id": "BR-AUDITING-DATA-CHANGE-003",
+      "title": "El registro de auditoría es inmutable: la API solo lee, y solo la purga por retención borra",
+      "filePath": "blueprint/auditing/business-rules/data-change.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/data-change"
+      ],
+      "paths": [
+        "blueprint/auditing/data-change.module.yaml",
+        "backend/src/@app/auditing/**",
+        "backend/src/@api/auditing/**",
+        "backend/src/@bridges/auditing/**",
+        "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/**"
+      ],
+      "keywords": [
+        "auditoría de datos",
+        "data change auditing",
+        "registro de cambios",
+        "data-change record",
+        "enmascarado",
+        "masked field",
+        "campo excluido",
+        "excluded field",
+        "retención",
+        "retention purge",
+        "registro inmutable",
+        "immutable audit log",
+        "AUDITING_ENABLED",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-17"
+    },
+    "BR-AUDITING-DATA-CHANGE-004": {
+      "id": "BR-AUDITING-DATA-CHANGE-004",
+      "title": "Los registros se borran de forma definitiva al superar la retención configurada (`auditing.retentionDays`); un valor ausente o inválido no borra nada",
+      "filePath": "blueprint/auditing/business-rules/data-change.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/data-change"
+      ],
+      "paths": [
+        "blueprint/auditing/data-change.module.yaml",
+        "backend/src/@app/auditing/**",
+        "backend/src/@api/auditing/**",
+        "backend/src/@bridges/auditing/**",
+        "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/**"
+      ],
+      "keywords": [
+        "auditoría de datos",
+        "data change auditing",
+        "registro de cambios",
+        "data-change record",
+        "enmascarado",
+        "masked field",
+        "campo excluido",
+        "excluded field",
+        "retención",
+        "retention purge",
+        "registro inmutable",
+        "immutable audit log",
+        "AUDITING_ENABLED",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-17"
+    },
+    "BR-AUDITING-DATA-CHANGE-005": {
+      "id": "BR-AUDITING-DATA-CHANGE-005",
+      "title": "La auditoría solo se desactiva desde el servidor con `AUDITING_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla",
+      "filePath": "blueprint/auditing/business-rules/data-change.md",
+      "bounded_contexts": [
+        "auditing"
+      ],
+      "aggregates": [
+        "auditing/data-change"
+      ],
+      "paths": [
+        "blueprint/auditing/data-change.module.yaml",
+        "backend/src/@app/auditing/**",
+        "backend/src/@api/auditing/**",
+        "backend/src/@bridges/auditing/**",
+        "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+        "backend/test/acceptance/auditing/**",
+        "frontend/src/app/domains/admin/apps/auditing/**"
+      ],
+      "keywords": [
+        "auditoría de datos",
+        "data change auditing",
+        "registro de cambios",
+        "data-change record",
+        "enmascarado",
+        "masked field",
+        "campo excluido",
+        "excluded field",
+        "retención",
+        "retention purge",
+        "registro inmutable",
+        "immutable audit log",
+        "AUDITING_ENABLED",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-12-17"
+    },
     "BR-AUTOMATION-RULES-ENGINE-004": {
       "id": "BR-AUTOMATION-RULES-ENGINE-004",
       "title": "Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación.",
@@ -20193,6 +20393,13 @@
     }
   },
   "byBoundedContext": {
+    "auditing": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
     "automation": [
       "BR-AUTOMATION-RULES-ENGINE-004",
       "BR-AUTOMATION-RULES-ENGINE-005",
@@ -20519,6 +20726,13 @@
     ]
   },
   "byAggregate": {
+    "auditing/data-change": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
     "automation/rules-engine-entity": [
       "BR-AUTOMATION-RULES-ENGINE-004",
       "BR-AUTOMATION-RULES-ENGINE-005",
@@ -21310,6 +21524,189 @@
   "byKeyword": {
     "403": [
       "BR-MCP-SERVER-001"
+    ],
+    "auditoría de datos": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "data change auditing": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "registro de cambios": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "data-change record": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "enmascarado": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-IAM-USER-003",
+      "BR-IAM-USER-004",
+      "BR-IAM-USER-006",
+      "BR-IAM-USER-007",
+      "BR-IAM-USER-008",
+      "BR-IAM-USER-010",
+      "BR-IAM-USER-011",
+      "BR-IAM-USER-012",
+      "BR-IAM-USER-013",
+      "BR-IAM-USER-014",
+      "BR-IAM-USER-015",
+      "BR-IAM-USER-016",
+      "BR-IAM-USER-017",
+      "BR-IAM-USER-018",
+      "BR-OAUTH-ACCESSTOKEN-003",
+      "BR-OAUTH-ACCESSTOKEN-004",
+      "BR-OAUTH-ACCESSTOKEN-006",
+      "BR-OAUTH-ACCESSTOKEN-007",
+      "BR-OAUTH-ACCESSTOKEN-008",
+      "BR-OAUTH-APPLICATION-002",
+      "BR-OAUTH-APPLICATION-003"
+    ],
+    "masked field": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "campo excluido": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "excluded field": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "retención": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-040",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-041",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-042",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-043",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-047",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-048",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-050",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-051",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-052",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-053",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-055",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-056",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-057",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-058",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-059",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-063",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-065",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-066",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-068",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-069",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-072",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-074",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-075",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-076",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-078",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-079",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-080",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-082",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-083",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-084",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-086",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-087",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-090",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-091",
+      "BR-BPP-PURCHASE-INVOICE-HEADER-092",
+      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
+    ],
+    "retention purge": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-SAP-PULL-RECORD-001",
+      "BR-SAP-PULL-RECORD-002"
+    ],
+    "registro inmutable": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "immutable audit log": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "auditing_enabled": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005"
+    ],
+    "impersonación": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-004",
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-005",
+      "BR-OAUTH-CREDENTIAL-006"
+    ],
+    "impersonation": [
+      "BR-AUDITING-DATA-CHANGE-001",
+      "BR-AUDITING-DATA-CHANGE-002",
+      "BR-AUDITING-DATA-CHANGE-003",
+      "BR-AUDITING-DATA-CHANGE-004",
+      "BR-AUDITING-DATA-CHANGE-005",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-004",
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-005",
+      "BR-OAUTH-CREDENTIAL-006"
     ],
     "motor de reglas": [
       "BR-AUTOMATION-RULES-ENGINE-004",
@@ -24260,51 +24657,6 @@
       "BR-BPP-PURCHASE-INVOICE-HEADER-090",
       "BR-BPP-PURCHASE-INVOICE-HEADER-091",
       "BR-BPP-PURCHASE-INVOICE-HEADER-092"
-    ],
-    "retención": [
-      "BR-BPP-PURCHASE-INVOICE-HEADER-001",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-003",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-011",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-017",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-018",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-021",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-040",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-041",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-042",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-043",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-047",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-048",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-050",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-051",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-052",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-053",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-055",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-056",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-057",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-058",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-059",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-063",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-065",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-066",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-068",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-069",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-072",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-074",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-075",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-076",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-078",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-079",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-080",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-082",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-083",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-084",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-085",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-086",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-087",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-090",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-091",
-      "BR-BPP-PURCHASE-INVOICE-HEADER-092",
-      "BR-TOOLS-ASSISTANT-CONVERSATION-001"
     ],
     "withholding": [
       "BR-BPP-PURCHASE-INVOICE-HEADER-001",
@@ -29357,22 +29709,6 @@
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-004"
     ],
-    "impersonación": [
-      "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-004",
-      "BR-OAUTH-CREDENTIAL-001",
-      "BR-OAUTH-CREDENTIAL-005",
-      "BR-OAUTH-CREDENTIAL-006"
-    ],
-    "impersonation": [
-      "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002",
-      "BR-IAM-ROLE-004",
-      "BR-OAUTH-CREDENTIAL-001",
-      "BR-OAUTH-CREDENTIAL-005",
-      "BR-OAUTH-CREDENTIAL-006"
-    ],
     "business-partner-portal": [
       "BR-IAM-TENANT-002"
     ],
@@ -29407,29 +29743,6 @@
       "BR-IAM-USER-016",
       "BR-IAM-USER-017",
       "BR-IAM-USER-018"
-    ],
-    "enmascarado": [
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004",
-      "BR-IAM-USER-006",
-      "BR-IAM-USER-007",
-      "BR-IAM-USER-008",
-      "BR-IAM-USER-010",
-      "BR-IAM-USER-011",
-      "BR-IAM-USER-012",
-      "BR-IAM-USER-013",
-      "BR-IAM-USER-014",
-      "BR-IAM-USER-015",
-      "BR-IAM-USER-016",
-      "BR-IAM-USER-017",
-      "BR-IAM-USER-018",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-006",
-      "BR-OAUTH-ACCESSTOKEN-007",
-      "BR-OAUTH-ACCESSTOKEN-008",
-      "BR-OAUTH-APPLICATION-002",
-      "BR-OAUTH-APPLICATION-003"
     ],
     "masked read": [
       "BR-IAM-USER-003",
@@ -31478,10 +31791,6 @@
       "BR-SAP-PULL-RECORD-001",
       "BR-SAP-PULL-RECORD-002"
     ],
-    "retention purge": [
-      "BR-SAP-PULL-RECORD-001",
-      "BR-SAP-PULL-RECORD-002"
-    ],
     "timbre": [
       "BR-SAP-PULL-RECORD-001",
       "BR-SAP-PULL-RECORD-002"
@@ -32241,6 +32550,76 @@
     ]
   },
   "byPath": [
+    {
+      "pattern": "blueprint/auditing/data-change.module.yaml",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/auditing/**",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/auditing/**",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/auditing/**",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/providers/auditing-data-change-writer.bridge.ts",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "backend/test/acceptance/auditing/**",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/auditing/**",
+      "ruleIds": [
+        "BR-AUDITING-DATA-CHANGE-001",
+        "BR-AUDITING-DATA-CHANGE-002",
+        "BR-AUDITING-DATA-CHANGE-003",
+        "BR-AUDITING-DATA-CHANGE-004",
+        "BR-AUDITING-DATA-CHANGE-005"
+      ]
+    },
     {
       "pattern": "blueprint/automation/rules-engine-*.module.yaml",
       "ruleIds": [

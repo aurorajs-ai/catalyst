@@ -79,7 +79,7 @@ today:
   context.
 - **Upstream catalog** table listing primitives exported by the upstream `@aurorajs.dev/core-back`
   release that are either used in catalyst `@api/` code today or that any custom primitive is likely to
-  reach for: at minimum `@Timezone`, `@Auditing`, `@CurrentAccount`, `@ContentLanguage`,
+  reach for: at minimum `@Timezone`, `@CurrentAccount`, `@ContentLanguage`,
   `Permissions(...)`. `@TenantPolicy` and `@TenantConstraint` MUST NOT appear in this table: they do not
   exist upstream, and listing them there is the drift this change corrects. Each row MUST be ONE line
   with name + purpose + source path (no internal re-documentation).
@@ -197,7 +197,9 @@ The body of `SKILL.md` MUST contain an Anti-patterns section enumerating the fol
 catalyst alternatives:
 
 1. Writing a pipe for field-level validation → use `@ApplySchema` from `catalyst-field-schema`.
-2. Writing an interceptor for audit logging → use the upstream `@Auditing()` decorator.
+2. Writing an interceptor or a decorator for audit logging → declare `auditing` in the module YAML;
+   the generated repository records every write of the entity in the write's transaction, with the
+   identity read from the request context. No `@Auditing()` decorator exists.
 3. Writing a guard for authentication/authorization → use the `@Auth('<pkg>.<mod>.<op>')` composite.
 4. Writing a custom guard or interceptor WITHOUT overriding `getRequest` via
    `Api.getRequestFromExecutionContext()` → the primitive silently works in only one API style (REST
@@ -222,6 +224,12 @@ catalyst alternatives:
 - **THEN** the Anti-patterns section flags this as smell #4 with the consequence ("works only for
   REST, silently fails on GraphQL") made explicit
 - **AND** the AI adds the override with `Api.getRequestFromExecutionContext(context)`
+
+#### Scenario: AI about to capture audit data in a transport
+
+- **WHEN** the AI is about to add a decorator or an interceptor that captures request data for auditing
+- **THEN** the Anti-patterns section prescribes declaring `auditing: { isActive: true }` in the module YAML and regenerating
+- **AND** the upstream inventory table lists no `@Auditing()` row
 
 ### Requirement: Already-archived skill cross-references become unconditional
 
