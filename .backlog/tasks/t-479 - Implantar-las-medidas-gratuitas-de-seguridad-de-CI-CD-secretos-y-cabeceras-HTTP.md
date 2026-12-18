@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-09T11:59:24Z'
-updated_date: '2026-12-18T08:25:40Z'
+updated_date: '2026-12-18T08:26:11Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -60,7 +60,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -81,4 +81,6 @@ Además: @nestjs-modules/mailer 4, nodemailer 10 y actualizaciones transitivas p
 Verificación: backend unit 719 ficheros / 9201 tests; e2e app 4/4 y password-reset 12/12; core-back 1353; frontend 4842; CLI 5783; packager 443; tsc limpio; Prettier y hr:lint-barrels sin violaciones. /security-review sin hallazgos.
 
 Pendiente fuera de esta tarea: dependencias de desarrollo con 77 altas / 4 críticas (raíz) y 6 / 2 (CLI), en una tarea aparte. Adopción de las API de mailer 4 en un cambio OpenSpec.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/876
 <!-- SECTION:NOTES:END -->
