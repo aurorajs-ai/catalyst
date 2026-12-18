@@ -60,13 +60,20 @@ The backend SHALL monitor these integrations at these levels:
 Each record SHALL hold:
 
 - the system, capture level, method, URL and HTTP status (null when no response arrived);
-- the duration in milliseconds from the start of the call until the response body was complete;
+- the duration in milliseconds from the start of the call (when it ends is set by the duration scenario);
 - the error message when the call failed;
 - the business key;
 - the instant the call started;
 - the identity: actor kind and id, impersonator, tenant ids (never null) and correlation id.
 
 The identity is read from the request context at the start of the call.
+
+#### Scenario: Duration ends with the body at PAYLOAD and with the headers for fetch at METADATA
+
+- **WHEN** a call is monitored at `PAYLOAD` level
+- **THEN** its duration ends when the response body is complete
+- **WHEN** a `fetch` call is monitored at `METADATA` level
+- **THEN** its duration ends when the response headers arrive
 
 #### Scenario: A call made for an authenticated account
 
@@ -308,8 +315,10 @@ is full, new records SHALL be dropped and the drop SHALL be logged.
 #### Scenario: Pending records are flushed on shutdown
 
 - **GIVEN** records are pending in the queue
-- **WHEN** the application shuts down gracefully
+- **WHEN** the application closes through Nest's graceful shutdown (`app.close()`)
 - **THEN** the pending records are written before the database connection closes
+
+A SIGTERM that does not run Nest's shutdown hooks MAY lose the records buffered since the last flush, at most one flush interval.
 
 ### Requirement: The communication log is read-only through every transport
 
