@@ -1,11 +1,11 @@
 ---
 id: T-460
 title: Monitorización de mensajes con sistemas externos
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-18T23:45:24Z'
+updated_date: '2026-12-18T23:50:31Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -108,6 +108,14 @@ created: 2026-12-18T23:30:19Z
 ---
 
 PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-18T23:50:31Z
+
+---
+
+Done escrito a mano revertido a In Progress: la rama task/T-460 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
 
 ---
 <!-- COMMENTS:END -->
