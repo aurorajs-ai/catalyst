@@ -14,9 +14,12 @@
  *   - the sixth link request from one client in the window is 429
  *   - GraphQL exposes neither mutation, and filtering users by `rememberToken` (through `account.user`) stays 403
  *
- * MAIL. `MailerService` is overridden with a capture: the link is read from the `sendMail`
- * context, so no SMTP server is involved. The override assumes the mailer is mounted, which the
- * app already requires to boot (design.md, Context): `IamSendPasswordResetEmailService` depends on it.
+ * MAIL. The app keeps its real `MailerService`; only its options are replaced (`MAILER_OPTIONS`)
+ * so the transport is the library's `TestMailbox`, and the link is read from the captured mail's
+ * context, so no SMTP server is involved. PRECONDITION: `MAILER_ENABLED=true` in the environment —
+ * with the mailer off the module is not mounted, `IamSendPasswordResetEmailService` cannot be
+ * resolved and the app does not boot. The mailer is replaced through its options because
+ * `MailerTestModule` cannot stand in for the `forRootAsync()` module of the app graph.
  *
  * FIXTURE ISOLATION. Everything the suite touches is owned by it (own application, client,
  * accounts, users, tokens, sessions), keyed to ids generated per run, and `afterAll` removes it.
@@ -38,9 +41,10 @@ vi.hoisted(() => {
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { IamPasswordResetMail } from '@app/iam/user/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { MailerService } from '@nestjs-modules/mailer';
+import { MAILER_OPTIONS, TestMailbox } from '@nestjs-modules/mailer';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
@@ -92,12 +96,12 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
   }
   const principals: Principal[] = [];
 
-  /** Tokens captured from the mail the app would have sent, keyed by recipient. */
-  const mailbox = new Map<string, string[]>();
-  const sendMail = vi.fn(async (options: { to: string; context: { resetLink: string } }) => {
-    const token = options.context.resetLink.split('/auth/reset-password/')[1];
-    mailbox.set(options.to, [...(mailbox.get(options.to) ?? []), token]);
-  });
+  /** Captures every mail the app sends instead of delivering it. */
+  const testMailbox = new TestMailbox();
+  const tokensFor = (email: string): string[] =>
+    testMailbox
+      .filter({ to: email })
+      .map((captured) => captured.context?.resetLink.split('/auth/reset-password/')[1]);
 
   const deleteAllScoped = async (statements: SQL[]): Promise<void> => {
     const failures: string[] = [];
@@ -180,12 +184,12 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
 
   /** Requests a link for `principal` and returns the token the captured mail carried. */
   const requestLink = async (principal: Principal, ip: string): Promise<string> => {
-    const before = mailbox.get(principal.email)?.length ?? 0;
+    const before = tokensFor(principal.email).length;
     const res = await forgot({ email: principal.email }, ip).expect(200);
     expect(res.text).toBe('true');
     // The mail is sent without the response waiting for it.
     for (let attempt = 0; attempt < 100; attempt++) {
-      const tokens = mailbox.get(principal.email) ?? [];
+      const tokens = tokensFor(principal.email);
       if (tokens.length > before) return tokens[tokens.length - 1];
       await sleep(50);
     }
@@ -285,8 +289,12 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
-      .overrideProvider(MailerService)
-      .useValue({ sendMail })
+      .overrideProvider(MAILER_OPTIONS)
+      .useValue({
+        transport: testMailbox,
+        retry: false,
+        defaults: { from: 'no-reply@e2e-password-reset.test' },
+      })
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -295,7 +303,7 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
       'trust proxy',
       true,
     );
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
@@ -385,12 +393,14 @@ describe('iam/user — password reset by emailed link (e2e)', () => {
 
       // The mail is not awaited by the response: wait for the one that must arrive, then give a
       // stray one the same chance to show up.
-      for (let attempt = 0; attempt < 100 && !mailbox.has(principal.email); attempt++) {
+      for (let attempt = 0; attempt < 100 && tokensFor(principal.email).length === 0; attempt++) {
         await sleep(50);
       }
       await sleep(250);
-      expect(mailbox.get(principal.email)).toHaveLength(1);
-      expect(mailbox.has(unknownEmail)).toBe(false);
+      expect(tokensFor(principal.email)).toHaveLength(1);
+      expect(testMailbox.filter({ to: unknownEmail })).toHaveLength(0);
+      // The mail was sent by the password-reset mail class through the app's MailerService.
+      expect(testMailbox.assertSent({ to: principal.email }).mailable).toBe(IamPasswordResetMail);
     });
 
     it('supersedes the first link when a second one is requested', async () => {

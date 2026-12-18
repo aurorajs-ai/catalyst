@@ -15,17 +15,19 @@ vi.mock(
 
 import { BusinessPartnerPortalGetLegalEntityContactsService } from '@app/business-partner-portal/legal-entity-contact/application/get/business-partner-portal-get-legal-entity-contacts.service.js';
 import { BUSINESS_PARTNER_PORTAL_LEGAL_ENTITY_CONTACT_NOTIFICATION_TYPES } from '@app/business-partner-portal/legal-entity-contact/shared/index.js';
+import { MjmlHandlebarsAdapter } from '@aurora/modules/mailer/index.js';
 import {
   CoreGetFallbackLangService,
   CoreGetLangsService,
   type QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { MailerService } from '@nestjs-modules/mailer';
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
+import { MAILER_OPTIONS, MailerService, TestMailbox } from '@nestjs-modules/mailer';
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
 import {
   type BusinessPartnerPortalNoticeInvoice,
   BusinessPartnerPortalNoticeNotificationService,
@@ -84,8 +86,7 @@ const matches = (row: ContactFixture, where: any): boolean => {
 describe('BusinessPartnerPortalNoticeNotificationService', () => {
   let contacts: ContactFixture[];
   let getContactsService: { main: ReturnType<typeof vi.fn> };
-  let mailer: { sendMail: ReturnType<typeof vi.fn> };
-  let i18n: { t: ReturnType<typeof vi.fn> };
+  let mailer: { send: ReturnType<typeof vi.fn> };
   let langs: { get: ReturnType<typeof vi.fn> };
   let fallbackLang: { get: ReturnType<typeof vi.fn> };
   let loggerError: ReturnType<typeof vi.spyOn>;
@@ -98,8 +99,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         contacts.filter((row) => matches(row, queryStatement.where)),
       ),
     };
-    mailer = { sendMail: vi.fn().mockResolvedValue(undefined) };
-    i18n = { t: vi.fn((key: string, options: { lang: string }) => `${options.lang}|${key}`) };
+    mailer = { send: vi.fn().mockResolvedValue(undefined) };
     langs = { get: vi.fn().mockResolvedValue([LANG_ES, LANG_EN]) };
     fallbackLang = { get: vi.fn().mockResolvedValue(LANG_ES) };
     loggerError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -107,14 +107,13 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
     service = new BusinessPartnerPortalNoticeNotificationService(
       getContactsService as unknown as BusinessPartnerPortalGetLegalEntityContactsService,
       mailer as unknown as MailerService,
-      i18n as unknown as I18nService,
       langs as unknown as CoreGetLangsService,
       fallbackLang as unknown as CoreGetFallbackLangService,
     );
   });
 
   const recipients = (): string[] =>
-    mailer.sendMail.mock.calls.map(([options]) => options.to as string).sort();
+    mailer.send.mock.calls.map(([, options]) => options.to as string).sort();
 
   describe('recipient filter (AC1)', () => {
     it('sends only to active contacts of the legal entity subscribed to the notice type', async () => {
@@ -169,7 +168,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         }),
       ).resolves.toBeUndefined();
 
-      expect(mailer.sendMail).not.toHaveBeenCalled();
+      expect(mailer.send).not.toHaveBeenCalled();
       expect(loggerError).not.toHaveBeenCalled();
     });
   });
@@ -177,7 +176,7 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
   describe('Mailer failure (AC3)', () => {
     it('does not throw to the caller, logs the failure and keeps sending to the other contacts', async () => {
       contacts = [contact({ id: 'fails' }), contact({ id: 'works' })];
-      mailer.sendMail.mockImplementation(async (options: { to: string }) => {
+      mailer.send.mockImplementation(async (_mail: unknown, options: { to: string }) => {
         if (options.to === 'fails@example.com') throw new Error('SMTP down');
       });
 
@@ -210,22 +209,16 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
       });
 
       const sent = Object.fromEntries(
-        mailer.sendMail.mock.calls.map(([options]) => [options.to, options]),
+        mailer.send.mock.calls.map(([, options]) => [options.to, options]),
       );
-      expect(sent['spanish@example.com'].context.lang).toBe('es');
-      expect(sent['english@example.com'].context.lang).toBe('en');
+      expect(sent['spanish@example.com'].data.lang).toBe('es');
+      expect(sent['english@example.com'].data.lang).toBe('en');
       // The platform fallback is Spanish in this fixture, so 'es' can only come from it, never
       // from a hardcoded 'en' default.
-      expect(sent['no-lang@example.com'].context.lang).toBe('es');
-      expect(sent['spanish@example.com'].subject).toBe(
-        'es|businessPartnerPortal.notice.subject.DUPLICATE_INVOICE',
-      );
-      expect(sent['english@example.com'].subject).toBe(
-        'en|businessPartnerPortal.notice.subject.DUPLICATE_INVOICE',
-      );
+      expect(sent['no-lang@example.com'].data.lang).toBe('es');
     });
 
-    it('passes the template, the body key of the notice type and the invoice data', async () => {
+    it('sends the mail class with the recipient and only the business data', async () => {
       contacts = [contact({ id: 'eligible', name: 'Ana', notificationTypes: ['SAP_SEND_ERROR'] })];
 
       await service.notify({
@@ -234,26 +227,17 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         invoice,
       });
 
-      expect(mailer.sendMail).toHaveBeenCalledWith({
+      expect(mailer.send).toHaveBeenCalledTimes(1);
+      expect(mailer.send.mock.calls[0][0]).toBe(BusinessPartnerPortalNoticeMail);
+      expect(mailer.send.mock.calls[0][1]).toEqual({
         to: 'eligible@example.com',
-        subject: 'es|businessPartnerPortal.notice.subject.SAP_SEND_ERROR',
-        template: 'business-partner-portal-notice.mjml',
-        context: {
-          lang: 'es',
-          contactName: 'Ana',
-          bodyKey: 'businessPartnerPortal.notice.body.SAP_SEND_ERROR',
-          invoice,
-        },
-      });
-      expect(i18n.t).toHaveBeenCalledWith('businessPartnerPortal.notice.subject.SAP_SEND_ERROR', {
-        lang: 'es',
-        args: { invoiceNumber: invoice.invoiceNumber },
+        data: { lang: 'es', contactName: 'Ana', noticeType: 'SAP_SEND_ERROR', invoice },
       });
     });
   });
 
   describe('notice without an invoice', () => {
-    it('uses the invoice-less subject and body keys and sends no invoice data', async () => {
+    it('sends the notice with no invoice data', async () => {
       contacts = [
         contact({
           id: 'eligible',
@@ -267,23 +251,16 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
         noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
       });
 
-      expect(mailer.sendMail).toHaveBeenCalledWith({
+      expect(mailer.send.mock.calls[0][0]).toBe(BusinessPartnerPortalNoticeMail);
+      expect(mailer.send.mock.calls[0][1]).toEqual({
         to: 'eligible@example.com',
-        subject:
-          'es|businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-        template: 'business-partner-portal-notice.mjml',
-        context: {
+        data: {
           lang: 'es',
           contactName: 'Ana',
-          bodyKey:
-            'businessPartnerPortal.notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-          invoice: null,
+          noticeType: 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+          invoice: undefined,
         },
       });
-      expect(i18n.t).toHaveBeenCalledWith(
-        'businessPartnerPortal.notice.subjectWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
-        { lang: 'es', args: {} },
-      );
     });
 
     it('still filters recipients by legal entity, active flag and notice type', async () => {
@@ -304,6 +281,65 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
 
       expect(recipients()).toEqual(['eligible@example.com']);
     });
+  });
+});
+
+// Spec backend-mail-classes, "An ambiguous delivery failure of a notice is not retried". The real
+// MailerService, the real mail class and a TestMailbox that times out once. A timeout may have
+// delivered the mail, and the notice carries no Message-ID the recipient could use to drop a second
+// copy, so mailer 4 refuses to retry: the send fails, nothing is sent twice, the failure is logged.
+describe('notice failing with an ambiguous delivery error', () => {
+  let testMailbox: TestMailbox;
+  let realMailer: MailerService;
+  let loggerError: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(async () => {
+    testMailbox = new TestMailbox();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        {
+          provide: MAILER_OPTIONS,
+          useValue: {
+            transport: testMailbox,
+            defaults: { from: 'avisos@notices.test' },
+            retry: { attempts: 3, backoff: { delay: 1, jitter: 'none' } },
+          },
+        },
+        MailerService,
+        BusinessPartnerPortalNoticeMail,
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+      ],
+    }).compile();
+    realMailer = moduleRef.get(MailerService);
+    loggerError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  });
+
+  const buildService = (): BusinessPartnerPortalNoticeNotificationService =>
+    new BusinessPartnerPortalNoticeNotificationService(
+      {
+        main: vi.fn().mockResolvedValue([contact({ id: 'c1' }), contact({ id: 'c2' })]),
+      } as unknown as BusinessPartnerPortalGetLegalEntityContactsService,
+      realMailer,
+      { get: vi.fn().mockResolvedValue([LANG_ES]) } as unknown as CoreGetLangsService,
+      { get: vi.fn().mockResolvedValue(LANG_ES) } as unknown as CoreGetFallbackLangService,
+    );
+
+  it('does not retry a timed-out send: nothing is captured, the failure is logged, the next contact is sent', async () => {
+    testMailbox.failNext(Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' }));
+
+    await expect(
+      buildService().notify({
+        legalEntityId: LEGAL_ENTITY_ID,
+        noticeType: 'DUPLICATE_INVOICE',
+        invoice,
+      }),
+    ).resolves.toBeUndefined();
+
+    // One failure armed, one failed send, no second attempt of the same mail: only the second
+    // contact, whose send is not failing, was delivered.
+    expect(loggerError).toHaveBeenCalledTimes(1);
+    expect(String(loggerError.mock.calls[0][0])).toContain('c1');
+    expect(testMailbox.mails.map((mail) => mail.to[0])).toEqual(['c2@example.com']);
   });
 });
 
@@ -361,11 +397,7 @@ describe('notice i18n catalog and template (AC4)', () => {
         const args = context?.hash ?? {};
         return text.replace(/\{(\w+)\}/g, (_, name) => String(args[name]));
       };
-      const adapter = new MjmlAdapter(
-        'handlebars',
-        { inlineCssEnabled: false },
-        { handlebar: { helper: { t: translate } } },
-      );
+      const adapter = new MjmlHandlebarsAdapter({ t: translate }, { inlineCssEnabled: false });
       const mailerOptions = {
         template: { dir: join(srcDir, 'assets', 'email', 'templates'), options: { strict: true } },
       };
@@ -407,11 +439,7 @@ describe('notice i18n catalog and template (AC4)', () => {
         const args = context?.hash ?? {};
         return text.replace(/\{(\w+)\}/g, (_, name) => String(args[name]));
       };
-      const adapter = new MjmlAdapter(
-        'handlebars',
-        { inlineCssEnabled: false },
-        { handlebar: { helper: { t: translate } } },
-      );
+      const adapter = new MjmlHandlebarsAdapter({ t: translate }, { inlineCssEnabled: false });
       const mailerOptions = {
         template: { dir: join(srcDir, 'assets', 'email', 'templates'), options: { strict: true } },
       };

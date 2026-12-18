@@ -1,0 +1,37 @@
+# Weekly OWASP ZAP baseline scan of the pre-production environment.
+#
+# - Baseline = passive scan: ZAP crawls the site and inspects the responses (security headers,
+#   cookies, information leaks). It sends no attack payloads, so it is safe against a shared server.
+# - Targets: the iag7 `development` environment (its `aurora.yaml`), the front and the API. The API
+#   is where Helmet sends the security headers.
+# - The job never fails on an alert (`fail_action: false`) and opens no issue: the report is the
+#   output, uploaded as an artifact per target.
+name: zap baseline
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: front
+            target: https://iag7.s15.beopen.cloud/
+          - name: api
+            target: https://iag7-api.s15.beopen.cloud/
+    steps:
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ matrix.target }}
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-baseline-${{ matrix.name }}

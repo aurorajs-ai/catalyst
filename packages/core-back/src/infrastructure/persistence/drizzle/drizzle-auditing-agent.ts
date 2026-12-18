@@ -136,7 +136,9 @@ export class DrizzleAuditingAgent {
   ): (row: LiteralObject) => string {
     if (!isUpdate) return () => '';
     if (!keyFields || keyFields.length === 0) {
-      throw new Error(`Audit of ${modelName}: an update event needs the table's primary key fields`);
+      throw new Error(
+        `Audit of ${modelName}: an update event needs the table's primary key fields`,
+      );
     }
     return (row) => JSON.stringify(keyFields.map((field) => row[field]));
   }
@@ -154,11 +156,17 @@ export class DrizzleAuditingAgent {
       case AuditingSideEffectEvent.CREATED:
       case AuditingSideEffectEvent.BULK_CREATED:
       case AuditingSideEffectEvent.UPSERTED:
-        return { oldValue: null, newValue: DrizzleAuditingAgent.snapshot(row, columns, excluded, masked) };
+        return {
+          oldValue: null,
+          newValue: DrizzleAuditingAgent.snapshot(row, columns, excluded, masked),
+        };
 
       case AuditingSideEffectEvent.DELETED:
       case AuditingSideEffectEvent.BULK_DELETED:
-        return { oldValue: DrizzleAuditingAgent.snapshot(row, columns, excluded, masked), newValue: null };
+        return {
+          oldValue: DrizzleAuditingAgent.snapshot(row, columns, excluded, masked),
+          newValue: null,
+        };
 
       case AuditingSideEffectEvent.UPDATED:
       case AuditingSideEffectEvent.BULK_UPDATED:

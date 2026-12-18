@@ -48,20 +48,20 @@ function display(values: RecordedValues, column: string): string {
             <tbody hlmTBody>
               @for (row of rows(); track row.column) {
                 <tr
-                  hlmTr
                   [attr.data-column]="row.column"
+                  hlmTr
                 >
                   <td hlmTd>{{ row.column }}</td>
                   <td
-                    hlmTd
                     class="font-mono text-xs break-all"
+                    hlmTd
                     data-cell="before"
                   >
                     {{ row.before }}
                   </td>
                   <td
-                    hlmTd
                     class="font-mono text-xs break-all"
+                    hlmTd
                     data-cell="after"
                   >
                     {{ row.after }}

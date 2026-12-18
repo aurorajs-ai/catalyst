@@ -150,7 +150,7 @@ describe('core-back exceptions — declared status survives the package boundary
       .compile();
 
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
     const tagRepositoryModule =

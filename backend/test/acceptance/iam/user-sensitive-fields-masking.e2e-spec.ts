@@ -142,7 +142,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-017)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
     const createUserHandlerModule =

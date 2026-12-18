@@ -98,8 +98,8 @@ El campo `name` de una `ReportCategory` DEBE ser único en la tabla `reporting_r
 
 ### Tests
 
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'forwards the categories and wraps ignoreDuplicates as insertOptions'` — verifica que el seed inserta vía `ignoreDuplicates: true`.
-- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'the service itself always constructs ignoreDuplicates:true and never updateOnDuplicate'` — verifica que el reseed nunca sobreescribe una fila existente (no duplica ni actualiza).
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'forwards the categories and wraps the name-unique conflictTarget as insertOptions'` — verifica que el seed inserta con `conflictTarget: ['name']` y `conflictUpdateFields: []`.
+- `backend/src/@app/reporting/report-category/application/create/reporting-seed-report-categories.service.spec.ts:'the service passes an empty conflictUpdateFields (DO NOTHING, never DO UPDATE)'` — verifica que el reseed nunca sobrescribe una fila existente (no duplica ni actualiza).
 
 ### Reglas relacionadas
 

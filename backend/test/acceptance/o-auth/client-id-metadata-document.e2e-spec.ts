@@ -131,7 +131,7 @@ describe('o-auth — CIMD clients at /authorize (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = moduleRef.createNestApplication();
-    await app.init();
+    await app.listen(0, '127.0.0.1');
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
     // Only the CIMD URL is intercepted; anything else keeps reaching the real `fetch`.

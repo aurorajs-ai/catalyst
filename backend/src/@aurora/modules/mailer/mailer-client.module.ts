@@ -1,11 +1,11 @@
 import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { MailerTransportModule } from '@config/mailer/index.js';
 import { MailerModule, MailerOptions } from '@nestjs-modules/mailer';
-import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AcceptLanguageResolver, I18nModule, I18nService, QueryResolver } from 'nestjs-i18n';
 import { join } from 'node:path';
+import { MjmlHandlebarsAdapter } from './mjml-handlebars.adapter.js';
 
 const customI18nHelper = (i18nService: I18nService) => {
   return (key: string, context: any) => {
@@ -57,10 +57,9 @@ export class MailerCLientModule {
             },
             template: {
               dir: join(srcPath, 'assets', 'email', 'templates'),
-              adapter: new MjmlAdapter(
-                'handlebars',
+              adapter: new MjmlHandlebarsAdapter(
+                { t: customI18nHelper(i18nService) },
                 { inlineCssEnabled: false },
-                { handlebar: { helper: { t: customI18nHelper(i18nService) } } },
               ),
               options: {
                 strict: true,
