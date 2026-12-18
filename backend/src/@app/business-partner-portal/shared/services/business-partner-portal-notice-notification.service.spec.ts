@@ -21,8 +21,11 @@ import {
   CoreGetLangsService,
   type QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { MailerService } from '@nestjs-modules/mailer';
+import { MAILER_OPTIONS, MailerService, TestMailbox } from '@nestjs-modules/mailer';
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { I18nService } from 'nestjs-i18n';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BusinessPartnerPortalNoticeMail } from '../mails/business-partner-portal-notice.mail.js';
@@ -342,6 +345,95 @@ describe('BusinessPartnerPortalNoticeNotificationService', () => {
 
       expect(recipients()).toEqual(['eligible@example.com']);
     });
+  });
+});
+
+// Spec backend-mail-classes, "A notice sent again by a retry keeps its Message-ID". The real
+// MailerService, the real mail class and a TestMailbox transport that times out once, with a retry
+// policy of tiny backoff. TestMailbox records only the mails it accepts, so the retry shows as the
+// notice arriving after the armed failure, carrying the Message-ID derived from the key.
+describe('notice retried by the platform mailer', () => {
+  const ETIMEDOUT = () => Object.assign(new Error('connection timed out'), { code: 'ETIMEDOUT' });
+  const derivedMessageId = (key: string) =>
+    `<${createHash('sha256').update(key).digest('hex').slice(0, 32)}@notices.test>`;
+  let testMailbox: TestMailbox;
+  let realMailer: MailerService;
+
+  beforeEach(async () => {
+    testMailbox = new TestMailbox();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        {
+          provide: MAILER_OPTIONS,
+          useValue: {
+            transport: testMailbox,
+            defaults: { from: 'avisos@notices.test' },
+            retry: { attempts: 3, backoff: { delay: 1, jitter: 'none' } },
+          },
+        },
+        MailerService,
+        BusinessPartnerPortalNoticeMail,
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+      ],
+    }).compile();
+    realMailer = moduleRef.get(MailerService);
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  });
+
+  const buildService = (): BusinessPartnerPortalNoticeNotificationService =>
+    new BusinessPartnerPortalNoticeNotificationService(
+      {
+        main: vi.fn().mockResolvedValue([contact({ id: 'c1' })]),
+      } as unknown as BusinessPartnerPortalGetLegalEntityContactsService,
+      realMailer,
+      { get: vi.fn().mockResolvedValue([LANG_ES]) } as unknown as CoreGetLangsService,
+      { get: vi.fn().mockResolvedValue(LANG_ES) } as unknown as CoreGetFallbackLangService,
+    );
+
+  it('delivers the notice after a timeout with the Message-ID derived from its key', async () => {
+    const send = vi.spyOn(realMailer, 'send');
+    testMailbox.failNext(ETIMEDOUT());
+
+    await buildService().notify({
+      legalEntityId: LEGAL_ENTITY_ID,
+      noticeType: 'DUPLICATE_INVOICE',
+      invoice,
+    });
+
+    const { idempotencyKey } = send.mock.calls[0][1] as { idempotencyKey: string };
+    const delivered = testMailbox.assertSent({ to: 'c1@example.com' });
+    expect(delivered.messageId).toBe(derivedMessageId(idempotencyKey));
+    expect(delivered.mailable).toBe(BusinessPartnerPortalNoticeMail);
+    expect(testMailbox.mails).toHaveLength(1);
+  });
+
+  it('gives a notice raised again for the same invoice and contact a new Message-ID', async () => {
+    const service = buildService();
+    const notice = {
+      legalEntityId: LEGAL_ENTITY_ID,
+      noticeType: 'DUPLICATE_INVOICE' as const,
+      invoice,
+    };
+
+    await service.notify(notice);
+    await service.notify(notice);
+
+    const [first, second] = testMailbox.mails;
+    expect(first.messageId).not.toBe(second.messageId);
+  });
+
+  // The contrast that gives the key its meaning: without a Message-ID the mailer cannot tell a
+  // timed-out send from a delivered one, so it refuses to retry rather than risk a duplicate.
+  it('does not retry a timed-out send that carries no key', async () => {
+    testMailbox.failNext(ETIMEDOUT());
+
+    await expect(
+      realMailer.send(BusinessPartnerPortalNoticeMail, {
+        to: 'c1@example.com',
+        data: { lang: 'es', contactName: 'Ana', noticeType: 'DUPLICATE_INVOICE', invoice },
+      }),
+    ).rejects.toMatchObject({ code: 'ETIMEDOUT' });
+    expect(testMailbox.mails).toHaveLength(0);
   });
 });
 

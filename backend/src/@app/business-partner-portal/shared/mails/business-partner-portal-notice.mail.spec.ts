@@ -1,3 +1,4 @@
+import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
 import type { Mock } from 'vitest';
 import type { BusinessPartnerPortalNoticeInvoice } from '../services/business-partner-portal-notice-notification.service.js';
@@ -67,5 +68,26 @@ describe('BusinessPartnerPortalNoticeMail', () => {
         'businessPartnerPortal.notice.bodyWithoutInvoice.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
       invoice: null,
     });
+  });
+
+  // A mail class is registered as a provider so a missing dependency fails the boot, not the
+  // first send.
+  it('fails to compile, naming the mail class and the dependency, when I18nService is not provided', async () => {
+    await expect(
+      Test.createTestingModule({ providers: [BusinessPartnerPortalNoticeMail] }).compile(),
+    ).rejects.toThrow(/BusinessPartnerPortalNoticeMail[\s\S]*I18nService/);
+  });
+
+  it('compiles once I18nService is provided', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        BusinessPartnerPortalNoticeMail,
+        { provide: I18nService, useValue: { t: vi.fn() } },
+      ],
+    }).compile();
+
+    expect(moduleRef.get(BusinessPartnerPortalNoticeMail)).toBeInstanceOf(
+      BusinessPartnerPortalNoticeMail,
+    );
   });
 });

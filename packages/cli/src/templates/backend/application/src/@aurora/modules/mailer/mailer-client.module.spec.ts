@@ -134,6 +134,20 @@ describe('MailerCLientModule.forRootAsync()', () => {
       expect(adapter).toBeInstanceOf(MjmlHandlebarsAdapter);
     });
 
+    // CSS inlining is MJML's job: the wrapped Handlebars adapter must not inline it a second time.
+    // Read from the adapter the factory built, not from a value the test passes.
+    it('builds the adapter with the wrapped-engine CSS inlining disabled', () => {
+      MailerCLientModule.forRootAsync();
+
+      const config = capturedFactory(
+        { get: vi.fn().mockReturnValue('noreply@example.com') },
+        { t: vi.fn() },
+        { getTransport: vi.fn().mockReturnValue({ host: 'smtp.example.com' }) },
+      ) as { template: { adapter: { handlebars: { config: { inlineCssEnabled: boolean } } } } };
+
+      expect(config.template.adapter.handlebars.config.inlineCssEnabled).toBe(false);
+    });
+
     it('invokes the wired t helper (backed by I18nService) when a template renders {{t}}', async () => {
       MailerCLientModule.forRootAsync();
 

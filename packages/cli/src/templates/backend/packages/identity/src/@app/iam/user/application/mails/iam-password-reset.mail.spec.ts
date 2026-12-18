@@ -1,3 +1,4 @@
+import { Test } from '@nestjs/testing';
 import { I18nService } from 'nestjs-i18n';
 import { IamPasswordResetMail } from './iam-password-reset.mail.js';
 
@@ -30,5 +31,21 @@ describe('IamPasswordResetMail', () => {
       email: 'ana@example.com',
       validHours: 24,
     });
+  });
+
+  // A mail class is registered as a provider so a missing dependency fails the boot, not the
+  // first send.
+  it('fails to compile, naming the mail class and the dependency, when I18nService is not provided', async () => {
+    await expect(
+      Test.createTestingModule({ providers: [IamPasswordResetMail] }).compile(),
+    ).rejects.toThrow(/IamPasswordResetMail[\s\S]*I18nService/);
+  });
+
+  it('compiles once I18nService is provided', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [IamPasswordResetMail, { provide: I18nService, useValue: { t: vi.fn() } }],
+    }).compile();
+
+    expect(moduleRef.get(IamPasswordResetMail)).toBeInstanceOf(IamPasswordResetMail);
   });
 });
