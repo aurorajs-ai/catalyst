@@ -26,6 +26,7 @@ import { IamFindUserByIdService } from './application/find/iam-find-user-by-id.s
 /* #region customizations */
 import { IamFindUserByUsernamePasswordService } from './application/find/iam-find-user-by-username-password.service.js';
 import { IamSendPasswordResetEmailService } from './application/forgot-password/iam-send-password-reset-email.service.js';
+import { IamPasswordResetMail } from './application/mails/iam-password-reset.mail.js';
 import { IamTwoFactorService } from './application/two-factor/iam-two-factor.service.js';
 /* #endregion customizations */
 import { IamUpdateUserByIdService } from './application/update/iam-update-user-by-id.service.js';
@@ -48,6 +49,7 @@ export {
 
   /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  IamPasswordResetMail,
   /* #endregion customizations */
   IamSendPasswordResetEmailService,
   IamTwoFactorService,
@@ -79,6 +81,7 @@ export const IamUserServices = [
   IamFindUserByIdService,
   /* #region customizations */
   IamFindUserByUsernamePasswordService,
+  IamPasswordResetMail,
   IamSendPasswordResetEmailService,
   IamTwoFactorService,
   /* #endregion customizations */
