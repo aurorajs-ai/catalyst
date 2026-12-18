@@ -41,45 +41,65 @@ describe('classifyBody', () => {
   });
 });
 
+/** The masked text, or the verdict itself when the body is not stored as masked text. */
+const jsonResult = (text: string, fields: string[]) => {
+  const out = maskJsonBody(text, fields);
+  return out.verdict === 'masked' ? out.body : out.verdict;
+};
+
 describe('maskJsonBody', () => {
   it('masks nested objects and arrays at any depth, compactly', () => {
     const input = JSON.stringify({
       data: { access_token: 'x', expires_in: 3600 },
       list: [{ access_token: 'y' }, { other: { access_token: 'z' } }],
     });
-    expect(maskJsonBody(input, ['access_token'])).toBe(
+    expect(jsonResult(input, ['access_token'])).toBe(
       '{"data":{"access_token":"[masked]","expires_in":3600},"list":[{"access_token":"[masked]"},{"other":{"access_token":"[masked]"}}]}',
     );
   });
 
   it('masks an object value and an array value by key', () => {
-    expect(maskJsonBody('{"secret":{"a":1},"other":2}', ['secret'])).toBe(
+    expect(jsonResult('{"secret":{"a":1},"other":2}', ['secret'])).toBe(
       '{"secret":"[masked]","other":2}',
     );
   });
 
   it('matches keys exactly and case-sensitively', () => {
-    expect(maskJsonBody('{"Access_Token":"x","access_token":"y"}', ['access_token'])).toBe(
+    expect(jsonResult('{"Access_Token":"x","access_token":"y"}', ['access_token'])).toBe(
       '{"Access_Token":"x","access_token":"[masked]"}',
     );
   });
 
   it('returns null for a body that does not parse, so the caller can fail closed', () => {
-    expect(maskJsonBody('{not json', ['a'])).toBeNull();
+    expect(jsonResult('{not json', ['a'])).toBe('unparseable');
+  });
+
+  it.each([
+    ['a note naming a declared field', '{"note":"access_token=SECRET"}'],
+    ['a JSON string stringified inside a value', '{"payload":"{\\"access_token\\":\\"SECRET\\"}"}'],
+    ['a nested array value', '{"a":[{"b":"x access_token y"}]}'],
+  ])('gives the omit verdict for %s', (_label, text) => {
+    expect(jsonResult(text, ['access_token'])).toBe('omit');
+  });
+
+  it('stores a body masked by key when no unmasked value names a declared field', () => {
+    expect(jsonResult('{"access_token":"access_token","n":"ok"}', ['access_token'])).toBe(
+      '{"access_token":"[masked]","n":"ok"}',
+    );
   });
 
   it('strips a leading byte order mark before parsing', () => {
-    expect(maskJsonBody('\uFEFF{"a":1}', ['a'])).toBe('{"a":"[masked]"}');
+    expect(jsonResult('\uFEFF{"a":1}', ['a'])).toBe('{"a":"[masked]"}');
   });
 
   it('does not pollute the prototype with a __proto__ key', () => {
-    const out = maskJsonBody('{"__proto__":{"polluted":true},"a":1}', ['a']);
+    const out = jsonResult('{"__proto__":{"polluted":true},"a":1}', ['a']);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     expect(out).toBe('{"__proto__":{"polluted":true},"a":"[masked]"}');
   });
 
   it('returns the body re-serialized when no field is declared', () => {
-    expect(maskJsonBody('{ "a" : 1 }', [])).toBe('{"a":1}');
+    expect(jsonResult('{ "a" : 1 }', [])).toBe('{"a":1}');
   });
 });
 
@@ -305,6 +325,19 @@ describe('processBody', () => {
       { contentType: 'application/x-www-form-urlencoded', text, byteLength: bytes(text) },
       masked,
     );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it.each([
+    ['json', 'application/json', '{"note":"access_token=SECRET"}'],
+    ['an untyped JSON', undefined, '{"payload":"{\\"access_token\\":\\"SECRET\\"}"}'],
+    [
+      'a JSON labelled as a form',
+      'application/x-www-form-urlencoded',
+      '{"note":"access_token=SECRET"}',
+    ],
+  ])('omits %s whose unmasked value names a declared field', (_label, contentType, text) => {
+    const out = processBody({ contentType, text, byteLength: bytes(text) }, masked);
     expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
   });
 
