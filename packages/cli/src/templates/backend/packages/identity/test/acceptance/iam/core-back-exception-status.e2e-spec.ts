@@ -78,6 +78,7 @@ const CORE_BACK_NOT_FOUND_MESSAGE = 'IamTag not found';
 const accountWithTagWrite = {
   id: 'e2e-core-back-exception-status',
   dPermissions: { all: ['iam.tag.update', 'iam.tag.delete'] },
+  dTenants: [],
 };
 
 /**
