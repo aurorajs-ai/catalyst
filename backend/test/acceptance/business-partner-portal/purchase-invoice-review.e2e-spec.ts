@@ -157,8 +157,14 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     errors?: { extensions?: { originalError?: Record<string, unknown> } }[];
   }) => body.errors?.[0]?.extensions?.originalError;
 
-  /** Creates an invoice through the real create mutation; optionally assigns the legal entity. */
-  const createInvoice = async ({ withLegalEntity = true } = {}): Promise<string> => {
+  /**
+   * Creates an invoice through the real create mutation; optionally assigns the legal entity and
+   * the supplier. Without a supplier the tax catalog is empty and every picked tax derives 0.
+   */
+  const createInvoice = async ({
+    withLegalEntity = true,
+    withSupplier = false,
+  } = {}): Promise<string> => {
     const id = randomUUID();
     invoiceIds.push(id);
 
@@ -182,7 +188,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       sql.raw(
         `UPDATE ${HEADER_TABLE} SET state_id = '${stateIds.IN_REVIEW}'${
           withLegalEntity ? `, legal_entity_id = '${LEGAL_ENTITY_ID}'` : ''
-        } WHERE id = '${id}'`,
+        }${withSupplier ? `, business_partner_id = '${SUPPLIER_ID}'` : ''} WHERE id = '${id}'`,
       ),
     );
 
@@ -348,10 +354,11 @@ describe('business-partner-portal — purchase invoice review: preview and save 
       [VAT21_ID, `E2E-VAT21-${RUN_KEY}`, 21],
       [VAT10_ID, `E2E-VAT10-${RUN_KEY}`, 10],
     ] as const) {
+      // The review matches taxes against the catalog of the supplier's billing-address country.
       await db.execute(sql`INSERT INTO fiscal_tax
           (id, code, name, percentage, tax_group_id, category, scope, country_id, is_active, created_at)
         VALUES (${id}, ${code}, ${code}, ${percentage}, ${TAX_GROUP_ID}, 'STANDARD_VAT', 'PURCHASES',
-          ${COUNTRY_ID}, true, NOW())`);
+          ${ADDRESS_COUNTRY_ID}, true, NOW())`);
     }
     for (const [id, direction] of [
       [OUTGOING_METHOD_ID, 'OUTGOING'],
@@ -518,7 +525,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     };
 
     it('warns when the derived total differs from the total read in the extraction snapshot', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
       await db.execute(
         sql.raw(
           `UPDATE ${HEADER_TABLE} SET extracted_data = '${JSON.stringify({
@@ -584,17 +591,18 @@ describe('business-partner-portal — purchase invoice review: preview and save 
         { reason: 'KEY_FIELD_MISSING', field: 'invoiceDate' },
         { reason: 'NOT_RECONCILED', humanReviewReason: 'Missing the advance' },
       ]);
-      expect(warnings.find(({ code }) => code === 'DOUBT_ACTION')?.detail).toMatchObject({
+      // BR-BPP-PURCHASE-INVOICE-HEADER-082: only the change, never the evidence or the operation.
+      expect(warnings.find(({ code }) => code === 'DOUBT_ACTION')?.detail).toEqual({
         field: 'subtotal',
         kind: 'correct',
-        evidence: ['Total 290.00'],
-        operator: 'subtract',
+        from: '300',
+        to: '261',
       });
       expect(warnings.map(({ code }) => code)).not.toContain('DOUBTFUL_FIELD');
     });
 
     it('derives amounts, breakdown and warnings over GraphQL and writes nothing', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
 
       const res = await graphql(PREVIEW, { payload: previewPayload(id) });
 
@@ -614,7 +622,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
 
     it('derives the same amounts over REST', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
 
       const res = await rest(
         'post',
@@ -654,7 +662,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
 
   describe('save', () => {
     it('stores header, lines, line taxes, breakdown and custom fields, and runs no rules table', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
       const first = line({
         description: 'First line',
         customFieldValues: [{ definitionId: LINE_DEF_ID, value: 'line one text' }],
@@ -730,7 +738,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
 
     it('replaces the stored lines: updates kept ids, deletes the absent ones with their taxes and values', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
       const kept = line({ description: 'Kept line' });
       const dropped = line({
         description: 'Dropped line',
@@ -794,7 +802,7 @@ describe('business-partner-portal — purchase invoice review: preview and save 
     });
 
     it('saves over REST and returns the saved invoice', async () => {
-      const id = await createInvoice();
+      const id = await createInvoice({ withSupplier: true });
 
       const res = await rest(
         'post',
