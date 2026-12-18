@@ -31,7 +31,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('auditing.http-communication.System') ?? 'System',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -63,7 +62,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('auditing.http-communication.Method') ?? 'Method',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -76,7 +74,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       minSize: 160,
       label: () => translator?.translate('auditing.http-communication.Url') ?? 'Url',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -111,7 +108,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       minSize: 160,
       label: () => translator?.translate('auditing.http-communication.Error') ?? 'Error',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -142,7 +138,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       minSize: 160,
       label: () => translator?.translate('auditing.http-communication.ActorId') ?? 'ActorId',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -166,7 +161,6 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       label: () =>
         translator?.translate('auditing.http-communication.CorrelationId') ?? 'CorrelationId',
       sortable: true,
-      searchable: true,
       filterable: true,
       filter: { type: 'text' },
       exportable: true,
@@ -197,5 +191,11 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
+    // #region AI customizations
+    // The list search is a `contains` match ORed over every `searchable` column, so a business key
+    // would also match URLs and errors that mention it. Only `businessKey` is searchable here
+    // (`system` stays a filter); the generator marks the other text columns, so a regen must
+    // reconcile this back.
+    // #endregion
   ];
 };

@@ -421,7 +421,12 @@ and `catalyst generate front module --name=auditing/http-communication`:
   no tenant scoping (as in P2 D8).
 - The list shows system, method, status, duration, business key, actor and `startedAt`, ordered by
   `rowId` desc by default (write order); `startedAt` is sortable. Business key
-  and system use the generated column filters, and the business key is the free-text search field.
+  and system use the generated column filters. The business key is the ONLY `searchable` column
+  (the generic search is a `contains` match, ORed over every searchable column, so any other
+  searchable column would return records that merely mention the term in a URL or an error). The
+  generated columns file marks the other text columns `searchable`; the YAML has no per-column flag
+  for it, so the columns file removes them inside an `#region AI customizations` block and a spec
+  fails if another column becomes searchable.
 - The detail is the generated read-only detail, which shows the headers, bodies, sizes and flags as
   stored.
 - The generated detail shows the headers (`jsonb`) readably, with `[masked]` values. It cannot tell

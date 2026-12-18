@@ -2,7 +2,10 @@ import {
   AuditingHttpCommunicationActorKindEnum,
   AuditingHttpCommunicationCaptureLevelEnum,
 } from '@api/graphql.js';
-import type { AuditingHttpCommunicationRecord } from '@app/auditing/http-communication/index.js';
+import {
+  BODY_CAPTURE_CEILING_BYTES,
+  type AuditingHttpCommunicationRecord,
+} from '@app/auditing/http-communication/index.js';
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import {
@@ -22,7 +25,16 @@ const identity = {
   correlationId: 'c1',
 };
 
-const inContext = <T>(fn: () => T): T => RequestContext.run(identity, fn);
+/** The capture runs detached from the caller (`setImmediate`): one turn lets it land. */
+const flush = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+/** Runs in the request context and, for an async call, waits until the detached capture is done. */
+const inContext = <T>(fn: () => T): T => {
+  const result = RequestContext.run(identity, fn);
+  return (
+    result instanceof Promise ? result.then(async (value) => (await flush(), value)) : result
+  ) as T;
+};
 
 const respond = (
   config: InternalAxiosRequestConfig,
@@ -366,6 +378,70 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
     );
 
     expect(caught).toBe(thrown);
+  });
+
+  it('the caller gets the response before the record is built', async () => {
+    const http = client({ system: 'sap', level: 'PAYLOAD' }, async (config) =>
+      respond(config, 200, { ok: true }),
+    );
+
+    const response = await RequestContext.run(identity, () =>
+      firstValueFrom(http.get('http://sap/x')),
+    );
+
+    expect(response.data).toEqual({ ok: true });
+    expect(recorded).toHaveLength(0);
+    await flush();
+    expect(recorded).toHaveLength(1);
+  });
+
+  it('the caller of a failed call gets the error before the record is built', async () => {
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      throw new AxiosError('nope', 'ECONNRESET', config);
+    });
+
+    await RequestContext.run(identity, () =>
+      firstValueFrom(http.get('http://sap/x')).catch(() => undefined),
+    );
+
+    expect(recorded).toHaveLength(0);
+    await flush();
+    expect(recorded).toHaveLength(1);
+  });
+
+  it('measures the duration up to the response, not up to the detached capture', async () => {
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) =>
+      respond(config, 200, {}),
+    );
+
+    await RequestContext.run(identity, () => firstValueFrom(http.get('http://sap/x')));
+    const busyUntil = performance.now() + 60;
+    while (performance.now() < busyUntil);
+    await flush();
+
+    expect(recorded[0]!.durationMs).toBeLessThan(50);
+  });
+
+  it('never serializes an already-parsed body announced above the ceiling', async () => {
+    const announced = BODY_CAPTURE_CEILING_BYTES + 1;
+    const parsed = { rows: [1, 2, 3] };
+    const stringify = vi.spyOn(JSON, 'stringify');
+    const http = client({ system: 'sap', level: 'PAYLOAD' }, async (config) =>
+      respond(config, 200, parsed, {
+        'content-type': 'application/json',
+        'content-length': String(announced),
+      }),
+    );
+
+    await inContext(() => firstValueFrom(http.get('http://sap/x')));
+
+    expect(stringify.mock.calls.some(([value]) => value === parsed)).toBe(false);
+    expect(recorded[0]).toMatchObject({
+      responseBody: null,
+      responseBodySize: announced,
+      responseBodyTruncated: true,
+    });
+    stringify.mockRestore();
   });
 
   it('rejects an invalid declaration when the client is created', () => {

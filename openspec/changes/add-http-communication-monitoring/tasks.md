@@ -241,6 +241,7 @@ Runners:
 
   Fix confirmed findings before 11.3
 - [ ] 11.3 FINAL VERIFICATION. Run `judgment-day` with two blind judges in FRESH context. The orchestrator verifies every severe finding, the findings are fixed, then one scoped re-judge runs. Add `/code-review high`, because the diff touches `packages/`. Run the full backend unit suite and the e2e config (`--maxWorkers=4`), comparing failures against `origin/main`. Verify there is no open severe finding [AC#1–#8]
+- [x] 11.3.1 Judgment-day round-1 fixes: the axios capture runs in `setImmediate` with the end time taken synchronously, an already-parsed body announced above the ceiling is not serialized, `processBody` shares one `maskByKind`, and the list search covers only the business key
 - [ ] 11.4 Run `/processes:check` and `/business-rules:check` on the branch to review the processes and business rules of `auditing`. Record `sin cambios | actualizados <ids>` in T-460 [AC#9]
 - [ ] 11.5 Review the technical documentation with `catalyst-docs-from-spec` (task and diff). List the stale docs pages (scaffold modules, auditing BC, package manifest env). Record `pendiente tras archivo` with that list in T-460 [AC#10]
 - [ ] 11.6 Record the manual outcome of 10.3 in T-460 (`actualizado <capítulos>`) [AC#11]. Tick every acceptance criterion of T-460 with its evidence, then open the pull request to `main`

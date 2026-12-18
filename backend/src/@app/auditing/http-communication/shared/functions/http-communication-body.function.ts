@@ -144,6 +144,30 @@ function namesDeclaredFieldEncoded(text: string, fields: readonly string[]): boo
   }
 }
 
+type KindMasking = { verdict: 'omit' } | { verdict: 'stored'; body: string | null };
+
+/**
+ * The masking verdict of one body kind. `stored` with a null body means it cannot be masked by key
+ * and the caller must decide whether it can be kept as is.
+ */
+function maskByKind(kind: string, text: string, fields: readonly string[]): KindMasking {
+  const asJson = (): KindMasking => {
+    const json = maskJsonBody(text, fields);
+    if (json.verdict === 'omit') return { verdict: 'omit' };
+    return { verdict: 'stored', body: json.verdict === 'masked' ? json.body : null };
+  };
+
+  if (kind === 'json') return asJson();
+  if (kind === 'form') {
+    const form = maskFormBody(text, fields);
+    if (form.verdict === 'omit') return { verdict: 'omit' };
+    if (form.verdict === 'masked') return { verdict: 'stored', body: form.body };
+    // JSON or XML labelled as a form: JSON still masks by key, and `JSON.parse` decodes \u escapes.
+    return asJson();
+  }
+  return { verdict: 'stored', body: fields.length > 0 ? null : text };
+}
+
 /**
  * Classify, then mask, then truncate: masking first so a secret never survives the cut. Fails
  * closed: a body that cannot be masked by key (not JSON or form, or JSON that does not parse) and
@@ -164,22 +188,9 @@ export function processBody(
     return { body: null, size, truncated: true };
   }
 
-  let stored: string | null = text;
-  if (kind === 'json') {
-    const json = maskJsonBody(text, maskedBodyFields);
-    if (json.verdict === 'omit') return { body: null, size, truncated: true };
-    stored = json.verdict === 'masked' ? json.body : null;
-  } else if (kind === 'form') {
-    const form = maskFormBody(text, maskedBodyFields);
-    if (form.verdict === 'omit') return { body: null, size, truncated: true };
-    if (form.verdict === 'masked') stored = form.body;
-    else {
-      // JSON or XML labelled as a form: JSON still masks by key, and `JSON.parse` decodes \u escapes.
-      const json = maskJsonBody(text, maskedBodyFields);
-      if (json.verdict === 'omit') return { body: null, size, truncated: true };
-      stored = json.verdict === 'masked' ? json.body : null;
-    }
-  } else if (maskedBodyFields.length > 0) stored = null;
+  const masking = maskByKind(kind, text, maskedBodyFields);
+  if (masking.verdict === 'omit') return { body: null, size, truncated: true };
+  let stored = masking.body;
 
   if (stored === null) {
     // Not maskable by key: keep it only when it cannot hold the value of a declared field.

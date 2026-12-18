@@ -31,7 +31,12 @@ describe('AuditingHttpMonitorAdapter — withBusinessKey', () => {
         config,
         request: {},
       }) as AxiosResponse;
-    call = () => firstValueFrom(http.get('http://northwind/x'));
+    // The capture runs detached (`setImmediate`): one turn lets the record land before the next step.
+    call = async () => {
+      const response = await firstValueFrom(http.get('http://northwind/x'));
+      await new Promise((resolve) => setImmediate(resolve));
+      return response;
+    };
   });
 
   const run = <T>(fn: () => T) => RequestContext.run(identity, fn);

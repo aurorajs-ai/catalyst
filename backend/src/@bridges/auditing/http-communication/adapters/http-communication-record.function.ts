@@ -56,6 +56,8 @@ export interface CapturedCall {
   responseHeaders: unknown;
   requestBody: CapturedBody | null;
   responseBody: CapturedBody | null;
+  /** `performance.now()` when the call ended, when the record is built later than the end. */
+  endedAtMs?: number;
 }
 
 const NO_BODY = { body: null, size: null, truncated: false };
@@ -94,7 +96,7 @@ export function buildHttpCommunicationRecord(
     method: call.method.toUpperCase(),
     url: cutToLength(replaceNul(call.url), HTTP_COMMUNICATION_URL_MAX_LENGTH),
     status: call.status,
-    durationMs: Math.max(0, Math.round(performance.now() - seed.startedAtMs)),
+    durationMs: Math.max(0, Math.round((call.endedAtMs ?? performance.now()) - seed.startedAtMs)),
     error:
       call.error === null
         ? null

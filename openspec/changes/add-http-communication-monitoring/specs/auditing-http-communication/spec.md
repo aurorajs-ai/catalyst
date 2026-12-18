@@ -358,7 +358,7 @@ Every read endpoint of `auditing/http-communication` SHALL require the permissio
 
 The `auditing/http-communication` table SHALL carry a sequential `rowId`, an index on the business key and a composite
 index on `(system, startedAt)`. The admin application SHALL offer a read-only list that can be
-searched by business key and filtered by system. It SHALL also offer a read-only detail showing the
+searched by business key (a contains match, the only column of the free-text search) and filtered by system. It SHALL also offer a read-only detail showing the
 headers, the bodies, their sizes and the truncated flags. Neither screen SHALL offer a new, edit or
 delete action.
 
@@ -372,7 +372,7 @@ delete action.
 
 - **GIVEN** records with business keys `2026/000123` and `2026/000124`
 - **WHEN** a user with `auditing.httpCommunication.get` searches the list for `2026/000123`
-- **THEN** only the records with that business key are listed
+- **THEN** the records whose business key contains the term are listed, and no record matches through another column (the business key is the only column the list search covers)
 
 #### Scenario: The indexes exist after migration
 
