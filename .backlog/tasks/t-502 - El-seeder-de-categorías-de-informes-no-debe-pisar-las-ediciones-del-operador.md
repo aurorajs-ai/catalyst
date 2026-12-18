@@ -1,9 +1,11 @@
 ---
 id: T-502
 title: El seeder de categorías de informes no debe pisar las ediciones del operador
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-17T08:37:57Z'
+updated_date: '2026-12-18T08:35:34Z'
 labels:
   - tier:minor
   - lane:local
@@ -35,16 +37,27 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El seeder pasa conflictUpdateFields vacío y core-back emite ON CONFLICT DO NOTHING
-- [ ] #2 Un test falla si el seeder vuelve a emitir DO UPDATE
-- [ ] #3 Procesos y reglas de negocio de `reporting` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #4 Manual de `reporting` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 El seeder pasa conflictUpdateFields vacío y core-back emite ON CONFLICT DO NOTHING
+- [x] #2 Un test falla si el seeder vuelve a emitir DO UPDATE
+- [x] #3 Procesos y reglas de negocio de `reporting` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #4 Manual de `reporting` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (PR #877, commit 423a2f5ce):
+- AC1: el servicio pasa conflictUpdateFields: []; core-back resolveConflictUpdateFieldNames devuelve [] (drizzle-base.repository.ts:1050) y el SET vacío emite onConflictDoNothing (l. 826-828).
+- AC2: el spec exige conflictUpdateFields = []; visto en rojo (2 fallos) antes del arreglo.
+- AC3: reporting no tiene processes.yaml (sin cambios). Reglas: actualizada la evidencia de BR-REPORT-CATEGORY-002 (enunciado intacto); br:validate 0 errores.
+- AC4: manual sin cambios: report-category.md:37 (es/en) ya dice que las categorías no vuelven a su valor al reiniciar; el arreglo lo hace cierto.
+- DoD: tests 25/25; Prettier y hr:lint-barrels limpios en el diff.
+<!-- SECTION:NOTES:END -->
