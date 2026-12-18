@@ -42,7 +42,11 @@ function isBytes(value: unknown): value is Uint8Array | ArrayBuffer {
  * Turns a body the capture holds in memory into what `processBody` needs. Streams, `FormData` and
  * `Blob` are not read: reading would consume them for the real caller. An empty body is no body.
  */
-function toCapturedBody(data: unknown, contentType: string | undefined): CapturedBody | null {
+function toCapturedBody(
+  data: unknown,
+  contentType: string | undefined,
+  announcedLength?: string,
+): CapturedBody | null {
   if (data === undefined || data === null || data === '') return null;
 
   if (typeof data === 'string') {
@@ -74,6 +78,11 @@ function toCapturedBody(data: unknown, contentType: string | undefined): Capture
     !(data instanceof FormData) &&
     !(data instanceof Blob)
   ) {
+    // An announced size above the ceiling is never stored: skip the serialization it would cost.
+    const announced = Number(announcedLength);
+    if (Number.isSafeInteger(announced) && announced > BODY_CAPTURE_CEILING_BYTES) {
+      return { contentType: 'application/json', text: undefined, byteLength: announced };
+    }
     // Axios hands back an already-parsed JSON body: the size is that of this re-serialization.
     const text = JSON.stringify(data);
     return {
@@ -135,19 +144,22 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
     });
     instance.interceptors.response.use(
       (response) => {
-        this.guard(declaration, () =>
-          this.captureAxios(instance, declaration, response.config, response),
+        const endedAtMs = performance.now();
+        this.detach(declaration, () =>
+          this.captureAxios(instance, declaration, response.config, response, endedAtMs),
         );
         return response;
       },
       (error: unknown) => {
-        this.guard(declaration, () => {
+        const endedAtMs = performance.now();
+        this.detach(declaration, () => {
           if (!isAxiosError(error) || !error.config) return;
           this.captureAxios(
             instance,
             declaration,
             error.config,
             error.response,
+            endedAtMs,
             failureMessage(error),
           );
         });
@@ -243,6 +255,7 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
     declaration: HttpMonitorDeclaration,
     config: InternalAxiosRequestConfig,
     response: AxiosResponse | undefined,
+    endedAtMs: number,
     error: string | null = null,
   ): void {
     const seed = (config as unknown as SeedCarrier)[SEED];
@@ -260,12 +273,21 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
       responseHeaders,
       requestBody:
         declaration.level === 'PAYLOAD'
-          ? toCapturedBody(config.data, requestHeaders['content-type'])
+          ? toCapturedBody(
+              config.data,
+              requestHeaders['content-type'],
+              requestHeaders['content-length'],
+            )
           : null,
       responseBody:
         declaration.level === 'PAYLOAD' && response && !isStream
-          ? toCapturedBody(response.data, normalizeHeaders(responseHeaders)['content-type'])
+          ? toCapturedBody(
+              response.data,
+              normalizeHeaders(responseHeaders)['content-type'],
+              normalizeHeaders(responseHeaders)['content-length'],
+            )
           : null,
+      endedAtMs,
     });
   }
 
@@ -350,6 +372,11 @@ export class AuditingHttpMonitorAdapter implements HttpMonitor {
     call: Parameters<typeof buildHttpCommunicationRecord>[2],
   ): void {
     this.recorder.record(buildHttpCommunicationRecord(declaration, seed, call));
+  }
+
+  /** Runs the capture after the caller got its result: serializing and masking never delay it. */
+  private detach(declaration: HttpMonitorDeclaration, fn: () => void): void {
+    setImmediate(() => this.guard(declaration, fn));
   }
 
   private guard(declaration: HttpMonitorDeclaration, fn: () => void): void {
