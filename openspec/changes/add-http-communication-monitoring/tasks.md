@@ -163,10 +163,11 @@ Runners:
   - then wire `ToolsAnthropicAssistantModelService`, `ToolsOpenaiCompatibleAssistantModelService` and the two `BusinessPartnerPortalAnthropic*` services. The `BR-BPP-SUPPLIER-DOCUMENT-*` behavior is unchanged.
 
   Verify `pnpm --filter aurora-back test src/@app/tools/anthropic/ src/@app/tools/openai-compatible/ src/@app/business-partner-portal/anthropic/` passes and `BR-TOOLS-ASSISTANT-USAGE-001` token recording specs stay green [AC#1, AC#2]
-- [ ] 6.4 Measure that each consumer's call paths run inside a request context. Start the worktree app (`pnpm dev`) and trigger a SAP pull, a lacrem sync, a mailbox ingestion and an assistant question. Any `not recorded: no request context open` warning is fixed at its caller (`@WithSystemContext` or `RequestContext.runFromJob`), with a failing test first. Verify no such warning remains and a record exists per system [AC#1]
+- [x] 6.4 Measure that each consumer's call paths run inside a request context. Start the worktree app (`pnpm dev`) and trigger a SAP pull, a lacrem sync, a mailbox ingestion and an assistant question. Any `not recorded: no request context open` warning is fixed at its caller (`@WithSystemContext` or `RequestContext.runFromJob`), with a failing test first. Verify no such warning remains and a record exists per system [AC#1]
 
 ## 7. Mail consumers in the scaffold (design D2, D12)
 
+  - Evidence (2026-12-18, worktree app with real credentials): records with no `no request context open` warning for sap (16, actor SYSTEM, `authorization` masked, body cut at 64 KiB), lacrem (Datasphere token with `access_token` masked, Datasphere GET 200, push POST with `ECONNREFUSED` recorded because `LACREM_API_URL` points to localhost:3001; one business key per attempt), microsoft-graph (token POST + Graph GETs) and anthropic (METADATA, actor ACCOUNT).
 - [x] 7.1 Write failing specs:
   - `sendMicrosoftRequest` uses the `fetch` it receives and never the global one;
   - `GoogleTokenCache` and `Microsoft365TokenCache` use the injected `fetch`;
@@ -180,13 +181,14 @@ Runners:
   - Google is declared `{ system: 'google', level: 'METADATA' }` and Microsoft `{ system: 'microsoft-graph', level: 'PAYLOAD', maskedBodyFields: ['client_secret', 'access_token', 'refresh_token'] }`.
 
   Update the existing descriptor-identity specs. Verify they fail [AC#1, AC#2, AC#3]
-- [ ] 7.4 Implement the `@config/mailbox` wiring (declarations live there). Verify:
+- [x] 7.4 Implement the `@config/mailbox` wiring (declarations live there). Verify:
   - `pnpm --filter aurora-back test src/@config/mailbox/` passes;
   - the tools mailbox `test-unsaved-*` specs still pass (`BR-TOOLS-MAILBOX-006`);
   - a Microsoft token request recorded in the worktree app shows `client_secret` and `access_token` as `[masked]` [AC#3]
 
 ## 8. Frontend read-only screens (design D13)
 
+  - Evidence (2026-12-18): a Microsoft 365 mailbox created in the worktree app; the token POST stores `client_secret` and `access_token` as `[masked]`, the Graph GETs store `authorization` as `[masked]`; a scan of every microsoft-graph row finds 0 unmasked secrets.
 - [x] 8.1 Run `catalyst generate front module --name=auditing/http-communication` and reconcile `.origin` one file at a time. Verify:
   - the list and detail render with no new, edit or delete action;
   - `blueprint/auditing/actions.yaml` gained only open actions;
