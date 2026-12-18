@@ -4,7 +4,10 @@
  */
 import { boundedContexts, permissions } from '@app/auditing/auditing.seed.js';
 import { AuditingDataChangeRetentionService } from '@app/auditing/data-change/shared/services/auditing-data-change-retention.service.js';
-import { AuditingHttpCommunicationRecorder } from '@app/auditing/http-communication/index.js';
+import {
+  AuditingHttpCommunicationRecorder,
+  AuditingHttpCommunicationRetentionService,
+} from '@app/auditing/http-communication/index.js';
 import { AuditingHandlers, AuditingRepositories, AuditingServices } from '@app/auditing/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
@@ -45,6 +48,8 @@ import {
     // AUDITING_HTTP_MONITOR by the bridge in @bridges/providers
     AuditingHttpCommunicationRecorder,
     AuditingHttpMonitorAdapter,
+    // manually maintained, re-apply after regen: daily purge of expired communication records
+    AuditingHttpCommunicationRetentionService,
   ],
   exports: [AuditingDataChangeWriterAdapter, AuditingHttpMonitorAdapter],
 })

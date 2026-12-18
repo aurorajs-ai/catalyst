@@ -1,3 +1,8 @@
+import {
+  AUDITING_PURGE_BATCH_SIZE,
+  purgeExpiredRecords,
+  type RawSqlConnection,
+} from '@app/auditing/shared/functions/auditing-purge-expired.function.js';
 import { DRIZZLE_CONNECTION, WithSystemContext } from '@aurorajs.dev/core-back';
 import {
   TOOLS_KEY_VALUE_CONFIG,
@@ -5,26 +10,14 @@ import {
 } from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { sql, type SQL } from 'drizzle-orm';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KEY_RETENTION_DAYS = 'auditing.retentionDays';
 
-export const AUDITING_DATA_CHANGE_PURGE_BATCH_SIZE = 5000;
+export const AUDITING_DATA_CHANGE_PURGE_BATCH_SIZE = AUDITING_PURGE_BATCH_SIZE;
 
 /** PostgreSQL advisory lock id reserved for this job; distinct from every other scheduler's. */
-const DATA_CHANGE_RETENTION_LOCK_ID = 417692061;
-
-/**
- * Minimal raw-SQL surface of the Drizzle connection: the advisory lock and the batched DELETE are
- * not expressible through the query builder. Structural so unit tests mock it without Postgres.
- */
-interface RawSqlConnection {
-  execute<TRow extends Record<string, unknown> = Record<string, unknown>>(
-    query: SQL,
-  ): Promise<{ rows: TRow[]; rowCount?: number | null }>;
-  transaction<T>(callback: (tx: RawSqlConnection) => Promise<T>): Promise<T>;
-}
+export const DATA_CHANGE_RETENTION_LOCK_ID = 417692061;
 
 /**
  * Daily purge of the data-change audit log. The repository's `delete` is not used: it returns the
@@ -66,41 +59,16 @@ export class AuditingDataChangeRetentionService {
     }
 
     const cutoff = new Date(Date.now() - days * DAY_MS).toISOString();
-    let total = 0;
-
-    for (;;) {
-      const deleted = await this.purgeBatch(cutoff);
-
-      if (deleted === null) break;
-      total += deleted;
-      if (deleted < AUDITING_DATA_CHANGE_PURGE_BATCH_SIZE) break;
-    }
+    const total = await purgeExpiredRecords(this.db, {
+      table: 'auditing_data_change',
+      lockId: DATA_CHANGE_RETENTION_LOCK_ID,
+      cutoff,
+      label: 'Data-change',
+      logger: this.logger,
+    });
 
     this.logger.log(`Data-change retention purge: ${total} records deleted.`);
 
     return total;
-  }
-
-  /** One short transaction per batch; `null` when another instance holds the lock. */
-  private purgeBatch(cutoff: string): Promise<number | null> {
-    return this.db.transaction(async (tx) => {
-      const lock = await tx.execute<{ acquired: boolean }>(
-        sql`SELECT pg_try_advisory_xact_lock(${DATA_CHANGE_RETENTION_LOCK_ID}) AS acquired`,
-      );
-
-      if (!lock.rows[0]?.acquired) {
-        this.logger.debug('Data-change retention skipped: another instance holds the lock.');
-        return null;
-      }
-
-      const result = await tx.execute(
-        sql`DELETE FROM auditing_data_change WHERE id IN (
-          SELECT id FROM auditing_data_change WHERE created_at < ${cutoff}
-          ORDER BY created_at LIMIT ${AUDITING_DATA_CHANGE_PURGE_BATCH_SIZE}
-        )`,
-      );
-
-      return result.rowCount ?? 0;
-    });
   }
 }

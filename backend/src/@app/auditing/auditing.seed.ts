@@ -53,7 +53,7 @@ export const permissions = [
   /* #endregion auditing.httpCommunication */
 ];
 
-// #region AI customizations — auditing.retentionDays key-value, seeded through TOOLS_KEY_VALUE_SEEDER
+// #region AI customizations — retention key-values, seeded through TOOLS_KEY_VALUE_SEEDER
 export const keyValues = [
   {
     // uuidv5('auditing.retentionDays', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
@@ -65,6 +65,17 @@ export const keyValues = [
     isActive: true,
     description:
       'Days a data-change audit record is kept before the daily purge deletes it. An integer of 1 or more; any other value deletes nothing.',
+  },
+  {
+    // uuidv5('auditing.httpCommunication.retentionDays', '3eb6ecd7-2f06-4d41-934c-3f813c96982a').
+    id: 'bf9b23d3-81ec-5ed9-9789-ae6158d1dca0',
+    key: 'auditing.httpCommunication.retentionDays',
+    type: ToolsKeyValueTypeEnum.NUMBER,
+    value: '30',
+    isCached: true,
+    isActive: true,
+    description:
+      'Days an HTTP communication record is kept before the daily purge deletes it. An integer of 1 or more; any other value deletes nothing. Independent of auditing.retentionDays.',
   },
 ];
 // #endregion AI customizations
