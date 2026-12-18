@@ -1,0 +1,238 @@
+# Tasks
+
+Backlog task: T-460. Acceptance criteria (AC) of T-460 are cited as `[AC#n]`. Tier Complex.
+
+TDD is active for every hand-written task: write the failing test first, see it fail, then
+implement. Files carrying `@aurora-catalyst-generated` are not TDD'd; if their logic belongs to the
+generator, test the `.eta` template instead.
+
+Runners:
+- `pnpm --filter aurora-back test src/@app/auditing/` (task command);
+- `pnpm --filter aurora-back test <folder>` for `src/@bridges/auditing/`, `src/@config/mailbox/`,
+  `src/@aurora/modules/mailbox/` and each consumer folder;
+- the backend e2e config with `--maxWorkers=4` for `test/acceptance/auditing/`.
+
+## 1. Scaffold contract `AUDITING_HTTP_MONITOR` (design D1, D2)
+
+- [x] 1.1 Write the failing unit test of `assertHttpMonitorDeclaration`. It accepts a kebab-case system of at most 63 characters, level `METADATA`/`PAYLOAD` and optional string `maskedBodyFields`. It rejects an empty or non-kebab system, an unknown level and non-string fields, with a message naming the system. Verify it fails [AC#2]
+- [x] 1.2 Create `backend/src/@aurora/modules/http-monitor/`:
+  - `http-monitor.port.ts`: `HttpMonitor` with `createHttpService`, `createFetch`, `withBusinessKey`, plus `HttpMonitorDeclaration`;
+  - `http-monitor.token.ts`: `AUDITING_HTTP_MONITOR`;
+  - the declaration validator;
+  - the barrel, exported from `@aurora/modules/index.js`.
+
+  Verify 1.1 passes and `pnpm --filter aurora-back exec tsc --noEmit` is clean (HR-PORTS-001)
+- [x] 1.3 Create `backend/src/@bridges/auditing/http-communication/ports/index.ts` and the module barrel, re-exporting the token and types from `@aurora/modules` (the file-storage re-export pattern). Verify the barrel lint passes (HR-BARRELS-002)
+
+## 2. Body and header capture functions (design D5)
+
+- [x] 2.1 Write failing table-driven tests in `@app/auditing/http-communication/shared/functions/`:
+  - content-type classification: JSON, `+json`, form, text, xml, event-stream, binary, and an absent type with a JSON body;
+  - recursive JSON key masking: nested objects and arrays, exact case-sensitive match;
+  - form masking (`[masked]` form-encoded);
+  - text and XML stored unmasked;
+  - unparseable JSON kept as is;
+  - the 8 MiB ceiling: body null, truncated true;
+  - truncation to 65,536 bytes on a UTF-8 boundary with multi-byte characters at the cut;
+  - size taken before masking;
+  - header normalization and the fixed masked list in any case;
+  - URL cut to 2046.
+
+  Verify they fail [AC#3]
+- [x] 2.2 Implement the functions, and verify 2.1 passes with `pnpm --filter aurora-back test src/@app/auditing/` [AC#3]
+
+## 3. Blueprint and generated module `auditing/http-communication` (design D9, D13)
+
+- [x] 3.1 Rewrite `blueprint/auditing/http-communication.module.yaml` per design D9, following `.claude/skills/catalyst-schema/SKILL.md`:
+  - exactly the columns of D9, each with a WHY description;
+  - no `rowId`, `updatedAt` or `deletedAt`, explained in the module description;
+  - `tenantIds` NOT NULL, default `[]`;
+  - `businessKey` index;
+  - composite index `(system, createdAt)` through `indexFields` with an explicit `indexName` of at most 63 characters;
+  - `createdAt` index;
+  - headers and bodies list-hidden;
+  - no `readOnly` and no `auditing` block;
+  - `hasTenant: false`;
+  - every write operation in `excludedOperations` (mirror `data-change.module.yaml`).
+
+  Verify the YAML loads with `catalyst generate` [AC#1, AC#8]
+- [x] 3.2 `pnpm cli:build`, then:
+  - `catalyst generate back module --name=auditing/http-communication --tests`;
+  - reconcile every `.origin` one file at a time per `.claude/skills/catalyst-cli/SKILL.md`;
+  - keep in `auditing.seed.ts`, `auditing.navigation.ts` and `auditing-icons.providers.ts` only the entries of this module;
+  - run `pnpm db:generate --name add-auditing-http-communication` and check that `migration.sql` holds both indexes.
+
+  Verify `pnpm db:check` passes and `catalyst origin list` is empty [AC#1, AC#4]
+- [x] 3.3 Write failing e2e tests under `backend/test/acceptance/auditing/`:
+  - no create, insert, update, upsert or delete mutation or REST route exists for http-communication;
+  - reads without `auditing.httpCommunication.get` get 403;
+  - a reader with the permission sees a system record (no tenant);
+  - the table has no `is_reprocessing`, `original_communication_id`, `tags`, `event`, `updated_at` or `deleted_at` column.
+
+  Verify they pass against the generated module [AC#7, AC#8]
+
+## 4. Recorder, monitor adapter, business key, switch and binding (design D3, D4, D6, D7, D8, D10)
+
+- [x] 4.1 Write failing unit tests of `AuditingHttpCommunicationRecorder` with a fake repository and fake timers:
+  - `record` is synchronous and never throws;
+  - flush every 2000 ms, or at 100 records;
+  - chunks of 100 rows, one statement each;
+  - a single in-flight flush;
+  - drop at 5000 records or 32 MiB, with one warn per interval reporting the count;
+  - a failed insert is logged and not thrown;
+  - `beforeApplicationShutdown` flushes what is pending.
+
+  Verify they fail [AC#5]
+- [x] 4.2 Implement the recorder in `@app/auditing/http-communication/shared/services/` with named constants, and verify 4.1 passes [AC#5]
+- [x] 4.3 Write failing unit tests of the axios capture, using a real `axios.create()` with a fake `adapter`:
+  - the caller receives the same response, or the same `AxiosError`, as without monitoring;
+  - the serialized request body and the response are captured per level;
+  - `METADATA` stores no headers or bodies;
+  - an `auth` credential never appears;
+  - a per-request `httpsAgent` is honoured;
+  - a status-less failure records status null and the error;
+  - identity comes from an open `RequestContext`;
+  - with no context the call succeeds, nothing is recorded and one warn names the system;
+  - a throw inside capture is logged and never reaches the caller.
+
+  Verify they fail [AC#1, AC#2, AC#3, AC#5]
+- [x] 4.4 Write failing unit tests of the fetch capture with a fake `globalThis.fetch`:
+  - the original `Response` is returned before the clone is read;
+  - a rejection is re-thrown unchanged and recorded with status null;
+  - string, `URLSearchParams` and byte request bodies are captured, `FormData` and streams are not;
+  - a binary response stores only its size;
+  - an event-stream response is captured until it ends, and the duration covers it;
+  - at `METADATA` level no clone is made.
+
+  Verify they fail [AC#1, AC#3, AC#5]
+- [x] 4.5 Write failing unit tests of `withBusinessKey`:
+  - the key reaches every monitored call inside the scope, including through an awaited chain;
+  - a nested scope wins;
+  - a call outside any scope gets null;
+  - an empty key, or one over 255 characters, throws at the call site.
+
+  Verify they fail [AC#4]
+- [x] 4.6 Implement `AuditingHttpMonitorAdapter` in `@bridges/auditing/http-communication/adapters/`: interceptors, fetch wrapper, identity snapshot catching only `RequestContextNotOpenError`, `AsyncLocalStorage` business key, records handed to the recorder. Verify 4.3–4.5 pass with `pnpm --filter aurora-back test src/@bridges/auditing/` (HR-BRIDGES-004, HR-ACL-001) [AC#1–#5]
+- [x] 4.7 Write failing unit tests:
+  - `parseHttpMonitoringEnabled`: absent and `'true'` → enabled, `'false'` → disabled, `'yes'`, `''` and `'TRUE'` throw naming `HTTP_MONITORING_ENABLED` and the value;
+  - the provider factory: enabled binds the adapter; disabled binds `AuditingHttpMonitorDisabledAdapter` (plain clients, `withBusinessKey` runs `fn`, declarations still validated, nothing recorded) and logs exactly one warn.
+
+  Verify they fail (design D10)
+- [x] 4.8 Implement the parser, the disabled adapter and `@bridges/providers/auditing-http-monitor.bridge.ts` (`provide: AUDITING_HTTP_MONITOR`), and register it in the providers barrel. Add to `blueprint/packages/tools.yaml`:
+  - aggregate `auditing/http-communication`;
+  - bridges provider `auditing-http-monitor` with token `{ name: AUDITING_HTTP_MONITOR, from: '@aurora/modules/index.js' }`;
+  - path `src/@bridges/providers/auditing-http-monitor.bridge.ts`;
+  - `env: HTTP_MONITORING_ENABLED: 'true'`.
+
+  Then regenerate the composition files through the packager or render, never by hand. Verify 4.7 passes, `package-manifest-catalog.test.ts` passes, and the app boots with the variable absent, `true` and `false` [AC#5]
+- [x] 4.9 Write an e2e test: a monitored `HttpService` and a monitored `fetch`, both of system `fixture`, call a local `node:http` server inside a business-key scope under an authenticated context. After a flush, each call has one record with level, identity, business key, masked `authorization`, masked declared body field, sizes and flags. A second app booted with `HTTP_MONITORING_ENABLED=false` makes the same calls and writes nothing. Verify it passes [AC#1–#5]
+
+## 5. Retention (design D11)
+
+- [x] 5.1 Write the failing test that the seeder creates `auditing.httpCommunication.retentionDays` (`NUMBER`, `30`) and that a reboot keeps an operator value. Declare the key with a fixed UUIDv5 in `@app/auditing/auditing.seed.ts` and seed it from `@api/auditing/auditing.seeder.ts` through `TOOLS_KEY_VALUE_SEEDER`, with `conflictUpdateFields` omitting `value`. Verify it passes [AC#6]
+- [x] 5.2 Extract the batched purge loop of `auditing-data-change-retention.service.ts` into `@app/auditing/shared/functions/auditing-purge-expired.function.ts` (table and lock id as parameters). Verify the existing data-change retention specs pass unchanged
+- [x] 5.3 Write failing unit tests of `auditing-http-communication-retention.service.ts`:
+  - a missing, inactive, non-numeric, non-integer or `< 1` value deletes nothing and logs a warning naming the key;
+  - if the lock is not acquired, the purge stops;
+  - repeated batches run until a batch is short;
+  - its own lock id is used, distinct from data-change.
+
+  Verify they fail [AC#6]
+- [x] 5.4 Implement the service: `@Cron('30 4 * * *', UTC)`, `@WithSystemContext('auditing.http-communication-retention')`, key read through `TOOLS_KEY_VALUE_CONFIG` before any transaction, the shared loop. Comment that it mirrors `BR-TOOLS-ASSISTANT-CONVERSATION-001` semantics until the new rule is promoted. Verify 5.3 passes [AC#6]
+- [x] 5.5 Write an e2e test that seeds records older and newer than the retention, runs the purge (also with `HTTP_MONITORING_ENABLED=false`) and checks that only the old records are gone. Verify it passes [AC#6]
+
+## 6. Consumers: SAP, lacrem and AI providers (design D12)
+
+- [ ] 6.1 SAP:
+  - failing spec per consumer (`SapClient`, `SapPublicCloudAdapter`, `SapEventMeshConsumer`), asserting it creates its client with `{ system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }` through the injected monitor;
+  - then replace the injected `HttpService` with `monitor.createHttpService(SAP_HTTP_MONITOR_DECLARATION)`;
+  - keep the per-request insecure-TLS `httpsAgent`;
+  - drop the `HttpModule` import of `@api/sap-integration/sap-integration.module.ts` if nothing else needs it.
+
+  Verify `pnpm --filter aurora-back test src/@app/sap-integration/` passes, including the existing insecure-TLS spec [AC#1, AC#2]
+- [ ] 6.2 lacrem: the same for `LacremPushService`, `LacremSapAuthService` and `LacremDatasphereService` with `{ system: 'lacrem', level: 'PAYLOAD', maskedBodyFields: ['access_token'] }`. Wrap each shipment push in `withBusinessKey(<shipment key>)` so its calls are searchable. Verify `pnpm --filter aurora-back test src/@app/lacrem/` passes, with `BR-LACREM-SHIPMENT-003` retry behavior unchanged [AC#1, AC#2, AC#4]
+- [ ] 6.3 AI:
+  - failing spec per service asserting `fetch: monitor.createFetch({ system: 'anthropic' | 'openai-compatible', level: 'PAYLOAD' })` is passed to the SDK constructor;
+  - then wire `ToolsAnthropicAssistantModelService`, `ToolsOpenaiCompatibleAssistantModelService` and the two `BusinessPartnerPortalAnthropic*` services. The `BR-BPP-SUPPLIER-DOCUMENT-*` behavior is unchanged.
+
+  Verify `pnpm --filter aurora-back test src/@app/tools/anthropic/ src/@app/tools/openai-compatible/ src/@app/business-partner-portal/anthropic/` passes and `BR-TOOLS-ASSISTANT-USAGE-001` token recording specs stay green [AC#1, AC#2]
+- [ ] 6.4 Measure that each consumer's call paths run inside a request context. Start the worktree app (`pnpm dev`) and trigger a SAP pull, a lacrem sync, a mailbox ingestion and an assistant question. Any `not recorded: no request context open` warning is fixed at its caller (`@WithSystemContext` or `RequestContext.runFromJob`), with a failing test first. Verify no such warning remains and a record exists per system [AC#1]
+
+## 7. Mail consumers in the scaffold (design D2, D12)
+
+- [ ] 7.1 Write failing specs:
+  - `sendMicrosoftRequest` uses the `fetch` it receives and never the global one;
+  - `GoogleTokenCache` and `Microsoft365TokenCache` use the injected `fetch`;
+  - `Microsoft365GraphTransport` and `createMicrosoft365OutboundDescriptor(fetch)` use it too, with no module-level cache.
+
+  Verify they fail [AC#1]
+- [ ] 7.2 Implement in `backend/src/@aurora/modules/mailbox/**`: constructor arguments for the readers and caches, the descriptor factory replacing the singleton, the explicit `fetch` argument. Keep the existing behavior specs green. Add `@rule BR-TOOLS-MAILBOX-001` to the JSDoc of the Microsoft declaration in 7.4. Verify `pnpm --filter aurora-back test src/@aurora/modules/mailbox/` passes
+- [ ] 7.3 Write failing specs in `@config/mailbox`:
+  - the Google and Microsoft reader providers are factories injecting `AUDITING_HTTP_MONITOR`;
+  - `MailboxCatalogProvidersService` builds the Microsoft outbound descriptor from the monitor;
+  - Google is declared `{ system: 'google', level: 'METADATA' }` and Microsoft `{ system: 'microsoft-graph', level: 'PAYLOAD', maskedBodyFields: ['client_secret', 'access_token', 'refresh_token'] }`.
+
+  Update the existing descriptor-identity specs. Verify they fail [AC#1, AC#2, AC#3]
+- [ ] 7.4 Implement the `@config/mailbox` wiring (declarations live there). Verify:
+  - `pnpm --filter aurora-back test src/@config/mailbox/` passes;
+  - the tools mailbox `test-unsaved-*` specs still pass (`BR-TOOLS-MAILBOX-006`);
+  - a Microsoft token request recorded in the worktree app shows `client_secret` and `access_token` as `[masked]` [AC#3]
+
+## 8. Frontend read-only screens (design D13)
+
+- [ ] 8.1 Run `catalyst generate front module --name=auditing/http-communication` and reconcile `.origin` one file at a time. Verify:
+  - the list and detail render with no new, edit or delete action;
+  - `blueprint/auditing/actions.yaml` gained only open actions;
+  - the business-key search and the system filter work [AC#7]
+- [ ] 8.2 Add the i18n keys (es, en), the navigation entry and the icon. In the worktree app (`pnpm dev`), open a `PAYLOAD` SAP record and a `METADATA` Google record. Verify that headers, masked values, bodies, sizes and flags are readable in the generated detail. If they are not, record the measured gap in T-460 before building any component [AC#7]
+
+## 9. Packaging and scaffold mirror (design D2, D9)
+
+- [ ] 9.1 Regenerate the packager mirror (`node scripts/packager/publish.mjs`):
+  - the scaffold copy of `@aurora/modules/http-monitor/`, `@aurora/modules/mailbox/**` and `@config/mailbox/**` under `packages/cli/src/templates/backend/application/src/`;
+  - the `module-definitions/auditing/http-communication.module.yaml` sidecar.
+
+  Verify `pnpm test:packager` passes and the template drift check is clean (HR-ARTIFACTS-001)
+- [ ] 9.2 Run the scaffold build check locally per `.github/workflows/scaffold-build-check.yml`. Verify:
+  - the `catalyst new` backend (no package) builds and loads its module graph with the scaffold contract and mail code;
+  - after the step that installs `tools` (`catalyst add identity` requires it) the backend builds, loads the module graph with `AUDITING_HTTP_MONITOR` bound, and `HTTP_MONITORING_ENABLED` is written to `backend/.env`.
+
+## 10. Documentation for future AI executions (design D14)
+
+- [ ] 10.1 Rewrite `blueprint/auditing/CONTEXT.md` to the present state:
+  - immutability through `excludedOperations`, correcting the "read-only properties" sentence;
+  - the http-communication module and how to monitor a new integration;
+  - levels, masking limits, the 8 MiB and binary rules;
+  - the business-key scope and its implicit-context cost;
+  - the no-context warning, the buffer and its loss on SIGTERM;
+  - `HTTP_MONITORING_ENABLED` and the retention key.
+
+  Verify it names no reprocessing or retry behavior
+- [ ] 10.2 Add the "http-monitor" section to `backend/.claude/skills/catalyst-tools/SKILL.md`:
+  - when to use it, and what does not belong;
+  - contract in the scaffold, implementation in auditing / `tools`;
+  - declarations, levels, masking, business key, switch and gotchas;
+  - trigger tokens in the description.
+
+  Add the one-line scaffold-token pattern to `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`. Regenerate their packager mirrors and invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify `.claude/skills/REGISTRY.md` reflects both skills
+- [ ] 10.3 Write the `http-communication` chapter of the `auditing` manual (es, en) with `.claude/skills/catalyst-user-manual/SKILL.md` and its guided-tour file if the chapter template requires one. Verify `pnpm manual:compile` passes [AC#11]
+
+## 11. Closing reviews
+
+- [ ] 11.1 SPEC CONFORMITY. In FRESH context, a read-only verifier (not the implementer) walks every requirement and scenario of `specs/auditing-http-communication/spec.md` and classifies each one as implemented, partial or missing, with evidence (file:line and the covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 11.2
+- [ ] 11.2 SECURITY REVIEW. Run `/security-review` over the change's diff in FRESH context (not the implementer). It covers:
+  - secrets at rest: header masking, body masking before truncation, the 8 MiB rule, URL query strings;
+  - the new read endpoint and its permission;
+  - the server-only switch;
+  - the raw batched `DELETE`.
+
+  Fix confirmed findings before 11.3
+- [ ] 11.3 FINAL VERIFICATION. Run `judgment-day` with two blind judges in FRESH context. The orchestrator verifies every severe finding, the findings are fixed, then one scoped re-judge runs. Add `/code-review high`, because the diff touches `packages/`. Run the full backend unit suite and the e2e config (`--maxWorkers=4`), comparing failures against `origin/main`. Verify there is no open severe finding [AC#1–#8]
+- [ ] 11.4 Run `/processes:check` and `/business-rules:check` on the branch to review the processes and business rules of `auditing`. Record `sin cambios | actualizados <ids>` in T-460 [AC#9]
+- [ ] 11.5 Review the technical documentation with `catalyst-docs-from-spec` (task and diff). List the stale docs pages (scaffold modules, auditing BC, package manifest env). Record `pendiente tras archivo` with that list in T-460 [AC#10]
+- [ ] 11.6 Record the manual outcome of 10.3 in T-460 (`actualizado <capítulos>`) [AC#11]. Tick every acceptance criterion of T-460 with its evidence, then open the pull request to `main`
+
+## Workflow follow-up
+
+- After `/openspec-archive-change`, run `/business-rules:promote` for the rules declared under `Nuevas` in the proposal. Record the promoted ids (or `sin cambios`) in T-460, and then replace the temporary `BR-TOOLS-ASSISTANT-CONVERSATION-001` comment of 5.4 with the promoted `@rule` citation.
+- After archive, document the change with the `catalyst-docs-from-spec` skill of the docs project, and record the docs PR number (or `sin cambios`) in T-460 [AC#10].
