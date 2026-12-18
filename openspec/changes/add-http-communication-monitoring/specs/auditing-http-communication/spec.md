@@ -140,11 +140,11 @@ plain text, event stream) SHALL be stored without key masking. This limit is doc
 - **WHEN** the request body is `grant_type=client_credentials&client_secret=s3cr3t`
 - **THEN** the stored request body is `grant_type=client_credentials&client_secret=%5Bmasked%5D` (form-encoded `[masked]`) and does not contain `s3cr3t`
 
-#### Scenario: Plain-text body is not masked by key
+#### Scenario: Plain-text body that names no declared field is stored as received
 
-- **GIVEN** masked body fields `[password]` and a response with content type `text/xml`
+- **GIVEN** masked body fields `[password]` and a response with content type `text/xml` that does not contain `password`
 - **WHEN** the call is recorded
-- **THEN** the response body is stored as received, without key masking
+- **THEN** the response body is stored as received
 
 ### Requirement: Each body is truncated to 64 KiB after masking
 
@@ -175,6 +175,42 @@ text body larger than 8 MiB, which is too large to mask safely.
 - **GIVEN** masked body fields `[access_token]`
 - **WHEN** a monitored call receives a 9 MiB JSON response
 - **THEN** the response body is null, the response body size is recorded and the truncated flag is true
+
+### Requirement: A body that cannot be masked by key is not stored
+
+When the declaration lists masked body fields, a body that cannot be masked by key (text that is not
+JSON or form, or JSON that does not parse) SHALL NOT be stored if its text contains any declared
+field name: the body is null, the size is kept and the truncated flag is true. A leading byte order
+mark SHALL NOT stop a JSON body from being masked, and a body re-serialized from an already-parsed
+object SHALL be treated as JSON.
+
+#### Scenario: Body that cannot be masked and names a declared field is omitted
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a monitored call receives a `text/xml` response containing `<access_token>`
+- **THEN** the response body is null, its size is recorded and the truncated flag is true
+
+#### Scenario: Unmaskable body without a declared name is kept
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a monitored call receives a `text/plain` response that names none of them
+- **THEN** the response body is stored as received
+
+#### Scenario: Body with a byte order mark is masked
+
+- **GIVEN** masked body fields `[access_token]`
+- **WHEN** a monitored call receives a JSON response that starts with U+FEFF
+- **THEN** the stored body has `access_token` masked
+
+### Requirement: The fetch capture stops reading at the ceiling
+
+While reading a response body through `fetch`, the capture SHALL stop and cancel its branch once it
+passes the 8 MiB ceiling, so memory stays bounded however long the caller takes to read the body.
+
+#### Scenario: Fetch capture stops at the ceiling
+
+- **WHEN** a monitored `fetch` response is a text stream far above 8 MiB and the caller reads it all
+- **THEN** the caller receives every byte, the capture branch is cancelled once past the ceiling and the record has a null body with the truncated flag true
 
 ### Requirement: Calls can carry a business key
 
@@ -261,7 +297,7 @@ Every read endpoint of `auditing/http-communication` SHALL require the permissio
 ### Requirement: The log is searchable by business key and system
 
 The `auditing/http-communication` table SHALL carry an index on the business key and a composite
-index on `(system, createdAt)`. The admin application SHALL offer a read-only list that can be
+index on `(system, startedAt)`. The admin application SHALL offer a read-only list that can be
 searched by business key and filtered by system. It SHALL also offer a read-only detail showing the
 headers, the bodies, their sizes and the truncated flags. Neither screen SHALL offer a new, edit or
 delete action.
@@ -275,7 +311,7 @@ delete action.
 #### Scenario: The indexes exist after migration
 
 - **WHEN** the migrations of the change are applied
-- **THEN** the database holds an index on `business_key` and one on `(system, created_at)` of the http-communication table
+- **THEN** the database holds an index on `business_key` and one on `(system, started_at)` of the http-communication table
 
 #### Scenario: Detail shows the masked payload
 

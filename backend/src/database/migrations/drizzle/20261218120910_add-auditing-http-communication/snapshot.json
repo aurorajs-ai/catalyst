@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "476021e3-315b-4958-be06-a2c4dd254bb7",
+  "id": "6f064feb-a463-412e-b6e8-c8148786410b",
   "prevIds": [
     "28bee963-3285-4c1b-86de-2b32c0709f90",
     "8772321c-3d09-4c2b-a671-fa706681fe22"
@@ -33,19 +33,19 @@
         "index",
         "public",
         "auditing_http_communication",
-        "auditing_http_communication_system_created"
+        "auditing_http_communication_system_started"
       ],
       "writes": [
-        "s|idx|public.auditing_http_communication_system_created",
-        "n|idx|public.auditing_http_communication_system_created",
-        "e|idx|public.auditing_http_communication_system_created",
-        "n|rel|public.auditing_http_communication_system_created"
+        "s|idx|public.auditing_http_communication_system_started",
+        "n|idx|public.auditing_http_communication_system_started",
+        "e|idx|public.auditing_http_communication_system_started",
+        "n|rel|public.auditing_http_communication_system_started"
       ],
       "reads": [
         "n|tbl|public.auditing_http_communication",
         "n|sch|public",
         "n|col|public.auditing_http_communication.system",
-        "n|col|public.auditing_http_communication.created_at"
+        "n|col|public.auditing_http_communication.started_at"
       ]
     },
     {
@@ -66,6 +66,26 @@
         "n|tbl|public.auditing_http_communication",
         "n|sch|public",
         "n|col|public.auditing_http_communication.business_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auditing_http_communication",
+        "auditing_http_communication_started_at"
+      ],
+      "writes": [
+        "s|idx|public.auditing_http_communication_started_at",
+        "n|idx|public.auditing_http_communication_started_at",
+        "e|idx|public.auditing_http_communication_started_at",
+        "n|rel|public.auditing_http_communication_started_at"
+      ],
+      "reads": [
+        "n|tbl|public.auditing_http_communication",
+        "n|sch|public",
+        "n|col|public.auditing_http_communication.started_at"
       ]
     },
     {
@@ -456,6 +476,22 @@
       "row": {
         "schema": "public",
         "table": "auditing_http_communication",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auditing_http_communication",
         "name": "created_at",
         "type": "timestamp with time zone",
         "typeSchema": null,
@@ -472,7 +508,7 @@
       "row": {
         "schema": "public",
         "table": "auditing_http_communication",
-        "name": "auditing_http_communication_system_created",
+        "name": "auditing_http_communication_system_started",
         "nameExplicit": true,
         "columns": [
           {
@@ -483,7 +519,7 @@
             "opclass": null
           },
           {
-            "value": "created_at",
+            "value": "started_at",
             "isExpression": false,
             "asc": true,
             "nullsFirst": false,
@@ -508,6 +544,30 @@
         "columns": [
           {
             "value": "business_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "auditing_http_communication",
+        "name": "auditing_http_communication_started_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "started_at",
             "isExpression": false,
             "asc": true,
             "nullsFirst": false,

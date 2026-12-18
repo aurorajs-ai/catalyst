@@ -7,10 +7,11 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 
-/** The record the monitor builds: the create input plus the instant the call started. */
-export type AuditingHttpCommunicationRecord = AuditingCreateHttpCommunicationInput & {
-  createdAt: string;
-};
+/**
+ * The record the monitor builds. `startedAt` is the call start; `createdAt` is not part of it: the
+ * repository stamps it with the write time, which the retention purge relies on.
+ */
+export type AuditingHttpCommunicationRecord = AuditingCreateHttpCommunicationInput;
 
 // Initial values, not measured limits: named exports so an incident changes one line.
 export const RECORDER_FLUSH_INTERVAL_MS = 2000;

@@ -92,7 +92,8 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
       responseBodyTruncated: false,
     });
     expect(recorded[0]!.durationMs).toBeGreaterThanOrEqual(0);
-    expect(new Date(recorded[0]!.createdAt).toString()).not.toBe('Invalid Date');
+    expect(new Date(recorded[0]!.startedAt).toString()).not.toBe('Invalid Date');
+    expect(recorded[0]).not.toHaveProperty('createdAt');
   });
 
   it('records PAYLOAD headers (sensitive ones masked) and the serialized bodies', async () => {
@@ -124,6 +125,54 @@ describe('AuditingHttpMonitorAdapter — axios capture', () => {
     expect(r!.requestBodySize).toBe(Buffer.byteLength('{"hello":"world"}'));
     expect(r!.responseBody).toBe('{"data":{"access_token":"[masked]","expires_in":3600}}');
     expect(JSON.stringify(r)).not.toContain('Bearer abc');
+  });
+
+  it('stores startedAt as the instant the call started, not the instant it finished', async () => {
+    const http = client({ system: 'sap', level: 'METADATA' }, async (config) => {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      return respond(config, 200, {});
+    });
+    const before = Date.now();
+
+    await inContext(() => firstValueFrom(http.get('http://sap/x')));
+
+    const started = new Date(recorded[0]!.startedAt).getTime();
+    expect(started).toBeGreaterThanOrEqual(before);
+    expect(started).toBeLessThan(before + 30);
+    expect(recorded[0]!.durationMs).toBeGreaterThanOrEqual(35);
+  });
+
+  it('classifies an already-parsed object body as JSON whatever the response header says', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) =>
+        respond(
+          config,
+          200,
+          { access_token: 'leak-me', ok: true },
+          { 'content-type': 'text/html' },
+        ),
+    );
+
+    await inContext(() => firstValueFrom(http.get('http://sap/token')));
+
+    expect(recorded[0]!.responseBody).toBe('{"access_token":"[masked]","ok":true}');
+  });
+
+  it('omits a response body that cannot be masked by key and names a declared field', async () => {
+    const http = client(
+      { system: 'sap', level: 'PAYLOAD', maskedBodyFields: ['access_token'] },
+      async (config) =>
+        respond(config, 200, '<r><access_token>leak-me</access_token></r>', {
+          'content-type': 'text/xml',
+        }),
+    );
+
+    await inContext(() => firstValueFrom(http.get('http://sap/token')));
+
+    expect(recorded[0]).toMatchObject({ responseBody: null, responseBodyTruncated: true });
+    expect(recorded[0]!.responseBodySize).toBeGreaterThan(0);
+    expect(JSON.stringify(recorded[0])).not.toContain('leak-me');
   });
 
   it('never stores an `auth` credential passed through the axios option', async () => {

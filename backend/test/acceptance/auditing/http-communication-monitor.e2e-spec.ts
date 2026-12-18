@@ -47,13 +47,20 @@ interface Rows {
   request_body_truncated: boolean;
   response_body_truncated: boolean;
   duration_ms: number;
+  started_at: Date | string;
+  created_at: Date | string;
 }
 
 describe('HTTP monitor (e2e)', () => {
   let server: Server;
   let baseUrl: string;
 
-  const makeCalls = async (monitor: HttpMonitor, correlationId: string): Promise<void> => {
+  /** Returns the wall-clock window in which the calls ran. */
+  const makeCalls = async (
+    monitor: HttpMonitor,
+    correlationId: string,
+  ): Promise<{ before: number; after: number }> => {
+    const before = Date.now();
     const http = monitor.createHttpService(DECLARATION);
     const monitoredFetch = monitor.createFetch(DECLARATION);
     const body = { client_secret: 's3cr3t', visible: 'yes' };
@@ -78,15 +85,17 @@ describe('HTTP monitor (e2e)', () => {
           expect((await viaFetch.json()).ok).toBe(true);
         }),
     );
+    const after = Date.now();
     // The fetch body is read after the caller resumes: let the detached read finish.
     await new Promise((resolve) => setTimeout(resolve, 100));
+    return { before, after };
   };
 
   const rowsOf = async (db: AuditingE2eApp['db'], correlationId: string): Promise<Rows[]> =>
     (
       await db.execute<Rows & Record<string, unknown>>(sql`
         SELECT * FROM auditing_http_communication
-        WHERE correlation_id = ${correlationId} ORDER BY url
+        WHERE correlation_id = ${correlationId} ORDER BY started_at
       `)
     ).rows;
 
@@ -95,7 +104,11 @@ describe('HTTP monitor (e2e)', () => {
       req.resume();
       req.on('end', () => {
         res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ ok: true, access_token: 'server-token', path: req.url }));
+        // A visible gap between the call start and the write time of its record.
+        setTimeout(
+          () => res.end(JSON.stringify({ ok: true, access_token: 'server-token', path: req.url })),
+          50,
+        );
       });
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -109,10 +122,11 @@ describe('HTTP monitor (e2e)', () => {
   describe('enabled (the default)', () => {
     let e2e: AuditingE2eApp;
     const correlationId = `e2e-http-monitor-${randomUUID()}`;
+    let window: { before: number; after: number };
 
     beforeAll(async () => {
       e2e = await bootAuditingApp();
-      await makeCalls(
+      window = await makeCalls(
         e2e.app.get<HttpMonitor>(AUDITING_HTTP_MONITOR, { strict: false }),
         correlationId,
       );
@@ -149,6 +163,21 @@ describe('HTTP monitor (e2e)', () => {
         });
         expect(row.duration_ms).toBeGreaterThanOrEqual(0);
       }
+    });
+
+    it('stores startedAt as the call start and keeps the call order inside one flush', async () => {
+      const rows = await rowsOf(e2e.db, correlationId);
+      const started = rows.map((r) => new Date(r.started_at).getTime());
+      const written = rows.map((r) => new Date(r.created_at).getTime());
+
+      expect(rows.map((r) => r.url)).toEqual([`${baseUrl}/axios`, `${baseUrl}/fetch`]);
+      expect(started[0]!).toBeGreaterThanOrEqual(window.before);
+      expect(started[0]!).toBeLessThan(started[1]!);
+      expect(started[1]!).toBeLessThanOrEqual(window.after);
+      rows.forEach((row, i) => {
+        // createdAt is the repository's write time: it comes after the call, never before it.
+        expect(written[i]! - started[i]!).toBeGreaterThanOrEqual(row.duration_ms);
+      });
     });
 
     it('masks the authorization header and the declared body fields, and keeps sizes', async () => {

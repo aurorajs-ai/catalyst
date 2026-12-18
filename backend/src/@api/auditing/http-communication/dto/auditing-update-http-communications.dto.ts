@@ -19,7 +19,7 @@ export class AuditingUpdateHttpCommunicationsDto {
   @ApiProperty({
     type: String,
     description:
-      "Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, createdAt) that serves the list filtered by system.",
+      "Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, startedAt) that serves the list filtered by system.",
   })
   system?: string;
 
@@ -164,4 +164,11 @@ export class AuditingUpdateHttpCommunicationsDto {
       'True when the stored response body is shorter than the original: it was cut to 64 KiB, or it was above 8 MiB and not stored.',
   })
   responseBodyTruncated?: boolean;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Instant the call started, set by the monitor when it builds the record. The list orders by it, and the (system, startedAt) index serves the filter by system. Differs from createdAt, which is the write time.',
+  })
+  startedAt?: string;
 }

@@ -1,5 +1,6 @@
 import { AuditingHttpCommunicationCaptureLevelEnum } from '@api/graphql.js';
 import type { AuditingHttpCommunicationRecord } from '@app/auditing/http-communication/index.js';
+import { BODY_CAPTURE_CEILING_BYTES } from '@app/auditing/http-communication/index.js';
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import type { Mock } from 'vitest';
@@ -203,6 +204,59 @@ describe('AuditingHttpMonitorAdapter — fetch capture', () => {
     expect(recorded).toHaveLength(1);
     expect(recorded[0]!.responseBody).toBe('data: one\n\ndata: two\n\n');
     expect(recorded[0]!.durationMs).toBeGreaterThanOrEqual(30);
+  });
+
+  it('stops reading and cancels its branch once a text body passes the ceiling, while the caller still reads it all', async () => {
+    const chunk = new Uint8Array(1024 * 1024).fill(97);
+    const TOTAL_CHUNKS = 20;
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < TOTAL_CHUNKS) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    fakeFetch.mockResolvedValue(
+      new Response(stream, { headers: { 'content-type': 'text/plain' } }),
+    );
+    const monitored = monitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' });
+    const cancel = vi.spyOn(ReadableStreamDefaultReader.prototype, 'cancel');
+
+    const response = await inContext(() => monitored('https://api/huge'));
+    const callerBytes = (await response.arrayBuffer()).byteLength;
+    await settle();
+
+    expect(callerBytes).toBe(TOTAL_CHUNKS * chunk.byteLength);
+    expect(cancel).toHaveBeenCalled();
+    expect(recorded[0]).toMatchObject({ responseBody: null, responseBodyTruncated: true });
+    expect(recorded[0]!.responseBodySize).toBeGreaterThan(BODY_CAPTURE_CEILING_BYTES);
+    expect(recorded[0]!.responseBodySize).toBeLessThan(
+      BODY_CAPTURE_CEILING_BYTES + 2 * chunk.byteLength,
+    );
+  });
+
+  it('uses Content-Length as the size of an oversized body when the server announced it', async () => {
+    const chunk = new Uint8Array(1024 * 1024).fill(97);
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 12) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    fakeFetch.mockResolvedValue(
+      new Response(stream, {
+        headers: { 'content-type': 'text/plain', 'content-length': String(12 * chunk.byteLength) },
+      }),
+    );
+    const monitored = monitor.createFetch({ system: 'anthropic', level: 'PAYLOAD' });
+
+    const response = await inContext(() => monitored('https://api/huge'));
+    await response.arrayBuffer();
+    await settle();
+
+    expect(recorded[0]!.responseBodySize).toBe(12 * chunk.byteLength);
+    expect(recorded[0]!.responseBodyTruncated).toBe(true);
   });
 
   it('truncates a large response and keeps its original size', async () => {

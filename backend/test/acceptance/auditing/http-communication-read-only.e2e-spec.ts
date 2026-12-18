@@ -151,7 +151,9 @@ describe('auditing http-communication — read-only API (e2e)', () => {
     `);
     const columns = res.rows.map((row) => row.column_name);
 
-    expect(columns).toEqual(expect.arrayContaining(['system', 'business_key', 'created_at']));
+    expect(columns).toEqual(
+      expect.arrayContaining(['system', 'business_key', 'started_at', 'created_at']),
+    );
     for (const forbidden of [
       'is_reprocessing',
       'original_communication_id',
@@ -164,13 +166,14 @@ describe('auditing http-communication — read-only API (e2e)', () => {
     }
   });
 
-  it('indexes the business key and (system, created_at)', async () => {
+  it('indexes the business key, (system, started_at) and created_at (purge)', async () => {
     const res = await e2e.db.execute<{ indexdef: string }>(sql`
       SELECT indexdef FROM pg_indexes WHERE tablename = 'auditing_http_communication'
     `);
     const defs = res.rows.map((row) => row.indexdef);
 
     expect(defs.some((d) => /\(business_key\)/.test(d))).toBe(true);
-    expect(defs.some((d) => /\(system, created_at\)/.test(d))).toBe(true);
+    expect(defs.some((d) => /\(system, started_at\)/.test(d))).toBe(true);
+    expect(defs.some((d) => /\(created_at\)/.test(d))).toBe(true);
   });
 });

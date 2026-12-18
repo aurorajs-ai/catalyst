@@ -142,11 +142,12 @@ export async function insertHttpCommunication(
 ): Promise<string> {
   const id = randomUUID();
   await db.execute(sql`
-    INSERT INTO auditing_http_communication (id, system, capture_level, method, url, status, duration_ms, actor_kind, actor_id, tenant_ids, correlation_id, business_key, created_at)
+    INSERT INTO auditing_http_communication (id, system, capture_level, method, url, status, duration_ms, actor_kind, actor_id, tenant_ids, correlation_id, business_key, started_at, created_at)
     VALUES (
       ${id}, ${row.system ?? 'e2e-fixture'}, 'METADATA', 'GET', 'http://localhost/e2e', 200, 5,
       ${row.actorKind ?? 'SYSTEM'}, 'e2e.fixture', ARRAY[]::uuid[], ${row.correlationId},
-      ${row.businessKey ?? null}, ${(row.createdAt ?? new Date()).toISOString()}
+      ${row.businessKey ?? null}, ${(row.createdAt ?? new Date()).toISOString()},
+      ${(row.createdAt ?? new Date()).toISOString()}
     )
   `);
   return id;

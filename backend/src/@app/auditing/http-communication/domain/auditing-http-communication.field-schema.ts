@@ -134,6 +134,11 @@ export const AuditingHttpCommunicationFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'startedAt',
+    type: 'dateTime',
+    nullable: false,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: false,

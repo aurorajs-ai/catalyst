@@ -155,7 +155,10 @@ scaffold code. That code compiles in a project without `tools` (the `catalyst ne
   `ArrayBuffer` or typed array. `FormData`, `Blob`, streams and a `Request` input are not read
   (reading would consume them); their body is stored as null.
 - The detached read checks the content type first. A binary body (D5) is counted chunk by chunk and
-  its chunks are discarded. A text body is accumulated up to the 8 MiB ceiling, then only counted.
+  its chunks are discarded. A text body is accumulated up to the 8 MiB ceiling. Past it the capture
+  branch is cancelled, so memory stays bounded however long the caller takes to read the body. The
+  recorded size is then the announced `Content-Length` when there is one, else the bytes read so
+  far (a lower bound).
 - If the caller cancels its branch (Microsoft's `discardBody`), the source is still read by the
   capture branch until the end. Accepted, see Risks.
 
@@ -165,7 +168,9 @@ These are pure functions in `@app/auditing/http-communication/shared/functions/`
 without I/O:
 
 1. **Classify by content type.**
-   - JSON: `application/json`, `*+json`, or no content type with a body that parses as JSON.
+   - JSON: `application/json`, `*+json`, or no content type with a body that parses as JSON. A body
+     the capture re-serializes from an already-parsed object (axios `response.data` or
+     `config.data`) is JSON whatever its header says.
    - Form: `application/x-www-form-urlencoded`.
    - Other text: `text/*`, `*xml*`, `text/event-stream`, `application/javascript`.
    - Binary: everything else. Only its byte size is stored.
@@ -176,8 +181,13 @@ without I/O:
    - JSON: parse, replace the value of every key in `maskedBodyFields` at any depth (objects and
      arrays) with `"[masked]"`, then re-stringify compactly.
    - Form: `URLSearchParams`, set each listed key to `[masked]`, then `toString()`.
-   - Other text: stored as is (documented limit).
-   - A JSON body that fails to parse is stored as is, under the same limit.
+   - JSON: a leading U+FEFF is stripped before parsing.
+   - **Fail closed.** When the declaration has `maskedBodyFields` and the body cannot be masked by
+     key (other text, or JSON that does not parse) and its text contains any declared field name, the
+     body is not stored: the body is null, the size is kept and the truncated flag is true, the same
+     pair as the ceiling. The screen reads it as "not stored". No new column or enum value is
+     needed. A body that names no declared field, and every body of a declaration without
+     `maskedBodyFields`, is stored as received.
 
    Key matching is exact and case-sensitive, because JSON keys are exact.
 4. **Truncate.** Take the UTF-8 bytes. Above 65,536 bytes, cut at 65,536 and step back over
@@ -269,7 +279,7 @@ packager) are rewritten.
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | id | primary key |
-| `system` | varchar(63) | heads the composite index `(system, createdAt)`, named `auditing_http_communication_system_created` |
+| `system` | varchar(63) | heads the composite index `(system, startedAt)`, named `auditing_http_communication_system_started` |
 | `captureLevel` | enum | `METADATA`, `PAYLOAD` |
 | `method` | varchar(16) | |
 | `url` | varchar(2046) | cut at capture (D5) |
@@ -282,7 +292,11 @@ packager) are rewritten.
 | `requestBody`, `responseBody` | text, nullable | list-hidden |
 | `requestBodySize`, `responseBodySize` | integer, nullable | |
 | `requestBodyTruncated`, `responseBodyTruncated` | boolean, NOT NULL, default `false` | |
-| `createdAt` | dateTime, NOT NULL, `index: index` | start of the call; its own index serves the purge range scan, as in data-change |
+| `startedAt` | dateTime, NOT NULL, `index: index` | instant the call started, set by the monitor; the list orders by it |
+| `createdAt` | dateTime, NOT NULL, `index: index` | write time, stamped by the repository at insert (the flush time); the retention purge deletes by it and its index serves that range scan |
+
+`createdAt` cannot carry the call start: the repository overwrites it at insert, and the framework
+behaviour is not changed. Two columns keep each instant honest.
 
 - **Immutability mirrors the real `data-change` YAML.** No property is `readOnly: true` (the
   generator would emit empty GraphQL inputs, P2 D5). `excludedOperations` lists `create`,
@@ -381,7 +395,7 @@ and `catalyst generate front module --name=auditing/http-communication`:
 
 - The permission `auditing.httpCommunication.get` is seeded and granted to administrators only, with
   no tenant scoping (as in P2 D8).
-- The list shows system, method, status, duration, business key, actor and `createdAt`. Business key
+- The list shows system, method, status, duration, business key, actor and `startedAt`. Business key
   and system use the generated column filters, and the business key is the free-text search field.
 - The detail is the generated read-only detail, which shows the headers, bodies, sizes and flags as
   stored.
@@ -396,7 +410,7 @@ and `catalyst generate front module --name=auditing/http-communication`:
   - the http-communication module and how to monitor a new integration (declare, inject, create the
     client once);
   - the levels and masking rules, including the limits: text bodies that are not JSON or form are
-    not masked, and bodies that are binary or over 8 MiB are not stored;
+    omitted when they name a declared field, and bodies that are binary or over 8 MiB are not stored;
   - the business-key scope and its implicit-context cost;
   - the no-context warning, the buffer and its loss on SIGTERM;
   - `HTTP_MONITORING_ENABLED` and the retention key.

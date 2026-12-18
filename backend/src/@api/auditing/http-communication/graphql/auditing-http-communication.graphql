@@ -17,7 +17,7 @@ type AuditingHttpCommunication {
   """
   id: ID!
   """
-  Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, createdAt) that serves the list filtered by system.
+  Name of the external system the call went to, declared by the integration (kebab-case). Example: 'sap', 'microsoft-graph'. Heads the composite index (system, startedAt) that serves the list filtered by system.
   """
   system: GraphQLString!
   """
@@ -101,7 +101,11 @@ type AuditingHttpCommunication {
   """
   responseBodyTruncated: GraphQLBoolean!
   """
-  Instant the call started, set by the monitor when it builds the record. Indexed for the retention purge's range scan and the list order.
+  Instant the call started, set by the monitor when it builds the record. The list orders by it, and the (system, startedAt) index serves the filter by system. Differs from createdAt, which is the write time.
+  """
+  startedAt: GraphQLISODateTime!
+  """
+  Instant the record was written, stamped by the repository at insert (the flush time, up to a few seconds after the call). Indexed for the retention purge's range scan, which deletes by this column.
   """
   createdAt: GraphQLISODateTime!
 }
@@ -129,6 +133,7 @@ input AuditingCreateHttpCommunicationInput {
   responseBodySize: GraphQLInt
   requestBodyTruncated: GraphQLBoolean!
   responseBodyTruncated: GraphQLBoolean!
+  startedAt: GraphQLISODateTime!
 }
 
 input AuditingUpdateHttpCommunicationByIdInput {
@@ -154,6 +159,7 @@ input AuditingUpdateHttpCommunicationByIdInput {
   responseBodySize: GraphQLInt
   requestBodyTruncated: GraphQLBoolean
   responseBodyTruncated: GraphQLBoolean
+  startedAt: GraphQLISODateTime
 }
 
 input AuditingUpdateHttpCommunicationsInput {
@@ -179,6 +185,7 @@ input AuditingUpdateHttpCommunicationsInput {
   responseBodySize: GraphQLInt
   requestBodyTruncated: GraphQLBoolean
   responseBodyTruncated: GraphQLBoolean
+  startedAt: GraphQLISODateTime
 }
 type Query {
   auditingFindHttpCommunication(

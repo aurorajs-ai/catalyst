@@ -45,7 +45,7 @@
       "path": "backend/src/@app/auditing/http-communication/application/paginate/auditing-paginate-http-communications.service.ts"
     },
     {
-      "integrity": "sha1:07a26b50b79948166e820c17cb200fb404044982",
+      "integrity": "sha1:b447359a5bd56d582bb0e5f32df3dde234778336",
       "path": "backend/src/@app/auditing/http-communication/domain/auditing-http-communication.field-schema.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/auditing/http-communication/infrastructure/drizzle/auditing-drizzle-http-communication.repository.ts"
     },
     {
-      "integrity": "sha1:79128c096793ea38dda6a6242115f323aafa461f",
+      "integrity": "sha1:ce520ce69587176e2f0505a09eb4a44423b72e88",
       "path": "backend/src/@app/auditing/http-communication/infrastructure/drizzle/auditing-drizzle-http-communication.schema.ts"
     },
     {
@@ -93,15 +93,15 @@
       "path": "backend/src/@api/auditing/http-communication/controllers/auditing-paginate-http-communications.controller.ts"
     },
     {
-      "integrity": "sha1:a2a5f9771f59d47d6352b5ff64b19c3a751961f9",
+      "integrity": "sha1:f6b2d669d66ef38debcbfd70b4a371e0ab6921f4",
       "path": "backend/src/@api/auditing/http-communication/dto/auditing-http-communication.dto.ts"
     },
     {
-      "integrity": "sha1:621c4fb678731dcb4f3db0174e14c268fe7f9793",
+      "integrity": "sha1:01097f9e9ca0f90f1fbc4f630a810fe8bb1bdb13",
       "path": "backend/src/@api/auditing/http-communication/dto/auditing-update-http-communication-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:e636a3b0ee4db816dacf582b5ca4d0e3cd137067",
+      "integrity": "sha1:1c9857f82c17fd638b3fbf215fa3dd3d382753ca",
       "path": "backend/src/@api/auditing/http-communication/dto/auditing-update-http-communications.dto.ts"
     },
     {
@@ -109,7 +109,7 @@
       "path": "backend/src/@api/auditing/http-communication/dto/index.ts"
     },
     {
-      "integrity": "sha1:e80683ac2218773610ce2aa10af8783b24f0d2c0",
+      "integrity": "sha1:1b1eafbc844c098d22b8e508bff22b6b3fc96e7a",
       "path": "backend/src/@api/auditing/http-communication/graphql/auditing-http-communication.graphql"
     },
     {

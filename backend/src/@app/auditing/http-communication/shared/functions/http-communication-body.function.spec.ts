@@ -64,8 +64,12 @@ describe('maskJsonBody', () => {
     );
   });
 
-  it('keeps an unparseable body as received', () => {
-    expect(maskJsonBody('{not json', ['a'])).toBe('{not json');
+  it('returns null for a body that does not parse, so the caller can fail closed', () => {
+    expect(maskJsonBody('{not json', ['a'])).toBeNull();
+  });
+
+  it('strips a leading byte order mark before parsing', () => {
+    expect(maskJsonBody('\uFEFF{"a":1}', ['a'])).toBe('{"a":"[masked]"}');
   });
 
   it('does not pollute the prototype with a __proto__ key', () => {
@@ -187,12 +191,28 @@ describe('processBody', () => {
     expect(out).toEqual({ body: null, size: BODY_CAPTURE_CEILING_BYTES + 1, truncated: true });
   });
 
-  it('stores text and XML without key masking', () => {
-    const xml = '<password>hunter2</password>';
+  it('stores text and XML as received when they hold no declared field name', () => {
+    const xml = '<user>hunter2</user>';
     const out = processBody({ contentType: 'text/xml', text: xml, byteLength: bytes(xml) }, [
       'password',
     ]);
     expect(out.body).toBe(xml);
+  });
+
+  it('stores text and XML as received when no field is declared at all', () => {
+    const xml = '<password>hunter2</password>';
+    const out = processBody({ contentType: 'text/xml', text: xml, byteLength: bytes(xml) }, []);
+    expect(out.body).toBe(xml);
+  });
+
+  it.each([
+    ['XML', 'text/xml', '<password>hunter2</password>'],
+    ['plain text', 'text/plain', 'password=hunter2 in a sentence'],
+    ['an event stream', 'text/event-stream', 'data: {"password":"hunter2"}\n\n'],
+    ['an untyped non-JSON body', undefined, 'password: hunter2'],
+  ])('omits %s that holds a declared field name, keeping its size', (_label, contentType, text) => {
+    const out = processBody({ contentType, text, byteLength: bytes(text) }, ['password']);
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
   });
 
   it('masks a form body', () => {
@@ -210,13 +230,31 @@ describe('processBody', () => {
     expect(out.body).toBe('{"access_token":"[masked]"}');
   });
 
-  it('keeps an unparseable JSON body as is', () => {
+  it('keeps an unparseable JSON body as is when it holds no declared field name', () => {
     const text = '{broken';
     const out = processBody(
       { contentType: 'application/json', text, byteLength: bytes(text) },
       masked,
     );
     expect(out.body).toBe(text);
+  });
+
+  it('omits an unparseable JSON body that holds a declared field name', () => {
+    const text = '{"access_token":"x", broken';
+    const out = processBody(
+      { contentType: 'application/json', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: bytes(text), truncated: true });
+  });
+
+  it('masks a JSON body that starts with a byte order mark', () => {
+    const text = '\uFEFF{"access_token":"x"}';
+    const out = processBody(
+      { contentType: 'application/json', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out.body).toBe('{"access_token":"[masked]"}');
   });
 
   it('returns null body and size 0 for an absent body', () => {
