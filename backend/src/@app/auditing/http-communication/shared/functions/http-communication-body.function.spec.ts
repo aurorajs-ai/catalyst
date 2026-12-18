@@ -1,0 +1,229 @@
+import {
+  BODY_CAPTURE_CEILING_BYTES,
+  BODY_STORED_MAX_BYTES,
+  classifyBody,
+  maskFormBody,
+  maskJsonBody,
+  processBody,
+  truncateUtf8,
+} from './http-communication-body.function.js';
+
+const bytes = (text: string) => Buffer.byteLength(text, 'utf8');
+
+describe('classifyBody', () => {
+  it.each([
+    ['application/json', undefined, 'json'],
+    ['application/json; charset=utf-8', undefined, 'json'],
+    ['APPLICATION/JSON', undefined, 'json'],
+    ['application/problem+json', undefined, 'json'],
+    ['application/vnd.api+json;x=1', undefined, 'json'],
+    ['application/x-www-form-urlencoded', undefined, 'form'],
+    ['text/plain', undefined, 'text'],
+    ['text/xml', undefined, 'text'],
+    ['application/xml', undefined, 'text'],
+    ['application/atom+xml', undefined, 'text'],
+    ['text/event-stream', undefined, 'text'],
+    ['application/javascript', undefined, 'text'],
+    ['application/pdf', undefined, 'binary'],
+    ['image/png', undefined, 'binary'],
+    ['application/octet-stream', undefined, 'binary'],
+    [undefined, '{"a":1}', 'json'],
+    [undefined, '[1,2]', 'json'],
+    [undefined, 'plain words', 'text'],
+    [undefined, '', 'text'],
+    ['', '{"a":1}', 'json'],
+  ])('content type %s with body %s is %s', (contentType, body, expected) => {
+    expect(classifyBody(contentType, body)).toBe(expected);
+  });
+
+  it('does not classify a scalar JSON text without content type as JSON', () => {
+    expect(classifyBody(undefined, '123')).toBe('text');
+  });
+});
+
+describe('maskJsonBody', () => {
+  it('masks nested objects and arrays at any depth, compactly', () => {
+    const input = JSON.stringify({
+      data: { access_token: 'x', expires_in: 3600 },
+      list: [{ access_token: 'y' }, { other: { access_token: 'z' } }],
+    });
+    expect(maskJsonBody(input, ['access_token'])).toBe(
+      '{"data":{"access_token":"[masked]","expires_in":3600},"list":[{"access_token":"[masked]"},{"other":{"access_token":"[masked]"}}]}',
+    );
+  });
+
+  it('masks an object value and an array value by key', () => {
+    expect(maskJsonBody('{"secret":{"a":1},"other":2}', ['secret'])).toBe(
+      '{"secret":"[masked]","other":2}',
+    );
+  });
+
+  it('matches keys exactly and case-sensitively', () => {
+    expect(maskJsonBody('{"Access_Token":"x","access_token":"y"}', ['access_token'])).toBe(
+      '{"Access_Token":"x","access_token":"[masked]"}',
+    );
+  });
+
+  it('keeps an unparseable body as received', () => {
+    expect(maskJsonBody('{not json', ['a'])).toBe('{not json');
+  });
+
+  it('does not pollute the prototype with a __proto__ key', () => {
+    const out = maskJsonBody('{"__proto__":{"polluted":true},"a":1}', ['a']);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(out).toBe('{"__proto__":{"polluted":true},"a":"[masked]"}');
+  });
+
+  it('returns the body re-serialized when no field is declared', () => {
+    expect(maskJsonBody('{ "a" : 1 }', [])).toBe('{"a":1}');
+  });
+});
+
+describe('maskFormBody', () => {
+  it('masks the declared field as form-encoded [masked]', () => {
+    const out = maskFormBody('grant_type=client_credentials&client_secret=s3cr3t', [
+      'client_secret',
+    ]);
+    expect(out).toBe('grant_type=client_credentials&client_secret=%5Bmasked%5D');
+    expect(out).not.toContain('s3cr3t');
+  });
+
+  it('masks every occurrence of a repeated key and keeps order', () => {
+    expect(maskFormBody('a=1&k=2&b=3&k=4', ['k'])).toBe('a=1&k=%5Bmasked%5D&b=3&k=%5Bmasked%5D');
+  });
+});
+
+describe('truncateUtf8', () => {
+  it('keeps a body within the limit untouched', () => {
+    expect(truncateUtf8('héllo', 100)).toEqual({ text: 'héllo', truncated: false });
+  });
+
+  it('cuts at the limit for ASCII', () => {
+    const out = truncateUtf8('a'.repeat(100), 10);
+    expect(out).toEqual({ text: 'a'.repeat(10), truncated: true });
+  });
+
+  it.each([
+    ['2-byte', 'é', 2],
+    ['3-byte', '€', 3],
+    ['4-byte', '😀', 4],
+  ])('steps back to a character boundary with %s characters at the cut', (_l, ch, width) => {
+    for (let offset = 1; offset < width; offset++) {
+      const text = 'a'.repeat(10 - offset) + ch.repeat(5);
+      const out = truncateUtf8(text, 10);
+      expect(out.truncated).toBe(true);
+      expect(out.text).toBe('a'.repeat(10 - offset));
+      expect(out.text).not.toContain('�');
+    }
+  });
+
+  it('keeps a whole character that ends exactly at the limit', () => {
+    const out = truncateUtf8('aaaa' + '€€', 10);
+    expect(out.text).toBe('aaaa€€');
+    expect(out.truncated).toBe(false);
+    const cut = truncateUtf8('aaaa' + '€€€', 10);
+    expect(cut.text).toBe('aaaa€€');
+    expect(bytes(cut.text)).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('processBody', () => {
+  const masked = ['access_token'];
+
+  it('stores a small body whole with its size', () => {
+    const text = JSON.stringify({ a: 'x'.repeat(980) });
+    const out = processBody({ contentType: 'application/json', text, byteLength: bytes(text) }, []);
+    expect(out.truncated).toBe(false);
+    expect(out.size).toBe(bytes(text));
+    expect(out.body).toBe(text);
+  });
+
+  it('records the size before masking, not after', () => {
+    const text = '{"access_token":"' + 'x'.repeat(100) + '"}';
+    const out = processBody(
+      { contentType: 'application/json', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out.size).toBe(bytes(text));
+    expect(out.body).toBe('{"access_token":"[masked]"}');
+  });
+
+  it('truncates a large JSON body to 65,536 bytes on a character boundary', () => {
+    const text = JSON.stringify({ blob: '€'.repeat(70000) });
+    const out = processBody({ contentType: 'application/json', text, byteLength: bytes(text) }, []);
+    expect(out.truncated).toBe(true);
+    expect(out.size).toBe(bytes(text));
+    expect(bytes(out.body as string)).toBeLessThanOrEqual(BODY_STORED_MAX_BYTES);
+    expect(out.body).not.toContain('�');
+  });
+
+  it('masks before truncating, so a secret past the cut never leaks nor survives before it', () => {
+    const text = JSON.stringify({ access_token: 'secret-value', filler: 'f'.repeat(70000) });
+    const out = processBody(
+      { contentType: 'application/json', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out.body).toContain('"access_token":"[masked]"');
+    expect(out.body).not.toContain('secret-value');
+  });
+
+  it('stores only the size of a binary body', () => {
+    const out = processBody(
+      { contentType: 'application/pdf', text: undefined, byteLength: 300000 },
+      [],
+    );
+    expect(out).toEqual({ body: null, size: 300000, truncated: false });
+  });
+
+  it('never stores a text body above the 8 MiB ceiling', () => {
+    const out = processBody(
+      {
+        contentType: 'application/json',
+        text: undefined,
+        byteLength: BODY_CAPTURE_CEILING_BYTES + 1,
+      },
+      masked,
+    );
+    expect(out).toEqual({ body: null, size: BODY_CAPTURE_CEILING_BYTES + 1, truncated: true });
+  });
+
+  it('stores text and XML without key masking', () => {
+    const xml = '<password>hunter2</password>';
+    const out = processBody({ contentType: 'text/xml', text: xml, byteLength: bytes(xml) }, [
+      'password',
+    ]);
+    expect(out.body).toBe(xml);
+  });
+
+  it('masks a form body', () => {
+    const form = 'a=1&access_token=zzz';
+    const out = processBody(
+      { contentType: 'application/x-www-form-urlencoded', text: form, byteLength: bytes(form) },
+      masked,
+    );
+    expect(out.body).toBe('a=1&access_token=%5Bmasked%5D');
+  });
+
+  it('treats an untyped JSON body as JSON and masks it', () => {
+    const text = '{"access_token":"x"}';
+    const out = processBody({ contentType: undefined, text, byteLength: bytes(text) }, masked);
+    expect(out.body).toBe('{"access_token":"[masked]"}');
+  });
+
+  it('keeps an unparseable JSON body as is', () => {
+    const text = '{broken';
+    const out = processBody(
+      { contentType: 'application/json', text, byteLength: bytes(text) },
+      masked,
+    );
+    expect(out.body).toBe(text);
+  });
+
+  it('returns null body and size 0 for an absent body', () => {
+    expect(processBody({ contentType: undefined, text: undefined, byteLength: 0 }, [])).toEqual({
+      body: null,
+      size: 0,
+      truncated: false,
+    });
+  });
+});
