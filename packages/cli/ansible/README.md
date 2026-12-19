@@ -21,7 +21,7 @@ playbook, a molecule harness or provider code for another platform to this direc
 
 ## Prerequisites
 
-- Target: Ubuntu 22.04, 24.04 or 26.04 LTS, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
+- Target: Ubuntu 24.04 or 26.04 LTS, at least 2 CPU, 2 GB RAM and 10 GB free disk on `/`. The preflight
   stops the run before any change when a check fails.
 - The target needs outbound internet (apt, PyPI, Ansible Galaxy, `get.docker.com`, GitHub, the
   Coolify registry).
@@ -335,8 +335,8 @@ either requirements file makes the next `provision` build a new one.
 
 To bump:
 
-1. Check that the new `ansible-core` supports the Python of the oldest supported release (Python 3.10
-   on Ubuntu 22.04) and that the collection's `requires_ansible` accepts it.
+1. Check that the new `ansible-core` supports the Python of the oldest supported release (Python 3.12
+   on Ubuntu 24.04) and that the collection's `requires_ansible` accepts it.
 2. Edit the file. For `ufw-docker`, take the checksum of the file at the new tag:
    `curl -fsSL https://raw.githubusercontent.com/chaifeng/ufw-docker/<tag>/ufw-docker | shasum -a 256`.
 3. Syntax-check with the new versions in a throwaway virtualenv:
