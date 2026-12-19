@@ -296,8 +296,13 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
 
     const parsed = parseYaml(workspaceYaml);
     assert.equal(parsed.overrides.rxjs, '7.8.2');
+    assert.equal(parsed.overrides['@graphql-tools/utils@<12.0.2'], '^12.0.2');
     assert.equal(parsed.overrides['@types/mjml'], '4.7.4');
-    assert.deepEqual(Object.keys(parsed.overrides), ['rxjs', '@types/mjml']);
+    assert.deepEqual(Object.keys(parsed.overrides), [
+      'rxjs',
+      '@graphql-tools/utils@<12.0.2',
+      '@types/mjml',
+    ]);
     assert.ok(parsed.packages.includes('backend'));
     assert.ok(parsed.allowBuilds);
   });
