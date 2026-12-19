@@ -23,14 +23,14 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { render } from '../../../src/generator/engine/template-engine.js';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 import {
   buildTemplateData,
   READ_ONLY_PROPERTY,
   withRegenerationFixture,
-} from '../../helpers/regeneration-fixture.js';
+} from '../../helpers/regeneration-fixture.ts';
 
 const TEMPLATE_FIELD_SCHEMA =
   'backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta';

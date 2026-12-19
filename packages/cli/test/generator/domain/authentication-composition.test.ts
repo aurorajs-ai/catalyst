@@ -6,11 +6,11 @@ import {
   authenticationComposition,
   generateAuthenticationComposition,
   generateBackendComposition,
-} from '../../../src/generator/domain/backend-composition.js';
+} from '../../../src/generator/domain/backend-composition.ts';
 import {
   type PackageManifest,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 const COMPOSITION_FILE = 'src/@config/authentication/authentication.composition.ts';
 

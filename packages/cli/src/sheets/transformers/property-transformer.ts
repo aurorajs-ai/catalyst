@@ -1,10 +1,10 @@
-import type { AuroraProperty, AuroraRelationship, SheetPropertyRow } from '../domain/types.js';
+import type { AuroraProperty, AuroraRelationship, SheetPropertyRow } from '../domain/types.ts';
 
 import {
   CHECKMARK,
   parseBooleanValue,
   PROPERTY_HEADERS,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 
 function getValuesField(property: AuroraProperty): string {
   if (property.type === 'enum' && property.enumOptions) {

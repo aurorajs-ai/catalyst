@@ -1,7 +1,7 @@
  
-import type { PlatformItem } from '../ports/platform.port.js';
+import type { PlatformItem } from '../ports/platform.port.ts';
 
-import { type EnvVarBody, envVarBody } from './coolify-desired-state.js';
+import { type EnvVarBody, envVarBody } from './coolify-desired-state.ts';
 
 /**
  * One row of `GET /applications/{uuid}/envs`. Every key comes back twice: once with `is_preview`.

@@ -2,7 +2,7 @@ import type { ObjectLiteralExpression, PropertyAssignment } from 'ts-morph';
 
 import { Node } from 'ts-morph';
 
-import { getInitializer } from '../helpers.js';
+import { getInitializer } from '../helpers.ts';
 
 export const ObjectDriver = {
   /** Initializer of a property by name (array/object/expression nested in an object). */

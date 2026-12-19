@@ -1,4 +1,4 @@
-import type { AiProviderConfig, AiProviderName } from './types.js';
+import type { AiProviderConfig, AiProviderName } from './types.ts';
 
 /**
  * Replace {{PROVIDER_LABEL}}, {{INSTRUCTION_FILE}}, {{SKILLS_DIR}} placeholders with

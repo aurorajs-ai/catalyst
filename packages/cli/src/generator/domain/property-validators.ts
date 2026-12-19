@@ -3,7 +3,7 @@
  * Each helper returns stringified validator expressions ready to emit verbatim.
  */
 
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
 /**
  * Value types whose control value satisfies Signal Forms' `ValueWithLengthOrSize`

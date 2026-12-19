@@ -11,8 +11,8 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { assertNoSequelizeTokens } from './__helpers__/no-sequelize-tokens.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
+import { assertNoSequelizeTokens } from './__helpers__/no-sequelize-tokens.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 

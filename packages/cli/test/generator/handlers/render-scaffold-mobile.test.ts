@@ -11,15 +11,15 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
-import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
-import { parseProjectLockfile } from '../../../src/generator/domain/project-lockfile.js';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.ts';
+import { parseProjectLockfile } from '../../../src/generator/domain/project-lockfile.ts';
 import {
   MOBILE_APP_ID_TOKEN,
   MOBILE_APP_NAME_TOKEN,
   MOBILE_IDENTITY_FILES,
-} from '../../../src/generator/handlers/mobile-scaffold.js';
-import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { MOBILE_TEMPLATE_FIXTURE, writeTree } from './scaffold-fixtures.js';
+} from '../../../src/generator/handlers/mobile-scaffold.ts';
+import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { MOBILE_TEMPLATE_FIXTURE, writeTree } from './scaffold-fixtures.ts';
 
 const ID = 'com.avvale.orion';
 const TOKENS = `${MOBILE_APP_ID_TOKEN}|${MOBILE_APP_NAME_TOKEN}`;

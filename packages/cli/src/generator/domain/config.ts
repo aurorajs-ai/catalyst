@@ -1,6 +1,6 @@
-import type { Property, PropertyType } from './model.js';
+import type { Property, PropertyType } from './model.ts';
 
-import { toSnakeCase } from '../utils/string-utils.js';
+import { toSnakeCase } from '../utils/string-utils.ts';
 
 export const FRONT_APPS_CONTAINER = '@apps';
 export const FRONT_TYPES_PATH = '@src/app/aurora.types';

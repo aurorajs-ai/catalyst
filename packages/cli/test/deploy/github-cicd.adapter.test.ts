@@ -1,11 +1,11 @@
 import { expect } from 'chai';
 
-import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.ts';
 
 import {
   type GhRunner,
   GithubCiCdAdapter,
-} from '../../src/deploy/adapters/github-cicd.adapter.js';
+} from '../../src/deploy/adapters/github-cicd.adapter.ts';
 
 interface GhCall {
   args: string[];

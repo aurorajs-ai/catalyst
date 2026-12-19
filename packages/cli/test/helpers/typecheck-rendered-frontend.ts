@@ -34,15 +34,15 @@
 
 import { Project, ts } from 'ts-morph';
 
-import type { Property } from '../../src/generator/domain/model.js';
+import type { Property } from '../../src/generator/domain/model.ts';
 
-import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.js';
+import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.ts';
 import {
   getDtoTypeProperty,
   getPropertyName,
   isAllowProperty,
-} from '../../src/generator/domain/property-mappers.js';
-import { toCamelCase } from '../../src/generator/utils/string-utils.js';
+} from '../../src/generator/domain/property-mappers.ts';
+import { toCamelCase } from '../../src/generator/utils/string-utils.ts';
 
 export interface FrontendTypecheckFixtureSchema {
   aggregateName: string;
@@ -879,4 +879,4 @@ export function typecheckRenderedFrontend(
     .filter((d) => d.file?.fileName === targetFile.getFilePath());
 }
 
-export { formatDiagnostics } from './typecheck-rendered.js';
+export { formatDiagnostics } from './typecheck-rendered.ts';

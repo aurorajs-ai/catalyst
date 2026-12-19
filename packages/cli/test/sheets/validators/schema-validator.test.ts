@@ -5,17 +5,17 @@ import type {
   AuroraSchema,
   ModuleSheetData,
   SheetPropertyRow,
-} from '../../../src/sheets/domain/types.js';
+} from '../../../src/sheets/domain/types.ts';
 
-import { VALID_PROPERTY_TYPES } from '../../../src/generator/domain/config.js';
-import { CHECKMARK } from '../../../src/sheets/domain/types.js';
+import { VALID_PROPERTY_TYPES } from '../../../src/generator/domain/config.ts';
+import { CHECKMARK } from '../../../src/sheets/domain/types.ts';
 import {
   formatValidationResult,
   validateProperty,
   validatePropertyRow,
   validateSchema,
   validateSheetData,
-} from '../../../src/sheets/validators/schema-validator.js';
+} from '../../../src/sheets/validators/schema-validator.ts';
 
 // Hard-coded on purpose: this list IS the contract (the `type` enum of
 // aurora-2.0.json minus `manyToMany`). Deriving it from the validator's own

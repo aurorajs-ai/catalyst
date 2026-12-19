@@ -1,16 +1,16 @@
-import type { PostMergeContext, PostMergeSteps } from './post-merge.handler.js';
+import type { PostMergeContext, PostMergeSteps } from './post-merge.handler.ts';
 
-import { assertKnownPackage, formatInstallPlan, type PackageInstallPlan, resolveInstallPlan } from '../domain/package-install-plan.js';
-import { loadPackageSet, loadTemplatePackageManifests } from '../domain/package-manifest-loader.js';
-import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.js';
-import { readProjectLockfile } from '../domain/project-lockfile-io.js';
+import { assertKnownPackage, formatInstallPlan, type PackageInstallPlan, resolveInstallPlan } from '../domain/package-install-plan.ts';
+import { loadPackageSet, loadTemplatePackageManifests } from '../domain/package-manifest-loader.ts';
+import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.ts';
+import { readProjectLockfile } from '../domain/project-lockfile-io.ts';
 import {
   lockedPackageNames,
   lockfileChoices,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
-} from '../domain/project-lockfile.js';
-import { renderAndMergeProject, type UpgradeResult } from './upgrade.handler.js';
+} from '../domain/project-lockfile.ts';
+import { renderAndMergeProject, type UpgradeResult } from './upgrade.handler.ts';
 
 export interface InstallPackageOptions {
   /** Runs once after a merge that completed without conflict; never after a conflicted one. */

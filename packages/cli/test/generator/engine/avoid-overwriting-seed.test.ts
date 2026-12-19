@@ -24,10 +24,10 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { FileLogger, GenerateOptions } from '../../../src/generator/engine/file-manager.js';
+import type { FileLogger, GenerateOptions } from '../../../src/generator/engine/file-manager.ts';
 
-import { AVOID_OVERWRITING_FILES } from '../../../src/generator/domain/config.js';
-import { generateFromTemplate } from '../../../src/generator/engine/file-manager.js';
+import { AVOID_OVERWRITING_FILES } from '../../../src/generator/domain/config.ts';
+import { generateFromTemplate } from '../../../src/generator/engine/file-manager.ts';
 
 const silentLogger: FileLogger = {
   log() {

@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.ts';
 
 import {
   applicationBody,
@@ -18,13 +18,13 @@ import {
   redisBody,
   storageBody,
   UPLOAD_VOLUMES,
-} from '../../src/deploy/domain/coolify-desired-state.js';
+} from '../../src/deploy/domain/coolify-desired-state.ts';
 import {
   diffApplication,
   diffVariables,
   type EnvRow,
-} from '../../src/deploy/domain/coolify-diff.js';
-import { findProductName } from './fixtures/product-context.js';
+} from '../../src/deploy/domain/coolify-diff.ts';
+import { findProductName } from './fixtures/product-context.ts';
 
 function fixture<T>(name: string): T {
   return JSON.parse(

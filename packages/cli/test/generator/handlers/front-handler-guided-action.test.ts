@@ -11,9 +11,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
 
-import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { generateFrontModule } from '../../../src/generator/handlers/front.handler.js';
+import { generateFrontModule } from '../../../src/generator/handlers/front.handler.ts';
 
 function makeSchema(overrides: Partial<ModuleDefinitionSchema> = {}): ModuleDefinitionSchema {
   return {

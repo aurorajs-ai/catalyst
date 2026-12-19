@@ -5,7 +5,7 @@ import {
   generateKeyPairSync,
 } from 'node:crypto';
 
-import { deployIdentity, IDENTITY_PATTERN } from './deploy-identity.js';
+import { deployIdentity, IDENTITY_PATTERN } from './deploy-identity.ts';
 
 const KEY_TYPE = 'ssh-ed25519';
 const AUTH_MAGIC = Buffer.from('openssh-key-v1\0', 'latin1');

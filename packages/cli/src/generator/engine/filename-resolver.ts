@@ -1,12 +1,12 @@
 /** Replaces placeholder tokens in template filenames with bounded-context / module / property names. */
 
-import type { AdditionalApi, Property } from '../domain/model.js';
+import type { AdditionalApi, Property } from '../domain/model.ts';
 
 import {
   getAdditionalApiFileName,
   getAdditionalApiPaths,
-} from '../utils/additional-api.js';
-import { toKebabCase } from '../utils/string-utils.js';
+} from '../utils/additional-api.ts';
+import { toKebabCase } from '../utils/string-utils.ts';
 
 export interface FilenameOptions {
   boundedContextName?: string;

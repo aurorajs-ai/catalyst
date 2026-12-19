@@ -10,7 +10,7 @@ import {
   pushBoundedContext,
   renameHeaderColumns,
   reorderColumns,
-} from '../../../src/sheets/sync/yaml-to-sheet.js';
+} from '../../../src/sheets/sync/yaml-to-sheet.ts';
 
 interface Call {
   args: unknown;

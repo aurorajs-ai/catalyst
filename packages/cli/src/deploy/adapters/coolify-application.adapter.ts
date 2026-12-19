@@ -1,14 +1,14 @@
 /* eslint-disable no-await-in-loop -- the API calls are sequential on purpose: each one depends on the previous */
 import { randomBytes } from 'node:crypto';
 
-import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
-import type { Privilege } from '../domain/privilege.js';
-import type { MissingOauthKeys, OauthKeys, OauthSource } from '../domain/oauth-keys.js';
-import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../ports/application.port.js';
-import type { CiCdPort } from '../ports/cicd.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
-import type { PlatformItem } from '../ports/platform.port.js';
-import type { RemoteRunResult, RemoteShellPort, RemoteTarget } from '../ports/remote-shell.port.js';
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.ts';
+import type { Privilege } from '../domain/privilege.ts';
+import type { MissingOauthKeys, OauthKeys, OauthSource } from '../domain/oauth-keys.ts';
+import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../ports/application.port.ts';
+import type { CiCdPort } from '../ports/cicd.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
+import type { PlatformItem } from '../ports/platform.port.ts';
+import type { RemoteRunResult, RemoteShellPort, RemoteTarget } from '../ports/remote-shell.port.ts';
 
 import {
   applicationBody,
@@ -25,8 +25,8 @@ import {
   redisBody,
   storageBody,
   UPLOAD_VOLUMES,
-} from '../domain/coolify-desired-state.js';
-import { diffApplication, diffVariables, type EnvRow } from '../domain/coolify-diff.js';
+} from '../domain/coolify-desired-state.ts';
+import { diffApplication, diffVariables, type EnvRow } from '../domain/coolify-diff.ts';
 import {
   type AppUuids,
   buildAppsFileRead,
@@ -36,17 +36,17 @@ import {
   buildTokenFileCheck,
   parseDeployTokenCount,
   readDeployTokenResult,
-} from '../domain/coolify-token.js';
-import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.js';
-import { deployIdentity } from '../domain/deploy-identity.js';
+} from '../domain/coolify-token.ts';
+import { buildCurlArgv, buildCurlConfig, type CurlMethod, parseCurlResponse } from '../domain/curl-config.ts';
+import { deployIdentity } from '../domain/deploy-identity.ts';
 import {
   fingerprintOfPublicKeyLine,
   githubEnvPrefix,
   parseDeployKeyEntries,
   planDeployKey,
-} from '../domain/deploy-key.js';
-import { buildKnownHosts } from '../domain/known-hosts.js';
-import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.js';
+} from '../domain/deploy-key.ts';
+import { buildKnownHosts } from '../domain/known-hosts.ts';
+import { buildReadFileCommand, DEPLOY_AUTHORIZED_KEYS_FILE, FILE_MISSING_EXIT } from '../domain/remote-files.ts';
 import {
   buildApplyScript,
   buildReadStateScript,
@@ -57,8 +57,8 @@ import {
   parseRoleState,
   passwordMatches,
   type ReportsRoleDeclaration,
-} from '../domain/reports-role.js';
-import { closeSession, detectPrivilege, openSession } from './coolify-session.js';
+} from '../domain/reports-role.ts';
+import { closeSession, detectPrivilege, openSession } from './coolify-session.ts';
 
 const PROBE_TIMEOUT_MS = 60_000;
 const API_TIMEOUT_MS = 90_000;

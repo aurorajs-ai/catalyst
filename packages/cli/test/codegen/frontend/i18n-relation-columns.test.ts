@@ -44,13 +44,13 @@ import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
-import { PROPERTY_TYPE } from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
+import { PROPERTY_TYPE } from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
+import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');

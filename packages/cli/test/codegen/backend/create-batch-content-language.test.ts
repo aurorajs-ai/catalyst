@@ -18,10 +18,10 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 

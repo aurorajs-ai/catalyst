@@ -5,9 +5,9 @@
  * `applyAutoExpand` expands the last field of any incomplete final row per container.
  */
 
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
-import { WidgetType } from './widget-type.js';
+import { WidgetType } from './widget-type.ts';
 
 const MIN_SPAN = 1;
 const MAX_SPAN = 12;

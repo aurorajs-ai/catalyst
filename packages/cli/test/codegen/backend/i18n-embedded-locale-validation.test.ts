@@ -23,13 +23,13 @@
 
 import { expect } from 'chai';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 import {
   buildEmbeddedTwoFieldSchema,
   buildPlainTwoFieldSchema,
   buildTableTwoFieldSchema,
   buildI18nHandlerTemplateData as buildTemplateData,
-} from './__fixtures__/i18n-embedded-two-field.fixture.js';
+} from './__fixtures__/i18n-embedded-two-field.fixture.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 

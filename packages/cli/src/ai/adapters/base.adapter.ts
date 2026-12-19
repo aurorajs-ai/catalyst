@@ -13,13 +13,13 @@ import type {
   AiContext,
   AiProviderName,
   GeneratedFile,
-} from '../domain/types.js';
-import type { AiGeneratorPort } from '../ports/generator.port.js';
+} from '../domain/types.ts';
+import type { AiGeneratorPort } from '../ports/generator.port.ts';
 
-import { composeContent, generateHeader } from '../domain/composer.js';
-import { readContextFile } from '../domain/reader.js';
-import { copyConfigFiles } from '../domain/templates.js';
-import { PROVIDER_CONFIGS } from '../domain/types.js';
+import { composeContent, generateHeader } from '../domain/composer.ts';
+import { readContextFile } from '../domain/reader.ts';
+import { copyConfigFiles } from '../domain/templates.ts';
+import { PROVIDER_CONFIGS } from '../domain/types.ts';
 
 const RESOURCE_DIRS = ['skills', 'agents', 'commands'] as const;
 

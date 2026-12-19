@@ -31,12 +31,12 @@ import path from 'node:path';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
 import {
   generateFrontModule,
   validateGridMultiNotInDialog,
-} from '../../../src/generator/handlers/front.handler.js';
+} from '../../../src/generator/handlers/front.handler.ts';
 
 function makeSchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
 import {
   getAssistedFieldKind,
@@ -26,7 +26,7 @@ import {
   isSecretProperty,
   isTimezone,
   isUnaccentProperty,
-} from '../../../src/generator/domain/property-predicates.js';
+} from '../../../src/generator/domain/property-predicates.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

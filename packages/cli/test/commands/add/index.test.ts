@@ -12,23 +12,23 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
-import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.ts';
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.ts';
 
-import Add from '../../../src/commands/add/index.js';
-import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
-import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
-import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
+import Add from '../../../src/commands/add/index.ts';
+import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.ts';
+import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.ts';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.ts';
 import {
   bootstrapScaffoldRepository,
   renderScaffold,
-} from '../../../src/generator/handlers/monorepo.handler.js';
+} from '../../../src/generator/handlers/monorepo.handler.ts';
 import {
   clearGitIdentityEnv,
   commitRepositoryTree,
   git,
   setGitIdentityEnv,
-} from '../../generator/handlers/scaffold-fixtures.js';
+} from '../../generator/handlers/scaffold-fixtures.ts';
 
 /** Records every prompt the command opens, and answers with `tools`. */
 class SpyAdd extends Add {

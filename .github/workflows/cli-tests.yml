@@ -68,7 +68,7 @@ jobs:
       - name: Install the CLI's own dependencies
         run: pnpm --dir packages/cli install --frozen-lockfile
 
-      # 2561 mocha tests compile through `ts-node/esm` in ONE process, so the heap holds every
+      # The mocha suite runs through Node type stripping in ONE process, so the heap holds every
       # compiled module for the whole run and grows with the scaffold templates the generator
       # tests copy. Runs were landing at 4m20-4m29 and the suite died at the ~2 GB default with
       # "Ineffective mark-compacts near heap limit" the first time a change added template files.

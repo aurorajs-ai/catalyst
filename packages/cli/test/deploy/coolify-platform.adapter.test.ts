@@ -1,22 +1,22 @@
 /* eslint-disable camelcase -- Ansible variable names are snake_case */
 import { expect } from 'chai';
 
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
-import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
-import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
-import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
+import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.ts';
+import type { CiCdPort } from '../../src/deploy/ports/cicd.port.ts';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.ts';
 import type {
   RemoteRunOptions,
   RemoteRunResult,
   RemoteShellPort,
   RemoteUploadOptions,
-} from '../../src/deploy/ports/remote-shell.port.js';
+} from '../../src/deploy/ports/remote-shell.port.ts';
 
-import { CoolifyPlatformAdapter } from '../../src/deploy/adapters/coolify-platform.adapter.js';
+import { CoolifyPlatformAdapter } from '../../src/deploy/adapters/coolify-platform.adapter.ts';
 import {
   PREFLIGHT_PROBE_SCRIPT,
   ROOT_USER_PROBE_SCRIPT,
-} from '../../src/deploy/domain/preflight.js';
+} from '../../src/deploy/domain/preflight.ts';
 
 function environment(
   name: string,
@@ -178,7 +178,11 @@ function classify(argv: string[]): CallKind {
 class FakeRemoteShell implements RemoteShellPort {
   readonly calls: Call[] = [];
 
-  constructor(private readonly options: FakeOptions = {}) {}
+  private readonly options: FakeOptions;
+
+  constructor(options: FakeOptions = {}) {
+    this.options = options;
+  }
 
   callOf(kind: CallKind): Call {
     const call = this.calls.find((candidate) => candidate.kind === kind);
@@ -264,7 +268,11 @@ const REGISTRATION_TOKEN = 'AABBCC-registration-token-value';
 class FakeCiCd implements CiCdPort {
   readonly tokenRequests: Array<{ repo: string; shellCalls: CallKind[] }> = [];
 
-  constructor(private readonly shell: FakeRemoteShell) {}
+  private readonly shell: FakeRemoteShell;
+
+  constructor(shell: FakeRemoteShell) {
+    this.shell = shell;
+  }
 
   async createRunnerRegistrationToken(params: { repo: string }): Promise<string> {
     this.tokenRequests.push({ repo: params.repo, shellCalls: this.shell.kinds() });

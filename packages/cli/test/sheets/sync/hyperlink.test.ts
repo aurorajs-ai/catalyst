@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
+import type { AuroraProperty } from '../../../src/sheets/domain/types.ts';
 
-import { mapPropertyToRow } from '../../../src/sheets/sync/yaml-to-sheet.js';
+import { mapPropertyToRow } from '../../../src/sheets/sync/yaml-to-sheet.ts';
 
 const headers = ['name', 'type', 'rel.aggregateName', 'rel.modulePath'];
 

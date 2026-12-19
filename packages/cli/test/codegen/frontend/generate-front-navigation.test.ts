@@ -22,7 +22,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.ts';
 
 // ── constants ──────────────────────────────────────────────────────────────────
 

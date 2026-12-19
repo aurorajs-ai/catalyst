@@ -39,27 +39,27 @@
  * during the group 12 sandbox regen.
  */
 
-import type { BcRelationEntry, BcRelationsModuleEntry } from '../utils/relations-file.js';
-import type { ModuleDefinitionSchema, Property, RelationshipPivot } from './model.js';
+import type { BcRelationEntry, BcRelationsModuleEntry } from '../utils/relations-file.ts';
+import type { ModuleDefinitionSchema, Property, RelationshipPivot } from './model.ts';
 
-import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
+import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.ts';
 import {
   getCustomFieldValueForeignKeyName,
   getCustomFieldValueTableSymbol,
-} from './custom-field-value.js';
+} from './custom-field-value.ts';
 import {
   getI18nTableForeignKeyName,
   getI18nTableRelationLabel,
   getI18nTableTableSymbol,
-} from './i18n-table.js';
-import { getPropertiesWithRelationship, hasI18nProperties } from './property-filters.js';
-import { getReferenceKey } from './property-mappers.js';
+} from './i18n-table.ts';
+import { getPropertiesWithRelationship, hasI18nProperties } from './property-filters.ts';
+import { getReferenceKey } from './property-mappers.ts';
 import {
   isDrizzleManyRelation,
   isDrizzleManyToManyRelation,
   isDrizzleOneRelationInverse,
   isDrizzleOneRelationOwner,
-} from './property-predicates.js';
+} from './property-predicates.ts';
 
 function tableSymbol(boundedContextName: string, moduleName: string): string {
   return `${toCamelCase(boundedContextName)}${toPascalCase(moduleName)}Table`;

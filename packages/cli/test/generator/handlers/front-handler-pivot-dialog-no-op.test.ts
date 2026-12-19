@@ -29,10 +29,10 @@ import path from 'node:path';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
-import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+} from '../../../src/generator/domain/model.ts';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.ts';
 
-import { generateModulePivotFiles } from '../../../src/generator/handlers/front.handler.js';
+import { generateModulePivotFiles } from '../../../src/generator/handlers/front.handler.ts';
 
 function makeSchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

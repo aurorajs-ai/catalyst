@@ -1,20 +1,20 @@
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { generateBackendComposition, orderPackageManifests } from '../domain/backend-composition.js';
-import { BLUEPRINT_FOLDER } from '../domain/config.js';
-import { generateFrontendComposition } from '../domain/frontend-composition.js';
-import { isModuleMcpExposed } from '../domain/schema-loader.js';
-import { renderPackageJson } from '../domain/package-json-composition.js';
+import { generateBackendComposition, orderPackageManifests } from '../domain/backend-composition.ts';
+import { BLUEPRINT_FOLDER } from '../domain/config.ts';
+import { generateFrontendComposition } from '../domain/frontend-composition.ts';
+import { isModuleMcpExposed } from '../domain/schema-loader.ts';
+import { renderPackageJson } from '../domain/package-json-composition.ts';
 import {
   ownedBoundedContexts,
   PACKAGE_MANIFESTS_FOLDER,
   type PackageManifest,
-} from '../domain/package-manifest.js';
-import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
-import type { LockedPackage, LockfileChoices } from '../domain/project-lockfile.js';
-import { copyDirRecursive, mergeNavigationI18n } from './handler-utils.js';
-import { renderScaffold } from './monorepo.handler.js';
+} from '../domain/package-manifest.ts';
+import { writeProjectLockfile } from '../domain/project-lockfile-io.ts';
+import type { LockedPackage, LockfileChoices } from '../domain/project-lockfile.ts';
+import { copyDirRecursive, mergeNavigationI18n } from './handler-utils.ts';
+import { renderScaffold } from './monorepo.handler.ts';
 
 type Half = 'backend' | 'frontend';
 

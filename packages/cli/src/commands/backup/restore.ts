@@ -1,15 +1,15 @@
 import 'dotenv/config';
 import { Command, Flags } from '@oclif/core';
 
-import type { LoggerPort } from '../../deploy/ports/logger.port.js';
-import type { RemoteShellPort } from '../../deploy/ports/remote-shell.port.js';
+import type { LoggerPort } from '../../deploy/ports/logger.port.ts';
+import type { RemoteShellPort } from '../../deploy/ports/remote-shell.port.ts';
 
-import { CliLoggerAdapter } from '../../deploy/adapters/cli-logger.adapter.js';
-import { OpenSshRemoteShellAdapter } from '../../deploy/adapters/openssh-remote-shell.adapter.js';
-import { assertCopyId } from '../../deploy/domain/backup-entry-point.js';
-import { resolveBackupTarget } from '../../deploy/domain/backup-target.js';
-import { loadConfig } from '../../deploy/domain/config.js';
-import { createBackupAdapter } from '../../deploy/factories/adapter.factory.js';
+import { CliLoggerAdapter } from '../../deploy/adapters/cli-logger.adapter.ts';
+import { OpenSshRemoteShellAdapter } from '../../deploy/adapters/openssh-remote-shell.adapter.ts';
+import { assertCopyId } from '../../deploy/domain/backup-entry-point.ts';
+import { resolveBackupTarget } from '../../deploy/domain/backup-target.ts';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { createBackupAdapter } from '../../deploy/factories/adapter.factory.ts';
 
 export default class BackupRestore extends Command {
   static override description =

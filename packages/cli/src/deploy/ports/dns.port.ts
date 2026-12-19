@@ -1,4 +1,4 @@
-import type { DnsRecordResult, DnsRecordType } from '../domain/model.js';
+import type { DnsRecordResult, DnsRecordType } from '../domain/model.ts';
 
 /**
  * Port for managing DNS records in an external provider (IONOS, Cloudflare, etc.).

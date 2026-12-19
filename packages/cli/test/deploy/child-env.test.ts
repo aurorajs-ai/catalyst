@@ -3,10 +3,10 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { GithubCiCdAdapter } from '../../src/deploy/adapters/github-cicd.adapter.js';
-import { OpenSshRemoteShellAdapter } from '../../src/deploy/adapters/openssh-remote-shell.adapter.js';
-import { childEnvironment, CLI_SECRET_ENV_VARS } from '../../src/deploy/domain/child-env.js';
-import { decryptToString, executeSops } from '../../src/deploy/domain/sops.js';
+import { GithubCiCdAdapter } from '../../src/deploy/adapters/github-cicd.adapter.ts';
+import { OpenSshRemoteShellAdapter } from '../../src/deploy/adapters/openssh-remote-shell.adapter.ts';
+import { childEnvironment, CLI_SECRET_ENV_VARS } from '../../src/deploy/domain/child-env.ts';
+import { decryptToString, executeSops } from '../../src/deploy/domain/sops.ts';
 
 const SECRETS = {
   CATALYST_COOLIFY_ADMIN_PASSWORD: 'admin-secret-value',

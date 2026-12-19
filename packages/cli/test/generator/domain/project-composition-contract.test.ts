@@ -9,8 +9,8 @@ import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
-import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
+import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.ts';
+import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.ts';
 
 const TEMPLATES = join(
   fileURLToPath(import.meta.url),

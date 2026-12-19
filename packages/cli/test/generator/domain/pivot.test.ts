@@ -3,13 +3,13 @@ import { expect } from 'chai';
 import type {
   ModuleDefinitionSchema,
   Property,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
 import {
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   isPivotAggregate,
-} from '../../../src/generator/domain/pivot.js';
+} from '../../../src/generator/domain/pivot.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

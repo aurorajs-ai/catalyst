@@ -7,8 +7,8 @@ import {
   fingerprintOfPublicKeyLine,
   generateDeployKey,
   planDeployKey,
-} from '../../src/deploy/domain/deploy-key.js';
-import { buildKnownHosts } from '../../src/deploy/domain/known-hosts.js';
+} from '../../src/deploy/domain/deploy-key.ts';
+import { buildKnownHosts } from '../../src/deploy/domain/known-hosts.ts';
 
 interface DeployKeyFixture {
   comment: string;

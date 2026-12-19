@@ -10,8 +10,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { readTemplateManifestSources } from './package-manifest-loader.js';
-import type { ProjectLockfile } from './project-lockfile.js';
+import { readTemplateManifestSources } from './package-manifest-loader.ts';
+import type { ProjectLockfile } from './project-lockfile.ts';
 
 export interface PackageSourceEntry {
   name: string;

@@ -14,10 +14,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { render } from '../../../src/generator/engine/template-engine.js';
-import { EMBEDDED_SCHEMA, PLAIN_SCHEMA } from './__fixtures__/field-schema-unchanged.fixture.js';
+import { render } from '../../../src/generator/engine/template-engine.ts';
+import { EMBEDDED_SCHEMA, PLAIN_SCHEMA } from './__fixtures__/field-schema-unchanged.fixture.ts';
 
 const TEMPLATE_FIELD_SCHEMA =
   'backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta';

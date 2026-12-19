@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-import type { SkillGroup, SkillStats } from './types.js';
+import type { SkillGroup, SkillStats } from './types.ts';
 
 const IGNORED_DIRS = new Set(['docs', 'logs', 'scripts']);
 

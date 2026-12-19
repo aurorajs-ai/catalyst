@@ -2,9 +2,9 @@
 
 import path from 'node:path';
 
-import type { ExcludedOperationLayers, ResolvedExcludedLayer } from '../domain/excluded-operations.js';
+import type { ExcludedOperationLayers, ResolvedExcludedLayer } from '../domain/excluded-operations.ts';
 
-import { toKebabCase } from './string-utils.js';
+import { toKebabCase } from './string-utils.ts';
 
 // prettier-ignore
 export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {

@@ -16,16 +16,16 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   GENDER,
   PROPERTY_TYPE,
   RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATE_I18N_TABLE_SCHEMA =
   'backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-i18n.schema.ts.eta';

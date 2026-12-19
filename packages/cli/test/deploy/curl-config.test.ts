@@ -3,14 +3,14 @@ import { expect } from 'chai';
 import type {
   ApplicationPort,
   ApplicationResult,
-} from '../../src/deploy/ports/application.port.js';
+} from '../../src/deploy/ports/application.port.ts';
 
 import {
   buildCurlArgv,
   buildCurlConfig,
   escapeCurlConfig,
   parseCurlResponse,
-} from '../../src/deploy/domain/curl-config.js';
+} from '../../src/deploy/domain/curl-config.ts';
 
 /** The port compiles in the test run: a fake must satisfy it. */
 const fakePort: ApplicationPort = {

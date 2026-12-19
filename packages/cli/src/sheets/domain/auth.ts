@@ -2,7 +2,7 @@ import { config as dotenvConfig } from 'dotenv';
 import { JWT, type JWTInput } from 'google-auth-library';
 import { google, sheets_v4 } from 'googleapis';
 
-import { createRateLimitSpinnerNotifier, createSheetsRetryConfig, type SheetsRetryOptions } from './retry.js';
+import { createRateLimitSpinnerNotifier, createSheetsRetryConfig, type SheetsRetryOptions } from './retry.ts';
 
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
 

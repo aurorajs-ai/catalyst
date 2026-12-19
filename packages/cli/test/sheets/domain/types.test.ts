@@ -13,7 +13,7 @@ import {
   retiredHeaderIndexes,
   sheetControlledHeaders,
   toA1Column,
-} from '../../../src/sheets/domain/types.js';
+} from '../../../src/sheets/domain/types.ts';
 
 describe('types', () => {
   describe('getSchemaPath', () => {

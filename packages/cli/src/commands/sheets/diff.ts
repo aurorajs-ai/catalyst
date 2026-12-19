@@ -5,17 +5,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ora from 'ora';
 
-import type { AuroraSchema } from '../../sheets/domain/types.js';
+import type { AuroraSchema } from '../../sheets/domain/types.ts';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
-import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.ts';
+import { authenticateSheetsApi } from '../../sheets/domain/auth.ts';
 import {
   formatDiff,
   formatDiffSummary,
   type SchemaDiff,
-} from '../../sheets/sync/diff-engine.js';
-import { listModulesInSheet } from '../../sheets/sync/sheet-to-yaml.js';
+} from '../../sheets/sync/diff-engine.ts';
+import { listModulesInSheet } from '../../sheets/sync/sheet-to-yaml.ts';
 
 export default class Diff extends Command {
   static override description =

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   parseAnsibleRecap,
   splitTaskName,
-} from '../../src/deploy/domain/ansible-recap.js';
+} from '../../src/deploy/domain/ansible-recap.ts';
 
 /** Real ansible-core 2.17.14 outputs captured on Ubuntu 24.04 (default callback, no colour). */
 function fixture(name: string): string {

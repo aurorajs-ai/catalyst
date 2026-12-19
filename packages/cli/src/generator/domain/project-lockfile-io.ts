@@ -6,7 +6,7 @@ import {
   PROJECT_LOCKFILE_FILE,
   type ProjectLockfile,
   serializeProjectLockfile,
-} from './project-lockfile.js';
+} from './project-lockfile.ts';
 
 /** Reads the lockfile at the root of `projectDir`; `undefined` when the project has none. */
 export function readProjectLockfile(projectDir: string): ProjectLockfile | undefined {

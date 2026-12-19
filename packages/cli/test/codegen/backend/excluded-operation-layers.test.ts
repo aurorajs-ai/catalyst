@@ -12,8 +12,8 @@
 
 import { expect } from 'chai';
 
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.ts';
 
 const APP_DIR = 'src/@app/iam/baseline-view';
 const API_DIR = 'src/@api/iam/baseline-view';

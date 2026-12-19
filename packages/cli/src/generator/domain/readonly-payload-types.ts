@@ -17,11 +17,11 @@
  * assignable to a literal union, and the call sites pass `Enum.MEMBER`).
  */
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { ModuleDefinitionSchema, Property } from './model.ts';
 
-import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
-import { getDtoType, getPropertyName } from './property-mappers.js';
-import { isReadOnly, isRelationship } from './property-predicates.js';
+import { toKebabCase, toPascalCase } from '../utils/string-utils.ts';
+import { getDtoType, getPropertyName } from './property-mappers.ts';
+import { isReadOnly, isRelationship } from './property-predicates.ts';
 
 export type ReadonlyPayloadSchema = Pick<
   ModuleDefinitionSchema,

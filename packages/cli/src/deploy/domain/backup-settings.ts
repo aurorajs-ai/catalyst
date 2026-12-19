@@ -1,6 +1,6 @@
-import type { BackupContents } from './backup-declaration.js';
+import type { BackupContents } from './backup-declaration.ts';
 
-import { UPLOAD_VOLUMES } from './coolify-desired-state.js';
+import { UPLOAD_VOLUMES } from './coolify-desired-state.ts';
 
 const UUID = /^[\da-z]+$/;
 const IDENTIFIER = /^\w+$/;

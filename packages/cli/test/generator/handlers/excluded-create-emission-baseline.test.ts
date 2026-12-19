@@ -21,8 +21,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.ts';
 
 const BASELINE_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

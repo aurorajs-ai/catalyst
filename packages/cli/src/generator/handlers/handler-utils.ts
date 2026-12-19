@@ -8,13 +8,13 @@ import type {
   GenerationContext,
   ModuleDefinitionSchema,
   Property,
-} from '../domain/model.js';
-import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
+} from '../domain/model.ts';
+import type { FileLogger, GenerateOptions } from '../engine/file-manager.ts';
 
-import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
-import { excludedLayersOf } from '../domain/excluded-operations.js';
-import { hasI18nProperties } from '../domain/property-filters.js';
-import { WidgetType } from '../domain/widget-type.js';
+import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.ts';
+import { excludedLayersOf } from '../domain/excluded-operations.ts';
+import { hasI18nProperties } from '../domain/property-filters.ts';
+import { WidgetType } from '../domain/widget-type.ts';
 
 export const logger: FileLogger = console;
 

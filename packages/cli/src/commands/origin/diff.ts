@@ -1,8 +1,8 @@
 import { Args, Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
 
-import { unifiedDiff } from '../../origin/domain/diff.js';
-import { discoverOrigins } from '../../origin/domain/origin-file.js';
+import { unifiedDiff } from '../../origin/domain/diff.ts';
+import { discoverOrigins } from '../../origin/domain/origin-file.ts';
 
 interface DiffEntry {
   current: string;

@@ -6,12 +6,12 @@ import chalk from 'chalk';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
-import type { GenerationContext, TemplateElement } from '../domain/model.js';
+import type { GenerationContext, TemplateElement } from '../domain/model.ts';
 
-import { API_CONTAINER, APP_CONTAINER } from '../domain/config.js';
-import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.js';
-import { getI18nTableExcludedFiles } from '../domain/i18n-table.js';
-import { buildPivotSchema } from '../domain/model.js';
+import { API_CONTAINER, APP_CONTAINER } from '../domain/config.ts';
+import { getCustomFieldValueExcludedFiles } from '../domain/custom-field-value.ts';
+import { getI18nTableExcludedFiles } from '../domain/i18n-table.ts';
+import { buildPivotSchema } from '../domain/model.ts';
 import {
   getEnumProperties,
   getManyToManyRelationshipProperties,
@@ -19,30 +19,30 @@ import {
   getValueObjectsProperties,
   hasI18nProperties,
   isOperationExcluded,
-} from '../domain/property-filters.js';
-import { isMaskedReadProperty } from '../domain/property-predicates.js';
-import { getReadonlyPayloadTypesExcludedFiles } from '../domain/readonly-payload-types.js';
-import { saveSchema } from '../domain/schema-loader.js';
-import { CodeWriter } from '../engine/code-writer/code-writer.js';
+} from '../domain/property-filters.ts';
+import { isMaskedReadProperty } from '../domain/property-predicates.ts';
+import { getReadonlyPayloadTypesExcludedFiles } from '../domain/readonly-payload-types.ts';
+import { saveSchema } from '../domain/schema-loader.ts';
+import { CodeWriter } from '../engine/code-writer/code-writer.ts';
 import {
   generateContents,
   generateFromTemplate,
   type GenerateOptions,
   type GenerationResult,
-} from '../engine/file-manager.js';
-import { saveLockFiles } from '../engine/lock-file.js';
+} from '../engine/file-manager.ts';
+import { saveLockFiles } from '../engine/lock-file.ts';
 import {
   getBaseTemplatesDir,
   getTemplatesDir,
-} from '../engine/template-engine.js';
-import { toKebabCase } from '../utils/string-utils.js';
+} from '../engine/template-engine.ts';
+import { toKebabCase } from '../utils/string-utils.ts';
 import {
   buildOptions,
   buildPropertyOptions,
   copyDirRecursive,
   ensureDir,
   logger,
-} from './handler-utils.js';
+} from './handler-utils.ts';
 
 /**
  * harden-generator-emission-contract (section 7, Defect C): `getRaw` executes
@@ -69,7 +69,7 @@ import {
  * `excludedOperations`. It IS breaking for an external schema in that state.
  */
 export function validateMaskedPropertyGetRawExclusion(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   const maskedProperty = (schema.aggregateProperties ?? []).find((property) =>
     isMaskedReadProperty(property),
@@ -99,7 +99,7 @@ export function validateMaskedPropertyGetRawExclusion(
  * above: a pure function over the schema, called FIRST in `generateBackModule`.
  */
 export function validateMaskedPropertyNotEmbeddedI18n(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if ((schema.i18nStrategy ?? 'embedded') === 'table') return;
 
@@ -125,7 +125,7 @@ export function validateMaskedPropertyNotEmbeddedI18n(
  * offending aggregate.
  */
 export function validateTenantPropertyExists(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (!schema.hasTenant) return;
   if (getTenantProperty(schema.aggregateProperties ?? [])) return;
@@ -165,7 +165,7 @@ export function validateTenantPropertyExists(
 const TENANT_OPERATIONS_WITHOUT_CONSTRAINT = ['getRaw', 'upsert'] as const;
 
 export function validateTenantAwareNoConstraintOperationsExclusion(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (!schema.hasTenant) return;
 
@@ -195,7 +195,7 @@ export function validateTenantAwareNoConstraintOperationsExclusion(
  * called FIRST in `generateBackModule`, so no file is written for an offending aggregate.
  */
 export function validateTenantRequiresOAuth(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (!schema.hasTenant) return;
   if (schema.hasOAuth) return;
@@ -212,7 +212,7 @@ export function validateTenantRequiresOAuth(
  * `generateBackModule`.
  */
 export function validateMcpRequiresPaginate(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (schema.hasMcp !== true) return;
   if (!isOperationExcluded(schema, 'paginate', 'api') && !isOperationExcluded(schema, 'paginate', 'app')) return;
@@ -370,7 +370,7 @@ export async function generateBackModule(
  * that steps 1-5 already landed files on disk.
  */
 function reportAbortedEmission(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
   result: GenerationResult,
 ): void {
   logger.log(

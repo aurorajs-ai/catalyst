@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
-import { resolveEffectiveAuditing, resolveModuleAuditing } from '../../../src/generator/domain/auditing.js';
+import { resolveEffectiveAuditing, resolveModuleAuditing } from '../../../src/generator/domain/auditing.ts';
 
 const prop = (name: string, type: Property['type'] = 'varchar'): Property => ({ name, type });
 

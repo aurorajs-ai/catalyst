@@ -7,7 +7,7 @@
  * ONE derivation and cannot silently diverge (harden-generator-emission-contract,
  * section 3).
  */
-import { toPascalCase } from '../utils/string-utils.js';
+import { toPascalCase } from '../utils/string-utils.ts';
 
 export interface StandardOperationNames {
   opCreate: string;

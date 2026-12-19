@@ -1,12 +1,12 @@
 import { expect } from 'chai';
 
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.ts';
 
 import {
   addedToolsSqlScripts,
   envValuesToWrite,
   missingRequiredEnvKeys,
-} from '../../../src/generator/domain/package-env.js';
+} from '../../../src/generator/domain/package-env.ts';
 
 const manifest = (name: string, env: PackageManifest['env']): PackageManifest =>
   ({ env, name }) as PackageManifest;

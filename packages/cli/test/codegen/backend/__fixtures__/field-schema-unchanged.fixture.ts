@@ -1,4 +1,4 @@
-import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.ts';
 
 /**
  * Schemas whose FieldSchema output must not change when the companion relation was added.

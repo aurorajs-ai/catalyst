@@ -5,7 +5,7 @@ import {
   getBaseTemplatesDir,
   getTemplatesDir,
   renderString,
-} from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/engine/template-engine.ts';
 
 describe('template-engine', () => {
   describe('renderString', () => {

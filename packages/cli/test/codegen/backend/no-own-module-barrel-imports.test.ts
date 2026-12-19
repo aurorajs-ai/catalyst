@@ -27,7 +27,7 @@ import { expect } from 'chai';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const APP_MODULE_DIR = path.join(getTemplatesDir(), 'backend', '@app', '__module_name__');
 const DRIZZLE_DIR = path.join(APP_MODULE_DIR, 'infrastructure', 'drizzle');

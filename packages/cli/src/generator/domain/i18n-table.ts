@@ -16,12 +16,12 @@
  * handler (application-level), not by a DB constraint — see design.md D3/D7.
  */
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
-import type { FieldSchemaEntry } from './property-mappers.js';
+import type { ModuleDefinitionSchema, Property } from './model.ts';
+import type { FieldSchemaEntry } from './property-mappers.ts';
 
-import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.js';
-import { getI18nProperties } from './property-filters.js';
-import { buildFieldSchemaEntries, getPropertyDrizzleColumn } from './property-mappers.js';
+import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.ts';
+import { getI18nProperties } from './property-filters.ts';
+import { buildFieldSchemaEntries, getPropertyDrizzleColumn } from './property-mappers.ts';
 
 /** camelCase FK column name on the companion table pointing back at the parent row (e.g. `countryId`). */
 export function getI18nTableForeignKeyName(schema: ModuleDefinitionSchema): string {

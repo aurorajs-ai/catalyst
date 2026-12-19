@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { BackupDestination } from './backup-declaration.js';
-import type { DeployKeyEntry } from './deploy-key.js';
-import type { CoolifyServerTarget } from './deployment-resolver.js';
+import type { BackupDestination } from './backup-declaration.ts';
+import type { DeployKeyEntry } from './deploy-key.ts';
+import type { CoolifyServerTarget } from './deployment-resolver.ts';
 
-import { deployIdentity } from './deploy-identity.js';
-import { assertDeployKeyEntry } from './deploy-key.js';
+import { deployIdentity } from './deploy-identity.ts';
+import { assertDeployKeyEntry } from './deploy-key.ts';
 
 /**
  * The declarations the playbook reads as extra vars. Secrets are not here: they

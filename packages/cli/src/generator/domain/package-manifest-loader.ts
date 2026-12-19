@@ -2,13 +2,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
-import { BLUEPRINT_FOLDER } from './config.js';
+import { BLUEPRINT_FOLDER } from './config.ts';
 import {
   type PackageManifest,
   type PackageManifestSource,
   PACKAGE_MANIFESTS_FOLDER,
   parsePackageManifests,
-} from './package-manifest.js';
+} from './package-manifest.ts';
 
 /** Reads every `<package>.yaml` of a manifests directory (`blueprint/packages/`) and validates the set. */
 export function loadPackageManifests(directory: string): PackageManifest[] {

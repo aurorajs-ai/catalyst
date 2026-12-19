@@ -4,7 +4,7 @@
  * different sites than the view-mode one.
  */
 
-import type { ModuleDefinitionSchema } from '../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../src/generator/domain/model.ts';
 
 export type ExcludedOperationItem = NonNullable<ModuleDefinitionSchema['excludedOperations']>[number];
 

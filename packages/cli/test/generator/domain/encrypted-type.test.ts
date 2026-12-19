@@ -12,9 +12,9 @@
 
 import { expect } from 'chai';
 
-import type { Property, PropertyType } from '../../../src/generator/domain/model.js';
+import type { Property, PropertyType } from '../../../src/generator/domain/model.ts';
 
-import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.js';
+import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.ts';
 import {
   DASHBOARD_COLUMN_TYPES,
   DTO_TYPES,
@@ -26,13 +26,13 @@ import {
   SWAGGER_TYPES,
   UNACCENT_MAP,
   VALID_PROPERTY_TYPES,
-} from '../../../src/generator/domain/config.js';
-import { buildFieldSchemaEntries, getDrizzleColumn } from '../../../src/generator/domain/property-mappers.js';
-import { getControlValueType, getPickModelDefault } from '../../../src/generator/domain/property-pick-model.js';
-import { getSignalFormValidators } from '../../../src/generator/domain/property-validators.js';
-import { getDefaultSpan } from '../../../src/generator/domain/property-width.js';
-import { isTextShapedPropertyType } from '../../../src/generator/domain/relation-search-eligibility.js';
-import { mocker } from '../../../src/generator/utils/mocker.js';
+} from '../../../src/generator/domain/config.ts';
+import { buildFieldSchemaEntries, getDrizzleColumn } from '../../../src/generator/domain/property-mappers.ts';
+import { getControlValueType, getPickModelDefault } from '../../../src/generator/domain/property-pick-model.ts';
+import { getSignalFormValidators } from '../../../src/generator/domain/property-validators.ts';
+import { getDefaultSpan } from '../../../src/generator/domain/property-width.ts';
+import { isTextShapedPropertyType } from '../../../src/generator/domain/relation-search-eligibility.ts';
+import { mocker } from '../../../src/generator/utils/mocker.ts';
 
 function makeProperty(type: PropertyType, overrides: Partial<Property> = {}): Property {
   return { name: 'test', type, ...overrides };

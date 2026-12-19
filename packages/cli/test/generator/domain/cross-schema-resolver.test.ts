@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type {
   ModuleDefinitionSchema,
   Property,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
 import {
   findFkProperty,
@@ -13,7 +13,7 @@ import {
   getLinkedLabelRelations,
   getTargetDisplayFieldInfo,
   getTargetDisplayFieldRelations,
-} from '../../../src/generator/domain/cross-schema-resolver.js';
+} from '../../../src/generator/domain/cross-schema-resolver.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '..', '..', 'codegen', 'frontend', '__fixtures__');

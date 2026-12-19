@@ -12,9 +12,9 @@
  * for the architectural rationale.
  */
 
-import type { ModuleDefinitionSchema } from './model.js';
+import type { ModuleDefinitionSchema } from './model.ts';
 
-import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.js';
+import { DELETED_AT_FIELD, TIMESTAMP_FIELDS } from './config.ts';
 
 const SYSTEM_PROPERTY_NAMES = new Set<string>([
   'id',

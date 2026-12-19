@@ -7,7 +7,7 @@ import type {
   StringLiteral,
 } from 'ts-morph';
 
-import { getInitializer } from '../helpers.js';
+import { getInitializer } from '../helpers.ts';
 
 export const DecoratorDriver = {
   /** Add a provider { provide, useClass } to a decorator array. */

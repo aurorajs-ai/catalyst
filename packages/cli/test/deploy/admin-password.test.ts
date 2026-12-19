@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { assertCoolifyAdminPassword } from '../../src/deploy/domain/admin-password.js';
+import { assertCoolifyAdminPassword } from '../../src/deploy/domain/admin-password.ts';
 
 function errorOf(password?: string): string {
   try {

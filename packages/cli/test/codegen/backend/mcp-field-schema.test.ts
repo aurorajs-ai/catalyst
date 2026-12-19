@@ -8,8 +8,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { toSingleQuotedLiteral } from '../../../src/generator/utils/string-utils.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
+import { toSingleQuotedLiteral } from '../../../src/generator/utils/string-utils.ts';
 
 const TEMPLATE = path.join(
   getTemplatesDir(),

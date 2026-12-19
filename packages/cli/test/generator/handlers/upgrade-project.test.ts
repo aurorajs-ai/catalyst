@@ -8,16 +8,16 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.ts';
 
-import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
-import { installPackage } from '../../../src/generator/handlers/install-package.handler.js';
+import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.ts';
+import { installPackage } from '../../../src/generator/handlers/install-package.handler.ts';
 import {
   bootstrapScaffoldRepository,
   renderScaffold,
-} from '../../../src/generator/handlers/monorepo.handler.js';
-import { upgradeProject } from '../../../src/generator/handlers/upgrade.handler.js';
-import { clearGitIdentityEnv, commitRepositoryTree, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+} from '../../../src/generator/handlers/monorepo.handler.ts';
+import { upgradeProject } from '../../../src/generator/handlers/upgrade.handler.ts';
+import { clearGitIdentityEnv, commitRepositoryTree, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.ts';
 
 /** The post-merge steps spawn pnpm: every test that does not observe them injects these. */
 const NO_STEPS: PostMergeSteps = {

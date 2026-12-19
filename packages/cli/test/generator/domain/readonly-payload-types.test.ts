@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
 import {
   getCreatePayloadTypeName,
@@ -11,7 +11,7 @@ import {
   getUpdateByIdPayloadTypeName,
   getUpdatePayloadTypeName,
   hasReadonlyProperties,
-} from '../../../src/generator/domain/readonly-payload-types.js';
+} from '../../../src/generator/domain/readonly-payload-types.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

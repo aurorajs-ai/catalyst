@@ -4,10 +4,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { LoggerPort } from '../../../src/deploy/ports/logger.port.js';
-import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
+import type { LoggerPort } from '../../../src/deploy/ports/logger.port.ts';
+import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.ts';
 
-import BackupList from '../../../src/commands/backup/list.js';
+import BackupList from '../../../src/commands/backup/list.ts';
 import {
   envReadsDuring,
   failureOf,
@@ -16,7 +16,7 @@ import {
   runCommandClass,
   ScriptServer,
   writeBackupConfig,
-} from './support.js';
+} from './support.ts';
 
 describe('backup list', () => {
   let dir: string;

@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
-import type { BackupDestinationSecrets } from '../../src/deploy/domain/backup-secrets.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
+import type { BackupDestinationSecrets } from '../../src/deploy/domain/backup-secrets.ts';
 
-import { renderRcloneConfig } from '../../src/deploy/domain/backup-rclone-config.js';
+import { renderRcloneConfig } from '../../src/deploy/domain/backup-rclone-config.ts';
 
 const s3: BackupDestination = {
   bucket: 'copies',

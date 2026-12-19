@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { readOauthSource } from '../../src/deploy/domain/oauth-keys.js';
+import { readOauthSource } from '../../src/deploy/domain/oauth-keys.ts';
 
 describe('keys', () => {
   it('generates RSA key pair files in the default backend/.keys directory', async () => {

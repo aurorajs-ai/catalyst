@@ -1,10 +1,10 @@
-import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from './model.js';
+import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from './model.ts';
 
-import { getCustomFieldValueProperties } from './custom-field-value.js';
-import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
-import { getI18nTableProperties } from './i18n-table.js';
-import { getManyToManyRelationshipProperties } from './property-filters.js';
-import { isMaskedReadProperty } from './property-predicates.js';
+import { getCustomFieldValueProperties } from './custom-field-value.ts';
+import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.ts';
+import { getI18nTableProperties } from './i18n-table.ts';
+import { getManyToManyRelationshipProperties } from './property-filters.ts';
+import { isMaskedReadProperty } from './property-predicates.ts';
 
 export interface EffectiveAuditing {
   excludedFields: string[];

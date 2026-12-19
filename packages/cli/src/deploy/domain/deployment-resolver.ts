@@ -6,16 +6,16 @@ import type {
   EnvironmentConfig,
   ServerConfig,
   TargetConfig,
-} from './config.js';
-import type { DatabaseType } from './model.js';
+} from './config.ts';
+import type { DatabaseType } from './model.ts';
 
 import {
   type BackupDestination,
   type EnvironmentBackups,
   validateBackupDestination,
   validateEnvironmentBackups,
-} from './backup-declaration.js';
-import { isName } from './deploy-identity.js';
+} from './backup-declaration.ts';
+import { isName } from './deploy-identity.ts';
 
 const PROVIDERS = ['coolify'] as const;
 const DNS_PROVIDERS = ['ionos'] as const;

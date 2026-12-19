@@ -5,7 +5,7 @@ import {
   columnMoves,
   columnWidth,
   PROPERTY_HEADERS,
-} from '../../../src/sheets/domain/types.js';
+} from '../../../src/sheets/domain/types.ts';
 
 describe('column layout', () => {
   describe('columnMoves', () => {

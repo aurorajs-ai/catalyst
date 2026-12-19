@@ -1,4 +1,4 @@
-import type { BackupDestination } from './backup-declaration.js';
+import type { BackupDestination } from './backup-declaration.ts';
 
 export type BackupCredentials =
   | { accessKey: string; secretKey: string; type: 's3' }

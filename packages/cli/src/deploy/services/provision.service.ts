@@ -1,22 +1,22 @@
-import type { DnsLookup } from '../domain/admin-email-domain.js';
-import type { BackupDestination } from '../domain/backup-declaration.js';
-import type { DeployKeyEntry } from '../domain/deploy-key.js';
+import type { DnsLookup } from '../domain/admin-email-domain.ts';
+import type { BackupDestination } from '../domain/backup-declaration.ts';
+import type { DeployKeyEntry } from '../domain/deploy-key.ts';
 import type {
   CoolifyEnvironmentTarget,
   CoolifyServerTarget,
-} from '../domain/deployment-resolver.js';
-import type { TcpProbe } from '../domain/port-probe.js';
-import type { ApplicationPort } from '../ports/application.port.js';
-import type { BackupPort } from '../ports/backup.port.js';
-import type { DnsPort } from '../ports/dns.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
-import type { PlatformItem, PlatformPort } from '../ports/platform.port.js';
-import type { RemoteShellPort } from '../ports/remote-shell.port.js';
+} from '../domain/deployment-resolver.ts';
+import type { TcpProbe } from '../domain/port-probe.ts';
+import type { ApplicationPort } from '../ports/application.port.ts';
+import type { BackupPort } from '../ports/backup.port.ts';
+import type { DnsPort } from '../ports/dns.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
+import type { PlatformItem, PlatformPort } from '../ports/platform.port.ts';
+import type { RemoteShellPort } from '../ports/remote-shell.port.ts';
 
-import { assertAdminEmailDomain } from '../domain/admin-email-domain.js';
-import { applicationName, type ApplicationRole } from '../domain/coolify-desired-state.js';
-import { buildTunnelCommand, probePorts, tcpProbe } from '../domain/port-probe.js';
-import { SSH_AREA } from '../ports/platform.port.js';
+import { assertAdminEmailDomain } from '../domain/admin-email-domain.ts';
+import { applicationName, type ApplicationRole } from '../domain/coolify-desired-state.ts';
+import { buildTunnelCommand, probePorts, tcpProbe } from '../domain/port-probe.ts';
+import { SSH_AREA } from '../ports/platform.port.ts';
 
 const ACCESS_CHECK_TIMEOUT_MS = 30_000;
 
@@ -78,10 +78,16 @@ export interface AuditReport {
 
 /** Orchestrates `provision` and `provision audit` for the Coolify provider over the ports only. */
 export class ProvisionService {
+  private readonly ports: ProvisionPorts;
+  private readonly options: ProvisionServiceOptions;
+
   constructor(
-    private readonly ports: ProvisionPorts,
-    private readonly options: ProvisionServiceOptions,
-  ) {}
+    ports: ProvisionPorts,
+    options: ProvisionServiceOptions,
+  ) {
+    this.ports = ports;
+    this.options = options;
+  }
 
   async audit(targets: CoolifyServerTarget[], run: AuditRun = {}): Promise<AuditReport> {
     const { logger, platform } = this.ports;

@@ -20,11 +20,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { GenerationContext, ModuleDefinitionSchema, Scope } from '../../src/generator/domain/model.js';
+import type { GenerationContext, ModuleDefinitionSchema, Scope } from '../../src/generator/domain/model.ts';
 
-import { generateBackModule } from '../../src/generator/handlers/back.handler.js';
-import { generateFrontModule } from '../../src/generator/handlers/front.handler.js';
-import { toKebabCase } from '../../src/generator/utils/string-utils.js';
+import { generateBackModule } from '../../src/generator/handlers/back.handler.ts';
+import { generateFrontModule } from '../../src/generator/handlers/front.handler.ts';
+import { toKebabCase } from '../../src/generator/utils/string-utils.ts';
 
 const SCAFFOLD_TEMPLATES = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

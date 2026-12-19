@@ -3,11 +3,11 @@ import { expect } from 'chai';
 import {
   BACKEND_COMPOSITION_PATHS,
   generateBackendComposition,
-} from '../../../src/generator/domain/backend-composition.js';
+} from '../../../src/generator/domain/backend-composition.ts';
 import {
   type PackageManifest,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 const GENERATED_FILES_WITH_DEVELOPER_COUNTERPART = `/**
  * @aurora-catalyst-generated

@@ -5,8 +5,8 @@
 
 import { expect } from 'chai';
 
-import * as config from '../../../src/generator/domain/config.js';
-import { PACKAGES } from '../../../src/generator/domain/config.js';
+import * as config from '../../../src/generator/domain/config.ts';
+import { PACKAGES } from '../../../src/generator/domain/config.ts';
 
 describe('PACKAGES catalog', () => {
   it('holds exactly the framework packages the CLI ships, with their halves', () => {

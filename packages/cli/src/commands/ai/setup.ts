@@ -1,11 +1,11 @@
 import { Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
 
-import type { AiProviderName } from '../../ai/domain/types.js';
+import type { AiProviderName } from '../../ai/domain/types.ts';
 
-import { discoverContexts } from '../../ai/domain/reader.js';
-import { createAiSetupPorts } from '../../ai/factories/provider.factory.js';
-import { AiSetupService } from '../../ai/services/ai-setup.service.js';
+import { discoverContexts } from '../../ai/domain/reader.ts';
+import { createAiSetupPorts } from '../../ai/factories/provider.factory.ts';
+import { AiSetupService } from '../../ai/services/ai-setup.service.ts';
 
 export default class AiSetup extends Command {
   static override description =

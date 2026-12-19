@@ -15,8 +15,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import YAML from 'yaml';
 
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const FIELD_SCHEMA_TEMPLATE = path.join(
   getTemplatesDir(),

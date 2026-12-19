@@ -32,9 +32,9 @@
  * `it.filters.getDialogWidthClass(it.schema.front?.dialogWidth)`.
  */
 
-import type { DialogWidth } from './model.js';
+import type { DialogWidth } from './model.ts';
 
-import { DIALOG_WIDTH } from './config.js';
+import { DIALOG_WIDTH } from './config.ts';
 
 /** Neutralizes Spartan `HlmDialogContent`'s base `sm:max-w-md` host cap. Constant across every token. */
 const NEUTRALIZE_HOST_MAX_WIDTH = 'sm:max-w-none';

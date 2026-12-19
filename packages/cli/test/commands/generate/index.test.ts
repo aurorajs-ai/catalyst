@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 
-import { PROJECT_LOCKFILE_NOT_FOUND } from '../../../src/generator/domain/project-lockfile.js';
+import { PROJECT_LOCKFILE_NOT_FOUND } from '../../../src/generator/domain/project-lockfile.ts';
 
 // The end-of-run review-mode behaviour is verified at two levels:
 //   - resolveReviewMode precedence (flags vs TTY): test/origin/interactive/review-mode.test.ts

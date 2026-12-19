@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { resolveReviewMode } from '../../../src/origin/interactive/review-mode.js';
+import { resolveReviewMode } from '../../../src/origin/interactive/review-mode.ts';
 
 describe('resolveReviewMode', () => {
   it('returns interactive on a TTY when no flag is passed', () => {

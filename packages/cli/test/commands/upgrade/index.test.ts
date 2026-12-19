@@ -10,17 +10,17 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-import Upgrade from '../../../src/commands/upgrade/index.js';
-import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
+import Upgrade from '../../../src/commands/upgrade/index.ts';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.ts';
 import {
   bootstrapScaffoldRepository,
   renderScaffold,
-} from '../../../src/generator/handlers/monorepo.handler.js';
+} from '../../../src/generator/handlers/monorepo.handler.ts';
 import {
   clearGitIdentityEnv,
   git,
   setGitIdentityEnv,
-} from '../../generator/handlers/scaffold-fixtures.js';
+} from '../../generator/handlers/scaffold-fixtures.ts';
 
 const CONFLICTED_FILE = 'package.json';
 // `upgrade` compares against the running CLI version, so an up-to-date project must be rendered with it

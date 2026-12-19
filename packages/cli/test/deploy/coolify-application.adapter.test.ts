@@ -5,25 +5,25 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CiCdPort } from '../../src/deploy/ports/cicd.port.js';
-import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+import type { CiCdPort } from '../../src/deploy/ports/cicd.port.ts';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.ts';
 import type {
   RemoteRunOptions,
   RemoteRunResult,
   RemoteShellPort,
   RemoteUploadOptions,
-} from '../../src/deploy/ports/remote-shell.port.js';
+} from '../../src/deploy/ports/remote-shell.port.ts';
 
 import {
   CoolifyApplicationAdapter,
   type CoolifyApplicationSecrets,
-} from '../../src/deploy/adapters/coolify-application.adapter.js';
-import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
-import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
-import { readOauthSource } from '../../src/deploy/domain/oauth-keys.js';
-import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
-import { type ReportsRoleDeclaration } from '../../src/deploy/domain/reports-role.js';
-import { findProductName } from './fixtures/product-context.js';
+} from '../../src/deploy/adapters/coolify-application.adapter.ts';
+import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.ts';
+import { type CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.ts';
+import { readOauthSource } from '../../src/deploy/domain/oauth-keys.ts';
+import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.ts';
+import { type ReportsRoleDeclaration } from '../../src/deploy/domain/reports-role.ts';
+import { findProductName } from './fixtures/product-context.ts';
 
 const SESSION_TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
 const GHCR_TOKEN = 'ghp_RegistryTokenSecretValue0123456789';

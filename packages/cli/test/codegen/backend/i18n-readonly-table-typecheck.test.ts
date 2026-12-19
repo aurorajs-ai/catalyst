@@ -50,26 +50,26 @@ import { Project, ts } from 'ts-morph';
 import type {
   ModuleDefinitionSchema,
   Property,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
-import { buildI18nEmbeddedColumns } from '../../../src/generator/domain/i18n-embedded.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
+import { buildI18nEmbeddedColumns } from '../../../src/generator/domain/i18n-embedded.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
 import {
   getDtoTypeProperty,
   getPropertyName,
   isAllowProperty,
-} from '../../../src/generator/domain/property-mappers.js';
-import { getReadonlyPayloadTypesFileBaseName } from '../../../src/generator/domain/readonly-payload-types.js';
+} from '../../../src/generator/domain/property-mappers.ts';
+import { getReadonlyPayloadTypesFileBaseName } from '../../../src/generator/domain/readonly-payload-types.ts';
 import {
   getTemplatesDir,
   render,
-} from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/engine/template-engine.ts';
 import {
   toCamelCase,
   toKebabCase,
   toPascalCase,
-} from '../../../src/generator/utils/string-utils.js';
-import { CORE_BACK_AMBIENT, formatDiagnostics } from '../../helpers/typecheck-rendered.js';
+} from '../../../src/generator/utils/string-utils.ts';
+import { CORE_BACK_AMBIENT, formatDiagnostics } from '../../helpers/typecheck-rendered.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const APP = `${TEMPLATES_DIR}/backend/@app/__module_name__`;

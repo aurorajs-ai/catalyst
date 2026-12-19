@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import {
   assertAdminEmailDomain,
   type DnsLookup,
-} from '../../src/deploy/domain/admin-email-domain.js';
+} from '../../src/deploy/domain/admin-email-domain.ts';
 
 function dnsError(code: string): Error {
   return Object.assign(new Error(`query ${code}`), { code });

@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 
-import type { CiCdPort, CiCdRunner } from '../ports/cicd.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
+import type { CiCdPort, CiCdRunner } from '../ports/cicd.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
 
-import { childEnvironment } from '../domain/child-env.js';
+import { childEnvironment } from '../domain/child-env.ts';
 
 /** Runs `gh` with an argument array (no shell) and optional stdin; returns stdout. */
 export type GhRunner = (args: string[], input?: string) => string;
@@ -17,10 +17,16 @@ const defaultRunner: GhRunner = (args, input) =>
   });
 
 export class GithubCiCdAdapter implements CiCdPort {
+  private readonly logger: LoggerPort;
+  private readonly runner: GhRunner;
+
   constructor(
-    private readonly logger: LoggerPort,
-    private readonly runner: GhRunner = defaultRunner,
-  ) {}
+    logger: LoggerPort,
+    runner: GhRunner = defaultRunner,
+  ) {
+    this.logger = logger;
+    this.runner = runner;
+  }
 
   async createRunnerRegistrationToken(params: { repo: string }): Promise<string> {
     // The token is the command's whole stdout: it is returned, never logged.

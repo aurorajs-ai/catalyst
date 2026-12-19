@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
-import type { Privilege } from '../../src/deploy/domain/privilege.js';
-import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../src/deploy/ports/remote-shell.port.js';
+import type { Privilege } from '../../src/deploy/domain/privilege.ts';
+import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../src/deploy/ports/remote-shell.port.ts';
 
-import { closeSession, openSession } from '../../src/deploy/adapters/coolify-session.js';
+import { closeSession, openSession } from '../../src/deploy/adapters/coolify-session.ts';
 
 const TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
 const TARGET = { host: '203.0.113.10', port: 22, privateKeyPath: '/k', user: 'ubuntu' };
@@ -13,7 +13,11 @@ const SUDO: Privilege = { prefix: ['sudo', '-S', '-p', ''], stdinHead: 'sudo-sec
 class FakeShell implements RemoteShellPort {
   readonly calls: RemoteRunOptions[] = [];
 
-  constructor(private readonly answer: RemoteRunResult) {}
+  private readonly answer: RemoteRunResult;
+
+  constructor(answer: RemoteRunResult) {
+    this.answer = answer;
+  }
 
   async run(options: RemoteRunOptions): Promise<RemoteRunResult> {
     this.calls.push(options);

@@ -39,14 +39,14 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 | ----------------- | ------------------------------------------------------------------- |
 | Install deps      | `pnpm install` (use `--frozen-lockfile` in CI)                      |
 | Build             | `pnpm build` (cleans `dist/` then compiles with `tsc`)              |
-| Test              | `pnpm test` (Mocha + Chai, also runs lint via `posttest`)           |
+| Test              | `pnpm test` (`tsc -p test` via `pretest`, Mocha + Chai, lint via `posttest`) |
 | Run single test   | `pnpm exec mocha --forbid-only "test/commands/hello/index.test.ts"` |
 | Lint              | `pnpm lint` (`oxlint --type-aware`, config in `.oxlintrc.json`)²     |
 | Run CLI (dev)     | `./bin/dev.js <command>` (rebuild required after editing `src/templates/**` or `src/generator/**`)¹ |
 | Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
 | Prepack           | `pnpm prepack` (runs `build`, then creates oclif.manifest.json + updates README) |
 
-¹ The dev runner's entry is `bin/dev.js`, which loads via `ts-node`, but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
+¹ The dev runner's entry is `bin/dev.js`, which runs on plain `node` (no loader), but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
 
 ² `.oxlintrc.json` lists its rules explicitly (the `correctness` category is off) and ignores the packager's template mirror. `pnpm lint` passes `--disable-nested-config` because the mirrored `src/templates/backend/application/.oxlintrc.json` loads JS plugins this package does not install. oxlint honours `eslint-disable` comments.
 
@@ -61,6 +61,13 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 - Built-in plugins: `@oclif/plugin-help` (help command) and `@oclif/plugin-plugins` (dynamic plugin management)
 
 **Module system:** ES modules (`"type": "module"` in package.json, `"module": "Node16"` in tsconfig). Use `import`/`export` syntax, not `require`.
+
+**TypeScript runs on Node's type stripping (no ts-node, no tsx).** Mocha and `bin/dev.js` load the `.ts` sources directly, and Node only erases types, so two rules bind every file under `src/` and `test/`:
+
+- A relative import names the `.ts` file (`from './model.ts'`). `rewriteRelativeImportExtensions` turns it into `.js` in `dist/`. A string that represents GENERATED code keeps `.js`: it is output for the consumer project, not an import of this package.
+- Only erasable syntax: no parameter properties, `enum`, `namespace` or `import =`. `erasableSyntaxOnly` makes `tsc` fail on them.
+
+Node checks no types, so `pnpm test` runs `tsc -p test` first (`pretest`), and `pnpm build` checks `src/`.
 
 **Test structure:** Tests mirror the command directory structure under `test/commands/`. Tests use oclif's `runCommand` helper from `@oclif/test` and Chai `expect` assertions.
 

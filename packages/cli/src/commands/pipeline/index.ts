@@ -4,20 +4,20 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.js';
+import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.ts';
 
-import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
-import { loadPackageSet } from '../../generator/domain/package-manifest-loader.js';
-import { fetchPackageSources, lockedSourceEntries } from '../../generator/domain/package-source-fetch.js';
-import { readProjectLockfile } from '../../generator/domain/project-lockfile-io.js';
+import { SCAFFOLD_BRANCH } from '../../generator/domain/config.ts';
+import { loadPackageSet } from '../../generator/domain/package-manifest-loader.ts';
+import { fetchPackageSources, lockedSourceEntries } from '../../generator/domain/package-source-fetch.ts';
+import { readProjectLockfile } from '../../generator/domain/project-lockfile-io.ts';
 import {
   lockedPackageNames,
   lockfileChoices,
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
-} from '../../generator/domain/project-lockfile.js';
-import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { assertLockedPackagesShipped, renderAndMergeProject } from '../../generator/handlers/upgrade.handler.js';
+} from '../../generator/domain/project-lockfile.ts';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.ts';
+import { assertLockedPackagesShipped, renderAndMergeProject } from '../../generator/handlers/upgrade.handler.ts';
 
 /**
  * The pipeline sets, beside the compiled module: `dist/templates/pipeline` once built and

@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import { JWT } from 'google-auth-library';
 import { generateKeyPairSync } from 'node:crypto';
 
-import { initializeSheetsApi } from '../../../src/sheets/domain/auth.js';
+import { initializeSheetsApi } from '../../../src/sheets/domain/auth.ts';
 
 const PRIVATE_KEY_MARKER = 'SUPER-SECRET-KEY-MATERIAL';
 

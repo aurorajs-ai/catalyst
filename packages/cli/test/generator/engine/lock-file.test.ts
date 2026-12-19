@@ -19,14 +19,14 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { LockFile } from '../../../src/generator/domain/model.js';
+import type { LockFile } from '../../../src/generator/domain/model.ts';
 
-import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.ts';
 import {
   loadLockFiles,
   mergeLockFiles,
   saveLockFiles,
-} from '../../../src/generator/engine/lock-file.js';
+} from '../../../src/generator/engine/lock-file.ts';
 
 function makeSandbox(): { cleanup: () => void; cwd: string } {
   const cwd = fs.mkdtempSync(path.join(tmpdir(), 'lock-file-test-'));

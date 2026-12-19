@@ -11,11 +11,11 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { AdditionalApi, GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
-import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+import type { AdditionalApi, GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.ts';
 
-import { generateAdditionalApiFiles } from '../../../src/generator/handlers/back.handler.js';
-import { getAdditionalApiFileName } from '../../../src/generator/utils/additional-api.js';
+import { generateAdditionalApiFiles } from '../../../src/generator/handlers/back.handler.ts';
+import { getAdditionalApiFileName } from '../../../src/generator/utils/additional-api.ts';
 
 const API_PATH = 'iam/tag/custom-op';
 

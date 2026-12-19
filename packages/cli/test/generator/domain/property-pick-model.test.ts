@@ -3,9 +3,9 @@ import { expect } from 'chai';
 import type {
   Property,
   PropertyType,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
-import { getPickModelDefault } from '../../../src/generator/domain/property-pick-model.js';
+import { getPickModelDefault } from '../../../src/generator/domain/property-pick-model.ts';
 
 function makeProperty(
   type: PropertyType,

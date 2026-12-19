@@ -9,23 +9,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
-import * as auditing from '../domain/auditing.js';
-import * as config from '../domain/config.js';
-import * as crossSchema from '../domain/cross-schema-resolver.js';
-import * as customFieldValue from '../domain/custom-field-value.js';
-import * as i18nEmbedded from '../domain/i18n-embedded.js';
-import * as i18nTable from '../domain/i18n-table.js';
-import * as filters from '../domain/property-filters.js';
-import * as mappers from '../domain/property-mappers.js';
-import * as pickModel from '../domain/property-pick-model.js';
-import * as predicates from '../domain/property-predicates.js';
-import * as validators from '../domain/property-validators.js';
-import * as width from '../domain/property-width.js';
-import * as readonlyPayload from '../domain/readonly-payload-types.js';
-import * as additionalApi from '../utils/additional-api.js';
-import * as gen from '../utils/code-gen.js';
-import * as mock from '../utils/mocker.js';
-import * as fmt from '../utils/string-utils.js';
+import * as auditing from '../domain/auditing.ts';
+import * as config from '../domain/config.ts';
+import * as crossSchema from '../domain/cross-schema-resolver.ts';
+import * as customFieldValue from '../domain/custom-field-value.ts';
+import * as i18nEmbedded from '../domain/i18n-embedded.ts';
+import * as i18nTable from '../domain/i18n-table.ts';
+import * as filters from '../domain/property-filters.ts';
+import * as mappers from '../domain/property-mappers.ts';
+import * as pickModel from '../domain/property-pick-model.ts';
+import * as predicates from '../domain/property-predicates.ts';
+import * as validators from '../domain/property-validators.ts';
+import * as width from '../domain/property-width.ts';
+import * as readonlyPayload from '../domain/readonly-payload-types.ts';
+import * as additionalApi from '../utils/additional-api.ts';
+import * as gen from '../utils/code-gen.ts';
+import * as mock from '../utils/mocker.ts';
+import * as fmt from '../utils/string-utils.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -58,7 +58,7 @@ export interface TemplateData {
 function buildGen(data: TemplateData): Record<string, unknown> {
   const schema = data.schema as Record<string, unknown> | undefined;
   const properties = (schema?.aggregateProperties ??
-    []) as import('../domain/model.js').Property[];
+    []) as import('../domain/model.ts').Property[];
 
   return {
     ...gen,

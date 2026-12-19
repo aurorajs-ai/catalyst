@@ -5,7 +5,7 @@
  * call site in the detail component template (signalforms cutover boundary).
  */
 
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
 /**
  * Initial value literal for `property` inside the emitted `pickModel({...})` call.

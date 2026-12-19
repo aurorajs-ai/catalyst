@@ -23,7 +23,7 @@
 import { expect } from 'chai';
 import { Project, SyntaxKind } from 'ts-morph';
 
-import { CORE_BACK_AMBIENT } from '../../helpers/typecheck-rendered.js';
+import { CORE_BACK_AMBIENT } from '../../helpers/typecheck-rendered.ts';
 
 /**
  * Method names on the REAL `CoreI18nEmbeddedService`

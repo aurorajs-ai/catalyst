@@ -10,7 +10,7 @@
  * embed mode). Reachable from templates as
  * `it.filters.getEmbedParentFkProperty(...)`.
  */
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
 export function getEmbedParentFkProperty(properties: Property[] | undefined): Property | undefined {
   return (properties || []).find((p) => p.relationship?.type === 'many-to-one');

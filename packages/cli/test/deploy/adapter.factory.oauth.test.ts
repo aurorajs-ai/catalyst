@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { ResolvedDeployment } from '../../src/deploy/domain/deployment-resolver.js';
+import type { ResolvedDeployment } from '../../src/deploy/domain/deployment-resolver.ts';
 
-import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
-import { defaultCoolifyInputsIo, readCoolifyAppSecrets } from '../../src/deploy/factories/adapter.factory.js';
+import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.ts';
+import { defaultCoolifyInputsIo, readCoolifyAppSecrets } from '../../src/deploy/factories/adapter.factory.ts';
 
 describe('readCoolifyAppSecrets OAuth pairs', () => {
   let dir: string;

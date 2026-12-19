@@ -30,19 +30,19 @@
 import path from 'node:path';
 import { Project, ts } from 'ts-morph';
 
-import type { Property } from '../../src/generator/domain/model.js';
+import type { Property } from '../../src/generator/domain/model.ts';
 
-import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.js';
+import { buildI18nEmbeddedColumns } from '../../src/generator/domain/i18n-embedded.ts';
 import {
   getDtoTypeProperty,
   getPropertyName,
   isAllowProperty,
-} from '../../src/generator/domain/property-mappers.js';
+} from '../../src/generator/domain/property-mappers.ts';
 import {
   toCamelCase,
   toKebabCase,
   toPascalCase,
-} from '../../src/generator/utils/string-utils.js';
+} from '../../src/generator/utils/string-utils.ts';
 
 export interface TypecheckFixtureSchema {
   aggregateName: string;

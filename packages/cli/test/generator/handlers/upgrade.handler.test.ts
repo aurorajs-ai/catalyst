@@ -11,12 +11,12 @@ import { basename, join } from 'node:path';
 import {
   bootstrapScaffoldRepository,
   renderScaffold,
-} from '../../../src/generator/handlers/monorepo.handler.js';
+} from '../../../src/generator/handlers/monorepo.handler.ts';
 import {
   commitScaffold,
   mergeScaffold,
-} from '../../../src/generator/handlers/upgrade.handler.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+} from '../../../src/generator/handlers/upgrade.handler.ts';
+import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.ts';
 
 const APP_MODULE_V1 = ['// header', '', 'imports', '', '', '', '', 'modules: [Core]', '', '// footer'].join('\n');
 

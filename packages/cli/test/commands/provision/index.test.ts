@@ -5,17 +5,17 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CoolifyServerTarget } from '../../../src/deploy/domain/deployment-resolver.js';
-import type { BackupInputsIo, CoolifyInputsIo } from '../../../src/deploy/factories/adapter.factory.js';
-import type { CiCdPort } from '../../../src/deploy/ports/cicd.port.js';
-import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
-import type { EnsureOptions, PlatformPort } from '../../../src/deploy/ports/platform.port.js';
-import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
+import type { CoolifyServerTarget } from '../../../src/deploy/domain/deployment-resolver.ts';
+import type { BackupInputsIo, CoolifyInputsIo } from '../../../src/deploy/factories/adapter.factory.ts';
+import type { CiCdPort } from '../../../src/deploy/ports/cicd.port.ts';
+import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.ts';
+import type { EnsureOptions, PlatformPort } from '../../../src/deploy/ports/platform.port.ts';
+import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.ts';
 
-import Provision from '../../../src/commands/provision/index.js';
-import { deployKeyFromSeed } from '../../../src/deploy/domain/deploy-key.js';
-import { type ProvisionRun, ProvisionService } from '../../../src/deploy/services/provision.service.js';
-import { unusedBackups } from '../../deploy/fixtures/unused-backups.js';
+import Provision from '../../../src/commands/provision/index.ts';
+import { deployKeyFromSeed } from '../../../src/deploy/domain/deploy-key.ts';
+import { type ProvisionRun, ProvisionService } from '../../../src/deploy/services/provision.service.ts';
+import { unusedBackups } from '../../deploy/fixtures/unused-backups.ts';
 
 const CREDENTIAL_ENV_VARS = ['IONOS_API_KEY'];
 

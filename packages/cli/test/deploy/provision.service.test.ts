@@ -1,18 +1,18 @@
 import { expect } from 'chai';
 
-import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.js';
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
-import type { DeployKeyEntry } from '../../src/deploy/domain/deploy-key.js';
+import type { DnsLookup } from '../../src/deploy/domain/admin-email-domain.ts';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
+import type { DeployKeyEntry } from '../../src/deploy/domain/deploy-key.ts';
 import type {
   CoolifyEnvironmentTarget,
   CoolifyServerTarget,
-} from '../../src/deploy/domain/deployment-resolver.js';
-import type { DnsRecordResult, DnsRecordType } from '../../src/deploy/domain/model.js';
-import type { TcpProbe } from '../../src/deploy/domain/port-probe.js';
-import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../../src/deploy/ports/application.port.js';
-import type { BackupCopy, BackupPort } from '../../src/deploy/ports/backup.port.js';
-import type { DnsPort } from '../../src/deploy/ports/dns.port.js';
-import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
+} from '../../src/deploy/domain/deployment-resolver.ts';
+import type { DnsRecordResult, DnsRecordType } from '../../src/deploy/domain/model.ts';
+import type { TcpProbe } from '../../src/deploy/domain/port-probe.ts';
+import type { ApplicationPort, ApplicationResources, ApplicationResult } from '../../src/deploy/ports/application.port.ts';
+import type { BackupCopy, BackupPort } from '../../src/deploy/ports/backup.port.ts';
+import type { DnsPort } from '../../src/deploy/ports/dns.port.ts';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.ts';
 import type {
   AuditOptions,
   EnsureOptions,
@@ -20,15 +20,15 @@ import type {
   PlatformItem,
   PlatformPort,
   PlatformResult,
-} from '../../src/deploy/ports/platform.port.js';
+} from '../../src/deploy/ports/platform.port.ts';
 import type {
   RemoteRunOptions,
   RemoteRunResult,
   RemoteShellPort,
   RemoteUploadOptions,
-} from '../../src/deploy/ports/remote-shell.port.js';
+} from '../../src/deploy/ports/remote-shell.port.ts';
 
-import { type ProvisionRun, ProvisionService } from '../../src/deploy/services/provision.service.js';
+import { type ProvisionRun, ProvisionService } from '../../src/deploy/services/provision.service.ts';
 
 function target(host: string, email = 'ops@avvale.com'): CoolifyServerTarget {
   return {

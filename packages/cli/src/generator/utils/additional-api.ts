@@ -1,6 +1,6 @@
-import type { AdditionalApi } from '../domain/model.js';
+import type { AdditionalApi } from '../domain/model.ts';
 
-import { toCamelCase, toKebabCase, toPascalCase } from './string-utils.js';
+import { toCamelCase, toKebabCase, toPascalCase } from './string-utils.ts';
 
 interface AdditionalApiPaths {
   pathAction: string;

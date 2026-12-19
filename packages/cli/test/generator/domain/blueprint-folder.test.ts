@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BLUEPRINT_FOLDER, SKIP_DIRECTORIES } from '../../../src/generator/domain/config.js';
-import { assertBlueprintFolderExists } from '../../../src/generator/domain/schema-loader.js';
+import { BLUEPRINT_FOLDER, SKIP_DIRECTORIES } from '../../../src/generator/domain/config.ts';
+import { assertBlueprintFolderExists } from '../../../src/generator/domain/schema-loader.ts';
 
 describe('blueprint folder', () => {
   it('is the folder named "blueprint"', () => {

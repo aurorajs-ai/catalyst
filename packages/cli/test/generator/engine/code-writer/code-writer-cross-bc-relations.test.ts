@@ -17,11 +17,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { format } from 'node:util';
 
-import type { PackageOwnedBoundedContexts } from '../../../../src/generator/domain/bounded-context-ownership.js';
-import type { PackageManifest } from '../../../../src/generator/domain/package-manifest.js';
-import type { CrossBcRelationCandidate } from '../../../../src/generator/domain/relations-builder.js';
+import type { PackageOwnedBoundedContexts } from '../../../../src/generator/domain/bounded-context-ownership.ts';
+import type { PackageManifest } from '../../../../src/generator/domain/package-manifest.ts';
+import type { CrossBcRelationCandidate } from '../../../../src/generator/domain/relations-builder.ts';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
 interface Sandbox {
   cleanup: () => void;

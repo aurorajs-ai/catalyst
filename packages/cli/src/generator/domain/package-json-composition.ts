@@ -6,16 +6,19 @@
  * (two-space indentation, final newline), measured on the published scaffold.
  */
 
-import type { PackageManifest } from './package-manifest.js';
+import type { PackageManifest } from './package-manifest.ts';
 
-import { BLUEPRINT_FOLDER } from './config.js';
-import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.js';
+import { BLUEPRINT_FOLDER } from './config.ts';
+import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.ts';
 
 export class PackageJsonRenderError extends Error {
-  constructor(readonly problems: string[]) {
+  readonly problems: string[];
+
+  constructor(problems: string[]) {
     super(
       `Cannot render package.json:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`,
     );
+    this.problems = problems;
     this.name = 'PackageJsonRenderError';
   }
 }

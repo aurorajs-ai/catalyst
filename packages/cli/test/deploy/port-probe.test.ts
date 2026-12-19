@@ -6,7 +6,7 @@ import {
   probePorts,
   tcpProbe,
   type TcpProbe,
-} from '../../src/deploy/domain/port-probe.js';
+} from '../../src/deploy/domain/port-probe.ts';
 
 /** A probe whose answers are fixed per port; `true` means the port accepted a connection. */
 function fakeProbe(open: number[]): TcpProbe {

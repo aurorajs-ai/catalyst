@@ -8,8 +8,8 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.js';
+import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { clearGitIdentityEnv, git, setGitIdentityEnv, writeTree } from './scaffold-fixtures.ts';
 
 describe('bootstrapScaffoldRepository', () => {
   let projectDir: string;

@@ -1,13 +1,13 @@
 import select from '@inquirer/select';
 import { Args, Command, Flags } from '@oclif/core';
 
-import type { PackageManifest } from '../../generator/domain/package-manifest.js';
-import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.js';
+import type { PackageManifest } from '../../generator/domain/package-manifest.ts';
+import type { PostMergeSteps } from '../../generator/handlers/post-merge.handler.ts';
 
-import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
-import { loadTemplatePackageManifests } from '../../generator/domain/package-manifest-loader.js';
-import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { installPackage } from '../../generator/handlers/install-package.handler.js';
+import { SCAFFOLD_BRANCH } from '../../generator/domain/config.ts';
+import { loadTemplatePackageManifests } from '../../generator/domain/package-manifest-loader.ts';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.ts';
+import { installPackage } from '../../generator/handlers/install-package.handler.ts';
 
 export default class Add extends Command {
   static override args = {

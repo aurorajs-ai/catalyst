@@ -23,7 +23,7 @@
  * "Schema — `front.displayField` attribute".
  */
 
-import type { ModuleDefinitionSchema } from './model.js';
+import type { ModuleDefinitionSchema } from './model.ts';
 
 /**
  * Discriminated union classifying a `displayField` value as an identifier

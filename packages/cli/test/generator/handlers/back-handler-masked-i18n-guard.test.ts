@@ -23,13 +23,13 @@ import path from 'node:path';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
-import { buildPivotSchema } from '../../../src/generator/domain/model.js';
+import { buildPivotSchema } from '../../../src/generator/domain/model.ts';
 import {
   generateBackModule,
   validateMaskedPropertyNotEmbeddedI18n,
-} from '../../../src/generator/handlers/back.handler.js';
+} from '../../../src/generator/handlers/back.handler.ts';
 
 function makeSchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

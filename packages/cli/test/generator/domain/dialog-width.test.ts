@@ -18,7 +18,7 @@
 
 import { expect } from 'chai';
 
-import { getDialogWidthClass } from '../../../src/generator/domain/dialog-width.js';
+import { getDialogWidthClass } from '../../../src/generator/domain/dialog-width.ts';
 
 describe('getDialogWidthClass', () => {
   it('sm → w-[min(92vw,28rem)] sm:max-w-none', () => {

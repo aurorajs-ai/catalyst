@@ -7,10 +7,10 @@ import { expect } from 'chai';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
-import { PACKAGES } from '../../../src/generator/domain/config.js';
-import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
-import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
+import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.ts';
+import { PACKAGES } from '../../../src/generator/domain/config.ts';
+import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.ts';
+import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.ts';
 
 const MANIFESTS_DIRECTORY = fileURLToPath(
   new URL('../../../../../blueprint/packages', import.meta.url),

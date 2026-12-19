@@ -12,8 +12,8 @@ import {
   parseCopyList,
   parseLastSuccess,
   parseRunCopyId,
-} from '../../src/deploy/domain/backup-entry-point.js';
-import { renderEnvironmentSettings } from '../../src/deploy/domain/backup-settings.js';
+} from '../../src/deploy/domain/backup-entry-point.ts';
+import { renderEnvironmentSettings } from '../../src/deploy/domain/backup-settings.ts';
 
 const ID = 'abcdefghjk';
 

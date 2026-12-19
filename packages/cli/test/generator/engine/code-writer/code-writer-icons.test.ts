@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
 interface Sandbox {
   cleanup: () => void;

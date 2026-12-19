@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
+import { loadPackageManifests } from '../../../src/generator/domain/package-manifest-loader.ts';
 
 describe('loadPackageManifests', () => {
   let directory: string;

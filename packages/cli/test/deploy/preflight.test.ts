@@ -5,7 +5,7 @@ import {
   parsePreflight,
   parseRootUserState,
   PREFLIGHT_PROBE_SCRIPT,
-} from '../../src/deploy/domain/preflight.js';
+} from '../../src/deploy/domain/preflight.ts';
 
 interface ProbeOutput {
   df?: string;

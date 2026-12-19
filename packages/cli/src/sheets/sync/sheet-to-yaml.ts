@@ -3,20 +3,20 @@ import * as jsYaml from 'js-yaml';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
+import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.ts';
 
-import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
-import { validatePropertyFlags } from '../../generator/domain/schema-loader.js';
-import { sheetControlledHeaders } from '../domain/types.js';
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.ts';
+import { validatePropertyFlags } from '../../generator/domain/schema-loader.ts';
+import { sheetControlledHeaders } from '../domain/types.ts';
 import {
   extractPivotNameFromSeparator,
   isPivotSeparator,
   parsePivotMetadataRows,
-} from '../transformers/pivot-transformer.js';
+} from '../transformers/pivot-transformer.ts';
 import {
   normalizeDeprecatedReadonlyKey,
   sheetRowToProperty,
-} from '../transformers/property-transformer.js';
+} from '../transformers/property-transformer.ts';
 
 // Sheets to exclude from module processing (system sheets)
 const EXCLUDED_SHEETS = new Set(['DATA', 'MODULES', 'TEMPLATE']);

@@ -13,7 +13,7 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
 import {
   buildI18nTableColumns,
@@ -21,7 +21,7 @@ import {
   getI18nTableForeignKeyName,
   getI18nTableTableName,
   getI18nTableTableSymbol,
-} from '../../../src/generator/domain/i18n-table.js';
+} from '../../../src/generator/domain/i18n-table.ts';
 
 interface I18nFieldFixture {
   name: string;

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 
-import { getPipelineTemplatesDir } from '../../../src/commands/pipeline/index.js';
+import { getPipelineTemplatesDir } from '../../../src/commands/pipeline/index.ts';
 
 const SET = join(getPipelineTemplatesDir(), 'github', 'coolify');
 const read = (file: string): string => readFileSync(join(SET, file), 'utf8');

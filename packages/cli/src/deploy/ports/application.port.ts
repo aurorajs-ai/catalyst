@@ -1,6 +1,6 @@
-import type { ApplicationRole } from '../domain/coolify-desired-state.js';
-import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
-import type { PlatformItem } from './platform.port.js';
+import type { ApplicationRole } from '../domain/coolify-desired-state.ts';
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.ts';
+import type { PlatformItem } from './platform.port.ts';
 
 /** The Coolify resources the backups of an environment need to address. */
 export interface ApplicationResources {

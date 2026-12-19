@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { unifiedDiff } from '../../../src/origin/domain/diff.js';
+import { unifiedDiff } from '../../../src/origin/domain/diff.ts';
 
 describe('unifiedDiff', () => {
   let root: string;

@@ -1,8 +1,8 @@
-import type { BackupCopy } from './backup-entry-point.js';
-import type { AuroraConfig } from './config.js';
-import type { CoolifyEnvironmentTarget } from './deployment-resolver.js';
+import type { BackupCopy } from './backup-entry-point.ts';
+import type { AuroraConfig } from './config.ts';
+import type { CoolifyEnvironmentTarget } from './deployment-resolver.ts';
 
-import { resolveDeployment } from './deployment-resolver.js';
+import { resolveDeployment } from './deployment-resolver.ts';
 
 /**
  * The environment a `catalyst backup` command acts on. It must declare backups under a coolify

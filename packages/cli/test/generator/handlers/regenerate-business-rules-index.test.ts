@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { regenerateBusinessRulesIndex } from '../../../src/generator/handlers/handler-utils.js';
+import { regenerateBusinessRulesIndex } from '../../../src/generator/handlers/handler-utils.ts';
 
 describe('regenerateBusinessRulesIndex', () => {
   let projectDir: string;

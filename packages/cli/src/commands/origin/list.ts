@@ -1,7 +1,7 @@
 import { Args, Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
 
-import { discoverOrigins } from '../../origin/domain/origin-file.js';
+import { discoverOrigins } from '../../origin/domain/origin-file.ts';
 
 export default class OriginList extends Command {
   static override args = {

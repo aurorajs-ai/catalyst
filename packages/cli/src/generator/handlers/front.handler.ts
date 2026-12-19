@@ -6,7 +6,7 @@
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
-import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.js';
+import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.ts';
 
 import {
   APP_CONTAINER,
@@ -14,9 +14,9 @@ import {
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
-} from '../domain/config.js';
-import { buildPivotSchema } from '../domain/model.js';
-import { getStandardOperationNames } from '../domain/operation-names.js';
+} from '../domain/config.ts';
+import { buildPivotSchema } from '../domain/model.ts';
+import { getStandardOperationNames } from '../domain/operation-names.ts';
 import {
   getAdditionalApiMutations,
   getAdditionalApiQueries,
@@ -36,27 +36,27 @@ import {
   isOperationExcluded,
   isReadOnlyDetail,
   isRelationSectionProperty,
-} from '../domain/property-filters.js';
-import { loadSchema } from '../domain/schema-loader.js';
-import { WidgetType } from '../domain/widget-type.js';
-import { CodeWriter } from '../engine/code-writer/code-writer.js';
+} from '../domain/property-filters.ts';
+import { loadSchema } from '../domain/schema-loader.ts';
+import { WidgetType } from '../domain/widget-type.ts';
+import { CodeWriter } from '../engine/code-writer/code-writer.ts';
 import {
   generateFromTemplate,
   type GenerationResult,
-} from '../engine/file-manager.js';
-import { saveLockFiles } from '../engine/lock-file.js';
+} from '../engine/file-manager.ts';
+import { saveLockFiles } from '../engine/lock-file.ts';
 import {
   getBaseTemplatesDir,
   getTemplatesDir,
-} from '../engine/template-engine.js';
-import { getClassNameAdditionalApi } from '../utils/additional-api.js';
-import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
+} from '../engine/template-engine.ts';
+import { getClassNameAdditionalApi } from '../utils/additional-api.ts';
+import { toKebabCase, toPascalCase } from '../utils/string-utils.ts';
 import {
   buildOptions,
   copyDirRecursive,
   ensureDir,
   logger,
-} from './handler-utils.js';
+} from './handler-utils.ts';
 
 export async function generateFrontModule(
   ctx: GenerationContext,
@@ -545,7 +545,7 @@ async function addReferences(
  * because the detail shell isn't emitted in dialog mode anyway.
  */
 export function validateGridElementsManagerTargets(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
   cwd: string,
 ): void {
   const offenders = (schema.aggregateProperties ?? []).filter(
@@ -577,7 +577,7 @@ export function validateGridElementsManagerTargets(
       );
     }
 
-    let childSchema: import('../domain/model.js').ModuleDefinitionSchema;
+    let childSchema: import('../domain/model.ts').ModuleDefinitionSchema;
     try {
       childSchema = loadSchema(childBc, childMod, cwd);
     } catch (error) {
@@ -610,7 +610,7 @@ export function validateGridElementsManagerTargets(
  * Dialog mode ignores tabs, so it is exempt.
  */
 export function validateMixedFormTabs(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (schema.front?.detailMode === DETAIL_MODE.DIALOG) return;
 
@@ -644,7 +644,7 @@ export function validateMixedFormTabs(
  * (`validateGridElementsManagerTargets` above).
  */
 export function validateGridMultiNotInDialog(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   if (schema.front?.detailMode !== DETAIL_MODE.DIALOG) return;
 
@@ -668,7 +668,7 @@ export function validateGridMultiNotInDialog(
  * `validateGridMultiNotInDialog`.
  */
 export function validateStringListWidgets(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   const stringListWidgets = new Set<string>([
     WidgetType.DIALOG_STRING_LIST,
@@ -730,7 +730,7 @@ export function validateStringListWidgets(
  * before it ever reaches that validation.
  */
 export function validateOperationNameCollision(
-  schema: import('../domain/model.js').ModuleDefinitionSchema,
+  schema: import('../domain/model.ts').ModuleDefinitionSchema,
 ): void {
   const modPascal = toPascalCase(schema.moduleName);
   const modsPascal = toPascalCase(schema.moduleNames);

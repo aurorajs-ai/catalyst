@@ -1,4 +1,4 @@
-import type { PackageManifest } from './package-manifest.js';
+import type { PackageManifest } from './package-manifest.ts';
 
 /**
  * The packages of `manifests`, in set order, with a changed file under one of their backend copy

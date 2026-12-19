@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
 import {
   constructorInjectorManager,
@@ -8,7 +8,7 @@ import {
   indexesManager,
   returnTypeManager,
   variablesInjectorManager,
-} from '../../../src/generator/utils/code-gen.js';
+} from '../../../src/generator/utils/code-gen.ts';
 
 describe('code-gen', () => {
   describe('importManager', () => {

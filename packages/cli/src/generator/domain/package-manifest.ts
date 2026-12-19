@@ -4,7 +4,7 @@
  * declares data only; there is no field for hooks, scripts or code, and an unknown field is an error.
  */
 
-import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
+import { toCamelCase, toPascalCase } from '../utils/string-utils.ts';
 
 /** Folder of `blueprint/` that holds the manifests; it is not a bounded context. */
 export const PACKAGE_MANIFESTS_FOLDER = 'packages';
@@ -129,10 +129,13 @@ export interface PackageManifestSource {
 }
 
 export class PackageManifestError extends Error {
-  constructor(readonly problems: string[]) {
+  readonly problems: string[];
+
+  constructor(problems: string[]) {
     super(
       `Invalid package manifest(s):\n${problems.map((problem) => `  - ${problem}`).join('\n')}`,
     );
+    this.problems = problems;
     this.name = 'PackageManifestError';
   }
 }

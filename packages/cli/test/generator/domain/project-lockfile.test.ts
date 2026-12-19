@@ -6,12 +6,12 @@ import { join } from 'node:path';
 import {
   readProjectLockfile,
   writeProjectLockfile,
-} from '../../../src/generator/domain/project-lockfile-io.js';
+} from '../../../src/generator/domain/project-lockfile-io.ts';
 import {
   parseProjectLockfile,
   PROJECT_LOCKFILE_FILE,
   serializeProjectLockfile,
-} from '../../../src/generator/domain/project-lockfile.js';
+} from '../../../src/generator/domain/project-lockfile.ts';
 
 describe('project lockfile', () => {
   describe('serializeProjectLockfile', () => {

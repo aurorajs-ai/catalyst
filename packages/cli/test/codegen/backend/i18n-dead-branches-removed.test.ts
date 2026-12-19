@@ -14,7 +14,7 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 

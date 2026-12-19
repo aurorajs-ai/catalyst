@@ -3,12 +3,12 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
-import type { PackageManifest } from '../domain/package-manifest.js';
+import type { PackageManifest } from '../domain/package-manifest.ts';
 
-import { SCAFFOLD_BRANCH } from '../domain/config.js';
-import { loadPackageSet } from '../domain/package-manifest-loader.js';
-import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.js';
-import { readProjectLockfile } from '../domain/project-lockfile-io.js';
+import { SCAFFOLD_BRANCH } from '../domain/config.ts';
+import { loadPackageSet } from '../domain/package-manifest-loader.ts';
+import { fetchPackageSources, lockedSourceEntries } from '../domain/package-source-fetch.ts';
+import { readProjectLockfile } from '../domain/project-lockfile-io.ts';
 import {
   type LockedPackage,
   type LockfileChoices,
@@ -17,7 +17,7 @@ import {
   PROJECT_LOCKFILE_FILE,
   PROJECT_LOCKFILE_NOT_FOUND,
   type ProjectLockfile,
-} from '../domain/project-lockfile.js';
+} from '../domain/project-lockfile.ts';
 import {
   currentHead,
   logPendingPostMergeSteps,
@@ -25,8 +25,8 @@ import {
   type PostMergeSteps,
   readMergeChanges,
   runPostMergeSteps,
-} from './post-merge.handler.js';
-import { renderProject } from './render-project.js';
+} from './post-merge.handler.ts';
+import { renderProject } from './render-project.ts';
 
 export interface UpgradeResult {
   conflicts: string[];

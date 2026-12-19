@@ -1,10 +1,10 @@
 import checkbox from '@inquirer/checkbox';
 import confirm from '@inquirer/confirm';
 
-import type { AiProviderName } from '../domain/types.js';
-import type { AiPromptPort } from '../ports/prompt.port.js';
+import type { AiProviderName } from '../domain/types.ts';
+import type { AiPromptPort } from '../ports/prompt.port.ts';
 
-import { PROVIDER_CONFIGS } from '../domain/types.js';
+import { PROVIDER_CONFIGS } from '../domain/types.ts';
 
 export class InquirerPromptAdapter implements AiPromptPort {
   async confirmOverwrite(files: string[]): Promise<boolean> {

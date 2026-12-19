@@ -12,7 +12,7 @@ import {
   parseDeployTokenCount,
   parseSessionToken,
   readDeployTokenResult,
-} from '../../src/deploy/domain/coolify-token.js';
+} from '../../src/deploy/domain/coolify-token.ts';
 
 const TOKEN = '42|AbCdEf0123456789AbCdEf0123456789AbCdEf0123456789';
 const SESSION_NAME = 'catalyst-provision-a1b2c3d4';

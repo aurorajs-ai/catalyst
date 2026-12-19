@@ -14,11 +14,11 @@
  * TS-does-the-work / Eta-just-renders split.
  */
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { ModuleDefinitionSchema, Property } from './model.ts';
 
-import { shortenIdentifier } from '../utils/code-gen.js';
-import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.js';
-import { getGraphqlTypeProperty, getPropertyDrizzleColumn } from './property-mappers.js';
+import { shortenIdentifier } from '../utils/code-gen.ts';
+import { toCamelCase, toKebabCase, toPascalCase, toSnakeCase } from '../utils/string-utils.ts';
+import { getGraphqlTypeProperty, getPropertyDrizzleColumn } from './property-mappers.ts';
 
 /** camelCase FK column name on the value table pointing back at the parent row (e.g. `drizzleShowcaseId`). */
 export function getCustomFieldValueForeignKeyName(schema: ModuleDefinitionSchema): string {

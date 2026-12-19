@@ -11,8 +11,8 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-import { newMonorepo } from '../../../src/generator/handlers/monorepo.handler.js';
-import { clearGitIdentityEnv, setGitIdentityEnv } from './scaffold-fixtures.js';
+import { newMonorepo } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { clearGitIdentityEnv, setGitIdentityEnv } from './scaffold-fixtures.ts';
 
 /** A stub that appends `<cwd>|<name> <args>` to $CALLS_FILE and exits 1 when its line has $FAIL_ON. */
 const stubScript = (name: string): string =>

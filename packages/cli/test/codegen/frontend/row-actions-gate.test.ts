@@ -12,11 +12,11 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
-import type { EmittedFiles } from '../../helpers/module-emission.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
+import type { EmittedFiles } from '../../helpers/module-emission.ts';
 
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule } from '../../helpers/module-emission.js';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule } from '../../helpers/module-emission.ts';
 
 type Mode = 'dialog-mode' | 'view-mode';
 type Excluded = Parameters<typeof excludedCreateFixtures>[0];

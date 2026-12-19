@@ -12,9 +12,9 @@ import { expect } from 'chai';
 import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { CrossBcRelationEntry } from '../../../src/generator/utils/relations-file.js';
+import type { CrossBcRelationEntry } from '../../../src/generator/utils/relations-file.ts';
 
-import { upsertCrossBcRelationEntry } from '../../../src/generator/utils/relations-file.js';
+import { upsertCrossBcRelationEntry } from '../../../src/generator/utils/relations-file.ts';
 
 const PROJECT_FIXTURE = `import { salesRelations, salesSchema } from '@app/sales/sales.relations.js';
 

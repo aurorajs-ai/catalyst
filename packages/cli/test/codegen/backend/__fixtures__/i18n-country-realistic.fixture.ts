@@ -16,7 +16,7 @@
  *     index loop must SKIP these (they live only on the companion table).
  */
 
-import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.ts';
 
 export function buildRealisticCountrySchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

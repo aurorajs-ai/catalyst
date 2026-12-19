@@ -1,4 +1,4 @@
-import type { AiProviderName } from '../domain/types.js';
+import type { AiProviderName } from '../domain/types.ts';
 
 export interface AiPromptPort {
   confirmOverwrite(files: string[]): Promise<boolean>;

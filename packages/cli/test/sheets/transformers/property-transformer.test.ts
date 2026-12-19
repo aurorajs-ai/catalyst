@@ -1,15 +1,15 @@
 import { expect } from 'chai';
 
-import type { AuroraProperty, SheetPropertyRow } from '../../../src/sheets/domain/types.js';
+import type { AuroraProperty, SheetPropertyRow } from '../../../src/sheets/domain/types.ts';
 
-import { CHECKMARK, PROPERTY_HEADERS } from '../../../src/sheets/domain/types.js';
+import { CHECKMARK, PROPERTY_HEADERS } from '../../../src/sheets/domain/types.ts';
 import {
   normalizeDeprecatedReadonlyKey,
   propertiesToSheetValues,
   propertyToSheetRow,
   sheetRowToProperty,
   sheetValuesToProperties,
-} from '../../../src/sheets/transformers/property-transformer.js';
+} from '../../../src/sheets/transformers/property-transformer.ts';
 
 
 function makeRow(overrides: Partial<SheetPropertyRow>): SheetPropertyRow {

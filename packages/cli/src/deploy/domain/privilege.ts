@@ -1,4 +1,4 @@
-import type { SudoMode } from './preflight.js';
+import type { SudoMode } from './preflight.ts';
 
 export interface Privilege {
   /** Words that put a command in root context. */

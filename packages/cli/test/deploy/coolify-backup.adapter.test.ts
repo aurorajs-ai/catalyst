@@ -1,15 +1,15 @@
 import { expect } from 'chai';
 
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
-import type { BackupDestinationSecrets } from '../../src/deploy/domain/backup-secrets.js';
-import type { CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.js';
-import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.js';
-import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../src/deploy/ports/remote-shell.port.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
+import type { BackupDestinationSecrets } from '../../src/deploy/domain/backup-secrets.ts';
+import type { CoolifyEnvironmentTarget } from '../../src/deploy/domain/deployment-resolver.ts';
+import type { LoggerPort, Spinner } from '../../src/deploy/ports/logger.port.ts';
+import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../src/deploy/ports/remote-shell.port.ts';
 
-import { CoolifyBackupAdapter } from '../../src/deploy/adapters/coolify-backup.adapter.js';
-import { BACKUP_SCRIPT_PATH } from '../../src/deploy/domain/backup-entry-point.js';
-import { renderEnvironmentSettings } from '../../src/deploy/domain/backup-settings.js';
-import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.js';
+import { CoolifyBackupAdapter } from '../../src/deploy/adapters/coolify-backup.adapter.ts';
+import { BACKUP_SCRIPT_PATH } from '../../src/deploy/domain/backup-entry-point.ts';
+import { renderEnvironmentSettings } from '../../src/deploy/domain/backup-settings.ts';
+import { PREFLIGHT_PROBE_SCRIPT } from '../../src/deploy/domain/preflight.ts';
 
 const SUDO_PASSWORD = 'Sudo-Secret-Value-1!';
 const ACCESS_KEY = 'AKIA-ACCESS-SECRET';

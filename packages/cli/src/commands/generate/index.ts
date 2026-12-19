@@ -2,24 +2,24 @@ import { Args, Command, Flags } from '@oclif/core';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 
-import type { GenerationContext, Scope } from '../../generator/domain/model.js';
+import type { GenerationContext, Scope } from '../../generator/domain/model.ts';
 
-import { loadPackageOwnedBoundedContexts } from '../../generator/domain/bounded-context-ownership.js';
+import { loadPackageOwnedBoundedContexts } from '../../generator/domain/bounded-context-ownership.ts';
 import {
   assertBlueprintFolderExists,
   assertRelationshipModulePathsExist,
   loadSchema,
-} from '../../generator/domain/schema-loader.js';
-import { loadLockFiles } from '../../generator/engine/lock-file.js';
-import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { generateBackModule } from '../../generator/handlers/back.handler.js';
-import { generateFrontModule } from '../../generator/handlers/front.handler.js';
-import { toCurrentPath } from '../../origin/domain/origin-file.js';
-import { resolveReviewMode } from '../../origin/interactive/review-mode.js';
+} from '../../generator/domain/schema-loader.ts';
+import { loadLockFiles } from '../../generator/engine/lock-file.ts';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.ts';
+import { generateBackModule } from '../../generator/handlers/back.handler.ts';
+import { generateFrontModule } from '../../generator/handlers/front.handler.ts';
+import { toCurrentPath } from '../../origin/domain/origin-file.ts';
+import { resolveReviewMode } from '../../origin/interactive/review-mode.ts';
 import {
   createDefaultReviewSessionIo,
   runReviewSession,
-} from '../../origin/interactive/review-session.js';
+} from '../../origin/interactive/review-session.ts';
 
 export default class Generate extends Command {
   static override args = {

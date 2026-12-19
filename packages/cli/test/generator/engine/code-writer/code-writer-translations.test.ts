@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { Property } from '../../../../src/generator/domain/model.js';
+import type { Property } from '../../../../src/generator/domain/model.ts';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
-import { toPascalCase } from '../../../../src/generator/utils/string-utils.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
+import { toPascalCase } from '../../../../src/generator/utils/string-utils.ts';
 
 interface Sandbox {
   cleanup: () => void;

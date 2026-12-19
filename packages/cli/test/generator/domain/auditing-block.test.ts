@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { buildPivotSchema } from '../../../src/generator/domain/model.js';
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
+import { buildPivotSchema } from '../../../src/generator/domain/model.ts';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
 
 const baseSchema = {
   aggregateName: 'IamUser',

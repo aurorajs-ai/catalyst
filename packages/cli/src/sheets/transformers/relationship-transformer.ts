@@ -1,4 +1,4 @@
-import type { AuroraProperty, AuroraRelationship } from '../domain/types.js';
+import type { AuroraProperty, AuroraRelationship } from '../domain/types.ts';
 
 export function hasPivotRelationship(property: AuroraProperty): boolean {
   return (

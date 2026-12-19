@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isModuleGenerated } from '../../../src/generator/domain/module-resolution.js';
+import { isModuleGenerated } from '../../../src/generator/domain/module-resolution.ts';
 
 describe('isModuleGenerated', () => {
   let srcDir: string;

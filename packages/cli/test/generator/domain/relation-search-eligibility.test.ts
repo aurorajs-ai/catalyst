@@ -9,7 +9,7 @@ import { expect } from 'chai';
 import {
   isTextShapedPropertyType,
   toNonTextSqlTypeNoun,
-} from '../../../src/generator/domain/relation-search-eligibility.js';
+} from '../../../src/generator/domain/relation-search-eligibility.ts';
 
 describe('relation-search-eligibility', () => {
   describe('isTextShapedPropertyType', () => {

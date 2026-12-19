@@ -10,7 +10,7 @@ import {
   toPascalCase,
   toSnakeCase,
   toUpperSnakeCase,
-} from '../../../src/generator/utils/string-utils.js';
+} from '../../../src/generator/utils/string-utils.ts';
 
 describe('string-utils', () => {
   describe('toKebabCase', () => {

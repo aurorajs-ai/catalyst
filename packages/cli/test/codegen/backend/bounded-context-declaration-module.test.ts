@@ -8,7 +8,7 @@ import { expect } from 'chai';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const API_TEMPLATES_DIR = path.join(getTemplatesDir(), 'backend', '@api');
 const MODULE_TPL = path.join(API_TEMPLATES_DIR, '__bounded_context_name__.module.ts.eta');

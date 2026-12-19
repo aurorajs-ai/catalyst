@@ -3,7 +3,7 @@
  * Prettier (`printWidth` 100, organize-imports) prints, so a render is already a formatted tree.
  */
 
-import { BLUEPRINT_FOLDER } from './config.js';
+import { BLUEPRINT_FOLDER } from './config.ts';
 
 export const PRINT_WIDTH = 100;
 export const INDENT = '  ';

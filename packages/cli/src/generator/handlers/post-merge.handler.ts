@@ -7,16 +7,16 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import type { PackageManifest } from '../domain/package-manifest.js';
+import type { PackageManifest } from '../domain/package-manifest.ts';
 
 import {
   addedToolsSqlScripts,
   envValuesToWrite,
   missingRequiredEnvKeys,
-} from '../domain/package-env.js';
-import { packagesWithChangedBackend } from '../domain/package-rendering-change.js';
-import { formatPendingPostMergeSteps, formatPostMergeBanner } from '../domain/post-merge-banner.js';
-import { regenerateBusinessRulesIndex } from './handler-utils.js';
+} from '../domain/package-env.ts';
+import { packagesWithChangedBackend } from '../domain/package-rendering-change.ts';
+import { formatPendingPostMergeSteps, formatPostMergeBanner } from '../domain/post-merge-banner.ts';
+import { regenerateBusinessRulesIndex } from './handler-utils.ts';
 
 /** The side-effecting steps, injectable so a test spawns no install. */
 export interface PostMergeSteps {

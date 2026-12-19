@@ -9,8 +9,8 @@ import { expect } from 'chai';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { validateMixedFormTabs } from '../../../src/generator/handlers/front.handler.js';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { validateMixedFormTabs } from '../../../src/generator/handlers/front.handler.ts';
 
 const FIXTURES_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

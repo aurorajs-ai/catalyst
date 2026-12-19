@@ -2,13 +2,13 @@ import { execFileSync, execSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { SCAFFOLD_BRANCH } from '../domain/config.js';
-import { writeProjectLockfile } from '../domain/project-lockfile-io.js';
-import type { LockfileChoices, MobileApplication } from '../domain/project-lockfile.js';
-import { getBaseTemplatesDir } from '../engine/template-engine.js';
-import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.js';
-import { copyMobileTemplate } from './mobile-scaffold.js';
-import { writeOAuthKeyPair } from './oauth-key-pair.js';
+import { SCAFFOLD_BRANCH } from '../domain/config.ts';
+import { writeProjectLockfile } from '../domain/project-lockfile-io.ts';
+import type { LockfileChoices, MobileApplication } from '../domain/project-lockfile.ts';
+import { getBaseTemplatesDir } from '../engine/template-engine.ts';
+import { copyDirRecursive, regenerateBusinessRulesIndex } from './handler-utils.ts';
+import { copyMobileTemplate } from './mobile-scaffold.ts';
+import { writeOAuthKeyPair } from './oauth-key-pair.ts';
 
 const BACKLOG_CONFIG_FILE = join('.backlog', 'config.yml');
 const PROJECT_NAME_LINE = /^project_name:.*$/m;

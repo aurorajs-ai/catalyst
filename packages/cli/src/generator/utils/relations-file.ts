@@ -35,11 +35,11 @@ import type { ArrowFunction, CallExpression, ObjectLiteralExpression, PropertyAs
 
 import { SyntaxKind } from 'ts-morph';
 
-import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.js';
-import { ImportDriver } from '../engine/code-writer/drivers/import.driver.js';
-import { ObjectDriver } from '../engine/code-writer/drivers/object.driver.js';
-import { BLUEPRINT_FOLDER } from '../domain/config.js';
-import { toCamelCase } from './string-utils.js';
+import { CallExpressionDriver } from '../engine/code-writer/drivers/call-expression.driver.ts';
+import { ImportDriver } from '../engine/code-writer/drivers/import.driver.ts';
+import { ObjectDriver } from '../engine/code-writer/drivers/object.driver.ts';
+import { BLUEPRINT_FOLDER } from '../domain/config.ts';
+import { toCamelCase } from './string-utils.ts';
 
 /** One relation accessor inside a module's `defineRelations` entry. */
 export interface BcRelationEntry {

@@ -2,14 +2,14 @@ import { expect } from 'chai';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { getPipelineTemplatesDir } from '../../src/commands/pipeline/index.js';
+import { getPipelineTemplatesDir } from '../../src/commands/pipeline/index.ts';
 import {
   applicationName,
   databaseResourceNames,
   UPLOAD_VOLUMES,
-} from '../../src/deploy/domain/coolify-desired-state.js';
-import { resolveBundleDir } from '../../src/deploy/domain/playbook-vars.js';
-import { findProductName, productNames } from './fixtures/product-context.js';
+} from '../../src/deploy/domain/coolify-desired-state.ts';
+import { resolveBundleDir } from '../../src/deploy/domain/playbook-vars.ts';
+import { findProductName, productNames } from './fixtures/product-context.ts';
 
 describe('no product context in the Coolify artifacts', () => {
   it('names no bounded context of the monorepo backend, nor the monorepo, in the pipeline set or the Coolify resource names', () => {

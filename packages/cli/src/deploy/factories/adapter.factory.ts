@@ -1,37 +1,37 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.js';
-import type { DeployKeyPair } from '../domain/deploy-key.js';
-import type { ResolvedDeployment } from '../domain/deployment-resolver.js';
-import type { OauthSource } from '../domain/oauth-keys.js';
-import type { BackupPort } from '../ports/backup.port.js';
-import type { CiCdPort } from '../ports/cicd.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
-import type { RemoteShellPort } from '../ports/remote-shell.port.js';
-import type { DnsWiring, ProvisionPorts, ProvisionRun } from '../services/provision.service.js';
+import type { BackupDestinationSecrets, BackupSecretsIo } from '../domain/backup-secrets.ts';
+import type { DeployKeyPair } from '../domain/deploy-key.ts';
+import type { ResolvedDeployment } from '../domain/deployment-resolver.ts';
+import type { OauthSource } from '../domain/oauth-keys.ts';
+import type { BackupPort } from '../ports/backup.port.ts';
+import type { CiCdPort } from '../ports/cicd.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
+import type { RemoteShellPort } from '../ports/remote-shell.port.ts';
+import type { DnsWiring, ProvisionPorts, ProvisionRun } from '../services/provision.service.ts';
 
-import { CliLoggerAdapter } from '../adapters/cli-logger.adapter.js';
+import { CliLoggerAdapter } from '../adapters/cli-logger.adapter.ts';
 import {
   CoolifyApplicationAdapter,
   type CoolifyApplicationSecrets,
-} from '../adapters/coolify-application.adapter.js';
-import { CoolifyBackupAdapter } from '../adapters/coolify-backup.adapter.js';
+} from '../adapters/coolify-application.adapter.ts';
+import { CoolifyBackupAdapter } from '../adapters/coolify-backup.adapter.ts';
 import {
   CoolifyPlatformAdapter,
   type CoolifyPlatformSecrets,
-} from '../adapters/coolify-platform.adapter.js';
-import { GithubCiCdAdapter } from '../adapters/github-cicd.adapter.js';
-import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.js';
-import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.js';
-import { readDestinationSecrets } from '../domain/backup-secrets.js';
-import { POSTGRES_PORT } from '../domain/coolify-desired-state.js';
-import { deployIdentity } from '../domain/deploy-identity.js';
-import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.js';
-import { readOauthSource } from '../domain/oauth-keys.js';
-import { readReportsRoleDeclaration, type ReportsRoleDeclaration } from '../domain/reports-role.js';
-import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.js';
-import { decryptToString, resolveAgeKeyFile } from '../domain/sops.js';
+} from '../adapters/coolify-platform.adapter.ts';
+import { GithubCiCdAdapter } from '../adapters/github-cicd.adapter.ts';
+import { IonosDnsAdapter } from '../adapters/ionos-dns.adapter.ts';
+import { OpenSshRemoteShellAdapter } from '../adapters/openssh-remote-shell.adapter.ts';
+import { readDestinationSecrets } from '../domain/backup-secrets.ts';
+import { POSTGRES_PORT } from '../domain/coolify-desired-state.ts';
+import { deployIdentity } from '../domain/deploy-identity.ts';
+import { chooseDeployKeys, generateDeployKey } from '../domain/deploy-key.ts';
+import { readOauthSource } from '../domain/oauth-keys.ts';
+import { readReportsRoleDeclaration, type ReportsRoleDeclaration } from '../domain/reports-role.ts';
+import { cliOwnedKeys, parseRuntimeConfig } from '../domain/runtime-config.ts';
+import { decryptToString, resolveAgeKeyFile } from '../domain/sops.ts';
 
 /** The Coolify secrets come from the environment only, never from `aurora.yaml`. */
 export function readCoolifySecrets(): CoolifyPlatformSecrets {

@@ -7,9 +7,9 @@
  */
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { getCustomFieldValueTableName } from '../../../src/generator/domain/custom-field-value.js';
+import { getCustomFieldValueTableName } from '../../../src/generator/domain/custom-field-value.ts';
 
 const schemaOf = (boundedContextName: string, moduleName: string): ModuleDefinitionSchema => ({
   aggregateName: 'Any',

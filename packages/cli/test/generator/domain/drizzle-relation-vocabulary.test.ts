@@ -33,21 +33,21 @@
 
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
 import {
   hasDrizzleManyRelationProperties,
   hasDrizzleManyToManyRelationProperties,
   hasDrizzleOneRelationInverseProperties,
   hasDrizzleOneRelationOwnerProperties,
-} from '../../../src/generator/domain/property-filters.js';
+} from '../../../src/generator/domain/property-filters.ts';
 import {
   isDrizzleColumn,
   isDrizzleManyRelation,
   isDrizzleManyToManyRelation,
   isDrizzleOneRelationInverse,
   isDrizzleOneRelationOwner,
-} from '../../../src/generator/domain/property-predicates.js';
+} from '../../../src/generator/domain/property-predicates.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

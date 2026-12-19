@@ -4,12 +4,12 @@ import type {
   AiContext,
   AiProviderName,
   GeneratedFile,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 
-import { composeContent, generateHeader } from '../domain/composer.js';
-import { readContextFile } from '../domain/reader.js';
-import { PROVIDER_CONFIGS } from '../domain/types.js';
-import { BaseAdapter } from './base.adapter.js';
+import { composeContent, generateHeader } from '../domain/composer.ts';
+import { readContextFile } from '../domain/reader.ts';
+import { PROVIDER_CONFIGS } from '../domain/types.ts';
+import { BaseAdapter } from './base.adapter.ts';
 
 /** Copilot adapter: root-only, no symlinks. Emits `.github/copilot-instructions.md` for root context only. */
 export class CopilotAdapter extends BaseAdapter {

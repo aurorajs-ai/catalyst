@@ -3,11 +3,11 @@ import { expect } from 'chai';
 import {
   FRONTEND_COMPOSITION_PATHS,
   generateFrontendComposition,
-} from '../../../src/generator/domain/frontend-composition.js';
+} from '../../../src/generator/domain/frontend-composition.ts';
 import {
   type PackageManifest,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 const HEADER = `/**
  * @aurora-catalyst-generated

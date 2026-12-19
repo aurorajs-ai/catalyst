@@ -12,15 +12,15 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
-import { getStandardOperationNames } from '../../../src/generator/domain/operation-names.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule } from '../../helpers/module-emission.js';
+import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.ts';
+import { getStandardOperationNames } from '../../../src/generator/domain/operation-names.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule } from '../../helpers/module-emission.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const DATA_ACCESS = `${TEMPLATES_DIR}/frontend/module/__module_name__/data-access`;

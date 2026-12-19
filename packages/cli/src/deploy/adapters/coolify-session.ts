@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
-import type { Privilege } from '../domain/privilege.js';
-import type { RemoteShellPort, RemoteTarget } from '../ports/remote-shell.port.js';
+import type { Privilege } from '../domain/privilege.ts';
+import type { RemoteShellPort, RemoteTarget } from '../ports/remote-shell.port.ts';
 
 import {
   assertRevoked,
@@ -9,9 +9,9 @@ import {
   buildSessionTokenCommand,
   parseSessionToken,
   type TokenAbility,
-} from '../domain/coolify-token.js';
-import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.js';
-import { privilegeFor } from '../domain/privilege.js';
+} from '../domain/coolify-token.ts';
+import { parsePreflight, PREFLIGHT_PROBE_SCRIPT } from '../domain/preflight.ts';
+import { privilegeFor } from '../domain/privilege.ts';
 
 const TIMEOUT_MS = 60_000;
 

@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuroraConfig } from '../../src/deploy/domain/config.js';
+import type { AuroraConfig } from '../../src/deploy/domain/config.ts';
 
-import { resolveEnvironments } from '../../src/deploy/domain/environments.js';
+import { resolveEnvironments } from '../../src/deploy/domain/environments.ts';
 
 function makeSingleEnvConfig(): AuroraConfig {
   const environments = new Map();
