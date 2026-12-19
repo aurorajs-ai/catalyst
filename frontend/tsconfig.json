@@ -124,7 +124,12 @@
       "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"],
       "@spartan-ng/helm/trace": ["./libs/ui/trace/src/index.ts"],
       "@spartan-ng/helm/typography": ["./libs/ui/typography/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"]
+      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/attachment": ["./libs/ui/attachment/src/index.ts"],
+      "@spartan-ng/helm/code-block": ["./libs/ui/code-block/src/index.ts"],
+      "@spartan-ng/helm/drawer": ["./libs/ui/drawer/src/index.ts"],
+      "@spartan-ng/helm/marker": ["./libs/ui/marker/src/index.ts"],
+      "@spartan-ng/helm/questionnaire": ["./libs/ui/questionnaire/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
