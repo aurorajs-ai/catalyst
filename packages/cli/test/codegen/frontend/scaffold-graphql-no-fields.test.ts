@@ -130,7 +130,16 @@ describe('frontend scaffold — clean break of runtime `fields` composition (D3)
       const src = read(join(APP_ROOT, 'codegen.ts'));
       expect(src).to.match(/documents:\s*\[/);
       expect(src).to.include("'src/**/*.{graphql,widgets}.ts'");
-      expect(src).to.include("plugins: ['typescript', 'typescript-operations']");
+    });
+
+    it('splits schema types and operation types into two outputs', () => {
+      const src = read(join(APP_ROOT, 'codegen.ts'));
+      expect(src).to.match(
+        /'\.\/src\/app\/aurora\.types\.ts': \{\s*plugins: \[\s*'typescript',\s*\{ add: \{ placement: 'append', content: "export type \* from '\.\/aurora\.operations';" \} \},?\s*\]/,
+      );
+      expect(src).to.match(
+        /'\.\/src\/app\/aurora\.operations\.ts': \{\s*plugins: \['typescript-operations'\],\s*config: \{ \.\.\.typesConfig, importSchemaTypesFrom: '\.\/src\/app\/aurora\.types\.ts' \}/,
+      );
     });
   });
 });

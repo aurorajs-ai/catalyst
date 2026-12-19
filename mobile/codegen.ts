@@ -10,9 +10,9 @@ const config: CodegenConfig = {
       plugins: ['typescript-operations'],
       config: {
         useTypeImports: true,
-        enumsAsTypes: false,
-        // Only what the operations of this application use: the whole schema is 1.5 MB
-        onlyOperationTypes: true,
+        // Native enums, usable as values, as the frontend declares them. typescript-operations
+        // emits only the enum and input types the operations of this application use.
+        enumType: 'native',
         namingConvention: { enumValues: 'keep' },
         strictScalars: true,
         defaultScalarType: 'unknown',
