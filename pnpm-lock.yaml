@@ -490,8 +490,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.19.17)(vite@8.3.8(@types/node@22.19.17)(esbuild@0.28.2)(jiti@2.7.0)(less@4.5.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       drizzle-kit:
-        specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))
       eslint-import-resolver-typescript:
         specifier: ^4.4.6
         version: 4.4.6(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)
@@ -8050,13 +8050,17 @@ packages:
   driver.js@1.14.0:
     resolution: {integrity: sha512-BnCFuNU8QO2rrYiDra43Ortx6D6chqMvEMF1q3fWQfsC3xNyCX4T1P1vZDTXTxGdtcXh2v5r11hxSpNLF3DJVw==}
 
-  drizzle-kit@1.0.0-rc.5:
-    resolution: {integrity: sha512-8glQN7iFK3e1aOIoRit1NtslcsqE/rnlqNw/1jUC5Ph4RFVh/E5Jricxd6Nu2ugj2HlFZlZ6O4006AwqJ9e24g==}
+  drizzle-kit@1.0.0-rc.6:
+    resolution: {integrity: sha512-UNwJcuwG8Iw/5M/aKmmzaX61OQgX+gj87MIEZE4J/2pSDCnQJHjhFhmPq8YNHAHnY81bbGsqiWxlyiybDD1E/g==}
+    engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
       drizzle-orm: '>=1.0.0-rc.5'
+      oxc-parser: ^0.157.0
     peerDependenciesMeta:
       drizzle-orm:
+        optional: true
+      oxc-parser:
         optional: true
 
   drizzle-orm@1.0.0-rc.5:
@@ -21838,7 +21842,7 @@ snapshots:
 
   driver.js@1.14.0: {}
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)):
     optionalDependencies:
       drizzle-orm: 1.0.0-rc.5(@sinclair/typebox@0.34.49)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
 
