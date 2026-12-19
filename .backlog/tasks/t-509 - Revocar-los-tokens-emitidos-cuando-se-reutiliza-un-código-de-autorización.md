@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-19T17:51:11Z'
-updated_date: '2026-12-19T17:56:31Z'
+updated_date: '2026-12-19T18:17:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -67,3 +67,39 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Experimento: vía directa con plan (doc-14).
+
+DECISIÓN DE DISEÑO (aprobada por el propietario el 2026-12-19): o_auth_refresh_token.authorization_code_id SUSTITUYE a family_id, con clave foránea real a o_auth_authorization_code.id. family_id deja de existir.
+
+Alternativas descartadas:
+- familyId = id del código: un id que debería ser generado se reutiliza con otro significado.
+- tokenFamilyId en el código: relación lógica sin clave foránea y conserva un identificador que ya no hace falta.
+- authorizationCodeId junto a familyId: dos columnas que forman el mismo grupo en cada fila.
+- authorizationCodeId en credential: la retención la borra a los 90 días desde createdAt.
+
+DECLARACIONES
+- Procesos: None (register-application no cambia).
+- Reglas de negocio: deroga BR-OAUTH-REFRESHTOKEN-001 (sucesora nueva: el grupo de rotación es el código de autorización). Nueva regla en authorization-code.md que extiende BR-OAUTH-AUTHCODE-001: reutilizar un código revoca los tokens que emitió. Mantiene AUTHCODE-002, 003, 004, 007 y ACCESSTOKEN-004, 006.
+- Reglas del harness: COMPLY HR-CODEGEN-001 (los .origin se concilian por trozos), HR-PERSISTENCE-001, HR-BARRELS-002, HR-ACL-001. Ningún VIOLATE.
+
+COMPORTAMIENTO DEL CANJE (orden)
+1. Autenticar el cliente; buscar el código (inexistente: invalid_grant).
+2. Binding de clientId y redirect_uri, y PKCE S256. Un fallo responde invalid_grant y NO revoca: quien solo tiene el código, sin el code_verifier, no puede cerrar la sesión de la víctima.
+3. Código con isUsed = true en la lectura: revoca los refresh tokens del código y sus access tokens emparejados; invalid_grant. Va ANTES de la caducidad, porque el código dura 60 s y la reutilización suele llegar después.
+4. Caducidad, resource (RFC 8707) y consumeCode. Perder la carrera en consumeCode: invalid_grant y no revoca nada.
+Límite aceptado: una reutilización que llega entre el consumo y la inserción de los tokens no encuentra filas que revocar.
+
+PASOS (TDD: el test falla antes de cada implementación)
+1. YAML de refresh-token, regeneración y conciliación. Migraciones: purga de refresh tokens, cambio de columna con FK e índice.
+2. Repositorio: revokeFamily pasa a revocar por código de autorización.
+3. Canje y refresco.
+4. e2e: reutilización tras rotar, reutilización con el código caducado, verifier incorrecto, carrera, retención.
+5. Reglas, CONTEXT.md, specs principales y manual.
+6. Espejo del packager, suites de CI, /security-review, juez ciego con conformidad y /code-review medium.
+
+Runner: pnpm --filter aurora-back test src/@app/o-auth/ ; e2e con vitest.config.e2e.ts sobre una COPIA de la base de datos (la migración borra una columna).
+<!-- SECTION:PLAN:END -->
