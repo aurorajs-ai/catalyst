@@ -3,11 +3,11 @@ id: T-508
 title: >-
   Subir @graphql-codegen a 8 en frontend y mobile y retirar el override de
   @graphql-tools/utils
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-19T09:53:02Z'
-updated_date: '2026-12-19T16:10:09Z'
+updated_date: '2026-12-19T16:16:42Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -54,7 +54,7 @@ Files to touch:
 - [x] #2 El diff de aurora.types.ts está revisado y frontend y mobile compilan
 - [x] #3 El override @graphql-tools/utils@<12.0.2 y su comentario ya no están en pnpm-workspace.yaml, y el test del packager no lo espera
 - [x] #4 pnpm audit --audit-level high sigue saliendo con 0 en la raíz
-- [ ] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #5 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
@@ -86,4 +86,18 @@ Evidencia (rama task/T-508, PR #908, fusionada el 2026-12-19):
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #908
+
+- AC5: documentación actualizada — https://github.com/aurorajs-ai/docs/pull/54 (guía de procesos de mobile, en y es: documentos GraphQL válidos con fragmentos reales y entrada de solución de problemas). Revisadas sin cambios: tutorial de acceso a datos GraphQL, concepto de scaffolding de módulos y guía de exclusión de APIs. Verificación: pnpm build (250 páginas), check:links y pnpm test (13) en verde.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-19T16:16:42Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
