@@ -302,18 +302,16 @@ export function isFilePathAllowed(
   // Normalize to POSIX separators for consistent comparison
   const normalizedPath = targetPath.split(path.sep).join('/');
 
-  if (excludedFiles.length > 0) {
-    for (const excluded of excludedFiles) {
-      if (normalizedPath === excluded || normalizedPath.endsWith(excluded)) {
-        return false;
-      }
+  for (const excluded of excludedFiles) {
+    if (normalizedPath === excluded || normalizedPath.endsWith(excluded)) {
+      return false;
+    }
 
-      // Glob-style suffix: `src/@app/**`
-      if (excluded.endsWith('/**')) {
-        const prefix = excluded.slice(0, -3);
-        if (normalizedPath.startsWith(prefix)) {
-          return false;
-        }
+    // Glob-style suffix: `src/@app/**`
+    if (excluded.endsWith('/**')) {
+      const prefix = excluded.slice(0, -3);
+      if (normalizedPath.startsWith(prefix)) {
+        return false;
       }
     }
   }

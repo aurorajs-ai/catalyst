@@ -2,44 +2,48 @@ import gql from 'graphql-tag';
 
 // ─── Fragments ────────────────────────────────────────────────────────────────
 
-export const jobJsonFragment = `
-  id
-  name
-  timestamp
-  processedOn
-  finishedOn
-  attemptsMade
-  failedReason
-  stacktrace
-  data
-  returnValue
-  opts
-  delay
-  progress
+export const jobJsonFragment = gql`
+  fragment QueueManagerJobJsonFields on QueueManagerJobJson {
+    id
+    name
+    timestamp
+    processedOn
+    finishedOn
+    attemptsMade
+    failedReason
+    stacktrace
+    data
+    returnValue
+    opts
+    delay
+    progress
+  }
 `;
 
-export const queueSummaryFragment = `
-  name
-  isPaused
-  counts {
-    latest
-    active
-    waiting
-    waitingChildren
-    prioritized
-    completed
-    failed
-    delayed
-    paused
-  }
-  retention {
-    completed {
-      count
-      age
+export const queueSummaryFragment = gql`
+  fragment QueueManagerQueueSummaryFields on QueueManagerQueueSummary {
+    name
+    isPaused
+    counts {
+      latest
+      active
+      waiting
+      waitingChildren
+      prioritized
+      completed
+      failed
+      delayed
+      paused
     }
-    failed {
-      count
-      age
+    retention {
+      completed {
+        count
+        age
+      }
+      failed {
+        count
+        age
+      }
     }
   }
 `;
@@ -49,17 +53,19 @@ export const queueSummaryFragment = `
 export const getQueuesQuery = gql`
   query QueueManagerGetQueues {
     queues: queueManagerGetQueues {
-      ${queueSummaryFragment}
+      ...QueueManagerQueueSummaryFields
     }
   }
+  ${queueSummaryFragment}
 `;
 
 export const findQueueQuery = gql`
   query QueueManagerFindQueue($name: String!) {
     queue: queueManagerFindQueue(name: $name) {
-      ${queueSummaryFragment}
+      ...QueueManagerQueueSummaryFields
     }
   }
+  ${queueSummaryFragment}
 `;
 
 export const paginateJobsQuery = gql`
@@ -76,25 +82,27 @@ export const paginateJobsQuery = gql`
       pageSize: $pageSize
     ) {
       jobs {
-        ${jobJsonFragment}
+        ...QueueManagerJobJsonFields
       }
       totalCount
       page
       pageSize
     }
   }
+  ${jobJsonFragment}
 `;
 
 export const findJobQuery = gql`
   query QueueManagerFindJob($queueName: String!, $jobId: String!) {
     job: queueManagerFindJob(queueName: $queueName, jobId: $jobId) {
       json {
-        ${jobJsonFragment}
+        ...QueueManagerJobJsonFields
       }
       state
       logs
     }
   }
+  ${jobJsonFragment}
 `;
 
 export const getRedisStatsQuery = gql`
@@ -162,9 +170,10 @@ export const resumeQueueMutation = gql`
 export const addJobMutation = gql`
   mutation QueueManagerAddJob($queueName: String!, $name: String!, $data: JSON!, $opts: JSON) {
     job: queueManagerAddJob(queueName: $queueName, name: $name, data: $data, opts: $opts) {
-      ${jobJsonFragment}
+      ...QueueManagerJobJsonFields
     }
   }
+  ${jobJsonFragment}
 `;
 
 export const duplicateJobMutation = gql`
@@ -182,9 +191,10 @@ export const duplicateJobMutation = gql`
       data: $data
       opts: $opts
     ) {
-      ${jobJsonFragment}
+      ...QueueManagerJobJsonFields
     }
   }
+  ${jobJsonFragment}
 `;
 
 export const updateJobDataMutation = gql`
