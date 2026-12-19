@@ -7,7 +7,7 @@ import {
   IamUpdateUserByIdService,
 } from '@app/iam/user/index.js';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

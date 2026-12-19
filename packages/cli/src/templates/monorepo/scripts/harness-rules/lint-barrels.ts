@@ -398,6 +398,9 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
  *   T = resolveSpecifier(specifier)
  *   isDynamicImport              → OK (T-45: import() dinámico — chunk boundary deliberado, ver
  *                                  HR-BARRELS-005 caso 10 en blueprint/harness-rules/barrels.md)
+ *   specifier = clave EXACTA de tsconfig `paths` → OK (HR-BARRELS-005 caso 9: un alias declarado es
+ *                                  superficie pública, aunque apunte a un fichero; un specifier más
+ *                                  profundo que no sea clave declarada sigue gobernado)
  *   @app/<bc> → @app/<bc>       → OK (T-235: mismo BC de @app, cualquier forma de specifier)
  *   unidad(T) = undefined       → OK (target sin unidad: @api/graphql, seeds, @aurora/decorators…)
  *   unidad(T) = unidad(importer)→ OK (mismo módulo, cualquier forma)
@@ -418,6 +421,10 @@ export function classifyImport(
   // existe para evitar (change reduce-frontend-eager-payload). Exención por FORMA del import,
   // nunca por nombre de fichero: un import ... from ESTÁTICO al mismo target sigue violando.
   if (isDynamicImport) return 'ok';
+
+  // HR-BARRELS-005 caso 9: declarar un alias por fichero en tsconfig `paths` es una decisión
+  // deliberada del proyecto — la clave exacta es superficie pública, resuelva a lo que resuelva.
+  if (Object.prototype.hasOwnProperty.call(tsconfigPaths, specifier)) return 'ok';
 
   const resolved = resolveSpecifier(specifier, importerAbsPath, tsconfigPaths, exists);
   if (resolved === undefined) {
@@ -591,7 +598,7 @@ export const checkBarrels002 = {
   /**
    * 002-B: import de '@bridges/<bc>/<module>/adapters' desde fichero fuera de composition roots.
    * Composition roots permitidos:
-   *   - @bridges/providers/[x].bridge.ts
+   *   - @bridges/providers/[x].bridge.ts (and its [x].bridge.spec.ts)
    *   - @bridges/bridges.module.ts
    *   - project.composition.ts
    *   - @api/[cualquier-subruta]/[x].module.ts
@@ -682,7 +689,12 @@ function isCompositionRoot(absPath: string, repoRoot: string): boolean {
 
   // @bridges/providers/*.bridge.ts
   const bridgesProviders = path.join(backendSrc, '@bridges', 'providers') + path.sep;
-  if (absPath.startsWith(bridgesProviders) && absPath.endsWith('.bridge.ts')) return true;
+  // Its `*.bridge.spec.ts` counts too: it tests the factory the root builds with the same adapters.
+  if (
+    absPath.startsWith(bridgesProviders) &&
+    (absPath.endsWith('.bridge.ts') || absPath.endsWith('.bridge.spec.ts'))
+  )
+    return true;
 
   // @bridges/bridges.module.ts (exacto)
   const bridgesModule = path.join(backendSrc, '@bridges', 'bridges.module.ts');
