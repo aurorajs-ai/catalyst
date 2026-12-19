@@ -1,9 +1,11 @@
 ---
 id: T-509
 title: Revocar los tokens emitidos cuando se reutiliza un código de autorización
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-19T17:51:11Z'
+updated_date: '2026-12-19T17:56:31Z'
 labels:
   - tier:medium
   - lane:frontier
