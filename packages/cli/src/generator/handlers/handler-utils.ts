@@ -89,7 +89,7 @@ export function mergeNavigationI18n(fragmentDir: string, frontendDir: string): v
  * one place that decides its working directory.
  */
 export function regenerateBusinessRulesIndex(monorepoRoot: string): void {
-  // Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tsx.
+  // Without NODE_OPTIONS: options meant for this CLI process (a loader, a heap limit) must not reach the project's tools.
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
 

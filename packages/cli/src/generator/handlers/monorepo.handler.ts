@@ -117,7 +117,7 @@ const GRAPH_HOLDER_LABELS = [
  * or closed. A missing `backlog` binary fails with the command's own error — the harness needs it.
  */
 export function createGraphHolderTask(monorepoRoot: string): void {
-  // Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tsx.
+  // Without NODE_OPTIONS: options meant for this CLI process (a loader, a heap limit) must not reach the project's tools.
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
   const run = (command: string, args: string[]): void => {
@@ -160,7 +160,7 @@ export async function newMonorepo(
   // 2. Commit it as the merge base of future upgrades, before the install adds anything
   bootstrapScaffoldRepository(appName);
 
-  // 3. Run pnpm install (clean env to avoid inheriting ts-node loader from dev mode)
+  // 3. Run pnpm install (clean env: the CLI process's NODE_OPTIONS must not reach it)
   const cleanEnv = { ...process.env };
   delete cleanEnv.NODE_OPTIONS;
 

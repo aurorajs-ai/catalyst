@@ -42,11 +42,11 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 | Test              | `pnpm test` (`tsc -p test` via `pretest`, Mocha + Chai, lint via `posttest`) |
 | Run single test   | `pnpm exec mocha --forbid-only "test/commands/hello/index.test.ts"` |
 | Lint              | `pnpm lint` (`oxlint --type-aware`, config in `.oxlintrc.json`)²     |
-| Run CLI (dev)     | `./bin/dev.js <command>` (rebuild required after editing `src/templates/**` or `src/generator/**`)¹ |
+| Run CLI (dev)     | `./bin/dev.js <command>` (reads `src/`, no rebuild)¹                |
 | Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
 | Prepack           | `pnpm prepack` (runs `build`, then creates oclif.manifest.json + updates README) |
 
-¹ The dev runner's entry is `bin/dev.js`, which runs on plain `node` (no loader), but oclif resolves commands from `./dist/commands` (per `package.json::oclif.commands`). From there every internal import (`generator/engine/template-engine.js`, `generator/domain/*.js`, etc.) is read from `dist/`, NOT from `src/`. Static template files (`.eta`) are also loaded relative to `dist/templates/codegen/`. After editing anything under `src/templates/` or `src/generator/`, run `pnpm build` so `dist/` reflects your changes (`pnpm build` does `tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore). Edits to `src/commands/` follow the same rule. Test files in `test/**` and pure CLI smoke (`bin/dev.js --help` for top-level flags) work without rebuilding.
+¹ `bin/dev.js` runs on plain `node` (no loader). In development (and under `@oclif/test`'s `runCommand`), oclif maps `package.json::oclif.commands` (`./dist/commands`) to `src/commands` through `tsconfig.json`, and Node strips the types, so commands, their imports and the `.eta` templates (located from `import.meta.url`) are read from `src/`: an edit shows without rebuilding, whether `dist/` exists or not. `bin/run.js` reads `dist/` only, so it needs `pnpm build` (`tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore).
 
 ² `.oxlintrc.json` lists its rules explicitly (the `correctness` category is off) and ignores the packager's template mirror. `pnpm lint` passes `--disable-nested-config` because the mirrored `src/templates/backend/application/.oxlintrc.json` loads JS plugins this package does not install. oxlint honours `eslint-disable` comments.
 

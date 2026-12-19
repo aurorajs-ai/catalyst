@@ -42,7 +42,7 @@ export interface PostMergeContext {
   steps?: PostMergeSteps;
 }
 
-/** Without NODE_OPTIONS: in dev mode it carries the ts-node loader, which breaks the project's tools. */
+/** Without NODE_OPTIONS: options meant for this CLI process (a loader, a heap limit) must not reach the project's tools. */
 function cleanEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env.NODE_OPTIONS;
