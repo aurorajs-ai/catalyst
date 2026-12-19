@@ -3,11 +3,11 @@ id: T-504
 title: >-
   Eliminar las vulnerabilidades altas y críticas de las dependencias de
   desarrollo
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-18T08:27:09Z'
-updated_date: '2026-12-19T09:39:47Z'
+updated_date: '2026-12-19T09:56:13Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -71,4 +71,21 @@ Evidencia (rama task/T-504):
 - Verificación: aurora-front 4849 tests ok; test:packager 617 ok; cli:build ok; test:peer-singleton ok; judgment-day (1 juez) APPROVED; /code-review medium: 1 hallazgo verificado y corregido (ce64f8a35).
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/901
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambia package.json y pnpm-lock.yaml, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #901
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Dependencias de desarrollo sin vulnerabilidades altas ni críticas en la raíz y en packages/cli; el gate dependency-audit audita también las de desarrollo. Aplazado a T-508: @graphql-codegen 8 y la retirada del override de @graphql-tools/utils. PR #901 fusionado el 2026-12-19.
+<!-- SECTION:FINAL_SUMMARY:END -->
