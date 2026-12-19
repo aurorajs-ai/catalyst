@@ -8016,8 +8016,8 @@ packages:
     resolution: {integrity: sha512-HuEDBTI70aYdx1v6U97SbNx9F1+svQKBDo30o0b9fw055LMepzpOOd0Ccg9Q6tbqmBSJaMuY0fB7yw9/vjBYCA==}
     engines: {node: '>=12.22.0'}
 
-  ip-address@10.7.3:
-    resolution: {integrity: sha512-A1kdq/tSb5QjvKvAMgIoEvDBIgL7qaqVP/jkvSwYYRZ9iEzvPpopxp2wQfu3SuZRHtpHNxMn8Fs0bS+gf5Xmwg==}
+  ip-address@10.7.7:
+    resolution: {integrity: sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==}
     engines: {node: '>= 12'}
 
   ipaddr.js@1.9.1:
@@ -18193,7 +18193,7 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@11.0.0)
       express: 5.3.0(supports-color@11.0.0)
-      ip-address: 10.7.3
+      ip-address: 10.7.7
     transitivePeerDependencies:
       - supports-color
 
@@ -18939,7 +18939,7 @@ snapshots:
       - supports-color
     optional: true
 
-  ip-address@10.7.3: {}
+  ip-address@10.7.7: {}
 
   ipaddr.js@1.9.1: {}
 
@@ -22333,7 +22333,7 @@ snapshots:
 
   socks@2.8.11:
     dependencies:
-      ip-address: 10.7.3
+      ip-address: 10.7.7
       smart-buffer: 4.2.0
 
   sonic-boom@4.2.1:
