@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-19T17:51:11Z'
-updated_date: '2026-12-19T18:17:55Z'
+updated_date: '2026-12-19T18:52:05Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -51,21 +51,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe una relación persistida entre el código de autorización y los tokens que emite, y el job de retención no la borra mientras alguno de esos tokens siga vigente
-- [ ] #2 Presentar un código ya marcado como usado antes de la petición revoca su access token y la familia de su refresh token, y responde invalid_grant
-- [ ] #3 Perder la carrera en consumeCode (código libre al leerlo) responde invalid_grant y no revoca nada
-- [ ] #4 Test unitario y e2e que fallan si se elimina la revocación o si la carrera revoca
-- [ ] #5 Regla de negocio del código de autorización actualizada con la revocación en la reutilización, y el servicio la cita con @rule
-- [ ] #6 Procesos y reglas de negocio de `o-auth` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #7 Manual de `o-auth` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Existe una relación persistida entre el código de autorización y los tokens que emite, y el job de retención no la borra mientras alguno de esos tokens siga vigente
+- [x] #2 Presentar un código ya marcado como usado antes de la petición revoca su access token y la familia de su refresh token, y responde invalid_grant
+- [x] #3 Perder la carrera en consumeCode (código libre al leerlo) responde invalid_grant y no revoca nada
+- [x] #4 Test unitario y e2e que fallan si se elimina la revocación o si la carrera revoca
+- [x] #5 Regla de negocio del código de autorización actualizada con la revocación en la reutilización, y el servicio la cita con @rule
+- [x] #6 Procesos y reglas de negocio de `o-auth` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #7 Manual de `o-auth` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -103,3 +103,35 @@ PASOS (TDD: el test falla antes de cada implementación)
 
 Runner: pnpm --filter aurora-back test src/@app/o-auth/ ; e2e con vitest.config.e2e.ts sobre una COPIA de la base de datos (la migración borra una columna).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (PR #915)
+
+- #1: o_auth_refresh_token.authorization_code_id, clave foránea a o_auth_authorization_code. token-retention.service.ts no borra códigos y borra una fila de refresh token solo después de caducar.
+- #2: o-auth-create-token-authorization-code.service.ts (rama isUsed) + e2e revocation-and-sessions «presenting a used code again kills the access and refresh tokens, including the rotated ones».
+- #3: misma clase, rama de consumeCode + e2e «two concurrent exchanges of one code yield one success, one invalid_grant, and the winner keeps its tokens».
+- #4: comprobado con dos mutaciones. Sin la revocación fallan 2 unitarios y 2 e2e; si la carrera revoca fallan 1 unitario y 1 e2e.
+- #5: BR-OAUTH-AUTHCODE-009, citada con @rule en el servicio del canje.
+- #6: procesos sin cambios; reglas actualizadas BR-OAUTH-AUTHCODE-009 (nueva), BR-OAUTH-REFRESHTOKEN-002 (sucesora de la 001, derogada), BR-OAUTH-ACCESSTOKEN-004 (nombre de columna) y referencias de AUTHCODE-001, 003 y 007.
+- #7: manual actualizado: authorization-code (es, en). refresh-token revisado, sin cambios.
+- Pruebas: o-auth 582 unitarias; e2e completas 1156 pasan y 3 se omiten (copia migrada de la base de datos); empaquetador 617; cli:test y las suites de herramientas en verde.
+
+Rondas de revisión (doc-14), hallazgos graves verificados:
+- /security-review: 0 altos o medios.
+- judgment-day ronda 1 (dos jueces): 0 BLOCKER o CRITICAL; 2 WARNING reales, corregidos (borrado sin traducir el error 23503; contradicción entre reglas).
+- judgment-day ronda 2 (un juez, solo lo corregido): 0 graves; 2 sugerencias de texto aplicadas.
+- /code-review medium: 2 corregidos (espejo del CLI sin regenerar; búsqueda de texto en la columna json scopes); 2 sin código, descritos en la PR.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — mode:supervised; decisión de diseño reservada al propietario y migración de la base de datos
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day | code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #915
+<!-- SECTION:NOTES:END -->
