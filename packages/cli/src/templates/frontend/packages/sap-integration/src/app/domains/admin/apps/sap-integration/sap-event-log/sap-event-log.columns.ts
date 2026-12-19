@@ -81,7 +81,6 @@ export const getSapEventLogStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('sap-integration.sap-event-log.Payload') ?? 'Payload',
       sortable: true,
-      searchable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
