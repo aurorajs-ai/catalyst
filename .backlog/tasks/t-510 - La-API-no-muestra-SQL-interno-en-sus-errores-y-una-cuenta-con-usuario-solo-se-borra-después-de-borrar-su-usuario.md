@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-19T18:23:34Z'
-updated_date: '2026-12-19T19:02:37Z'
+updated_date: '2026-12-19T19:04:15Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -62,6 +62,7 @@ Files to touch:
 - [ ] #11 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [ ] #13 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #14 Una cuenta sin usuario es un estado válido, porque hay tipos de cuenta que no lo tienen: borrar el usuario no desactiva la cuenta ni cambia su tipo, sus roles o sus tenants
 <!-- AC:END -->
 
 ## Definition of Done
