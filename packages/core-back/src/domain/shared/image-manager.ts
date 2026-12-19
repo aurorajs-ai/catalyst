@@ -1,6 +1,12 @@
 import exifReader from 'exif-reader';
 import { join } from 'node:path';
-import sharp from 'sharp';
+import sharp, {
+  type JpegOptions,
+  type PngOptions,
+  type Region,
+  type ResizeOptions,
+  type Sharp,
+} from 'sharp';
 
 export class ImageManager {
   static async dimensions(path: string): Promise<{ width: number; height: number }> {
@@ -38,15 +44,11 @@ export class ImageManager {
     }
   }
 
-  static loadImage(path: string): sharp.Sharp {
+  static loadImage(path: string): Sharp {
     return sharp(path);
   }
 
-  static changeFormat(
-    image: sharp.Sharp,
-    format: string,
-    options?: sharp.PngOptions | sharp.JpegOptions,
-  ): sharp.Sharp {
+  static changeFormat(image: Sharp, format: string, options?: PngOptions | JpegOptions): Sharp {
     switch (format) {
       case 'jpeg':
       case 'jpg':
@@ -58,16 +60,16 @@ export class ImageManager {
     }
   }
 
-  static crop(image: sharp.Sharp, region: sharp.Region): sharp.Sharp {
+  static crop(image: Sharp, region: Region): Sharp {
     return image.extract(region);
   }
 
   static resize(
-    image: sharp.Sharp,
+    image: Sharp,
     width?: number | null,
     height?: number | null,
-    options?: sharp.ResizeOptions,
-  ): sharp.Sharp {
+    options?: ResizeOptions,
+  ): Sharp {
     return image.resize(width, height, options);
   }
 
