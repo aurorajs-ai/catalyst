@@ -1,0 +1,73 @@
+---
+id: T-510
+title: >-
+  La API no muestra SQL interno en sus errores y una cuenta con usuario solo se
+  borra después de borrar su usuario
+status: To Do
+assignee: []
+created_date: '2026-12-19T18:23:34Z'
+updated_date: '2026-12-19T19:02:37Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:iam
+milestone: m-25
+dependencies: []
+references:
+  - T-287
+priority: medium
+type: bug
+ordinal: 382001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema:
+1. Cuando falla una consulta, la API devuelve al cliente el SQL interno (tabla, columnas y filtro de tenant), también con NODE_ENV=production. Basta una sesión y un id que no sea un uuid.
+2. Borrar una cuenta con usuario no debe estar permitido: primero se borra el usuario y después la cuenta (decisión del propietario, 2026-12-19). Hoy `iamDeleteAccountById` falla con un error SQL en vez de un rechazo claro, y no hay forma de borrar el usuario: T-287 retiró `deleteById` de iam/user de REST, GraphQL y UI por no tener consumidor.
+
+Evidencia: revisión de seguridad del 2026-12-19 sobre un proyecto limpio (main 25e96f866): «Failed query: select …» al buscar y filtrar por id, «insert into …» al crear con una relación inexistente y «delete from "iam_account" …» al borrar una cuenta con usuario. `mapUniqueConstraintError` (drizzle-base.repository.ts) solo traduce el error 23505. La FK `iam_user.account_id` no declara onDelete y debe seguir así: sin cascada.
+
+Hecho cuando: ningún error de base de datos llega al cliente con SQL, borrar una cuenta con usuario se rechaza con un mensaje claro y un administrador puede borrar el usuario y después la cuenta.
+
+Test command: pnpm --filter @aurorajs.dev/core-back test src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.spec.ts
+
+Files to touch:
+- packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts
+- blueprint/iam/user.module.yaml
+- blueprint/iam/business-rules/
+- backend/src/@app/iam/account/application/delete/
+- backend/src/@app/iam/user/application/delete/
+- backend/src/@api/iam/user/
+- backend/src/@api/graphql.ts
+- frontend/src/app/aurora.types.ts
+- frontend/src/app/domains/admin/apps/iam/account/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un error de base de datos en lectura, creación, actualización o borrado responde con un mensaje genérico, sin SQL, tablas, columnas ni parámetros, por GraphQL y por REST
+- [ ] #2 El detalle completo del error queda en el registro del servidor, con un identificador que también recibe el cliente
+- [ ] #3 La violación de unicidad (23505) conserva su respuesta 409 actual con `Errors.UniqueConstraint`
+- [ ] #4 Un id con formato no válido responde 400 sin llegar a mostrar un error de base de datos
+- [ ] #5 Borrar una cuenta con usuario se rechaza con un 409 y un mensaje traducido que indica borrar antes el usuario; la cuenta, sus roles, sus tenants y su usuario quedan intactos
+- [ ] #6 Un administrador puede borrar el usuario de una cuenta y después la cuenta; una cuenta sin usuario se borra directamente
+- [ ] #7 Borrar un usuario exige su propio permiso, revoca los tokens y sesiones de la cuenta y respeta las mismas protecciones que borrar la cuenta: `managedBy` (BR-IAM-ACCOUNT-014) y cuentas con SUDO (BR-IAM-ACCOUNT-018)
+- [ ] #8 La FK `iam_user.account_id` sigue sin borrado en cascada
+- [ ] #9 El panel permite seguir ese orden y muestra el motivo cuando rechaza borrar una cuenta con usuario
+- [ ] #10 La regla «una cuenta con usuario no se borra hasta borrar su usuario» está en el catálogo de reglas de negocio de iam
+- [ ] #11 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #13 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
