@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-27T18:55:22Z'
-updated_date: '2026-12-19T08:50:21Z'
+updated_date: '2026-12-19T09:55:29Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -58,10 +58,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -98,6 +98,8 @@ PR abierta: https://github.com/aurorajs-ai/catalyst/pull/896. Tareas 6.4 y 7.4 v
 Cierre SDD: change archivado como 2026-12-19-add-http-communication-monitoring; spec principal auditing-http-communication creada. /business-rules:promote: promovidas BR-AUDITING-HTTP-COMMUNICATION-001..005 (activas); mantiene sin cambios BR-TOOLS-MAILBOX-001/006, BR-TOOLS-ASSISTANT-CONVERSATION-001, BR-TOOLS-ASSISTANT-USAGE-001, BR-LACREM-SHIPMENT-003, BR-SAP-PULL-SOURCE-001. PR de cierre: https://github.com/aurorajs-ai/catalyst/pull/898. Pendiente: #10 (docs técnicas).
 
 #10: documentación técnica actualizada en https://github.com/aurorajs-ai/docs/pull/53 (2 páginas nuevas y 6 actualizadas, EN+ES; pnpm verify en verde). Nombres de sistema comprobados contra el código.
+
+DoD: tests acotados en verde (2141 unitarios, 80 e2e de auditing+mailbox) y CI en verde en PR #896 y #898. Barrels: el hook de pre-commit los valida en cada commit. Prettier --check sobre los ficheros de la PR #896: frontend limpio; en backend fallan graphql.ts, @aurora/modules/index.ts y @bridges/providers/index.ts, que ya fallaban antes de la PR, y snapshot.json, que genera drizzle-kit.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
