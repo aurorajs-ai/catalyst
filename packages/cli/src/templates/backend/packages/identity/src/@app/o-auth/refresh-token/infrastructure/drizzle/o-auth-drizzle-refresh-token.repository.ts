@@ -57,18 +57,18 @@ export class OAuthDrizzleRefreshTokenRepository extends DrizzleCatalystRepositor
   }
 
   /**
-   * Revokes every refresh token of a rotation family (reuse of a revoked token means the chain is
-   * compromised) and returns the ids of their paired access tokens, so the caller can revoke those
-   * too. Rows that were already revoked are included: their access tokens are revoked again, which
-   * is idempotent.
+   * Revokes every refresh token that carries an authorization code id (reuse of the code, or of an
+   * already-revoked refresh token, means the chain born from that exchange is compromised) and
+   * returns the ids of their paired access tokens, so the caller can revoke those too. Rows that
+   * were already revoked are included: their access tokens are revoked again, which is idempotent.
    *
    * Manually maintained.
    */
-  async revokeFamily(familyId: string): Promise<string[]> {
+  async revokeByAuthorizationCode(authorizationCodeId: string): Promise<string[]> {
     const updated = (await this.db
       .update(oAuthRefreshTokenTable)
       .set({ isRevoked: true })
-      .where(eq(oAuthRefreshTokenTable.familyId, familyId))
+      .where(eq(oAuthRefreshTokenTable.authorizationCodeId, authorizationCodeId))
       .returning({ accessTokenId: oAuthRefreshTokenTable.accessTokenId })) as Array<{
       accessTokenId: string;
     }>;

@@ -53,7 +53,7 @@ Un `OAuthClient` con `isActive: false` se trata exactamente como si no existiera
 
 - `backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts:34` — `oAuthSelectApplicationClient` filtra por `isActive` y grant antes de contar; `:39` cero candidatos lanza `UnauthorizedClientError`; `:40` más de uno lanza `InternalServerErrorException`. Lo comparten `client_credentials`, `authorization_code` (`/token`) y `/authorize`.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:92` — la comprobación de vínculo exige `client.isActive`; `:95` lanza `UnauthorizedClientError` antes de rotar.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:61` — resuelve el cliente con el selector compartido antes de consumir el código.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:86` — resuelve el cliente con el selector compartido antes de consumir el código.
 - `backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts:69` — revoca la sesión y `:71` borra la cookie; `:80` resuelve el cliente, de modo que un cliente inactivo corta antes de la redirección.
 
 ### Tests

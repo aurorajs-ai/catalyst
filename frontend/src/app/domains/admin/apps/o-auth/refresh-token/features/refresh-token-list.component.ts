@@ -36,11 +36,17 @@ import { lucideHash } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type OAuthAccessToken, type OAuthRefreshToken } from '@src/src/app/aurora.types';
+import {
+  type OAuthAccessToken,
+  type OAuthAuthorizationCode,
+  type OAuthRefreshToken,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAccessTokenStandaloneColumns } from '../../access-token/access-token.columns';
 import { ACCESS_TOKEN_LIST_CONFIG } from '../../access-token/data-access';
+import { getAuthorizationCodeStandaloneColumns } from '../../authorization-code/authorization-code.columns';
+import { AUTHORIZATION_CODE_LIST_CONFIG } from '../../authorization-code/data-access';
 import { REFRESH_TOKEN_LIST_CONFIG } from '../data-access/refresh-token.list-config';
 import { getRefreshTokenStandaloneColumns } from '../refresh-token.columns';
 import { RefreshTokenListActionsCell } from './refresh-token-list-actions-cell.component';
@@ -220,8 +226,17 @@ export default class RefreshTokenListComponent {
     ),
     displayFieldTemplate: '{id}',
   });
+  protected readonly authorizationCodeFilterSource =
+    useRelationFilterSource<OAuthAuthorizationCode>({
+      listConfig: AUTHORIZATION_CODE_LIST_CONFIG,
+      searchColumns: getSearchableColumnIds(
+        getAuthorizationCodeStandaloneColumns({ translator: this.transloco }),
+      ),
+      displayFieldTemplate: '{code}',
+    });
   protected readonly relationFilterSources = {
     'accessToken.id': this.accessTokenFilterSource,
+    'authorizationCode.code': this.authorizationCodeFilterSource,
   };
 
   // composables

@@ -3,6 +3,7 @@
  * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthAuthorizationCodeDto } from '@api/o-auth/authorization-code/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -46,14 +47,21 @@ export class OAuthRefreshTokenDto {
   @ApiProperty({
     type: String,
     description:
-      'Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account.',
+      'Authorization code whose exchange started the rotation chain. Every refresh token of a login descends from exactly one code exchange, so the code is the group key: rotation inherits it, and reuse of either the code or an already-revoked refresh token revokes every refresh token that carries it, ending a stolen chain without touching other logins of the account. A real foreign key: a code that still has refresh tokens cannot be deleted.',
+    example: '98c52ca6-4447-5ac5-ab05-2ba73c1db033',
   })
-  familyId: string;
+  authorizationCodeId: string;
+
+  @ApiProperty({
+    type: () => OAuthAuthorizationCodeDto,
+    description: 'OAuthAuthorizationCode [input here api field description]',
+  })
+  authorizationCode?: WrapperType<OAuthAuthorizationCodeDto>;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse.',
+      'Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, reuse of the authorization code or of a revoked refresh token, account deactivation or password change. Presenting a revoked token is treated as reuse.',
     example: true,
   })
   isRevoked: boolean;

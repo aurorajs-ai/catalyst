@@ -4,7 +4,7 @@ import type { Mock } from 'vitest';
 import { OAuthDrizzleRefreshTokenRepository } from './o-auth-drizzle-refresh-token.repository.js';
 
 const REFRESH_ID = 'ref-1111-1111-1111-111111111111';
-const FAMILY_ID = 'fam-1111-1111-1111-111111111111';
+const AUTH_CODE_ID = 'cod-1111-1111-1111-111111111111';
 
 interface FakeDb {
   update: Mock;
@@ -59,25 +59,27 @@ describe('OAuthDrizzleRefreshTokenRepository', () => {
     });
   });
 
-  describe('revokeFamily', () => {
-    it('revokes every row of the family and returns the paired access token ids', async () => {
+  describe('revokeByAuthorizationCode', () => {
+    it('revokes every row of the authorization code and returns the paired access token ids', async () => {
       const db = buildDb([{ accessTokenId: 'acc-1' }, { accessTokenId: 'acc-2' }]);
 
-      await expect(buildRepository(db).revokeFamily(FAMILY_ID)).resolves.toEqual([
+      await expect(buildRepository(db).revokeByAuthorizationCode(AUTH_CODE_ID)).resolves.toEqual([
         'acc-1',
         'acc-2',
       ]);
 
       expect(db.set).toHaveBeenCalledWith({ isRevoked: true });
       const { sql, params } = render(db.where.mock.calls[0][0] as SQL);
-      expect(sql).toContain('"family_id" = $1');
-      expect(params).toEqual([FAMILY_ID]);
+      expect(sql).toContain('"authorization_code_id" = $1');
+      expect(params).toEqual([AUTH_CODE_ID]);
     });
 
-    it('returns an empty list when the family has no rows', async () => {
+    it('returns an empty list when the code has no rows', async () => {
       const db = buildDb([]);
 
-      await expect(buildRepository(db).revokeFamily(FAMILY_ID)).resolves.toEqual([]);
+      await expect(buildRepository(db).revokeByAuthorizationCode(AUTH_CODE_ID)).resolves.toEqual(
+        [],
+      );
     });
   });
 });

@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/o-auth/refresh-token.module.yaml
  */
+import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.schema.js';
 import {
   bigint,
   boolean,
@@ -20,7 +21,9 @@ export const oAuthRefreshTokenTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     accessTokenId: uuid('access_token_id').notNull(),
     tokenHash: char('token_hash', { length: 64 }).notNull(),
-    familyId: uuid('family_id').notNull(),
+    authorizationCodeId: uuid('authorization_code_id')
+      .notNull()
+      .references(() => oAuthAuthorizationCodeTable.id),
     isRevoked: boolean('is_revoked').notNull().default(false),
     expiresAt: timestamp('expires_at', { mode: 'string', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
@@ -30,6 +33,6 @@ export const oAuthRefreshTokenTable = pgTable(
     uniqueIndex('o_auth_refresh_token_row_id').on(table.rowId),
     index('o_auth_refresh_token_access_token_id').on(table.accessTokenId),
     uniqueIndex('o_auth_refresh_token_token_hash').on(table.tokenHash),
-    index('o_auth_refresh_token_family_id').on(table.familyId),
+    index('o_auth_refresh_token_authorization_code_id').on(table.authorizationCodeId),
   ],
 );

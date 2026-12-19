@@ -25,7 +25,20 @@ export const oAuthRefreshTokenFields: TypedDocumentNode<OAuthRefreshTokenFieldsF
         expiresAt
       }
       tokenHash
-      familyId
+      authorizationCodeId
+      authorizationCode {
+        id
+        rowId
+        code
+        accountId
+        redirectUri
+        scopes
+        codeChallenge
+        codeChallengeMethod
+        resource
+        expiresAt
+        isUsed
+      }
       isRevoked
       expiresAt
       createdAt

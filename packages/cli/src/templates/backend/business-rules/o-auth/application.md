@@ -122,7 +122,7 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 - **BR-OAUTH-APPLICATION-001** — derogada; esta regla recoge su dummy compare y lo extiende al método declarado.
 - **BR-OAUTH-AUTHCODE-003** — el canje del código autentica al cliente por esta regla antes de comprobar el binding.
 - **BR-OAUTH-AUTHCODE-004** — PKCE S256 es lo que protege el canje de un cliente público, que no tiene secreto.
-- **BR-OAUTH-REFRESHTOKEN-001** — la rotación con revocación de familia es lo que hace seguro el refresh de un cliente público.
+- **BR-OAUTH-REFRESHTOKEN-002** — la rotación con revocación de la cadena es lo que hace seguro el refresh de un cliente público.
 
 ---
 

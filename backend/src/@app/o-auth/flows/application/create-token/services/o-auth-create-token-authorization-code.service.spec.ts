@@ -10,11 +10,17 @@ import {
   OAuthClientGrantTypeEnum,
   OAuthCredentialGrantTypeEnum,
 } from '@api/graphql.js';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import {
+  OAuthCreateAccessTokenService,
+  OAuthDrizzleAccessTokenRepository,
+} from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+import {
+  OAuthCreateRefreshTokenService,
+  OAuthDrizzleRefreshTokenRepository,
+} from '@app/o-auth/refresh-token/index.js';
 import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
 import { REQUEST_CONTEXT_ACTOR_KIND, RequestContext } from '@aurorajs.dev/core-back';
 import type { Mock, MockInstance } from 'vitest';
@@ -101,6 +107,8 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   let createRefreshToken: { main: Mock };
   let createCredential: { main: Mock };
   let authCodeRepo: { consumeCode: Mock; find: Mock };
+  let refreshTokenRepo: { revokeByAuthorizationCode: Mock };
+  let accessTokenRepo: { revokeByIds: Mock };
   let setIdentity: MockInstance;
 
   beforeEach(async () => {
@@ -125,6 +133,9 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       find: vi.fn().mockResolvedValue(buildAuthCode()),
     };
 
+    refreshTokenRepo = { revokeByAuthorizationCode: vi.fn().mockResolvedValue([]) };
+    accessTokenRepo = { revokeByIds: vi.fn().mockResolvedValue(undefined) };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthCreateTokenAuthorizationCodeService,
@@ -135,6 +146,8 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
         { provide: OAuthCreateRefreshTokenService, useValue: createRefreshToken },
         { provide: OAuthCreateCredentialService, useValue: createCredential },
         { provide: OAuthDrizzleAuthorizationCodeRepository, useValue: authCodeRepo },
+        { provide: OAuthDrizzleRefreshTokenRepository, useValue: refreshTokenRepo },
+        { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
       ],
     }).compile();
 
@@ -249,14 +262,15 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       expect(accessRow).not.toHaveProperty('name');
     });
 
-    it('stores only the SHA-256 digest of the refresh token, in a brand-new family', async () => {
+    it('stores only the SHA-256 digest of the refresh token, bound to the exchanged code', async () => {
       await service.main(buildInput());
 
       const refreshRow = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
       expect(refreshRow.tokenHash).toBe(oAuthHashRefreshToken(REFRESH_VALUE));
       expect(refreshRow).not.toHaveProperty('token');
       expect(JSON.stringify(refreshRow)).not.toContain(REFRESH_VALUE);
-      expect(refreshRow.familyId).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/));
+      expect(refreshRow.authorizationCodeId).toBe(AUTH_CODE_ID);
+      expect(refreshRow).not.toHaveProperty('familyId');
     });
   });
 
@@ -367,7 +381,6 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       const {
         id: _b,
         accessTokenId: _c,
-        familyId: _d,
         ...refreshRow
       } = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
       const {
@@ -411,6 +424,92 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
 
       await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
       expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Code reuse revokes what the first exchange issued (RFC 6749 §4.1.2, BR-OAUTH-AUTHCODE-009)
+  // ────────────────────────────────────────────────────────────────────────────
+
+  describe('invalid_grant — code presented again after a successful exchange', () => {
+    const usedCode = (overrides: Record<string, unknown> = {}) =>
+      buildAuthCode({ isUsed: true, ...overrides });
+
+    it('revokes by the code id, then the returned access token ids, and issues nothing', async () => {
+      authCodeRepo.find.mockResolvedValue(usedCode());
+      refreshTokenRepo.revokeByAuthorizationCode.mockResolvedValue(['acc-a', 'acc-b']);
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeByAuthorizationCode).toHaveBeenCalledWith(AUTH_CODE_ID);
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith(['acc-a', 'acc-b']);
+      expect(refreshTokenRepo.revokeByAuthorizationCode.mock.invocationCallOrder[0]).toBeLessThan(
+        accessTokenRepo.revokeByIds.mock.invocationCallOrder[0],
+      );
+      expect(authCodeRepo.consumeCode).not.toHaveBeenCalled();
+      expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+      expect(createAccessToken.main).not.toHaveBeenCalled();
+      expect(createRefreshToken.main).not.toHaveBeenCalled();
+      expect(createCredential.main).not.toHaveBeenCalled();
+      expect(setIdentity).not.toHaveBeenCalled();
+    });
+
+    it('still revokes when the used code is also expired (reuse usually arrives after 60 s)', async () => {
+      authCodeRepo.find.mockResolvedValue(
+        usedCode({ expiresAt: new Date(Date.now() - 3_600_000).toISOString() }),
+      );
+      refreshTokenRepo.revokeByAuthorizationCode.mockResolvedValue(['acc-a']);
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeByAuthorizationCode).toHaveBeenCalledWith(AUTH_CODE_ID);
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith(['acc-a']);
+    });
+
+    it.each([
+      ['a wrong code_verifier', { codeVerifier: 'wrong-verifier-xxxxxxxxxxxxxxxxxxxxxxxxxxx' }, {}],
+      ['a wrong redirect_uri', { redirectUri: 'https://evil.example.com/callback' }, {}],
+      ['another client', {}, { clientId: 'cli-different-0000-0000-000000000000' }],
+    ])(
+      'revokes nothing when the presenter fails the binding checks: %s',
+      async (_name, input, codeOverrides) => {
+        // Whoever holds only the code (not the verifier or the client binding) must not be able
+        // to kill the legitimate session.
+        authCodeRepo.find.mockResolvedValue(usedCode(codeOverrides));
+
+        await expect(service.main(buildInput(input))).rejects.toBeInstanceOf(InvalidGrantError);
+
+        expect(refreshTokenRepo.revokeByAuthorizationCode).not.toHaveBeenCalled();
+        expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+      },
+    );
+
+    it('revokes nothing when the code was not used and has expired', async () => {
+      authCodeRepo.find.mockResolvedValue(
+        buildAuthCode({ expiresAt: new Date(Date.now() - 1000).toISOString() }),
+      );
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeByAuthorizationCode).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+    });
+
+    it('revokes nothing when this request loses the consume race (two tabs, not an attack)', async () => {
+      authCodeRepo.consumeCode.mockResolvedValue(false);
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(authCodeRepo.consumeCode).toHaveBeenCalledWith(AUTH_CODE_ID);
+      expect(refreshTokenRepo.revokeByAuthorizationCode).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+    });
+
+    it('does not revoke on the success path', async () => {
+      await service.main(buildInput());
+
+      expect(refreshTokenRepo.revokeByAuthorizationCode).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
     });
   });
 

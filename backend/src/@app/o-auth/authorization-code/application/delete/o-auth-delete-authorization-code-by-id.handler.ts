@@ -6,6 +6,7 @@ import { OAuthAuthorizationCode } from '@api/graphql.js';
 import { OAuthDeleteAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.service.js';
 import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service.js';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain/index.js';
+import { oAuthTranslateDeleteAuthorizationCodeError } from '@app/o-auth/shared/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -31,7 +32,13 @@ export class OAuthDeleteAuthorizationCodeByIdHandler {
       throw new NotFoundException(`OAuthAuthorizationCode with id: ${id}, not found`);
     }
 
-    await this.deleteByIdService.main(id, constraint, handlerMeta);
+    // #region customizations
+    try {
+      await this.deleteByIdService.main(id, constraint, handlerMeta);
+    } catch (error) {
+      throw oAuthTranslateDeleteAuthorizationCodeError(error);
+    }
+    // #endregion
 
     return authorizationCode;
   }

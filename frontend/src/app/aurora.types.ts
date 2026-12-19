@@ -7918,8 +7918,8 @@ export type OAuthCreateImpersonateTokenInput = {
 
 export type OAuthCreateRefreshTokenInput = {
   accessTokenId: Scalars['ID']['input'];
+  authorizationCodeId: Scalars['ID']['input'];
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  familyId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
   isRevoked: Scalars['GraphQLBoolean']['input'];
   tokenHash: Scalars['GraphQLString']['input'];
@@ -7993,15 +7993,16 @@ export type OAuthRefreshToken = {
   accessToken?: Maybe<OAuthAccessToken>;
   /** ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance. */
   accessTokenId: Scalars['ID']['output'];
+  authorizationCode?: Maybe<OAuthAuthorizationCode>;
+  /** Authorization code whose exchange started the rotation chain. Every refresh token of a login descends from exactly one code exchange, so the code is the group key: rotation inherits it, and reuse of either the code or an already-revoked refresh token revokes every refresh token that carries it, ending a stolen chain without touching other logins of the account. A real foreign key: a code that still has refresh tokens cannot be deleted. */
+  authorizationCodeId: Scalars['ID']['output'];
   /** Timestamp when the refresh token was created. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration timestamp for the refresh token. After this time, the token cannot be used to obtain new access tokens. NULL means no expiration (not recommended for security). */
   expiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account. */
-  familyId: Scalars['ID']['output'];
   /** Unique identifier for the refresh token. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse. */
+  /** Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, reuse of the authorization code or of a revoked refresh token, account deactivation or password change. Presenting a revoked token is treated as reuse. */
   isRevoked: Scalars['GraphQLBoolean']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
@@ -8175,8 +8176,8 @@ export type OAuthUpdateCredentialsInput = {
 
 export type OAuthUpdateRefreshTokenByIdInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
+  authorizationCodeId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  familyId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -8184,8 +8185,8 @@ export type OAuthUpdateRefreshTokenByIdInput = {
 
 export type OAuthUpdateRefreshTokensInput = {
   accessTokenId?: InputMaybe<Scalars['ID']['input']>;
+  authorizationCodeId?: InputMaybe<Scalars['ID']['input']>;
   expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  familyId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;

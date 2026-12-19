@@ -31,6 +31,7 @@ const CC_APP_CODE = `e2e-token-identity-cc-${RUN_KEY}`;
 const CC_SECRET = `e2e-secret-${randomUUID()}`;
 const SERVICE_ID = randomUUID();
 const REFRESH_TOKEN = `e2e-refresh-${randomUUID()}`;
+const AUTH_CODE_ID = randomUUID();
 const UNKNOWN_REFRESH_TOKEN = `e2e-unknown-${randomUUID()}`;
 
 describe('auditing data-change — identity of a write during token issuance (e2e)', () => {
@@ -130,6 +131,7 @@ describe('auditing data-change — identity of a write during token issuance (e2
         sql`DELETE FROM o_auth_refresh_token WHERE access_token_id IN (SELECT id FROM o_auth_access_token WHERE account_id = ${ACCOUNT_ID})`,
       );
       await e2e.db.execute(sql`DELETE FROM o_auth_access_token WHERE account_id = ${ACCOUNT_ID}`);
+      await e2e.db.execute(sql`DELETE FROM o_auth_authorization_code WHERE id = ${AUTH_CODE_ID}`);
       await e2e.db.execute(sql`DELETE FROM iam_role_account WHERE account_id = ${ACCOUNT_ID}`);
       await e2e.db.execute(sql`DELETE FROM iam_role WHERE id = ${ROLE_ID}`);
       await e2e.db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
@@ -155,10 +157,15 @@ describe('auditing data-change — identity of a write during token issuance (e2
       INSERT INTO o_auth_access_token (id, client_id, account_id, is_revoked, expires_at, created_at)
       VALUES (${accessId}, ${CLIENT_ID}, ${ACCOUNT_ID}, false, NOW() + interval '1 hour', NOW())
     `);
+    // The refresh row's authorization_code_id is a real foreign key: it needs a code row.
+    await e2e.db.execute(sql`
+      INSERT INTO o_auth_authorization_code (id, code, client_id, account_id, redirect_uri, expires_at, is_used, created_at)
+      VALUES (${AUTH_CODE_ID}, ${`e2e-code-${AUTH_CODE_ID}`}, ${CLIENT_ID}, ${ACCOUNT_ID}, 'https://example.test/cb', NOW() + interval '1 hour', true, NOW())
+    `);
     const refreshId = randomUUID();
     await e2e.db.execute(sql`
-      INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, expires_at, created_at)
-      VALUES (${refreshId}, ${accessId}, ${createHash('sha256').update(REFRESH_TOKEN).digest('hex')}, ${randomUUID()}, false, NOW() + interval '1 day', NOW())
+      INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, authorization_code_id, is_revoked, expires_at, created_at)
+      VALUES (${refreshId}, ${accessId}, ${createHash('sha256').update(REFRESH_TOKEN).digest('hex')}, ${AUTH_CODE_ID}, false, NOW() + interval '1 day', NOW())
     `);
 
     const response = await refreshGrant(REFRESH_TOKEN);

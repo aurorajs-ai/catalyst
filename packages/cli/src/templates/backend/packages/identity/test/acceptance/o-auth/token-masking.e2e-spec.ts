@@ -52,6 +52,7 @@ describe('token confidentiality — access-token and refresh-token surfaces (e2e
   const OWNER_ID = randomUUID(); // the account whose tokens are read by someone else
   const ACCESS_TOKEN_ID = randomUUID();
   const REFRESH_TOKEN_ID = randomUUID();
+  const AUTH_CODE_ID = randomUUID();
   // 64 lowercase hex characters, the shape of a SHA-256 digest; the suite never needs the preimage.
   const TOKEN_HASH = createHash('sha256').update(`e2e-token-masking-${randomUUID()}`).digest('hex');
 
@@ -105,9 +106,14 @@ describe('token confidentiality — access-token and refresh-token surfaces (e2e
       INSERT INTO o_auth_access_token (id, client_id, account_id, is_revoked, created_at)
       VALUES (${ACCESS_TOKEN_ID}, ${randomUUID()}, ${OWNER_ID}, false, NOW())
     `);
+    // authorization_code_id is a real foreign key: the refresh row needs its code row.
     await db.execute(sql`
-      INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, created_at)
-      VALUES (${REFRESH_TOKEN_ID}, ${ACCESS_TOKEN_ID}, ${TOKEN_HASH}, ${randomUUID()}, false, NOW())
+      INSERT INTO o_auth_authorization_code (id, code, client_id, account_id, redirect_uri, expires_at, is_used, created_at)
+      VALUES (${AUTH_CODE_ID}, ${`e2e-code-${AUTH_CODE_ID}`}, ${randomUUID()}, ${OWNER_ID}, 'https://example.test/cb', NOW() + INTERVAL '1 hour', true, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, authorization_code_id, is_revoked, created_at)
+      VALUES (${REFRESH_TOKEN_ID}, ${ACCESS_TOKEN_ID}, ${TOKEN_HASH}, ${AUTH_CODE_ID}, false, NOW())
     `);
 
     readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
@@ -117,6 +123,7 @@ describe('token confidentiality — access-token and refresh-token surfaces (e2e
     if (db) {
       await deleteAccessTokenFixtures(db);
       await db.execute(sql`DELETE FROM o_auth_refresh_token WHERE id = ${REFRESH_TOKEN_ID}`);
+      await db.execute(sql`DELETE FROM o_auth_authorization_code WHERE id = ${AUTH_CODE_ID}`);
       await db.execute(sql`DELETE FROM o_auth_access_token WHERE id = ${ACCESS_TOKEN_ID}`);
       await db.execute(sql`DELETE FROM iam_account WHERE id IN (${READER_ID}, ${OWNER_ID})`);
     }

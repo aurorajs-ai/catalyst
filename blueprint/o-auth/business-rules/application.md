@@ -101,7 +101,7 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 - `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts:41` — `clientId` vacío es `invalid_client` en todo grant; solo se comprueba `clientId`, porque un cliente público no tiene secreto.
 - `backend/src/@app/o-auth/flows/application/revoke-token/o-auth-revoke-token.handler.ts:30` — misma comprobación de presencia en la revocación.
 - `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:53` — grant `refresh_token` autentica por método declarado.
-- `backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts:89` — grant `authorization_code` autentica por método declarado (vía `oAuthResolveApplicationClient`, llamado desde `o-auth-create-token-authorization-code.service.ts:61`).
+- `backend/src/@app/o-auth/shared/functions/o-auth-resolve-application-client.function.ts:89` — grant `authorization_code` autentica por método declarado (vía `oAuthResolveApplicationClient`, llamado desde `o-auth-create-token-authorization-code.service.ts:86`).
 - `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts:41` — revocación autentica por método declarado.
 - `backend/src/@app/o-auth/application/shared/functions/o-auth-assert-confidential-application-has-secret.function.ts:13` — rechaza el estado resultante confidencial sin secreto.
 - `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:29` — aplica la aserción en el alta.
@@ -140,7 +140,7 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 - **BR-OAUTH-APPLICATION-001** — derogada; esta regla recoge su dummy compare y lo extiende al método declarado.
 - **BR-OAUTH-AUTHCODE-003** — el canje del código autentica al cliente por esta regla antes de comprobar el binding.
 - **BR-OAUTH-AUTHCODE-004** — PKCE S256 es lo que protege el canje de un cliente público, que no tiene secreto.
-- **BR-OAUTH-REFRESHTOKEN-001** — la rotación con revocación de familia es lo que hace seguro el refresh de un cliente público.
+- **BR-OAUTH-REFRESHTOKEN-002** — la rotación con revocación de la cadena es lo que hace seguro el refresh de un cliente público.
 
 ---
 

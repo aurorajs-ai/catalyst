@@ -127,7 +127,7 @@ The system MUST support a `hub_session` cookie (an RS256 JWT, `httpOnly`, `sameS
 
 ### Requirement: `authorization_code` grant exchanges a code for tokens with atomic single-use
 
-When `grant_type=authorization_code`, `POST /api/o-auth/token` MUST require body parameters `code`, `redirect_uri`, and `code_verifier`, and MUST authenticate the client as defined by `oauth-token-issuance` "Client authentication follows the application's declared token endpoint auth method" — a public (`NONE`) client sends `client_id` in the body and no secret, a confidential (`CLIENT_SECRET_BASIC`) client uses HTTP Basic — and then select the `OAuthClient` whose `grantType` is `AUTHORIZATION_CODE`. The handler MUST look up the `OAuthAuthorizationCode` by `code` and reject with `invalid_grant` when it does not exist, is already used, or is past `expiresAt`. It MUST verify that the code's stored `clientId` equals the resolved client and that the stored `redirectUri` equals the presented `redirect_uri` exactly; any mismatch MUST be rejected with `invalid_grant`. It MUST verify PKCE by computing `BASE64URL(SHA256(code_verifier))` and comparing it to the stored `codeChallenge`; a mismatch MUST be rejected with `invalid_grant` (per RFC 7636 §4.6 — the token endpoint returns `invalid_grant` for verifier mismatches, unlike the authorize endpoint which uses `invalid_request` for missing/unsupported challenge). The code MUST be marked used **atomically** (a conditional update guarded by `is_used = false`); if the conditional update affects zero rows the request MUST be rejected with `invalid_grant` (a concurrent exchange already consumed it). The handler MUST reject with `invalid_grant` when the account bound to the code is missing or inactive, and in that case MUST NOT issue tokens. On success the handler MUST issue an access token and refresh token via the existing signing port (claim set per `oauth-token-issuance`, `client_id`/`aud` = the authenticated `client_id`, refresh token stored as digest with a new `familyId`), persist an `OAuthCredential` with `grantType=AUTHORIZATION_CODE`, and return HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`.
+When `grant_type=authorization_code`, `POST /api/o-auth/token` MUST require body parameters `code`, `redirect_uri`, and `code_verifier`, and MUST authenticate the client as defined by `oauth-token-issuance` "Client authentication follows the application's declared token endpoint auth method" — a public (`NONE`) client sends `client_id` in the body and no secret, a confidential (`CLIENT_SECRET_BASIC`) client uses HTTP Basic — and then select the `OAuthClient` whose `grantType` is `AUTHORIZATION_CODE`. The handler MUST look up the `OAuthAuthorizationCode` by `code` and reject with `invalid_grant` when it does not exist. It MUST verify that the code's stored `clientId` equals the resolved client and that the stored `redirectUri` equals the presented `redirect_uri` exactly; any mismatch MUST be rejected with `invalid_grant`. It MUST verify PKCE by computing `BASE64URL(SHA256(code_verifier))` and comparing it to the stored `codeChallenge`; a mismatch MUST be rejected with `invalid_grant` (per RFC 7636 §4.6 — the token endpoint returns `invalid_grant` for verifier mismatches, unlike the authorize endpoint which uses `invalid_request` for missing/unsupported challenge). A failure of the client binding, the `redirect_uri` binding or PKCE MUST revoke nothing, whether or not the code was already used: whoever holds only the code must not be able to end the legitimate session. Once those three checks pass, a code that is already used MUST be treated as a replay (RFC 6749 §4.1.2): the handler MUST revoke every `OAuthRefreshToken` whose `authorizationCodeId` is the code's id and every access token paired with them, then reject with `invalid_grant`, issuing nothing and without consuming the code; this check MUST come before the expiry check, because a code outlives its use by seconds and a replay usually arrives after `expiresAt`. A code past `expiresAt` that was never used MUST be rejected with `invalid_grant`, revoking nothing. The code MUST be marked used **atomically** (a conditional update guarded by `is_used = false`); if the conditional update affects zero rows the request MUST be rejected with `invalid_grant` and MUST NOT revoke anything (a concurrent exchange already consumed it, indistinguishable from two browser tabs racing). The revocation reaches only rows already inserted: a pair that the first exchange or a rotation is still issuing when the replay arrives is not revoked; that limit is accepted. The handler MUST reject with `invalid_grant` when the account bound to the code is missing or inactive, and in that case MUST NOT issue tokens. On success the handler MUST issue an access token and refresh token via the existing signing port (claim set per `oauth-token-issuance`, `client_id`/`aud` = the authenticated `client_id`, refresh token stored as digest with `authorizationCodeId` set to the exchanged code's id, a real foreign key to the code), persist an `OAuthCredential` with `grantType=AUTHORIZATION_CODE`, and return HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`.
 
 #### Scenario: Successful authorization_code exchange
 
@@ -154,9 +154,37 @@ When `grant_type=authorization_code`, `POST /api/o-auth/token` MUST require body
 
 #### Scenario: Reused code is rejected atomically
 
-- **WHEN** the same `code` is exchanged a second time (or concurrently)
-- **THEN** the second exchange responds HTTP 400 with `error: "invalid_grant"`
+- **WHEN** the same `code` is exchanged concurrently by two requests that both read it unused
+- **THEN** exactly one exchange succeeds and the other responds HTTP 400 with `error: "invalid_grant"`
 - **AND** no second pair of tokens is issued
+- **AND** nothing is revoked: the winner's tokens stay valid
+
+#### Scenario: Replaying a used code revokes the tokens its exchange issued
+
+- **GIVEN** a code was exchanged and its refresh token was rotated once
+- **WHEN** the same `code` is presented again with the matching client, `redirect_uri` and `code_verifier`
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"` and no tokens are issued
+- **AND** every refresh token whose `authorizationCodeId` is that code's id, the rotated one included, and every access token paired with them are `isRevoked=true`
+
+#### Scenario: Replaying a used and expired code still revokes
+
+- **GIVEN** a code was exchanged and is now past its `expiresAt`
+- **WHEN** the same `code` is presented again with the matching client, `redirect_uri` and `code_verifier`
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** the tokens its exchange issued are revoked
+
+#### Scenario: A failed proof on a used code revokes nothing
+
+- **GIVEN** a code was exchanged
+- **WHEN** the same `code` is presented with a wrong `code_verifier`, a different `redirect_uri` or another client
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** the tokens its exchange issued stay valid
+
+#### Scenario: A code that still has refresh tokens cannot be deleted
+
+- **WHEN** a delete of an `OAuthAuthorizationCode` row that is referenced by an `OAuthRefreshToken` reaches the database
+- **THEN** the foreign key refuses it; there is no cascade and no set-null
+- **AND** the `oAuthDeleteAuthorizationCodeById` API answers HTTP 409 with the translation `o-auth.authorization-code.Errors.HasRefreshTokens` ("The authorization code has refresh tokens and cannot be deleted") and the row remains
 
 #### Scenario: Expired code rejected
 

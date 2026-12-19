@@ -19,3 +19,4 @@
 | BR-OAUTH-HUBSESSION-005 | Un token con `act` no puede crear una hub_session | 2026-10-02 | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/ | — |
 | BR-OAUTH-HUBSESSION-008 | Toda hub_session nace en un único punto de convergencia tras verificar un factor de login, sin emitir tokens | 2026-10-05 | openspec/changes/archive/2026-10-05-add-iam-two-factor-totp/ | — |
 | BR-OAUTH-AUTHCODE-006 | `/authorize`: validación de petición y redirect_uri sin open-redirect, con coincidencia exacta salvo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-AUTHCODE-005) | 2026-12-14 | openspec/changes/archive/2026-12-14-add-read-only-mcp-server/ | BR-OAUTH-AUTHCODE-008 |
+| BR-OAUTH-REFRESHTOKEN-001 | Rotación atómica del refresh token; la reutilización de un refresh token revocado revoca toda su familia | 2026-12-19 | T-509 | BR-OAUTH-REFRESHTOKEN-002 |

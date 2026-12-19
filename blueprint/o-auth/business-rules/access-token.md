@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - o-auth/access-token
   - o-auth/refresh-token
-last_updated: 2026-10-02
+last_updated: 2026-12-19
 keywords:
   - masking
   - enmascarado
@@ -124,7 +124,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 | # | Situación | Resultado |
 | - | --- | --- |
 | 1 | Se emite un access token | Se inserta una fila con `id = jti`; no hay columna con el valor del JWT |
-| 2 | Se emite un refresh token | Se inserta la fila con `tokenHash = sha256(valor)` y `familyId`; el valor solo viaja en la respuesta |
+| 2 | Se emite un refresh token | Se inserta la fila con `tokenHash = sha256(valor)` y `authorizationCodeId`; el valor solo viaja en la respuesta |
 | 3 | Se vuelca la tabla `o_auth_refresh_token` | Ninguna columna contiene el valor del token |
 | 4 | Se presenta un refresh token al grant de refresco o a la revocación | Se calcula su SHA-256 y se busca por `tokenHash` exacto, sin exención de consulta |
 | 5 | Se presenta un valor sin fila con ese hash | `invalid_grant` (refresco) o respuesta idempotente (revocación) |
@@ -133,8 +133,8 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 
 - `backend/src/@app/o-auth/shared/functions/o-auth-hash-refresh-token.function.ts`:9 — SHA-256 hexadecimal del valor.
 - `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts`:64 — revocación por `tokenHash`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts` — búsqueda por digest y reemisión con el mismo `familyId`.
-- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts` — repositorio con `revokeIfActive` y `revokeFamily`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts` — búsqueda por digest y reemisión con el mismo `authorizationCodeId`.
+- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts` — repositorio con `revokeIfActive` y `revokeByAuthorizationCode`.
 
 ### Tests
 
@@ -145,7 +145,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 ### Reglas relacionadas
 
 - **BR-OAUTH-ACCESSTOKEN-002** — regla derogada que esta sucede.
-- **BR-OAUTH-REFRESHTOKEN-001** — rotación y reutilización del refresh token.
+- **BR-OAUTH-REFRESHTOKEN-002** — rotación y reutilización del refresh token.
 
 ---
 
@@ -173,8 +173,8 @@ Los dos grants que quedan comprueban que la cuenta exista y esté activa **justo
 
 ### Implementa
 
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:100` — carga la cuenta; `:104` `!account || !account.isActive` lanza `InvalidGrantError` antes de rotar (la rotación empieza en el paso 6).
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:110` — carga la cuenta; `:115` mismo rechazo, tras consumir el código (paso 6, `consumeCode`).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:125` — carga la cuenta; `:129` `!account || !account.isActive` lanza `InvalidGrantError` antes de rotar (la rotación empieza en el paso 6, `:136`).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:159` — carga la cuenta; `:164` mismo rechazo, tras consumir el código (paso 7, `consumeCode`).
 - `backend/src/@app/o-auth/flows/application/sign-in/o-auth-sign-in.handler.ts:35` — `credentialVerifier.verify(...)` devuelve `null` y se responde `InvalidGrantError` (`:36`).
 - `backend/src/@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:60` — `isActive` excluye la cuenta inactiva del candidato; todo fallo colapsa en `null` (`:75`).
 - `backend/src/@app/o-auth/flows/application/create-token/o-auth-create-token.handler.ts:79` — `grant_type=password` ya no se despacha: cae en `UnsupportedGrantTypeError`.
@@ -291,11 +291,11 @@ Un código ligado a `resource` (la URL del MCP, `MCP_RESOURCE_URL`) produce un a
 
 ### Implementa
 
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:94` — `resource` del canje distinto del del código: `InvalidTargetError` antes de consumir el código.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:136` — firma el access con `audience: authCode.resource`; `:162` guarda `audience` en la fila.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:141` — `resource` del canje distinto del del código: `InvalidTargetError` antes de consumir el código.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:175` — firma el access con `audience: authCode.resource`; `:201` guarda `audience` en la fila.
 - `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/jwt-signer.adapter.ts:157` — `aud = payload.audience ?? payload.clientId`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:106` — `resource` distinto de la `audience` de la fila: `InvalidTargetError` antes de rotar (`:128`).
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:137` — el token nuevo conserva la audiencia; `:145` la fila nueva también.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:113` — `resource` distinto de la `audience` de la fila: `InvalidTargetError` antes de rotar (`:136`).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts:149` — el token nuevo conserva la audiencia; `:157` la fila nueva también.
 - `backend/src/@aurora/modules/authentication/infrastructure/strategies/audience-confinement.service.ts:27` — `AudienceConfinementService`: lee `MCP_RESOURCE_URL` (`:32`), genera el secreto por proceso (`:29`, `:48`) y decide en `assertAllowed` (`:53`); la comparación del secreto es de tiempo constante (`:68`).
 - `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.ts:72` — `validate`: punto de paso de toda ruta HTTP; lee `aud` y llama a `assertAllowed` con `originalUrl` y la cabecera interna (`:75`); expone `audience` por petición (`:94`).
 - `backend/src/@api/tools/assistant-voice/gateways/tools-assistant-voice.gateway.ts:176` — handshake de WebSocket: `assertAllowed` sin ruta ni secreto.
@@ -350,7 +350,7 @@ Un código ligado a `resource` (la URL del MCP, `MCP_RESOURCE_URL`) produce un a
 
 - **BR-OAUTH-AUTHCODE-008** — `/authorize` valida el `resource` y lo guarda en el código; esta regla lo convierte en `aud` en el canje.
 - **BR-OAUTH-AUTHCODE-003** — el canje conserva el binding exacto de `clientId` y `redirect_uri`; el `resource` se suma a él.
-- **BR-OAUTH-REFRESHTOKEN-001** — la rotación atómica del refresh token; el par nuevo conserva la audiencia del par que reemplaza.
+- **BR-OAUTH-REFRESHTOKEN-002** — la rotación atómica del refresh token; el par nuevo conserva la audiencia del par que reemplaza.
 - **BR-OAUTH-ACCESSTOKEN-003** — el token se valida contra su fila en cada petición; el confinamiento por `aud` se aplica en el mismo punto de paso, antes de leer la fila.
 - **BR-OAUTH-ACCESSTOKEN-006** — ningún grant emite tokens para una cuenta inactiva; vale también para el token de `aud` MCP.
 
