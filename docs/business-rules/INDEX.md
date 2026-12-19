@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-18T08:35:12.412Z`
-- Reglas totales: **388**
-  - Activas: 254
+- Generado: `2026-12-18T23:41:56.494Z`
+- Reglas totales: **393**
+  - Activas: 259
   - Derogadas: 134
   - Propuestas: 0
-- Archivos: 45
+- Archivos: 46
 
 ## Catálogo
 
@@ -18,6 +18,11 @@
 | `BR-AUDITING-DATA-CHANGE-003` | El registro de auditoría es inmutable: la API solo lee, y solo la purga por retención borra | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
 | `BR-AUDITING-DATA-CHANGE-004` | Los registros se borran de forma definitiva al superar la retención configurada (`auditing.retentionDays`); un valor ausente o inválido no borra nada | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
 | `BR-AUDITING-DATA-CHANGE-005` | La auditoría solo se desactiva desde el servidor con `AUDITING_ENABLED=false`, leída al arrancar: ningún repositorio escribe registros, el arranque lo indica en el log y la purga por retención sigue ejecutándose; ningún administrador de la aplicación puede desactivarla | auditing | data-change | `active` | `blocking` | 2026-12-17 | [link](../../blueprint/auditing/business-rules/data-change.md) |
+| `BR-AUDITING-HTTP-COMMUNICATION-001` | Solo se registran las llamadas de una integración declarada, con el nivel que declara (metadatos o payload); sin declaración no se registra nada | auditing | http-communication | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/auditing/business-rules/http-communication.md) |
+| `BR-AUDITING-HTTP-COMMUNICATION-002` | Las cabeceras sensibles se guardan siempre como `[masked]`; los campos de cuerpo declarados se enmascaran antes de truncar cada cuerpo a 64 KiB, y se conservan el tamaño original y la marca de truncado | auditing | http-communication | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/auditing/business-rules/http-communication.md) |
+| `BR-AUDITING-HTTP-COMMUNICATION-003` | Un fallo al capturar o escribir el registro nunca rompe ni retrasa la llamada real; una llamada sin contexto de petición no se registra y deja un aviso en el log | auditing | http-communication | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/auditing/business-rules/http-communication.md) |
+| `BR-AUDITING-HTTP-COMMUNICATION-004` | El registro de comunicaciones es inmutable: la API solo lee, y solo la purga por retención (`auditing.httpCommunication.retentionDays`) borra; un valor ausente o inválido no borra nada | auditing | http-communication | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/auditing/business-rules/http-communication.md) |
+| `BR-AUDITING-HTTP-COMMUNICATION-005` | La monitorización solo se desactiva desde el servidor con `HTTP_MONITORING_ENABLED=false`, leída al arrancar: las llamadas se hacen igual y no se registra ninguna; la purga sigue ejecutándose | auditing | http-communication | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/auditing/business-rules/http-communication.md) |
 | `BR-AUTOMATION-RULES-ENGINE-004` | Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-005` | Un campo, operador o tipo de acción que existe en el catálogo pero no está inscrito en el código produce un resultado de error explícito en la evaluación, nunca un salto silencioso. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
 | `BR-AUTOMATION-RULES-ENGINE-013` | Guardar una definición escribe la definición, sus columnas, sus filas, sus celdas y sus reglas generadas en una sola transacción, o no escribe nada. | automation | rules-engine-entity, rules-engine-field, rules-engine-operator, rules-engine-action-type, rules-engine-rule, rules-engine-condition, rules-engine-action, rules-engine-mailbox, rules-engine-destination-code, rules-engine-destination-code-mailbox | `active` | `blocking` | 2026-12-14 | [link](../../blueprint/automation/business-rules/rules-engine.md) |
