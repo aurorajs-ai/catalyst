@@ -7,7 +7,7 @@ const config: CodegenConfig = {
   hooks: { afterOneFileWrite: ['prettier --write'] },
   generates: {
     './src/app/aurora.types.ts': {
-      plugins: ['typescript', 'typescript-operations'],
+      plugins: ['typescript-operations'],
       config: {
         useTypeImports: true,
         enumsAsTypes: false,

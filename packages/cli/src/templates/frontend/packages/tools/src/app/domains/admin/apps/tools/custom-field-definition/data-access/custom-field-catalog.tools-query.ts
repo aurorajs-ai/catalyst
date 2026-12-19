@@ -31,7 +31,7 @@ import {
   type ToolsCustomFieldDefinition,
   ToolsCustomFieldDefinitionTypeEnum,
   type ToolsCustomFieldGroup,
-  type ToolsCustomFieldOption,
+  type ToolsGetCustomFieldOptionsQuery,
 } from '@src/src/app/aurora.types';
 import { map, type Observable, of, switchMap } from 'rxjs';
 // Sibling barrels (HR-BARRELS-001/004): verified neither custom-field-group's nor
@@ -41,6 +41,9 @@ import { map, type Observable, of, switchMap } from 'rxjs';
 import { CUSTOM_FIELD_GROUP_LIST_CONFIG } from '../../custom-field-group/data-access';
 import { CUSTOM_FIELD_OPTION_LIST_CONFIG } from '../../custom-field-option/data-access';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from './custom-field-definition.list-config';
+
+// The row the options query returns: it carries only the fields that query selects.
+type CustomFieldOptionRow = NonNullable<ToolsGetCustomFieldOptionsQuery['objects'][number]>;
 
 const OPTION_ELIGIBLE_TYPES: ReadonlySet<ToolsCustomFieldDefinitionTypeEnum> = new Set([
   ToolsCustomFieldDefinitionTypeEnum.SELECT,
@@ -85,15 +88,13 @@ export function fetchCustomFieldCatalogFromTools(
 
   return run(() => queryGetGroups(entityType)).pipe(
     switchMap((rawGroups) => {
-      const groups = rawGroups.filter((group): group is ToolsCustomFieldGroup => group != null);
+      const groups = rawGroups.filter((group) => group != null);
       if (groups.length === 0) return of<CustomFieldCatalog>({ groups: [] });
 
       const groupIds = groups.map((group) => group.id);
       return run(() => queryGetDefinitions(groupIds)).pipe(
         switchMap((rawDefinitions) => {
-          const definitions = rawDefinitions.filter(
-            (definition): definition is ToolsCustomFieldDefinition => definition != null,
-          );
+          const definitions = rawDefinitions.filter((definition) => definition != null);
           const optionEligibleIds = definitions
             .filter((definition) => OPTION_ELIGIBLE_TYPES.has(definition.type))
             .map((definition) => definition.id);
@@ -104,9 +105,7 @@ export function fetchCustomFieldCatalogFromTools(
 
           return run(() => queryGetOptions(optionEligibleIds)).pipe(
             map((rawOptions) => {
-              const options = rawOptions.filter(
-                (option): option is ToolsCustomFieldOption => option != null,
-              );
+              const options = rawOptions.filter((option) => option != null);
               return buildCatalog(groups, definitions, options, injector);
             }),
           );
@@ -143,14 +142,14 @@ function queryGetOptions(definitionIds: string[]) {
 function buildCatalog(
   rawGroups: ReadonlyArray<ToolsCustomFieldGroup>,
   rawDefinitions: ReadonlyArray<ToolsCustomFieldDefinition>,
-  rawOptions: ReadonlyArray<ToolsCustomFieldOption>,
+  rawOptions: ReadonlyArray<CustomFieldOptionRow>,
   injector: Injector,
 ): CustomFieldCatalog {
   const activeLang = runInInjectionContext(injector, () =>
     inject(TranslocoService, { optional: true }),
   )?.getActiveLang();
 
-  const optionsByDefinitionId = new Map<string, ToolsCustomFieldOption[]>();
+  const optionsByDefinitionId = new Map<string, CustomFieldOptionRow[]>();
   for (const option of rawOptions) {
     const list = optionsByDefinitionId.get(option.definitionId) ?? [];
     list.push(option);
@@ -186,7 +185,7 @@ function buildCatalog(
 
 function mapDefinition(
   definition: ToolsCustomFieldDefinition,
-  optionsByDefinitionId: ReadonlyMap<string, ToolsCustomFieldOption[]>,
+  optionsByDefinitionId: ReadonlyMap<string, CustomFieldOptionRow[]>,
   activeLang: string | undefined,
 ): CustomFieldCatalogDefinition {
   const isOptionEligible = OPTION_ELIGIBLE_TYPES.has(definition.type);
