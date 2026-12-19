@@ -147,7 +147,7 @@ const source: RulesEngineDefinitionSource = {
       sort: 2,
       isActive: false,
       isStopsEvaluation: true,
-      cells: [{ id: 'x-3', columnId: 'c-code', value: 'B-2', parameters: null }],
+      cells: [{ id: 'x-3', columnId: 'c-code', value: 'B-2', values: null, parameters: null }],
     },
     {
       id: 'r-1',
@@ -155,8 +155,8 @@ const source: RulesEngineDefinitionSource = {
       isActive: true,
       isStopsEvaluation: false,
       cells: [
-        { id: 'x-1', columnId: 'c-code', value: 'A-1', parameters: null },
-        { id: 'x-2', columnId: 'c-hold', value: null, parameters: { days: 7 } },
+        { id: 'x-1', columnId: 'c-code', value: 'A-1', values: null, parameters: null },
+        { id: 'x-2', columnId: 'c-hold', value: null, values: null, parameters: { days: 7 } },
       ],
     },
   ],
@@ -180,6 +180,7 @@ function listSource(values: string[] | null): RulesEngineDefinitionSource {
     id: 'd-list',
     entityId: 'e-1',
     name: 'Lists',
+    description: null,
     sort: 1,
     columns: [
       {

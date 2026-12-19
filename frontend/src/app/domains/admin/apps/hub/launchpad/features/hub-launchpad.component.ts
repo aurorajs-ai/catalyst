@@ -330,7 +330,7 @@ export default class HubLaunchpadComponent implements OnInit {
         .pipe(finalize(() => this.loading.set(false)))
         .subscribe({
           next: ({ apps, prefs }) => {
-            this.apps.set((apps ?? []).filter((app): app is HubApp => app != null));
+            this.apps.set((apps ?? []).filter((app) => app != null));
             const rows =
               (prefs as { data?: { objects: HubAppPreference[] } }).data?.objects ??
               (prefs as unknown as HubAppPreference[]) ??
