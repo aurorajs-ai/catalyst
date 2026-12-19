@@ -68,7 +68,7 @@
     "exif-reader": "^2.0.3",
     "graphql": "^16.14.0",
     "graphql-upload": "*",
-    "lodash": "^4.17.23",
+    "lodash": "^4.18.1",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "pg": "^8.23.1",
