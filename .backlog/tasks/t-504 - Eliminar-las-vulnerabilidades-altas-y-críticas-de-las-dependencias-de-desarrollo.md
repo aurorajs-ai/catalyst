@@ -3,9 +3,11 @@ id: T-504
 title: >-
   Eliminar las vulnerabilidades altas y críticas de las dependencias de
   desarrollo
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-18T08:27:09Z'
+updated_date: '2026-12-19T08:53:59Z'
 labels:
   - tier:medium
   - lane:frontier
