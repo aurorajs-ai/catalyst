@@ -21,7 +21,8 @@ import { assertLockedPackagesShipped, renderAndMergeProject } from '../../genera
 
 /**
  * The pipeline sets, beside the compiled module: `dist/templates/pipeline` once built and
- * installed (the build copies `src/templates` there), `src/templates/pipeline` under ts-node.
+ * installed (the build copies `src/templates` there), `src/templates/pipeline` when run from `src/`
+ * (dev runner, tests).
  */
 export function getPipelineTemplatesDir(): string {
   return resolve(

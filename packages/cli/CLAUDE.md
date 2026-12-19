@@ -46,7 +46,7 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 | Run CLI (prod)    | `./bin/run.js <command>` (requires build first)                     |
 | Prepack           | `pnpm prepack` (runs `build`, then creates oclif.manifest.json + updates README) |
 
-¹ `bin/dev.js` runs on plain `node` (no loader). In development (and under `@oclif/test`'s `runCommand`), oclif maps `package.json::oclif.commands` (`./dist/commands`) to `src/commands` through `tsconfig.json`, and Node strips the types, so commands, their imports and the `.eta` templates (located from `import.meta.url`) are read from `src/`: an edit shows without rebuilding, whether `dist/` exists or not. `bin/run.js` reads `dist/` only, so it needs `pnpm build` (`tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore).
+¹ `bin/dev.js` runs on plain `node`. In development (and under `@oclif/test`'s `runCommand`), oclif maps `package.json::oclif.commands` (`./dist/commands`) to `src/commands` through `tsconfig.json`, but only after it registers a loader: it tries `tsx`, then `ts-node`, and falls back to `dist/` silently when neither resolves (`@oclif/core` `config/ts-path`, which has no native type-stripping path). That is the only reason `tsx` is a devDependency. With it, commands, their imports and the `.eta` templates (located from `import.meta.url`) are read from `src/`: an edit shows without rebuilding, whether `dist/` exists or not. `bin/run.js` reads `dist/` only, so it needs `pnpm build` (`tsc -b && node scripts/copy-templates.mjs`, which copies only the files git does not ignore).
 
 ² `.oxlintrc.json` lists its rules explicitly (the `correctness` category is off) and ignores the packager's template mirror. `pnpm lint` passes `--disable-nested-config` because the mirrored `src/templates/backend/application/.oxlintrc.json` loads JS plugins this package does not install. oxlint honours `eslint-disable` comments.
 
@@ -62,7 +62,7 @@ Package manager: **pnpm**. `packages/cli` is deliberately NOT a member of the ro
 
 **Module system:** ES modules (`"type": "module"` in package.json, `"module": "Node16"` in tsconfig). Use `import`/`export` syntax, not `require`.
 
-**TypeScript runs on Node's type stripping (no ts-node, no tsx).** Mocha and `bin/dev.js` load the `.ts` sources directly, and Node only erases types, so two rules bind every file under `src/` and `test/`:
+**TypeScript runs on Node's type stripping (no ts-node).** Mocha loads the test files and their imports directly, and Node only erases types; oclif loads the commands through `tsx` (footnote ¹). Two rules bind every file under `src/` and `test/`, so the code runs under either:
 
 - A relative import names the `.ts` file (`from './model.ts'`). `rewriteRelativeImportExtensions` turns it into `.js` in `dist/`. A string that represents GENERATED code keeps `.js`: it is output for the consumer project, not an import of this package.
 - Only erasable syntax: no parameter properties, `enum`, `namespace` or `import =`. `erasableSyntaxOnly` makes `tsc` fail on them.
