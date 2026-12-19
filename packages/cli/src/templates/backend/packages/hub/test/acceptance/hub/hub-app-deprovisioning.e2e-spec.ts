@@ -57,6 +57,9 @@ const DP_REDIRECT_URI = `https://dp-${randomUUID().slice(0, 8)}.example.com/cb`;
 // IDs for seeded tokens (created via raw SQL)
 const DP_ACCESS_TOKEN_ID = randomUUID();
 const DP_REFRESH_TOKEN_ID = randomUUID();
+// The refresh row's authorization_code_id is a real foreign key: each seeded refresh row needs a code.
+const DP_AUTH_CODE_ID = randomUUID();
+const DP_RB_AUTH_CODE_ID = randomUUID();
 
 // Rollback scenario IDs
 const DP_RB_CODE = `e2e-dp-rb-${randomUUID().slice(0, 8)}`;
@@ -140,6 +143,10 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         SELECT client_id FROM o_auth_application_client WHERE application_id = ${DP_RB_APPLICATION_ID}
       )
     `);
+    // The codes the seeded refresh rows point at: only after those rows are gone (FK).
+    await db.execute(
+      sql`DELETE FROM o_auth_authorization_code WHERE id IN (${DP_AUTH_CODE_ID}, ${DP_RB_AUTH_CODE_ID})`,
+    );
     // Collect client ids before deleting pivot (FK dependency)
     const rbPivotRows = await selectRows(
       db,
@@ -198,8 +205,12 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         VALUES (${DP_ACCESS_TOKEN_ID}, ${clientId}, null, false, NOW() + INTERVAL '1 day')
       `);
       await db.execute(sql`
-        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, expires_at)
-        VALUES (${DP_REFRESH_TOKEN_ID}, ${DP_ACCESS_TOKEN_ID}, ${createHash('sha256').update(`e2e-dp-rt-${randomUUID()}`).digest('hex')}, ${randomUUID()}, false, NOW() + INTERVAL '7 days')
+        INSERT INTO o_auth_authorization_code (id, code, client_id, account_id, redirect_uri, expires_at, is_used)
+        VALUES (${DP_AUTH_CODE_ID}, ${`e2e-dp-code-${DP_AUTH_CODE_ID}`}, ${clientId}, ${randomUUID()}, ${DP_REDIRECT_URI}, NOW() + INTERVAL '1 day', true)
+      `);
+      await db.execute(sql`
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, authorization_code_id, is_revoked, expires_at)
+        VALUES (${DP_REFRESH_TOKEN_ID}, ${DP_ACCESS_TOKEN_ID}, ${createHash('sha256').update(`e2e-dp-rt-${randomUUID()}`).digest('hex')}, ${DP_AUTH_CODE_ID}, false, NOW() + INTERVAL '7 days')
       `);
     });
 
@@ -384,8 +395,12 @@ describe('HUB — atomic OAuth deprovisioning (e2e)', () => {
         VALUES (${rbAccessTokenId}, ${rbClientId}, null, false, NOW() + INTERVAL '1 day')
       `);
       await db.execute(sql`
-        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, family_id, is_revoked, expires_at)
-        VALUES (${rbRefreshTokenId}, ${rbAccessTokenId}, ${createHash('sha256').update(`e2e-rb-rt-${randomUUID()}`).digest('hex')}, ${randomUUID()}, false, NOW() + INTERVAL '7 days')
+        INSERT INTO o_auth_authorization_code (id, code, client_id, account_id, redirect_uri, expires_at, is_used)
+        VALUES (${DP_RB_AUTH_CODE_ID}, ${`e2e-dp-rb-code-${DP_RB_AUTH_CODE_ID}`}, ${rbClientId}, ${randomUUID()}, ${DP_RB_REDIRECT_URI}, NOW() + INTERVAL '1 day', true)
+      `);
+      await db.execute(sql`
+        INSERT INTO o_auth_refresh_token (id, access_token_id, token_hash, authorization_code_id, is_revoked, expires_at)
+        VALUES (${rbRefreshTokenId}, ${rbAccessTokenId}, ${createHash('sha256').update(`e2e-rb-rt-${randomUUID()}`).digest('hex')}, ${DP_RB_AUTH_CODE_ID}, false, NOW() + INTERVAL '7 days')
       `);
     });
 

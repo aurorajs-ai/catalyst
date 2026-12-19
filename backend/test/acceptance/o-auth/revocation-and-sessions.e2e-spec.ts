@@ -5,7 +5,8 @@
  * principal loses access the moment it loses the right to:
  *
  *   AC #1  deactivation revokes every token; refresh and authorization-code grants refuse inactive accounts
- *   AC #2  concurrent refresh yields one pair; reuse of a rotated token kills the whole family
+ *   AC #2  concurrent refresh yields one pair; reuse of a rotated token kills the whole chain
+ *   BR-OAUTH-AUTHCODE-009  presenting a used authorization code again revokes the tokens its exchange issued
  *   AC #3  a revoked access token is rejected on the very next request (RFC 6750 `invalid_token`)
  *   AC #4  deactivation and a password change end the hub session too
  *   AC #6  the database holds the refresh digest only, never a token value
@@ -39,6 +40,7 @@ vi.hoisted(() => {
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
 import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -60,6 +62,7 @@ import {
 } from '../authentication/authentication-access-token.fixture.js';
 
 const ACCOUNT_UPDATE_PERMISSION = 'iam.account.update';
+const AUTHORIZATION_CODE_DELETE_PERMISSION = 'oAuth.authorizationCode.delete';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-revocation.test';
 const FOREIGN_ORIGIN = 'https://evil.e2e-revocation.test';
@@ -201,6 +204,29 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     return { ...(res.body as { access_token: string; refresh_token: string }), sessionCookie };
   };
 
+  /**
+   * `login` that also hands back the authorization code and its PKCE verifier, so a test can present
+   * the same code a second time.
+   */
+  const loginKeepingCode = async (principal: Principal) => {
+    const signedIn = await signIn(principal.username, PASSWORD).expect(204);
+    const sessionCookie = sessionCookieOf(signedIn);
+    const verifier = base64Url(randomBytes(32));
+    const code = (await authorize(sessionCookie, challengeOf(verifier))).searchParams.get(
+      'code',
+    ) as string;
+    expect(code).toEqual(expect.any(String));
+    return { code, verifier, exchange: () => exchangeCode(code, verifier) };
+  };
+
+  const exchangeCode = (code: string, verifier: string, redirectUri = REDIRECT_URI) =>
+    tokenRequest({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: verifier,
+    });
+
   /** Any bearer-protected endpoint with no permission requirement. */
   const me = (accessToken: string) =>
     request(app.getHttpServer())
@@ -267,7 +293,10 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       VALUES (${APP_ID}, ${CODE_CLIENT_ID})
     `);
 
-    await insertAccount(ADMIN_ID, [ACCOUNT_UPDATE_PERMISSION]);
+    await insertAccount(ADMIN_ID, [
+      ACCOUNT_UPDATE_PERMISSION,
+      AUTHORIZATION_CODE_DELETE_PERMISSION,
+    ]);
     adminToken = (
       await createAccessTokenFixture(db, jwtSigner, {
         accountId: ADMIN_ID,
@@ -363,6 +392,137 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
       const afterReuse = await refreshGrant(rotated).expect(400);
       expect(afterReuse.body.error).toBe('invalid_grant');
+    });
+  });
+
+  describe('authorization code reuse (BR-OAUTH-AUTHCODE-009)', () => {
+    it('presenting a used code again kills the access and refresh tokens, including the rotated ones', async () => {
+      const principal = await createPrincipal();
+      const { code, verifier, exchange } = await loginKeepingCode(principal);
+      const first = await exchange();
+      expect([200, 201]).toContain(first.status);
+      const original = first.body as { access_token: string; refresh_token: string };
+      const rotatedRes = await refreshGrant(original.refresh_token);
+      expect([200, 201]).toContain(rotatedRes.status);
+      const rotated = rotatedRes.body as { access_token: string; refresh_token: string };
+      await me(rotated.access_token).expect(200);
+
+      const replay = await exchangeCode(code, verifier).expect(400);
+
+      expect(replay.body.error).toBe('invalid_grant');
+      await me(rotated.access_token).expect(401);
+      await me(original.access_token).expect(401);
+      expect((await refreshGrant(rotated.refresh_token).expect(400)).body.error).toBe(
+        'invalid_grant',
+      );
+    });
+
+    it('revokes even when the used code has already expired (the 60 s window is over)', async () => {
+      const principal = await createPrincipal();
+      const { code, verifier, exchange } = await loginKeepingCode(principal);
+      const first = await exchange();
+      const tokens = first.body as { access_token: string; refresh_token: string };
+      await me(tokens.access_token).expect(200);
+      await db.execute(
+        sql`UPDATE o_auth_authorization_code SET expires_at = NOW() - INTERVAL '1 hour' WHERE code = ${code}`,
+      );
+
+      const replay = await exchangeCode(code, verifier).expect(400);
+
+      expect(replay.body.error).toBe('invalid_grant');
+      await me(tokens.access_token).expect(401);
+      await refreshGrant(tokens.refresh_token).expect(400);
+    });
+
+    it('leaves the session alive when the replay fails the PKCE proof or the redirect_uri binding', async () => {
+      const principal = await createPrincipal();
+      const { code, verifier, exchange } = await loginKeepingCode(principal);
+      const first = await exchange();
+      const tokens = first.body as { access_token: string; refresh_token: string };
+
+      const wrongVerifier = await exchangeCode(code, base64Url(randomBytes(32))).expect(400);
+      const wrongRedirect = await exchangeCode(
+        code,
+        verifier,
+        'https://attacker.e2e-revocation.test/cb',
+      ).expect(400);
+
+      expect(wrongVerifier.body.error).toBe('invalid_grant');
+      expect(wrongRedirect.body.error).toBe('invalid_grant');
+      await me(tokens.access_token).expect(200);
+      expect([200, 201]).toContain((await refreshGrant(tokens.refresh_token)).status);
+    });
+
+    it('refuses to delete an exchanged code through the API (409) and keeps the row', async () => {
+      const principal = await createPrincipal();
+      const { code, exchange } = await loginKeepingCode(principal);
+      expect([200, 201]).toContain((await exchange()).status);
+      const stored = await db.execute<{ id: string }>(
+        sql`SELECT id FROM o_auth_authorization_code WHERE code = ${code}`,
+      );
+      const codeId = stored.rows[0].id;
+
+      const res = await request(app.getHttpServer())
+        .post('/graphql')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Content-Type', 'application/json')
+        .send({
+          query: `mutation ($id: ID!) { oAuthDeleteAuthorizationCodeById(id: $id) { id } }`,
+          variables: { id: codeId },
+        })
+        .expect(200); // GraphQL transport: errors travel in the body, HTTP status stays 200
+
+      expect(res.body.errors[0].extensions.originalError.statusCode).toBe(409);
+      expect(JSON.stringify(res.body.errors)).toContain(
+        'o-auth.authorization-code.Errors.HasRefreshTokens',
+      );
+      const remaining = await db.execute<{ id: string }>(
+        sql`SELECT id FROM o_auth_authorization_code WHERE id = ${codeId}`,
+      );
+      expect(remaining.rows).toHaveLength(1);
+    });
+
+    it('two concurrent exchanges of one code yield one success, one invalid_grant, and the winner keeps its tokens', async () => {
+      const principal = await createPrincipal();
+      const { code, verifier } = await loginKeepingCode(principal);
+
+      // The loser must LOSE THE CONSUME RACE, not arrive late and read is_used = true (that would
+      // be the replay branch, which revokes). So both lookups are held at a barrier until each has
+      // read the unused row: only then may either proceed to the atomic consume.
+      const codeRepository = app.get(OAuthDrizzleAuthorizationCodeRepository, { strict: false });
+      const originalFind = codeRepository.find.bind(codeRepository);
+      let arrivals = 0;
+      let openGate: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        openGate = resolve;
+      });
+      const findSpy = vi.spyOn(codeRepository, 'find').mockImplementation(async (...args) => {
+        const row = await originalFind(...args);
+        if (row?.code === code) {
+          arrivals += 1;
+          if (arrivals === 2) openGate();
+          await gate;
+        }
+        return row;
+      });
+
+      let outcomes: request.Response[];
+      try {
+        outcomes = await Promise.all([exchangeCode(code, verifier), exchangeCode(code, verifier)]);
+      } finally {
+        findSpy.mockRestore();
+      }
+
+      const winners = outcomes.filter(({ status }) => [200, 201].includes(status));
+      const losers = outcomes.filter(({ status }) => status === 400);
+      expect(arrivals).toBe(2);
+      expect(winners).toHaveLength(1);
+      expect(losers).toHaveLength(1);
+      expect(losers[0].body.error).toBe('invalid_grant');
+      // Losing the race revoked nothing: the winner's pair is intact.
+      const winner = winners[0].body as { access_token: string; refresh_token: string };
+      await me(winner.access_token).expect(200);
+      expect([200, 201]).toContain((await refreshGrant(winner.refresh_token)).status);
     });
   });
 

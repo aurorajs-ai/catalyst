@@ -38,6 +38,7 @@
     "Code": "Code",
     "CodeChallenge": "CodeChallenge",
     "CodeChallengeMethod": "CodeChallengeMethod",
+    "Errors.HasRefreshTokens": "El código de autorización tiene refresh tokens y no se puede eliminar",
     "ExpiresAt": "ExpiresAt",
     "IsUsed": "IsUsed",
     "NoAuthorizationCodesFound": "No se encontraron authorization codes.",
@@ -83,7 +84,7 @@
     "RowId": "Id de Fila",
     "Title": "Refresh Tokens",
     "TokenHash": "TokenHash",
-    "FamilyId": "FamilyId"
+    "AuthorizationCodeId": "Código de autorización"
   },
   "scope": {
     "Code": "Código",

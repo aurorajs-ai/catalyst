@@ -3295,7 +3295,7 @@ export interface OAuthCreateRefreshTokenInput {
     id: string;
     accessTokenId: string;
     tokenHash: GraphQLString;
-    familyId: string;
+    authorizationCodeId: string;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -3304,7 +3304,7 @@ export interface OAuthUpdateRefreshTokenByIdInput {
     id: string;
     accessTokenId?: Nullable<string>;
     tokenHash?: Nullable<GraphQLString>;
-    familyId?: Nullable<string>;
+    authorizationCodeId?: Nullable<string>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -3313,7 +3313,7 @@ export interface OAuthUpdateRefreshTokensInput {
     id?: Nullable<string>;
     accessTokenId?: Nullable<string>;
     tokenHash?: Nullable<GraphQLString>;
-    familyId?: Nullable<string>;
+    authorizationCodeId?: Nullable<string>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -6646,7 +6646,8 @@ export interface OAuthRefreshToken {
     accessTokenId: string;
     accessToken?: Nullable<OAuthAccessToken>;
     tokenHash: GraphQLString;
-    familyId: string;
+    authorizationCodeId: string;
+    authorizationCode?: Nullable<OAuthAuthorizationCode>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;

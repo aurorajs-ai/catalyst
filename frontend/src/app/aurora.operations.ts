@@ -18092,7 +18092,7 @@ export type OAuthAccessTokenFieldsFragment = {
     id: string;
     rowId: number;
     tokenHash: string;
-    familyId: string;
+    authorizationCodeId: string;
     isRevoked: boolean;
     expiresAt: string | null;
   } | null;
@@ -18139,7 +18139,7 @@ export type OAuthGetAccessTokensQuery = {
       id: string;
       rowId: number;
       tokenHash: string;
-      familyId: string;
+      authorizationCodeId: string;
       isRevoked: boolean;
       expiresAt: string | null;
     } | null;
@@ -18177,7 +18177,7 @@ export type OAuthDeleteAccessTokenByIdMutation = {
       id: string;
       rowId: number;
       tokenHash: string;
-      familyId: string;
+      authorizationCodeId: string;
       isRevoked: boolean;
       expiresAt: string | null;
     } | null;
@@ -18650,7 +18650,7 @@ export type OAuthRefreshTokenFieldsFragment = {
   rowId: number;
   accessTokenId: string;
   tokenHash: string;
-  familyId: string;
+  authorizationCodeId: string;
   isRevoked: boolean;
   expiresAt: string | null;
   createdAt: string | null;
@@ -18661,6 +18661,19 @@ export type OAuthRefreshTokenFieldsFragment = {
     accountId: string | null;
     isRevoked: boolean;
     expiresAt: string | null;
+  } | null;
+  authorizationCode: {
+    id: string;
+    rowId: number;
+    code: string;
+    accountId: string;
+    redirectUri: string;
+    scopes: any;
+    codeChallenge: string | null;
+    codeChallengeMethod: string | null;
+    resource: string | null;
+    expiresAt: string;
+    isUsed: boolean;
   } | null;
 };
 
@@ -18683,7 +18696,7 @@ export type OAuthDeleteRefreshTokenByIdMutation = {
     rowId: number;
     accessTokenId: string;
     tokenHash: string;
-    familyId: string;
+    authorizationCodeId: string;
     isRevoked: boolean;
     expiresAt: string | null;
     createdAt: string | null;
@@ -18694,6 +18707,19 @@ export type OAuthDeleteRefreshTokenByIdMutation = {
       accountId: string | null;
       isRevoked: boolean;
       expiresAt: string | null;
+    } | null;
+    authorizationCode: {
+      id: string;
+      rowId: number;
+      code: string;
+      accountId: string;
+      redirectUri: string;
+      scopes: any;
+      codeChallenge: string | null;
+      codeChallengeMethod: string | null;
+      resource: string | null;
+      expiresAt: string;
+      isUsed: boolean;
     } | null;
   } | null;
 };

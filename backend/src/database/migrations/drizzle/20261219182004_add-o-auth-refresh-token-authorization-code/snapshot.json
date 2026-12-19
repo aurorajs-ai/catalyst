@@ -1,0 +1,181 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "273e7c71-81a5-4695-9c10-e94d33b7ce6e",
+  "prevIds": [
+    "882691e4-ca64-4eb8-9e12-e403d8347110"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "o_auth_refresh_token",
+        "o_auth_refresh_token_family_id"
+      ],
+      "writes": [
+        "s|idx|public.o_auth_refresh_token_family_id",
+        "n|idx|public.o_auth_refresh_token_family_id",
+        "e|idx|public.o_auth_refresh_token_family_id",
+        "n|rel|public.o_auth_refresh_token_family_id"
+      ],
+      "reads": [
+        "e|tbl|public.o_auth_refresh_token",
+        "n|sch|public",
+        "e|col|public.o_auth_refresh_token.family_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "o_auth_refresh_token",
+        "authorization_code_id"
+      ],
+      "writes": [
+        "s|col|public.o_auth_refresh_token.authorization_code_id",
+        "n|col|public.o_auth_refresh_token.authorization_code_id",
+        "e|col|public.o_auth_refresh_token.authorization_code_id"
+      ],
+      "reads": [
+        "n|tbl|public.o_auth_refresh_token",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "o_auth_refresh_token",
+        "family_id"
+      ],
+      "writes": [
+        "s|col|public.o_auth_refresh_token.family_id",
+        "n|col|public.o_auth_refresh_token.family_id",
+        "e|col|public.o_auth_refresh_token.family_id"
+      ],
+      "reads": [
+        "n|tbl|public.o_auth_refresh_token",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "o_auth_refresh_token",
+        "o_auth_refresh_token_authorization_code_id"
+      ],
+      "writes": [
+        "s|idx|public.o_auth_refresh_token_authorization_code_id",
+        "n|idx|public.o_auth_refresh_token_authorization_code_id",
+        "e|idx|public.o_auth_refresh_token_authorization_code_id",
+        "n|rel|public.o_auth_refresh_token_authorization_code_id"
+      ],
+      "reads": [
+        "n|tbl|public.o_auth_refresh_token",
+        "n|sch|public",
+        "n|col|public.o_auth_refresh_token.authorization_code_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "o_auth_refresh_token"
+      ],
+      "writes": [
+        "s|fk|public.o_auth_refresh_token.o_auth_refresh_token_N07VXM0snKvF_fkey",
+        "n|fk|public.o_auth_refresh_token.o_auth_refresh_token_N07VXM0snKvF_fkey",
+        "e|fk|public.o_auth_refresh_token.o_auth_refresh_token_N07VXM0snKvF_fkey",
+        "n|con|public.o_auth_refresh_token.o_auth_refresh_token_N07VXM0snKvF_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.o_auth_refresh_token",
+        "n|sch|public",
+        "n|tbl|public.o_auth_authorization_code",
+        "n|sch|public",
+        "n|col|public.o_auth_refresh_token.authorization_code_id",
+        "n|col|public.o_auth_authorization_code.id",
+        "e|uniqueness|public.o_auth_authorization_code.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "o_auth_refresh_token",
+        "name": "authorization_code_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "o_auth_refresh_token",
+        "name": "o_auth_refresh_token_authorization_code_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "authorization_code_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "o_auth_refresh_token",
+        "name": "o_auth_refresh_token_N07VXM0snKvF_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "authorization_code_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "o_auth_authorization_code",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"o_auth_refresh_token\",\"family_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"o_auth_refresh_token_family_id\"]"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ export const oAuthAccessTokenFields: TypedDocumentNode<OAuthAccessTokenFieldsFra
         id
         rowId
         tokenHash
-        familyId
+        authorizationCodeId
         isRevoked
         expiresAt
       }

@@ -53,6 +53,21 @@ export const getRefreshTokenStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => row.authorizationCode?.code ?? '',
+      id: 'authorizationCode.code',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'authorizationCode' },
+      label: () =>
+        translator?.translate('o-auth.refresh-token.AuthorizationCodeId') ?? 'AuthorizationCodeId',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      filter: { type: 'relation', field: 'authorizationCodeId' },
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'isRevoked',
       id: 'isRevoked',
       size: 100,

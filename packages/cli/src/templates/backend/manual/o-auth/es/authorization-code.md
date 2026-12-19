@@ -21,4 +21,6 @@ Esta pantalla sigue el funcionamiento común de las listas: consulta [Listados](
 | **ExpiresAt** | Cuándo caduca. Un código caducado ya no se puede canjear. |
 | **IsUsed** | Una marca de verificación indica que ya se canjeó. Un código solo se puede canjear una vez. |
 
-Los códigos usados o caducados no se eliminan solos: puedes quitarlos de la lista con **Eliminar**, consulta [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila).
+Los códigos usados o caducados no se eliminan solos: puedes quitarlos de la lista con **Eliminar**, consulta [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Un código que aún tiene refresh tokens no se puede eliminar: la pantalla avisa de que el código de autorización tiene refresh tokens y no se puede eliminar, y el código sigue en la lista.
+
+Si la misma aplicación presenta de nuevo, con datos correctos, un código que ya se canjeó, el sistema cierra la sesión que se abrió con él.

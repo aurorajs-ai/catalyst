@@ -37,6 +37,7 @@
     "Code": "Code",
     "CodeChallenge": "CodeChallenge",
     "CodeChallengeMethod": "CodeChallengeMethod",
+    "Errors.HasRefreshTokens": "The authorization code has refresh tokens and cannot be deleted",
     "ExpiresAt": "ExpiresAt",
     "IsUsed": "IsUsed",
     "NoAuthorizationCodesFound": "No authorization codes found.",
@@ -82,7 +83,7 @@
     "RowId": "RowId",
     "Title": "RefreshTokens",
     "TokenHash": "TokenHash",
-    "FamilyId": "FamilyId"
+    "AuthorizationCodeId": "Authorization Code"
   },
   "scope": {
     "Code": "Code",

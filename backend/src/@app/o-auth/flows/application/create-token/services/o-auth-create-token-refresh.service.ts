@@ -50,7 +50,7 @@ export class OAuthCreateTokenRefreshService {
 
   /**
    * @rule BR-OAUTH-CLIENT-001 — an inactive issuing client fails the binding check (step 4).
-   * @rule BR-OAUTH-REFRESHTOKEN-001 — the rotation (step 6) revokes the old pair atomically; the
+   * @rule BR-OAUTH-REFRESHTOKEN-002 — the rotation (step 6) revokes the old pair atomically; the
    * new pair keeps the audience of the one it replaces.
    */
   async main(payload: OAuthCreateTokenRefreshInput): Promise<OAuthCreateTokenResponse> {
@@ -76,9 +76,12 @@ export class OAuthCreateTokenRefreshService {
     }
 
     // Reuse: a revoked token was already rotated (or logged out), so presenting it again means
-    // the chain leaked. Kill the whole family and the access tokens paired with it.
+    // the chain leaked. Kill every refresh token born from the same code exchange and the access
+    // tokens paired with them.
     if (refreshRow.isRevoked) {
-      const accessTokenIds = await this.refreshTokenRepo.revokeFamily(refreshRow.familyId);
+      const accessTokenIds = await this.refreshTokenRepo.revokeByAuthorizationCode(
+        refreshRow.authorizationCodeId,
+      );
       await this.accessTokenRepo.revokeByIds(accessTokenIds);
       throw new InvalidGrantError();
     }
@@ -126,8 +129,8 @@ export class OAuthCreateTokenRefreshService {
     if (!account || !account.isActive) throw new InvalidGrantError();
 
     // 6. Single-use rotation (RFC 6819 §5.2.2.3): the conditional update lets exactly one request
-    // revoke the old token. The loser of a race gets `invalid_grant` and nothing else happens: its
-    // family is NOT revoked, because it is indistinguishable from two tabs of one browser
+    // revoke the old token. The loser of a race gets `invalid_grant` and nothing else happens: the
+    // chain is NOT revoked, because it is indistinguishable from two tabs of one browser
     // refreshing at once. The old access row is revoked BEFORE issuing the new pair: if issuing
     // fails afterwards the user is left without a session, which beats two live sessions.
     const rotated = await this.refreshTokenRepo.revokeIfActive(refreshRow.id);
@@ -160,7 +163,7 @@ export class OAuthCreateTokenRefreshService {
       id: newRefreshTokenId,
       accessTokenId: newAccessTokenId,
       tokenHash: oAuthHashRefreshToken(newRefresh.token),
-      familyId: refreshRow.familyId,
+      authorizationCodeId: refreshRow.authorizationCodeId,
       isRevoked: false,
       expiresAt: newRefresh.expiresAt,
     });

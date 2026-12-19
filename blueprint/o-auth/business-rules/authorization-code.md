@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/authorization-code
-last_updated: 2026-11-03
+last_updated: 2026-12-19
 keywords:
   - código de autorización
   - authorization code
@@ -23,15 +23,22 @@ keywords:
   - API surface
   - emisión de código
   - code issuance
+  - reutilización de código
+  - code replay
+  - revocación por código
+  - revoke by authorization code
 paths:
   - backend/src/@app/o-auth/authorization-code/**
+  - backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/**
   - backend/src/@app/o-auth/flows/application/authorize/**
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/o-auth/flows/shared/pkce/**
   - backend/src/@api/o-auth/flows/**
   - backend/src/@api/o-auth/authorization-code/**
   - backend/test/acceptance/o-auth/authorization-code-api-surface.e2e-spec.ts
+  - backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts
   - backend/src/@app/o-auth/shared/functions/o-auth-redirect-uri-matches.function.ts
+  - backend/src/@app/o-auth/shared/functions/o-auth-translate-delete-authorization-code-error.function.ts
 ---
 
 # Reglas de Authorization Code
@@ -68,7 +75,7 @@ Un código de autorización es de un solo uso. El canje lo invalida de forma **a
 ### Implementa
 
 - `backend/src/@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository.ts:37-42` — `consumeCode(id)`: `UPDATE ... SET is_used = true WHERE id = ? AND is_used = false`; devuelve `affectedCount === 1`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:98-99` — `const consumed = await consumeCode(...); if (!consumed) throw new InvalidGrantError()`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:148-149` — `const consumed = await consumeCode(...); if (!consumed) throw new InvalidGrantError()`.
 
 ### Tests
 
@@ -78,6 +85,7 @@ Un código de autorización es de un solo uso. El canje lo invalida de forma **a
 ### Reglas relacionadas
 
 - **BR-OAUTH-AUTHCODE-002** — la expiración se valida antes del consumo atómico (un código vivo pero caducado tampoco se canjea).
+- **BR-OAUTH-AUTHCODE-009** — extiende esta regla: un código ya usado, presentado con todas sus pruebas, además revoca los tokens que emitió su primer canje. Esa reutilización se detecta y se rechaza antes de llegar a `consumeCode`.
 
 ---
 
@@ -104,7 +112,7 @@ El código de autorización expira en una ventana corta (TTL por defecto 60 s, c
 ### Implementa
 
 - `backend/src/@app/o-auth/flows/application/authorize/o-auth-authorize.handler.ts:123-132` — fija `expiresAt = now + ttlSeconds`; `OAUTH_AUTHORIZATION_CODE_TTL` con default 60 s y guard `Number.isFinite`.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:72-73` — `if (new Date(authCode.expiresAt) < new Date()) throw new InvalidGrantError()`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:137-138` — `if (expiresAt < new Date()) throw new InvalidGrantError()`; va después de la detección de reutilización (**BR-OAUTH-AUTHCODE-009**), así que un código usado y caducado también revoca.
 
 ### Tests
 
@@ -135,7 +143,7 @@ El canje exige que el `clientId` (cliente autenticado vía Basic) y el `redirect
 
 ### Implementa
 
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:76-77` — `if (authCode.clientId !== client.id) throw new InvalidGrantError(); if (authCode.redirectUri !== payload.redirectUri) throw new InvalidGrantError();`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:103-104` — `if (authCode.clientId !== client.id) throw new InvalidGrantError(); if (authCode.redirectUri !== payload.redirectUri) throw new InvalidGrantError();`.
 
 ### Tests
 
@@ -145,6 +153,7 @@ El canje exige que el `clientId` (cliente autenticado vía Basic) y el `redirect
 ### Reglas relacionadas
 
 - **BR-OAUTH-AUTHCODE-005** — el `redirect_uri` ya se validó contra el cliente registrado en `/authorize`; aquí se reconfirma su binding al canjear.
+- **BR-OAUTH-AUTHCODE-009** — el binding y PKCE se comprueban antes de la detección de reutilización: quien no los cumple no revoca nada.
 
 ---
 
@@ -172,7 +181,7 @@ El canje exige PKCE S256: `BASE64URL(SHA256(code_verifier))` debe igualar el `co
 ### Implementa
 
 - `backend/src/@app/o-auth/flows/shared/pkce/o-auth-verify-pkce-s256.ts` — helper S256: exige método `S256`, recomputa `BASE64URL(SHA256(verifier))` y compara; lanza `InvalidRequestError` ante `plain`/ausente/mismatch/vacío.
-- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:84-95` — invoca el helper y re-lanza el `InvalidRequestError` como `InvalidGrantError` (RFC 6749 §5.2 en el endpoint de token).
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:112-125` — invoca el helper y re-lanza el `InvalidRequestError` como `InvalidGrantError` (RFC 6749 §5.2 en el endpoint de token).
 
 ### Tests
 
@@ -225,6 +234,7 @@ Un código de autorización se emite únicamente en el flujo `GET /authorize`. L
 
 - **BR-OAUTH-AUTHCODE-001** — esta regla impide que la API deshaga la garantía de un solo uso reabriendo un código consumido.
 - **BR-OAUTH-AUTHCODE-008** — `/authorize` es el único emisor; su validación de petición es la única puerta de entrada de un código.
+- **BR-OAUTH-AUTHCODE-009** — acota el caso 7: un código que aún tiene refresh tokens no se puede borrar (409).
 
 ---
 
@@ -353,3 +363,66 @@ Los casos 1 a 13 conservan lo que decía BR-OAUTH-AUTHCODE-006; el 1 y el 12 que
 - **BR-OAUTH-CLIENT-001** — un cliente inactivo de una aplicación CIMD se trata como inexistente.
 - **BR-OAUTH-ACCESSTOKEN-008** — el `resource` guardado en el código es el `aud` del token que se emite en el canje.
 
+---
+
+## BR-OAUTH-AUTHCODE-009 — Presentar de nuevo un código ya canjeado revoca los tokens que emitió su primer canje (RFC 6749 §4.1.2)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | T-509                                                                  |
+| Efecto en | o-auth/refresh-token (`isRevoked`), o-auth/access-token (`isRevoked`)  |
+
+### Enunciado
+
+Extiende **BR-OAUTH-AUTHCODE-001**. Cuando un código ya canjeado (`is_used = true`) se presenta de nuevo con todas sus pruebas —cliente, `redirect_uri` y `code_verifier` PKCE correctos—, el primer canje pudo haber sido interceptado: se revocan todos los refresh tokens cuyo `authorizationCodeId` es el id del código (la cadena entera, rotaciones incluidas) y los access tokens emparejados, y se responde `invalid_grant` sin emitir nada ni consumir. La comprobación va **antes** de la de caducidad, porque un código vive 60 s y una reutilización suele llegar más tarde. Quien solo posee el código, sin el verifier ni el binding, no puede cerrar la sesión de la víctima: cualquier fallo de binding o PKCE responde `invalid_grant` sin revocar nada. Perder la carrera de `consumeCode` tampoco revoca: es indistinguible de dos pestañas del navegador canjeando a la vez. Límite aceptado, sin código que lo evite: la revocación solo alcanza las filas ya insertadas. Una reutilización que llega entre el consumo del código y la inserción de los tokens del primer canje, o entre la revocación del refresh token antiguo y la inserción del par nuevo en una rotación, no revoca ese par. La clave foránea real `o_auth_refresh_token.authorization_code_id` → `o_auth_authorization_code.id` (sin `ON DELETE`) impide borrar un código que aún tenga refresh tokens; la API de borrado traduce ese rechazo en un 409 con el mensaje traducido «El código de autorización tiene refresh tokens y no se puede eliminar».
+
+### Casos exhaustivos
+
+| # | Código presentado | Resultado |
+| - | ----------------- | --------- |
+| 1 | No existe | `invalid_grant`; no se revoca nada |
+| 2 | Existe, pero el cliente, el `redirect_uri` o el `code_verifier` no cuadran (usado o no) | `invalid_grant`; no se revoca nada |
+| 3 | Usado, pruebas correctas, aún vigente | Revoca por `authorizationCodeId` los refresh tokens y, después, los access tokens emparejados; `invalid_grant`; no emite ni consume |
+| 4 | Usado, pruebas correctas y caducado | Igual que el caso 3: la reutilización se detecta antes de mirar la caducidad |
+| 5 | Usado, pruebas correctas, con un `resource` que no es el del código | Igual que el caso 3: la detección precede a la comprobación de `resource` |
+| 6 | No usado y caducado | `invalid_grant`; no se revoca nada |
+| 7 | No usado, vigente, con `resource` distinto del del código | `invalid_target`; el código no se consume y no se revoca nada |
+| 8 | No usado, vigente, y `consumeCode` afecta 0 filas (pierde la carrera) | `invalid_grant`; no se revoca nada |
+| 9 | No usado, vigente, y gana `consumeCode` | Emite el par; la fila del refresh token guarda `authorizationCodeId` = id del código |
+| 10 | Reutilización que llega mientras el primer canje o una rotación aún no ha insertado su par de tokens | Revoca las filas existentes, pero no el par que se inserta después; `invalid_grant` (límite aceptado) |
+| 11 | Se intenta borrar un código que aún tiene refresh tokens (`oAuthDeleteAuthorizationCodeById`) | La clave foránea lo rechaza (ni cascada ni `SET NULL`) y la API responde 409 con la clave de traducción `o-auth.authorization-code.Errors.HasRefreshTokens` («El código de autorización tiene refresh tokens y no se puede eliminar»); la fila permanece |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts:103-138` — orden: binding (:103-104), PKCE (:112-125), detección de reutilización y revocación (:130-134), caducidad (:137-138), `resource` (:141-144), consumo (:148-149); :210 guarda `authorizationCodeId`.
+- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts:67` — `revokeByAuthorizationCode`: revoca todas las filas del código y devuelve los ids de los access tokens emparejados.
+- `backend/src/@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository.ts:46` — `revokeByIds`.
+- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.schema.ts:24-26` — `authorization_code_id` con `references()` a `o_auth_authorization_code.id`.
+- `backend/src/@app/o-auth/shared/functions/o-auth-translate-delete-authorization-code-error.function.ts` — `oAuthTranslateDeleteAuthorizationCodeError`: traduce el SQLSTATE 23503/23001 en `ConflictException` 409; cualquier otro error pasa intacto.
+- `backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.handler.ts` — región `customizations`: envuelve el borrado con esa traducción.
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'revokes by the code id, then the returned access token ids, and issues nothing'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'still revokes when the used code is also expired (reuse usually arrives after 60 s)'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'revokes nothing when the presenter fails the binding checks: %s'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'revokes nothing when this request loses the consume race (two tabs, not an attack)'`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts:'stores only the SHA-256 digest of the refresh token, bound to the exchanged code'`
+- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.spec.ts:'revokes every row of the authorization code and returns the paired access token ids'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'presenting a used code again kills the access and refresh tokens, including the rotated ones'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'revokes even when the used code has already expired (the 60 s window is over)'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'leaves the session alive when the replay fails the PKCE proof or the redirect_uri binding'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'two concurrent exchanges of one code yield one success, one invalid_grant, and the winner keeps its tokens'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'refuses to delete an exchanged code through the API (409) and keeps the row'`
+- `backend/src/@app/o-auth/shared/functions/o-auth-translate-delete-authorization-code-error.function.spec.ts:'translates SQLSTATE %s (%s) into the 409 authorizationCodeHasRefreshTokens'`
+- `backend/src/@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.handler.spec.ts:'turns a 23503 violation into the translated 409'`
+
+### Reglas relacionadas
+
+- **BR-OAUTH-AUTHCODE-001** — la regla que extiende: el código es de un solo uso y se consume de forma atómica.
+- **BR-OAUTH-AUTHCODE-003** — el binding de `clientId` y `redirect_uri` se comprueba antes de decidir si es una reutilización.
+- **BR-OAUTH-AUTHCODE-004** — la prueba PKCE también precede a la detección de reutilización.
+- **BR-OAUTH-AUTHCODE-007** — su caso 7 (borrar un código por la API) queda acotado por el caso 11 de esta regla.
+- **BR-OAUTH-REFRESHTOKEN-002** — la misma clave, `authorizationCodeId`, agrupa la cadena de rotación que revoca la reutilización de un refresh token.

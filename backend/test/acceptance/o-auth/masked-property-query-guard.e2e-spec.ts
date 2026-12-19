@@ -271,13 +271,14 @@ describe('masked-property query guard — the six measured attack shapes (e2e)',
         // DELETE over a shared table. The credential/token rows the grant flows issue are
         // included: without them they piled up in the shared dev database on every run.
         sql`DELETE FROM o_auth_session WHERE account_id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
-        sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${SUITE_CLIENT_ID}`,
         sql`DELETE FROM o_auth_credential WHERE account_id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
         sql`DELETE FROM iam_user WHERE id = ${IAM_USER_ID}`,
         sql`DELETE FROM o_auth_refresh_token WHERE access_token_id IN (
           SELECT id FROM o_auth_access_token WHERE client_id = ${SUITE_CLIENT_ID}
         )`,
         sql`DELETE FROM o_auth_access_token WHERE client_id = ${SUITE_CLIENT_ID}`,
+        // After the refresh rows: refresh_token.authorization_code_id is a real foreign key.
+        sql`DELETE FROM o_auth_authorization_code WHERE client_id = ${SUITE_CLIENT_ID}`,
         sql`DELETE FROM iam_account WHERE id IN (${READER_ID}, ${WRITER_ID}, ${DELETER_ID}, ${OWNER_ID})`,
         sql`DELETE FROM o_auth_application_client WHERE client_id = ${SUITE_CLIENT_ID}`,
         sql`DELETE FROM o_auth_client WHERE id = ${SUITE_CLIENT_ID}`,

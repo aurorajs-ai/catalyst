@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - o-auth/access-token
   - o-auth/refresh-token
-last_updated: 2026-10-02
+last_updated: 2026-12-19
 keywords:
   - masking
   - enmascarado
@@ -116,7 +116,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 | # | Situación | Resultado |
 | - | --- | --- |
 | 1 | Se emite un access token | Se inserta una fila con `id = jti`; no hay columna con el valor del JWT |
-| 2 | Se emite un refresh token | Se inserta la fila con `tokenHash = sha256(valor)` y `familyId`; el valor solo viaja en la respuesta |
+| 2 | Se emite un refresh token | Se inserta la fila con `tokenHash = sha256(valor)` y `authorizationCodeId`; el valor solo viaja en la respuesta |
 | 3 | Se vuelca la tabla `o_auth_refresh_token` | Ninguna columna contiene el valor del token |
 | 4 | Se presenta un refresh token al grant de refresco o a la revocación | Se calcula su SHA-256 y se busca por `tokenHash` exacto, sin exención de consulta |
 | 5 | Se presenta un valor sin fila con ese hash | `invalid_grant` (refresco) o respuesta idempotente (revocación) |
@@ -130,7 +130,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 ### Reglas relacionadas
 
 - **BR-OAUTH-ACCESSTOKEN-002** — regla derogada que esta sucede.
-- **BR-OAUTH-REFRESHTOKEN-001** — rotación y reutilización del refresh token.
+- **BR-OAUTH-REFRESHTOKEN-002** — rotación y reutilización del refresh token.
 
 ---
 
@@ -306,7 +306,7 @@ Un código ligado a `resource` (la URL del MCP, `MCP_RESOURCE_URL`) produce un a
 
 - **BR-OAUTH-AUTHCODE-008** — `/authorize` valida el `resource` y lo guarda en el código; esta regla lo convierte en `aud` en el canje.
 - **BR-OAUTH-AUTHCODE-003** — el canje conserva el binding exacto de `clientId` y `redirect_uri`; el `resource` se suma a él.
-- **BR-OAUTH-REFRESHTOKEN-001** — la rotación atómica del refresh token; el par nuevo conserva la audiencia del par que reemplaza.
+- **BR-OAUTH-REFRESHTOKEN-002** — la rotación atómica del refresh token; el par nuevo conserva la audiencia del par que reemplaza.
 - **BR-OAUTH-ACCESSTOKEN-003** — el token se valida contra su fila en cada petición; el confinamiento por `aud` se aplica en el mismo punto de paso, antes de leer la fila.
 - **BR-OAUTH-ACCESSTOKEN-006** — ningún grant emite tokens para una cuenta inactiva; vale también para el token de `aud` MCP.
 

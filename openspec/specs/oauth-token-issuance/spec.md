@@ -331,13 +331,13 @@ When `grant_type=refresh_token`, the endpoint MUST require the body parameter `r
 
 No `OAuthClient` of a particular `grantType` is resolved: the refresh token is bound to the client that issued it (RFC 6749 §6, §10.4). After the refresh row and its paired access row are loaded, the issuing client of that access row MUST belong to the authenticated application; otherwise the response is `unauthorized_client`, before any rotation.
 
-The handler SHALL then look up the `OAuthRefreshToken` row by the SHA-256 hex digest of the presented value (`tokenHash`). A missing or expired row MUST yield HTTP 400 `invalid_grant`. A row that is already revoked is a **reuse**: the handler MUST revoke every refresh token of that row's `familyId` and every access token paired with them, then respond `invalid_grant` (implements BR-OAUTH-REFRESHTOKEN-001). The handler MUST reject with `invalid_grant` when the paired access row is missing or already revoked (account-wide revocation revokes access rows before refresh rows, so a live refresh row can briefly point at a revoked access row), and when the bound account is missing or inactive.
+The handler SHALL then look up the `OAuthRefreshToken` row by the SHA-256 hex digest of the presented value (`tokenHash`). A missing or expired row MUST yield HTTP 400 `invalid_grant`. A row that is already revoked is a **reuse**: the handler MUST revoke every refresh token that carries that row's `authorizationCodeId` and every access token paired with them, then respond `invalid_grant` (implements BR-OAUTH-REFRESHTOKEN-002). The handler MUST reject with `invalid_grant` when the paired access row is missing or already revoked (account-wide revocation revokes access rows before refresh rows, so a live refresh row can briefly point at a revoked access row), and when the bound account is missing or inactive.
 
-Rotation MUST be atomic per row: the old refresh token is revoked by a conditional update that succeeds only while the row is still unrevoked; when that update affects zero rows (a concurrent request rotated it first) the request MUST be rejected with `invalid_grant` and MUST NOT issue tokens nor revoke the family. Successful refresh MUST:
+Rotation MUST be atomic per row: the old refresh token is revoked by a conditional update that succeeds only while the row is still unrevoked; when that update affects zero rows (a concurrent request rotated it first) the request MUST be rejected with `invalid_grant` and MUST NOT issue tokens nor revoke the chain. Successful refresh MUST:
 
 1. Revoke the old `OAuthRefreshToken` through the conditional update (single-use refresh tokens per RFC 6819 §5.2.2.3).
 2. Mark the associated old `OAuthAccessToken` as `isRevoked=true`.
-3. Issue a new access JWT and a new opaque refresh token following the same procedure as the authorization code exchange; the new refresh row inherits the old row's `familyId`.
+3. Issue a new access JWT and a new opaque refresh token following the same procedure as the authorization code exchange; the new refresh row inherits the old row's `authorizationCodeId`.
 4. Persist new `OAuthAccessToken` (with `clientId` = the issuing `OAuthClient.id` of the old pair), `OAuthRefreshToken`, and `OAuthCredential` rows. The `OAuthCredential.grantType` MUST be `REFRESH_TOKEN`.
 5. Return HTTP 200 with the new pair.
 
@@ -347,7 +347,7 @@ Rotation MUST be atomic per row: the old refresh token is revoked by a condition
 - **THEN** the response is HTTP 200 with new `access_token` and new `refresh_token`
 - **AND** the old `OAuthRefreshToken` row is updated to `isRevoked=true`
 - **AND** the old `OAuthAccessToken` row is updated to `isRevoked=true`
-- **AND** the new refresh row carries the same `familyId` as the old one
+- **AND** the new refresh row carries the same `authorizationCodeId` as the old one
 - **AND** a new `OAuthCredential` row exists with `grantType=REFRESH_TOKEN`
 
 #### Scenario: Two concurrent refreshes with the same token yield at most one pair
@@ -355,14 +355,14 @@ Rotation MUST be atomic per row: the old refresh token is revoked by a condition
 - **WHEN** two refresh requests present the same valid refresh token concurrently
 - **THEN** exactly one responds HTTP 200 with a new pair
 - **AND** the other responds HTTP 400 with `error: "invalid_grant"`
-- **AND** exactly one new refresh row exists in the family
+- **AND** exactly one new refresh row exists with that `authorizationCodeId`
 
-#### Scenario: Reuse of a revoked refresh token revokes the family
+#### Scenario: Reuse of a revoked refresh token revokes every refresh token of its code
 
-- **GIVEN** refresh token R1 was rotated into R2 (R1 revoked, R2 live, same family)
+- **GIVEN** refresh token R1 was rotated into R2 (R1 revoked, R2 live, same `authorizationCodeId`)
 - **WHEN** a request presents R1 again
 - **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-- **AND** R2 and every access token paired with a refresh token of the family are `isRevoked=true`
+- **AND** R2 and every access token paired with a refresh token with that `authorizationCodeId` are `isRevoked=true`
 - **AND** a later request presenting R2 responds `invalid_grant`
 
 #### Scenario: Refresh with revoked token rejected
@@ -370,7 +370,7 @@ Rotation MUST be atomic per row: the old refresh token is revoked by a condition
 - **WHEN** a request carries valid client authentication and a `refresh_token` whose row has `isRevoked=true`
 - **THEN** the response is HTTP 400 with `error: "invalid_grant"`
 - **AND** no new tokens are issued
-- **AND** every refresh and access token of that row's family is revoked (reuse detection)
+- **AND** every refresh and access token with that row's `authorizationCodeId` is revoked (reuse detection)
 
 #### Scenario: Refresh for an inactive account rejected
 
@@ -422,7 +422,7 @@ Every `OAuthApplication` SHALL declare `tokenEndpointAuthMethod`, one of `NONE` 
 - `NONE` (public client): the request MUST identify the client by the `client_id` form parameter and MUST NOT present a secret; a request for a `NONE` application that carries HTTP Basic credentials MUST be rejected with `invalid_client`. No secret comparison runs.
 - `CLIENT_SECRET_BASIC` (confidential client): the request MUST carry HTTP Basic credentials whose secret matches the stored bcrypt hash; a request that identifies the client only by the `client_id` form parameter, a wrong secret, or a stored secret that is null MUST be rejected with `invalid_client`. These failures and an unknown `client_id` MUST be indistinguishable in body and timing (a dummy bcrypt comparison runs whenever there is no stored hash to compare).
 
-A public client is identified, not authenticated: the guarantees of a code exchange by a public client come from PKCE S256 and the code binding (`oauth-authorization-code`), and those of its refresh token from rotation with family revocation (BR-OAUTH-REFRESHTOKEN-001), both unchanged.
+A public client is identified, not authenticated: the guarantees of a code exchange by a public client come from PKCE S256 and the code binding (`oauth-authorization-code`), and those of its refresh token from rotation with revocation by `authorizationCodeId` (BR-OAUTH-REFRESHTOKEN-002), both unchanged.
 
 #### Scenario: Public client exchanges a code without a secret
 

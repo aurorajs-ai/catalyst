@@ -3,6 +3,7 @@
  * @source blueprint/o-auth/refresh-token.module.yaml
  */
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
+import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -36,10 +37,16 @@ export const OAuthRefreshTokenFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
-    name: 'familyId',
+    name: 'authorizationCodeId',
     type: 'id',
     nullable: false,
     maxLength: 36,
+  },
+  {
+    name: 'authorizationCode',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => OAuthAuthorizationCodeFieldSchema,
   },
   {
     name: 'isRevoked',

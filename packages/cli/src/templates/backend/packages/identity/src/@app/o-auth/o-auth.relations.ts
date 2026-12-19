@@ -78,6 +78,10 @@ export const oAuthRelations = defineRelations(oAuthSchema, (r) => ({
       from: r.oAuthRefreshToken.accessTokenId,
       to: r.oAuthAccessToken.id,
     }),
+    authorizationCode: r.one.oAuthAuthorizationCode({
+      from: r.oAuthRefreshToken.authorizationCodeId,
+      to: r.oAuthAuthorizationCode.id,
+    }),
   },
   oAuthScope: {},
   oAuthSession: {},
