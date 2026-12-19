@@ -86,14 +86,14 @@ PR abierta: https://github.com/aurorajs-ai/catalyst/pull/896. Tareas 6.4 y 7.4 v
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — tier:complex con SDD obligatorio y prueba con credenciales reales de sistemas externos
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
-- **Fuente:** PR #896
+- **Fuente:** PR #896, PR #898
 
 Cierre SDD: change archivado como 2026-12-19-add-http-communication-monitoring; spec principal auditing-http-communication creada. /business-rules:promote: promovidas BR-AUDITING-HTTP-COMMUNICATION-001..005 (activas); mantiene sin cambios BR-TOOLS-MAILBOX-001/006, BR-TOOLS-ASSISTANT-CONVERSATION-001, BR-TOOLS-ASSISTANT-USAGE-001, BR-LACREM-SHIPMENT-003, BR-SAP-PULL-SOURCE-001. PR de cierre: https://github.com/aurorajs-ai/catalyst/pull/898. Pendiente: #10 (docs técnicas).
 
