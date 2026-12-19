@@ -126,7 +126,7 @@ describe('frontend scaffold — clean break of runtime `fields` composition (D3)
   });
 
   describe('codegen.ts (task 4.1)', () => {
-    it('adds a documents glob and the typescript-operations plugin', () => {
+    it('adds a documents glob over the GraphQL documents', () => {
       const src = read(join(APP_ROOT, 'codegen.ts'));
       expect(src).to.match(/documents:\s*\[/);
       expect(src).to.include("'src/**/*.{graphql,widgets}.ts'");
