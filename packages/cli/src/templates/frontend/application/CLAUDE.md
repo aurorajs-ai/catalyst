@@ -89,6 +89,13 @@ practices.
 > with `npx skills add spartan-ng/spartan --skill spartan --agent claude-code --copy -y` (run from
 > `frontend/`; `skills-lock.json` records the source). Do NOT hand-edit it: re-run that command to
 > update it. It documents the official `@spartan-ng/mcp` server, declared as `spartan-ui` in `.mcp.json`.
+>
+> `@spartan-ng/cli` is NOT a dependency of `frontend/`: it pulls Nx, which carries most of the
+> high/critical `pnpm audit` alerts, and every Helm component but `chart` is already in `libs/ui/`.
+> To run a generator, from the repository root add it at the version of `@spartan-ng/brain`
+> (`pnpm --filter aurora-front add -D @spartan-ng/cli@<brain version> --allow-build=nx`), run `ng g`
+> from `frontend/`, then `pnpm --filter aurora-front remove @spartan-ng/cli` and drop the `nx: true`
+> line that `--allow-build` writes to `pnpm-workspace.yaml` before you commit.
 
 <!-- catalyst-ai:skills-index -->
 [Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/catalyst-component-catalog:{SKILL.md}|skills/catalyst-component-story-composer:{SKILL.md,STORIES.md}|skills/catalyst-data-layer:{SKILL.md,known-patterns.md}|skills/catalyst-data-table-management:{SKILL.md}|skills/catalyst-form-composer-auditor:{SKILL.md,catalyst-detail-form-rules.md}|skills/catalyst-project-structure:{SKILL.md}|skills/catalyst-review-module:{SKILL.md}|skills/catalyst-widget-creator:{SKILL.md}|skills/layout-design-system:{SKILL.md}|skills/spartan:{SKILL.md,brain-vs-helm.md,cli.md,composition.md,customization.md,forms.md,icons.md,mcp.md,registry.md,styling.md}|skills/transloco-i18n:{SKILL.md}

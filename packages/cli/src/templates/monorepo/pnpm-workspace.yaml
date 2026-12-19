@@ -3,6 +3,12 @@ packages:
   - "frontend"
 overrides:
   rxjs: "7.8.2"
+  # @graphql-codegen 6.x (cli) and 5.x (typescript plugins) still resolve @graphql-tools/utils 11,
+  # which carries two high prototype-pollution advisories fixed in 12.0.2. Codegen 8 drops it, but
+  # it changes the shape of aurora.types.ts and rejects the frontend documents, so it is a migration
+  # of its own. The selector lifts only the old copies: every aurora.types.ts regenerates
+  # byte-identical with it (T-504). Remove it when codegen moves to 8.
+  "@graphql-tools/utils@<12.0.2": "^12.0.2"
   # @types/mjml 4.18.0 and 5.4.0 ask for @types/mjml-core versions that were never published, so a
   # lockfile-less install (catalyst new) fails with ERR_PNPM_NO_MATCHING_VERSION. Pinned to the
   # version the monorepo lockfile already resolves.
@@ -19,7 +25,6 @@ allowBuilds:
   less: true
   lmdb: true
   msgpackr-extract: true
-  nx: true
   protobufjs: false
   sharp: true
   ssh2: false
@@ -28,7 +33,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - concurrently@10.0.3
   - '@spartan-ng/brain@0.0.1-alpha.711'
-  - '@spartan-ng/cli@0.0.1-alpha.711'
   - '@angular/common@22.1.1'
   - '@angular/compiler-cli@22.1.1'
   - '@angular/compiler@22.1.1'
