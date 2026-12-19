@@ -8,7 +8,7 @@ import { IamGetRolesService } from '@app/iam/role/index.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 import { IamCreateUserService } from '@app/iam/user/index.js';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/index.js';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

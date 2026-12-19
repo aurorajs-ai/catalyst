@@ -1,7 +1,7 @@
 import { IamAccount, IamMeMetaItemsInput } from '@api/graphql.js';
 import { IamFindUserByIdService, IamUpdateUserByIdService } from '@app/iam/user/index.js';
 import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';

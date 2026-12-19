@@ -215,7 +215,9 @@ adapters. El sub-barrel `adapters/index.ts` es la **superficie de wiring**: expo
 concretos y lo importan exclusivamente los composition roots (`@bridges/providers/*.bridge.ts`,
 `@bridges/bridges.module.ts`, el `project.composition.ts` del proyecto (su `projectBridges`), los
 `@api/<supplier-bc>/*.module.ts` que registran el adapter y los
-`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto).
+`@config/<bc>/<bc>.providers.ts`, donde una instalación cambia el adapter de un puerto). El spec
+de un `@bridges/providers/*.bridge.ts` (`*.bridge.spec.ts`) también puede importarlo: prueba la
+factory que construye el root.
 Motivo: un barrel se ejecuta ENTERO en runtime; si re-exporta adapters, el consumidor que importa
 un token arrastra los services del supplier (`@app/<supplier-bc>`) a su grafo de módulos —
 acoplamiento consumidor→implementación y riesgo de ciclo. Corolarios: un módulo adapter-only (sin
@@ -230,8 +232,7 @@ superficie de consumo y por tanto NO lleva `index.ts` de módulo; y NO existen b
 | --- | ----------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | 1   | Un consumidor importa un port/token/helper puro: `from '@bridges/iam/permission'`                            | SÍ          | Forma canónica de consumo: el barrel del módulo solo contiene contratos, es seguro por construcción.                |
 | 2   | Un composition root importa un adapter: `from '@bridges/iam/permission/adapters'`                            | SÍ          | Forma canónica de wiring: sub-barrel público acotado (sancionado por HR-BARRELS-001, caso 2).                       |
-| 3   | Re-exportar un adapter desde el `index.ts` del módulo (`export * from './adapters'`)                        | **NO**      | Moverlo a `adapters/index.ts`. El barrel de consumo nunca arrastra implementación del supplier.                     |
-| 4   | Un handler/service de `@app/<consumer>` importa de `…/adapters`                                
+| 3   | Re-exportar un adapter desde el `index.ts` del módulo (`export * from './adapters'`)                        | **NO**      | Moverlo a `adapters/index.ts`. El barrel de consumo nunca arrastra implementación del 
 
 ... (truncated)
 
