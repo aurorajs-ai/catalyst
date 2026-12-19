@@ -98,29 +98,28 @@ describe('preflight', () => {
   });
 
   describe('checkPreflight', () => {
-    it('accepts Ubuntu 22.04, 24.04 and 26.04', () => {
-      expect(problems({ osRelease: UBUNTU_22 })).to.deep.equal([]);
+    it('accepts Ubuntu 24.04 and 26.04', () => {
       expect(problems({ osRelease: UBUNTU_24 })).to.deep.equal([]);
       expect(problems({ osRelease: UBUNTU_26 })).to.deep.equal([]);
     });
 
-    it('rejects the interim release 25.10, naming it and listing the three supported releases', () => {
+    it('rejects the interim release 25.10, naming it and listing the two supported releases', () => {
       const [message, ...rest] = problems({ osRelease: UBUNTU_25_10 });
 
       expect(rest).to.deep.equal([]);
       expect(message).to.include('25.10');
-      expect(message).to.include('Ubuntu 22.04, 24.04, 26.04');
+      expect(message).to.include('Ubuntu 24.04, 26.04');
     });
 
-    it('rejects 20.04 and 23.10, naming the detected and the supported releases', () => {
-      for (const osRelease of [UBUNTU_20, UBUNTU_23_10]) {
+    it('rejects 20.04, 22.04 and 23.10, naming the detected and the supported releases', () => {
+      for (const osRelease of [UBUNTU_20, UBUNTU_22, UBUNTU_23_10]) {
         const [message, ...rest] = problems({ osRelease });
 
         expect(rest).to.deep.equal([]);
         expect(message).to.include('ubuntu');
-        expect(message).to.match(/20\.04|23\.10/);
-        expect(message).to.include('22.04');
+        expect(message).to.match(/20\.04|22\.04|23\.10/);
         expect(message).to.include('24.04');
+        expect(message).to.include('26.04');
       }
     });
 
@@ -128,7 +127,7 @@ describe('preflight', () => {
       const [message] = problems({ osRelease: DEBIAN_12 });
 
       expect(message).to.include('debian 12');
-      expect(message).to.include('Ubuntu 22.04, 24.04, 26.04');
+      expect(message).to.include('Ubuntu 24.04, 26.04');
     });
 
     it('rejects fewer than 2 CPU, less than 2 GB of RAM and less than 10 GB of free disk', () => {

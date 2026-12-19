@@ -618,7 +618,7 @@ describe('CoolifyPlatformAdapter', () => {
 
         expect(message).to.include('203.0.113.10');
         expect(message).to.include('23.10');
-        expect(message).to.include('22.04');
+        expect(message).to.include('24.04');
         expect(shell.kinds()).to.deep.equal(['preflight']);
       });
 
