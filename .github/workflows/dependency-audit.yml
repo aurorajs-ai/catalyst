@@ -1,8 +1,7 @@
-# Fails when a production dependency has a high or critical vulnerability (`pnpm audit`).
+# Fails when a dependency has a high or critical vulnerability (`pnpm audit`).
 #
 # - Two lockfiles: the workspace at the root and `packages/cli`, which installs on its own (D8).
-# - `--prod`: only what ships. The dev toolchains (Nx, the Spartan CLI, linters) run on developer
-#   machines and in CI, never in a deployed app.
+# - Development dependencies too: they never ship, but they run on developer machines and in CI.
 # - `pnpm audit` reads the lockfile and asks the registry: no install needed.
 # - It also runs every week: a new advisory appears without any change in the repository.
 name: dependency audit
@@ -40,6 +39,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Audit production dependencies
+      - name: Audit dependencies
         working-directory: ${{ matrix.directory }}
-        run: pnpm audit --prod --audit-level high
+        run: pnpm audit --audit-level high
