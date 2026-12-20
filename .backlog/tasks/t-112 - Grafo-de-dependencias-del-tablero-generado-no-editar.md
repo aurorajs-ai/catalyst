@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T23:07:25Z'
+updated_date: '2026-12-20T23:47:24Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -42,7 +42,6 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-517 [In Progress] - No quedan restos del bounded context retirado en T-514 fuera del árbol de catalyst
-  T-518 [In Progress] - Aislar las e2e de doble factor para que no rompan los login de otras suites en paralelo
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
