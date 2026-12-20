@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { ColumnVisibilityState } from '@tanstack/angular-table';
 import { Subject, of } from 'rxjs';
 import { useTableColumnVisibility } from '../../../composables/atoms/data-table/use-table-column-visibility';
@@ -43,6 +44,12 @@ function mount(
   declared: { columns?: DataTableColumnDef<Row>[]; visibility?: ColumnVisibilityState } = {},
 ) {
   TestBed.configureTestingModule({
+    imports: [
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
     providers: [
       { provide: Router, useValue: router },
       { provide: DataTableLayoutStore, useValue: store },
@@ -462,5 +469,64 @@ describe('ColumnToggle pinning vocabulary', () => {
       left: [],
       right: ['a'],
     });
+  });
+});
+
+describe('ColumnToggle toggleSticky', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  function toggleSticky(fixture: { componentInstance: ColumnToggle<Row> }, key: string): void {
+    // The lock icon of the template calls this protected method.
+    fixture.componentInstance['toggleSticky'](key);
+  }
+
+  it('pins a previously unpinned column to the start region and saves it under left', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+    expect(table.getColumn('a')?.getIsPinned()).toBe(false);
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe('start');
+    expect((store.save.mock.lastCall?.[1] as ColumnLayout).columnPinning).toEqual({
+      left: ['a'],
+      right: [],
+    });
+  });
+
+  it('unpins a column the user pinned (soft lock) and drops it from the saved layout', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe(false);
+    expect((store.save.mock.lastCall?.[1] as ColumnLayout).columnPinning).toEqual({
+      left: [],
+      right: [],
+    });
+  });
+
+  it('leaves a column that declares sticky pinned (hard lock)', () => {
+    const { fixture, table } = mount(
+      'iam.tag.list',
+      undefined,
+      fakeStore(() => of(null)),
+      {
+        columns: [
+          { id: 'a', accessorKey: 'a', sticky: 'left' },
+          { id: 'b', accessorKey: 'b' },
+        ],
+      },
+    );
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe('start');
   });
 });
