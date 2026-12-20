@@ -118,6 +118,15 @@ pnpm run lint
   alias makes it emit `Object` instead, which is what stops native ESM's per-binding TDZ from
   throwing when the cycle has not finished evaluating.
 
+## Database exception filter
+
+`DatabaseExceptionFilter` (`infrastructure/filters/`) is the only `APP_FILTER` of the app,
+registered once in `backend/src/@aurora/core.module.ts`. It catches `DrizzleQueryError` and nothing
+else: 22P02 becomes a 400, any other database error a generic 500, both carrying `translation` and
+the correlation id, with the full detail in the server log. Business errors do not belong in it:
+they stay `HttpException`s thrown where the rule is detected. Do not wrap database errors in the
+repositories: `o-auth`, `file-storage` and `mailbox` read `error.cause.code` of the original error.
+
 ## Commit Conventions
 
 Conventional Commits, enforced from the MONOREPO ROOT: this package no longer carries its own
