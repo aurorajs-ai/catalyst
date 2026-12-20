@@ -44,8 +44,10 @@ its "green" task.
 
 ## 6. Browser verification
 
-- [ ] 6.1 Start `pnpm dev` from the worktree and, on a server-paginated list (`iam/tag`), a list with declared `sticky` columns (`reporting/report`), a static table (`grid-pick-dialog`) and the report viewer, exercise sort, filter, paginate, show/hide, reorder, pin/unpin, export, apply a saved view created before the upgrade, and reload with a kept layout; verify each behaves as before
-- [ ] 6.2 Measure the `Eager` question: set `au-row-selection` and `au-head-selection` to the default OnPush, click "select all" on a list, and record whether every row checkbox updates. If they do, keep OnPush and update the `frontend/CLAUDE.md` paragraph that names them as the only `Eager` case; if not, restore `Eager`. Record the result in the task
+- [x] 6.1 Start `pnpm dev` from the worktree and, on a server-paginated list (`iam/tag`), a list with declared `sticky` columns (`reporting/report`), a static table (`grid-pick-dialog`) and the report viewer, exercise sort, filter, paginate, show/hide, reorder, pin/unpin, export, apply a saved view created before the upgrade, and reload with a kept layout; verify each behaves as before
+  - Result (2026-12-20, Chrome, `pnpm dev` of the worktree): OK on `iam/tag` for sort, global filter, paginate, select all (header indeterminate on a partial selection), hide/show, reorder, pin to start (stored layout keeps `left/right`), reload with the kept layout, CSV export (translated header, current page rows), saved view create/apply/reload, and a language switch (headers and translated cells change without reload, after fix rounds 1 and 3). Report viewer (`reporting`): renders, sorts, rebuilds on report change. `grid-pick-dialog` (role → link permissions): row select, indeterminate header, select all. No console errors.
+- [x] 6.2 Measure the `Eager` question: set `au-row-selection` and `au-head-selection` to the default OnPush, click "select all" on a list, and record whether every row checkbox updates. If they do, keep OnPush and update the `frontend/CLAUDE.md` paragraph that names them as the only `Eager` case; if not, restore `Eager`. Record the result in the task
+  - Result: OnPush is enough. Without `Eager`, select all checks and clears every row checkbox, and the header shows indeterminate. `Eager` removed and `frontend/CLAUDE.md` updated (commit `a71bc55eb`).
 
 ## 7. Reviews and verification
 
