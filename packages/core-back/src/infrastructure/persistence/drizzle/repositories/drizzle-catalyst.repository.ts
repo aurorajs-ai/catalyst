@@ -138,11 +138,9 @@ export abstract class DrizzleCatalystRepository<
     } = {},
   ): Promise<Aggregate | null> {
     const hookResponse = this.composeStatementFindByIdHook(
-      this.criteria.mergeQueryConstraintStatement(
-        {
-          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-          where: this.toEqWhere(id ? { id } : (findArguments ?? {})),
-        },
+      this.composeByIdStatement(
+        // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+        this.toEqWhere(id ? { id } : (findArguments ?? {})),
         constraint,
       ),
       handlerMeta,
@@ -515,10 +513,7 @@ export abstract class DrizzleCatalystRepository<
     await this.runAuditedWrite(updateByIdOptions, async (options, audit) => {
       const readMeta = this.readMetaOnWriteTransaction(handlerMeta, options);
       const hookResponse = this.composeStatementUpdateByIdHook(
-        this.criteria.mergeQueryConstraintStatement(
-          { where: this.toEqWhere(findArguments) },
-          constraint,
-        ),
+        this.composeByIdStatement(this.toEqWhere(findArguments), constraint),
         readMeta,
         exemption,
       );
@@ -738,11 +733,9 @@ export abstract class DrizzleCatalystRepository<
     await this.runAuditedWrite(deleteOptions, async (options, audit) => {
       const readMeta = this.readMetaOnWriteTransaction(handlerMeta, options);
       const hookResponse = this.composeStatementDeleteByIdHook(
-        this.criteria.mergeQueryConstraintStatement(
-          {
-            // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-            where: this.toEqWhere(id ? { id } : (findArguments ?? {})),
-          },
+        this.composeByIdStatement(
+          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+          this.toEqWhere(id ? { id } : (findArguments ?? {})),
           constraint,
         ),
         readMeta,

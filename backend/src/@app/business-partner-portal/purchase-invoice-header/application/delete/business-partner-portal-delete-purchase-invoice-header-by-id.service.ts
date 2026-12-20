@@ -17,7 +17,7 @@ import {
 import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 // #endregion
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService {
@@ -100,7 +100,12 @@ export class BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService {
     });
     // #endregion
 
-    await this.repository.deleteById(purchaseInvoiceHeader.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!purchaseInvoiceHeader)
+      throw new NotFoundException('BusinessPartnerPortalPurchaseInvoiceHeader not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

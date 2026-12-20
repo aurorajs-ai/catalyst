@@ -140,11 +140,9 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     const idValue = typeof id === 'string' ? id : id?.value;
 
     const hookResponse = this.composeStatementFindByIdHook(
-      this.criteria.mergeQueryConstraintStatement(
-        {
-          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-          where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
-        },
+      this.composeByIdStatement(
+        // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+        this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
         constraint,
       ),
       cQMetadata,
@@ -496,10 +494,7 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     await this.runAuditedWrite(updateByIdOptions, async (options, audit) => {
       const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
       const hookResponse = this.composeStatementUpdateByIdHook(
-        this.criteria.mergeQueryConstraintStatement(
-          { where: this.toEqWhere(findArguments) },
-          constraint,
-        ),
+        this.composeByIdStatement(this.toEqWhere(findArguments), constraint),
         readMeta,
         exemption,
       );
@@ -715,11 +710,9 @@ export abstract class DrizzleRepository<_ModelClass extends object, Aggregate ex
     await this.runAuditedWrite(deleteOptions, async (options, audit) => {
       const readMeta = this.readMetaOnWriteTransaction(cQMetadata, options);
       const hookResponse = this.composeStatementDeleteByIdHook(
-        this.criteria.mergeQueryConstraintStatement(
-          {
-            // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
-            where: this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
-          },
+        this.composeByIdStatement(
+          // if id is a composite key, pass find arguments, example: { key1: value1, key2: value2, ... }
+          this.toEqWhere(idValue ? { id: idValue } : (findArguments ?? {})),
           constraint,
         ),
         readMeta,

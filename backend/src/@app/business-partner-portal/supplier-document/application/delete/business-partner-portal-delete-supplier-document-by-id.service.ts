@@ -9,7 +9,7 @@ import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   type StorageAccountFileManagerFileInput,
 } from '@bridges/storage-account/file-manager/index.js';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 // #region AI customizations
 /** What a row delete leaves behind for the caller: the stored file to remove once it commits. */
@@ -68,7 +68,12 @@ export class BusinessPartnerPortalDeleteSupplierDocumentByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(supplierDocument.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!supplierDocument)
+      throw new NotFoundException('BusinessPartnerPortalSupplierDocument not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

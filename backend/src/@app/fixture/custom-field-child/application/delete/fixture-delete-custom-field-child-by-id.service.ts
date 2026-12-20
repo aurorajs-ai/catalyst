@@ -4,7 +4,7 @@
  */
 import { FixtureDrizzleCustomFieldChildRepository } from '@app/fixture/custom-field-child/infrastructure/drizzle/fixture-drizzle-custom-field-child.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class FixtureDeleteCustomFieldChildByIdService {
@@ -16,7 +16,11 @@ export class FixtureDeleteCustomFieldChildByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(customFieldChild.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!customFieldChild) throw new NotFoundException('FixtureCustomFieldChild not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

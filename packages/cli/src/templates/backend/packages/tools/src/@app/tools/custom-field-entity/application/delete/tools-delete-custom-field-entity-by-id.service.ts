@@ -4,7 +4,7 @@
  */
 import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class ToolsDeleteCustomFieldEntityByIdService {
@@ -16,7 +16,11 @@ export class ToolsDeleteCustomFieldEntityByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(customFieldEntity.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!customFieldEntity) throw new NotFoundException('ToolsCustomFieldEntity not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

@@ -4,7 +4,7 @@
  */
 import { BusinessPartnerPortalDrizzlePurchaseInvoiceTaxBreakdownRepository } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-tax-breakdown.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService {
@@ -18,7 +18,12 @@ export class BusinessPartnerPortalDeletePurchaseInvoiceTaxBreakdownByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(purchaseInvoiceTaxBreakdown.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!purchaseInvoiceTaxBreakdown)
+      throw new NotFoundException('BusinessPartnerPortalPurchaseInvoiceTaxBreakdown not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

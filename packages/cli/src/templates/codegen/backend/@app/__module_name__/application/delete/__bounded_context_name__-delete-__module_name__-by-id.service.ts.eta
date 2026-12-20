@@ -11,7 +11,7 @@
   const translatedLocalesField = it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN);
 _%>
 <%_ let importsArray = [
-  { items: 'Injectable', path: '@nestjs/common' },
+  { items: isI18nTable ? 'Injectable' : ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
     items: [`${bcPascal}Drizzle${modPascal}Repository`],
@@ -136,10 +136,14 @@ export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
         },
       );
 
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!<%= moduleVar %>) throw new NotFoundException('<%= it.schema.aggregateName %> not found');
+
     await this.repository
       .deleteById(
         <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length === 1) { -%>
-        <%= moduleVar %>.id,
+        id,
         <% } else { -%>
         undefined,
         <% } -%>
@@ -149,7 +153,7 @@ export class <%= bcPascal %>Delete<%= modPascal %>ByIdService
           <% if (it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length > 1) { -%>
           findArguments: {
             <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= moduleVar %>.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+            <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
             <% } -%>
           },
           <% } -%>

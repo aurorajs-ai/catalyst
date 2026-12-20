@@ -25,7 +25,7 @@
       "path": "src/@app/iam/baseline-view/application/delete/iam-delete-baseline-view-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:619b6453dac1b152d006b14e1639fc2819079d2f",
+      "integrity": "sha1:b5c5e68510077a32fd03759b55a47bd2a43bc98c",
       "path": "src/@app/iam/baseline-view/application/delete/iam-delete-baseline-view-by-id.service.ts"
     },
     {

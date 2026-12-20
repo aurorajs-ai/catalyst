@@ -4,7 +4,7 @@
  */
 import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class ToolsDeleteKeyValueByIdService {
@@ -16,7 +16,11 @@ export class ToolsDeleteKeyValueByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(keyValue.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!keyValue) throw new NotFoundException('ToolsKeyValue not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });
