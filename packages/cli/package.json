@@ -16,7 +16,7 @@
     "@oclif/plugin-autocomplete": "^4.0.6",
     "@oclif/plugin-help": "^7.0.13",
     "@oclif/plugin-plugins": "^7.0.21",
-    "chalk": "^5.6.2",
+    "chalk": "^6.0.1",
     "diff": "^9.0.0",
     "dotenv": "^17.2.4",
     "eta": "^4.6.1",
