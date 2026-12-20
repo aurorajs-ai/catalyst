@@ -5,10 +5,11 @@ import { sql } from 'drizzle-orm';
 
 /**
  * Ends every session of a set of accounts: their access tokens, the refresh tokens paired with
- * those access tokens and their hub sessions. One transaction, so a failure leaves no half-revoked
- * account. Idempotent: rows already revoked stay revoked.
+ * those access tokens, their hub sessions, and the authorization codes not exchanged yet, which would
+ * otherwise open a new session. One transaction, so a failure leaves no half-revoked account.
+ * Idempotent: rows already revoked stay revoked.
  *
- * Raw SQL because the three updates are filtered by account (refresh rows carry no account id and
+ * Raw SQL because the updates are filtered by account (refresh rows carry no account id and
  * are reached through their access rows) and must share one transaction, which the per-table
  * repositories cannot do.
  */
@@ -33,6 +34,9 @@ export class OAuthRevokeAccountSessionsService {
       );
       await tx.execute(
         sql`UPDATE o_auth_session SET is_revoked = true WHERE account_id IN (${ids})`,
+      );
+      await tx.execute(
+        sql`UPDATE o_auth_authorization_code SET is_used = true WHERE account_id IN (${ids})`,
       );
     });
   }

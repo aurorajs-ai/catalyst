@@ -800,7 +800,7 @@ Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le 
 
 ### Enunciado
 
-Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masivo de cuentas (`iamUpdateAccounts`) y el de usuarios (`iamUpdateUsers`) están retirados, así que la regla vale por id. Tres escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `true` a `false` (`iamUpdateAccountById`), fijar una contraseña nueva (por `iamUpdateAccountById` con `user.password` o por `iamChangePasswordMeAccount`, que delega en `IamUpdateUserByIdHandler`) y borrar su usuario (`iamDeleteUserById`), porque la cuenta deja de poder iniciar sesión con contraseña. Tras la escritura, en la misma petición, el handler de IAM llama al puerto `IAM_ACCOUNT_SESSION_REVOKER`; su adaptador de o-auth marca como revocados, en una sola transacción, los access tokens, los refresh tokens y las sesiones del hub de esa cuenta. La revocación va después de la escritura y no por evento: si falla, la petición falla y se ve; no queda silenciosa. No es transaccional con la escritura de IAM: si la revocación lanza, el cambio ya está aplicado y el cliente reintenta.
+Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masivo de cuentas (`iamUpdateAccounts`) y el de usuarios (`iamUpdateUsers`) están retirados, así que la regla vale por id. Tres escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `true` a `false` (`iamUpdateAccountById`), fijar una contraseña nueva (por `iamUpdateAccountById` con `user.password` o por `iamChangePasswordMeAccount`, que delega en `IamUpdateUserByIdHandler`) y borrar su usuario (`iamDeleteUserById`), porque la cuenta deja de poder iniciar sesión con contraseña. Tras la escritura, en la misma petición, el handler de IAM llama al puerto `IAM_ACCOUNT_SESSION_REVOKER`; su adaptador de o-auth marca como revocados, en una sola transacción, los access tokens, los refresh tokens y las sesiones del hub de esa cuenta, y da por usados sus códigos de autorización sin canjear. La revocación va después de la escritura y no por evento: si falla, la petición falla y se ve; no queda silenciosa. No es transaccional con la escritura de IAM: si la revocación lanza, el cambio ya está aplicado y el cliente reintenta; tras borrar el usuario no hay reintento posible (el usuario ya no existe) y se desactiva la cuenta.
 
 ### Casos exhaustivos
 
@@ -821,7 +821,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - `backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.ts` — llamada al revocador tras borrar el usuario (caso 7).
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.ts:75-76` — la única ruta de contraseña propia, que delega la escritura y la revocación en `IamUpdateUserByIdHandler`.
 - `backend/src/@bridges/providers/iam-account-session-revoker.bridge.ts` — enlace del puerto con el adaptador de o-auth.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-39` — transacción de revocación.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts` — transacción de revocación.
 
 ### Tests
 
@@ -835,6 +835,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - `backend/test/acceptance/iam/iam-user-delete-and-database-errors.e2e-spec.ts:'group B — the user is deleted before its account > deletes the user, keeps the account unchanged and revokes its tokens, then deletes the account'`
 - `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts`
 - `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'deactivating an account kills its access token, refresh token and hub session'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'deleting the user kills the hub session and an authorization code not exchanged yet'`
 - `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'changing a password kills the tokens and the hub session; the new password logs in'`
 
 ### Reglas relacionadas

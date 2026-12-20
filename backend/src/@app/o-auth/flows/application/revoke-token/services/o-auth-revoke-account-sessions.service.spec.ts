@@ -30,7 +30,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
     await service.main(['account-1', 'account-2']);
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
-    expect(tx.execute).toHaveBeenCalledTimes(3);
+    expect(tx.execute).toHaveBeenCalledTimes(4);
 
     const statements = tx.execute.mock.calls.map(([query]) => compiled(query as SQL));
     const touching = (table: string) =>
@@ -54,10 +54,22 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(session?.params).toEqual(['account-1', 'account-2']);
   });
 
+  it('spends the unused authorization codes of the accounts, so none can open a new session', async () => {
+    await service.main(['account-1', 'account-2']);
+
+    const code = tx.execute.mock.calls
+      .map(([query]) => compiled(query as SQL))
+      .find((statement) => statement.sql.startsWith('UPDATE o_auth_authorization_code '));
+
+    expect(code?.sql).toContain('is_used = true');
+    expect(code?.sql).toContain('account_id IN ($1, $2)');
+    expect(code?.params).toEqual(['account-1', 'account-2']);
+  });
+
   it('runs every statement on the transaction handle, never on the bare connection', async () => {
     await service.main(['account-1']);
 
-    expect(tx.execute).toHaveBeenCalledTimes(3);
+    expect(tx.execute).toHaveBeenCalledTimes(4);
     expect(db).not.toHaveProperty('execute');
   });
 
