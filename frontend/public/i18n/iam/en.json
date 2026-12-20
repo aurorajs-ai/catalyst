@@ -14,6 +14,8 @@
     "GeneratePassword": "Generate password",
     "HidePassword": "Hide password",
     "Impersonate": "Impersonate",
+    "DeleteUser": "Delete user",
+    "DeleteUserConfirmation": "The user of {{ email }} will be deleted and the sessions of the account will be closed. The account itself is kept.",
     "IsActive": "Active",
     "Language": "Language",
     "Meta": "Meta",
@@ -75,6 +77,9 @@
     "Title": "Bounded Contexts"
   },
   "error": {
+    "accountHasUser": "The account still has a user. Delete the user first.",
+    "insufficientPermissions": "You do not have enough permissions to do this on an account that holds SUDO",
+    "managedRecordLocked": "This record is managed by another module and cannot be modified from here",
     "wrongCurrentPassword": "The current password is not correct",
     "currentPasswordRequired": "The current password is required to change the email",
     "invalidPasswordResetToken": "The password reset link is invalid or has expired",

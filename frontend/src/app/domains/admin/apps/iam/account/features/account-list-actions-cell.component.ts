@@ -11,6 +11,7 @@ import {
   lucideMoreHorizontal,
   lucidePencil,
   lucideTrash2,
+  lucideUserX,
   lucideVenetianMask,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -28,6 +29,7 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
       lucideMoreHorizontal,
       lucidePencil,
       lucideTrash2,
+      lucideUserX,
       lucideVenetianMask,
     }),
     provideTranslocoScope('iam'),
@@ -90,6 +92,20 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
                 {{ t('iam.account.Impersonate') }}
               </button>
             }
+            @if (canDeleteUser()) {
+              <button
+                data-testid="delete-user-menu-item"
+                class="text-destructive"
+                hlmDropdownMenuItem
+                (click)="onDeleteUser()"
+              >
+                <ng-icon
+                  name="lucideUserX"
+                  class="mr-2"
+                />
+                {{ t('iam.account.DeleteUser') }}
+              </button>
+            }
             @if (!isManaged()) {
               <button
                 data-testid="delete-menu-item"
@@ -120,6 +136,7 @@ export class AccountListActionsCell {
   readonly onRequestEdit = input.required<(account: IamAccount) => void>();
   readonly onRequestDelete = input.required<(account: IamAccount) => void>();
   readonly onRequestImpersonate = input.required<(account: IamAccount) => void>();
+  readonly onRequestDeleteUser = input.required<(account: IamAccount) => void>();
 
   // A non-null managedBy means another module owns this row (design D7): the menu offers
   // View instead of Edit/Delete — the detail is otherwise unreachable for a managed record.
@@ -135,6 +152,15 @@ export class AccountListActionsCell {
     }),
   );
 
+  // The backend refuses a managed account's user (BR-IAM-ACCOUNT-014) and a caller without the
+  // permission; the menu only offers the action when it can succeed.
+  protected readonly canDeleteUser = computed(
+    () =>
+      !this.isManaged() &&
+      this.context.row.original.user != null &&
+      this.currentAccount.hasPermission('iam.user.delete'),
+  );
+
   onEdit() {
     this.onRequestEdit()(this.context.row.original);
   }
@@ -147,6 +173,10 @@ export class AccountListActionsCell {
 
   onDelete() {
     this.onRequestDelete()(this.context.row.original);
+  }
+
+  onDeleteUser() {
+    this.onRequestDeleteUser()(this.context.row.original);
   }
 
   onImpersonate() {
