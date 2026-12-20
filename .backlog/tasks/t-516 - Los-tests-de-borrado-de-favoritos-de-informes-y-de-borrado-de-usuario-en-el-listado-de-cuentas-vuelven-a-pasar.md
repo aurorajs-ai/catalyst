@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T21:31:45Z'
-updated_date: '2026-12-20T21:37:42Z'
+updated_date: '2026-12-20T21:55:43Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -52,17 +52,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm --filter aurora-back test src/@app/reporting/report-favorite/ pasa sin fallos
-- [ ] #2 El comando de test de la tarea pasa sin fallos
-- [ ] #3 Cada arreglo dice en la PR si el error estaba en el test o en el código, con la evidencia
-- [ ] #4 Decidido, con medición, si se arregla el formato de backend/src/@api/graphql.ts en su generador
-- [ ] #5 Decidido, con medición, si se arreglan en la plantilla del CLI los 99 avisos HR-BARRELS-005 de ficheros generados
+- [x] #1 pnpm --filter aurora-back test src/@app/reporting/report-favorite/ pasa sin fallos
+- [x] #2 El comando de test de la tarea pasa sin fallos
+- [x] #3 Cada arreglo dice en la PR si el error estaba en el test o en el código, con la evidencia
+- [x] #4 Decidido, con medición, si se arregla el formato de backend/src/@api/graphql.ts en su generador
+- [x] #5 Decidido, con medición, si se arreglan en la plantilla del CLI los 99 avisos HR-BARRELS-005 de ficheros generados
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencias (commit 34b1a691b3, rama task/T-516):
+- AC1: pnpm --filter aurora-back test src/@app/reporting/report-favorite/ → 16/16. Error en el TEST: a560146158 hizo que el handler pase solo las claves presentes de constraint ({} sin constraint) porque el validador del Query DSL rechaza claves con undefined; el spec no se actualizó. Aserción ahora estricta (toStrictEqual({})); mutando el handler a { where: constraint?.where, … } el test falla (1/16).
+- AC2: comando de la tarea → 3/3. Error en el TEST: la fachada de tablas (T-512) lee langChanges$/events$ de TranslocoService y el doble solo daba translate; mismo patrón que role-list.component.spec.ts:51.
+- AC3: explicado en la PR.
+- AC4: SE ARREGLA. Incidente medido: 89a063b33e formateó graphql.ts (+7875/−5482) y aa24e4305d lo deshizo al regenerar (+5483/−7875); 34 commits del último mes tocan el fichero. generate-typings.ts aplica Prettier tras generar; idempotente, contenido igual a main formateado, tsc limpio. Espejo del CLI regenerado (publish.mjs).
+- AC5: NO SE ARREGLA. HR-BARRELS-005 es informativo (exit 2) y no bloquea ni pre-commit ni el cierre del dispatcher; ningún incidente medido. Recuento real: 97 en generados (70 front, 27 back) + 2 en un spec manual.
+- Revisión: judgment-day, 1 juez + re-juicio acotado → APPROVED. Hallazgo de re-juicio (constraint no vacío sin cobertura) es preexistente, sin incidente: no se añade.
+<!-- SECTION:NOTES:END -->

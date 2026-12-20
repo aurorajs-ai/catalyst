@@ -3,9 +3,11 @@ id: T-517
 title: >-
   No quedan restos del bounded context retirado en T-514 fuera del árbol de
   catalyst
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-20T21:37:59Z'
+updated_date: '2026-12-20T21:58:13Z'
 labels:
   - tier:minor
   - lane:frontier
