@@ -7,7 +7,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { USER_LIST_CONFIG } from '../../user';
 import AccountListComponent from './account-list.component';
 
@@ -37,7 +37,10 @@ describe('AccountListComponent delete user', () => {
         },
         { provide: Router, useValue: { navigate: vi.fn() } },
         { provide: Apollo, useValue: apollo },
-        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        {
+          provide: TranslocoService,
+          useValue: { translate: (key: string) => key, langChanges$: EMPTY, events$: EMPTY },
+        },
       ],
     });
     return TestBed.createComponent(AccountListComponent).componentInstance;

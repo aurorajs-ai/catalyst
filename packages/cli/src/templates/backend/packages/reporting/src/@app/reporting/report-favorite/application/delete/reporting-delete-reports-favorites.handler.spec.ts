@@ -73,9 +73,12 @@ describe('ReportingDeleteReportsFavoritesHandler', () => {
       expect.objectContaining({
         where: expect.objectContaining({ accountId: { eq: JWT_ACCOUNT_ID } }),
       }),
-      undefined,
+      expect.anything(),
       expect.anything(),
     );
+    // The read forwards only the constraint keys that are present: none here. Strict, because
+    // toHaveBeenCalledWith would also accept `{ where: undefined }`, which the validator rejects.
+    expect(mockGetService.main.mock.calls[0][1]).toStrictEqual({});
     expect(mockDeleteService.main).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ accountId: { eq: JWT_ACCOUNT_ID } }),
