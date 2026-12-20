@@ -1,5 +1,4 @@
 import type { RowData } from '@tanstack/angular-table';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { BooleanCell } from '../cells/boolean-cell.component';
 import type { CustomFieldValueType, DataTableColumnDef } from '../types';
 import {
@@ -7,6 +6,7 @@ import {
   pickCustomFieldValue,
   type CustomFieldValueRow,
 } from './custom-field-column';
+import { auroraRenderComponent } from './table-engine';
 
 /**
  * The minimal shape a consumer needs to produce a synthetic custom-field
@@ -124,7 +124,7 @@ function toSyntheticColumn<T extends RowData>(
     customField: { definitionId: definition.definitionId, type: definition.type },
     cell:
       definition.type === 'boolean'
-        ? () => flexRenderComponent(BooleanCell, { inputs: {} })
+        ? () => auroraRenderComponent(BooleanCell, { inputs: {} })
         : (info) => formatCustomFieldCellValue(info.getValue(), definition),
   };
 }
