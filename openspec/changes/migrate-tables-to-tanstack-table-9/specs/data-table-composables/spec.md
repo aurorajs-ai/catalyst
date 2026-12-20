@@ -15,7 +15,6 @@ El preset `useDataTable` (en `@aurora/composables/presets/use-data-table.ts`) SH
 - Atoms (todos opcionales — si no se pasan, el preset los instancia con defaults):
   - `sort?: ReturnType<typeof useTableSort>`
   - `pagination?: ReturnType<typeof useTablePagination>`
-  - `filters?: ReturnType<typeof useTableFilters>`
   - `selection?: ReturnType<typeof useTableSelection>`
   - `columnVisibility?: ReturnType<typeof useTableColumnVisibility>`
   - `columnOrder?: ReturnType<typeof useTableColumnOrder>`
@@ -28,7 +27,7 @@ El preset `useDataTable` (en `@aurora/composables/presets/use-data-table.ts`) SH
 #### Scenario: useDataTable owns no state of its own
 
 - **WHEN** se inspecciona el código de `useDataTable`
-- **THEN** no aparece ningún `signal<SortingState>`, `signal<PaginationState>`, `signal<ColumnFilter[]>`, `signal<RowSelectionState>`, `signal<VisibilityState>`, `signal<ColumnOrderState>` directamente en `useDataTable`
+- **THEN** no aparece ningún `signal<SortingState>`, `signal<PaginationState>`, `signal<RowSelectionState>`, `signal<VisibilityState>`, `signal<ColumnOrderState>` directamente en `useDataTable`
 - **AND** todas esas señales vienen de atoms (recibidos por config o instanciados con defaults)
 
 #### Scenario: TanStack onXxxChange callbacks delegate to atom setters

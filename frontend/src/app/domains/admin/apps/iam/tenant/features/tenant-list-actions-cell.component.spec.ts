@@ -15,7 +15,7 @@ function buildRow(managedBy: string | null): IamTenant {
 }
 
 /**
- * Renders the cell through the real `AuroraRender` so `injectFlexRenderContext()`
+ * Renders the cell through the real `AuroraRender` so `injectAuroraRenderContext()`
  * resolves without manual DI setup (see `production-order-header-list-actions-cell.component.spec.ts`).
  */
 @Component({

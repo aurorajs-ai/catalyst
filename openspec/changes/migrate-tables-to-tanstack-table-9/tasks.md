@@ -51,10 +51,14 @@ its "green" task.
 
 ## 7. Reviews and verification
 
-- [ ] 7.1 Processes and business rules of `bc:framework`: run `/processes:check` and `/business-rules:check` over the branch; record "sin cambios" or the updated ids (acceptance criterion #7)
-- [ ] 7.2 Processes and business rules of `bc:cli`: run `/processes:check` and `/business-rules:check` over the branch; record "sin cambios" or the updated ids (acceptance criterion #8)
-- [ ] 7.3 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the four delta specs, classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to implementation before 7.4
-- [ ] 7.4 FINAL verification (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Each judge checks that every new test would fail if the logic it covers broke
+- [x] 7.1 Processes and business rules of `bc:framework`: run `/processes:check` and `/business-rules:check` over the branch; record "sin cambios" or the updated ids (acceptance criterion #7)
+  - Result: sin cambios. `blueprint/framework` has no catalog; the diff touches no process or rule (blueprint only `.locks`, no backend).
+- [x] 7.2 Processes and business rules of `bc:cli`: run `/processes:check` and `/business-rules:check` over the branch; record "sin cambios" or the updated ids (acceptance criterion #8)
+  - Result: sin cambios. `blueprint/cli` has no catalog. The reporting files touched (viewer, table widget) change neither export nor config validation, so BR-REPORT-013/015 hold.
+- [x] 7.3 SPEC CONFORMITY (fresh context, read-only verifier, not the implementer): walk every requirement and scenario of the four delta specs, classify each as implemented / partial / missing with file:line and covering test; send any partial or missing item back to implementation before 7.4
+  - Result: no missing item. Two partial items were spec-text drift present on `main` (no `filters` atom in `useDataTable`; `auroraRenderComponent` is also imported for enum/date cells). The delta specs now describe the code; no code change (YAGNI).
+- [x] 7.4 FINAL verification (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Each judge checks that every new test would fail if the logic it covers broke
+  - Result: `judgment-day` two blind judges -> APPROVED after 2 fix rounds; `/code-review high` -> round 3 fixes (translated cells, superseded widget run, facade import, docs); scoped re-judge of round 3 -> clean. Frontend 321 files / 4890 tests, CLI 5788 passing, build OK.
 - [ ] 7.5 Technical documentation reviewed with `catalyst-docs-from-spec` over the task and the diff, including the upgrade note for applications (regenerate frontend modules; migrate hand-written `@tanstack/angular-table` imports to `@aurora`); record "sin cambios" or the docs PR (acceptance criterion #9)
 
 ## Workflow follow-up

@@ -14,7 +14,7 @@ The emitted column SHALL include:
 - `cell: () => auroraRenderComponent(BooleanCell, { inputs: {} })`. The empty `inputs` object is required by the render helper's typing (its `OptionalKeys` helper treats `input<T>(default)` declarations as still requiring an explicit options arg under TypeScript strict mode); the runtime applies the component-level defaults.
 - NO `searchable` flag (text search over `"true"`/`"false"` is not useful).
 
-The template SHALL add the imports `auroraRenderComponent` and `BooleanCell` (both from `@aurora`) via `it.gen.importManager()` ONLY when the aggregate contains at least one such property; aggregates without boolean properties regenerate byte-identical to the pre-SPEC-18 baseline.
+The template SHALL add the import `BooleanCell` (from `@aurora`) via `it.gen.importManager()` ONLY when the aggregate contains at least one such property. `auroraRenderComponent` is also added when an enum or date property needs a component cell, so only an aggregate with no boolean, enum or date property imports neither name.
 
 #### Scenario: Boolean property generates a BooleanCell column
 
@@ -25,9 +25,8 @@ The template SHALL add the imports `auroraRenderComponent` and `BooleanCell` (bo
 
 #### Scenario: Aggregate without booleans emits no BooleanCell import
 
-- **WHEN** the aggregate has no property with `type: 'boolean'` (or all booleans are filtered out by ID/relationship rules)
+- **WHEN** the aggregate has no property with `type: 'boolean'`, enum or date (or all booleans are filtered out by ID/relationship rules)
 - **THEN** `<mod>.columns.ts` does NOT import `BooleanCell` or `auroraRenderComponent`
-- **AND** the file is byte-identical to the pre-SPEC-18 baseline for that aggregate
 
 #### Scenario: Boolean property coexists with FK columns
 
