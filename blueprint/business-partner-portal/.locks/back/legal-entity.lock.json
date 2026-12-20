@@ -201,7 +201,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partner-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:23fa59641dea6724007f4eff457b865195bf25bc",
+      "integrity": "sha1:9e048dfe37bccdcd0102d484bfaa2cc923ebeca5",
       "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partners-legal-entities.handler.ts"
     },
     {

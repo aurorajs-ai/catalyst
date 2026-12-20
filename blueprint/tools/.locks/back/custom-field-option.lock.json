@@ -25,7 +25,7 @@
       "path": "backend/src/@app/tools/custom-field-option/application/delete/tools-delete-custom-field-option-by-id.service.ts"
     },
     {
-      "integrity": "sha1:4b1ce9d0780e1e4669200d66ae914d9ef403e623",
+      "integrity": "sha1:a5f1483178e2d96b7be617511d5d650fcb789e26",
       "path": "backend/src/@app/tools/custom-field-option/application/delete/tools-delete-custom-field-options.handler.ts"
     },
     {

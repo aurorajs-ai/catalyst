@@ -21,7 +21,7 @@
       "path": "backend/src/@app/reporting/report-category/application/delete/reporting-delete-report-category-by-id.service.ts"
     },
     {
-      "integrity": "sha1:1598f53a742df0b11ebe0bc54c0e2bcc4a2bb020",
+      "integrity": "sha1:45e3a3657be4fa9a5dfe5023d6ab73a6be98e781",
       "path": "backend/src/@app/reporting/report-category/application/delete/reporting-delete-report-categories.handler.ts"
     },
     {

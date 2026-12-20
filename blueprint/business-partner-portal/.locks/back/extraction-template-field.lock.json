@@ -21,7 +21,7 @@
       "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-field-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d24612c10f2ca03f457f826ea4ce81c7a5a2a9ac",
+      "integrity": "sha1:5e074e23e5d855180771516df8b244ecbf4c2687",
       "path": "backend/src/@app/business-partner-portal/extraction-template-field/application/delete/business-partner-portal-delete-extraction-template-fields.handler.ts"
     },
     {

@@ -21,7 +21,7 @@
       "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-tax-by-id.service.ts"
     },
     {
-      "integrity": "sha1:73bf575f54406b6bd01c2f49b8837751fb910c56",
+      "integrity": "sha1:acaef905ff9f052ce4332b2cf7d252d6c097b241",
       "path": "backend/src/@app/fiscal/tax/application/delete/fiscal-delete-taxes.handler.ts"
     },
     {
@@ -125,7 +125,7 @@
       "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-tax-position-by-id.service.ts"
     },
     {
-      "integrity": "sha1:8b645ce68e73a5039aca3442362bcf1d0f60a913",
+      "integrity": "sha1:29bc751eda0f952b6733b72906da53590821453e",
       "path": "backend/src/@app/fiscal/tax-position/application/delete/fiscal-delete-taxes-positions.handler.ts"
     },
     {

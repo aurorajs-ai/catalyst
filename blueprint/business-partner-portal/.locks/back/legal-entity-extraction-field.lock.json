@@ -21,7 +21,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity-extraction-field/application/delete/business-partner-portal-delete-legal-entity-extraction-field-by-id.service.ts"
     },
     {
-      "integrity": "sha1:929d9d28e682481019b8ccb3cc42b9a0ebabfe93",
+      "integrity": "sha1:91c4f7bd59ca7ce118476aae4254a8faa082955e",
       "path": "backend/src/@app/business-partner-portal/legal-entity-extraction-field/application/delete/business-partner-portal-delete-legal-entity-extraction-fields.handler.ts"
     },
     {

@@ -21,7 +21,7 @@
       "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-position-by-id.service.ts"
     },
     {
-      "integrity": "sha1:541adf686a615e46a4b91f1a738c59efa702b32e",
+      "integrity": "sha1:dfe6ba27d094337b239f109f967c927f38d5ca2e",
       "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-positions.handler.ts"
     },
     {

@@ -13,7 +13,7 @@
       "path": "backend/src/@app/business-partner-portal/extraction-field/application/create/business-partner-portal-create-extraction-fields.service.ts"
     },
     {
-      "integrity": "sha1:d4786ea25fd46cc779f9bb1c4478dcc1656b9fa7",
+      "integrity": "sha1:8a4082be0593eedd41eae015be5f069c79145937",
       "path": "backend/src/@app/business-partner-portal/extraction-field/application/delete/business-partner-portal-delete-extraction-fields.handler.ts"
     },
     {

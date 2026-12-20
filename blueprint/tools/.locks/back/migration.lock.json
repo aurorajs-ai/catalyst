@@ -13,7 +13,7 @@
       "path": "backend/src/@app/tools/migration/application/delete/tools-delete-migration-by-id.service.ts"
     },
     {
-      "integrity": "sha1:68e8688694bf3b5c8935c817ff63783c9c1e3fa1",
+      "integrity": "sha1:4b6428017bf955b9ff958c98625c681b326aabe5",
       "path": "backend/src/@app/tools/migration/application/delete/tools-delete-migrations.handler.ts"
     },
     {

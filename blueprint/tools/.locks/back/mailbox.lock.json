@@ -25,7 +25,7 @@
       "path": "backend/src/@app/tools/mailbox/application/delete/tools-delete-mailbox-by-id.service.ts"
     },
     {
-      "integrity": "sha1:34394de69331a49ffba77175272e349c10aaf830",
+      "integrity": "sha1:1c560965d243bfb528326d085038550936eb7525",
       "path": "backend/src/@app/tools/mailbox/application/delete/tools-delete-mailboxes.handler.ts"
     },
     {

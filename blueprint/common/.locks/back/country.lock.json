@@ -25,7 +25,7 @@
       "path": "backend/src/@app/common/country/application/delete/common-delete-country-by-id.service.ts"
     },
     {
-      "integrity": "sha1:7561fdb31ddb612851dc65b90b940d8ab6e99d42",
+      "integrity": "sha1:a8a32182ca7801da936142000cd0792ea7854cb2",
       "path": "backend/src/@app/common/country/application/delete/common-delete-countries.handler.ts"
     },
     {

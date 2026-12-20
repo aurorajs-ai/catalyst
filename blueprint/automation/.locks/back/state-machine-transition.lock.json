@@ -109,7 +109,7 @@
       "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-role-by-id.service.ts"
     },
     {
-      "integrity": "sha1:89556aa0aee7e78fdb35b5b0e119633563ec6b47",
+      "integrity": "sha1:edb9f53ae74e316b9e447f405e58103bdc01cb12",
       "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-roles.handler.ts"
     },
     {

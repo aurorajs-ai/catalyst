@@ -21,7 +21,7 @@
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-error-by-id.service.ts"
     },
     {
-      "integrity": "sha1:109135e75b5ce529a1ad8acfde6fb038e8b55e9b",
+      "integrity": "sha1:3daca8a150399106de2c732e6cd44a7301856509",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-errors.handler.ts"
     },
     {

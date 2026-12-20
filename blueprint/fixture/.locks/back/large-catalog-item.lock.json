@@ -37,7 +37,7 @@
       "path": "backend/src/@app/fixture/large-catalog-item/application/delete/fixture-delete-large-catalog-item-by-id.service.ts"
     },
     {
-      "integrity": "sha1:47b4084c13e0975825fb217397fc587a5d0d1f0b",
+      "integrity": "sha1:00fd6d531f6a91a1557fb5baca0e4466180ae7d2",
       "path": "backend/src/@app/fixture/large-catalog-item/application/delete/fixture-delete-large-catalog-items.handler.ts"
     },
     {

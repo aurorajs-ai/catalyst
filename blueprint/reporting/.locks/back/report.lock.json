@@ -21,7 +21,7 @@
       "path": "backend/src/@app/reporting/report/application/delete/reporting-delete-report-by-id.service.ts"
     },
     {
-      "integrity": "sha1:89ca23024ef48be4688dd0f2c51191ad131730da",
+      "integrity": "sha1:8478fab063d1211328b6d2ae76fb7090149aaf63",
       "path": "backend/src/@app/reporting/report/application/delete/reporting-delete-reports.handler.ts"
     },
     {
@@ -105,7 +105,7 @@
       "path": "backend/src/@app/reporting/report-favorite/application/create/reporting-create-report-favorite.service.ts"
     },
     {
-      "integrity": "sha1:b009d4b0a4b67eec0a698026e9e2753153913e7c",
+      "integrity": "sha1:176e932e5dc97301d5cf8a1a2ae82646142edee7",
       "path": "backend/src/@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.handler.ts"
     },
     {
