@@ -3,11 +3,11 @@ id: T-518
 title: >-
   Aislar las e2e de doble factor para que no rompan los login de otras suites en
   paralelo
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T22:56:28Z'
-updated_date: '2026-12-20T23:12:54Z'
+updated_date: '2026-12-20T23:36:46Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -80,3 +80,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #13
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T23:36:46Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
