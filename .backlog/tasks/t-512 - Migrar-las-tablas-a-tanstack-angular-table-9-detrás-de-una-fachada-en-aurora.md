@@ -1,11 +1,11 @@
 ---
 id: T-512
 title: Migrar las tablas a @tanstack/angular-table 9 detrás de una fachada en @aurora
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:01:03Z'
-updated_date: '2026-12-20T13:51:16Z'
+updated_date: '2026-12-20T16:01:55Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -97,3 +97,15 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #922
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T16:01:55Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
