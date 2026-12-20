@@ -47,7 +47,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
-import { USER_LIST_CONFIG } from '../../user/data-access/user.list-config';
+import { USER_LIST_CONFIG } from '../../user';
 import { getAccountStandaloneColumns } from '../account.columns';
 import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
 import { AccountListActionsCell } from './account-list-actions-cell.component';
