@@ -111,7 +111,7 @@ describe('BusinessPartnerPortalSavePurchaseInvoiceHeaderHandler', () => {
     invoiceNumber: '2026/000001',
     legalEntityId: LEGAL_ENTITY_ID,
     businessPartnerId: null,
-    legalEntityLegalName: 'ACME read',
+    legalEntityLegalName: 'ENTITY read',
     legalEntityTin: 'A111',
     supplierLegalName: 'ACME read',
     supplierTin: 'B111',

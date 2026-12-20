@@ -76,7 +76,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceIdentificationResolveService', () 
     fiscalPositionId: null,
     supplierLegalName: 'ACME read',
     supplierTin: 'B70000013',
-    legalEntityLegalName: 'ACME read',
+    legalEntityLegalName: 'ENTITY read',
     legalEntityTin: 'A11111111',
   };
 

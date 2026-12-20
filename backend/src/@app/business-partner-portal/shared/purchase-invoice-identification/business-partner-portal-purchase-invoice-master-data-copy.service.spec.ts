@@ -32,7 +32,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
     supplierPostalCode: '00000' as string | null,
     supplierProvince: 'OCR province' as string | null,
     supplierCountryCode: 'PT' as string | null,
-    legalEntityLegalName: 'ACME read by OCR',
+    legalEntityLegalName: 'ENTITY read by OCR',
     legalEntityTin: 'A111',
   };
 
@@ -439,7 +439,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceMasterDataCopyService', () => {
           origin: 'IDENTIFICATION',
           legalEntityId: LEGAL_ENTITY_ID,
           fields: [
-            { name: 'legalEntityLegalName', previous: 'ACME read by OCR', next: 'ACME Sur' },
+            { name: 'legalEntityLegalName', previous: 'ENTITY read by OCR', next: 'ACME Sur' },
             { name: 'legalEntityTin', previous: 'A111', next: 'A70000120' },
           ],
         },
