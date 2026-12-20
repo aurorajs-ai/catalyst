@@ -3,10 +3,11 @@ id: T-510
 title: >-
   La API no muestra SQL interno en sus errores y una cuenta con usuario solo se
   borra después de borrar su usuario
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-19T18:23:34Z'
-updated_date: '2026-12-19T19:04:15Z'
+updated_date: '2026-12-20T01:53:32Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -72,3 +73,25 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Vía directa con plan (formato de doc-14).
+
+Consentimiento de artefacto: el propietario aprobó el 2026-12-20 un filtro global de excepciones de base de datos en packages/core-back, registrado en CoreModule.
+
+1. Declaraciones
+- Procesos: iam.grant-access, revisar con /processes:check al cierre.
+- Reglas de negocio: mantiene BR-IAM-ACCOUNT-014, 016 y 018; extiende 014 y 018 al borrado del usuario; Nueva: «una cuenta con usuario no se borra hasta borrar su usuario».
+- Reglas del harness: COMPLY con HR-BARRELS, HR-CODEGEN-001, HR-PORTS-001 y HR-ARTIFACTS-001.
+
+2. Diseño
+- Errores: filtro global frente a envolver en el repositorio. Elegido el filtro: cubre también el SQL fuera del repositorio y deja intacta la causa que leen los traductores de o-auth, file-storage y mailbox. 22P02 responde 400; el resto, 500 genérico. El detalle va al registro con RequestContext.correlationId, que también recibe el cliente. El 409 de 23505 no cambia.
+- Borrar cuenta: si tiene usuario, 409 con iam.error.accountHasUser antes de escribir. La FK sigue sin cascada.
+- Borrar usuario: se expone por GraphQL y UI (REST sigue retirado, como en iam/account), con el permiso iam.user.delete, las guardas de managedBy y SUDO sobre la cuenta, y la revocación de sesiones. La guarda SUDO se comparte con el borrado de la cuenta.
+- Panel: acción «Borrar usuario» en el listado de cuentas, con permiso y confirmación.
+
+3. Pasos, cada uno con su test que falla antes
+a) Filtro y registro en CoreModule. b) Guarda de cuenta con usuario. c) Borrado de usuario y API. d) Panel y traducciones. e) e2e en backend/test/acceptance/iam. f) Regla, manual y documentación del paquete. g) Puertas: /security-review, dos jueces ciegos y /code-review. h) Espejo del packager y PR.
+<!-- SECTION:PLAN:END -->
