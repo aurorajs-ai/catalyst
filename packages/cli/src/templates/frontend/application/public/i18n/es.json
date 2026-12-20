@@ -39,6 +39,8 @@
   "Edit": "Editar",
   "Errors": {
     "UniqueConstraint": "Ya existe un registro con {{field}}: '{{value}}'.",
+    "DatabaseError": "Se ha producido un error al procesar la solicitud. Referencia: {{correlationId}}",
+    "DatabaseInvalidInput": "La solicitud contiene un valor mal formado. Referencia: {{correlationId}}",
     "MaskedPropertyNotQueryable": "El campo \"{{property}}\" de {{aggregate}} no puede usarse para filtrar, ordenar ni agregar.",
     "RelationNotQueryable": "La relación \"{{relation}}\" de {{aggregate}} no está disponible en las consultas.",
     "TenantScopeQueryRejected": "La consulta no está permitida en esta operación acotada por tenant: \"{{path}}\" no está disponible.",

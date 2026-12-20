@@ -33,8 +33,8 @@
  * naming the module that owns the rows being written, e.g.
  * `business-partner-portal`). The adapter forwards it as
  * `handlerMeta.meta = { managedBy }` to every handler it calls (including
- * `IamDeleteUserByIdHandler` in `deprovision`, where it is inert — `iam/user`
- * has no `managedBy` column). No default value: a caller that forgets the
+ * `IamDeleteUserByIdHandler` in `deprovision`, which checks it against the
+ * `managedBy` of the user's account). No default value: a caller that forgets the
  * argument fails to compile at the call site that broke it, per
  * `iam-managed-by.function.ts`'s convention (`@app/iam/shared/functions/`) —
  * see that file's JSDoc for the full `meta.managedBy` contract.

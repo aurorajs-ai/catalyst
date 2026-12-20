@@ -15,8 +15,13 @@ import {
 } from '@tanstack/angular-table';
 import { AccountListActionsCell } from './account-list-actions-cell.component';
 
-function buildRow(managedBy: string | null): IamAccount {
-  return { id: 'account-1', email: 'someone@example.com', managedBy } as unknown as IamAccount;
+function buildRow(managedBy: string | null, user: { id: string } | null = null): IamAccount {
+  return {
+    id: 'account-1',
+    email: 'someone@example.com',
+    managedBy,
+    user,
+  } as unknown as IamAccount;
 }
 
 /**
@@ -34,6 +39,7 @@ class ActionsCellTestHost {
   readonly onRequestEdit = vi.fn();
   readonly onRequestDelete = vi.fn();
   readonly onRequestImpersonate = vi.fn();
+  readonly onRequestDeleteUser = vi.fn();
 
   readonly context = (): CellContext<IamAccount, unknown> =>
     ({ row: { original: this.row() } }) as CellContext<IamAccount, unknown>;
@@ -44,6 +50,7 @@ class ActionsCellTestHost {
         onRequestEdit: this.onRequestEdit,
         onRequestDelete: this.onRequestDelete,
         onRequestImpersonate: this.onRequestImpersonate,
+        onRequestDeleteUser: this.onRequestDeleteUser,
       },
     });
 }
@@ -51,7 +58,11 @@ class ActionsCellTestHost {
 describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-201)', () => {
   let fixture: ComponentFixture<ActionsCellTestHost>;
 
-  function setup(managedBy: string | null, canImpersonate = false) {
+  function setup(
+    managedBy: string | null,
+    canImpersonate = false,
+    options: { user?: { id: string } | null; permissions?: string[] } = {},
+  ) {
     TestBed.configureTestingModule({
       imports: [
         ActionsCellTestHost,
@@ -64,7 +75,13 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
         {
           provide: CurrentAccountService,
           useValue: {
-            hasPermission: vi.fn().mockReturnValue(canImpersonate),
+            hasPermission: vi
+              .fn()
+              .mockImplementation(
+                (permission: string) =>
+                  (permission === 'oAuth.credential.impersonalize' && canImpersonate) ||
+                  (options.permissions ?? []).includes(permission),
+              ),
             email: () => 'admin@example.com',
           },
         },
@@ -72,7 +89,7 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
       ],
     });
     fixture = TestBed.createComponent(ActionsCellTestHost);
-    fixture.componentInstance.row.set(buildRow(managedBy));
+    fixture.componentInstance.row.set(buildRow(managedBy, options.user ?? null));
     fixture.detectChanges();
   }
 
@@ -134,5 +151,78 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
 
     expect(item('view-menu-item')).not.toBeNull();
     expect(item('impersonate-menu-item')).toBeNull();
+  });
+});
+
+describe('AccountListActionsCell — Delete user (T-510)', () => {
+  let fixture: ComponentFixture<ActionsCellTestHost>;
+  const user = { id: 'user-1' };
+
+  function setup(
+    managedBy: string | null,
+    options: { user?: typeof user | null; permissions?: string[] },
+  ) {
+    TestBed.configureTestingModule({
+      imports: [
+        ActionsCellTestHost,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [
+        {
+          provide: CurrentAccountService,
+          useValue: {
+            hasPermission: (permission: string) => (options.permissions ?? []).includes(permission),
+            email: () => 'admin@example.com',
+          },
+        },
+        { provide: TokenStore, useValue: { isImpersonating: () => false } },
+      ],
+    });
+    fixture = TestBed.createComponent(ActionsCellTestHost);
+    fixture.componentInstance.row.set(buildRow(managedBy, options.user ?? null));
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button').click();
+    fixture.detectChanges();
+  }
+
+  const item = (testId: string) => document.querySelector(`[data-testid="${testId}"]`);
+
+  afterEach(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
+  });
+
+  it('offers Delete user when the row has a user, is not managed and the caller may delete users', () => {
+    setup(null, { user, permissions: ['iam.user.delete'] });
+
+    expect(item('delete-user-menu-item')).not.toBeNull();
+  });
+
+  it.each([
+    ['the row has no user', null, null, ['iam.user.delete']],
+    ['the row is managed', 'business-partner-portal', user, ['iam.user.delete']],
+    ['the caller lacks iam.user.delete', null, user, ['iam.account.delete']],
+  ])('hides Delete user when %s', (_label, managedBy, rowUser, permissions) => {
+    setup(managedBy, { user: rowUser, permissions });
+
+    expect(item('delete-user-menu-item')).toBeNull();
+  });
+
+  it('keeps the account Delete available for an account with a user', () => {
+    setup(null, { user, permissions: ['iam.user.delete'] });
+
+    expect(item('delete-menu-item')).not.toBeNull();
+  });
+
+  it('clicking Delete user invokes onRequestDeleteUser with the row', () => {
+    setup(null, { user, permissions: ['iam.user.delete'] });
+
+    (item('delete-user-menu-item') as HTMLElement).click();
+
+    expect(fixture.componentInstance.onRequestDeleteUser).toHaveBeenCalledWith(
+      buildRow(null, user),
+    );
   });
 });

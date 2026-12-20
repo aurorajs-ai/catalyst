@@ -149,6 +149,79 @@ describe('IamDeleteAccountByIdHandler', () => {
     });
   });
 
+  it('hands the delete service the stripped constraint, never aggregation, limit, offset or order (T-510)', async () => {
+    const constraint = {
+      where: { code: { eq: 'x' } },
+      aggregation: { fields: [{ fn: 'max', field: 'code', as: 'id' }] },
+      limit: 1,
+      offset: 0,
+      order: [{ field: 'id', dir: 'asc' }],
+    };
+
+    await handler.main(ACCOUNT_ID, buildCaller(), constraint as never);
+
+    expect(deleteByIdService.main).toHaveBeenCalledWith(
+      ACCOUNT_ID,
+      { where: constraint.where },
+      undefined,
+    );
+  });
+
+  describe('account with a user (T-510)', () => {
+    const accountWithUser = () =>
+      buildAccount({
+        user: { id: 'u1111111-u111-4111-8111-111111111111' },
+      } as unknown as Partial<IamAccount>);
+
+    it('refuses with a 409 and deletes nothing when the account still has a user', async () => {
+      findByIdService.main.mockResolvedValueOnce(accountWithUser());
+
+      await expect(handler.main(ACCOUNT_ID, buildCaller())).rejects.toMatchObject({
+        status: 409,
+        response: { statusCode: 409, translation: 'iam.error.accountHasUser' },
+      });
+      expect(deleteByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('reads the user inside the caller transaction, in the same find as the roles', async () => {
+      const txHandlerMeta = { timezone: 'UTC', repositoryOptions: { transaction: {} } } as never;
+
+      await handler.main(ACCOUNT_ID, buildCaller(), undefined, txHandlerMeta);
+
+      expect(findByIdService.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { relations: { roles: true, user: true } },
+        txHandlerMeta,
+      );
+    });
+
+    it('ignores a client constraint that tries to hide the user relation', async () => {
+      findByIdService.main.mockResolvedValueOnce(accountWithUser());
+
+      await expect(
+        handler.main(ACCOUNT_ID, buildCaller(), { relations: { user: false } } as never),
+      ).rejects.toMatchObject({ response: { translation: 'iam.error.accountHasUser' } });
+      expect(findByIdService.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { relations: { roles: true, user: true } },
+        undefined,
+      );
+    });
+
+    it('keeps the managed-record rejection ahead of the user guard', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildAccount({
+          managedBy: 'business-partner-portal',
+          user: { id: 'u1' },
+        } as unknown as Partial<IamAccount>),
+      );
+
+      await expect(handler.main(ACCOUNT_ID, buildCaller())).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLocked' },
+      });
+    });
+  });
+
   describe('managed record guard (T-201 design D3)', () => {
     it('rejects a delete on a managed record when the caller declares NO identity', async () => {
       findByIdService.main.mockResolvedValueOnce(
@@ -217,7 +290,10 @@ describe('IamDeleteAccountByIdHandler', () => {
 
       expect(findByIdService.main).toHaveBeenCalledWith(
         ACCOUNT_ID,
-        { where: constraint.where, relations: { ...constraint.relations, roles: true } },
+        {
+          where: constraint.where,
+          relations: { ...constraint.relations, roles: true, user: true },
+        },
         undefined,
       );
     });

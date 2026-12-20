@@ -134,8 +134,8 @@ describe('permissionGrantsPrivilege', () => {
     },
   );
 
-  it.each(['iam.user.update', 'iam.user.upsert'])(
-    'flags the password-reset-capable iam.user permission %s (narrower than the full module prefix)',
+  it.each(['iam.user.update', 'iam.user.upsert', 'iam.user.delete'])(
+    'flags the iam.user permission %s (narrower than the full module prefix)',
     (permission) => {
       expect(permissionGrantsPrivilege(permission, DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST)).toBe(
         true,
@@ -143,8 +143,8 @@ describe('permissionGrantsPrivilege', () => {
     },
   );
 
-  it.each(['create', 'delete', 'get', 'access'])(
-    'does NOT flag iam.user.%s — the iam.user entry is deliberately narrow (only update/upsert)',
+  it.each(['create', 'get', 'access'])(
+    'does NOT flag iam.user.%s — the iam.user entry is deliberately narrow (update/upsert/delete)',
     (verb) => {
       expect(
         permissionGrantsPrivilege(`iam.user.${verb}`, DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST),

@@ -252,7 +252,7 @@ interface AccountFormModel {
           }
         </hlm-field>
 
-        @if (model().type === 'SERVICE') {
+        @if (accountType() && !hasUser()) {
           <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
               {{ t('iam.account.Username') }}
@@ -384,7 +384,7 @@ interface AccountFormModel {
         <!-- #endregion ACCOUNT block -->
 
         <!-- #region USER block ────────────────────────────────────────────── -->
-        @if (model().type === 'USER') {
+        @if (hasUser()) {
           <div class="col-span-12 mt-4 flex items-center gap-2 border-b pb-2 text-sm font-semibold">
             {{ t('iam.account.User') }}
           </div>
@@ -693,9 +693,7 @@ export class AccountFormComponent {
   );
   protected readonly resettingTwoFactor = signal(false);
   protected readonly resetDialog = viewChild(HlmAlertDialog);
-  protected readonly showTwoFactor = computed(
-    () => this.mode() === 'edit' && this.accountType() === IamAccountTypeEnum.USER,
-  );
+  protected readonly showTwoFactor = computed(() => this.mode() === 'edit' && this.hasUser());
   // Permission is the only gate: the reset is not an account update, so a managed (locked)
   // record keeps it (design D-reset, BR-IAM-ACCOUNT-014).
   protected readonly canResetTwoFactor = computed(() =>
@@ -805,21 +803,21 @@ export class AccountFormComponent {
     });
 
     // user.name + user.surname: required only for USER type (D4)
-    required(path.user.name, { when: () => this.model().type === IamAccountTypeEnum.USER });
+    required(path.user.name, { when: () => this.hasUser() });
     maxLength(path.user.name, 128);
-    required(path.user.surname, { when: () => this.model().type === IamAccountTypeEnum.USER });
+    required(path.user.surname, { when: () => this.hasUser() });
     maxLength(path.user.surname, 255);
 
     // user.password: required + rules only for new USER account (D4)
     required(path.user.password, {
-      when: () => this.model().type === IamAccountTypeEnum.USER && this.mode() === 'new',
+      when: () => this.hasUser() && this.mode() === 'new',
     });
     minLength(path.user.password, 8, {
-      when: () => this.model().type === IamAccountTypeEnum.USER,
+      when: () => this.hasUser(),
     });
     maxLength(path.user.password, 30);
     validate(path.user.password, () => {
-      if (this.model().type !== IamAccountTypeEnum.USER) return [];
+      if (!this.hasUser()) return [];
       const value = this.model().user.password;
       if (!value) return [];
       const failed: string[] = [];
@@ -833,11 +831,11 @@ export class AccountFormComponent {
 
     // user.repeatPassword: required + match check (D4)
     required(path.user.repeatPassword, {
-      when: () => this.model().type === IamAccountTypeEnum.USER && this.mode() === 'new',
+      when: () => this.hasUser() && this.mode() === 'new',
     });
     maxLength(path.user.repeatPassword, 30);
     validate(path.user.repeatPassword, () => {
-      if (this.model().type !== IamAccountTypeEnum.USER) return [];
+      if (!this.hasUser()) return [];
       const pw = this.model().user.password;
       const repeat = this.model().user.repeatPassword;
       if (repeat === '' && pw === '') return [];
@@ -873,7 +871,15 @@ export class AccountFormComponent {
   // auto-select effect writing `model.clientId` → model emits → filteredClients
   // re-emits (new ref) → effect re-fires → infinite loop that freezes the page
   // when exactly one client matches the selected type.
-  private readonly accountType = computed(() => this.model().type);
+  protected readonly accountType = computed(() => this.model().type);
+
+  // A USER account whose user was deleted is a valid state (BR-IAM-ACCOUNT-024): it is edited
+  // without the user fields, which the API would discard.
+  protected readonly hasUser = computed(
+    () =>
+      this.accountType() === IamAccountTypeEnum.USER &&
+      (this.mode() === 'new' || this.initial()?.user != null),
+  );
 
   protected readonly filteredClients = computed<OAuthClient[]>(() => {
     const type = this.accountType();
@@ -1071,8 +1077,8 @@ export class AccountFormComponent {
         if (typeof raw.email === 'string') raw.email = raw.email.toLowerCase();
         if (typeof raw.username === 'string') raw.username = raw.username.toLowerCase();
 
-        // Sanitize: null user for SERVICE (D2)
-        if (raw.type !== IamAccountTypeEnum.USER) {
+        // Sanitize: null user for an account without one (D2)
+        if (!this.hasUser()) {
           raw.user = null;
         } else if (raw.user) {
           // Strip repeatPassword (never part of the API payload).

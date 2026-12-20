@@ -62,6 +62,7 @@ import {
 } from '../authentication/authentication-access-token.fixture.js';
 
 const ACCOUNT_UPDATE_PERMISSION = 'iam.account.update';
+const USER_DELETE_PERMISSION = 'iam.user.delete';
 const AUTHORIZATION_CODE_DELETE_PERMISSION = 'oAuth.authorizationCode.delete';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-revocation.test';
@@ -295,6 +296,7 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
 
     await insertAccount(ADMIN_ID, [
       ACCOUNT_UPDATE_PERMISSION,
+      USER_DELETE_PERMISSION,
       AUTHORIZATION_CODE_DELETE_PERMISSION,
     ]);
     adminToken = (
@@ -555,6 +557,30 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       expect((await authorize(sessionCookie)).searchParams.get('code')).toBeNull();
 
       await signIn(principal.username, `${PASSWORD}-changed`).expect(204);
+    });
+
+    it('deleting the user kills the hub session and an authorization code not exchanged yet', async () => {
+      const principal = await createPrincipal();
+      const sessionCookie = sessionCookieOf(await signIn(principal.username, PASSWORD).expect(204));
+      const verifier = base64Url(randomBytes(32));
+      const code = (await authorize(sessionCookie, challengeOf(verifier))).searchParams.get('code');
+      expect(code).toEqual(expect.any(String));
+
+      const deleted = await request(app.getHttpServer())
+        .post('/graphql')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          query: 'mutation ($id: ID!) { iamDeleteUserById(id: $id) { id } }',
+          variables: { id: principal.userId },
+        })
+        .expect(200);
+      expect(deleted.body.errors).toBeUndefined();
+
+      // The account stays active, so only the spent code can refuse this exchange.
+      const res = await exchangeCode(code as string, verifier);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('invalid_grant');
+      expect((await authorize(sessionCookie)).searchParams.get('code')).toBeNull();
     });
 
     it('the refresh grant refuses an account deactivated behind the back of the revocation port', async () => {

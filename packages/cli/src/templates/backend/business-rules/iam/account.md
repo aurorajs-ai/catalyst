@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-12-01
+last_updated: 2026-12-20
 keywords:
   - segundo factor
   - two-factor
@@ -573,7 +573,7 @@ Sucesora de **BR-IAM-ACCOUNT-002**; el invariante no cambia y se aplica a las es
 
 ### Enunciado
 
-Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualización y el borrado masivos (`iamUpdateAccounts`, `iamDeleteAccounts`) están retirados en todas las capas y la regla vale solo por id. `managedBy` identifica el módulo que gestiona la cuenta; `null` significa que la gestiona IAM. Si tiene valor, solo un llamante que declare esa misma identidad en `HandlerMeta.meta.managedBy` puede actualizarla o borrarla por id (`iamUpdateAccountById`, `iamDeleteAccountById`); cualquier otro recibe 409 (`iam.error.managedRecordLocked`), con `statusCode` en el cuerpo para que el cliente GraphQL lo reciba como conflicto con su traducción. El valor solo se escribe al crear, desde `meta`; ningún input GraphQL declara `managedBy`, así que el cliente no puede enviarlo. GraphQL nunca escribe `meta.managedBy`; solo lo hacen los adaptadores de `@bridges/iam` del módulo dueño.
+Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualización y el borrado masivos (`iamUpdateAccounts`, `iamDeleteAccounts`) están retirados en todas las capas y la regla vale solo por id. `managedBy` identifica el módulo que gestiona la cuenta; `null` significa que la gestiona IAM. Si tiene valor, solo un llamante que declare esa misma identidad en `HandlerMeta.meta.managedBy` puede actualizarla o borrarla por id (`iamUpdateAccountById`, `iamDeleteAccountById`); cualquier otro recibe 409 (`iam.error.managedRecordLocked`), con `statusCode` en el cuerpo para que el cliente GraphQL lo reciba como conflicto con su traducción. El valor solo se escribe al crear, desde `meta`; ningún input GraphQL declara `managedBy`, así que el cliente no puede enviarlo. GraphQL nunca escribe `meta.managedBy`; solo lo hacen los adaptadores de `@bridges/iam` del módulo dueño. La reserva alcanza también al borrado del usuario de la cuenta (`iamDeleteUserById`): el usuario no tiene `managedBy` propio, así que el handler lee la cuenta del usuario y aplica la misma guarda sobre ella.
 
 **Excepción — el titular desde su propio perfil.** Las operaciones de autoservicio (`iamUpdateMeAccount`, `iamChangePasswordMeAccount`) NO aplican la reserva: el titular de una cuenta gestionada puede editar sus datos personales y cambiar su contraseña aunque `managedBy` tenga valor. La excepción no abre la API de administración: `iamUpdateAccountById` sobre la propia cuenta del titular sigue dando 409. La excepción es posible porque esas operaciones solo actúan sobre la cuenta del token (BR-IAM-ACCOUNT-009).
 
@@ -589,7 +589,9 @@ Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualizaci
 | 6 | —                          | declara `X`                     | crear | Se guarda `managedBy = X` |
 | 7 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateMeAccount` o `iamChangePasswordMeAccount` | Se permite; `managedBy` no se toca |
 | 8 | `X`                        | ninguno; el llamante es el titular de la cuenta (token propio) | `iamUpdateAccountById` sobre su propia cuenta | 409 (`iam.error.managedRecordLocked`); no se escribe nada |
-| 9 | `X`                        | el `constraint` del llamante trae `limit`, `offset`, `order` o `aggregation` | borrar por id | La lectura de guarda los despoja y conserva el `where`: la paginación no oculta un registro gestionado |
+| 9 | `X`                        | el `constraint` del llamante trae `limit`, `offset`, `order` o `aggregation` | borrar por id | La lectura de guarda los despoja y conserva el `where`: la paginación no oculta un registro gestionado; el servicio de borrado recibe ese mismo `constraint` despojado |
+| 10 | `X` (la cuenta del usuario) | ninguno o `Y` distinto de `X`  | borrar el usuario por id (`iamDeleteUserById`) | 409 (`iam.error.managedRecordLocked`); el usuario sigue existiendo y no se revoca ninguna sesión |
+| 11 | `X` (la cuenta del usuario) | `X`                            | borrar el usuario por id | Se permite |
 
 ### Tests
 
@@ -597,6 +599,7 @@ Sucesora de **BR-IAM-ACCOUNT-008**; el invariante no cambia, pero la actualizaci
 - `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` — `'persists managedBy from handlerMeta.meta.managedBy when the caller declares one'`, `'persists managedBy = null when no caller identity is declared'`, `'rejects a client-supplied managedBy on create'`.
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts` — `'rejects an update on a managed record when the caller declares a DIFFERENT identity'`, `'proceeds when the caller declares the SAME identity as the managed record'`, `'rejects a client-supplied managedBy on update'`.
 - `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts` — `'rejects a delete on a managed record when the caller declares NO identity'`, `'proceeds when the record has managedBy = null, regardless of caller identity'`, `'strips aggregation/limit/offset/order from the constraint before the guard lookup, keeping where (T-201 CRITICAL)'`.
+- `backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.spec.ts:'managed record guard (BR-IAM-ACCOUNT-014) > refuses to delete the user of an account managed by another module'`, `'managed record guard (BR-IAM-ACCOUNT-014) > lets the managing module delete the user of its own account'` (casos 10 y 11)
 - `backend/src/@app/iam/account/application/update-me/iam-update-me-account.handler.spec.ts:'IamUpdateMeAccountHandler > managed accounts, result and event > succeeds for an account managed by another module (the owner is not blocked)'` (caso 7)
 - `backend/src/@app/iam/account/application/change-password-me/iam-change-password-me-account.handler.spec.ts:'IamChangePasswordMeAccountHandler > writing the new password > succeeds for an account managed by another module (the owner is not blocked)'` (caso 7)
 - `backend/test/acceptance/iam/iam-account-self-service.e2e-spec.ts:'iam/account — self-service profile (e2e) > managed accounts > lets a managed account edit its own profile while iamUpdateAccountById on itself stays 409'` (casos 7 y 8; comprueba el 409 GraphQL con su `translation`)
@@ -695,7 +698,7 @@ Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le 
 
 ### Enunciado
 
-Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masivo de cuentas (`iamUpdateAccounts`) y el de usuarios (`iamUpdateUsers`) están retirados, así que la regla vale por id. Dos escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `true` a `false` (`iamUpdateAccountById`), y fijar una contraseña nueva (por `iamUpdateAccountById` con `user.password` o por `iamChangePasswordMeAccount`, que delega en `IamUpdateUserByIdHandler`). Tras la escritura, en la misma petición, el handler de IAM llama al puerto `IAM_ACCOUNT_SESSION_REVOKER`; su adaptador de o-auth marca como revocados, en una sola transacción, los access tokens, los refresh tokens y las sesiones del hub de esa cuenta. La revocación va después de la escritura y no por evento: si falla, la petición falla y se ve; no queda silenciosa. No es transaccional con la escritura de IAM: si la revocación lanza, el cambio ya está aplicado y el cliente reintenta.
+Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masivo de cuentas (`iamUpdateAccounts`) y el de usuarios (`iamUpdateUsers`) están retirados, así que la regla vale por id. Tres escrituras terminan todas las sesiones de una cuenta: pasar `isActive` de `true` a `false` (`iamUpdateAccountById`), fijar una contraseña nueva (por `iamUpdateAccountById` con `user.password` o por `iamChangePasswordMeAccount`, que delega en `IamUpdateUserByIdHandler`) y borrar su usuario (`iamDeleteUserById`), porque la cuenta deja de poder iniciar sesión con contraseña. Tras la escritura, en la misma petición, el handler de IAM llama al puerto `IAM_ACCOUNT_SESSION_REVOKER`; su adaptador de o-auth marca como revocados, en una sola transacción, los access tokens, los refresh tokens y las sesiones del hub de esa cuenta, y da por usados sus códigos de autorización sin canjear. La revocación va después de la escritura y no por evento: si falla, la petición falla y se ve; no queda silenciosa. No es transaccional con la escritura de IAM: si la revocación lanza, el cambio ya está aplicado y el cliente reintenta. El borrado del usuario es la excepción: borrado y revocación van en una sola transacción, porque sin usuario la petición no se podría repetir. Límite aceptado: una emisión de tokens en curso durante la revocación (milisegundos) puede sobrevivir; desactivar la cuenta la corta.
 
 ### Casos exhaustivos
 
@@ -706,7 +709,8 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 | 3 | `iamUpdateAccountById` con `user.password` no vacío | Se revocan todos los tokens y sesiones de esa cuenta |
 | 4 | `iamUpdateAccountById` con `user.password` vacío, nulo o ausente | La contraseña no se toca (se descarta del payload) y no se revoca por esta causa |
 | 5 | `IamUpdateUserByIdHandler` con `password` no vacío (la ruta de `iamChangePasswordMeAccount`) | Se revocan los tokens y sesiones de la cuenta del usuario |
-| 6 | El revocador lanza | La petición falla; la escritura de IAM ya está aplicada |
+| 6 | El revocador lanza | La petición falla; la escritura de IAM ya está aplicada, salvo el borrado del usuario, que se deshace |
+| 7 | `iamDeleteUserById` borra el usuario de la cuenta | Se revocan todos los tokens y sesiones de esa cuenta; la cuenta no cambia (`isActive`, tipo, roles y tenants intactos) |
 
 ### Tests
 
@@ -716,8 +720,11 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'account-wide session revocation (D5) > fails the request when the revocation fails (visible, never silent)'`
 - `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.spec.ts:'revokes the sessions of the user account after a non-empty password is written'`
 - `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.spec.ts:'fails the request when the revocation fails (visible, never silent)'`
+- `backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.spec.ts:'deletes the user, then revokes every session of its account, and returns the user'`, `'deletes and revokes in ONE transaction, so a failed revocation keeps the user'`, `'does not revoke when the delete fails'`
+- `backend/test/acceptance/iam/iam-user-delete-and-database-errors.e2e-spec.ts:'group B — the user is deleted before its account > deletes the user, keeps the account unchanged and revokes its tokens, then deletes the account'`
 - `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts`
 - `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'deactivating an account kills its access token, refresh token and hub session'`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'deleting the user kills the hub session and an authorization code not exchanged yet'`
 - `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts:'changing a password kills the tokens and the hub session; the new password logs in'`
 
 ### Reglas relacionadas
@@ -783,7 +790,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Enunciado
 
-`iamUpdateAccountById` e `iamDeleteAccountById` rechazan al llamante sin `SUDO` si la cuenta DESTINO tiene `SUDO` entre los permisos de sus roles actuales. Sin esta regla, quien solo tiene `iam.account.update` podría cambiar la contraseña, el email, `isActive` o los roles de una cuenta con `SUDO` y entrar con ella: una escalada de privilegios completa. La comprobación lee los roles vivos del destino (la relación `roles` y los permisos de cada rol), no el snapshot `dPermissions`, porque ese snapshot no se recalcula al editar un rol y la cuenta solo lo refresca en su siguiente emisión de token. Mira el destino, no el payload, así que vale para cualquier campo, con o sin `roleIds`. Se ejecuta justo después de la regla de registro gestionado (BR-IAM-ACCOUNT-014) y antes de cualquier otra comprobación o escritura. Un llamante con `SUDO` conserva el acceso; el llamante se sigue juzgando por su `dPermissions`. Editar una cuenta SIN `SUDO` no cambia: sigue rigiendo BR-IAM-ACCOUNT-017.
+`iamUpdateAccountById` e `iamDeleteAccountById` rechazan al llamante sin `SUDO` si la cuenta DESTINO tiene `SUDO` entre los permisos de sus roles actuales. Sin esta regla, quien solo tiene `iam.account.update` podría cambiar la contraseña, el email, `isActive` o los roles de una cuenta con `SUDO` y entrar con ella: una escalada de privilegios completa. La comprobación lee los roles vivos del destino (la relación `roles` y los permisos de cada rol), no el snapshot `dPermissions`, porque ese snapshot no se recalcula al editar un rol y la cuenta solo lo refresca en su siguiente emisión de token. Mira el destino, no el payload, así que vale para cualquier campo, con o sin `roleIds`. Se ejecuta justo después de la regla de registro gestionado (BR-IAM-ACCOUNT-014) y antes de cualquier otra comprobación o escritura. El borrado del usuario de una cuenta (`iamDeleteUserById`) aplica la misma comprobación sobre la cuenta del usuario, porque quien borra el usuario puede dejar a esa cuenta sin su único medio de acceso. Un llamante con `SUDO` conserva el acceso; el llamante se sigue juzgando por su `dPermissions`. Editar una cuenta SIN `SUDO` no cambia: sigue rigiendo BR-IAM-ACCOUNT-017.
 
 ### Casos exhaustivos
 
@@ -796,6 +803,8 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 | 5 | El `dPermissions` guardado del destino NO tiene `SUDO` pero sus roles actuales sí (rol editado o cuenta recién añadida a un rol `SUDO`) | Rechazado igual que en los casos 1 y 2 |
 | 6 | El `dPermissions` guardado del destino conserva `SUDO` pero sus roles actuales ya no lo conceden | Permitido: manda el rol vivo, no el snapshot |
 | 7 | El destino no tiene roles                                              | No se consulta ningún rol; se trata como sin `SUDO`                         |
+| 8 | Llamante sin `SUDO` borra el usuario de una cuenta cuyos roles conceden `SUDO` | `ConflictException 401 iam.error.insufficientPermissions`; el usuario sigue existiendo y no se revoca ninguna sesión |
+| 9 | Llamante con `SUDO` borra el usuario de una cuenta cuyos roles conceden `SUDO` | Permitido |
 
 ### Tests
 
@@ -811,6 +820,8 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 - `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller to delete an account whose roles do not grant SUDO'`
 - `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > allows a non-SUDO caller when the stored dPermissions still says SUDO but the roles no longer grant it'`
 - `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'SUDO target protection (T-305) > does not query roles when the target has none'`
+- `backend/src/@app/iam/shared/functions/iam-assert-sudo-target-deletable.function.spec.ts` — `'rejects a non-SUDO caller when the target roles grant SUDO'`, `'rejects an undefined caller (system code) fail-closed'`, `'allows a SUDO caller'`, `'does not load roles when the target has none'`.
+- `backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.spec.ts:'SUDO guard (BR-IAM-ACCOUNT-018) > refuses a non-SUDO caller deleting the user of a SUDO account'`, `'SUDO guard (BR-IAM-ACCOUNT-018) > allows a SUDO caller'`
 
 ### Reglas relacionadas
 
@@ -1109,3 +1120,43 @@ emisión de token (authorization_code | refresh_token | client_credentials | imp
 - **BR-IAM-ACCOUNT-007** — misma puerta (`IAccountLoader.loadById`) y mismo adaptador; el camino por petición nunca recalcula (caso 19).
 - **BR-IAM-ACCOUNT-012** — `dAncestorTenants` se une a las columnas derivadas que el cliente no puede escribir (caso 20).
 - **BR-TOOLS-TABLE-VIEW-001** — consume `dAncestorTenants` para la visibilidad de las vistas compartidas (vive en `tools/business-rules/table-view.md`).
+
+---
+
+## BR-IAM-ACCOUNT-024 — Una cuenta con usuario no se borra hasta borrar su usuario
+
+| Campo      | Valor                                                                       |
+| ---------- | --------------------------------------------------------------------------- |
+| Estado     | `active`                                                                    |
+| Severidad  | `blocking`                                                                  |
+| Origen     | Backlog T-510 (vía directa)                                                 |
+| Trigger en | iam/account (delete por id) e iam/user (delete por id)                      |
+| Efecto en  | iam/account, iam/user — orden de borrado y estado de la cuenta              |
+
+### Enunciado
+
+`iamDeleteAccountById` rechaza con 409 (`iam.error.accountHasUser`) borrar una cuenta que todavía tiene usuario: primero se borra el usuario (`iamDeleteUserById`, con el permiso `iam.user.delete`) y después la cuenta. La comprobación va tras las guardas de registro gestionado (BR-IAM-ACCOUNT-014) y de `SUDO` (BR-IAM-ACCOUNT-018) y antes de cualquier escritura; lee el usuario en la misma transacción que el resto, de modo que un rechazo no modifica nada. La clave foránea `iam_user.account_id` sigue sin borrado en cascada: el orden lo impone el handler, no la base de datos. Una cuenta sin usuario es un estado válido (hay tipos de cuenta que no lo tienen): borrar el usuario no desactiva la cuenta ni cambia su tipo, sus roles ni sus tenants, y esa cuenta se borra directamente. El borrado del usuario aplica las mismas protecciones que el de la cuenta y revoca los tokens y sesiones de la cuenta (BR-IAM-ACCOUNT-016).
+
+### Casos exhaustivos
+
+| # | Escenario | Resultado |
+| - | --------- | --------- |
+| 1 | Se borra una cuenta que tiene usuario | 409 `iam.error.accountHasUser`; cuenta, usuario, roles y tenants intactos |
+| 2 | Se borra una cuenta sin usuario | Se borra |
+| 3 | Se borra el usuario de una cuenta y después la cuenta | Ambos se borran; entre los dos pasos la cuenta conserva `isActive`, tipo, roles y tenants |
+| 4 | Se borra una cuenta gestionada por otro módulo que además tiene usuario | 409 `iam.error.managedRecordLocked` (BR-IAM-ACCOUNT-014 corre antes) |
+| 5 | Un módulo gestor borra el usuario y la cuenta en su propia transacción (`deprovision`) | Ambos se borran: la lectura del usuario ve el borrado hecho en esa misma transacción |
+| 6 | El `constraint` del cliente trae `aggregation`, `limit`, `offset` u `order` | Se despojan antes de la lectura de guarda y del borrado; el borrado actúa siempre sobre el id pedido |
+
+### Tests
+
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts:'account with a user (T-510) > refuses with a 409 and deletes nothing when the account still has a user'`, `'account with a user (T-510) > reads the user inside the caller transaction, in the same find as the roles'`, `'account with a user (T-510) > keeps the managed-record rejection ahead of the user guard'`
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.service.spec.ts:'deletes the requested id even if the row read carries a different id'`
+- `backend/src/@bridges/iam/account/adapters/iam-account-provisioner.adapter.spec.ts` — los casos de `deprovision`.
+- `backend/test/acceptance/iam/iam-user-delete-and-database-errors.e2e-spec.ts:'group B — the user is deleted before its account > refuses to delete an account that has a user and leaves everything intact'`, `'group B — the user is deleted before its account > deletes the user, keeps the account unchanged and revokes its tokens, then deletes the account'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-014** — la guarda de registro gestionado corre antes y se extiende al borrado del usuario.
+- **BR-IAM-ACCOUNT-016** — borrar el usuario revoca los tokens y sesiones de la cuenta.
+- **BR-IAM-ACCOUNT-018** — la guarda de `SUDO` corre antes y se extiende al borrado del usuario.
