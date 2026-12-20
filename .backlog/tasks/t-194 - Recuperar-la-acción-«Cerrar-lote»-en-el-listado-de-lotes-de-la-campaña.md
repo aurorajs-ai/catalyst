@@ -14,7 +14,7 @@ labels:
 milestone: m-24
 dependencies: []
 documentation:
-  - el PRD del proyecto - PRD_aurora_production_planning.md
+  - PRD de planificación de producción
 priority: medium
 type: feature
 ordinal: 69001

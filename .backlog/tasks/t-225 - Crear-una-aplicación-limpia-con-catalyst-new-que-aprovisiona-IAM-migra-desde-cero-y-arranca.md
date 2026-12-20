@@ -17,7 +17,6 @@ milestone: m-21
 dependencies:
   - T-176
 references:
-  - T-170
 documentation:
   - PRD del portal
 priority: medium

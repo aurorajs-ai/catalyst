@@ -14,7 +14,6 @@ labels:
 milestone: m-28
 dependencies: []
 references:
-  - T-336
 priority: low
 type: bug
 ordinal: 208001

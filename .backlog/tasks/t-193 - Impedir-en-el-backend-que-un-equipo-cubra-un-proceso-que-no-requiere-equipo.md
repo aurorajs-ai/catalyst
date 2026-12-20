@@ -17,7 +17,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/314'
   - 'https://github.com/avvale/aurora-catalyst/pull/338'
 documentation:
-  - el PRD del proyecto - PRD_aurora_production_planning.md
+  - PRD de planificación de producción
 priority: low
 type: enhancement
 ordinal: 68001

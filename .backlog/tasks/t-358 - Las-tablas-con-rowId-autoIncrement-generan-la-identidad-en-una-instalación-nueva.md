@@ -17,7 +17,6 @@ labels:
 milestone: m-21
 dependencies: []
 references:
-  - T-341
 priority: high
 type: bug
 ordinal: 229001

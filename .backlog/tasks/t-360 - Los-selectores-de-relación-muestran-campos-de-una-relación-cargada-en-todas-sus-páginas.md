@@ -18,7 +18,6 @@ labels:
 milestone: m-11
 dependencies: []
 references:
-  - T-341
   - https://github.com/aurorajs-ai/catalyst/pull/833
   - https://github.com/aurorajs-ai/catalyst/pull/834
   - https://github.com/aurorajs-ai/docs/pull/34

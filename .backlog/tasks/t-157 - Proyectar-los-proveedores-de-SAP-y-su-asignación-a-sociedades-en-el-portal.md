@@ -16,7 +16,6 @@ dependencies:
   - T-156
   - T-131
   - T-171
-  - T-252
 documentation:
   - PRD del portal
 priority: high

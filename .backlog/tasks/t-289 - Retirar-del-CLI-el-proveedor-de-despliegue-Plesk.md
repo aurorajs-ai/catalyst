@@ -12,8 +12,7 @@ labels:
   - 'mode:supervised'
   - 'bc:cli'
 milestone: m-28
-dependencies:
-  - T-160
+dependencies: []
 priority: medium
 type: chore
 ordinal: 161001

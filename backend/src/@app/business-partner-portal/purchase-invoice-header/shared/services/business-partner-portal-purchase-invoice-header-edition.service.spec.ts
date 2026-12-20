@@ -49,7 +49,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
     supplierLegalName: 'ACME read',
     supplierTin: 'ESB70000013',
     fiscalPositionId: null,
-    legalEntityLegalName: 'ENTITY read',
+    legalEntityLegalName: 'ACME read',
     legalEntityTin: 'A111',
     notes: null,
     state: { code: 'IN_REVIEW', category: { code: 'REVIEW' } },
@@ -305,7 +305,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderEditionService', () => {
     const withLegalEntity = {
       ...stored,
       legalEntityId: LEGAL_ENTITY_ID,
-      legalEntityLegalName: 'ENTITY read',
+      legalEntityLegalName: 'ACME read',
       legalEntityTin: 'A111',
     };
 

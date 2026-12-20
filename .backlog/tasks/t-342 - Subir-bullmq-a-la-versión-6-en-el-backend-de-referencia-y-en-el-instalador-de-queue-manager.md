@@ -13,8 +13,7 @@ labels:
   - path:direct
   - mode:supervised
   - bc:queue-manager
-dependencies:
-  - T-170
+dependencies: []
 priority: low
 ordinal: 213001
 ---

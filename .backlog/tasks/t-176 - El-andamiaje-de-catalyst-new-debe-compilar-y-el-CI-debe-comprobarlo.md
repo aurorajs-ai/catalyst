@@ -15,7 +15,6 @@ dependencies:
   - T-234
 references:
   - T-174
-  - T-170
   - openspec/changes/verify-scaffolded-app-builds/proposal.md
 priority: high
 type: bug

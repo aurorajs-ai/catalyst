@@ -16,7 +16,6 @@ labels:
 milestone: m-16
 dependencies: []
 references:
-  - T-341
   - T-362
   - T-363
 priority: medium

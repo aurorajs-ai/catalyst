@@ -15,7 +15,7 @@ milestone: m-24
 dependencies:
   - T-195
 documentation:
-  - el PRD del proyecto - PRD_aurora_production_planning.md
+  - PRD de planificación de producción
 priority: high
 type: feature
 ordinal: 71001

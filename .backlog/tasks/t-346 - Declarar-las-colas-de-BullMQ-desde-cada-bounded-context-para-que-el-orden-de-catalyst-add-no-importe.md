@@ -13,8 +13,7 @@ labels:
   - path:sdd
   - mode:supervised
   - bc:queue-manager
-dependencies:
-  - T-170
+dependencies: []
 priority: medium
 type: enhancement
 ordinal: 216001

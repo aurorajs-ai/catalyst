@@ -236,7 +236,7 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       supplierLegalName: 'ACME read',
       supplierTin: 'ESB70000013',
       fiscalPositionId: null,
-      legalEntityLegalName: 'ENTITY read',
+      legalEntityLegalName: 'ACME read',
       legalEntityTin: 'A111',
     };
 

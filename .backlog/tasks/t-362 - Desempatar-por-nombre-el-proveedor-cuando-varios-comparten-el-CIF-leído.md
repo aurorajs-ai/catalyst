@@ -14,7 +14,6 @@ labels:
 milestone: m-16
 dependencies: []
 references:
-  - T-341
   - T-142
 priority: medium
 type: enhancement

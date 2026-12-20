@@ -14,7 +14,6 @@ labels:
 milestone: m-28
 dependencies:
   - T-260
-  - T-160
 priority: medium
 type: chore
 ordinal: 131001
