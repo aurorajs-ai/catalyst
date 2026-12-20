@@ -1115,6 +1115,22 @@ export abstract class DrizzleRepositoryBase {
   // helpers
   // ────────────────────────────────────────────────────────────────
 
+  /**
+   * Statement of every by-id read (findById and the pre-reads of updateById / deleteById): the id
+   * filter ANDed with the caller's constraint, minus its `aggregation`. An aggregation replaces the
+   * SELECT list, so it would let the caller choose the values of the row read (`max(name) AS id`)
+   * and, over zero rows, turn "not found" into one row of NULLs.
+   */
+  protected composeByIdStatement(
+    byIdWhere: QueryStatement['where'],
+    constraint?: QueryStatement,
+  ): QueryStatement {
+    return this.criteria.mergeQueryConstraintStatement(
+      { where: byIdWhere },
+      lodash.omit(constraint ?? {}, 'aggregation'),
+    );
+  }
+
   /** Turns plain find arguments (`{ id: 'x' }`) into a DSL where tree (`{ id: { eq: 'x' } }`). */
   protected toEqWhere(findArguments: LiteralObject): WhereClause {
     return Object.entries(findArguments).reduce<LiteralObject>((where, [field, value]) => {

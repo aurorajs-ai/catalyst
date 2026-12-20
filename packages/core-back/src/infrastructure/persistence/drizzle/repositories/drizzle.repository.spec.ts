@@ -1730,3 +1730,86 @@ describe('masked-property query guard — wired through every hook (guard-masked
     ).resolves.toEqual({ id: UUID_A, secretField: 'raw' });
   });
 });
+
+// A by-id read targets ONE row: a client `aggregation` in its constraint would replace the SELECT
+// list, so the row could carry attacker-chosen values (`max(name) AS id`) and, over zero rows, one
+// row of NULLs would stand for a record that does not exist.
+describe('DrizzleRepository — by-id reads ignore the constraint aggregation', () => {
+  const aliasAsId: QueryStatement = {
+    aggregation: { fields: [{ fn: 'max', field: 'name', as: 'id' }] },
+  };
+
+  const run = {
+    findById: (repo: TestRepository, constraint?: QueryStatement) =>
+      repo.findById(UUID_A, { constraint, cQMetadata: { excludeMapModelToAggregate: true } }),
+    updateById: (repo: TestRepository, constraint?: QueryStatement) =>
+      repo.updateById(makeAggregate({ id: UUID_A, name: 'New' }), { constraint }),
+    deleteById: (repo: TestRepository, constraint?: QueryStatement) =>
+      repo.deleteById(UUID_A, { constraint }),
+  };
+
+  for (const operation of ['findById', 'updateById', 'deleteById'] as const) {
+    describe(operation, () => {
+      it('selects the same columns as without the aggregation and keeps the id filter', async () => {
+        const plain = createRepo({
+          row: { id: UUID_A, name: 'Ana' },
+          builderResult: [{ id: UUID_A }],
+        });
+        await run[operation](plain.repo);
+
+        const attacked = createRepo({
+          row: { id: UUID_A, name: 'Ana' },
+          builderResult: [{ id: UUID_A }],
+        });
+        await run[operation](attacked.repo, aliasAsId);
+
+        expect(attacked.builderCalls.select).toHaveLength(plain.builderCalls.select.length);
+        expect(attacked.builderCalls.select[0]).toEqual(plain.builderCalls.select[0]);
+        expect(compileSql(attacked.builderCalls.where[0][0])).toEqual({
+          sql: '"users"."id" = $1',
+          params: [UUID_A],
+        });
+      });
+
+      it('keeps the where of the constraint as the scope check', async () => {
+        const { repo, builderCalls } = createRepo({
+          row: { id: UUID_A, name: 'Ana' },
+          builderResult: [{ id: UUID_A }],
+        });
+
+        await run[operation](repo, { ...aliasAsId, where: { name: { eq: 'Ana' } } });
+
+        expect(compileSql(builderCalls.where[0][0]).params).toEqual([UUID_A, 'Ana']);
+      });
+    });
+  }
+
+  it('findById over a non-matching id still returns null, not a row of aggregate NULLs', async () => {
+    const { repo } = createRepo({ row: null });
+
+    await expect(run.findById(repo, aliasAsId)).resolves.toBeNull();
+  });
+
+  it('updateById over a non-matching id still throws NotFoundException', async () => {
+    const { repo, db } = createRepo({ row: null });
+
+    await expect(run.updateById(repo, aliasAsId)).rejects.toBeInstanceOf(NotFoundException);
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('deleteById over a non-matching id still throws NotFoundException', async () => {
+    const { repo, db } = createRepo({ row: null });
+
+    await expect(run.deleteById(repo, aliasAsId)).rejects.toBeInstanceOf(NotFoundException);
+    expect(db.delete).not.toHaveBeenCalled();
+  });
+
+  it('get still honours the constraint aggregation (legitimate for list reads)', async () => {
+    const plain = createRepo({ readRows: [{ id: '1' }] });
+    await plain.repo.get({});
+    const aggregated = createRepo({ readRows: [{ id: '1' }] });
+    await aggregated.repo.get({ constraint: aliasAsId });
+
+    expect(aggregated.builderCalls.select[0]).not.toEqual(plain.builderCalls.select[0]);
+  });
+});
