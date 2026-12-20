@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import type { RowData } from '@tanstack/angular-table';
 import { injectAuroraRenderContext, type AuroraHeaderContext } from '../lib/table-engine';
@@ -10,7 +10,6 @@ import { injectAuroraRenderContext, type AuroraHeaderContext } from '../lib/tabl
     class: 'flex',
     'aria-label': 'Select all',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <hlm-checkbox
       [checked]="context.table.getIsAllRowsSelected()"

@@ -34,11 +34,10 @@ practices.
   `Default`/CheckAlways is now the deprecated alias `Eager`). Set
   `changeDetection: ChangeDetectionStrategy.Eager` ONLY when a template reads
   external state mutated in place with no Angular trigger — no input change, no
-  signal, no local event. Today the only cases are the TanStack selection cells
-  (`au-row-selection`, `au-head-selection`): "select all" mutates sibling rows
-  without re-rendering them, so OnPush would leave their checkboxes stale. Most
-  flexRender cells (e.g. `BooleanCell`) do NOT need it — their value changes only
-  when flexRender re-renders the cell, which already triggers OnPush
+  signal, no local event. Today no component needs it. The TanStack table cells,
+  the selection cells (`au-row-selection`, `au-head-selection`) included, read
+  the table state through TanStack 9's signal-backed atoms, so OnPush refreshes
+  them after "select all" (measured in the browser, T-512)
 - Prefer inline templates for small components
 - Prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead
