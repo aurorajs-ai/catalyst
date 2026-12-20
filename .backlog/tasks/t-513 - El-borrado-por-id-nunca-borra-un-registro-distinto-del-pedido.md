@@ -1,11 +1,11 @@
 ---
 id: T-513
 title: El borrado por id nunca borra un registro distinto del pedido
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:11:53Z'
-updated_date: '2026-12-20T10:41:05Z'
+updated_date: '2026-12-20T12:01:57Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -104,4 +104,27 @@ Criterio #3: no aplica, el fallo se reprodujo (criterios #1 y #2).
 Criterio #10: actualizada https://github.com/aurorajs-ai/docs/pull/56 (reference/query-statement.md y concepts/backend/tenant-scope.md, en y es; pnpm build y check:links en verde).
 
 DoD: `pnpm cli:test` 5789 passing, 0 failing; core-back specs de repositorio 186 passed; Prettier en verde en backend y core-back (packages/cli no tiene workspace de Prettier, close.ts:1389-1394); hr:lint-barrels sin violaciones en los ficheros del diff.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el cambio toca packages/core-back, una ruta solo supervisada
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #921
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T12:01:57Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
