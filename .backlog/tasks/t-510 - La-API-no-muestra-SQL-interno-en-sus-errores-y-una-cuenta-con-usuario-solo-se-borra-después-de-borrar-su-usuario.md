@@ -3,11 +3,11 @@ id: T-510
 title: >-
   La API no muestra SQL interno en sus errores y una cuenta con usuario solo se
   borra después de borrar su usuario
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-19T18:23:34Z'
-updated_date: '2026-12-20T09:06:58Z'
+updated_date: '2026-12-20T09:11:54Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -128,3 +128,15 @@ Revisiones: seguridad, dos jueces ciegos en dos rondas (aprobado) y /code-review
 
 Criterio 12 (documentación técnica): actualizada en https://github.com/aurorajs-ai/docs/pull/55. Concepto nuevo database-errors y concepto authentication-strategies actualizado, en español e inglés. Build sin errores y 556 enlaces comprobados.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T09:11:54Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

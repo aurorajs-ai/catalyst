@@ -1,0 +1,66 @@
+---
+id: T-513
+title: El borrado por id nunca borra un registro distinto del pedido
+status: In Progress
+assignee:
+  - '@carlos'
+created_date: '2026-12-20T09:11:53Z'
+updated_date: '2026-12-20T09:12:55Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:cli
+milestone: m-25
+dependencies: []
+references:
+  - T-510
+  - https://github.com/aurorajs-ai/catalyst/pull/920
+priority: high
+type: bug
+ordinal: 385001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el borrado por id de los servicios generados lee la fila con el filtro (constraint) del cliente y borra el id de la fila leída, no el id pedido. Con una agregación cuyo alias sea «id», un cliente con permiso de borrado quizá pueda borrar otro registro, incluso de otro tenant.
+
+Evidencia: se corrigió en iam (cuenta y usuario) en T-510, PR #920. Recuento del 2026-12-20 sobre backend/src/@app: 70 de 74 servicios de borrado por id tienen el mismo código (67 con el id de la fila leída y 3 con su clave compuesta), y también la plantilla del generador. El ataque NO se ha ejecutado fuera de iam: es una lectura de código.
+
+Hecho cuando: el fallo está reproducido o descartado con una prueba y, si se confirma, ningún borrado por id actúa sobre un registro distinto del pedido.
+
+Referencia del arreglo: backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.service.ts.
+
+Test command: pnpm cli:test
+
+Files to touch:
+- packages/cli/src/templates/codegen/backend/@app/__module_name__/application/delete/
+- packages/cli/src/templates/backend/
+- packages/cli/test/generator/
+- backend/src/@app/
+- backend/test/acceptance/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una prueba e2e contra un módulo generado fuera de iam, con una agregación de alias «id» en el constraint, demuestra si el borrado por id elimina otro registro; el resultado queda en las notas
+- [ ] #2 La misma prueba cubre un módulo con alcance por tenant y dice si se puede borrar un registro de otro tenant
+- [ ] #3 Si el fallo no se reproduce, la tarea se cierra con esa evidencia y sin cambios de código; los criterios siguientes se marcan como no aplicables
+- [ ] #4 La plantilla del generador borra el id pedido, o la clave compuesta pedida, nunca el de la fila leída; una prueba del generador falla con la plantilla anterior
+- [ ] #5 Todos los servicios de borrado por id de backend/src/@app quedan corregidos, incluidos los 3 de clave compuesta; un recuento repetido da 0 pendientes
+- [ ] #6 El filtro del cliente sigue limitando el borrado: un registro fuera de su alcance no se borra
+- [ ] #7 Las demás plantillas que escriben tras leer con el constraint del cliente están revisadas, y las notas dicen cuáles comparten el fallo
+- [ ] #8 Las notas indican cómo llega el arreglo a los proyectos ya instalados
+- [ ] #9 Procesos y reglas de negocio revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
