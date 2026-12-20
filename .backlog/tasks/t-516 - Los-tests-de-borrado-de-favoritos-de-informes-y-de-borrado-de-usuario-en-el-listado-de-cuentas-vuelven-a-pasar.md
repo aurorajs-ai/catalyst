@@ -3,11 +3,11 @@ id: T-516
 title: >-
   Los tests de borrado de favoritos de informes y de borrado de usuario en el
   listado de cuentas vuelven a pasar
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T21:31:45Z'
-updated_date: '2026-12-20T22:03:44Z'
+updated_date: '2026-12-20T22:06:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -77,4 +77,27 @@ Evidencias (commit 34b1a691b3, rama task/T-516):
 - AC4: SE ARREGLA. Incidente medido: 89a063b33e formateó graphql.ts (+7875/−5482) y aa24e4305d lo deshizo al regenerar (+5483/−7875); 34 commits del último mes tocan el fichero. generate-typings.ts aplica Prettier tras generar; idempotente, contenido igual a main formateado, tsc limpio. Espejo del CLI regenerado (publish.mjs).
 - AC5: NO SE ARREGLA. HR-BARRELS-005 es informativo (exit 2) y no bloquea ni pre-commit ni el cierre del dispatcher; ningún incidente medido. Recuento real: 97 en generados (70 front, 27 back) + 2 en un spec manual.
 - Revisión: judgment-day, 1 juez + re-juicio acotado → APPROVED. Hallazgo de re-juicio (constraint no vacío sin cobertura) es preexistente, sin incidente: no se añade.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #11
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T22:06:55Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
