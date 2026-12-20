@@ -1,19 +1,20 @@
 import { computed, type Signal } from '@angular/core';
 import {
-  createAngularTable,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
+  injectTable,
   type PaginationState,
-  type Row,
+  type RowData,
   type SortingState,
-  type Table,
 } from '@tanstack/angular-table';
 import {
   applySortHeaders,
   derivePinningState,
 } from '../../components/data-table/lib/column-helpers';
+import {
+  auroraTableFeatures,
+  type AuroraFeatures,
+  type AuroraRow,
+  type AuroraTable,
+} from '../../components/data-table/lib/table-engine';
 import type { DataTableColumnDef } from '../../components/data-table/types';
 import {
   useTableColumnOrder,
@@ -37,7 +38,7 @@ import {
 } from '../atoms/data-table/use-table-selection';
 import { useTableSort, type TableSortAtom } from '../atoms/data-table/use-table-sort';
 
-export interface DataTableConfig<T> {
+export interface DataTableConfig<T extends RowData> {
   readonly data: () => T[];
   /**
    * Columns. Accepts either a static array or a function/signal — the
@@ -51,7 +52,7 @@ export interface DataTableConfig<T> {
   readonly manualSorting?: boolean;
   readonly manualPagination?: boolean;
   readonly getRowId?: (row: T, index: number) => string;
-  readonly enableRowSelection?: boolean | ((row: Row<T>) => boolean);
+  readonly enableRowSelection?: boolean | ((row: AuroraRow<T>) => boolean);
 
   /**
    * Optional pre-instantiated atoms. When omitted, the preset instantiates
@@ -76,9 +77,9 @@ export interface DataTableConfig<T> {
   readonly onPaginationChange?: (pagination: PaginationState) => void;
 }
 
-export interface DataTableResult<T> {
-  readonly table: Table<T>;
-  readonly hidableColumns: () => ReturnType<Table<T>['getAllColumns']>;
+export interface DataTableResult<T extends RowData> {
+  readonly table: AuroraTable<T>;
+  readonly hidableColumns: () => ReturnType<AuroraTable<T>['getAllColumns']>;
   readonly sort: TableSortAtom;
   readonly pagination: TablePaginationAtom;
   readonly columnVisibility: TableColumnVisibilityAtom;
@@ -98,7 +99,7 @@ export interface DataTableResult<T> {
  * `state.rowSelection` of TanStack is derived per-render from that Set + the
  * currently visible rows.
  */
-export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> {
+export function useDataTable<T extends RowData>(config: DataTableConfig<T>): DataTableResult<T> {
   const sort = config.sort ?? useTableSort();
   const pagination = config.pagination ?? useTablePagination(config.pageSize);
   const columnVisibility = config.columnVisibility ?? useTableColumnVisibility();
@@ -119,7 +120,7 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
     try {
       return derivePinningState(resolveColumns());
     } catch {
-      return { left: [], right: [] };
+      return { start: [], end: [] };
     }
   };
   const columnPinning = config.columnPinning ?? useTableColumnPinning(seedPinningState());
@@ -134,19 +135,20 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
   );
   const rowSelectionState = selection.toRowSelectionState(visibleIds);
 
-  const table = createAngularTable<T>(() => ({
+  // Resolved outside the options initializer: the initializer reruns `setOptions` on every signal
+  // it reads, and a fresh columns array would make the engine rebuild every column each time.
+  const columns = computed(() => applySortHeaders(resolveColumns()));
+
+  const table = injectTable<AuroraFeatures, T>(() => ({
+    features: auroraTableFeatures,
     data: config.data(),
-    columns: applySortHeaders(resolveColumns()),
+    columns: columns(),
     manualSorting: config.manualSorting ?? false,
     manualPagination: config.manualPagination ?? false,
     rowCount: config.totalRows?.() ?? undefined,
     getRowId: config.getRowId,
     enableRowSelection: config.enableRowSelection,
     enableColumnPinning: true,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: config.manualPagination ? undefined : getPaginationRowModel(),
-    getSortedRowModel: config.manualSorting ? undefined : getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     state: {
       sorting: sort.state(),
       pagination: pagination.state(),
@@ -156,30 +158,30 @@ export function useDataTable<T>(config: DataTableConfig<T>): DataTableResult<T> 
       rowSelection: rowSelectionState(),
     },
     onSortingChange: (updater) => {
-      const next = updater instanceof Function ? updater(sort.state()) : updater;
+      const next = typeof updater === 'function' ? updater(sort.state()) : updater;
       sort.set(next);
       config.onSortingChange?.(next);
     },
     onPaginationChange: (updater) => {
-      const next = updater instanceof Function ? updater(pagination.state()) : updater;
+      const next = typeof updater === 'function' ? updater(pagination.state()) : updater;
       pagination.set(next);
       config.onPaginationChange?.(next);
     },
     onColumnVisibilityChange: (updater) => {
-      const next = updater instanceof Function ? updater(columnVisibility.state()) : updater;
+      const next = typeof updater === 'function' ? updater(columnVisibility.state()) : updater;
       columnVisibility.set(next);
     },
     onColumnOrderChange: (updater) => {
-      const next = updater instanceof Function ? updater(columnOrder.state()) : updater;
+      const next = typeof updater === 'function' ? updater(columnOrder.state()) : updater;
       columnOrder.set(next);
     },
     onColumnPinningChange: (updater) => {
-      const next = updater instanceof Function ? updater(columnPinning.state()) : updater;
+      const next = typeof updater === 'function' ? updater(columnPinning.state()) : updater;
       columnPinning.set(next);
     },
     onRowSelectionChange: (updater) => {
       const current = rowSelectionState();
-      const next = updater instanceof Function ? updater(current) : updater;
+      const next = typeof updater === 'function' ? updater(current) : updater;
       const visible = visibleIds();
       const newSet = new Set(selection.ids());
       for (const id of visible) {

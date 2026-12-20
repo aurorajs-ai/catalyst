@@ -25,9 +25,11 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type {
   ColumnOrderState,
   ColumnPinningState,
-  Table,
-  VisibilityState,
+  ColumnVisibilityState,
+  RowData,
 } from '@tanstack/angular-table';
+import { enginePinningToLayout, layoutPinningToEngine } from '../lib/column-layout-pinning';
+import type { AuroraTable } from '../lib/table-engine';
 import { DataTableLayoutStore, type ColumnLayout } from '../services/data-table-layout-store';
 import type { DataTableColumnDef, LabeledColumn, TableId } from '../types';
 
@@ -43,7 +45,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
 /**
  * Column manager popover. Lets the user toggle column visibility, reorder
  * columns within their zone (sticky-left or scrollable), pin/unpin columns
- * to the left edge, and reset to declared defaults.
+ * to the start edge, and reset to declared defaults.
  *
  * Pinning model:
  *  - Columns whose `DataTableColumnDef` declared `sticky: 'left'|'right'` at
@@ -52,7 +54,7 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
  *    these from the toggle UI.
  *  - Columns the user pins at runtime are SOFT locks: clickable, can be
  *    toggled on/off freely.
- *  - Pinning is applied via TanStack's `column.pin('left'|false)`. The
+ *  - Pinning is applied via the engine's `column.pin('start'|false)`. The
  *    underlying `<au-data-table>` reads `column.getIsPinned()` directly,
  *    so the toggle state and the table render are always coherent.
  *
@@ -227,9 +229,9 @@ const PINNED_WIDTH_WARNING_RATIO = 0.5;
     </hlm-popover>
   `,
 })
-export class ColumnToggle<T> {
+export class ColumnToggle<T extends RowData> {
   // inputs
-  readonly table = input.required<Table<T>>();
+  readonly table = input.required<AuroraTable<T>>();
   readonly columns = input.required<LabeledColumn[]>();
   /**
    * Stable identity of the table (`<bc>.<module>.<variant>[.<dataKey>]`). The layout is stored
@@ -253,8 +255,8 @@ export class ColumnToggle<T> {
   private readonly declaredStickyIds = new Set<string>();
 
   /** Default state captured at first render, used by `reset()`. */
-  private defaultPinning: ColumnPinningState = { left: [], right: [] };
-  private defaultVisibility: VisibilityState = {};
+  private defaultPinning: ColumnPinningState = { start: [], end: [] };
+  private defaultVisibility: ColumnVisibilityState = {};
   private defaultOrder: ColumnOrderState = [];
 
   /** True once we've performed the stored-layout request + default snapshot. */
@@ -274,8 +276,8 @@ export class ColumnToggle<T> {
 
   // computeds
   /**
-   * Sticky-zone items ordered by `columnPinning.left` — NOT by `columnOrder`.
-   * TanStack stores the pinned-left visual order in `columnPinning.left`;
+   * Sticky-zone items ordered by `columnPinning.start` — NOT by `columnOrder`.
+   * The engine stores the pinned-start visual order in `columnPinning.start`;
    * `columnOrder` only governs the unpinned portion. Without this ordering
    * the popover would render pinned items in their original declaration
    * order even after the user reorders them.
@@ -283,8 +285,8 @@ export class ColumnToggle<T> {
   protected readonly stickyItems = computed(() => {
     const items = this.toggleItems();
     const itemMap = new Map(items.map((item) => [item.key, item]));
-    const leftOrder = this.table().getState().columnPinning.left ?? [];
-    return leftOrder
+    const startOrder = this.table().atoms.columnPinning.get().start;
+    return startOrder
       .map((id) => itemMap.get(id))
       .filter((item): item is ColumnToggleItem => item !== undefined);
   });
@@ -294,7 +296,7 @@ export class ColumnToggle<T> {
   );
 
   protected readonly pinnedWidthRatio = computed(() => {
-    const pinnedColumns = this.table().getLeftLeafColumns();
+    const pinnedColumns = this.table().getStartLeafColumns();
     if (pinnedColumns.length === 0) return 0;
     const totalPinned = pinnedColumns.reduce((acc, c) => acc + c.getSize(), 0);
     const viewport = typeof window !== 'undefined' ? window.innerWidth : 0;
@@ -312,9 +314,9 @@ export class ColumnToggle<T> {
       const table = this.table();
       const labelMap = new Map(this.columns().map((c) => [c.key, c.label]));
       // Track the live pinning state so the effect re-runs when the user pins/unpins.
-      const pinningState = table.getState().columnPinning;
-      const visibilityState = table.getState().columnVisibility;
-      const orderState = table.getState().columnOrder;
+      const pinningState = table.atoms.columnPinning.get();
+      const visibilityState = table.atoms.columnVisibility.get();
+      const orderState = table.atoms.columnOrder.get();
 
       untracked(() => {
         if (!this.initialized) {
@@ -348,21 +350,21 @@ export class ColumnToggle<T> {
   }
 
   /**
-   * Applies a new order for both zones to TanStack. Two writes happen:
-   * 1. `setColumnPinning({ left: stickyOrder, right })` — keeps the pinning
+   * Applies a new order for both zones to the engine. Two writes happen:
+   * 1. `setColumnPinning({ start: stickyOrder, end })` — keeps the pinning
    *    set in sync (it's an idempotent rewrite when no pin/unpin happened,
-   *    but it also propagates the order so `column.getStart('left')`
+   *    but it also propagates the order so `column.getStart('start')`
    *    accumulates offsets in the new sequence).
-   * 2. `setColumnOrder([...stickyOrder, ...scrollOrder, ...right])` — this
-   *    is what TanStack actually consults to determine the visual order of
+   * 2. `setColumnOrder([...stickyOrder, ...scrollOrder, ...end])` — this
+   *    is what the engine actually consults to determine the visual order of
    *    each column. Without this write the visual order falls back to the
    *    declaration order in the `columns` array, ignoring the user reorder.
    */
   private applyZoneReorder(stickyOrder: string[], scrollOrder: string[]): void {
     const table = this.table();
-    const currentRight = table.getState().columnPinning.right ?? [];
-    table.setColumnPinning({ left: stickyOrder, right: currentRight });
-    table.setColumnOrder([...stickyOrder, ...scrollOrder, ...currentRight]);
+    const currentEnd = table.atoms.columnPinning.get().end;
+    table.setColumnPinning({ start: stickyOrder, end: currentEnd });
+    table.setColumnOrder([...stickyOrder, ...scrollOrder, ...currentEnd]);
   }
 
   protected toggleVisibility(key: string) {
@@ -374,18 +376,15 @@ export class ColumnToggle<T> {
   protected toggleSticky(key: string) {
     const column = this.table().getColumn(key);
     if (!column) return;
-    const isPinnedLeft = column.getIsPinned() === 'left';
-    if (isPinnedLeft && !this.canUnpinId(key)) return; // hard lock guard
-    column.pin(isPinnedLeft ? false : 'left');
+    const isPinnedStart = column.getIsPinned() === 'start';
+    if (isPinnedStart && !this.canUnpinId(key)) return; // hard lock guard
+    column.pin(isPinnedStart ? false : 'start');
   }
 
   /** The layout the table declared at first render: what `reset()` restores and a default view is. */
   declaredLayout(): ColumnLayout {
     return {
-      columnPinning: {
-        left: [...(this.defaultPinning.left ?? [])],
-        right: [...(this.defaultPinning.right ?? [])],
-      },
+      columnPinning: enginePinningToLayout(this.defaultPinning),
       columnVisibility: { ...this.defaultVisibility },
       columnOrder: [...this.defaultOrder],
     };
@@ -408,18 +407,19 @@ export class ColumnToggle<T> {
         return false;
       });
 
-    const left = keep(layout.columnPinning.left ?? []);
-    const right = keep(layout.columnPinning.right ?? []);
+    const { start, end } = layoutPinningToEngine(layout.columnPinning);
+    const pinnedStart = keep(start);
+    const pinnedEnd = keep(end);
     const visibility = Object.fromEntries(
       Object.entries(layout.columnVisibility).filter(([id]) => keep([id]).length > 0),
     );
     const order = keep(layout.columnOrder);
 
-    const declaredLeft = (this.defaultPinning.left ?? []).filter((id) => !left.includes(id));
-    const declaredRight = (this.defaultPinning.right ?? []).filter((id) => !right.includes(id));
+    const declaredStart = this.defaultPinning.start.filter((id) => !pinnedStart.includes(id));
+    const declaredEnd = this.defaultPinning.end.filter((id) => !pinnedEnd.includes(id));
     table.setColumnPinning({
-      left: [...declaredLeft, ...left],
-      right: [...right, ...declaredRight],
+      start: [...declaredStart, ...pinnedStart],
+      end: [...pinnedEnd, ...declaredEnd],
     });
     table.setColumnVisibility({ ...this.defaultVisibility, ...visibility });
     table.setColumnOrder(order);
@@ -429,7 +429,7 @@ export class ColumnToggle<T> {
 
   reset() {
     this.lastKnownLayout = this.serialize({
-      columnPinning: this.defaultPinning,
+      columnPinning: enginePinningToLayout(this.defaultPinning),
       columnVisibility: this.defaultVisibility,
       columnOrder: this.defaultOrder,
     });
@@ -442,10 +442,10 @@ export class ColumnToggle<T> {
   // ─── private ────────────────────────────────────────────────
 
   private initialize(
-    table: Table<T>,
+    table: AuroraTable<T>,
     labelMap: Map<string, string>,
     pinningState: ColumnPinningState,
-    visibilityState: VisibilityState,
+    visibilityState: ColumnVisibilityState,
     orderState: ColumnOrderState,
   ): void {
     // Snapshot the hard-lock set from the original column definitions —
@@ -458,10 +458,7 @@ export class ColumnToggle<T> {
     }
 
     // Capture defaults so reset() can restore them.
-    this.defaultPinning = {
-      left: [...(pinningState.left ?? [])],
-      right: [...(pinningState.right ?? [])],
-    };
+    this.defaultPinning = { start: [...pinningState.start], end: [...pinningState.end] };
     this.defaultVisibility = { ...visibilityState };
     this.defaultOrder =
       orderState.length > 0 ? [...orderState] : table.getAllColumns().map((c) => c.id);
@@ -475,7 +472,7 @@ export class ColumnToggle<T> {
         this.layoutLoaded = true;
         if (!layout) return;
         this.lastKnownLayout = this.serialize(layout);
-        table.setColumnPinning(layout.columnPinning);
+        table.setColumnPinning(layoutPinningToEngine(layout.columnPinning));
         table.setColumnVisibility(layout.columnVisibility);
         table.setColumnOrder(layout.columnOrder);
       });
@@ -484,17 +481,17 @@ export class ColumnToggle<T> {
     this.rebuildItems(table, labelMap);
   }
 
-  private rebuildItems(table: Table<T>, labelMap: Map<string, string>): void {
+  private rebuildItems(table: AuroraTable<T>, labelMap: Map<string, string>): void {
     const items: ColumnToggleItem[] = table.getAllColumns().map((column) => ({
       key: column.id,
       label: labelMap.get(column.id) ?? column.id,
       visible: column.getIsVisible(),
-      pinned: column.getIsPinned() === 'left',
+      pinned: column.getIsPinned() === 'start',
       canHide: column.getCanHide(),
       canUnpin: !this.declaredStickyIds.has(column.id),
     }));
     // Sort by current column order so drag positions match table render.
-    const order = table.getState().columnOrder;
+    const order = table.atoms.columnOrder.get();
     if (order.length > 0) {
       const indexOf = new Map(order.map((id, i) => [id, i]));
       items.sort((a, b) => (indexOf.get(a.key) ?? Infinity) - (indexOf.get(b.key) ?? Infinity));
@@ -509,16 +506,17 @@ export class ColumnToggle<T> {
   // ─── persistence ────────────────────────────────────────────
 
   private serialize(layout: ColumnLayout): string {
-    return JSON.stringify([layout.columnPinning, layout.columnVisibility, layout.columnOrder]);
+    // Missing `left`/`right` keys and empty lists spell the same layout.
+    const pinning = enginePinningToLayout(layoutPinningToEngine(layout.columnPinning));
+    return JSON.stringify([pinning, layout.columnVisibility, layout.columnOrder]);
   }
 
-  private persist(table: Table<T>): void {
+  private persist(table: AuroraTable<T>): void {
     if (!this.layoutLoaded) return;
-    const state = table.getState();
     const layout: ColumnLayout = {
-      columnPinning: state.columnPinning,
-      columnVisibility: state.columnVisibility,
-      columnOrder: state.columnOrder,
+      columnPinning: enginePinningToLayout(table.atoms.columnPinning.get()),
+      columnVisibility: table.atoms.columnVisibility.get(),
+      columnOrder: table.atoms.columnOrder.get(),
     };
     const serialized = this.serialize(layout);
     if (serialized === this.lastKnownLayout) return;

@@ -68,5 +68,11 @@ export type AuroraColumn<T extends RowData, V = unknown> = Column<AuroraFeatures
 export {
   flexRenderComponent as auroraRenderComponent,
   injectFlexRenderContext as injectAuroraRenderContext,
-  FlexRender as AuroraRender,
 };
+
+/**
+ * A `const`, not `export { FlexRender as AuroraRender }`: the Angular compiler resolves the
+ * directives of an `imports: [AuroraRender]` through this declaration and, through a bare
+ * re-export, emits a relative path into `node_modules/.pnpm` that the bundler cannot resolve.
+ */
+export const AuroraRender = FlexRender;

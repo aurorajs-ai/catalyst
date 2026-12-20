@@ -1,4 +1,4 @@
-import { flexRenderComponent, type ColumnPinningState } from '@tanstack/angular-table';
+import type { ColumnPinningState, RowData } from '@tanstack/angular-table';
 import { SortButton } from '../components/sort-button.component';
 import {
   CUSTOM_FIELD_FILTER_OPERATORS,
@@ -10,23 +10,26 @@ import {
   type FilterOperator,
   type LabeledColumn,
 } from '../types';
+import { auroraRenderComponent } from './table-engine';
 
 /**
  * Builds the initial `ColumnPinningState` for TanStack's column pinning from
  * the declarative `sticky` field on each `DataTableColumnDef`. Columns
- * declaring `sticky: 'left'` (in declaration order) seed `left`; same for
- * `sticky: 'right'` and `right`. The resulting state is passed to
- * `initialState.columnPinning` when the table is created.
+ * declaring `sticky: 'left'` (in declaration order) seed the engine's `start`
+ * region; `sticky: 'right'` seeds `end`. `sticky` keeps its physical vocabulary
+ * because hand-written lists declare it.
  */
-export function derivePinningState<T>(columns: DataTableColumnDef<T>[]): ColumnPinningState {
-  const left: string[] = [];
-  const right: string[] = [];
+export function derivePinningState<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): ColumnPinningState {
+  const start: string[] = [];
+  const end: string[] = [];
   for (const column of columns) {
     if (!column.id) continue;
-    if (column.sticky === 'left') left.push(column.id);
-    else if (column.sticky === 'right') right.push(column.id);
+    if (column.sticky === 'left') start.push(column.id);
+    else if (column.sticky === 'right') end.push(column.id);
   }
-  return { left, right };
+  return { start, end };
 }
 
 /**
@@ -47,7 +50,9 @@ export function resolveLabel(label: string | (() => string)): string {
  *   its own `<button>`. The inner `<div>` path is bypassed because `flexRenderComponent`
  *   replaces the string slot entirely. Both paths are driven by `colDef.align`.
  */
-export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTableColumnDef<T>[] {
+export function applySortHeaders<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): DataTableColumnDef<T>[] {
   return columns.map((col) => {
     if (col.header || !col.label) return col;
     const labelFn = typeof col.label === 'function' ? col.label : () => col.label as string;
@@ -55,7 +60,7 @@ export function applySortHeaders<T>(columns: DataTableColumnDef<T>[]): DataTable
     if (!col.sortable) return Object.assign({}, col, { header: () => labelFn() });
     return Object.assign({}, col, {
       header: () =>
-        flexRenderComponent(SortButton, {
+        auroraRenderComponent(SortButton, {
           inputs: { label: labelFn(), align: col.align },
         }),
     });
@@ -75,7 +80,9 @@ export function filterOperatorsOf(column: {
   return FILTER_OPERATORS_BY_TYPE[column.filter.type];
 }
 
-export function getFilterableColumns<T>(columns: DataTableColumnDef<T>[]): FilterableColumn[] {
+export function getFilterableColumns<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): FilterableColumn[] {
   return columns.flatMap((col) => {
     if (col.filterable !== true || !col.id || !col.label) return [];
     return [
@@ -89,7 +96,9 @@ export function getFilterableColumns<T>(columns: DataTableColumnDef<T>[]): Filte
   });
 }
 
-export function getExportableColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {
+export function getExportableColumns<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): LabeledColumn[] {
   return columns
     .filter(
       (col): col is DataTableColumnDef<T> & { id: string; label: string | (() => string) } =>
@@ -104,7 +113,9 @@ export function getExportableColumns<T>(columns: DataTableColumnDef<T>[]): Label
     }));
 }
 
-export function getToggleableColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {
+export function getToggleableColumns<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): LabeledColumn[] {
   return columns
     .filter(
       (col): col is DataTableColumnDef<T> & { id: string; label: string | (() => string) } =>
@@ -113,7 +124,9 @@ export function getToggleableColumns<T>(columns: DataTableColumnDef<T>[]): Label
     .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
 }
 
-export function getSearchableColumnIds<T>(columns: DataTableColumnDef<T>[]): string[] {
+export function getSearchableColumnIds<T extends RowData>(
+  columns: DataTableColumnDef<T>[],
+): string[] {
   return columns
     .filter((col): col is DataTableColumnDef<T> & { id: string } => !!col.searchable && !!col.id)
     .map((col) => col.id);

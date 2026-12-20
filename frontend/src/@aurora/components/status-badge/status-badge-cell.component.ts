@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
-import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import { injectAuroraRenderContext, type AuroraCellContext } from '../data-table/lib/table-engine';
 import { StatusBadge } from './status-badge.component';
 import { type StatusColorMap } from './status-badge.types';
 
@@ -9,7 +10,7 @@ import { type StatusColorMap } from './status-badge.types';
  *
  * @example
  * cell: () =>
- *   flexRenderComponent(StatusBadgeCell, {
+ *   auroraRenderComponent(StatusBadgeCell, {
  *     inputs: {
  *       colors: PRODUCTION_ORDER_HEADER_STATUS_COLORS,
  *       prefix: 'production-planning.production-order-header.Status',
@@ -27,11 +28,12 @@ import { type StatusColorMap } from './status-badge.types';
     />
   `,
 })
-export class StatusBadgeCell<T = unknown> {
+export class StatusBadgeCell<T extends RowData = RowData> {
   readonly colors = input.required<StatusColorMap>();
   readonly prefix = input.required<string>();
 
   // Read on every change-detection pass instead of cached in a `computed`: the flex-render
   // context object is not a signal, so a cached read would freeze the first value.
-  protected readonly context = injectFlexRenderContext<CellContext<T, string | null | undefined>>();
+  protected readonly context =
+    injectAuroraRenderContext<AuroraCellContext<T, string | null | undefined>>();
 }

@@ -236,12 +236,15 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
             (col) => Object.assign({}, col, { sortable: false }),
           );
 
+          // The subscription callback runs outside the injection context `injectTable` needs.
           this.tableBinding.set(
-            useStaticDataTable<unknown[]>({
-              columns,
-              rows: () => rows,
-              pageSize: Math.max(cfg.mapping.limit, 1),
-            }),
+            runInInjectionContext(this._injector, () =>
+              useStaticDataTable<unknown[]>({
+                columns,
+                rows: () => rows,
+                pageSize: Math.max(cfg.mapping.limit, 1),
+              }),
+            ),
           );
           this._state.set('data');
         },

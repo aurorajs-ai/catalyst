@@ -23,12 +23,14 @@ import { EnumCell } from './enum-cell.component';
 
 const contextState = vi.hoisted(() => ({ value: null as string | null }));
 
-// No `importOriginal` spread here: `EnumCell` only imports `injectFlexRenderContext` (a value) and
-// `CellContext` (type-only, erased at compile time) from this package, so a minimal replacement is
-// enough and avoids an unrelated `__spreadValues` failure surfaced by the Angular Vitest builder.
-vi.mock('@tanstack/angular-table', () => ({
-  injectFlexRenderContext: () => ({ getValue: () => contextState.value }),
-}));
+// The facade evaluates `tableFeatures(...)` when it is imported, so the module keeps its real
+// exports and only `injectFlexRenderContext` is replaced. `Object.assign`, not a spread: the
+// hoisted factory runs before the bundler's `__spreadValues` helper exists.
+vi.mock('@tanstack/angular-table', async (importOriginal) =>
+  Object.assign({}, await importOriginal<typeof import('@tanstack/angular-table')>(), {
+    injectFlexRenderContext: () => ({ getValue: () => contextState.value }),
+  }),
+);
 
 @Component({
   selector: 'au-enum-cell-test-host',

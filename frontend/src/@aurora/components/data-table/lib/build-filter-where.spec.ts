@@ -7,7 +7,7 @@ import {
   type CustomFieldFilterMeta,
 } from './resolve-custom-field-filter';
 
-const COLUMNS: DataTableColumnDef<unknown>[] = [
+const COLUMNS: DataTableColumnDef<Record<string, unknown>>[] = [
   { id: 'name', filterable: true, filter: { type: 'text' } },
   { id: 'code', filterable: true, filter: { type: 'text' } },
   { id: 'boundedContext.name', filterable: true, filter: { type: 'text' } },

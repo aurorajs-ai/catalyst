@@ -9,7 +9,7 @@
  * fake Table<T>. The fake supplies only what the template reads; FlexRenderDirective and
  * Spartan directives are retained because they are lightweight enough for JSDOM.
  *
- * Strategy B-sortable: same as B but the column header is a flexRenderComponent(SortButton)
+ * Strategy B-sortable: same as B but the column header is an auroraRenderComponent(SortButton)
  * instead of a plain string. The FlexRenderDirective renders SortButton and automatically
  * provides the FlexRenderComponentProps context token — no manual DI setup needed. The
  * getContext() on the fake header must return a minimal HeaderContext stub so SortButton's
@@ -18,13 +18,14 @@
 import '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { type Cell, flexRenderComponent, type Header, type Table } from '@tanstack/angular-table';
+import type { Cell, Header } from '@tanstack/angular-table';
+import { auroraRenderComponent, type AuroraFeatures, type AuroraTable } from '../lib/table-engine';
 import type { DataTableColumnDef } from '../types';
 import { DataTable } from './data-table.component';
 import { SortButton } from './sort-button.component';
 
 /**
- * Builds a fake Table where the header is a `flexRenderComponent(SortButton)` instead of a
+ * Builds a fake Table where the header is a `auroraRenderComponent(SortButton)` instead of a
  * plain string. Used by Strategy B-sortable tests to verify sortable-header alignment.
  *
  * The `getContext()` on the fake header must return a minimal HeaderContext stub so
@@ -32,13 +33,13 @@ import { SortButton } from './sort-button.component';
  * not throw. FlexRenderDirective provides the FlexRenderComponentProps token automatically
  * when it renders the SortButton component — no manual DI setup is needed in the test.
  */
-function buildFakeTableWithSortButton(align: 'right' | undefined): Table<unknown[]> {
+function buildFakeTableWithSortButton(align: 'right' | undefined): AuroraTable<unknown[]> {
   const colDef: DataTableColumnDef<unknown[]> = {
     id: 'test-col',
     cell: 'Cell',
     align,
     header: () =>
-      flexRenderComponent(SortButton, {
+      auroraRenderComponent(SortButton, {
         inputs: { label: 'Amount', align },
       }),
   };
@@ -65,8 +66,11 @@ function buildFakeTableWithSortButton(align: 'right' | undefined): Table<unknown
     colSpan: 1,
     isPlaceholder: false,
     column,
-    getContext: () => fakeHeaderContext as ReturnType<Header<unknown[], unknown>['getContext']>,
-  } as unknown as Header<unknown[], unknown>;
+    getContext: () =>
+      fakeHeaderContext as unknown as ReturnType<
+        Header<AuroraFeatures, unknown[], unknown>['getContext']
+      >,
+  } as unknown as Header<AuroraFeatures, unknown[], unknown>;
 
   const fakeCellObj = {
     id: 'test-col-cell-0',
@@ -74,7 +78,7 @@ function buildFakeTableWithSortButton(align: 'right' | undefined): Table<unknown
     getValue: () => 'cell-value',
     renderValue: () => 'cell-value',
     getContext: () => ({}),
-  } as unknown as Cell<unknown[], unknown>;
+  } as unknown as Cell<AuroraFeatures, unknown[], unknown>;
 
   const fakeRowObj = {
     id: 'row-0',
@@ -86,7 +90,7 @@ function buildFakeTableWithSortButton(align: 'right' | undefined): Table<unknown
     getHeaderGroups: () => [{ id: 'group-0', headers: [fakeHeaderObj], depth: 0 }],
     getRowModel: () => ({ rows: [fakeRowObj] }),
     getVisibleLeafColumns: () => [column],
-  } as unknown as Table<unknown[]>;
+  } as unknown as AuroraTable<unknown[]>;
 }
 
 // ── Host wrapper for DOM render tests (Strategy B) ────────────────────────────
@@ -106,18 +110,18 @@ function buildFakeTableWithSortButton(align: 'right' | undefined): Table<unknown
   `,
 })
 class DataTableTestHost {
-  readonly tableSignal = signal<Table<unknown[]>>(buildFakeTable({}));
+  readonly tableSignal = signal<AuroraTable<unknown[]>>(buildFakeTable({}));
 }
 
 /**
- * Returns the smallest Table<unknown[]> stub the DataTable template can consume.
+ * Returns the smallest AuroraTable<unknown[]> stub the DataTable template can consume.
  * One header group with one header; ONE row with one cell so the cell path renders.
  *
  * header.column.columnDef.header is a plain string — FlexRenderDirective maps
  * strings to the `primitive` kind and exposes them as `let headerText`.
  * cell.column.columnDef.cell is likewise a plain string, exposed as `let cellText`.
  */
-function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): Table<unknown[]> {
+function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): AuroraTable<unknown[]> {
   const fullColDef: DataTableColumnDef<unknown[]> = {
     id: 'test-col',
     header: 'Amount',
@@ -139,8 +143,8 @@ function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): Table<u
     colSpan: 1,
     isPlaceholder: false,
     column,
-    getContext: () => ({}) as ReturnType<Header<unknown[], unknown>['getContext']>,
-  } as unknown as Header<unknown[], unknown>;
+    getContext: () => ({}) as ReturnType<Header<AuroraFeatures, unknown[], unknown>['getContext']>,
+  } as unknown as Header<AuroraFeatures, unknown[], unknown>;
 
   /** One fake cell whose column points at the same colDef under test. */
   const fakeCellObj = {
@@ -149,7 +153,7 @@ function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): Table<u
     getValue: () => 'cell-value',
     renderValue: () => 'cell-value',
     getContext: () => ({}),
-  } as unknown as Cell<unknown[], unknown>;
+  } as unknown as Cell<AuroraFeatures, unknown[], unknown>;
 
   /** One fake row that exposes the single fake cell. */
   const fakeRowObj = {
@@ -162,14 +166,14 @@ function buildFakeTable(colDef: Partial<DataTableColumnDef<unknown[]>>): Table<u
     getHeaderGroups: () => [{ id: 'group-0', headers: [fakeHeaderObj], depth: 0 }],
     getRowModel: () => ({ rows: [fakeRowObj] }),
     getVisibleLeafColumns: () => [column],
-  } as unknown as Table<unknown[]>;
+  } as unknown as AuroraTable<unknown[]>;
 }
 
 /** Build a minimal fake Header<T, unknown> with the given meta on its columnDef. */
 function fakeHeader(
   meta: Record<string, unknown> | undefined,
   colDefExtras?: Partial<DataTableColumnDef<unknown[]>>,
-): Header<unknown[], unknown> {
+): Header<AuroraFeatures, unknown[], unknown> {
   return {
     column: {
       columnDef: { meta, ...colDefExtras } as DataTableColumnDef<unknown[]>,
@@ -179,12 +183,14 @@ function fakeHeader(
     },
     colSpan: 1,
     isPlaceholder: false,
-    getContext: () => ({}) as ReturnType<Header<unknown[], unknown>['getContext']>,
-  } as unknown as Header<unknown[], unknown>;
+    getContext: () => ({}) as ReturnType<Header<AuroraFeatures, unknown[], unknown>['getContext']>,
+  } as unknown as Header<AuroraFeatures, unknown[], unknown>;
 }
 
 /** Build a minimal fake Cell<T, unknown> with the given colDef extras. */
-function fakeCell(colDefExtras?: Partial<DataTableColumnDef<unknown[]>>): Cell<unknown[], unknown> {
+function fakeCell(
+  colDefExtras?: Partial<DataTableColumnDef<unknown[]>>,
+): Cell<AuroraFeatures, unknown[], unknown> {
   return {
     column: {
       columnDef: { ...colDefExtras } as DataTableColumnDef<unknown[]>,
@@ -194,7 +200,7 @@ function fakeCell(colDefExtras?: Partial<DataTableColumnDef<unknown[]>>): Cell<u
     },
     getValue: () => undefined,
     renderValue: () => undefined,
-  } as unknown as Cell<unknown[], unknown>;
+  } as unknown as Cell<AuroraFeatures, unknown[], unknown>;
 }
 
 describe('DataTable — isHeaderRightAligned()', () => {
