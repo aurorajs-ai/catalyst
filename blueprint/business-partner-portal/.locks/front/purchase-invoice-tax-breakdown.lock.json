@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-tax-breakdown/features/purchase-invoice-tax-breakdown-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:60f4fa9d6548989a6fa7567c8dbdd236180d5998",
+      "integrity": "sha1:4cbd1280627000fff87aca7b7d1afa39050b9bbe",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-tax-breakdown/features/purchase-invoice-tax-breakdown-list.component.ts"
     },
     {

@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:057bea5f8140148de9e4fb83d5bdb82d163fc303",
+      "integrity": "sha1:f3e7684a0c2e1b28927cca045cc8602f01d405cb",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-position/features/purchase-invoice-position-list.component.ts"
     },
     {

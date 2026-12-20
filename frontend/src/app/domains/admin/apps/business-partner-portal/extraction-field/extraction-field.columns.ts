@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/extraction-field.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalExtractionField } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getExtractionFieldStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -40,7 +39,7 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.extraction-field.Scope' },
         }),
     },
@@ -72,7 +71,7 @@ export const getExtractionFieldStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.extraction-field.Origin' },
         }),
     },

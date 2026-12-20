@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/hub.types.ts"
     },
     {
-      "integrity": "sha1:bb536d54569851a890aecd146b9e0aa3004333b9",
+      "integrity": "sha1:0f96612a89d6faecfbd6c4c4325baf4bf7268ad9",
       "path": "frontend/src/app/domains/admin/apps/hub/app/app.columns.ts"
     },
     {
@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts"
     },
     {
-      "integrity": "sha1:88735c96a57a5a36b2bdb44c8038d3517ba2f0ac",
+      "integrity": "sha1:10de7e60ebd20b0c79a5f3e12ab31fe331145949",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:fc53bc6ead82fbb09c20c971d60b4bbbd7bf293d",
+      "integrity": "sha1:3d9c720baf27261bac017c37339310719cba7af8",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-list.component.ts"
     },
     {

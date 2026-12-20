@@ -21,11 +21,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/index.ts"
     },
     {
-      "integrity": "sha1:b9fcd1335e923daac2018fa9c95f29afa1eb76dd",
+      "integrity": "sha1:2657291742976379e0d3a65ab99d5723fb4b87fe",
       "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:25b5ea6fbe41b0e3c1bf954aab6e0e584b31eab1",
+      "integrity": "sha1:ff34e1cd2081675687390cf1fcf4127d9343daf0",
       "path": "frontend/src/app/domains/admin/apps/iam/account/features/account-list.component.ts"
     },
     {

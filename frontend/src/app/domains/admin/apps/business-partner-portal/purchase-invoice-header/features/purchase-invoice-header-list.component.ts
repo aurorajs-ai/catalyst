@@ -14,6 +14,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   CUSTOM_FIELD_COLUMN_PREFIX,
@@ -57,7 +58,6 @@ import {
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type FiscalPosition,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
 import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
@@ -364,7 +364,7 @@ export default class PurchaseInvoiceHeaderListComponent {
         enableSorting: false,
         header: '',
         cell: () =>
-          flexRenderComponent(PurchaseInvoiceHeaderListActionsCell, {
+          auroraRenderComponent(PurchaseInvoiceHeaderListActionsCell, {
             inputs: {
               onRequestEdit: (purchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeader) =>
                 this.onEdit(purchaseInvoiceHeader),
@@ -385,8 +385,8 @@ export default class PurchaseInvoiceHeaderListComponent {
         size: 40,
         enableHiding: false,
         enableSorting: false,
-        header: () => flexRenderComponent(HeadSelection),
-        cell: () => flexRenderComponent(RowSelection),
+        header: () => auroraRenderComponent(HeadSelection),
+        cell: () => auroraRenderComponent(RowSelection),
       },
       ...this.customFieldColumns(),
     ];

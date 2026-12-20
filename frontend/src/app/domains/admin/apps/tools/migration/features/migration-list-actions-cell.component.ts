@@ -1,12 +1,12 @@
 // #region AI customizations
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-migration-list-actions-cell',
@@ -45,7 +45,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class MigrationListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<ToolsMigration, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<ToolsMigration>>();
 
   // inputs
   readonly onRequestView = input.required<(migration: ToolsMigration) => void>();

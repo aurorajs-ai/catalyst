@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BusinessPartnerPortalPaymentMethod } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { PAYMENT_METHOD_LIST_CONFIG } from '../data-access/payment-method.list-config';
 import { getPaymentMethodStandaloneColumns } from '../payment-method.columns';
@@ -208,7 +208,7 @@ export default class PaymentMethodListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PaymentMethodListActionsCell, {
+        auroraRenderComponent(PaymentMethodListActionsCell, {
           inputs: {
             onRequestEdit: (paymentMethod: BusinessPartnerPortalPaymentMethod) =>
               this.onEdit(paymentMethod),
@@ -223,8 +223,8 @@ export default class PaymentMethodListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

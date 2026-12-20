@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/migration.module.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 // #region AI customizations — status badge helpers
 
@@ -144,7 +143,7 @@ export const getMigrationStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
   ];
 };

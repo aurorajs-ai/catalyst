@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/payment-method.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPaymentMethod } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPaymentMethodStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -102,7 +101,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.payment-method.Type' },
         }),
     },
@@ -121,7 +120,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.payment-method.Direction' },
         }),
     },
@@ -136,7 +135,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'isRoutingInfoRequired',
@@ -149,7 +148,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'isRecurringSupported',
@@ -162,7 +161,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'sort',
@@ -185,7 +184,7 @@ export const getPaymentMethodStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

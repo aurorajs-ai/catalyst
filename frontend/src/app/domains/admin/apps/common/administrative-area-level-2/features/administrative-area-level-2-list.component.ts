@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -42,7 +43,6 @@ import {
   type CommonAdministrativeAreaLevel2,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../administrative-area-level-1/administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../administrative-area-level-1/data-access';
@@ -224,7 +224,7 @@ export default class AdministrativeAreaLevel2ListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(AdministrativeAreaLevel2ListActionsCell, {
+        auroraRenderComponent(AdministrativeAreaLevel2ListActionsCell, {
           inputs: {
             onRequestEdit: (administrativeAreaLevel2: CommonAdministrativeAreaLevel2) =>
               this.onEdit(administrativeAreaLevel2),
@@ -239,8 +239,8 @@ export default class AdministrativeAreaLevel2ListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

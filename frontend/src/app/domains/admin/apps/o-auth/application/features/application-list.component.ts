@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthApplication } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getApplicationStandaloneColumns } from '../application.columns';
 import { APPLICATION_DETAIL_CONFIG } from '../data-access/application.detail-config';
@@ -263,7 +263,7 @@ export default class ApplicationListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ApplicationListActionsCell, {
+        auroraRenderComponent(ApplicationListActionsCell, {
           inputs: {
             onRequestEdit: (application: OAuthApplication) => this.onEdit(application),
             onRequestDelete: (application: OAuthApplication) => this.onDelete(application),
@@ -276,8 +276,8 @@ export default class ApplicationListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

@@ -5,6 +5,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type HubApp, type HubAppCredentials } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { getAppStandaloneColumns } from '../app.columns';
 import { APP_DETAIL_CONFIG } from '../data-access/app.detail-config';
@@ -332,7 +332,7 @@ export default class AppListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(AppListActionsCell, {
+        auroraRenderComponent(AppListActionsCell, {
           inputs: {
             onRequestEdit: (app: HubApp) => this.onEdit(app),
             onRequestDelete: (app: HubApp) => this.onDelete(app),
@@ -345,8 +345,8 @@ export default class AppListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

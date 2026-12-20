@@ -2,10 +2,14 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/custom-field-group.module.yaml
  */
-import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  BooleanCell,
+  resolveI18nValue,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getCustomFieldGroupStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -88,7 +92,7 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'headerClasses',

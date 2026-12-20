@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -56,7 +57,6 @@ import {
   type BusinessPartnerPortalLegalEntityContact,
   type CommonLang,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LANG_LIST_CONFIG } from '../../../common/lang/data-access';
 import { getLangStandaloneColumns } from '../../../common/lang/lang.columns';
@@ -381,7 +381,7 @@ export default class LegalEntityContactListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(LegalEntityContactListActionsCell, {
+        auroraRenderComponent(LegalEntityContactListActionsCell, {
           inputs: {
             onRequestEdit: (legalEntityContact: BusinessPartnerPortalLegalEntityContact) =>
               this.onEdit(legalEntityContact),
@@ -396,8 +396,8 @@ export default class LegalEntityContactListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

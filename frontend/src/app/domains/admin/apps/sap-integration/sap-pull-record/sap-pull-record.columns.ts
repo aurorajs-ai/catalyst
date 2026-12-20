@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/sap-integration/sap-pull-record.module.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapPullRecord } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSapPullRecordStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -76,7 +75,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'sap-integration.sap-pull-record.Status' },
         }),
     },
@@ -115,7 +114,7 @@ export const getSapPullRecordStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
   ];
 };

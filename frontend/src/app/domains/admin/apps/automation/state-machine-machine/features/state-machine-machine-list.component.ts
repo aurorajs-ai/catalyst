@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -34,7 +35,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideWorkflow } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type AutomationStateMachineMachine } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../data-access/state-machine-machine.list-config';
 import { getStateMachineMachineStandaloneColumns } from '../state-machine-machine.columns';
 import { StateMachineMachineListActionsCell } from './state-machine-machine-list-actions-cell.component';
@@ -158,7 +158,7 @@ export default class StateMachineMachineListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(StateMachineMachineListActionsCell, {
+        auroraRenderComponent(StateMachineMachineListActionsCell, {
           inputs: {
             onRequestEdit: (stateMachineMachine: AutomationStateMachineMachine) =>
               this.onEdit(stateMachineMachine),
@@ -171,8 +171,8 @@ export default class StateMachineMachineListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

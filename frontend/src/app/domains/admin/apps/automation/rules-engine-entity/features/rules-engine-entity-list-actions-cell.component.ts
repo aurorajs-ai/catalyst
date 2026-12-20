@@ -3,13 +3,13 @@
  * @source blueprint/automation/rules-engine-entity.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type AutomationRulesEngineEntity } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-rules-engine-entity-list-actions-cell',
@@ -49,7 +49,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class RulesEngineEntityListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<AutomationRulesEngineEntity, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<AutomationRulesEngineEntity>>();
 
   // inputs
   readonly onRequestEdit =

@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:aa5a0a1d8cbc252a455d6f7f51aac6990746ea2d",
+      "integrity": "sha1:89ccc3c98ab2d7184e997a5397dcd85768ae350f",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:7062352939ad1fa4092b1894cfab7add20ddcc68",
+      "integrity": "sha1:9beb6f541855d1145d599b7c22814579a7889e37",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-list.component.ts"
     },
     {

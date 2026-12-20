@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-state/features/state-machine-state-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:64dd76e802cc72745fa9b5597de980d8b13a5201",
+      "integrity": "sha1:bdeab9f08b00082a2a44c3759218aebc9b946b11",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-state/features/state-machine-state-list.component.ts"
     },
     {
@@ -73,7 +73,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
     },
     {
-      "integrity": "sha1:67d3e5645723e43592d22ac08832be1eb364600a",
+      "integrity": "sha1:cf7c20f4f57de471a719dd013ced36b9a5959fda",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-state/features/state-machine-state-list-translations-cell.component.ts"
     }
   ],

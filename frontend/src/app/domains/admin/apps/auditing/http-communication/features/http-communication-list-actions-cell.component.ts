@@ -3,13 +3,13 @@
  * @source blueprint/auditing/http-communication.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type AuditingHttpCommunication } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-http-communication-list-actions-cell',
@@ -49,7 +49,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class HttpCommunicationListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<AuditingHttpCommunication, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<AuditingHttpCommunication>>();
 
   // inputs
   readonly onRequestView = input.required<(httpCommunication: AuditingHttpCommunication) => void>();

@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4eebc53609f63fcdc63304c45a128199f97ef782",
+      "integrity": "sha1:bcb616a6539c95c5a79675dfb1b438bac12486a8",
       "path": "frontend/src/app/domains/admin/apps/fiscal/tax/features/tax-list.component.ts"
     },
     {

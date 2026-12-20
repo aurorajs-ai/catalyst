@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type FixtureLargeCatalogItem } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LARGE_CATALOG_ITEM_LIST_CONFIG } from '../data-access/large-catalog-item.list-config';
 import { getLargeCatalogItemStandaloneColumns } from '../large-catalog-item.columns';
@@ -207,7 +207,7 @@ export default class LargeCatalogItemListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(LargeCatalogItemListActionsCell, {
+        auroraRenderComponent(LargeCatalogItemListActionsCell, {
           inputs: {
             onRequestEdit: (largeCatalogItem: FixtureLargeCatalogItem) =>
               this.onEdit(largeCatalogItem),
@@ -222,8 +222,8 @@ export default class LargeCatalogItemListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -56,7 +57,6 @@ import {
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalLegalEntityExtractionField,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
@@ -390,7 +390,7 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
         enableSorting: false,
         header: '',
         cell: () =>
-          flexRenderComponent(LegalEntityExtractionFieldListActionsCell, {
+          auroraRenderComponent(LegalEntityExtractionFieldListActionsCell, {
             inputs: {
               onRequestEdit: (
                 legalEntityExtractionField: BusinessPartnerPortalLegalEntityExtractionField,
@@ -407,8 +407,8 @@ export default class LegalEntityExtractionFieldListComponent implements OnInit {
         size: 40,
         enableHiding: false,
         enableSorting: false,
-        header: () => flexRenderComponent(HeadSelection),
-        cell: () => flexRenderComponent(RowSelection),
+        header: () => auroraRenderComponent(HeadSelection),
+        cell: () => auroraRenderComponent(RowSelection),
       },
       ...this.baseColumns,
     ];

@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-form.component.ts"
     },
     {
-      "integrity": "sha1:9dc4923152966f271fdfc90f4e603b6fdc1baa8f",
+      "integrity": "sha1:4bf30c67d2b435355eb99dcf728a0e2d00eab5dc",
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:ce64b873e89c130ee9ab8e316e499682c0dfeb5d",
+      "integrity": "sha1:7e3437e2a10cb2c2d7e36ae5bdb3f24e35c82d99",
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list.component.ts"
     },
     {

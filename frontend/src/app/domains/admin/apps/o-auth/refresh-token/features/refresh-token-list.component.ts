@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -41,7 +42,6 @@ import {
   type OAuthAuthorizationCode,
   type OAuthRefreshToken,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAccessTokenStandaloneColumns } from '../../access-token/access-token.columns';
 import { ACCESS_TOKEN_LIST_CONFIG } from '../../access-token/data-access';
@@ -200,7 +200,7 @@ export default class RefreshTokenListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(RefreshTokenListActionsCell, {
+        auroraRenderComponent(RefreshTokenListActionsCell, {
           inputs: {
             onRequestDelete: (refreshToken: OAuthRefreshToken) => this.onDelete(refreshToken),
           },
@@ -212,8 +212,8 @@ export default class RefreshTokenListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

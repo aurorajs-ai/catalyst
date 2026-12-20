@@ -5,6 +5,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -37,7 +38,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type BusinessPartnerPortalExtractionField } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { EXTRACTION_FIELD_DETAIL_CONFIG } from '../data-access/extraction-field.detail-config';
 import { EXTRACTION_FIELD_LIST_CONFIG } from '../data-access/extraction-field.list-config';
 import { getExtractionFieldStandaloneColumns } from '../extraction-field.columns';
@@ -222,7 +222,7 @@ export default class ExtractionFieldListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ExtractionFieldListActionsCell, {
+        auroraRenderComponent(ExtractionFieldListActionsCell, {
           inputs: {
             onRequestEdit: (extractionField: BusinessPartnerPortalExtractionField) =>
               this.onEdit(extractionField),
@@ -235,8 +235,8 @@ export default class ExtractionFieldListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

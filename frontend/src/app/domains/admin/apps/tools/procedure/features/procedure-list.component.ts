@@ -2,6 +2,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -32,7 +33,6 @@ import { lucideDatabaseBackup, lucidePlay, lucideRefreshCw } from '@ng-icons/luc
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { Apollo } from 'apollo-angular';
 import { lastValueFrom } from 'rxjs';
 import {
@@ -207,7 +207,7 @@ export default class ProcedureListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ProcedureListActionsCell, {
+        auroraRenderComponent(ProcedureListActionsCell, {
           inputs: {
             onRequestView: (procedure: ToolsProcedure) => this.onView(procedure),
             onRequestCheck: (procedure: ToolsProcedure) => this.onCheck(procedure),
@@ -220,8 +220,8 @@ export default class ProcedureListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

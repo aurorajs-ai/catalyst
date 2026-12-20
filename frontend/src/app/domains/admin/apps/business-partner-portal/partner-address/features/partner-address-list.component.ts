@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -60,7 +61,6 @@ import {
   type CommonCountry,
   type IamTenant,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
@@ -420,7 +420,7 @@ export default class PartnerAddressListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PartnerAddressListActionsCell, {
+        auroraRenderComponent(PartnerAddressListActionsCell, {
           inputs: {
             onRequestEdit: (partnerAddress: BusinessPartnerPortalPartnerAddress) =>
               this.onEdit(partnerAddress),
@@ -435,8 +435,8 @@ export default class PartnerAddressListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

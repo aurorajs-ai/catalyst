@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/common/administrative-area-level-1.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type CommonAdministrativeAreaLevel1 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -140,7 +139,7 @@ export const getAdministrativeAreaLevel1StandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'common.administrative-area-level-1.MapType' },
         }),
     },

@@ -4,14 +4,19 @@
  */
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { langFlagIconName, langFlagIcons, LangService } from '@aurora';
+import {
+  injectAuroraRenderContext,
+  langFlagIconName,
+  langFlagIcons,
+  LangService,
+  type AuroraCellContext,
+} from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLanguages } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type CoreLang, type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-custom-field-group-list-translations-cell',
@@ -60,7 +65,7 @@ export class CustomFieldGroupListTranslationsCell {
   // injections
   private readonly router = inject(Router);
   readonly langService = inject(LangService);
-  private readonly context = injectFlexRenderContext<CellContext<ToolsCustomFieldGroup, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<ToolsCustomFieldGroup>>();
 
   flagIcon(lang: CoreLang): string | undefined {
     return langFlagIconName(lang.image);

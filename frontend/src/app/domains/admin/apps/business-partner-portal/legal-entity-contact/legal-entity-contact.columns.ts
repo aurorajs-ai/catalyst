@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/legal-entity-contact.module.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getLegalEntityContactStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -121,7 +120,7 @@ export const getLegalEntityContactStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

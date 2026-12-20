@@ -3,15 +3,11 @@
  * reachable through Edit, so hiding Edit made a managed tenant unreachable from the UI.
  */
 import '@angular/compiler';
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AuroraRender, auroraRenderComponent, type AuroraCellContext } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamTenant } from '@src/src/app/aurora.types';
-import {
-  FlexRenderDirective,
-  flexRenderComponent,
-  type CellContext,
-} from '@tanstack/angular-table';
 import { TenantListActionsCell } from './tenant-list-actions-cell.component';
 
 function buildRow(managedBy: string | null): IamTenant {
@@ -19,11 +15,11 @@ function buildRow(managedBy: string | null): IamTenant {
 }
 
 /**
- * Renders the cell through the real `FlexRenderDirective` so `injectFlexRenderContext()`
+ * Renders the cell through the real `AuroraRender` so `injectFlexRenderContext()`
  * resolves without manual DI setup (see `production-order-header-list-actions-cell.component.spec.ts`).
  */
 @Component({
-  imports: [FlexRenderDirective],
+  imports: [AuroraRender],
   template: `
     <ng-container *flexRender="cellContent; props: context()" />
   `,
@@ -33,11 +29,14 @@ class ActionsCellTestHost {
   readonly onRequestEdit = vi.fn();
   readonly onRequestDelete = vi.fn();
 
-  readonly context = (): CellContext<IamTenant, unknown> =>
-    ({ row: { original: this.row() } }) as CellContext<IamTenant, unknown>;
+  // A computed: the render directive reads `props` as an input, and a new object on every change
+  // detection pass would refresh the view forever (NG0103).
+  readonly context = computed(
+    () => ({ row: { original: this.row() } }) as AuroraCellContext<IamTenant>,
+  );
 
-  readonly cellContent = (_context: CellContext<IamTenant, unknown>) =>
-    flexRenderComponent(TenantListActionsCell, {
+  readonly cellContent = (_context: AuroraCellContext<IamTenant>) =>
+    auroraRenderComponent(TenantListActionsCell, {
       inputs: {
         onRequestEdit: this.onRequestEdit,
         onRequestDelete: this.onRequestDelete,

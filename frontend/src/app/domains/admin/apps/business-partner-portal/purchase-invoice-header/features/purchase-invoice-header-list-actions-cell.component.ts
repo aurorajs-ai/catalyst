@@ -3,6 +3,7 @@
  * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -14,7 +15,6 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 import { flowActionsOf } from '../data-access/purchase-invoice-review.derive';
 
 @Component({
@@ -81,7 +81,7 @@ import { flowActionsOf } from '../data-access/purchase-invoice-review.derive';
 export class PurchaseInvoiceHeaderListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<BusinessPartnerPortalPurchaseInvoiceHeader, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<BusinessPartnerPortalPurchaseInvoiceHeader>>();
 
   // inputs
   readonly onRequestEdit =

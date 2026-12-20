@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:502f208a6577cfdf94cf1817cd5b6cfc80d4b434",
+      "integrity": "sha1:452855075229c628f990183a3035e2860bfb68b1",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/procedure.columns.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-form.component.ts"
     },
     {
-      "integrity": "sha1:3f9a2de5d7241b9faeca0d7b9aab564a02d17c8d",
+      "integrity": "sha1:af18e06c9593f199a8aaaf9cedec8d78df1dc3dd",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4390f44f79a6799ac482e566664dc2198370f96f",
+      "integrity": "sha1:ca840ba4eb3d7e7303609ecaa1adb24b097f2d22",
       "path": "frontend/src/app/domains/admin/apps/tools/procedure/features/procedure-list.component.ts"
     },
     {

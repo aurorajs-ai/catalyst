@@ -53,11 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-form.component.ts"
     },
     {
-      "integrity": "sha1:c6c55af81e294755634e90ad7db3465d9a4659e5",
+      "integrity": "sha1:067b0a31a7744c4db56e201b1217949313c9ebd4",
       "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a7f55446f4d79698ea6678a5ac93738b804b7e2a",
+      "integrity": "sha1:b814e2c3ff05a602e46e025f619eda608ba9b5ee",
       "path": "frontend/src/app/domains/admin/apps/fixture/small-catalog-item/features/small-catalog-item-list.component.ts"
     },
     {

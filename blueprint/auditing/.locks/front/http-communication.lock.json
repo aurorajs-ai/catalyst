@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/auditing.types.ts"
     },
     {
-      "integrity": "sha1:4a28c5d77bf010433cbb746ac8b189daa9b4bf72",
+      "integrity": "sha1:a60d6dadd8800190824f173adb5e915da5b0a5ae",
       "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/http-communication.columns.ts"
     },
     {
@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-detail.component.ts"
     },
     {
-      "integrity": "sha1:d36f9fca751958395c14767db59ff6736afb5ee1",
+      "integrity": "sha1:fd019a840a8a8867089a5aa35ba62ddefeca3ec6",
       "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:d33960bf4850e21c1b83d9367244ec3ceebd8148",
+      "integrity": "sha1:30fafc3d12abf298f32ec16e8a90a530df087120",
       "path": "frontend/src/app/domains/admin/apps/auditing/http-communication/features/http-communication-list.component.ts"
     },
     {

@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/fiscal/tax.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type FiscalTax } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getTaxStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -116,7 +115,7 @@ export const getTaxStandaloneColumns = (properties?: {
         i18nPrefix: 'fiscal.tax.Category',
       },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'fiscal.tax.Category' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: 'fiscal.tax.Category' } }),
     },
     {
       accessorKey: 'scope',
@@ -127,7 +126,7 @@ export const getTaxStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'enum', options: ['PURCHASES', 'SALES'], i18nPrefix: 'fiscal.tax.Scope' },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'fiscal.tax.Scope' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: 'fiscal.tax.Scope' } }),
     },
     {
       accessorFn: (row) => row.country?.name ?? '',
@@ -185,7 +184,7 @@ export const getTaxStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

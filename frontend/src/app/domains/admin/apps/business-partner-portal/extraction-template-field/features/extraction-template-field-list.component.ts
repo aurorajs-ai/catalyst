@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -43,7 +44,6 @@ import {
   type BusinessPartnerPortalExtractionField,
   type BusinessPartnerPortalExtractionTemplateField,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { EXTRACTION_FIELD_LIST_CONFIG } from '../../extraction-field/data-access';
 import { getExtractionFieldStandaloneColumns } from '../../extraction-field/extraction-field.columns';
@@ -296,7 +296,7 @@ export default class ExtractionTemplateFieldListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ExtractionTemplateFieldListActionsCell, {
+        auroraRenderComponent(ExtractionTemplateFieldListActionsCell, {
           inputs: {
             onRequestEdit: (
               extractionTemplateField: BusinessPartnerPortalExtractionTemplateField,
@@ -313,8 +313,8 @@ export default class ExtractionTemplateFieldListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

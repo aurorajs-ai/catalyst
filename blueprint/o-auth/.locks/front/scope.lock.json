@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:a0f7cd1d655252519b11455c331ef08de1c70a1c",
+      "integrity": "sha1:a2233966db6c52d496b848a647000170271f47b1",
       "path": "frontend/src/app/domains/admin/apps/o-auth/scope/features/scope-list.component.ts"
     },
     {

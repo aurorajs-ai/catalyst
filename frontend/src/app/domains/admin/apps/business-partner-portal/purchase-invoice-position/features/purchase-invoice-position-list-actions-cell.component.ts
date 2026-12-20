@@ -3,13 +3,13 @@
  * @source blueprint/business-partner-portal/purchase-invoice-position.module.yaml
  */
 import { Component } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-purchase-invoice-position-list-actions-cell',
@@ -38,7 +38,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class PurchaseInvoicePositionListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<BusinessPartnerPortalPurchaseInvoicePosition, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<BusinessPartnerPortalPurchaseInvoicePosition>>();
 
   // inputs
 }

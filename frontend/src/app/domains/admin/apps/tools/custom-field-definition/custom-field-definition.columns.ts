@@ -2,10 +2,15 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/custom-field-definition.module.yaml
  */
-import { BooleanCell, EnumCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  BooleanCell,
+  EnumCell,
+  resolveI18nValue,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldDefinition } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -85,7 +90,9 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.custom-field-definition.Type' } }),
+        auroraRenderComponent(EnumCell, {
+          inputs: { prefix: 'tools.custom-field-definition.Type' },
+        }),
     },
     {
       accessorKey: 'scale',
@@ -107,7 +114,7 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'searchable',
@@ -119,7 +126,7 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'filterable',
@@ -131,7 +138,7 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'sort',

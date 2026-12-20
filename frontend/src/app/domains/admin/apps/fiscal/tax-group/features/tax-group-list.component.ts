@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type FiscalTaxGroup } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAX_GROUP_LIST_CONFIG } from '../data-access/tax-group.list-config';
 import { getTaxGroupStandaloneColumns } from '../tax-group.columns';
@@ -203,7 +203,7 @@ export default class TaxGroupListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(TaxGroupListActionsCell, {
+        auroraRenderComponent(TaxGroupListActionsCell, {
           inputs: {
             onRequestEdit: (taxGroup: FiscalTaxGroup) => this.onEdit(taxGroup),
             onRequestDelete: (taxGroup: FiscalTaxGroup) => this.onDelete(taxGroup),
@@ -216,8 +216,8 @@ export default class TaxGroupListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

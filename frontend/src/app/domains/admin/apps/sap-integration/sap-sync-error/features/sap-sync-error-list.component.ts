@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type SapIntegrationSapSyncError } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { SAP_SYNC_ERROR_LIST_CONFIG } from '../data-access/sap-sync-error.list-config';
 import { getSapSyncErrorStandaloneColumns } from '../sap-sync-error.columns';
@@ -190,7 +190,7 @@ export default class SapSyncErrorListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(SapSyncErrorListActionsCell, {
+        auroraRenderComponent(SapSyncErrorListActionsCell, {
           inputs: {
             onRequestView: (sapSyncError: SapIntegrationSapSyncError) => this.onView(sapSyncError),
             onRequestDelete: (sapSyncError: SapIntegrationSapSyncError) =>
@@ -204,8 +204,8 @@ export default class SapSyncErrorListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

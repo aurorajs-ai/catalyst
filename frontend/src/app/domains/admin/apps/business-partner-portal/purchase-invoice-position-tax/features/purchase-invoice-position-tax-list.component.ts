@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -40,7 +41,6 @@ import {
   type BusinessPartnerPortalPurchaseInvoicePositionTax,
   type FiscalTax,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { TAX_LIST_CONFIG } from '../../../fiscal/tax/data-access';
 import { getTaxStandaloneColumns } from '../../../fiscal/tax/tax.columns';
 import { PURCHASE_INVOICE_POSITION_LIST_CONFIG } from '../../purchase-invoice-position/data-access';
@@ -176,7 +176,7 @@ export default class PurchaseInvoicePositionTaxListComponent {
         enableSorting: false,
         header: '',
         cell: () =>
-          flexRenderComponent(PurchaseInvoicePositionTaxListActionsCell, {
+          auroraRenderComponent(PurchaseInvoicePositionTaxListActionsCell, {
             inputs: {},
           }),
       },
@@ -186,8 +186,8 @@ export default class PurchaseInvoicePositionTaxListComponent {
         size: 40,
         enableHiding: false,
         enableSorting: false,
-        header: () => flexRenderComponent(HeadSelection),
-        cell: () => flexRenderComponent(RowSelection),
+        header: () => auroraRenderComponent(HeadSelection),
+        cell: () => auroraRenderComponent(RowSelection),
       },
       ...this.baseColumns,
     ];

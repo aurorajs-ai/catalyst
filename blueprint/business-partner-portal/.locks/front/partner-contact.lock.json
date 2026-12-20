@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:cee85c3514957eb7418b51a43fc0e2a45a974af1",
+      "integrity": "sha1:2915dcfe9cb0008ca9433347869bc168d4dea4bc",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/partner-contact.columns.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:321d755daa0c2995773531ea430594374faf1ba0",
+      "integrity": "sha1:111a3f4fe29ea44aa43c09d1601f696dcce70bea",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/features/partner-contact-list.component.ts"
     },
     {

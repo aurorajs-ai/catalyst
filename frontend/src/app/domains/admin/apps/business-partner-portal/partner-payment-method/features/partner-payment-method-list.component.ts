@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -42,7 +43,6 @@ import {
   type BusinessPartnerPortalPartnerPaymentMethod,
   type BusinessPartnerPortalPaymentMethod,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
@@ -231,7 +231,7 @@ export default class PartnerPaymentMethodListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PartnerPaymentMethodListActionsCell, {
+        auroraRenderComponent(PartnerPaymentMethodListActionsCell, {
           inputs: {
             onRequestEdit: (partnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethod) =>
               this.onEdit(partnerPaymentMethod),
@@ -246,8 +246,8 @@ export default class PartnerPaymentMethodListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

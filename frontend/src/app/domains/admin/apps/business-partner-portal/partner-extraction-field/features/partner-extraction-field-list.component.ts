@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildSortOrder,
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -56,7 +57,6 @@ import {
   type BusinessPartnerPortalExtractionField,
   type BusinessPartnerPortalPartnerExtractionField,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBusinessPartnerStandaloneColumns } from '../../business-partner/business-partner.columns';
 import { BUSINESS_PARTNER_LIST_CONFIG } from '../../business-partner/data-access';
@@ -374,7 +374,7 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PartnerExtractionFieldListActionsCell, {
+        auroraRenderComponent(PartnerExtractionFieldListActionsCell, {
           inputs: {
             onRequestEdit: (partnerExtractionField: BusinessPartnerPortalPartnerExtractionField) =>
               this.onEdit(partnerExtractionField),
@@ -390,8 +390,8 @@ export default class PartnerExtractionFieldListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

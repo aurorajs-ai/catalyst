@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/key-value.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToolsKeyValueTypeEnum, type ToolsKeyValue } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getKeyValueStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -60,7 +59,7 @@ export const getKeyValueStandaloneColumns = (properties?: {
         i18nPrefix: 'tools.key-value.Type',
       },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.key-value.Type' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: 'tools.key-value.Type' } }),
     },
     {
       accessorKey: 'value',
@@ -90,7 +89,7 @@ export const getKeyValueStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'isActive',
@@ -101,7 +100,7 @@ export const getKeyValueStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'description',

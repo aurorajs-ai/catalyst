@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   CurrentAccountService,
@@ -61,7 +62,6 @@ import {
   type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity/data-access';
 import { getLegalEntityStandaloneColumns } from '../../legal-entity/legal-entity.columns';
@@ -340,7 +340,7 @@ export default class SupplierDocumentListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(SupplierDocumentListActionsCell, {
+        auroraRenderComponent(SupplierDocumentListActionsCell, {
           inputs: {
             onRequestView: (supplierDocument: BusinessPartnerPortalSupplierDocument) =>
               this.onView(supplierDocument),
@@ -361,8 +361,8 @@ export default class SupplierDocumentListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.listColumns,
   ];

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCountryStandaloneColumns } from '../../country/country.columns';
 import { COUNTRY_LIST_CONFIG } from '../../country/data-access';
@@ -217,7 +217,7 @@ export default class AdministrativeAreaLevel1ListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(AdministrativeAreaLevel1ListActionsCell, {
+        auroraRenderComponent(AdministrativeAreaLevel1ListActionsCell, {
           inputs: {
             onRequestEdit: (administrativeAreaLevel1: CommonAdministrativeAreaLevel1) =>
               this.onEdit(administrativeAreaLevel1),
@@ -232,8 +232,8 @@ export default class AdministrativeAreaLevel1ListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

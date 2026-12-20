@@ -15,7 +15,7 @@
  * #endregion
  */
 import { Component, inject, input } from '@angular/core';
-import { CurrentAccountService } from '@aurora';
+import { CurrentAccountService, injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -32,7 +32,6 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 const VALIDATABLE_STATUSES: BusinessPartnerPortalSupplierDocumentStatusEnum[] = [
   BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
@@ -149,7 +148,7 @@ const RECOVERABLE_STATUSES: BusinessPartnerPortalSupplierDocumentStatusEnum[] = 
 export class SupplierDocumentListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<BusinessPartnerPortalSupplierDocument, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<BusinessPartnerPortalSupplierDocument>>();
   private readonly account = inject(CurrentAccountService);
 
   // inputs

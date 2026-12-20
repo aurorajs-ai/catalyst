@@ -3,13 +3,13 @@
  * @source blueprint/business-partner-portal/partner-payment-method.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BusinessPartnerPortalPartnerPaymentMethod } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-partner-payment-method-list-actions-cell',
@@ -60,7 +60,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class PartnerPaymentMethodListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<BusinessPartnerPortalPartnerPaymentMethod, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<BusinessPartnerPortalPartnerPaymentMethod>>();
 
   // inputs
   readonly onRequestEdit =

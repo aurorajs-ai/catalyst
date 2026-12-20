@@ -5,6 +5,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -41,7 +42,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamTenant } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TENANT_DETAIL_CONFIG } from '../data-access/tenant.detail-config';
 import { TENANT_LIST_CONFIG } from '../data-access/tenant.list-config';
@@ -297,7 +297,7 @@ export default class TenantListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(TenantListActionsCell, {
+        auroraRenderComponent(TenantListActionsCell, {
           inputs: {
             onRequestEdit: (tenant: IamTenant) => this.onEdit(tenant),
             onRequestDelete: (tenant: IamTenant) => this.onDelete(tenant),
@@ -310,8 +310,8 @@ export default class TenantListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

@@ -1,12 +1,12 @@
 // #region AI customizations
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal, lucideRefreshCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-procedure-list-actions-cell',
@@ -55,7 +55,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class ProcedureListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<ToolsProcedure, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<ToolsProcedure>>();
 
   // inputs
   readonly onRequestView = input.required<(procedure: ToolsProcedure) => void>();
