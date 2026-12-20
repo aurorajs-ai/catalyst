@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T02:00:35Z'
+updated_date: '2026-12-20T09:06:16Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,6 +43,7 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-510 [In Progress] - La API no muestra SQL interno en sus errores y una cuenta con usuario solo se borra después de borrar su usuario
+  T-512 [In Progress] - Migrar las tablas a @tanstack/angular-table 9 detrás de una fachada en @aurora
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
