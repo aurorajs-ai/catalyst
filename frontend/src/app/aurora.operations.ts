@@ -17974,6 +17974,48 @@ export type IamUserFieldsFragment = {
   } | null;
 };
 
+export type IamDeleteUserByIdMutationVariables = Exact<{
+  id: string | number;
+  constraint?: Types.QueryStatementInput | null | undefined;
+}>;
+
+export type IamDeleteUserByIdMutation = {
+  iamDeleteUserById: {
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname: string | null;
+    mobile: string | null;
+    langId: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    twoFactorAuthenticationLastUsedStep: number | null;
+    twoFactorAuthenticationFailedAttempts: number;
+    twoFactorAuthenticationLockedUntil: string | null;
+    twoFactorAuthenticationChallengeExpiresAt: string | null;
+    rememberTokenExpiresAt: string | null;
+    meta: any;
+    failedLoginAttempts: number;
+    lockedUntil: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    account: {
+      id: string;
+      rowId: number;
+      type: Types.IamAccountTypeEnum;
+      code: string | null;
+      email: string | null;
+      username: string;
+      isActive: boolean;
+      tags: Array<string> | null;
+      scopes: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta: any;
+    } | null;
+  } | null;
+};
+
 export type IamCountAccountsQueryVariables = Exact<{
   query?: Types.QueryStatementInput | null | undefined;
   constraint?: Types.QueryStatementInput | null | undefined;

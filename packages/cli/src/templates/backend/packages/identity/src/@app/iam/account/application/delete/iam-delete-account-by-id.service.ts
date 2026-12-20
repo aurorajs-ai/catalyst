@@ -16,7 +16,11 @@ export class IamDeleteAccountByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(account.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED id: the id of the row
+    // read is not trusted, and a missing row never leads to a delete.
+    if (!account) return;
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

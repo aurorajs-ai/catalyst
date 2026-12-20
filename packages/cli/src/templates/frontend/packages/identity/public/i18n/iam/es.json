@@ -14,6 +14,8 @@
     "GeneratePassword": "Generar contraseña",
     "HidePassword": "Ocultar contraseña",
     "Impersonate": "Suplantar",
+    "DeleteUser": "Borrar usuario",
+    "DeleteUserConfirmation": "Se borrará el usuario de {{ email }} y se cerrarán las sesiones de la cuenta. La cuenta se conserva.",
     "IsActive": "Activo",
     "Language": "Idioma",
     "Meta": "Meta",
@@ -75,6 +77,9 @@
     "Title": "Bounded Contexts"
   },
   "error": {
+    "accountHasUser": "La cuenta todavía tiene un usuario. Borra primero el usuario.",
+    "insufficientPermissions": "No tienes permisos suficientes: la cuenta o los roles incluyen permisos que tú no tienes",
+    "managedRecordLocked": "Este registro lo gestiona otro módulo y no se puede modificar desde aquí",
     "wrongCurrentPassword": "La contraseña actual no es correcta",
     "currentPasswordRequired": "Para cambiar el email es necesaria la contraseña actual",
     "invalidPasswordResetToken": "El enlace de restablecimiento de contraseña no es válido o ha caducado",

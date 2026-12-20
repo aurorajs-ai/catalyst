@@ -2,4 +2,8 @@
  * @aurora-catalyst-generated
  * @source blueprint/iam/user.module.yaml
  */
-export const USER_LIST_CONFIG = {} as const;
+import { deleteByIdMutation } from './user.graphql';
+
+export const USER_LIST_CONFIG = {
+  mutationDeleteObjectById: deleteByIdMutation,
+} as const;

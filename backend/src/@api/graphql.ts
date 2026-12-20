@@ -5010,6 +5010,7 @@ export interface IMutation {
     iamCreateTenant(payload: IamCreateTenantInput): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamUpdateTenantById(payload: IamUpdateTenantByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamDeleteTenantById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
+    iamDeleteUserById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
     northwindCreateShipment(payload: NorthwindCreateShipmentInput): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthCreateApplication(payload: OAuthCreateApplicationInput): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;

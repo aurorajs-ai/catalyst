@@ -21,9 +21,10 @@ const logger = new Logger('TenantScopeMisconfiguredError');
  * id, to a caller who can act on that information (fix the request) — `decorator` and
  * `accountIndex` are internal wiring facts about OUR generated code, not something the caller did
  * or can fix. `.message` therefore stays the same generic text passed to `super()`, on every
- * transport. Nest's base exception filter never logs an `HttpException` on its own, and this app
- * registers no `APP_FILTER` — so the diagnostic detail is logged explicitly here, via Nest's
- * `Logger`, which is the only place it actually reaches the server log.
+ * transport. Nest's base exception filter never logs an `HttpException` on its own, and the only
+ * `APP_FILTER` this app registers (`DatabaseExceptionFilter`) catches database errors alone — so
+ * the diagnostic detail is logged explicitly here, via Nest's `Logger`, which is the only place it
+ * actually reaches the server log.
  */
 export class TenantScopeMisconfiguredError extends InternalServerErrorException {
   constructor(params: { decorator: 'TenantConstraint' | 'TenantPolicy'; accountIndex: number }) {

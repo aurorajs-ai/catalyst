@@ -170,6 +170,7 @@ describe('IamAccountProvisionerAdapter', () => {
       expect(deleteUserByIdHandler.main).toHaveBeenCalledWith(
         USER_ID,
         undefined,
+        undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
       );
     });
@@ -196,6 +197,7 @@ describe('IamAccountProvisionerAdapter', () => {
 
       expect(deleteUserByIdHandler.main).toHaveBeenCalledWith(
         USER_ID,
+        undefined,
         undefined,
         expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
       );

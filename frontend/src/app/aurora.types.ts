@@ -5905,6 +5905,7 @@ export type Mutation = {
   iamDeleteRoleById?: Maybe<IamRole>;
   iamDeleteTagById?: Maybe<IamTag>;
   iamDeleteTenantById?: Maybe<IamTenant>;
+  iamDeleteUserById?: Maybe<IamUser>;
   iamDisableTwoFactorMeAccount: Scalars['Boolean']['output'];
   iamEnrollTwoFactorMeAccount: IamTwoFactorEnrollment;
   iamRegenerateTwoFactorRecoveryCodesMeAccount: IamTwoFactorRecoveryCodes;
@@ -6991,6 +6992,11 @@ export type MutationIamDeleteTagByIdArgs = {
 };
 
 export type MutationIamDeleteTenantByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationIamDeleteUserByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };

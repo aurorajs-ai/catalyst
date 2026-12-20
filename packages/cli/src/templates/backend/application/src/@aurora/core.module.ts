@@ -11,10 +11,12 @@ import {
   CoreGetSearchKeyLangResolver,
   CorePreparationRequestController,
   CoreStatusController,
+  DatabaseExceptionFilter,
   DrizzleConfigModule,
   DrizzleConfigModuleOptions,
 } from '@aurorajs.dev/core-back';
 import { DynamicModule, Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import {
   CriteriaConfigModule,
   GraphQLConfigModule,
@@ -61,6 +63,8 @@ export class CoreModule {
         CoreStatusController,
       ],
       providers: [
+        // Registered once for the whole app: database errors never reach a client with SQL.
+        { provide: APP_FILTER, useClass: DatabaseExceptionFilter },
         CoreGetFallbackLangHandler,
         CoreGetFallbackLangResolver,
         CoreGetLangsHandler,

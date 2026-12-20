@@ -37,9 +37,9 @@ pnpm run lint
 ## Testing
 
 - Vitest. Test files use `*.spec.ts` suffix, colocated with source files.
-- Configured in `vitest.config.ts` (`globals: true`); no separate transform override — the
-  package's own `tsconfig.json` (native ESM, `module`/`moduleResolution: nodenext`) is what Vitest
-  compiles against.
+- Configured in `vitest.config.ts` (`globals: true`); no separate transform override — the package's
+  own `tsconfig.json` (native ESM, `module`/`moduleResolution: nodenext`) is what Vitest compiles
+  against.
 - Use `toThrow` (not `toThrowError` — removed upstream).
 - Mock classes extend the abstract value objects with `public readonly type: string = 'MockXxx'`.
 - A module with no real export to stand in for still needs a `vi.mock('module', factory)` — the
@@ -58,13 +58,12 @@ pnpm run lint
   value object; reversible encryption at rest is the `encrypted` type handler, not a value object.
 - `persistence/` — `IRepository<T>` interface (paginate, find, get, create, update, delete, etc.)
 - `cqrs/` — Abstract `ICommandBus` / `IQueryBus` interfaces
-- `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, side-effect
-  enums
+- `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, side-effect enums
 - `shared/` — `AggregateBase`, `Mapper` interface, `Pagination`, `KeysetPagination`, `Crypt`
   (RSA+AES hybrid encryption, bcrypt hashing)
-- `decorators/` — `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`,
-  and the tenant-scoping method decorators `@TenantConstraint` / `@TenantPolicy` (account typed
-  structurally as `TenantScopedAccount`, never an IAM type)
+- `decorators/` — `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`, and the
+  tenant-scoping method decorators `@TenantConstraint` / `@TenantPolicy` (account typed structurally
+  as `TenantScopedAccount`, never an IAM type)
 - `services/`, `mailer/` — Domain service interfaces
 
 **`infrastructure/`** — Framework-specific implementations:
@@ -109,14 +108,24 @@ pnpm run lint
 - Every relative import specifier is explicit: `./x.js` for a file, `./x/index.js` for a barrel
   directory carrying an `index.ts`. A bare package specifier (`@nestjs/common`, `dayjs`) is
   untouched.
-- Use default imports for CJS-era packages (`import dayjs from 'dayjs'`, not `import * as dayjs`);
-  a dayjs plugin subpath needs its own explicit `.js` extension (`dayjs/plugin/utc.js`) — the
+- Use default imports for CJS-era packages (`import dayjs from 'dayjs'`, not `import * as dayjs`); a
+  dayjs plugin subpath needs its own explicit `.js` extension (`dayjs/plugin/utc.js`) — the
   package's `exports` map does not cover the plugin subpaths.
 - `WrapperType<T> = T` (`domain/types/aurora.types.ts`) is an identity alias for a decorated
   property or constructor parameter typed with a class that can sit in an import cycle.
-  `emitDecoratorMetadata` reads a direct class reference eagerly into `design:type`; a generic
-  alias makes it emit `Object` instead, which is what stops native ESM's per-binding TDZ from
-  throwing when the cycle has not finished evaluating.
+  `emitDecoratorMetadata` reads a direct class reference eagerly into `design:type`; a generic alias
+  makes it emit `Object` instead, which is what stops native ESM's per-binding TDZ from throwing
+  when the cycle has not finished evaluating.
+
+## Database exception filter
+
+`DatabaseExceptionFilter` (`infrastructure/filters/`) is the only `APP_FILTER` of the app,
+registered once in `backend/src/@aurora/core.module.ts`. It catches `DrizzleQueryError` and the bare
+`pg` `DatabaseError`, and nothing else: 22P02 becomes a 400, any other database error a generic 500,
+both carrying `translation` and the correlation id, with the diagnostic detail in the server log,
+never the bound values. Business errors do not belong in it: they stay `HttpException`s thrown where
+the rule is detected. Do not wrap database errors in the repositories: `o-auth`, `file-storage` and
+`mailbox` read `error.cause.code` of the original error.
 
 ## Commit Conventions
 

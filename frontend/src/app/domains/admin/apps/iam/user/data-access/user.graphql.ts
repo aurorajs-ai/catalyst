@@ -3,7 +3,11 @@
  * @source blueprint/iam/user.module.yaml
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
-import { type IamUserFieldsFragment } from '@src/src/app/aurora.types';
+import {
+  type IamDeleteUserByIdMutation,
+  type IamDeleteUserByIdMutationVariables,
+  type IamUserFieldsFragment,
+} from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
 export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = gql`
@@ -44,3 +48,15 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
 `;
 
 // default methods
+
+export const deleteByIdMutation: TypedDocumentNode<
+  IamDeleteUserByIdMutation,
+  IamDeleteUserByIdMutationVariables
+> = gql`
+  mutation IamDeleteUserById($id: ID!, $constraint: QueryStatementInput) {
+    iamDeleteUserById(id: $id, constraint: $constraint) {
+      ...IamUserFields
+    }
+  }
+  ${iamUserFields}
+`;

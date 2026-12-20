@@ -20,10 +20,11 @@ describe('OAuthAccountSessionRevokerAdapter', () => {
     adapter = module.get(OAuthAccountSessionRevokerAdapter);
   });
 
-  it('hands the account ids to the o-auth revocation service', async () => {
-    await adapter.revokeAllForAccounts(['account-1', 'account-2']);
+  it('hands the account ids and the caller transaction to the o-auth revocation service', async () => {
+    const options = { transaction: {} };
+    await adapter.revokeAllForAccounts(['account-1', 'account-2'], options);
 
-    expect(revokeService.main).toHaveBeenCalledWith(['account-1', 'account-2']);
+    expect(revokeService.main).toHaveBeenCalledWith(['account-1', 'account-2'], options);
   });
 
   it('lets a revocation failure surface to the IAM caller', async () => {

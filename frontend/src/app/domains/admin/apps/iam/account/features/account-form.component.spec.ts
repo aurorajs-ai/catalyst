@@ -889,6 +889,47 @@ describe('AccountFormComponent (Signal Forms)', () => {
     });
   });
 
+  // ─── USER account whose user was deleted (BR-IAM-ACCOUNT-024) ───────────
+
+  describe('Edit a USER account without a user', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-1',
+        type: IamAccountTypeEnum.USER,
+        email: 'j@example.com',
+        username: 'jdoe',
+        isActive: true,
+        tenants: [{ id: 'tenant-1' }],
+        user: null,
+      } as unknown as IamAccount);
+    });
+
+    it('saves without asking for user data, and sends no user', async () => {
+      const emitted: IamAccount[] = [];
+      component.save.subscribe((v) => emitted.push(v));
+
+      await submitWithFields(component, () => {
+        setField(() => component.signalForm.isActive, false);
+      });
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].isActive).toBe(false);
+      expect((emitted[0] as IamAccount & { user?: unknown }).user).toBeNull();
+    });
+
+    it('shows the username but no field of the missing user', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector<HTMLInputElement>('[id^="username-"]')?.value).toBe('jdoe');
+      expect(root.querySelector('#user-name')).toBeNull();
+      expect(root.querySelector('aurora-password-input')).toBeNull();
+      expect(root.querySelector('[data-testid="two-factor-state"]')).toBeNull();
+    });
+  });
+
   // ─── Administrator reset of two-factor authentication ───────────────────
 
   describe('Reset 2FA (admin)', () => {

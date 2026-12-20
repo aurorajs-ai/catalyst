@@ -24,6 +24,7 @@ import {
   TablePagination,
   TableSearch,
   useBreadcrumbs,
+  useGraphqlDeleteById,
   useGraphqlList,
   usePaginatedDataTable,
   useUrlWorkingState,
@@ -46,6 +47,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { USER_LIST_CONFIG } from '../../user';
 import { getAccountStandaloneColumns } from '../account.columns';
 import { ACCOUNT_LIST_CONFIG } from '../data-access/account.list-config';
 import { AccountListActionsCell } from './account-list-actions-cell.component';
@@ -156,7 +158,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
       <au-table-pagination [table]="paginated.table" />
 
       <!-- Delete confirmation dialog -->
-      <hlm-alert-dialog>
+      <hlm-alert-dialog #deleteAccountDialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('iam.account.Account') }}</h2>
@@ -180,6 +182,32 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- Delete user confirmation dialog -->
+      <hlm-alert-dialog #deleteUserDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>{{ t('iam.account.DeleteUser') }}</h2>
+            <p hlmAlertDialogDescription>
+              {{ t('iam.account.DeleteUserConfirmation', { email: accountToDeleteUser()?.email }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDeleteUser(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
     </div>
   `,
 })
@@ -191,7 +219,8 @@ export default class AccountListComponent {
   private readonly authentication = inject(AuthenticationService);
 
   // widgets
-  private readonly deleteDialog = viewChild(HlmAlertDialog);
+  private readonly deleteDialog = viewChild<HlmAlertDialog>('deleteAccountDialog');
+  private readonly deleteUserDialog = viewChild<HlmAlertDialog>('deleteUserDialog');
 
   // layout
   protected readonly containerClass = listContainerClass('standalone');
@@ -205,6 +234,7 @@ export default class AccountListComponent {
       }
     | undefined;
   readonly accountToDelete = signal<IamAccount | null>(null);
+  readonly accountToDeleteUser = signal<IamAccount | null>(null);
 
   // columns
   private readonly baseColumns = getAccountStandaloneColumns({ translator: this.transloco });
@@ -227,6 +257,7 @@ export default class AccountListComponent {
             onRequestEdit: (account: IamAccount) => this.onEdit(account),
             onRequestDelete: (account: IamAccount) => this.onDelete(account),
             onRequestImpersonate: (account: IamAccount) => this.onImpersonate(account),
+            onRequestDeleteUser: (account: IamAccount) => this.onDeleteUser(account),
           },
         }),
     },
@@ -245,6 +276,7 @@ export default class AccountListComponent {
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Accounts' }]);
   private readonly list = useGraphqlList<IamAccount>(ACCOUNT_LIST_CONFIG);
+  private readonly userDelete = useGraphqlDeleteById(USER_LIST_CONFIG.mutationDeleteObjectById);
   protected readonly paginated = usePaginatedDataTable<IamAccount>({
     paginate: (input) => this.list.paginate(input),
     columns: this.columns,
@@ -293,6 +325,28 @@ export default class AccountListComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.accountToDelete.set(null);
+    }
+  }
+
+  onDeleteUser(account: IamAccount) {
+    this.accountToDeleteUser.set(account);
+    this.deleteUserDialog()?.open();
+  }
+
+  async onConfirmDeleteUser() {
+    const userId = this.accountToDeleteUser()?.user?.id;
+    if (!userId) return;
+
+    try {
+      await lastValueFrom(this.userDelete.deleteById(userId));
+      toast.success(
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
+      );
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.accountToDeleteUser.set(null);
     }
   }
 

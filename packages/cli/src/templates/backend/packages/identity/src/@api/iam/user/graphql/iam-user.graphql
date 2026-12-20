@@ -143,3 +143,7 @@ input IamUpdateUsersInput {
   rememberToken: GraphQLString
   meta: JSON
 }
+
+type Mutation {
+  iamDeleteUserById(id: ID!, constraint: QueryStatementInput): IamUser
+}
