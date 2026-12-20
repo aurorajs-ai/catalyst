@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:11:53Z'
-updated_date: '2026-12-20T09:12:55Z'
+updated_date: '2026-12-20T09:22:03Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -64,3 +64,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Reproducción (2026-12-20), backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts, describe «delete-by-id never deletes a different row when the constraint aliases a column as id». Constraint { aggregation: { fields: [{ fn: 'max', field: 'firstName', as: 'id' }] } } sobre una fila cuyo firstName contiene el UUID de la víctima.
+- Mismo tenant (GraphQL): la víctima se borra. FALLO REPRODUCIDO (criterio #1).
+- Otro tenant (GraphQL y REST): la víctima de otro tenant se borra. FALLO REPRODUCIDO (criterio #2).
+- Control: el borrado normal de una fila de otro tenant devuelve 404 y la fila sigue.
+Causa: el servicio generado borra partnerContact.id (fila leída); DrizzleRepository.findById (packages/core-back/.../drizzle.repository.ts:142-149) aplica la agregación del cliente; @TenantConstraint solo añade el where de tenant. iam está protegido porque su handler quita aggregation (iam-delete-account-by-id.handler.ts:41).
+
+Medición del conjunto vacío (2026-12-20), prueba 5 del mismo describe: el llamante (tenant A) borra una fila del tenant B por su propio id con { aggregation: { fields: [{ fn: 'max', field: 'firstName', as: 'firstName' | 'id' }] } }. findById NO devuelve null: devuelve { firstName: null } o { id: null } (agregado sin GROUP BY sobre 0 filas). Con el código actual la fila sobrevive solo porque core-back rechaza un DELETE sin WHERE (500). Con la forma de iam en el servicio (if (!row) return; deleteById(id)) las pruebas 1-3 pasan, pero la prueba 5 FALLA: la fila del tenant B se borra. Conclusión: borrar el id pedido no basta; la agregación del cliente debe salir de la lectura por id. Origen: DrizzleRepository.findById (packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle.repository.ts:126-160) fusiona el constraint completo, aggregation incluida.
+<!-- SECTION:NOTES:END -->
