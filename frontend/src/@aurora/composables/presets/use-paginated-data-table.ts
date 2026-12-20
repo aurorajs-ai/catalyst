@@ -120,6 +120,8 @@ export interface PaginatedDataTable<T extends RowData> extends DataTableResult<T
  * Designed to replace the inline boilerplate in standard list components
  * (e.g. `tag-list.component.ts`) and to be consumed by `grid-pick-dialog`
  * and the `grid-select-multiple-elements` manager outer table.
+ *
+ * Needs an injection context and a provided `TranslocoService` (see `useDataTable`).
  */
 export function usePaginatedDataTable<T extends RowData>(
   config: PaginatedDataTableConfig<T>,
