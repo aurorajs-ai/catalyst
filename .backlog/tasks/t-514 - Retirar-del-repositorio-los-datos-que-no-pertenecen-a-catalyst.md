@@ -1,9 +1,11 @@
 ---
 id: T-514
 title: Retirar del repositorio los datos que no pertenecen a catalyst
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-20T09:55:24Z'
+updated_date: '2026-12-20T18:08:40Z'
 labels:
   - tier:medium
   - lane:frontier
