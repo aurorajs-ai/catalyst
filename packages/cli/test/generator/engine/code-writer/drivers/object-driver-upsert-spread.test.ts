@@ -8,7 +8,7 @@ import { expect } from 'chai';
 import { IndentationText, Project, QuoteKind, SyntaxKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import { ObjectDriver } from '../../../../../src/generator/engine/code-writer/drivers/object.driver.js';
+import { ObjectDriver } from '../../../../../src/generator/engine/code-writer/drivers/object.driver.ts';
 
 // Mirrors CodeWriter's own ts-morph Project manipulationSettings
 // (code-writer.ts constructor) — single quotes, 2-space indent, no forced

@@ -6,7 +6,7 @@ import {
   deployKeyFromSeed,
   githubEnvPrefix,
   parseDeployKeyEntries,
-} from '../../src/deploy/domain/deploy-key.js';
+} from '../../src/deploy/domain/deploy-key.ts';
 
 const PROJECT = 'alpha';
 const OLD_PROD = deployKeyFromSeed(Buffer.alloc(32, 1), 'alpha.prod');

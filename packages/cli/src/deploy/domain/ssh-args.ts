@@ -1,4 +1,4 @@
-import type { RemoteTarget } from '../ports/remote-shell.port.js';
+import type { RemoteTarget } from '../ports/remote-shell.port.ts';
 
 const SAFE_WORD = /^[\w%+,./:=@-]+$/;
 

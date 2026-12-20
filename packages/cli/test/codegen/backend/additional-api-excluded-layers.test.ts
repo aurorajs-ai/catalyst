@@ -9,15 +9,15 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import type { AdditionalApi } from '../../../src/generator/domain/model.js';
+import type { AdditionalApi } from '../../../src/generator/domain/model.ts';
 
-import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
+import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.ts';
 import {
   getAdditionalApiFileName,
   getClassNameAdditionalApi,
   getResolverNameAdditionalApi,
-} from '../../../src/generator/domain/property-filters.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/domain/property-filters.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const API_BARREL = path.join(getTemplatesDir(), 'backend', '@api', '__module_name__', 'index.ts.eta');
 const APP_BARREL = path.join(getTemplatesDir(), 'backend', '@app', '__module_name__', 'index.ts.eta');

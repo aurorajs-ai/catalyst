@@ -6,20 +6,20 @@
  * read from `aurora.lock.yaml` and the manifests the CLI ships, never inferred from the folders.
  */
 
-import { BLUEPRINT_FOLDER } from './config.js';
-import { loadOwnershipManifests } from './package-manifest-loader.js';
+import { BLUEPRINT_FOLDER } from './config.ts';
+import { loadOwnershipManifests } from './package-manifest-loader.ts';
 import {
   ownedBoundedContexts,
   type PackageManifest,
   shippedFrontendBoundedContexts,
-} from './package-manifest.js';
-import { readProjectLockfile } from './project-lockfile-io.js';
+} from './package-manifest.ts';
+import { readProjectLockfile } from './project-lockfile-io.ts';
 import {
   PROJECT_LOCKFILE_FILE,
   lockedPackageNames,
   PROJECT_LOCKFILE_NOT_FOUND,
   type ProjectLockfile,
-} from './project-lockfile.js';
+} from './project-lockfile.ts';
 
 /** The locked package that owns each package-owned bounded context, keyed by its kebab-case name. */
 export type PackageOwnedBoundedContexts = ReadonlyMap<string, PackageManifest>;

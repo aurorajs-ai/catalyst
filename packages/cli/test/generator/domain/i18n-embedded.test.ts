@@ -17,7 +17,7 @@ import {
   getI18nSelectionName,
   isEmbeddedI18n,
   TRANSLATED_LOCALES_COLUMN,
-} from '../../../src/generator/domain/i18n-embedded.js';
+} from '../../../src/generator/domain/i18n-embedded.ts';
 
 describe('i18n-embedded naming/column helper', () => {
   describe('getI18nEmbeddedColumnNames', () => {

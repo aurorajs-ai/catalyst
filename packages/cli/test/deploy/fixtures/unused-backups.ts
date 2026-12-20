@@ -1,4 +1,4 @@
-import type { BackupPort } from '../../../src/deploy/ports/backup.port.js';
+import type { BackupPort } from '../../../src/deploy/ports/backup.port.ts';
 
 /** A backup port for tests that must not touch backups: every call fails loudly. */
 export const unusedBackups: BackupPort = {

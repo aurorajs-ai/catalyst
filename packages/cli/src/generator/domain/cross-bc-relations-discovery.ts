@@ -19,15 +19,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { CrossBcRelationCandidate } from './relations-builder.js';
+import type { CrossBcRelationCandidate } from './relations-builder.ts';
 
-import { toKebabCase } from '../utils/string-utils.js';
-import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from './config.js';
-import { buildPivotSchema, type ModuleDefinitionSchema } from './model.js';
-import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.js';
-import { getManyToManyRelationshipProperties } from './property-filters.js';
-import { buildCrossBcRelationCandidates } from './relations-builder.js';
-import { loadSchema } from './schema-loader.js';
+import { toKebabCase } from '../utils/string-utils.ts';
+import { BLUEPRINT_FOLDER, SCHEMA_DEFINITION_EXTENSION } from './config.ts';
+import { buildPivotSchema, type ModuleDefinitionSchema } from './model.ts';
+import { PACKAGE_MANIFESTS_FOLDER } from './package-manifest.ts';
+import { getManyToManyRelationshipProperties } from './property-filters.ts';
+import { buildCrossBcRelationCandidates } from './relations-builder.ts';
+import { loadSchema } from './schema-loader.ts';
 
 /**
  * Candidates for one schema — empty for a module that opted out of the

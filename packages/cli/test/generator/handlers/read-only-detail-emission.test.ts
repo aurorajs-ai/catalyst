@@ -11,9 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.ts';
 
 const BASELINE_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

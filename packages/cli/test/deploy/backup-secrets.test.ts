@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
-import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
+import type { CoolifyEnvironmentTarget, CoolifyServerTarget } from '../../src/deploy/domain/deployment-resolver.ts';
 
-import { type BackupInputsIo, readBackupSecrets } from '../../src/deploy/factories/adapter.factory.js';
+import { type BackupInputsIo, readBackupSecrets } from '../../src/deploy/factories/adapter.factory.ts';
 
 const s3: BackupDestination = {
   bucket: 'copies',

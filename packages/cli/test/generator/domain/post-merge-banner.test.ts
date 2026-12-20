@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import {
   formatPendingPostMergeSteps,
   formatPostMergeBanner,
-} from '../../../src/generator/domain/post-merge-banner.js';
+} from '../../../src/generator/domain/post-merge-banner.ts';
 
 const NONE = { migrations: [], procedures: [] };
 

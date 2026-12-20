@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 
-import { MOBILE_APP_ID_TOKEN, MOBILE_APP_NAME_TOKEN } from '../../../src/generator/handlers/mobile-scaffold.js';
+import { MOBILE_APP_ID_TOKEN, MOBILE_APP_NAME_TOKEN } from '../../../src/generator/handlers/mobile-scaffold.ts';
 
 const GIT_IDENTITY = {
   GIT_AUTHOR_EMAIL: 'test@example.com',

@@ -10,8 +10,8 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { writeTree } from './scaffold-fixtures.js';
+import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { writeTree } from './scaffold-fixtures.ts';
 
 describe('renderScaffold', () => {
   let tempDir: string;

@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
 
-import type { DetailMode } from '../../../../src/generator/domain/model.js';
+import type { DetailMode } from '../../../../src/generator/domain/model.ts';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
 interface Sandbox {
   cleanup: () => void;

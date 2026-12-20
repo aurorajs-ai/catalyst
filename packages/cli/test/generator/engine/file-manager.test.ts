@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
-import { replaceFilename } from '../../../src/generator/engine/filename-resolver.js';
+import { replaceFilename } from '../../../src/generator/engine/filename-resolver.ts';
 
 describe('file-manager', () => {
   describe('replaceFilename', () => {

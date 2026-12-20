@@ -43,10 +43,10 @@
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "shx": "^0.4.0",
-    "ts-node": "^10",
+    "tsx": "^4.23.16",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "^5"
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
@@ -112,6 +112,7 @@
     "docs:api": "typedoc",
     "lint": "oxlint --type-aware --disable-nested-config .",
     "postpublish": "shx rm -f oclif.manifest.json",
+    "pretest": "tsc -p test",
     "posttest": "pnpm lint",
     "prepack": "pnpm run build && oclif manifest && oclif readme --multi",
     "test": "OCLIF_TEST_ROOT=\"$(pwd)\" mocha --forbid-only \"test/**/*.test.ts\""

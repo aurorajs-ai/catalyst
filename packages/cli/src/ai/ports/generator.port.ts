@@ -2,7 +2,7 @@ import type {
   AiContext,
   AiProviderName,
   GeneratedFile,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 
 export interface AiGeneratorPort {
   copyConfigFiles(contextDir: string, dryRun: boolean): string[];

@@ -6,9 +6,9 @@
  * `getDialogWidthClass`/`getEmittedFormFields` exist as one function each).
  */
 
-import type { DetailMode, ModuleDefinitionSchema } from './model.js';
+import type { DetailMode, ModuleDefinitionSchema } from './model.ts';
 
-import { DETAIL_MODE } from './config.js';
+import { DETAIL_MODE } from './config.ts';
 
 /**
  * Whether a `hasCustomFields` form renders group-tabs at runtime (design D2).

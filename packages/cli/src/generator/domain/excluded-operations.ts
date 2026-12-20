@@ -7,7 +7,7 @@
  * that map, so no two sites can interpret one entry differently.
  */
 
-import { layerOfPattern, OPERATIONS_PATTERN_PATHS } from '../utils/path-allowed.js';
+import { layerOfPattern, OPERATIONS_PATTERN_PATHS } from '../utils/path-allowed.ts';
 
 /**
  * The places an operation can be emitted: the REST controllers and DTOs, the

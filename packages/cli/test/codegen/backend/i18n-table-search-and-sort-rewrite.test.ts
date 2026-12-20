@@ -22,19 +22,19 @@ import { expect } from 'chai';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   GENDER,
   PROPERTY_TYPE,
   RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+} from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
 import {
   getTemplatesDir,
   render,
-} from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/engine/template-engine.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = getTemplatesDir();

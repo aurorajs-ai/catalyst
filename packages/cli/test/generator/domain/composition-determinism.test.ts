@@ -11,14 +11,14 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
-import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
-import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.js';
-import { renderPackageJson } from '../../../src/generator/domain/package-json-composition.js';
+import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.ts';
+import { generateFrontendComposition } from '../../../src/generator/domain/frontend-composition.ts';
+import { renderPackageJson } from '../../../src/generator/domain/package-json-composition.ts';
 import {
   type PackageManifest,
   type PackageManifestSource,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 const MANIFESTS_DIRECTORY = fileURLToPath(
   new URL('../../../../../blueprint/packages', import.meta.url),

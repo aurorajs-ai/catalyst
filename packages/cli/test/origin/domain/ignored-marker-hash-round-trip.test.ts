@@ -18,9 +18,9 @@
 
 import { expect } from 'chai';
 
-import { FILE_TAGS } from '../../../src/generator/domain/config.js';
-import { sha1 } from '../../../src/generator/engine/lock-file.js';
-import { getIgnoredMarker } from '../../../src/origin/domain/actions.js';
+import { FILE_TAGS } from '../../../src/generator/domain/config.ts';
+import { sha1 } from '../../../src/generator/engine/lock-file.ts';
+import { getIgnoredMarker } from '../../../src/origin/domain/actions.ts';
 
 describe('ignored-file marker text ↔ FILE_TAGS SHA-1 digest round trip', () => {
   it('the DEFAULT marker (// ignored file, .ts and everything unmapped) hashes to FILE_TAGS.ignoredFile', () => {

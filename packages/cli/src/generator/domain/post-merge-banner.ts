@@ -4,7 +4,7 @@
  * scripts the merge added) and carries no package-specific text. Pure: no I/O.
  */
 
-import type { ToolsSqlScripts } from './package-env.js';
+import type { ToolsSqlScripts } from './package-env.ts';
 
 export interface PostMergeBannerInput {
   /** Packages whose rendering changed in the merge. */

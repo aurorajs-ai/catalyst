@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
 import {
   getDisplayField,
@@ -11,7 +11,7 @@ import {
   getDisplayFieldTemplate,
   parseDisplayFieldPlaceholders,
   templateToAngularInterpolation,
-} from '../../../src/generator/domain/display-field.js';
+} from '../../../src/generator/domain/display-field.ts';
 
 const NAME_PROPERTY: Property = { name: 'name', type: 'varchar' };
 

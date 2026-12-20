@@ -2,9 +2,9 @@ import type {
   DnsRecordResult,
   DnsRecordType,
   IonosCredentials,
-} from '../domain/model.js';
-import type { DnsPort } from '../ports/dns.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
+} from '../domain/model.ts';
+import type { DnsPort } from '../ports/dns.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
 
 const BASE_URL = 'https://api.hosting.ionos.com/dns/v1';
 
@@ -25,10 +25,16 @@ interface DnsRecord {
 }
 
 export class IonosDnsAdapter implements DnsPort {
+  private readonly credentials: IonosCredentials;
+  private readonly logger: LoggerPort;
+
   constructor(
-    private readonly credentials: IonosCredentials,
-    private readonly logger: LoggerPort,
-  ) {}
+    credentials: IonosCredentials,
+    logger: LoggerPort,
+  ) {
+    this.credentials = credentials;
+    this.logger = logger;
+  }
 
   async upsertRecord(params: {
     domain: string;

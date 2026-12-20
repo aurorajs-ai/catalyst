@@ -6,9 +6,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { LockFile, Scope } from '../domain/model.js';
+import type { LockFile, Scope } from '../domain/model.ts';
 
-import { BLUEPRINT_FOLDER, LOCK_JSON_VERSION } from '../domain/config.js';
+import { BLUEPRINT_FOLDER, LOCK_JSON_VERSION } from '../domain/config.ts';
 
 /**
  * SHA-1 hex digest. Used as the integrity primitive for the lockfile.

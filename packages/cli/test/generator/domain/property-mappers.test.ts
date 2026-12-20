@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
 import {
   buildFieldSchemaEntries,
@@ -17,7 +17,7 @@ import {
   getReferenceKey,
   getSwaggerType,
   isAllowProperty,
-} from '../../../src/generator/domain/property-mappers.js';
+} from '../../../src/generator/domain/property-mappers.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

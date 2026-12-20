@@ -20,12 +20,12 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
-import { PROPERTY_TYPE } from '../../../src/generator/domain/config.js';
-import { isFormFieldRenderable } from '../../../src/generator/domain/property-filters.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { PROPERTY_TYPE } from '../../../src/generator/domain/config.ts';
+import { isFormFieldRenderable } from '../../../src/generator/domain/property-filters.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATE_FORM_BODY = `${getTemplatesDir()}/partials/form/form-body.eta`;
 const TARGET_FIELD_NAME = 'target';

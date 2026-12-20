@@ -8,13 +8,13 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.ts';
 
 import {
   DEFAULT_POST_MERGE_STEPS,
   type PostMergeSteps,
   runPostMergeSteps,
-} from '../../../src/generator/handlers/post-merge.handler.js';
+} from '../../../src/generator/handlers/post-merge.handler.ts';
 
 const manifest = (name: string, env: PackageManifest['env'], paths: string[] = []): PackageManifest =>
   ({ backend: { paths }, env, name }) as PackageManifest;

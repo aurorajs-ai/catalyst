@@ -1,4 +1,4 @@
-import type { BackupDestinationConfig, EnvironmentBackupsConfig } from './config.js';
+import type { BackupDestinationConfig, EnvironmentBackupsConfig } from './config.ts';
 
 export const BACKUP_DESTINATION_TYPES = ['s3', 'azure', 'gcs', 'sftp', 'ftps'] as const;
 

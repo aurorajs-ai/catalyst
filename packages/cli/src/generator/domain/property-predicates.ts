@@ -1,8 +1,8 @@
 /** Boolean predicates for individual properties. */
 
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
-import { QUOTATION_TYPES, UNACCENT_MAP } from './config.js';
+import { QUOTATION_TYPES, UNACCENT_MAP } from './config.ts';
 
 export const isRelationship = (p: Property): boolean =>
   p.type === 'relationship';
@@ -163,6 +163,6 @@ export {
   hasI18nProperties,
   hasIndexProperties,
   hasPivotProperties,
-} from './property-filters.js';
+} from './property-filters.ts';
 
-export { isAllowProperty } from './property-mappers.js';
+export { isAllowProperty } from './property-mappers.ts';

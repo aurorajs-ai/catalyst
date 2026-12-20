@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { validateGridElementsManagerTargets } from '../../../src/generator/handlers/front.handler.js';
+import { validateGridElementsManagerTargets } from '../../../src/generator/handlers/front.handler.ts';
 
 function makeParentSchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

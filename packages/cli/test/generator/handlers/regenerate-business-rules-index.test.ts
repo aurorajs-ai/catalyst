@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { regenerateBusinessRulesIndex } from '../../../src/generator/handlers/handler-utils.js';
+import { regenerateBusinessRulesIndex } from '../../../src/generator/handlers/handler-utils.ts';
 
 describe('regenerateBusinessRulesIndex', () => {
   let projectDir: string;
@@ -44,7 +44,7 @@ describe('regenerateBusinessRulesIndex', () => {
     expect(fs.existsSync(join(elsewhere, 'br-generate.marker'))).to.be.false;
   });
 
-  it('strips NODE_OPTIONS from the child environment (the dev-mode ts-node loader)', () => {
+  it('strips NODE_OPTIONS from the child environment', () => {
     const saved = process.env.NODE_OPTIONS;
     process.env.NODE_OPTIONS = '--max-old-space-size=256';
     try {

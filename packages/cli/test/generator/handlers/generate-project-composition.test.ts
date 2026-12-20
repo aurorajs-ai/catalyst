@@ -14,22 +14,22 @@ import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format } from 'node:util';
 
-import type { PackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.js';
+import type { PackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.ts';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
   Property,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
-import { BACKEND_COMPOSITION_PATHS } from '../../../src/generator/domain/backend-composition.js';
-import { resolvePackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.js';
-import { FRONTEND_COMPOSITION_PATHS } from '../../../src/generator/domain/frontend-composition.js';
-import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
-import { assertRelationshipModulePathsExist } from '../../../src/generator/domain/schema-loader.js';
-import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
-import { generateFrontModule } from '../../../src/generator/handlers/front.handler.js';
-import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { renderProject } from '../../../src/generator/handlers/render-project.js';
+import { BACKEND_COMPOSITION_PATHS } from '../../../src/generator/domain/backend-composition.ts';
+import { resolvePackageOwnedBoundedContexts } from '../../../src/generator/domain/bounded-context-ownership.ts';
+import { FRONTEND_COMPOSITION_PATHS } from '../../../src/generator/domain/frontend-composition.ts';
+import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.ts';
+import { assertRelationshipModulePathsExist } from '../../../src/generator/domain/schema-loader.ts';
+import { generateBackModule } from '../../../src/generator/handlers/back.handler.ts';
+import { generateFrontModule } from '../../../src/generator/handlers/front.handler.ts';
+import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { renderProject } from '../../../src/generator/handlers/render-project.ts';
 
 const TEMPLATES = join(
   fileURLToPath(import.meta.url),

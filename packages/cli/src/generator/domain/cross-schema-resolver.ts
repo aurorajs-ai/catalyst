@@ -4,26 +4,26 @@
  * it loads the child schema on-demand. These helpers encapsulate the loading + lookup.
  */
 
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { ModuleDefinitionSchema, Property } from './model.ts';
 
-import { toCamelCase } from '../utils/string-utils.js';
-import { RELATIONSHIP_TYPE } from './config.js';
+import { toCamelCase } from '../utils/string-utils.ts';
+import { RELATIONSHIP_TYPE } from './config.ts';
 import {
   getDisplayFieldFirstIdentifier,
   getDisplayFieldRelations,
   getDisplayFieldTemplate,
-} from './display-field.js';
-import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
-import { getI18nTableRelationLabel } from './i18n-table.js';
+} from './display-field.ts';
+import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.ts';
+import { getI18nTableRelationLabel } from './i18n-table.ts';
 import {
   getI18nProperties,
   getQueryableI18nFieldNames,
   isForeignKeyRelationshipProperty,
-} from './property-filters.js';
-import { getPropertyName } from './property-mappers.js';
-import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.js';
-import { loadSchema } from './schema-loader.js';
-import { WidgetType } from './widget-type.js';
+} from './property-filters.ts';
+import { getPropertyName } from './property-mappers.ts';
+import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.ts';
+import { loadSchema } from './schema-loader.ts';
+import { WidgetType } from './widget-type.ts';
 
 /**
  * Resolves the FK property name on the child pointing back to the parent.

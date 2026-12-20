@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { mergeNavigationI18n } from '../../../src/generator/handlers/handler-utils.js';
+import { mergeNavigationI18n } from '../../../src/generator/handlers/handler-utils.ts';
 
 describe('mergeNavigationI18n', () => {
   let tempDir: string;

@@ -9,10 +9,10 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-import New from '../../../src/commands/new/index.js';
-import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.js';
-import { resolveMobileApplication } from '../../../src/generator/handlers/mobile-scaffold.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv } from '../../generator/handlers/scaffold-fixtures.js';
+import New from '../../../src/commands/new/index.ts';
+import { readProjectLockfile } from '../../../src/generator/domain/project-lockfile-io.ts';
+import { resolveMobileApplication } from '../../../src/generator/handlers/mobile-scaffold.ts';
+import { clearGitIdentityEnv, git, setGitIdentityEnv } from '../../generator/handlers/scaffold-fixtures.ts';
 
 const PACKAGE_ROOT = process.cwd();
 

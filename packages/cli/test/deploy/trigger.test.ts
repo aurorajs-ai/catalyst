@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import {
   type GitRunner,
   triggerDeploy,
-} from '../../src/deploy/domain/trigger.js';
+} from '../../src/deploy/domain/trigger.ts';
 
 const failRunner: GitRunner = () => {
   const error = new Error('Command failed') as Error & {

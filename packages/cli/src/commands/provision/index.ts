@@ -1,17 +1,17 @@
 import 'dotenv/config';
 import { Command, Flags } from '@oclif/core';
 
-import type { AuroraConfig } from '../../deploy/domain/config.js';
-import type { ResolvedDeployment } from '../../deploy/domain/deployment-resolver.js';
-import type { CiCdPort } from '../../deploy/ports/cicd.port.js';
-import type { LoggerPort } from '../../deploy/ports/logger.port.js';
-import type { RemoteShellPort } from '../../deploy/ports/remote-shell.port.js';
-import type { ProvisionRun } from '../../deploy/services/provision.service.js';
+import type { AuroraConfig } from '../../deploy/domain/config.ts';
+import type { ResolvedDeployment } from '../../deploy/domain/deployment-resolver.ts';
+import type { CiCdPort } from '../../deploy/ports/cicd.port.ts';
+import type { LoggerPort } from '../../deploy/ports/logger.port.ts';
+import type { RemoteShellPort } from '../../deploy/ports/remote-shell.port.ts';
+import type { ProvisionRun } from '../../deploy/services/provision.service.ts';
 
-import { OpenSshRemoteShellAdapter } from '../../deploy/adapters/openssh-remote-shell.adapter.js';
-import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveDeployment } from '../../deploy/domain/deployment-resolver.js';
-import { resolveEnvironments } from '../../deploy/domain/environments.js';
+import { OpenSshRemoteShellAdapter } from '../../deploy/adapters/openssh-remote-shell.adapter.ts';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { resolveDeployment } from '../../deploy/domain/deployment-resolver.ts';
+import { resolveEnvironments } from '../../deploy/domain/environments.ts';
 import {
   type BackupInputsIo,
   type CoolifyInputsIo,
@@ -23,8 +23,8 @@ import {
   readBackupSecrets,
   readCoolifyAppSecrets,
   readCoolifySecrets,
-} from '../../deploy/factories/adapter.factory.js';
-import { ProvisionService } from '../../deploy/services/provision.service.js';
+} from '../../deploy/factories/adapter.factory.ts';
+import { ProvisionService } from '../../deploy/services/provision.service.ts';
 
 export default class Provision extends Command {
   static override description =

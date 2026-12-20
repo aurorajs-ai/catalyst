@@ -11,21 +11,21 @@ import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
-import type { LockFile, Property } from '../domain/model.js';
-import type { FileLogger, GenerateOptions, GenerationResult } from './file-manager.js';
+import type { DeclaredSurfaceObligation } from '../domain/declared-surface.ts';
+import type { LockFile, Property } from '../domain/model.ts';
+import type { FileLogger, GenerateOptions, GenerationResult } from './file-manager.ts';
 
-import { ALLOWED_RENDER_EXTENSIONS } from '../domain/config.js';
-import { findDeclaredSurfaceObligations } from '../domain/declared-surface.js';
-import { getEnumProperties } from '../domain/property-filters.js';
-import { replaceFilename } from './filename-resolver.js';
-import { isFileContentIgnored } from './ignored-file.js';
+import { ALLOWED_RENDER_EXTENSIONS } from '../domain/config.ts';
+import { findDeclaredSurfaceObligations } from '../domain/declared-surface.ts';
+import { getEnumProperties } from '../domain/property-filters.ts';
+import { replaceFilename } from './filename-resolver.ts';
+import { isFileContentIgnored } from './ignored-file.ts';
 import {
   findLockFile,
   sha1,
-} from './lock-file.js';
-import { formatCode } from './prettier-engine.js';
-import { render } from './template-engine.js';
+} from './lock-file.ts';
+import { formatCode } from './prettier-engine.ts';
+import { render } from './template-engine.ts';
 
 export interface WriteContext {
   result: GenerationResult;

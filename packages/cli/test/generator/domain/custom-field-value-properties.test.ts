@@ -11,13 +11,13 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   buildCustomFieldValueIndexProperties,
   getCustomFieldValueProperties,
   getCustomFieldValueWritableColumnNames,
-} from '../../../src/generator/domain/custom-field-value.js';
+} from '../../../src/generator/domain/custom-field-value.ts';
 
 const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamCustomFieldsSample',

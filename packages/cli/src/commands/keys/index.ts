@@ -3,10 +3,10 @@ import chalk from 'chalk';
 import { dirname, join, resolve } from 'node:path';
 import ora from 'ora';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveEnvironments } from '../../deploy/domain/environments.js';
-import { oauthKeyPaths, readOauthSource } from '../../deploy/domain/oauth-keys.js';
-import { type OAuthKeyPairPaths, writeOAuthKeyPair } from '../../generator/handlers/oauth-key-pair.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { resolveEnvironments } from '../../deploy/domain/environments.ts';
+import { oauthKeyPaths, readOauthSource } from '../../deploy/domain/oauth-keys.ts';
+import { type OAuthKeyPairPaths, writeOAuthKeyPair } from '../../generator/handlers/oauth-key-pair.ts';
 
 export default class Keys extends Command {
   static description =

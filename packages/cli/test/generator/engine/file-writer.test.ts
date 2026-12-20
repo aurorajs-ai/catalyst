@@ -7,10 +7,10 @@ import type {
   FileLogger,
   GenerateOptions,
   GenerationResult,
-} from '../../../src/generator/engine/file-manager.js';
+} from '../../../src/generator/engine/file-manager.ts';
 
-import { writeFile } from '../../../src/generator/engine/file-writer.js';
-import { sha1 } from '../../../src/generator/engine/lock-file.js';
+import { writeFile } from '../../../src/generator/engine/file-writer.ts';
+import { sha1 } from '../../../src/generator/engine/lock-file.ts';
 
 // ─── Test helpers ───────────────────────────────────────────────────
 

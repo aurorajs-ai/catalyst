@@ -4,7 +4,7 @@
  * missing. Pure: it reads the `.env` content it is given and writes nothing.
  */
 
-import type { PackageManifest } from './package-manifest.js';
+import type { PackageManifest } from './package-manifest.ts';
 
 /** `.env` assignments as key to value, comments and spacing dropped. */
 function parseEnv(content: string): Map<string, string> {

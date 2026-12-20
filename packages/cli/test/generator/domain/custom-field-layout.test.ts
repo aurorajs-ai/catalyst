@@ -20,7 +20,7 @@ import { expect } from 'chai';
 import {
   getViewCardWidthClass,
   hasCustomFieldGroupTabs,
-} from '../../../src/generator/domain/custom-field-layout.js';
+} from '../../../src/generator/domain/custom-field-layout.ts';
 
 describe('custom-field-layout', () => {
   describe('hasCustomFieldGroupTabs', () => {

@@ -25,9 +25,9 @@ import { format } from 'node:util';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
-import { generateBackModule } from '../../../src/generator/handlers/back.handler.js';
+import { generateBackModule } from '../../../src/generator/handlers/back.handler.ts';
 
 const LOCK_PATH = path.join('blueprint', 'iam', '.locks', 'back', 'probe.lock.json');
 

@@ -17,11 +17,11 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
-import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+import type { GenerationContext, ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.ts';
 
-import { generateAppFiles } from '../../../src/generator/handlers/back.handler.js';
-import { toKebabCase } from '../../../src/generator/utils/string-utils.js';
+import { generateAppFiles } from '../../../src/generator/handlers/back.handler.ts';
+import { toKebabCase } from '../../../src/generator/utils/string-utils.ts';
 
 function buildCtx(schema: ModuleDefinitionSchema): GenerationContext {
   return {

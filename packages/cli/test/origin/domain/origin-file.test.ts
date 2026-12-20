@@ -8,7 +8,7 @@ import {
   isOriginPath,
   toCurrentPath,
   toOriginPath,
-} from '../../../src/origin/domain/origin-file.js';
+} from '../../../src/origin/domain/origin-file.ts';
 
 describe('origin-file — pure helpers', () => {
   describe('toOriginPath / toCurrentPath round-trip', () => {

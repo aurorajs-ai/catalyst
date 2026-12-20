@@ -20,17 +20,17 @@ import {
 } from 'ts-morph';
 import { type Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
 
-import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.js';
-import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
+import type { PackageOwnedBoundedContexts } from '../../domain/bounded-context-ownership.ts';
+import type { ExcludedOperationEntry } from '../../domain/excluded-operations.ts';
 
-import { isPermissionSeeded } from '../../domain/excluded-operations.js';
+import { isPermissionSeeded } from '../../domain/excluded-operations.ts';
 import type {
   AdditionalApi,
   DetailMode,
   ModuleDefinitionSchema,
   Property,
-} from '../../domain/model.js';
-import type { FileLogger } from '../file-manager.js';
+} from '../../domain/model.ts';
+import type { FileLogger } from '../file-manager.ts';
 
 import {
   API_CONTAINER,
@@ -40,13 +40,13 @@ import {
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
   SCHEMA_DEFINITION_EXTENSION,
-} from '../../domain/config.js';
-import { selectRelevantCrossBcCandidates } from '../../domain/cross-bc-relations-discovery.js';
+} from '../../domain/config.ts';
+import { selectRelevantCrossBcCandidates } from '../../domain/cross-bc-relations-discovery.ts';
 import {
   getCustomFieldValueAggregateName,
   getCustomFieldValueFieldSchemaSymbol,
-} from '../../domain/custom-field-value.js';
-import { isModuleGenerated } from '../../domain/module-resolution.js';
+} from '../../domain/custom-field-value.ts';
+import { isModuleGenerated } from '../../domain/module-resolution.ts';
 import {
   getEnumProperties,
   getForeignRelationshipProperties,
@@ -55,34 +55,34 @@ import {
   isOperationExcluded,
   isReadOnlyDetail,
   uuid,
-} from '../../domain/property-filters.js';
+} from '../../domain/property-filters.ts';
 import {
   getPropertyEnumOptions,
   getPropertyName,
-} from '../../domain/property-mappers.js';
+} from '../../domain/property-mappers.ts';
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
   buildI18nTableRelationsModuleEntry,
   type CrossBcRelationCandidate,
-} from '../../domain/relations-builder.js';
+} from '../../domain/relations-builder.ts';
 import {
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
   upsertCrossBcRelationEntry,
-} from '../../utils/relations-file.js';
+} from '../../utils/relations-file.ts';
 import {
   humanizeEnumOption,
   toCamelCase,
   toKebabCase,
   toPascalCase,
-} from '../../utils/string-utils.js';
-import { isFileContentIgnored } from '../ignored-file.js';
-import { formatCode } from '../prettier-engine.js';
-import { ArrayDriver } from './drivers/array.driver.js';
-import { ImportDriver } from './drivers/import.driver.js';
-import { ObjectDriver } from './drivers/object.driver.js';
-import { getInitializer } from './helpers.js';
+} from '../../utils/string-utils.ts';
+import { isFileContentIgnored } from '../ignored-file.ts';
+import { formatCode } from '../prettier-engine.ts';
+import { ArrayDriver } from './drivers/array.driver.ts';
+import { ImportDriver } from './drivers/import.driver.ts';
+import { ObjectDriver } from './drivers/object.driver.ts';
+import { getInitializer } from './helpers.ts';
 
 /**
  * Formatting seam (Judgment Day round 2, finding 5). `saveAndTrack` and

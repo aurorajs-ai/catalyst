@@ -14,17 +14,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.js';
+import type { BackupDestination } from '../../src/deploy/domain/backup-declaration.ts';
 import type {
   CoolifyEnvironmentTarget,
   CoolifyServerTarget,
-} from '../../src/deploy/domain/deployment-resolver.js';
+} from '../../src/deploy/domain/deployment-resolver.ts';
 
 import {
   buildPlaybookVars,
   readRequirementsHash,
   resolveBundleDir,
-} from '../../src/deploy/domain/playbook-vars.js';
+} from '../../src/deploy/domain/playbook-vars.ts';
 
 const TARGET: CoolifyServerTarget = {
   admin: { email: 'ops@avvale.com', username: 'admin' },

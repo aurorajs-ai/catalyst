@@ -5,13 +5,13 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
-import type { LockedPackage } from '../../../src/generator/domain/project-lockfile.js';
-import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.js';
-import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.js';
-import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
-import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import { renderProject } from '../../../src/generator/handlers/render-project.js';
-import { templatesWithFixturePipeline, writeTree } from './scaffold-fixtures.js';
+import type { LockedPackage } from '../../../src/generator/domain/project-lockfile.ts';
+import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.ts';
+import { loadTemplatePackageManifests } from '../../../src/generator/domain/package-manifest-loader.ts';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.ts';
+import { renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { renderProject } from '../../../src/generator/handlers/render-project.ts';
+import { templatesWithFixturePipeline, writeTree } from './scaffold-fixtures.ts';
 
 /** Every file under `root` keyed by relative path, with its content. */
 function snapshot(root: string): Map<string, string> {

@@ -12,8 +12,8 @@
 
 import { expect } from 'chai';
 
-import { WidgetType as WidgetTypeFromModel } from '../../../src/generator/domain/model.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+import { WidgetType as WidgetTypeFromModel } from '../../../src/generator/domain/model.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
 
 describe('WidgetType tokens', () => {
   describe('color-picker', () => {

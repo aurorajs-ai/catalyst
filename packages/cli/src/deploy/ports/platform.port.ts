@@ -1,6 +1,6 @@
-import type { BackupDestination } from '../domain/backup-declaration.js';
-import type { DeployKeyEntry } from '../domain/deploy-key.js';
-import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
+import type { BackupDestination } from '../domain/backup-declaration.ts';
+import type { DeployKeyEntry } from '../domain/deploy-key.ts';
+import type { CoolifyServerTarget } from '../domain/deployment-resolver.ts';
 
 /** The role whose changes alter how the developer reaches the server. */
 export const SSH_AREA = 'ssh';

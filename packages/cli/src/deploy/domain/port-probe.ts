@@ -1,8 +1,8 @@
 import { Socket } from 'node:net';
 
-import type { RemoteTarget } from '../ports/remote-shell.port.js';
+import type { RemoteTarget } from '../ports/remote-shell.port.ts';
 
-import { quoteRemoteArg } from './ssh-args.js';
+import { quoteRemoteArg } from './ssh-args.ts';
 
 const DASHBOARD_PORTS = [8000, 6001, 6002];
 const PROBE_TIMEOUT_MS = 5000;

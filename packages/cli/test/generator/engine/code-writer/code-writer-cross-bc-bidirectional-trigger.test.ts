@@ -24,11 +24,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Node, Project, SyntaxKind } from 'ts-morph';
 
-import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.ts';
 
-import { saveSchema } from '../../../../src/generator/domain/schema-loader.js';
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
-import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.js';
+import { saveSchema } from '../../../../src/generator/domain/schema-loader.ts';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
+import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.ts';
 
 interface Sandbox {
   cleanup: () => void;

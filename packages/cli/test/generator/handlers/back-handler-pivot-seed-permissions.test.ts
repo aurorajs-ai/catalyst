@@ -18,11 +18,11 @@ import { expect } from 'chai';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
-import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+} from '../../../src/generator/domain/model.ts';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.ts';
 
-import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.js';
-import { addPivotReferences } from '../../../src/generator/handlers/back.handler.js';
+import { CodeWriter } from '../../../src/generator/engine/code-writer/code-writer.ts';
+import { addPivotReferences } from '../../../src/generator/handlers/back.handler.ts';
 
 type PatchedMethod =
   | 'addSeedPermissions'

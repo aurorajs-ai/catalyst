@@ -22,12 +22,12 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { PROPERTY_TYPE } from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
-import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
+import { PROPERTY_TYPE } from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
+import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const TEMPLATE_COLUMNS = `${TEMPLATES_DIR}/frontend/module/__module_name__/__module_name__.columns.ts.eta`;

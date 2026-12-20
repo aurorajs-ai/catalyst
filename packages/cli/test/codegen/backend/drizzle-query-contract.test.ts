@@ -23,8 +23,8 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const ENUMS = { propertyType: PROPERTY_TYPE, relationshipType: RELATIONSHIP_TYPE };

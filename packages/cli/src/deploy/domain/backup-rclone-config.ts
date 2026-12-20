@@ -1,7 +1,7 @@
-import type { BackupDestination } from './backup-declaration.js';
-import type { BackupDestinationSecrets } from './backup-secrets.js';
+import type { BackupDestination } from './backup-declaration.ts';
+import type { BackupDestinationSecrets } from './backup-secrets.ts';
 
-import { isName } from './deploy-identity.js';
+import { isName } from './deploy-identity.ts';
 
 type Entries = Array<[key: string, value: string]>;
 

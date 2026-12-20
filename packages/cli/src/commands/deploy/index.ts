@@ -1,9 +1,9 @@
 import { Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveEnvironments } from '../../deploy/domain/environments.js';
-import { triggerDeploy } from '../../deploy/domain/trigger.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { resolveEnvironments } from '../../deploy/domain/environments.ts';
+import { triggerDeploy } from '../../deploy/domain/trigger.ts';
 
 export default class Deploy extends Command {
   static override description =

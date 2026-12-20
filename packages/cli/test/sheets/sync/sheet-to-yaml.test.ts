@@ -4,26 +4,26 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.js';
-import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
+import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.ts';
+import type { AuroraProperty } from '../../../src/sheets/domain/types.ts';
 
-import { validatePropertyFlags } from '../../../src/generator/domain/schema-loader.js';
+import { validatePropertyFlags } from '../../../src/generator/domain/schema-loader.ts';
 import {
   CHECKMARK,
   sheetControlledHeaders,
-} from '../../../src/sheets/domain/types.js';
+} from '../../../src/sheets/domain/types.ts';
 import {
   mergeProperties,
   normalizeYamlForComparison,
   pullBoundedContext,
   readModuleSheet,
   splitSheetRows,
-} from '../../../src/sheets/sync/sheet-to-yaml.js';
-import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.js';
+} from '../../../src/sheets/sync/sheet-to-yaml.ts';
+import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.ts';
 import {
   normalizeDeprecatedReadonlyKey,
   sheetRowToProperty,
-} from '../../../src/sheets/transformers/property-transformer.js';
+} from '../../../src/sheets/transformers/property-transformer.ts';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
   return sheetRowToProperty(

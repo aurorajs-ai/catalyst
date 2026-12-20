@@ -19,7 +19,7 @@
  * `it.filters.getColumnSizingForProperty(property, options?)`.
  */
 
-import type { Property } from './model.js';
+import type { Property } from './model.ts';
 
 export interface ColumnSizing {
   /** Lower bound for elastic columns; omitted for rigid columns (TanStack default `20` keeps `isRigidColumn === true`). */

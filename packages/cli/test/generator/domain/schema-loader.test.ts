@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { excludedLayersOf } from '../../../src/generator/domain/excluded-operations.js';
+import { excludedLayersOf } from '../../../src/generator/domain/excluded-operations.ts';
 import {
   assertRelationshipModulePathsExist,
   loadSchema,
   parseBoundedContextModule,
   saveSchema,
-} from '../../../src/generator/domain/schema-loader.js';
+} from '../../../src/generator/domain/schema-loader.ts';
 
 const validSchema: ModuleDefinitionSchema = {
   aggregateName: 'User',
@@ -330,7 +330,7 @@ describe('schema-loader', () => {
               type: 'many-to-many',
             },
             type: 'relationship',
-          } as unknown as import('../../../src/generator/domain/model.js').Property,
+          } as unknown as import('../../../src/generator/domain/model.ts').Property,
         ],
       };
       saveSchema(schema, tempDir);

@@ -39,17 +39,17 @@ import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   GENDER,
   PROPERTY_TYPE,
   RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');

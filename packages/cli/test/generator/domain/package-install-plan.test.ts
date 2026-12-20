@@ -5,12 +5,12 @@
 
 import { expect } from 'chai';
 
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.ts';
 
 import {
   formatInstallPlan,
   resolveInstallPlan,
-} from '../../../src/generator/domain/package-install-plan.js';
+} from '../../../src/generator/domain/package-install-plan.ts';
 
 function manifest(name: string, requires: string[] = []): PackageManifest {
   return {

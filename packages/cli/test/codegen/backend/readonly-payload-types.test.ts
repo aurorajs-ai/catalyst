@@ -17,10 +17,10 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
-import { getReadonlyPayloadTypesExcludedFiles } from '../../../src/generator/domain/readonly-payload-types.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getReadonlyPayloadTypesExcludedFiles } from '../../../src/generator/domain/readonly-payload-types.ts';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const APP_MODULE_DIR = path.join(getTemplatesDir(), 'backend', '@app', '__module_name__');
 

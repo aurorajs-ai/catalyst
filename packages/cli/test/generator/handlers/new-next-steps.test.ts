@@ -5,7 +5,7 @@
 
 import { expect } from 'chai';
 
-import { newNextSteps } from '../../../src/generator/handlers/new-next-steps.js';
+import { newNextSteps } from '../../../src/generator/handlers/new-next-steps.ts';
 
 describe('newNextSteps', () => {
   const text = newNextSteps('my-app');

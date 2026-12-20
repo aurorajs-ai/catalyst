@@ -21,12 +21,12 @@ import type {
   GenerationContext,
   ModuleDefinitionSchema,
   Property,
-} from '../../../src/generator/domain/model.js';
+} from '../../../src/generator/domain/model.ts';
 
 import {
   generateFrontModule,
   validateStringListWidgets,
-} from '../../../src/generator/handlers/front.handler.js';
+} from '../../../src/generator/handlers/front.handler.ts';
 
 function makeSchema(property: Partial<Property>): ModuleDefinitionSchema {
   return {

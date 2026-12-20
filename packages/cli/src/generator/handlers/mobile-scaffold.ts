@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import { basename, join } from 'node:path';
 
-import { type MobileApplication, parseMobileApplication } from '../domain/project-lockfile.js';
-import { copyDirRecursive } from './handler-utils.js';
+import { type MobileApplication, parseMobileApplication } from '../domain/project-lockfile.ts';
+import { copyDirRecursive } from './handler-utils.ts';
 
 export const MOBILE_APP_ID_TOKEN = '__MOBILE_APP_ID__';
 export const MOBILE_APP_NAME_TOKEN = '__MOBILE_APP_NAME__';

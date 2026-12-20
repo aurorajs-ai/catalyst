@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import { childEnvironment } from './child-env.js';
+import { childEnvironment } from './child-env.ts';
 
 export type GitRunner = (args: string[]) => string;
 

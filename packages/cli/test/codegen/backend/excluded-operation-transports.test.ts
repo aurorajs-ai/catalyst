@@ -12,10 +12,10 @@
 
 import { expect } from 'chai';
 
-import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.js';
+import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.ts';
 
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.ts';
 
 const API_DIR = 'src/@api/iam/baseline-view';
 const APP_DIR = 'src/@app/iam/baseline-view';

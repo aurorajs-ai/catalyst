@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 
-import type { ResolvedExcludedLayer } from '../../../src/generator/domain/excluded-operations.js';
+import type { ResolvedExcludedLayer } from '../../../src/generator/domain/excluded-operations.ts';
 
 import {
   isFilePathAllowed,
   isPathAllowedByExclusions,
   layerOfPattern,
   OPERATIONS_PATTERN_PATHS,
-} from '../../../src/generator/utils/path-allowed.js';
+} from '../../../src/generator/utils/path-allowed.ts';
 
 type Layers = Record<string, ResolvedExcludedLayer[]>;
 

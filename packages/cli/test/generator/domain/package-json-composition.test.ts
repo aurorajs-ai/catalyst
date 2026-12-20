@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import {
   PackageJsonRenderError,
   renderPackageJson,
-} from '../../../src/generator/domain/package-json-composition.js';
+} from '../../../src/generator/domain/package-json-composition.ts';
 import {
   type PackageManifest,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 const SCAFFOLD = `${JSON.stringify(
   {

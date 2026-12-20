@@ -1,5 +1,5 @@
 /* eslint-disable camelcase -- Coolify API field names are snake_case */
-import type { CoolifyEnvironmentTarget } from './deployment-resolver.js';
+import type { CoolifyEnvironmentTarget } from './deployment-resolver.ts';
 
 export type ApplicationRole = 'backend' | 'frontend';
 

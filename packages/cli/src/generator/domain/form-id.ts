@@ -15,7 +15,7 @@
  * its form-embed can never collide on the same page (the dialog frame can
  * render either branch).
  */
-import { toKebabCase } from '../utils/string-utils.js';
+import { toKebabCase } from '../utils/string-utils.ts';
 
 export function getFormHtmlId(moduleName: string, options?: { embed?: boolean }): string {
   return `${toKebabCase(moduleName)}-form${options?.embed ? '-embed' : ''}`;

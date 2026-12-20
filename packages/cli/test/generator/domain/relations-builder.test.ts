@@ -24,9 +24,9 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.js';
+import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.ts';
 
 const SHOWCASE_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamDrizzleShowcase',

@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
+import type { AuroraProperty } from '../../../src/sheets/domain/types.ts';
 
 import {
   collectUniquePivots,
@@ -10,7 +10,7 @@ import {
   hasPivotRelationship,
   parseRelationshipType,
   separatePropertiesAndPivots,
-} from '../../../src/sheets/transformers/relationship-transformer.js';
+} from '../../../src/sheets/transformers/relationship-transformer.ts';
 
 function makePivotProperty(pivotName: string): AuroraProperty {
   return {

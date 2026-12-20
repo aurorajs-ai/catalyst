@@ -9,9 +9,9 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-import { newMonorepo } from '../../../src/generator/handlers/monorepo.handler.js';
-import { writeOAuthKeyPair } from '../../../src/generator/handlers/oauth-key-pair.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv } from './scaffold-fixtures.js';
+import { newMonorepo } from '../../../src/generator/handlers/monorepo.handler.ts';
+import { writeOAuthKeyPair } from '../../../src/generator/handlers/oauth-key-pair.ts';
+import { clearGitIdentityEnv, git, setGitIdentityEnv } from './scaffold-fixtures.ts';
 
 describe('OAuth key pair', () => {
   describe('writeOAuthKeyPair', () => {

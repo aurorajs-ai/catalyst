@@ -9,9 +9,9 @@
  * `i18n-country-realistic.fixture.ts` (`build<Name>Schema(overrides?)`).
  */
 
-import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../../src/generator/domain/model.ts';
 
-import { hasI18nProperties } from '../../../../src/generator/domain/property-filters.js';
+import { hasI18nProperties } from '../../../../src/generator/domain/property-filters.ts';
 
 /** Two i18n fields (label, description) — embedded strategy. */
 export function buildEmbeddedTwoFieldSchema(

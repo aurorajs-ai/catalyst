@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
-import { mocker } from '../../../src/generator/utils/mocker.js';
+import { mocker } from '../../../src/generator/utils/mocker.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

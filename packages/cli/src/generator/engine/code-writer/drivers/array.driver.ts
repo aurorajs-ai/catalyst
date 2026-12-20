@@ -6,7 +6,7 @@ import type {
   StringLiteral,
 } from 'ts-morph';
 
-import { getInitializer } from '../helpers.js';
+import { getInitializer } from '../helpers.ts';
 
 type DuplicateFinder = (
   item: string,

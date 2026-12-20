@@ -4,7 +4,7 @@
  * here happens before the CLI writes to git.
  */
 
-import type { PackageManifest } from './package-manifest.js';
+import type { PackageManifest } from './package-manifest.ts';
 
 export interface PackageInstallPlan {
   /** Packages this run adds, requirements first, the requested package last (absent when installed). */

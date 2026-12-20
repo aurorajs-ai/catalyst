@@ -5,11 +5,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import Pipeline, { getPipelineTemplatesDir } from '../../../src/commands/pipeline/index.js';
-import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.js';
-import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.js';
-import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.js';
-import { clearGitIdentityEnv, git, setGitIdentityEnv } from '../../generator/handlers/scaffold-fixtures.js';
+import Pipeline, { getPipelineTemplatesDir } from '../../../src/commands/pipeline/index.ts';
+import { getBaseTemplatesDir } from '../../../src/generator/engine/template-engine.ts';
+import { bootstrapScaffoldRepository, renderScaffold } from '../../../src/generator/handlers/monorepo.handler.ts';
+import type { PostMergeSteps } from '../../../src/generator/handlers/post-merge.handler.ts';
+import { clearGitIdentityEnv, git, setGitIdentityEnv } from '../../generator/handlers/scaffold-fixtures.ts';
 
 const PACKAGE_ROOT = process.cwd();
 

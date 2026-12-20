@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
-import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.js';
+import { getColumnSizingForProperty } from '../../../src/generator/domain/column-width.ts';
 
 function prop(overrides: Partial<Property>): Property {
   return {

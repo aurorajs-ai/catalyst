@@ -2,11 +2,11 @@ import { type Command, Config } from '@oclif/core';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
-import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
+import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.ts';
+import type { RemoteRunOptions, RemoteRunResult, RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.ts';
 
-import { BACKUP_SCRIPT_PATH } from '../../../src/deploy/domain/backup-entry-point.js';
-import { PREFLIGHT_PROBE_SCRIPT } from '../../../src/deploy/domain/preflight.js';
+import { BACKUP_SCRIPT_PATH } from '../../../src/deploy/domain/backup-entry-point.ts';
+import { PREFLIGHT_PROBE_SCRIPT } from '../../../src/deploy/domain/preflight.ts';
 
 export const TOKEN = '42|SessionTokenSecret0123456789AbCdEfGhIjKlMnOp';
 export const COPY_ID = 'abcdefghjk';

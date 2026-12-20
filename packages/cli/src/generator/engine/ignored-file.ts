@@ -11,8 +11,8 @@
  * only in `file-writer.ts`, so `CodeWriter`'s patchers bypassed the opt-out
  * entirely (harden-generator-emission-contract, section 4 / design D1).
  */
-import { FILE_TAGS } from '../domain/config.js';
-import { sha1 } from './lock-file.js';
+import { FILE_TAGS } from '../domain/config.ts';
+import { sha1 } from './lock-file.ts';
 
 const IGNORED_HASHES: ReadonlySet<string> = new Set([
   FILE_TAGS.ignoredFile,

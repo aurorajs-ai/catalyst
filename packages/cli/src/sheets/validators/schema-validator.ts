@@ -3,10 +3,10 @@ import type {
   AuroraSchema,
   ModuleSheetData,
   SheetPropertyRow,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 
-import { VALID_PROPERTY_TYPES } from '../../generator/domain/config.js';
-import { parseBooleanValue } from '../domain/types.js';
+import { VALID_PROPERTY_TYPES } from '../../generator/domain/config.ts';
+import { parseBooleanValue } from '../domain/types.ts';
 
 export interface ValidationError {
   field: string;

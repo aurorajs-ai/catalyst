@@ -11,10 +11,10 @@
 
 import { expect } from 'chai';
 
-import type { EmittedFiles } from '../../helpers/module-emission.js';
+import type { EmittedFiles } from '../../helpers/module-emission.ts';
 
-import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { emitModule } from '../../helpers/module-emission.js';
+import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.ts';
+import { emitModule } from '../../helpers/module-emission.ts';
 
 type Fixtures = ReturnType<typeof excludedCreateFixtures>;
 type Mode = keyof Fixtures;

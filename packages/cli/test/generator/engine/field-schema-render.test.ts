@@ -1,11 +1,11 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import { buildFieldSchemaEntries } from '../../../src/generator/domain/property-mappers.js';
+import { buildFieldSchemaEntries } from '../../../src/generator/domain/property-mappers.ts';
 import {
   getTemplatesDir,
   render,
-} from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATE = path.join(
   getTemplatesDir(),

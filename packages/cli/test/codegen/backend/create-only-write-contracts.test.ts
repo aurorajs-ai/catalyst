@@ -9,10 +9,10 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../../../src/generator/domain/model.ts';
 
-import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
+import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATE_GRAPHQL =
   'backend/@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta';

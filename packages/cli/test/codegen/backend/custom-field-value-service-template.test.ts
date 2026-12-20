@@ -11,9 +11,9 @@
 import { expect } from 'chai';
 import path from 'node:path';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 

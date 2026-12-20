@@ -21,13 +21,13 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   buildCustomFieldValueIndexProperties,
   getCustomFieldValueTableName,
-} from '../../../src/generator/domain/custom-field-value.js';
-import { indexesManager } from '../../../src/generator/utils/code-gen.js';
+} from '../../../src/generator/domain/custom-field-value.ts';
+import { indexesManager } from '../../../src/generator/utils/code-gen.ts';
 
 const IAM_TAG_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamTag',

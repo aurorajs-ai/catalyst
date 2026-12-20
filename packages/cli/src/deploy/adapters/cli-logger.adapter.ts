@@ -3,7 +3,7 @@ import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ora from 'ora';
 
-import type { LoggerPort, Spinner } from '../ports/logger.port.js';
+import type { LoggerPort, Spinner } from '../ports/logger.port.ts';
 
 export class CliLoggerAdapter implements LoggerPort {
   public readonly logFilePath = join(process.cwd(), 'aurora-deploy.log');

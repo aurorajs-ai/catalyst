@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
-import type { ResolvedDeployment } from '../../src/deploy/domain/deployment-resolver.js';
+import type { ResolvedDeployment } from '../../src/deploy/domain/deployment-resolver.ts';
 
-import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.js';
-import { type CoolifyInputsIo, readCoolifyAppSecrets } from '../../src/deploy/factories/adapter.factory.js';
+import { deployKeyFromSeed } from '../../src/deploy/domain/deploy-key.ts';
+import { type CoolifyInputsIo, readCoolifyAppSecrets } from '../../src/deploy/factories/adapter.factory.ts';
 
 function deployment(options: { database: boolean }): ResolvedDeployment {
   return {

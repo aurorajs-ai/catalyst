@@ -1,9 +1,9 @@
-import type { BackupCopy } from '../domain/backup-entry-point.js';
-import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
-import type { ApplicationResources } from './application.port.js';
-import type { PlatformItem } from './platform.port.js';
+import type { BackupCopy } from '../domain/backup-entry-point.ts';
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.ts';
+import type { ApplicationResources } from './application.port.ts';
+import type { PlatformItem } from './platform.port.ts';
 
-export type { BackupCopy } from '../domain/backup-entry-point.js';
+export type { BackupCopy } from '../domain/backup-entry-point.ts';
 
 /**
  * Port for the backups of one environment: setting them up on its server, listing and taking

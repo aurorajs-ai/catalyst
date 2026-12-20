@@ -4,7 +4,7 @@ import {
   PackageManifestError,
   type PackageManifestSource,
   parsePackageManifests,
-} from '../../../src/generator/domain/package-manifest.js';
+} from '../../../src/generator/domain/package-manifest.ts';
 
 function source(
   name: string,

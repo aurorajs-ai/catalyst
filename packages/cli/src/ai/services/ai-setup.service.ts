@@ -1,9 +1,9 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
 
-import type { AiContext, AiProviderName } from '../domain/types.js';
-import type { AiGeneratorPort } from '../ports/generator.port.js';
-import type { AiPromptPort } from '../ports/prompt.port.js';
+import type { AiContext, AiProviderName } from '../domain/types.ts';
+import type { AiGeneratorPort } from '../ports/generator.port.ts';
+import type { AiPromptPort } from '../ports/prompt.port.ts';
 
 export interface AiSetupPorts {
   generators: Map<AiProviderName, AiGeneratorPort>;
@@ -42,7 +42,11 @@ interface ContextResult {
 }
 
 export class AiSetupService {
-  constructor(private readonly ports: AiSetupPorts) {}
+  private readonly ports: AiSetupPorts;
+
+  constructor(ports: AiSetupPorts) {
+    this.ports = ports;
+  }
 
   async execute(options: AiSetupOptions): Promise<AiSetupResult> {
     const { contexts, dryRun = false, force = false, rootDir } = options;

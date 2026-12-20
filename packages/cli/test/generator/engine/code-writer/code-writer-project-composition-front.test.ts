@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
 const SCAFFOLD_PROJECT_COMPOSITION = fs.readFileSync(
   path.join(

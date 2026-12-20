@@ -19,12 +19,12 @@ import { expect } from 'chai';
 import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
-import type { BcRelationsModuleEntry } from '../../../src/generator/utils/relations-file.js';
+import type { BcRelationsModuleEntry } from '../../../src/generator/utils/relations-file.ts';
 
 import {
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
-} from '../../../src/generator/utils/relations-file.js';
+} from '../../../src/generator/utils/relations-file.ts';
 
 const SKELETON = emptyBcRelationsSkeleton('iam');
 

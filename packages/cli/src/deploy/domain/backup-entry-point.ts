@@ -1,6 +1,6 @@
-import type { BackupContents } from './backup-declaration.js';
+import type { BackupContents } from './backup-declaration.ts';
 
-import { assertIdentity, isName } from './deploy-identity.js';
+import { assertIdentity, isName } from './deploy-identity.ts';
 
 /** The one contract between the CLI and the server: the script's path, subcommands and output. */
 export const BACKUP_SCRIPT_PATH = '/usr/local/lib/catalyst/catalyst-backup';

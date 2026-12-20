@@ -1,10 +1,10 @@
 import { Command } from '@oclif/core';
 
-import { discoverOrigins } from '../../origin/domain/origin-file.js';
+import { discoverOrigins } from '../../origin/domain/origin-file.ts';
 import {
   createDefaultReviewSessionIo,
   runReviewSession,
-} from '../../origin/interactive/review-session.js';
+} from '../../origin/interactive/review-session.ts';
 
 export default class OriginReview extends Command {
   static override description =

@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import {
   cliOwnedKeys,
   parseRuntimeConfig,
-} from '../../src/deploy/domain/runtime-config.js';
+} from '../../src/deploy/domain/runtime-config.ts';
 
 const FILE = 'backend/.env.prod.enc';
 

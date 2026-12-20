@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, wri
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { readOauthSource } from '../../src/deploy/domain/oauth-keys.js';
+import { readOauthSource } from '../../src/deploy/domain/oauth-keys.ts';
 
 describe('readOauthSource', () => {
   let dir: string;

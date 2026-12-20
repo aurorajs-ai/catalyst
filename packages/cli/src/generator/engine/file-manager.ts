@@ -7,24 +7,24 @@ import chalk from 'chalk';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
-import type { ExcludedOperationLayers } from '../domain/excluded-operations.js';
+import type { DeclaredSurfaceObligation } from '../domain/declared-surface.ts';
+import type { ExcludedOperationLayers } from '../domain/excluded-operations.ts';
 import type {
   AdditionalApi,
   LockFile,
   Property,
   TemplateElement,
-} from '../domain/model.js';
+} from '../domain/model.ts';
 
 import {
   AVOID_OVERWRITING_FILES,
   SKIP_DIRECTORIES,
-} from '../domain/config.js';
-import { isAdditionalApiExcludedFromLayer } from '../domain/excluded-operations.js';
-import { isFilePathAllowed, layerOfPathSegments } from '../utils/path-allowed.js';
-import { writeFile } from './file-writer.js';
-import { replaceFilename } from './filename-resolver.js';
-import { getTemplatesDir, type TemplateData } from './template-engine.js';
+} from '../domain/config.ts';
+import { isAdditionalApiExcludedFromLayer } from '../domain/excluded-operations.ts';
+import { isFilePathAllowed, layerOfPathSegments } from '../utils/path-allowed.ts';
+import { writeFile } from './file-writer.ts';
+import { replaceFilename } from './filename-resolver.ts';
+import { getTemplatesDir, type TemplateData } from './template-engine.ts';
 
 /**
  * Minimal logging surface used by the file manager and file writer.

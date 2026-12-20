@@ -1,13 +1,13 @@
-import type { AiProviderName } from '../domain/types.js';
-import type { AiGeneratorPort } from '../ports/generator.port.js';
-import type { AiSetupPorts } from '../services/ai-setup.service.js';
+import type { AiProviderName } from '../domain/types.ts';
+import type { AiGeneratorPort } from '../ports/generator.port.ts';
+import type { AiSetupPorts } from '../services/ai-setup.service.ts';
 
-import { ClaudeAdapter } from '../adapters/claude.adapter.js';
-import { CodexAdapter } from '../adapters/codex.adapter.js';
-import { CopilotAdapter } from '../adapters/copilot.adapter.js';
-import { GeminiAdapter } from '../adapters/gemini.adapter.js';
-import { InquirerPromptAdapter } from '../adapters/inquirer-prompt.adapter.js';
-import { OpenCodeAdapter } from '../adapters/opencode.adapter.js';
+import { ClaudeAdapter } from '../adapters/claude.adapter.ts';
+import { CodexAdapter } from '../adapters/codex.adapter.ts';
+import { CopilotAdapter } from '../adapters/copilot.adapter.ts';
+import { GeminiAdapter } from '../adapters/gemini.adapter.ts';
+import { InquirerPromptAdapter } from '../adapters/inquirer-prompt.adapter.ts';
+import { OpenCodeAdapter } from '../adapters/opencode.adapter.ts';
 
 export function createAiSetupPorts(): AiSetupPorts {
   const generators = new Map<AiProviderName, AiGeneratorPort>();

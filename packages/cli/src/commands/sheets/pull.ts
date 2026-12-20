@@ -3,10 +3,10 @@ import { Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
 import ora from 'ora';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { BLUEPRINT_FOLDER } from '../../generator/domain/config.js';
-import { authenticateSheetsApi } from '../../sheets/domain/auth.js';
-import { pullBoundedContext } from '../../sheets/sync/sheet-to-yaml.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { BLUEPRINT_FOLDER } from '../../generator/domain/config.ts';
+import { authenticateSheetsApi } from '../../sheets/domain/auth.ts';
+import { pullBoundedContext } from '../../sheets/sync/sheet-to-yaml.ts';
 
 export default class Pull extends Command {
   static override description =

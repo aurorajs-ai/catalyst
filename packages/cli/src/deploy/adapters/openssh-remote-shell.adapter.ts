@@ -6,14 +6,14 @@ import type {
   RemoteShellPort,
   RemoteTarget,
   RemoteUploadOptions,
-} from '../ports/remote-shell.port.js';
+} from '../ports/remote-shell.port.ts';
 
-import { childEnvironment } from '../domain/child-env.js';
+import { childEnvironment } from '../domain/child-env.ts';
 import {
   buildScpArgs,
   buildSshInvocation,
   describeSshFailure,
-} from '../domain/ssh-args.js';
+} from '../domain/ssh-args.ts';
 
 /** `ssh` itself exits with 255 when the connection fails, whatever the remote command. */
 const SSH_CONNECTION_FAILURE = 255;

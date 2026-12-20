@@ -15,12 +15,12 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
-} from '../../../src/generator/domain/relations-builder.js';
+} from '../../../src/generator/domain/relations-builder.ts';
 
 const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamCustomFieldsSample',

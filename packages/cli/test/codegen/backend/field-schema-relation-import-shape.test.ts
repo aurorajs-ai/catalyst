@@ -31,14 +31,14 @@
 
 import { expect } from 'chai';
 
-import { buildFieldSchemaEntries, buildFieldSchemaImports } from '../../../src/generator/domain/property-mappers.js';
-import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
+import { buildFieldSchemaEntries, buildFieldSchemaImports } from '../../../src/generator/domain/property-mappers.ts';
+import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 import {
   buildTemplateData,
   RELATION_TARGET_MODULE_PATH,
   withRegenerationFixture,
-} from '../../helpers/regeneration-fixture.js';
+} from '../../helpers/regeneration-fixture.ts';
 
 const TEMPLATE_FIELD_SCHEMA =
   'backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta';

@@ -16,8 +16,8 @@
 
 import path from 'node:path';
 
-import { isFilePathAllowed } from '../utils/path-allowed.js';
-import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
+import { isFilePathAllowed } from '../utils/path-allowed.ts';
+import { toKebabCase, toPascalCase } from '../utils/string-utils.ts';
 
 export interface DeclaredSurfaceObligation {
   boundedContextName: string;

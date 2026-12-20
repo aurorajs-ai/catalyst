@@ -32,20 +32,20 @@ import ts from 'typescript';
 import type {
   GenerationContext,
   ModuleDefinitionSchema,
-} from '../../../src/generator/domain/model.js';
-import type { GenerationResult } from '../../../src/generator/engine/file-manager.js';
+} from '../../../src/generator/domain/model.ts';
+import type { GenerationResult } from '../../../src/generator/engine/file-manager.ts';
 
 import {
   GENDER,
   PROPERTY_TYPE,
   RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
-import { generateModuleFiles } from '../../../src/generator/handlers/front.handler.js';
-import { toKebabCase } from '../../../src/generator/utils/string-utils.js';
+} from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
+import { generateModuleFiles } from '../../../src/generator/handlers/front.handler.ts';
+import { toKebabCase } from '../../../src/generator/utils/string-utils.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');

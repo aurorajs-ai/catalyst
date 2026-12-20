@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { discoverDeclaredCrossBcRelations } from '../../../src/generator/domain/cross-bc-relations-discovery.js';
+import { discoverDeclaredCrossBcRelations } from '../../../src/generator/domain/cross-bc-relations-discovery.ts';
 
 function writeYaml(
   blueprintDir: string,

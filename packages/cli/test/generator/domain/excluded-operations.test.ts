@@ -12,8 +12,8 @@ import {
   PERMISSION_OPERATIONS,
   resolveAdditionalApiExcludedLayers,
   resolveExcludedOperations,
-} from '../../../src/generator/domain/excluded-operations.js';
-import { OPERATIONS_PATTERN_PATHS } from '../../../src/generator/utils/path-allowed.js';
+} from '../../../src/generator/domain/excluded-operations.ts';
+import { OPERATIONS_PATTERN_PATHS } from '../../../src/generator/utils/path-allowed.ts';
 
 const MODULE = 'iam/user';
 

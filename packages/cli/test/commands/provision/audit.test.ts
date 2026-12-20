@@ -5,15 +5,15 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { TcpProbe } from '../../../src/deploy/domain/port-probe.js';
-import type { BackupCopy, BackupPort } from '../../../src/deploy/ports/backup.port.js';
-import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.js';
-import type { PlatformAudit, PlatformPort } from '../../../src/deploy/ports/platform.port.js';
-import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.js';
+import type { TcpProbe } from '../../../src/deploy/domain/port-probe.ts';
+import type { BackupCopy, BackupPort } from '../../../src/deploy/ports/backup.port.ts';
+import type { LoggerPort, Spinner } from '../../../src/deploy/ports/logger.port.ts';
+import type { PlatformAudit, PlatformPort } from '../../../src/deploy/ports/platform.port.ts';
+import type { RemoteShellPort } from '../../../src/deploy/ports/remote-shell.port.ts';
 
-import ProvisionAudit from '../../../src/commands/provision/audit.js';
-import { ProvisionService } from '../../../src/deploy/services/provision.service.js';
-import { unusedBackups } from '../../deploy/fixtures/unused-backups.js';
+import ProvisionAudit from '../../../src/commands/provision/audit.ts';
+import { ProvisionService } from '../../../src/deploy/services/provision.service.ts';
+import { unusedBackups } from '../../deploy/fixtures/unused-backups.ts';
 
 const OPENSSH_KEY_HEAD = '-----BEGIN OPENSSH PRIVATE KEY-----\n';
 const silentSpinner: Spinner = { fail() {}, succeed() {}, warn() {} };

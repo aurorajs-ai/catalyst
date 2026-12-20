@@ -1,9 +1,9 @@
 import { Args, Command, Flags } from '@oclif/core';
 
-import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
-import { resolveMobileApplication } from '../../generator/handlers/mobile-scaffold.js';
-import { newMonorepo } from '../../generator/handlers/monorepo.handler.js';
-import { newNextSteps } from '../../generator/handlers/new-next-steps.js';
+import { SCAFFOLD_BRANCH } from '../../generator/domain/config.ts';
+import { resolveMobileApplication } from '../../generator/handlers/mobile-scaffold.ts';
+import { newMonorepo } from '../../generator/handlers/monorepo.handler.ts';
+import { newNextSteps } from '../../generator/handlers/new-next-steps.ts';
 
 export default class New extends Command {
   static override args = {

@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { OpenSshRemoteShellAdapter } from '../../src/deploy/adapters/openssh-remote-shell.adapter.js';
+import { OpenSshRemoteShellAdapter } from '../../src/deploy/adapters/openssh-remote-shell.adapter.ts';
 
 const TARGET = {
   host: '203.0.113.10',

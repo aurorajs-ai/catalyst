@@ -19,7 +19,7 @@
  * see `openspec/changes/add-i18n-embedded-codegen/specs/db-naming-convention/spec.md`.
  */
 
-import { toCamelCase, toSnakeCase } from '../utils/string-utils.js';
+import { toCamelCase, toSnakeCase } from '../utils/string-utils.ts';
 
 /** Case-insensitive match of a trailing `I18n` suffix (e.g. `labelI18n`, `labeli18n`). */
 const I18N_SUFFIX = /i18n$/i;

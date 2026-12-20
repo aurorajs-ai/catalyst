@@ -2,9 +2,9 @@ import select from '@inquirer/select';
 import { Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { authenticateSheetsApi, testConnection } from '../../sheets/domain/auth.js';
-import { listModulesInSheet } from '../../sheets/sync/sheet-to-yaml.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { authenticateSheetsApi, testConnection } from '../../sheets/domain/auth.ts';
+import { listModulesInSheet } from '../../sheets/sync/sheet-to-yaml.ts';
 
 export default class Validate extends Command {
   static override description =

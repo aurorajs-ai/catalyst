@@ -9,7 +9,7 @@
 import * as fs from 'node:fs';
 import path from 'node:path';
 
-import { toOriginPath } from './origin-file.js';
+import { toOriginPath } from './origin-file.ts';
 
 export interface ActionResult {
   path: string;

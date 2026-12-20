@@ -1,7 +1,7 @@
 import { Command, Flags } from '@oclif/core';
 import chalk from 'chalk';
 
-import { loadConfig } from '../../deploy/domain/config.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
 
 export default class List extends Command {
   static override description =

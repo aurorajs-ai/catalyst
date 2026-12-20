@@ -17,9 +17,9 @@
 
 import { expect } from 'chai';
 
-import type { Property } from '../../../src/generator/domain/model.js';
+import type { Property } from '../../../src/generator/domain/model.ts';
 
-import { render } from '../../../src/generator/engine/template-engine.js';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 
 const SEARCH_SELECT_PARTIALS = [
   'multiple-search-select',

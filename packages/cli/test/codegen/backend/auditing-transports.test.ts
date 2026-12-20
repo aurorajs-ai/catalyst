@@ -10,10 +10,10 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { render } from '../../../src/generator/engine/template-engine.js';
-import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
+import { render } from '../../../src/generator/engine/template-engine.ts';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.ts';
 
 const ADDITIONAL_API = {
   mutation: { httpMethod: 'post', path: '/iam/audit-sample/process/single', resolverType: 'mutation' },

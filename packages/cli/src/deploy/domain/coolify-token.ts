@@ -1,5 +1,5 @@
-import { assertIdentity } from './deploy-identity.js';
-import { buildReadFileCommand } from './remote-files.js';
+import { assertIdentity } from './deploy-identity.ts';
+import { buildReadFileCommand } from './remote-files.ts';
 
 const STATE_DIR = '/var/lib/catalyst-deploy';
 const TINKER = ['docker', 'exec', 'coolify', 'php', 'artisan', 'tinker'];

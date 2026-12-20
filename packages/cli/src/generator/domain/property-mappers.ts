@@ -3,9 +3,9 @@
  * (Sequelize, GraphQL, JavaScript, DTO, Swagger, etc.).
  */
 
-import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.js';
+import type { ImportStatement, ModuleDefinitionSchema, Property } from './model.ts';
 
-import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
+import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.ts';
 import {
   DASHBOARD_COLUMN_TYPES,
   DRIZZLE_COLUMNS,
@@ -16,10 +16,10 @@ import {
   JAVASCRIPT_TYPES,
   REFERENTIAL_ACTION,
   SWAGGER_TYPES,
-} from './config.js';
-import { buildI18nEmbeddedColumns } from './i18n-embedded.js';
-import { loadSchema, parseBoundedContextModule } from './schema-loader.js';
-import { WidgetType } from './widget-type.js';
+} from './config.ts';
+import { buildI18nEmbeddedColumns } from './i18n-embedded.ts';
+import { loadSchema, parseBoundedContextModule } from './schema-loader.ts';
+import { WidgetType } from './widget-type.ts';
 
 /** Get the effective property name (handles many-to-many → singularNameIds). */
 export function getPropertyName(property: Property): string {

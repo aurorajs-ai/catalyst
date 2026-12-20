@@ -1,4 +1,4 @@
-import type { AuroraConfig } from './config.js';
+import type { AuroraConfig } from './config.ts';
 
 export function resolveEnvironments(
   config: AuroraConfig,

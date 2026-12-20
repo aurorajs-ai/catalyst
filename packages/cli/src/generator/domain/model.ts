@@ -94,12 +94,12 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
-import type { PackageOwnedBoundedContexts } from './bounded-context-ownership.js';
-import type { ReferentialAction } from './config.js';
-import type { ExcludedLayer, ExcludedOperationEntry } from './excluded-operations.js';
+import type { PackageOwnedBoundedContexts } from './bounded-context-ownership.ts';
+import type { ReferentialAction } from './config.ts';
+import type { ExcludedLayer, ExcludedOperationEntry } from './excluded-operations.ts';
 
 // Re-exported from widget-type.ts for backwards-compatible imports.
-import { WidgetType } from './widget-type.js';
+import { WidgetType } from './widget-type.ts';
 
 
 /** Which half of the generated stack a template targets. */
@@ -562,4 +562,4 @@ export interface GenerationContext {
   scope: Scope;
 }
 
-export {WidgetType} from './widget-type.js';
+export {WidgetType} from './widget-type.ts';

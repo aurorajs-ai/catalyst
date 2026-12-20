@@ -11,9 +11,9 @@ import type {
     Property,
     ReturnTypeStatement,
     VariableInjectionStatement,
-} from '../domain/model.js';
+} from '../domain/model.ts';
 
-import { toCamelCase, toSnakeCase } from './string-utils.js';
+import { toCamelCase, toSnakeCase } from './string-utils.ts';
 
 export interface ImportManagerOptions {
     commandType?: 'export' | 'import';

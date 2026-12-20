@@ -18,8 +18,8 @@
 
 import { expect } from 'chai';
 
-import { render } from '../../../src/generator/engine/template-engine.js';
-import { buildTemplateData, withRegenerationFixture } from '../../helpers/regeneration-fixture.js';
+import { render } from '../../../src/generator/engine/template-engine.ts';
+import { buildTemplateData, withRegenerationFixture } from '../../helpers/regeneration-fixture.ts';
 
 const SURFACES: Record<string, string> = {
   'form component': 'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta',

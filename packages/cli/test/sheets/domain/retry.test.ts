@@ -5,7 +5,7 @@ import {
   createSheetsRetryConfig,
   RATE_LIMIT_MAX_RETRIES,
   RATE_LIMIT_WAIT_MS,
-} from '../../../src/sheets/domain/retry.js';
+} from '../../../src/sheets/domain/retry.ts';
 
 function apiError(overrides: {
   attempt?: number;

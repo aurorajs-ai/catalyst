@@ -19,23 +19,23 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Project, ts } from 'ts-morph';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
 import {
   GENDER,
   PROPERTY_TYPE,
   RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+} from '../../../src/generator/domain/config.ts';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
 import {
   getTemplatesDir,
   render,
-} from '../../../src/generator/engine/template-engine.js';
+} from '../../../src/generator/engine/template-engine.ts';
 import {
   CORE_BACK_AMBIENT,
   formatDiagnostics,
-} from '../../helpers/typecheck-rendered.js';
+} from '../../helpers/typecheck-rendered.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const APP = `${TEMPLATES_DIR}/backend/@app/__module_name__`;

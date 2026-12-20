@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
-import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from './model.js';
+import type { AuditingDeclaration, ModuleDefinitionSchema, Property } from './model.ts';
 
 import {
   BLUEPRINT_FOLDER,
@@ -13,14 +13,14 @@ import {
   GENDER,
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
-} from './config.js';
+} from './config.ts';
 import {
   isExcludedFromEveryLayer,
   resolveAdditionalApiExcludedLayers,
   resolveExcludedOperations,
-} from './excluded-operations.js';
-import { parseDisplayFieldPlaceholders } from './display-field.js';
-import { moduleNameFromModulePath } from './relations-builder.js';
+} from './excluded-operations.ts';
+import { parseDisplayFieldPlaceholders } from './display-field.ts';
+import { moduleNameFromModulePath } from './relations-builder.ts';
 
 /** Fails when the project has no blueprint folder. */
 export function assertBlueprintFolderExists(cwd: string = process.cwd()): void {

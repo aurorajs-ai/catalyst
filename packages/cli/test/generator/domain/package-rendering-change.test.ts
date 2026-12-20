@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { PackageManifest } from '../../../src/generator/domain/package-manifest.js';
+import type { PackageManifest } from '../../../src/generator/domain/package-manifest.ts';
 
-import { packagesWithChangedBackend } from '../../../src/generator/domain/package-rendering-change.js';
+import { packagesWithChangedBackend } from '../../../src/generator/domain/package-rendering-change.ts';
 
 const manifest = (name: string, paths: string[]): PackageManifest =>
   ({ backend: { paths }, name }) as PackageManifest;

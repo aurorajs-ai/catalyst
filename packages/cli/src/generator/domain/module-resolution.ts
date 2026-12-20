@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { toKebabCase } from '../utils/string-utils.js';
+import { toKebabCase } from '../utils/string-utils.ts';
 
 /** Whether `boundedContextName`/`moduleName` has a generated backend module under `srcDir`. */
 export function isModuleGenerated(

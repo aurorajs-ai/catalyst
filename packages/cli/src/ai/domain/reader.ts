@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { AiContext } from './types.js';
+import type { AiContext } from './types.ts';
 
 /**
  * Discover all contexts with .ai/CONTEXT.md (root + immediate children).

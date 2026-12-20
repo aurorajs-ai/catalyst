@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/deploy/domain/config.js';
+import { loadConfig } from '../../src/deploy/domain/config.ts';
 
 describe('loadConfig', () => {
   let tempDir: string;

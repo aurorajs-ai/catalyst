@@ -20,10 +20,10 @@
 
 import { expect } from 'chai';
 
-import { buildFieldSchemaEntries, buildFieldSchemaImports } from '../../../src/generator/domain/property-mappers.js';
-import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
-import { buildTemplateData, withRegenerationFixture } from '../../helpers/regeneration-fixture.js';
+import { buildFieldSchemaEntries, buildFieldSchemaImports } from '../../../src/generator/domain/property-mappers.ts';
+import { buildBcRelationsModuleEntry } from '../../../src/generator/domain/relations-builder.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
+import { buildTemplateData, withRegenerationFixture } from '../../helpers/regeneration-fixture.ts';
 
 const APPLICATION = 'backend/@app/__module_name__/application';
 const DTO = 'backend/@api/__module_name__/dto';

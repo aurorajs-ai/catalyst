@@ -3,10 +3,10 @@
 import { faker } from '@faker-js/faker';
 import { v5 as uuidv5 } from 'uuid';
 
-import type { ModuleDefinitionSchema, Property } from '../domain/model.js';
+import type { ModuleDefinitionSchema, Property } from '../domain/model.ts';
 
-import { getPropertyEnumOptions } from '../domain/property-mappers.js';
-import { toPascalCase } from './string-utils.js';
+import { getPropertyEnumOptions } from '../domain/property-mappers.ts';
+import { toPascalCase } from './string-utils.ts';
 
 export type MockType = 'fixedData' | 'fixedUuid' | 'postman' | 'seed';
 

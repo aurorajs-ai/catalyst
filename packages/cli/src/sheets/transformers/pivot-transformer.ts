@@ -1,7 +1,7 @@
-import type { AuroraPivot, AuroraProperty, SheetPivotData } from '../domain/types.js';
+import type { AuroraPivot, AuroraProperty, SheetPivotData } from '../domain/types.ts';
 
-import { CHECKMARK, parseBooleanValue, PROPERTY_HEADERS } from '../domain/types.js';
-import { propertyToSheetRow, sheetRowToProperty } from './property-transformer.js';
+import { CHECKMARK, parseBooleanValue, PROPERTY_HEADERS } from '../domain/types.ts';
+import { propertyToSheetRow, sheetRowToProperty } from './property-transformer.ts';
 
 const PIVOT_SEPARATOR = '\u2550\u2550\u2550\u2550\u2550\u2550';
 

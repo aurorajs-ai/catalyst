@@ -33,10 +33,10 @@ import path from 'node:path';
 import type {
   ModuleDefinitionSchema,
   Property,
-} from '../../../../src/generator/domain/model.js';
+} from '../../../../src/generator/domain/model.ts';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
-import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
+import { SCAFFOLD_BACKEND_PROJECT_COMPOSITION } from '../../../helpers/scaffold-project-composition.ts';
 
 interface Sandbox {
   cleanup: () => void;

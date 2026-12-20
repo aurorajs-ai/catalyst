@@ -6,8 +6,8 @@
  * (spread last); no generated file is edited by `catalyst generate` or by `catalyst add`.
  */
 
-import { toCamelCase, toPascalCase } from '../utils/string-utils.js';
-import { BLUEPRINT_FOLDER } from './config.js';
+import { toCamelCase, toPascalCase } from '../utils/string-utils.ts';
+import { BLUEPRINT_FOLDER } from './config.ts';
 import {
   arrayProperty,
   callProperty,
@@ -16,11 +16,11 @@ import {
   INDENT,
   property,
   unique,
-} from './composition-format.js';
+} from './composition-format.ts';
 import {
   getCustomFieldValueAggregateName,
   getCustomFieldValueFieldSchemaSymbol,
-} from './custom-field-value.js';
+} from './custom-field-value.ts';
 import {
   aggregateName,
   aggregateSchemaKey,
@@ -28,7 +28,7 @@ import {
   type PackageManifestAggregate,
   type PackageManifestBridgeProvider,
   type PackageManifestRelation,
-} from './package-manifest.js';
+} from './package-manifest.ts';
 
 export const BACKEND_COMPOSITION_PATHS = [
   'src/app.module.ts',

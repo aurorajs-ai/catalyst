@@ -6,8 +6,8 @@
 import { expect } from 'chai';
 import { runInNewContext } from 'node:vm';
 
-import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.js';
-import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.js';
+import { generateBackendComposition } from '../../../src/generator/domain/backend-composition.ts';
+import { parsePackageManifests } from '../../../src/generator/domain/package-manifest.ts';
 
 const FILE = 'src/@config/drizzle/aurora-field-schemas.ts';
 

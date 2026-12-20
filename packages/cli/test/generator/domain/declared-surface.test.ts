@@ -9,7 +9,7 @@
 
 import { expect } from 'chai';
 
-import { findDeclaredSurfaceObligations } from '../../../src/generator/domain/declared-surface.js';
+import { findDeclaredSurfaceObligations } from '../../../src/generator/domain/declared-surface.ts';
 
 const RENDERED_SERVICE = `
 import { Injectable } from '@nestjs/common';

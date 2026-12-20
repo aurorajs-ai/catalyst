@@ -1,14 +1,14 @@
 import 'dotenv/config';
 import { Command, Flags } from '@oclif/core';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveDeployment } from '../../deploy/domain/deployment-resolver.js';
-import { resolveEnvironments } from '../../deploy/domain/environments.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { resolveDeployment } from '../../deploy/domain/deployment-resolver.ts';
+import { resolveEnvironments } from '../../deploy/domain/environments.ts';
 import {
   createCoolifyAdapters,
   readCoolifySecrets,
-} from '../../deploy/factories/adapter.factory.js';
-import { ProvisionService } from '../../deploy/services/provision.service.js';
+} from '../../deploy/factories/adapter.factory.ts';
+import { ProvisionService } from '../../deploy/services/provision.service.ts';
 
 export default class ProvisionAudit extends Command {
   static override description =

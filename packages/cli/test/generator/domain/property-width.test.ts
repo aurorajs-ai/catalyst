@@ -1,12 +1,12 @@
 import { expect } from 'chai';
 
-import type { Property, PropertyType } from '../../../src/generator/domain/model.js';
+import type { Property, PropertyType } from '../../../src/generator/domain/model.ts';
 
 import {
   applyAutoExpand,
   getDefaultSpan,
   resolveFieldSpan,
-} from '../../../src/generator/domain/property-width.js';
+} from '../../../src/generator/domain/property-width.ts';
 
 function makeProperty(
   type: PropertyType,

@@ -1,9 +1,9 @@
 import { Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
-import { loadConfig } from '../../deploy/domain/config.js';
-import { resolveEnvironments } from '../../deploy/domain/environments.js';
-import { executeSops } from '../../deploy/domain/sops.js';
+import { loadConfig } from '../../deploy/domain/config.ts';
+import { resolveEnvironments } from '../../deploy/domain/environments.ts';
+import { executeSops } from '../../deploy/domain/sops.ts';
 
 export default class Encrypt extends Command {
   static override description =

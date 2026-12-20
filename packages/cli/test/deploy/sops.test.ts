@@ -10,7 +10,7 @@ import {
   resolveSopsFiles,
   type SopsOutputRunner,
   type SopsRunner,
-} from '../../src/deploy/domain/sops.js';
+} from '../../src/deploy/domain/sops.ts';
 
 const enoentRunner: SopsRunner = () => {
   const error = new Error('spawn sops ENOENT') as NodeJS.ErrnoException;

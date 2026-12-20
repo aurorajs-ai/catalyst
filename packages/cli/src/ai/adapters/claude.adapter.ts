@@ -5,19 +5,19 @@ import type {
   AiContext,
   AiProviderName,
   GeneratedFile,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 
-import { composeContent, generateHeader } from '../domain/composer.js';
-import { readContextFile } from '../domain/reader.js';
-import { generateSkillsIndex } from '../domain/skills-indexer.js';
+import { composeContent, generateHeader } from '../domain/composer.ts';
+import { readContextFile } from '../domain/reader.ts';
+import { generateSkillsIndex } from '../domain/skills-indexer.ts';
 import {
   computeStats,
   groupFiles,
   mergeSkillDirs,
   scanMdFiles,
-} from '../domain/skills-scanner.js';
-import { PROVIDER_CONFIGS } from '../domain/types.js';
-import { BaseAdapter } from './base.adapter.js';
+} from '../domain/skills-scanner.ts';
+import { PROVIDER_CONFIGS } from '../domain/types.ts';
+import { BaseAdapter } from './base.adapter.ts';
 
 export class ClaudeAdapter extends BaseAdapter {
   readonly providerName: AiProviderName = 'claude';

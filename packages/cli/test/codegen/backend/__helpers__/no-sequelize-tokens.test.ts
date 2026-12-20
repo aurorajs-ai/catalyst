@@ -10,7 +10,7 @@
 
 import { expect } from 'chai';
 
-import { assertNoSequelizeTokens } from './no-sequelize-tokens.js';
+import { assertNoSequelizeTokens } from './no-sequelize-tokens.ts';
 
 describe('assertNoSequelizeTokens', () => {
   it('passes silently for Drizzle-shaped output with none of the forbidden tokens', () => {

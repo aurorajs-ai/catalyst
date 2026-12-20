@@ -9,10 +9,10 @@
 import type {
   PackageManifest,
   PackageManifestBinding,
-} from './package-manifest.js';
+} from './package-manifest.ts';
 
-import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
-import { orderPackageManifests } from './backend-composition.js';
+import { toCamelCase, toKebabCase } from '../utils/string-utils.ts';
+import { orderPackageManifests } from './backend-composition.ts';
 import {
   arrayProperty,
   arrayStatement,
@@ -22,7 +22,7 @@ import {
   inlineObjectElement,
   PRINT_WIDTH,
   unique,
-} from './composition-format.js';
+} from './composition-format.ts';
 
 export const FRONTEND_COMPOSITION_PATHS = [
   'src/app/domains/admin/routes.ts',

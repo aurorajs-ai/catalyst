@@ -1,4 +1,4 @@
-import type { CoolifyServerTarget } from '../domain/deployment-resolver.js';
+import type { CoolifyServerTarget } from '../domain/deployment-resolver.ts';
 
 /** The connection data of one server: where to connect and with which key. */
 export type RemoteTarget = Pick<

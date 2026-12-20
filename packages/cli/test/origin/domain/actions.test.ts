@@ -7,7 +7,7 @@ import {
   acceptOrigin,
   ignoreOrigin,
   rejectOrigin,
-} from '../../../src/origin/domain/actions.js';
+} from '../../../src/origin/domain/actions.ts';
 
 describe('origin actions', () => {
   let root: string;

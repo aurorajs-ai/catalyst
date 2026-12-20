@@ -11,9 +11,9 @@
 
 import { expect } from 'chai';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { buildCrossBcRelationCandidates } from '../../../src/generator/domain/relations-builder.js';
+import { buildCrossBcRelationCandidates } from '../../../src/generator/domain/relations-builder.ts';
 
 const HUB_APP_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'HubApp',

@@ -7,13 +7,13 @@ import type {
   EnvironmentConfig,
   ServerConfig,
   TargetConfig,
-} from '../../src/deploy/domain/config.js';
+} from '../../src/deploy/domain/config.ts';
 
 import {
   type DeploymentResolverIo,
   type ResolvedDeployment,
   resolveDeployment,
-} from '../../src/deploy/domain/deployment-resolver.js';
+} from '../../src/deploy/domain/deployment-resolver.ts';
 
 const OPENSSH_HEADER = '-----BEGIN OPENSSH PRIVATE KEY-----\n';
 const PUTTY_HEADER = 'PuTTY-User-Key-File-3: ssh-ed25519\n';

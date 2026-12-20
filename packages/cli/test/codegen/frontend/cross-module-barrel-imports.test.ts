@@ -37,15 +37,15 @@ import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.ts';
 
-import { getPivotFrontendExcludedFiles } from '../../../src/generator/domain/pivot.js';
-import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { render } from '../../../src/generator/engine/template-engine.js';
+import { getPivotFrontendExcludedFiles } from '../../../src/generator/domain/pivot.ts';
+import { loadSchema } from '../../../src/generator/domain/schema-loader.ts';
+import { render } from '../../../src/generator/engine/template-engine.ts';
 import {
     buildTemplateData,
     withRegenerationFixture,
-} from '../../helpers/regeneration-fixture.js';
+} from '../../helpers/regeneration-fixture.ts';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');

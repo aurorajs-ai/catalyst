@@ -1,12 +1,12 @@
-import type { BackupDestination } from '../domain/backup-declaration.js';
-import type { BackupDestinationSecrets } from '../domain/backup-secrets.js';
-import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.js';
-import type { Privilege } from '../domain/privilege.js';
-import type { ApplicationResources } from '../ports/application.port.js';
-import type { BackupCopy, BackupPort } from '../ports/backup.port.js';
-import type { LoggerPort } from '../ports/logger.port.js';
-import type { PlatformItem } from '../ports/platform.port.js';
-import type { RemoteRunResult, RemoteShellPort } from '../ports/remote-shell.port.js';
+import type { BackupDestination } from '../domain/backup-declaration.ts';
+import type { BackupDestinationSecrets } from '../domain/backup-secrets.ts';
+import type { CoolifyEnvironmentTarget } from '../domain/deployment-resolver.ts';
+import type { Privilege } from '../domain/privilege.ts';
+import type { ApplicationResources } from '../ports/application.port.ts';
+import type { BackupCopy, BackupPort } from '../ports/backup.port.ts';
+import type { LoggerPort } from '../ports/logger.port.ts';
+import type { PlatformItem } from '../ports/platform.port.ts';
+import type { RemoteRunResult, RemoteShellPort } from '../ports/remote-shell.port.ts';
 
 import {
   assertCopyId,
@@ -17,10 +17,10 @@ import {
   parseCopyList,
   parseLastSuccess,
   parseRunCopyId,
-} from '../domain/backup-entry-point.js';
-import { renderRcloneConfig } from '../domain/backup-rclone-config.js';
-import { renderEnvironmentSettings } from '../domain/backup-settings.js';
-import { closeSession, detectPrivilege, openSession } from './coolify-session.js';
+} from '../domain/backup-entry-point.ts';
+import { renderRcloneConfig } from '../domain/backup-rclone-config.ts';
+import { renderEnvironmentSettings } from '../domain/backup-settings.ts';
+import { closeSession, detectPrivilege, openSession } from './coolify-session.ts';
 
 const SHORT_TIMEOUT_MS = 5 * 60_000;
 const LONG_TIMEOUT_MS = 4 * 60 * 60_000;

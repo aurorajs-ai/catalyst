@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { scanMdFiles } from '../../../src/ai/domain/skills-scanner.js';
+import { scanMdFiles } from '../../../src/ai/domain/skills-scanner.ts';
 
 describe('skills-scanner scanMdFiles', () => {
   let root: string;

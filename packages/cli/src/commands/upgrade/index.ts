@@ -1,8 +1,8 @@
 import { Command, Flags } from '@oclif/core';
 
-import { SCAFFOLD_BRANCH } from '../../generator/domain/config.js';
-import { getBaseTemplatesDir } from '../../generator/engine/template-engine.js';
-import { upgradeProject } from '../../generator/handlers/upgrade.handler.js';
+import { SCAFFOLD_BRANCH } from '../../generator/domain/config.ts';
+import { getBaseTemplatesDir } from '../../generator/engine/template-engine.ts';
+import { upgradeProject } from '../../generator/handlers/upgrade.handler.ts';
 
 export default class Upgrade extends Command {
   // `oclif readme --multi` regenerates docs/upgrade.md from this text on every prepack: keep the

@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import type { AuroraPivot } from '../../../src/sheets/domain/types.js';
+import type { AuroraPivot } from '../../../src/sheets/domain/types.ts';
 
-import { PROPERTY_HEADERS } from '../../../src/sheets/domain/types.js';
+import { PROPERTY_HEADERS } from '../../../src/sheets/domain/types.ts';
 import {
   createPivotMetadataRows,
   createPivotSeparator,
@@ -12,7 +12,7 @@ import {
   parsePivotFromSheetRows,
   parsePivotMetadataRows,
   pivotToSheetRows,
-} from '../../../src/sheets/transformers/pivot-transformer.js';
+} from '../../../src/sheets/transformers/pivot-transformer.ts';
 
 function makePivot(overrides?: Partial<AuroraPivot>): AuroraPivot {
   return {

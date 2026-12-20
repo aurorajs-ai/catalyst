@@ -14,7 +14,7 @@ import { expect } from 'chai';
 import path, { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.ts';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const FIXTURES_DIR = path.join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');

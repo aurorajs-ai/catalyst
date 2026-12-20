@@ -10,7 +10,7 @@ import {
   parseRoleState,
   passwordMatches,
   readReportsRoleDeclaration,
-} from '../../src/deploy/domain/reports-role.js';
+} from '../../src/deploy/domain/reports-role.ts';
 
 const FILE = 'backend/.env.prod.enc';
 const MAIN = { port: '5432', schema: 'prod_db' };

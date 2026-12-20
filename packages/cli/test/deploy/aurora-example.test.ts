@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../../src/deploy/domain/config.js';
-import { resolveDeployment } from '../../src/deploy/domain/deployment-resolver.js';
+import { loadConfig } from '../../src/deploy/domain/config.ts';
+import { resolveDeployment } from '../../src/deploy/domain/deployment-resolver.ts';
 
 const EXAMPLE_PATH = join(process.cwd(), 'aurora.example.yaml');
 const OPENSSH_KEY_HEAD = '-----BEGIN OPENSSH PRIVATE KEY-----\n';

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { AuroraProperty, AuroraSchema } from '../domain/types.js';
+import type { AuroraProperty, AuroraSchema } from '../domain/types.ts';
 
 export interface PropertyDiff {
   changes?: Record<string, { sheet: unknown; yaml: unknown }>;

@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { buildCloneArgs } from '../../../src/generator/domain/package-source-fetch.js';
+import { buildCloneArgs } from '../../../src/generator/domain/package-source-fetch.ts';
 
 describe('buildCloneArgs', () => {
   it('passes the URL after "--" so it can never be read as a git option', () => {

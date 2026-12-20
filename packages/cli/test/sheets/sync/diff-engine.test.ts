@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 
-import type { AuroraProperty, AuroraSchema } from '../../../src/sheets/domain/types.js';
+import type { AuroraProperty, AuroraSchema } from '../../../src/sheets/domain/types.ts';
 
 import {
   diffSchemas,
   formatDiff,
   formatDiffSummary,
   hashProperty,
-} from '../../../src/sheets/sync/diff-engine.js';
+} from '../../../src/sheets/sync/diff-engine.ts';
 
 function makeSchema(overrides?: Partial<AuroraSchema>): AuroraSchema {
   return {

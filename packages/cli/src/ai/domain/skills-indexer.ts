@@ -1,4 +1,4 @@
-import type { SkillGroup } from './types.js';
+import type { SkillGroup } from './types.ts';
 
 const MARKER_START = '<!-- SKILLS-INDEX-START -->';
 const MARKER_END = '<!-- SKILLS-INDEX-END -->';

@@ -29,9 +29,9 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { CodeFormatter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import type { CodeFormatter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
-import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.ts';
 
 /**
  * Stand-in for the consumer's Prettier: exactly one trailing newline, no

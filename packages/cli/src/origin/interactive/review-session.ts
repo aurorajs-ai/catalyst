@@ -20,8 +20,8 @@ import {
   acceptOrigin,
   ignoreOrigin,
   rejectOrigin,
-} from '../domain/actions.js';
-import { type OriginEntry } from '../domain/origin-file.js';
+} from '../domain/actions.ts';
+import { type OriginEntry } from '../domain/origin-file.ts';
 
 export type ReviewAction = 'accept' | 'finish' | 'go-back' | 'ignore' | 'reject';
 

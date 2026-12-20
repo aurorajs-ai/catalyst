@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 
-import type { Property, PropertyWidget } from '../../../src/generator/domain/model.js';
+import type { Property, PropertyWidget } from '../../../src/generator/domain/model.ts';
 
 import {
   getSignalFormValidatorNames,
   getSignalFormValidators,
   getValidators,
-} from '../../../src/generator/domain/property-validators.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+} from '../../../src/generator/domain/property-validators.ts';
+import { WidgetType } from '../../../src/generator/domain/widget-type.ts';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
   return { name: 'test', type: 'varchar', ...overrides };

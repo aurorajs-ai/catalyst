@@ -3,12 +3,12 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { type OriginEntry } from '../../../src/origin/domain/origin-file.js';
+import { type OriginEntry } from '../../../src/origin/domain/origin-file.ts';
 import {
   type ReviewAction,
   type ReviewSessionIo,
   runReviewSession,
-} from '../../../src/origin/interactive/review-session.js';
+} from '../../../src/origin/interactive/review-session.ts';
 
 /**
  * Scripts a sequence of (file, action) prompt answers and records the log

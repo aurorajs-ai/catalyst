@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { copyDirRecursive } from '../../../src/generator/handlers/handler-utils.js';
+import { copyDirRecursive } from '../../../src/generator/handlers/handler-utils.ts';
 
 /**
  * Builds a small src tree:

@@ -5,7 +5,7 @@ import {
   buildSshInvocation,
   describeSshFailure,
   quoteRemoteArg,
-} from '../../src/deploy/domain/ssh-args.js';
+} from '../../src/deploy/domain/ssh-args.ts';
 
 const TARGET = {
   host: '203.0.113.10',

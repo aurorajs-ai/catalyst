@@ -1,4 +1,4 @@
-import type { ValueOf } from './types.js';
+import type { ValueOf } from './types.ts';
 
 /**
  * Frontend widget kinds for properties with a `widget` block.

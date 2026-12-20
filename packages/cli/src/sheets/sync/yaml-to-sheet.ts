@@ -3,9 +3,9 @@ import * as jsYaml from 'js-yaml';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
+import type { AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.ts';
 
-import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.js';
+import { SCHEMA_DEFINITION_EXTENSION } from '../../generator/domain/config.ts';
 import {
   applyMoves,
   CHECKMARK,
@@ -17,16 +17,16 @@ import {
   renamedHeaders,
   retiredHeaderIndexes,
   toA1Column,
-} from '../domain/types.js';
+} from '../domain/types.ts';
 import {
   normalizeDeprecatedReadonlyKey,
   propertyToSheetRow,
-} from '../transformers/property-transformer.js';
-import { createPropertyWithoutPivot } from '../transformers/relationship-transformer.js';
+} from '../transformers/property-transformer.ts';
+import { createPropertyWithoutPivot } from '../transformers/relationship-transformer.ts';
 import {
   formatValidationResult,
   validateSchema,
-} from '../validators/schema-validator.js';
+} from '../validators/schema-validator.ts';
 
 const TEMPLATE_SHEET_NAME = 'TEMPLATE';
 const INDEX_SHEET_NAME = 'MODULES';

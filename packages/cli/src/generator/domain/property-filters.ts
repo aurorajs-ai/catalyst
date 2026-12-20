@@ -7,19 +7,19 @@
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
-import type { ExcludedLayer, ExcludedOperationsSource } from './excluded-operations.js';
-import type { AdditionalApi, Property } from './model.js';
+import type { ExcludedLayer, ExcludedOperationsSource } from './excluded-operations.ts';
+import type { AdditionalApi, Property } from './model.ts';
 
-import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
-import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
-import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
+import { isPathAllowedByExclusions } from '../utils/path-allowed.ts';
+import { toCamelCase, toKebabCase } from '../utils/string-utils.ts';
+import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.ts';
 import {
   excludedLayersOf,
   isAdditionalApiExcludedFromLayer,
   isExcludedFromEveryLayer,
   isExcludedFromLayer,
-} from './excluded-operations.js';
-import { getPropertyName, isAllowProperty, resolveFieldName } from './property-mappers.js';
+} from './excluded-operations.ts';
+import { getPropertyName, isAllowProperty, resolveFieldName } from './property-mappers.ts';
 import {
   isCreateOnly,
   isDrizzleColumn,
@@ -31,26 +31,26 @@ import {
   isPivot,
   isReadOnly,
   isSecretProperty,
-} from './property-predicates.js';
-import { WidgetType } from './widget-type.js';
+} from './property-predicates.ts';
+import { WidgetType } from './widget-type.ts';
 
 export {
   getAdditionalApiFileName,
   getClassNameAdditionalApi,
   getResolverNameAdditionalApi,
-} from '../utils/additional-api.js';
+} from '../utils/additional-api.ts';
 
 export {
   type ColumnSizing,
   getColumnSizingForProperty,
-} from './column-width.js';
+} from './column-width.ts';
 
 export {
   getViewCardWidthClass,
   hasCustomFieldGroupTabs,
-} from './custom-field-layout.js';
+} from './custom-field-layout.ts';
 
-export { getDialogWidthClass } from './dialog-width.js';
+export { getDialogWidthClass } from './dialog-width.ts';
 export {
   displayFieldRelationsLiteral,
   getDisplayField,
@@ -58,24 +58,24 @@ export {
   getDisplayFieldFirstIdentifier,
   getDisplayFieldRelations,
   templateToAngularInterpolation,
-} from './display-field.js';
+} from './display-field.ts';
 
-export { getEmbedParentFkProperty } from './embed-parent-fk.js';
+export { getEmbedParentFkProperty } from './embed-parent-fk.ts';
 
-export { isAdditionalApiExcludedFromLayer } from './excluded-operations.js';
+export { isAdditionalApiExcludedFromLayer } from './excluded-operations.ts';
 
-export { getFormHtmlId } from './form-id.js';
+export { getFormHtmlId } from './form-id.ts';
 
 export {
   getStandardOperationNames,
   type StandardOperationNames,
-} from './operation-names.js';
+} from './operation-names.ts';
 
 export {
   getPivotFrontendExcludedFiles,
   getPivotFrontendKeptFiles,
   isPivotAggregate,
-} from './pivot.js';
+} from './pivot.ts';
 
 const excludeTimestamps = (p: Property) => !TIMESTAMP_FIELDS.includes(p.name);
 
@@ -1295,11 +1295,11 @@ export {
   getPropertyEnumOptions,
   getPropertyName,
   isAllowProperty,
-} from './property-mappers.js';
+} from './property-mappers.ts';
 
 export {
   hasQuotation as hasQuotationProperty,
   isI18nRelationProperty,
   isPivot as isPivotProperty,
   isPrimaryKey as isPrimaryKeyProperty,
-} from './property-predicates.js';
+} from './property-predicates.ts';
