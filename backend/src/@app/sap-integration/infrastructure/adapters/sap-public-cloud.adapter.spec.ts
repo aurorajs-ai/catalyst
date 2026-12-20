@@ -4,7 +4,7 @@
  * TDD — this spec was written BEFORE the implementation (red phase).
  * The test MUST FAIL when the adapter does not exist and PASS after it is created.
  *
- * Mirror of the NorthwindSapAuthService spec pattern (the proven template for OAuth2 CC + cache).
+ * Covers the OAuth2 client-credentials flow and its token cache.
  *
  * Behaviours under test:
  *   (a) Cached token → getAuthorizationHeader() returns 'Bearer <cached-token>' without calling OAuth2 endpoint.

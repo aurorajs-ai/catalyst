@@ -6,7 +6,7 @@
  * before `cli-template-drift-check.yml` says the same in CI.
  *
  * The expected folders are enumerated on purpose. They pin the CONTRACT (which bounded contexts ship),
- * while the comparison pins the COPY; `northwind` has rules but no package, so it must stay out.
+ * while the comparison pins the COPY.
  *
  * Runner: `node --test scripts/packager/business-rules-sidecar-mirror.test.mjs` (or `pnpm test:packager`).
  */

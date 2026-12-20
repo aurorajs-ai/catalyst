@@ -51,9 +51,8 @@ export async function createLoadApp(latencies: {
   ocrLatencyMs: number;
   stepTwoLatencyMs: number;
 }): Promise<LoadApp> {
-  // No scheduler of the portal or of Northwind may wake up and reach an external system.
+  // No scheduler of the portal may wake up and reach an external system.
   process.env.BPP_MAILBOX_INGESTION_ENABLED = 'false';
-  process.env.NORTHWIND_SCHEDULER_ENABLED = 'false';
   process.env.OAUTH_STRATEGY = 'local-provider';
 
   const keysDirectory = mkdtempSync(join(tmpdir(), 'aurora-load-keys-'));

@@ -36,7 +36,7 @@ interface SapPullRawSqlConnection {
  * to the extractor, doorbell, unlock.
  *
  * The lock is a SESSION lock on a dedicated client because a full load runs for a long time
- * and must stay outside any transaction (same discipline as `NorthwindStockScheduler`).
+ * and must stay outside any transaction.
  */
 @Injectable()
 @Processor(SAP_PULL_QUEUE, { concurrency: SAP_PULL_CONCURRENCY })

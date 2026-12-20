@@ -276,11 +276,6 @@ export enum IamAccountTypeEnum {
     SERVICE = "SERVICE"
 }
 
-export enum NorthwindShipmentStatusEnum {
-    SUCCESS = "SUCCESS",
-    FAIL = "FAIL"
-}
-
 export enum OAuthApplicationTokenEndpointAuthMethodEnum {
     NONE = "NONE",
     CLIENT_SECRET_BASIC = "CLIENT_SECRET_BASIC"
@@ -3071,33 +3066,6 @@ export interface IamUpdateUsersInput {
     meta?: Nullable<JSON>;
 }
 
-export interface NorthwindCreateShipmentInput {
-    id: string;
-    executedAt: GraphQLISODateTime;
-    status: NorthwindShipmentStatusEnum;
-    attemptNumber: GraphQLInt;
-    payload?: Nullable<JSON>;
-    response?: Nullable<GraphQLString>;
-}
-
-export interface NorthwindUpdateShipmentByIdInput {
-    id: string;
-    executedAt?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<NorthwindShipmentStatusEnum>;
-    attemptNumber?: Nullable<GraphQLInt>;
-    payload?: Nullable<JSON>;
-    response?: Nullable<GraphQLString>;
-}
-
-export interface NorthwindUpdateShipmentsInput {
-    id?: Nullable<string>;
-    executedAt?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<NorthwindShipmentStatusEnum>;
-    attemptNumber?: Nullable<GraphQLInt>;
-    payload?: Nullable<JSON>;
-    response?: Nullable<GraphQLString>;
-}
-
 export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
@@ -4633,10 +4601,6 @@ export interface IQuery {
     iamFindTenantById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamGetTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant>[] | Promise<Nullable<IamTenant>[]>;
     iamPaginateTenants(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    northwindFindShipment(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
-    northwindFindShipmentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
-    northwindGetShipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<NorthwindShipment>[] | Promise<Nullable<NorthwindShipment>[]>;
-    northwindPaginateShipments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     oAuthGetAccessTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken>[] | Promise<Nullable<OAuthAccessToken>[]>;
     oAuthPaginateAccessTokens(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     oAuthCountAccessToken(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
@@ -5011,7 +4975,6 @@ export interface IMutation {
     iamUpdateTenantById(payload: IamUpdateTenantByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamDeleteTenantById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamTenant> | Promise<Nullable<IamTenant>>;
     iamDeleteUserById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<IamUser> | Promise<Nullable<IamUser>>;
-    northwindCreateShipment(payload: NorthwindCreateShipmentInput): Nullable<NorthwindShipment> | Promise<Nullable<NorthwindShipment>>;
     oAuthDeleteAccessTokenById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthAccessToken> | Promise<Nullable<OAuthAccessToken>>;
     oAuthCreateApplication(payload: OAuthCreateApplicationInput): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
     oAuthUpdateApplicationById(payload: OAuthUpdateApplicationByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<OAuthApplication> | Promise<Nullable<OAuthApplication>>;
@@ -6527,19 +6490,6 @@ export interface IamUser {
     meta?: Nullable<JSON>;
     failedLoginAttempts: GraphQLInt;
     lockedUntil?: Nullable<GraphQLISODateTime>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface NorthwindShipment {
-    id: string;
-    rowId: GraphQLInt;
-    executedAt: GraphQLISODateTime;
-    status: NorthwindShipmentStatusEnum;
-    attemptNumber: GraphQLInt;
-    payload?: Nullable<JSON>;
-    response?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -25,7 +25,7 @@ import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
  *                            every pull() call in the batch. Null when unset.
  *
  * ScheduleModule registration: ScheduleModule.forRoot() is already registered
- * in OAuthModule and NorthwindModule (both in the same app). This scheduler relies
+ * in OAuthModule. This scheduler relies
  * on the existing global ScheduleModule registration — do NOT double-register
  * forRoot() in SapIntegrationModule. Import ScheduleModule (no forRoot) instead.
  */

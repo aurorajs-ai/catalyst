@@ -787,7 +787,7 @@ bounded context and ships inside the `tools` package, bound by the bridges provi
 ### When to use it
 
 - An integration calls an external system and a user must be able to find what was sent and received
-  (SAP, northwind, mailbox token endpoints, AI providers).
+  (SAP, mailbox token endpoints, AI providers).
 - It does NOT belong to: inbound requests, loopback or internal calls, a global "log every request"
   interceptor (there is none: an unmonitored client is never recorded), and anything that needs to
   replay or retry a call.

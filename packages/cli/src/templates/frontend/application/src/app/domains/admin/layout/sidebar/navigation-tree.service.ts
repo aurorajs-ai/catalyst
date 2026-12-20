@@ -39,8 +39,8 @@ export class NavigationTreeService {
     ),
   );
 
-  // The "Proyectos" group is permission-filtered too: it now hosts real bounded-context
-  // entries (Northwind) that may declare permissions, unlike the old demo placeholders.
+  // The "Proyectos" group is permission-filtered too: it hosts the entries of
+  // project bounded contexts, which may declare permissions.
   readonly projects = computed(() =>
     filterNavItems(
       this.translatedProjects(),

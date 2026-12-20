@@ -435,27 +435,6 @@ DO $$ BEGIN
 END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'row_id_key')
-     AND NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'northwind_shipment_row_id') THEN
-    ALTER INDEX public."row_id_key" RENAME TO "northwind_shipment_row_id";
-  END IF;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'executed_at_idx')
-     AND NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'northwind_shipment_executed_at') THEN
-    ALTER INDEX public."executed_at_idx" RENAME TO "northwind_shipment_executed_at";
-  END IF;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'status_idx')
-     AND NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'northwind_shipment' AND indexname = 'northwind_shipment_status') THEN
-    ALTER INDEX public."status_idx" RENAME TO "northwind_shipment_status";
-  END IF;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'partner_partner_replica' AND indexname = 'row_id_key')
      AND NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'partner_partner_replica' AND indexname = 'partner_partner_replica_row_id') THEN
     ALTER INDEX public."row_id_key" RENAME TO "partner_partner_replica_row_id";

@@ -28,7 +28,7 @@ Audit trail of the data changes made through audited repositories, and a log of 
 
 ## HTTP communication monitoring
 
-The contract `AUDITING_HTTP_MONITOR` (`HttpMonitor`) lives in the scaffold (`@aurora/modules/http-monitor`) and is bound by this bounded context through the `auditing-http-monitor` bridges provider of the `tools` package. Scaffold code (mailbox readers) and package or project code (SAP, northwind, AI providers) consume the same token.
+The contract `AUDITING_HTTP_MONITOR` (`HttpMonitor`) lives in the scaffold (`@aurora/modules/http-monitor`) and is bound by this bounded context through the `auditing-http-monitor` bridges provider of the `tools` package. Scaffold code (mailbox readers) and package or project code (SAP, AI providers) consume the same token.
 
 **Monitor a new integration**
 
@@ -63,7 +63,7 @@ A call that does not go through a monitored client is never recorded: there is n
 ## Dependencies
 
 - **Uses**: the request context of core-back (actor, tenants, correlation id); the key-value config port for the retention days.
-- **Used by**: every bounded context with an entity declaring `auditing: { isActive: true }`, through the `AuditingWriter` port; every integration that declares a monitored client, through `AUDITING_HTTP_MONITOR` (SAP, northwind, the Google and Microsoft Graph mailboxes, the Anthropic and OpenAI-compatible assistants), both ports bound by this bounded context.
+- **Used by**: every bounded context with an entity declaring `auditing: { isActive: true }`, through the `AuditingWriter` port; every integration that declares a monitored client, through `AUDITING_HTTP_MONITOR` (SAP, the Google and Microsoft Graph mailboxes, the Anthropic and OpenAI-compatible assistants), both ports bound by this bounded context.
 
 ## Technical Notes
 

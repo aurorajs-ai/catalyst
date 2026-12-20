@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-20T18:22:41.732Z`
-- Reglas totales: **396**
-  - Activas: 261
+- Generado: `2026-12-20T18:48:41.269Z`
+- Reglas totales: **393**
+  - Activas: 258
   - Derogadas: 135
   - Propuestas: 0
-- Archivos: 46
+- Archivos: 45
 
 ## Catálogo
 
@@ -185,9 +185,6 @@
 | `BR-IAM-USER-016` | El guard de consultas rechaza cualquier referencia a un campo enmascarado de IamUser en las lecturas que exponen la relación con el usuario | iam | user | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/iam/business-rules/user.md) |
 | `BR-IAM-USER-017` | El segundo factor se enmascara en lectura y solo lo escriben sus operaciones dedicadas, en los transportes vigentes | iam | user | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/iam/business-rules/user.md) |
 | `BR-IAM-USER-018` | La foto de perfil es un data URI PNG, JPEG o WebP (nunca SVG) cuyo contenido coincide con el tipo declarado y no supera 64 KB decodificado | iam | user | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/iam/business-rules/user.md) |
-| `BR-NORTHWIND-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/northwind/business-rules/shipment.md) |
-| `BR-NORTHWIND-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/northwind/business-rules/shipment.md) |
-| `BR-NORTHWIND-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../blueprint/northwind/business-rules/shipment.md) |
 | `BR-MCP-SERVER-001` | El acceso al endpoint MCP exige el permiso `mcp.access`; con un token válido para el MCP pero sin el permiso, la respuesta es 403 (nunca 401) y no se ejecuta ninguna herramienta | mcp | server | `active` | `blocking` | 2026-12-15 | [link](../../blueprint/mcp/business-rules/server.md) |
 | `BR-OAUTH-ACCESSTOKEN-003` | El access token se valida contra su fila (`jti`) en cada petición: fila ausente, revocada o caducada, o cuenta inactiva, se rechaza | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-ACCESSTOKEN-004` | El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/o-auth/business-rules/access-token.md) |

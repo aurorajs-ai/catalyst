@@ -144,28 +144,6 @@
       "statementTarget": [
         "index",
         "public",
-        "northwind_shipment",
-        "executed_at_idx"
-      ],
-      "writes": [
-        "s|idx|public.executed_at_idx",
-        "n|idx|public.executed_at_idx",
-        "n|rel|public.executed_at_idx",
-        "s|idx|public.northwind_shipment_executed_at",
-        "n|idx|public.northwind_shipment_executed_at",
-        "n|rel|public.northwind_shipment_executed_at"
-      ],
-      "reads": [
-        "e|tbl|public.northwind_shipment",
-        "n|sch|public",
-        "e|col|public.northwind_shipment.executed_at"
-      ]
-    },
-    {
-      "statementType": "rename_index",
-      "statementTarget": [
-        "index",
-        "public",
         "o_auth_credential",
         "grant_type_idx"
       ],
@@ -489,13 +467,6 @@
       "key": "indexes\u0000[\"public\",\"bounded_context_id_idx\"]",
       "set": {
         "name": "iam_permission_bounded_context_id"
-      }
-    },
-    {
-      "op": "rename",
-      "key": "indexes\u0000[\"public\",\"executed_at_idx\"]",
-      "set": {
-        "name": "northwind_shipment_executed_at"
       }
     },
     {

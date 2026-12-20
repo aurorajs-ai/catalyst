@@ -15,8 +15,6 @@ import type { EnvironmentProviders, Provider } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { fixtureNavigation } from './domains/admin/apps/fixture';
 import { fixtureIcons } from './domains/admin/apps/fixture/fixture-icons.providers';
-import { northwindNavigation } from './domains/admin/apps/northwind';
-import { northwindIcons } from './domains/admin/apps/northwind/northwind-icons.providers';
 import type { NavItem } from './domains/admin/layout/sidebar/types';
 
 /** Lazy routes mounted under the admin layout, before the package routes. */
@@ -28,11 +26,6 @@ export const projectRoutes: Routes = [
     loadChildren: () =>
       import('./domains/admin/apps/fixture/fixture.routes').then((m) => m.fixtureRoutes),
   },
-  {
-    path: 'northwind',
-    loadChildren: () =>
-      import('./domains/admin/apps/northwind/northwind.routes').then((m) => m.northwindRoutes),
-  },
 ];
 
 /** Sidebar entries per section, spread last in the matching section of `navigationData`. */
@@ -40,7 +33,7 @@ export const projectNavigation: Record<
   'projects' | 'navMain' | 'navSecondary' | 'packages',
   NavItem[]
 > = {
-  projects: [...northwindNavigation],
+  projects: [],
   navMain: [...fixtureNavigation],
   navSecondary: [],
   packages: [],
@@ -48,7 +41,6 @@ export const projectNavigation: Record<
 
 /** Icons of the entries above, merged into `navigationIcons` (`provideIcons` input). */
 export const projectNavigationIcons: Record<string, string> = {
-  ...northwindIcons,
   ...fixtureIcons,
 };
 

@@ -35,7 +35,6 @@ import { fiscalRelations, fiscalSchema } from '@app/fiscal/fiscal.relations.js';
 import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
-import { northwindSchema } from '@app/northwind/northwind.relations.js';
 import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
 import { queueManagerSchema } from '@app/queue-manager/queue-manager.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
@@ -215,7 +214,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     hubSchema,
     dashboardSchema,
     reportingSchema,
-    northwindSchema,
     sapIntegrationSchema,
     businessPartnerPortalSchema,
     fixtureSchema,

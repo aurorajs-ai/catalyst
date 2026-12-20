@@ -5,7 +5,7 @@
  * MANUALLY MAINTAINED — re-apply after regen:
  *   - SapQueueModule import (BullMQ queue registration for SAP_SYNC_QUEUE)
  *   - ScheduleModule import — no forRoot() here; forRoot() is already registered
- *     by OAuthModule and NorthwindModule in this app. Adding a second forRoot() throws.
+ *     by OAuthModule in this app. Adding a second forRoot() throws.
  *   - SapPublicCloudAdapter, SapOnPremiseAdapter providers (both registered; both
  *     onModuleInit run; type-gate in each adapter keeps the non-selected one inert)
  *   - SAP_CONNECTION_PORT factory binding — selects the active adapter at boot via
@@ -79,8 +79,8 @@ import {
   imports: [
     SharedModule,
     SapQueueModule,
-    // ScheduleModule without forRoot() — forRoot() is already called by OAuthModule
-    // and NorthwindModule. Calling it a second time throws a NestJS bootstrap error.
+    // ScheduleModule without forRoot() — forRoot() is already called by OAuthModule.
+    // Calling it a second time throws a NestJS bootstrap error.
     // Importing ScheduleModule here (no forRoot) makes @Interval decorators in
     // this module's providers discoverable by the global scheduler.
     ScheduleModule,

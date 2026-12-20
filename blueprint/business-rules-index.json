@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T18:22:41.732Z",
-  "totalFiles": 46,
-  "totalRules": 396,
-  "activeRules": 261,
+  "generatedAt": "2026-12-20T18:48:41.269Z",
+  "totalFiles": 45,
+  "totalRules": 393,
+  "activeRules": 258,
   "derogatedRules": 135,
   "proposedRules": 0,
   "byId": {
@@ -13963,120 +13963,6 @@
       "severity": "blocking",
       "last_updated": "2026-10-18"
     },
-    "BR-NORTHWIND-SHIPMENT-001": {
-      "id": "BR-NORTHWIND-SHIPMENT-001",
-      "title": "La sincronización agrupa los registros de SAP por centro+material y suma las cantidades",
-      "filePath": "blueprint/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "blueprint/northwind/shipment.module.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-002": {
-      "id": "BR-NORTHWIND-SHIPMENT-002",
-      "title": "Los registros con centro (WERKS) vacío se descartan y no se envían a Northwind",
-      "filePath": "blueprint/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "blueprint/northwind/shipment.module.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
-    "BR-NORTHWIND-SHIPMENT-003": {
-      "id": "BR-NORTHWIND-SHIPMENT-003",
-      "title": "Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera",
-      "filePath": "blueprint/northwind/business-rules/shipment.md",
-      "bounded_contexts": [
-        "northwind"
-      ],
-      "aggregates": [
-        "northwind/shipment"
-      ],
-      "paths": [
-        "blueprint/northwind/shipment.module.yaml",
-        "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-        "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-        "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts"
-      ],
-      "keywords": [
-        "sincronización de stock",
-        "stock sync",
-        "agrupación por centro y material",
-        "grouping by center and material",
-        "WERKS",
-        "MATERIAL",
-        "suma de cantidades",
-        "quantity sum",
-        "descarte de centro vacío",
-        "empty center discard",
-        "reintentos",
-        "retry policy",
-        "Shipment",
-        "SAP Datasphere",
-        "Northwind API",
-        "log write-once"
-      ],
-      "state": "active",
-      "severity": "informational",
-      "last_updated": "2026-06-17"
-    },
     "BR-MCP-SERVER-001": {
       "id": "BR-MCP-SERVER-001",
       "title": "El acceso al endpoint MCP exige el permiso `mcp.access`; con un token válido para el MCP pero sin el permiso, la respuesta es 403 (nunca 401) y no se ejecuta ninguna herramienta",
@@ -21102,11 +20988,6 @@
       "BR-OAUTH-HUBSESSION-009",
       "BR-OAUTH-REFRESHTOKEN-002"
     ],
-    "northwind": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
     "mcp": [
       "BR-MCP-SERVER-001"
     ],
@@ -21824,11 +21705,6 @@
       "BR-IAM-USER-016",
       "BR-IAM-USER-017",
       "BR-IAM-USER-018"
-    ],
-    "northwind/shipment": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
     ],
     "mcp/server": [
       "BR-MCP-SERVER-001"
@@ -30831,86 +30707,6 @@
       "BR-IAM-USER-017",
       "BR-IAM-USER-018"
     ],
-    "sincronización de stock": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "stock sync": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "agrupación por centro y material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "grouping by center and material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "werks": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "material": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "suma de cantidades": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "quantity sum": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "descarte de centro vacío": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "empty center discard": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "reintentos": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "retry policy": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "shipment": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "sap datasphere": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "northwind api": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
-    "log write-once": [
-      "BR-NORTHWIND-SHIPMENT-001",
-      "BR-NORTHWIND-SHIPMENT-002",
-      "BR-NORTHWIND-SHIPMENT-003"
-    ],
     "mcp": [
       "BR-MCP-SERVER-001"
     ],
@@ -36895,38 +36691,6 @@
         "BR-IAM-USER-016",
         "BR-IAM-USER-017",
         "BR-IAM-USER-018"
-      ]
-    },
-    {
-      "pattern": "blueprint/northwind/shipment.module.yaml",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.mapper.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-shipment-sync.service.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/northwind/shared/services/northwind-stock.scheduler.ts",
-      "ruleIds": [
-        "BR-NORTHWIND-SHIPMENT-001",
-        "BR-NORTHWIND-SHIPMENT-002",
-        "BR-NORTHWIND-SHIPMENT-003"
       ]
     },
     {

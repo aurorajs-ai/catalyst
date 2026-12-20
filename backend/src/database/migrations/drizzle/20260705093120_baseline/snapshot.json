@@ -278,25 +278,6 @@
       "statementTarget": [
         "table",
         "public",
-        "northwind_shipment"
-      ],
-      "writes": [
-        "s|tbl|public.northwind_shipment",
-        "n|tbl|public.northwind_shipment",
-        "e|tbl|public.northwind_shipment",
-        "n|rel|public.northwind_shipment",
-        "n|type|public.northwind_shipment",
-        "n|rel|public.northwind_shipment_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
         "o_auth_access_token"
       ],
       "writes": [
@@ -1112,66 +1093,6 @@
         "n|tbl|public.iam_user",
         "n|sch|public",
         "n|col|public.iam_user.row_id"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "northwind_shipment",
-        "northwind_shipment_row_id"
-      ],
-      "writes": [
-        "s|idx|public.northwind_shipment_row_id",
-        "n|idx|public.northwind_shipment_row_id",
-        "e|idx|public.northwind_shipment_row_id",
-        "n|rel|public.northwind_shipment_row_id"
-      ],
-      "reads": [
-        "n|tbl|public.northwind_shipment",
-        "n|sch|public",
-        "n|col|public.northwind_shipment.row_id"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "northwind_shipment",
-        "executed_at_idx"
-      ],
-      "writes": [
-        "s|idx|public.executed_at_idx",
-        "n|idx|public.executed_at_idx",
-        "e|idx|public.executed_at_idx",
-        "n|rel|public.executed_at_idx"
-      ],
-      "reads": [
-        "n|tbl|public.northwind_shipment",
-        "n|sch|public",
-        "n|col|public.northwind_shipment.executed_at"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "northwind_shipment",
-        "northwind_shipment_status"
-      ],
-      "writes": [
-        "s|idx|public.northwind_shipment_status",
-        "n|idx|public.northwind_shipment_status",
-        "e|idx|public.northwind_shipment_status",
-        "n|rel|public.northwind_shipment_status"
-      ],
-      "reads": [
-        "n|tbl|public.northwind_shipment",
-        "n|sch|public",
-        "n|col|public.northwind_shipment.status"
       ]
     },
     {
@@ -2163,12 +2084,6 @@
     {
       "schema": "public",
       "name": "iam_user",
-      "isRlsEnabled": false,
-      "entityType": "tables"
-    },
-    {
-      "schema": "public",
-      "name": "northwind_shipment",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -3843,136 +3758,6 @@
     {
       "schema": "public",
       "table": "iam_user",
-      "name": "deleted_at",
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "id",
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "row_id",
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "executed_at",
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "status",
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "attempt_number",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "1",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "payload",
-      "type": "json",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "response",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "created_at",
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "updated_at",
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
       "name": "deleted_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -7000,66 +6785,6 @@
     },
     {
       "schema": "public",
-      "table": "northwind_shipment",
-      "name": "northwind_shipment_row_id",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "row_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "executed_at_idx",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "executed_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "northwind_shipment_status",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "status",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
-    },
-    {
-      "schema": "public",
       "table": "o_auth_access_token",
       "name": "o_auth_access_token_row_id",
       "nameExplicit": true,
@@ -8112,16 +7837,6 @@
       "schema": "public",
       "table": "iam_user",
       "name": "iam_user_pkey",
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "schema": "public",
-      "table": "northwind_shipment",
-      "name": "northwind_shipment_pkey",
       "columns": [
         "id"
       ],

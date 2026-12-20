@@ -10,7 +10,6 @@
  * Does NOT belong here: anything owned by a package (`catalyst add` registers it for you).
  */
 import { FixtureModule } from '@api/fixture/fixture.module.js';
-import { NorthwindModule } from '@api/northwind/northwind.module.js';
 import { automationSchema } from '@app/automation/automation.relations.js';
 import {
   FixtureCustomFieldChildCustomFieldValueFieldSchema,
@@ -36,19 +35,16 @@ import {
   FixtureStatefulItemFieldSchema,
   FixtureStatefulItemMcpModule,
 } from '@app/fixture/stateful-item/domain/index.js';
-import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations.js';
-import { NorthwindShipmentFieldSchema } from '@app/northwind/shipment/domain/index.js';
 import type { FieldSchema } from '@aurorajs.dev/core-back';
 import type { ModuleMetadata } from '@nestjs/common';
 import { defineRelationsPart } from 'drizzle-orm';
 
 /** Modules spread last into `AppModule.imports`. */
-export const projectModules: NonNullable<ModuleMetadata['imports']> = [FixtureModule, NorthwindModule];
+export const projectModules: NonNullable<ModuleMetadata['imports']> = [FixtureModule];
 
 /** Drizzle tables of your bounded contexts, spread last into `auroraDrizzleSchema`. */
 export const projectDrizzleSchema = {
   ...fixtureSchema,
-  ...northwindSchema,
 };
 
 /**
@@ -70,7 +66,6 @@ const projectCrossBcRelations = defineRelationsPart(
 /** Drizzle relations of your bounded contexts, spread last into `auroraDrizzleRelations`. */
 export const projectDrizzleRelations = {
   ...fixtureRelations,
-  ...northwindRelations,
   fixtureStatefulItem: {
     ...fixtureRelations.fixtureStatefulItem,
     relations: {
@@ -87,7 +82,6 @@ export const projectFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureCustomFieldParent: FixtureCustomFieldParentFieldSchema,
   FixtureCustomFieldParentCustomFieldValue: FixtureCustomFieldParentCustomFieldValueFieldSchema,
   FixtureStatefulItem: FixtureStatefulItemFieldSchema,
-  NorthwindShipment: NorthwindShipmentFieldSchema,
   FixtureSmallCatalogItem: FixtureSmallCatalogItemFieldSchema,
   FixtureLargeCatalogItem: FixtureLargeCatalogItemFieldSchema,
   FixtureRelationHostView: FixtureRelationHostViewFieldSchema,

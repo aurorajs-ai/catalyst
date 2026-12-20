@@ -188,7 +188,7 @@ function relationsCallbackBodyReadsParameter(arrowFn: ArrowFunction): boolean {
  * Keeps the `defineRelations(<bc>Schema, (r) => ({ ... }))` callback's
  * parameter list in sync with whether its BODY actually reads `r` —
  * declared-but-unused triggers oxlint's `no-unused-vars` the moment a
- * bounded context's every module has empty relations (measured: `northwind`,
+ * bounded context's every module has empty relations (measured:
  * `partner`, `sap-integration`). Re-evaluated on every upsert, so clearing
  * the last relation-carrying module drops the parameter again and adding
  * one back — generated OR hand-written — restores it.

@@ -74,8 +74,8 @@ DATABASE_SCHEMA=<db>_load REDIS_PORT=6390 pnpm exec vitest run --config ./vitest
 ```
 
 Host, user and password still come from `backend/.env`. Add `REDIS_HOST=...` if your throwaway Redis
-is not on `127.0.0.1`. The harness sets `BPP_MAILBOX_INGESTION_ENABLED=false` and
-`NORTHWIND_SCHEDULER_ENABLED=false` itself; if `SAP_CONNECTION_ID` is set in your `.env`, unset it for
+is not on `127.0.0.1`. The harness sets `BPP_MAILBOX_INGESTION_ENABLED=false`
+itself; if `SAP_CONNECTION_ID` is set in your `.env`, unset it for
 the run so the SAP schedulers stay idle. The database copy boots with migrate-on-boot, so pending
 migrations of the branch apply to the copy only.
 

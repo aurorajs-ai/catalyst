@@ -71,7 +71,7 @@ Solo se registra una llamada HTTP saliente si su cliente nace de una declaració
 | 8  | Llamada `axios` con `responseType: 'stream'` en nivel `PAYLOAD`                                                    | Se registra la llamada sin cuerpo de respuesta (el flujo no se lee para no consumirlo)                                                                          |
 | 9  | Cuerpo de petición que es un flujo, `FormData` o `Blob`                                                            | El cuerpo de petición queda nulo: no se lee porque consumiría el cuerpo del llamante                                                                            |
 | 10 | Credencial pasada en la opción `auth` de `axios`                                                                   | No se guarda: la fila se construye con las cabeceras de la configuración (`config.headers`), no con la opción `auth`; ni la contraseña ni su Base64 aparecen en la fila                       |
-| 11 | Integraciones declaradas hoy                                                                                       | `sap` y `northwind` en `PAYLOAD` (enmascara `access_token`); `microsoft-graph` en `PAYLOAD` (enmascara `client_secret`, `access_token`, `refresh_token`); `google`, `anthropic` y `openai-compatible` en `METADATA` |
+| 11 | Integraciones declaradas hoy                                                                                       | `sap` en `PAYLOAD` (enmascara `access_token`); `microsoft-graph` en `PAYLOAD` (enmascara `client_secret`, `access_token`, `refresh_token`); `google`, `anthropic` y `openai-compatible` en `METADATA` |
 
 ### Implementa
 
@@ -82,7 +82,7 @@ Solo se registra una llamada HTTP saliente si su cliente nace de una declaració
 - `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor.adapter.ts:253` — `captureAxios`: cuerpos solo en `PAYLOAD`; la respuesta en flujo no se lee.
 - `backend/src/@bridges/auditing/http-communication/adapters/auditing-http-monitor.adapter.ts:45` — `toCapturedBody`: no lee flujos, `FormData` ni `Blob`.
 - `backend/src/@bridges/auditing/http-communication/adapters/http-communication-record.function.ts:81` — `buildHttpCommunicationRecord`: a nivel `METADATA` no lee cabeceras ni cuerpos (líneas 88-89 y 110-112).
-- `backend/src/@app/sap-integration/infrastructure/sap-http-monitor.declaration.ts:4`, `backend/src/@app/northwind/shared/services/northwind-http-monitor.declaration.ts:4`, `backend/src/@config/mailbox/mailbox-http-monitor.declarations.ts:6` y `:17` — declaraciones de `sap`, `northwind`, `google` y `microsoft-graph`.
+- `backend/src/@app/sap-integration/infrastructure/sap-http-monitor.declaration.ts:4`, `backend/src/@config/mailbox/mailbox-http-monitor.declarations.ts:6` y `:17` — declaraciones de `sap`, `google` y `microsoft-graph`.
 - `backend/src/@app/tools/anthropic/infrastructure/tools-anthropic-assistant-model.service.ts:34` y `backend/src/@app/tools/openai-compatible/infrastructure/tools-openai-compatible-assistant-model.service.ts:35` — declaraciones `METADATA` de `anthropic` y `openai-compatible`.
 
 ### Tests
@@ -169,7 +169,7 @@ En nivel `PAYLOAD`, las cabeceras `authorization`, `proxy-authorization`, `cooki
 | Trigger en | integraciones declaradas (`createHttpService`, `createFetch`)                                        |
 | Efecto en  | auditing/http-communication — cola de escritura y lotes de inserción                                 |
 
-Severidad `blocking`: el registro es de mejor esfuerzo y las integraciones (SAP, northwind, correo, modelos de IA) son el negocio. Que la monitorización rompa o retrase una llamada real, o agote el pool de conexiones esperando su propio registro, convertiría un log en una causa de caída.
+Severidad `blocking`: el registro es de mejor esfuerzo y las integraciones (SAP, correo, modelos de IA) son el negocio. Que la monitorización rompa o retrase una llamada real, o agote el pool de conexiones esperando su propio registro, convertiría un log en una causa de caída.
 
 ### Enunciado
 

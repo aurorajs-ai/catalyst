@@ -28,7 +28,7 @@ ordinal: 334001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el cliente que se migra necesita saber qué se envió y qué se recibió en cada llamada a un sistema externo, consultable desde la aplicación; hoy no queda ningún registro.
-Evidencia: HttpService (axios) en 8 ficheros y fetch en 5, sin interceptor ni log (SAP, northwind, mailbox Google/MS, proveedores de IA). OpenTelemetry descartado como captura: excluye cuerpos y usa muestreo. PRD doc-17, pieza P3 (primera pieza del integrador).
+Evidencia: HttpService (axios) en 8 ficheros y fetch en 5, sin interceptor ni log (SAP, mailbox Google/MS, proveedores de IA). OpenTelemetry descartado como captura: excluye cuerpos y usa muestreo. PRD doc-17, pieza P3 (primera pieza del integrador).
 Hecho cuando: cada llamada saliente de una integración declarada queda registrada con su nivel de captura, cuerpos enmascarados y con límite, sin afectar a la llamada real, y se busca por clave de negocio.
 
 Test command: pnpm --filter aurora-back test src/@app/auditing/

@@ -69,25 +69,6 @@
       "statementTarget": [
         "column",
         "public",
-        "northwind_shipment",
-        "row_id"
-      ],
-      "writes": [
-        "s|colprop|public.northwind_shipment.row_id.identity",
-        "s|colprop|public.northwind_shipment.row_id.default",
-        "s|colprop|public.northwind_shipment.row_id.notNull"
-      ],
-      "reads": [
-        "n|tbl|public.northwind_shipment",
-        "n|sch|public",
-        "n|col|public.northwind_shipment.row_id"
-      ]
-    },
-    {
-      "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
         "sap_integration_sap_event_log",
         "row_id"
       ],
@@ -181,22 +162,6 @@
         "identity": {
           "type": "byDefault",
           "name": "hub_app_row_id_seq",
-          "increment": "1",
-          "startWith": "1",
-          "minValue": "1",
-          "maxValue": "9223372036854775807",
-          "cache": 1,
-          "cycle": false
-        }
-      }
-    },
-    {
-      "op": "alter",
-      "key": "columns\u0000[\"public\",\"northwind_shipment\",\"row_id\"]",
-      "set": {
-        "identity": {
-          "type": "byDefault",
-          "name": "northwind_shipment_row_id_seq",
           "increment": "1",
           "startWith": "1",
           "minValue": "1",
