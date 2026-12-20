@@ -205,7 +205,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^7.0.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^7.1.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
