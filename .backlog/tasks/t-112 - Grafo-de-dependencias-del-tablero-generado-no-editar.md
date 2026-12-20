@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T10:05:19Z'
+updated_date: '2026-12-20T10:45:24Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -48,4 +48,5 @@ LISTAS — sin dependencias abiertas
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-515 [To Do] - El borrado múltiple audita y comunica exactamente las filas que borra  espera a: T-513
 <!-- SECTION:DESCRIPTION:END -->
