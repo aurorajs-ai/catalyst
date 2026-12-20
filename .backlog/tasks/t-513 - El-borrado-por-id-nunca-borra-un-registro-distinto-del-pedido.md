@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:11:53Z'
-updated_date: '2026-12-20T10:32:43Z'
+updated_date: '2026-12-20T10:41:05Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -17,6 +17,8 @@ dependencies: []
 references:
   - T-510
   - https://github.com/aurorajs-ai/catalyst/pull/920
+  - https://github.com/aurorajs-ai/catalyst/pull/921
+  - https://github.com/aurorajs-ai/docs/pull/56
 priority: high
 type: bug
 ordinal: 385001
@@ -47,22 +49,22 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 Una prueba e2e contra un módulo generado fuera de iam, con una agregación de alias «id» en el constraint, demuestra si el borrado por id elimina otro registro; el resultado queda en las notas
 - [x] #2 La misma prueba cubre un módulo con alcance por tenant y dice si se puede borrar un registro de otro tenant
-- [ ] #3 Si el fallo no se reproduce, la tarea se cierra con esa evidencia y sin cambios de código; los criterios siguientes se marcan como no aplicables
+- [x] #3 Si el fallo no se reproduce, la tarea se cierra con esa evidencia y sin cambios de código; los criterios siguientes se marcan como no aplicables
 - [x] #4 La plantilla del generador borra el id pedido, o la clave compuesta pedida, nunca el de la fila leída; una prueba del generador falla con la plantilla anterior
 - [x] #5 Todos los servicios de borrado por id de backend/src/@app quedan corregidos, incluidos los 3 de clave compuesta; un recuento repetido da 0 pendientes
 - [x] #6 El filtro del cliente sigue limitando el borrado: un registro fuera de su alcance no se borra
 - [x] #7 Las demás plantillas que escriben tras leer con el constraint del cliente están revisadas, y las notas dicen cuáles comparten el fallo
 - [x] #8 Las notas indican cómo llega el arreglo a los proyectos ya instalados
 - [x] #9 Procesos y reglas de negocio revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -96,4 +98,10 @@ Criterio #7, plantillas que escriben tras leer con el constraint del cliente: co
 Criterio #8, cómo llega a proyectos instalados: (1) el arreglo de core-back protege todas las lecturas por id sin regenerar, y llega con una nueva versión de @aurorajs.dev/core-back (`pnpm release:core-back` tras el merge) y su actualización en cada proyecto; (2) el cambio de plantillas llega con `catalyst generate` del módulo y la conciliación de `.origin`, o con `catalyst upgrade` para los módulos de paquetes (copia en packages/cli/src/templates/backend). Con solo (1) el proyecto ya está protegido: la e2e de partner-contact pasa con el arreglo de core-back sin cambiar el servicio.
 
 Criterio #9: /business-rules:check (working tree) lista reglas por ruta en los 70 módulos; ninguna cambia: en un borrado legítimo se borra el mismo registro (id pedido == id leído). Reglas de borrado revisadas: BR-HUB-APP-015, BR-BPP-SUPPLIER-DOCUMENT-019, BR-TOOLS-FILE-STORAGE-003, BR-IAM-TENANT-002. /processes:check: processes:validate y manual:compile en verde; sin cambios (no cambia pantalla, orden ni paso). Resultado: sin cambios.
+
+Criterio #3: no aplica, el fallo se reprodujo (criterios #1 y #2).
+
+Criterio #10: actualizada https://github.com/aurorajs-ai/docs/pull/56 (reference/query-statement.md y concepts/backend/tenant-scope.md, en y es; pnpm build y check:links en verde).
+
+DoD: `pnpm cli:test` 5789 passing, 0 failing; core-back specs de repositorio 186 passed; Prettier en verde en backend y core-back (packages/cli no tiene workspace de Prettier, close.ts:1389-1394); hr:lint-barrels sin violaciones en los ficheros del diff.
 <!-- SECTION:NOTES:END -->
