@@ -2,35 +2,35 @@
 # Fingerprint = commit:file:rule:line, as gitleaks prints it. Add an entry only with its reason.
 
 # Test fixtures: fake keys, tokens and private keys that unit and e2e tests build or parse.
-fcd8ca1f2c74ebecb174b2a49867700fcc05f5db:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/infrastructure/storage-account-azure-shared-access-signature.service.spec.ts:generic-api-key:11
-fcd8ca1f2c74ebecb174b2a49867700fcc05f5db:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-parse-azure-connection-string.function.spec.ts:generic-api-key:5
-fcd8ca1f2c74ebecb174b2a49867700fcc05f5db:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-connection-string.function.spec.ts:generic-api-key:5
-fcd8ca1f2c74ebecb174b2a49867700fcc05f5db:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-shared-key-credential.function.spec.ts:generic-api-key:11
-fcd8ca1f2c74ebecb174b2a49867700fcc05f5db:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/infrastructure/storage-account-azure-file-manager.service.spec.ts:generic-api-key:17
-e7ba6efb90d6f0b892d77aa2d5eac730fab22976:packages/cli/test/deploy/backup-rclone-config.test.ts:private-key:37
-fc32519286180373930bff57b1a4561bcb5b7dc4:packages/cli/ansible/coolify-server/roles/backup/tests/catalyst-backup.test.sh:generic-api-key:30
-f077b7191e2e40338c402823bd3ddb5851e1c672:packages/cli/test/deploy/curl-config.test.ts:private-key:89
-f077b7191e2e40338c402823bd3ddb5851e1c672:packages/cli/test/deploy/coolify-desired-state.test.ts:private-key:46
-73e749c4482348fa26af8a7cd88b46083af8dd01:packages/cli/test/deploy/coolify-application.adapter.test.ts:private-key:26
-c8a62fa4cf8e557510b616e66d2c31b193989e44:packages/cli/ansible/coolify-server/roles/deploy/tests/catalyst-deploy.test.sh:generic-api-key:13
-5cfc39b828c4bb5437f047ba2610171bcdf6d042:packages/cli/test/deploy/fixtures/deploy-key/prod-seed-01.json:private-key:4
-5cfc39b828c4bb5437f047ba2610171bcdf6d042:packages/cli/test/deploy/deploy-key.test.ts:private-key:77
-87f224155ab88e0313755219a0e7d680665d8e51:packages/cli/src/templates/backend/packages/iam/src/@app/iam/shared/functions/iam-totp.function.spec.ts:generic-api-key:12
-87f224155ab88e0313755219a0e7d680665d8e51:packages/cli/src/templates/backend/packages/iam/src/@app/iam/shared/functions/iam-two-factor-decision.function.spec.ts:generic-api-key:14
-87f224155ab88e0313755219a0e7d680665d8e51:packages/cli/src/templates/backend/packages/iam/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:generic-api-key:22
-357583fc0962b089a61c126910047b58064f4a44:backend/src/@app/iam/shared/functions/iam-totp.function.spec.ts:generic-api-key:12
-357583fc0962b089a61c126910047b58064f4a44:backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.spec.ts:generic-api-key:14
-357583fc0962b089a61c126910047b58064f4a44:backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:generic-api-key:22
-b7f93c4818f5f5fb1d679da10c906e8aa08c950b:backend/src/@app/storage-account/azure/shared/functions/storage-account-parse-azure-connection-string.function.spec.ts:generic-api-key:5
-b7f93c4818f5f5fb1d679da10c906e8aa08c950b:backend/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-connection-string.function.spec.ts:generic-api-key:5
-b7f93c4818f5f5fb1d679da10c906e8aa08c950b:backend/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-shared-key-credential.function.spec.ts:generic-api-key:11
-b339b4e3158af681060af607ba6f80bbe1d4265c:backend/src/@app/o-auth/o-auth.seed.ts:generic-api-key:299
-6eb7660aff8acfcadbb4b84c5407de6e1c903901:packages/cli/src/templates/backend/packages/o-auth/src/@app/o-auth/o-auth.seed.ts:generic-api-key:299
-a87252be5726626b4ae0de1ccef9918ccae873e3:backend/src/@app/storage-account/file-manager/infrastructure/storage-account-azure-file-manager.service.spec.ts:generic-api-key:11
-a87252be5726626b4ae0de1ccef9918ccae873e3:backend/src/@app/storage-account/shared-access-signature/infrastructure/storage-account-azure-shared-access-signature.service.spec.ts:generic-api-key:11
-a87252be5726626b4ae0de1ccef9918ccae873e3:backend/src/@app/storage-account/shared/functions/storage-account-resolve-azure-credentials.function.spec.ts:generic-api-key:17
-630cfcf339ee5f8371761e468d941d1c7dfd2390:test/codegen/backend/seeder-dedup-by-natural-key.test.ts:generic-api-key:70
-630cfcf339ee5f8371761e468d941d1c7dfd2390:test/codegen/backend/seeder-dedup-by-natural-key.test.ts:generic-api-key:71
+ce36564654e227f9299c69536b0a56e544f7bf26:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/infrastructure/storage-account-azure-shared-access-signature.service.spec.ts:generic-api-key:11
+ce36564654e227f9299c69536b0a56e544f7bf26:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-parse-azure-connection-string.function.spec.ts:generic-api-key:5
+ce36564654e227f9299c69536b0a56e544f7bf26:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-connection-string.function.spec.ts:generic-api-key:5
+ce36564654e227f9299c69536b0a56e544f7bf26:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-shared-key-credential.function.spec.ts:generic-api-key:11
+ce36564654e227f9299c69536b0a56e544f7bf26:packages/cli/src/templates/backend/packages/storage-account/src/@app/storage-account/azure/infrastructure/storage-account-azure-file-manager.service.spec.ts:generic-api-key:17
+e32986fb171f3b2462325f9478ef12a79c3e8499:packages/cli/test/deploy/backup-rclone-config.test.ts:private-key:37
+8e780a5afdd4117fa729a8ad81d92c02ac26c866:packages/cli/ansible/coolify-server/roles/backup/tests/catalyst-backup.test.sh:generic-api-key:30
+103ab975de8c9e25dc56566f45dd24e9ec0e7bc1:packages/cli/test/deploy/curl-config.test.ts:private-key:89
+103ab975de8c9e25dc56566f45dd24e9ec0e7bc1:packages/cli/test/deploy/coolify-desired-state.test.ts:private-key:46
+f0f3925ae67cea1b0cf2d1fdd0432c5b766b831a:packages/cli/test/deploy/coolify-application.adapter.test.ts:private-key:26
+3c2f5489275beb6b1100e05f7b2c235c56013cac:packages/cli/ansible/coolify-server/roles/deploy/tests/catalyst-deploy.test.sh:generic-api-key:13
+d42d17954d8085c09bf1b1cad3a78ad8150901f4:packages/cli/test/deploy/fixtures/deploy-key/prod-seed-01.json:private-key:4
+d42d17954d8085c09bf1b1cad3a78ad8150901f4:packages/cli/test/deploy/deploy-key.test.ts:private-key:77
+0f1c9cdff52faaf98436cac794ca0e4cf21cec28:packages/cli/src/templates/backend/packages/iam/src/@app/iam/shared/functions/iam-totp.function.spec.ts:generic-api-key:12
+0f1c9cdff52faaf98436cac794ca0e4cf21cec28:packages/cli/src/templates/backend/packages/iam/src/@app/iam/shared/functions/iam-two-factor-decision.function.spec.ts:generic-api-key:14
+0f1c9cdff52faaf98436cac794ca0e4cf21cec28:packages/cli/src/templates/backend/packages/iam/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:generic-api-key:22
+db15a5425ccd18c8d29395a8ef7c624cc91dfc3e:backend/src/@app/iam/shared/functions/iam-totp.function.spec.ts:generic-api-key:12
+db15a5425ccd18c8d29395a8ef7c624cc91dfc3e:backend/src/@app/iam/shared/functions/iam-two-factor-decision.function.spec.ts:generic-api-key:14
+db15a5425ccd18c8d29395a8ef7c624cc91dfc3e:backend/src/@app/iam/user/application/two-factor/iam-two-factor.service.spec.ts:generic-api-key:22
+138d7209906558bd7b759dfda8b066412d4f5041:backend/src/@app/storage-account/azure/shared/functions/storage-account-parse-azure-connection-string.function.spec.ts:generic-api-key:5
+138d7209906558bd7b759dfda8b066412d4f5041:backend/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-connection-string.function.spec.ts:generic-api-key:5
+138d7209906558bd7b759dfda8b066412d4f5041:backend/src/@app/storage-account/azure/shared/functions/storage-account-resolve-azure-shared-key-credential.function.spec.ts:generic-api-key:11
+7f8b1c81b9463831e8ef38552e0774d082168d0b:backend/src/@app/o-auth/o-auth.seed.ts:generic-api-key:299
+b17fc0731ba1dca6ab1502cb7d2bfc468f3cbb58:packages/cli/src/templates/backend/packages/o-auth/src/@app/o-auth/o-auth.seed.ts:generic-api-key:299
+f25dbf3e6bccd431e02c267971e2e670e93b2b57:backend/src/@app/storage-account/file-manager/infrastructure/storage-account-azure-file-manager.service.spec.ts:generic-api-key:11
+f25dbf3e6bccd431e02c267971e2e670e93b2b57:backend/src/@app/storage-account/shared-access-signature/infrastructure/storage-account-azure-shared-access-signature.service.spec.ts:generic-api-key:11
+f25dbf3e6bccd431e02c267971e2e670e93b2b57:backend/src/@app/storage-account/shared/functions/storage-account-resolve-azure-credentials.function.spec.ts:generic-api-key:17
+73e275cde2952bfece0ec349b4ed4028fa0e7686:test/codegen/backend/seeder-dedup-by-natural-key.test.ts:generic-api-key:70
+73e275cde2952bfece0ec349b4ed4028fa0e7686:test/codegen/backend/seeder-dedup-by-natural-key.test.ts:generic-api-key:71
 3b524b256fa6c6e2ab9e3337d5738dd69d2cd95d:src/templates/backend/packages/o-auth/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.spec.ts:generic-api-key:8
 0a632cfa33bb3ceac05a665ead8f29db18711764:backend/src/@app/o-auth/flows/application/session/o-auth-hub-session.service.spec.ts:generic-api-key:8
 40ddcc098c64912862d23f75027edda3f7931bb4:src/templates/backend/packages/iam/src/@api/iam/account/handlers/iam-create-account.handler.spec.ts:jwt:68
@@ -79,9 +79,9 @@ a87252be5726626b4ae0de1ccef9918ccae873e3:backend/src/@app/storage-account/shared
 40ddcc098c64912862d23f75027edda3f7931bb4:test/commands/keys.test.ts:private-key:21
 
 # Documentation examples: placeholder tokens in READMEs, skill guides, OpenSpec task notes and DTO examples.
-b9ae4e9d47482431d6cadff7b006478701152096:openspec/changes/add-iam-two-factor-totp/tasks.md:generic-api-key:63
-065d253562e9d490dd5c9e8e051d65f204eb8943:openspec/changes/add-iam-two-factor-totp/tasks.md:generic-api-key:63
-841082499f628100166ff1592f6fb88527ee21d4:openspec/changes/add-account-impersonation/tasks.md:generic-api-key:42
+2322210b913cdb109716661c6ade0ce2de48e070:openspec/changes/add-iam-two-factor-totp/tasks.md:generic-api-key:63
+da15f77da7b9aab335e4cb994eec99f637618179:openspec/changes/add-iam-two-factor-totp/tasks.md:generic-api-key:63
+46ff9781949b617c37b8df6b00377bde1afd9603:openspec/changes/add-account-impersonation/tasks.md:generic-api-key:42
 04756956d69c9a886b0a5d071417abbddeec4ccd:src/templates/backend/application/README.md:generic-api-key:104
 191749504609a162a50abebdc5a11183c27038d7:backend/README.md:generic-api-key:95
 76f89b4af5b6a9756876881e89828234d9f2822a:openspec/changes/archive/2026-05-22-redistribute-authentication-as-aurora-module/tasks.md:curl-auth-header:61
@@ -89,10 +89,10 @@ b9ae4e9d47482431d6cadff7b006478701152096:openspec/changes/add-iam-two-factor-tot
 40ddcc098c64912862d23f75027edda3f7931bb4:src/templates/backend/packages/o-auth/src/@api/o-auth/credential/dto/o-auth-create-credentials.dto.ts:jwt:45
 
 # False positive: a list of environment variable names with empty values.
-e810ba1def1c5261b7f960f381398b5e5fecb8fa:gap-finder/PRD-valuation-gap-finder-v1.1.md:generic-api-key:517
+ca2ef19f4d2c7807ae618d43a501a5a19d76e191:gap-finder/PRD-valuation-gap-finder-v1.1.md:generic-api-key:517
 # False positive: the UUIDv5 namespace of the auditing key-value seed (a public constant, not a key).
-7b1dcaf2770e9e8be534e44c55987fb72bc5880e:backend/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
-b58e3ac497a9faa0504724f1a510ba2f103ccadf:packages/cli/src/templates/backend/packages/tools/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
+0c4c01fb2c404bdef5f828a650c9f7e7914021a4:backend/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
+578529ff1c2b361ac05dcdd446713394561fa0e2:packages/cli/src/templates/backend/packages/tools/src/@api/auditing/auditing.seeder.spec.ts:generic-api-key:53
 
 # Revoked GitHub token: removed from .mcp.json in bd82db059 (2026-04-11); revoked by its owner; the MCP server that used it is gone.
 b4f8ab0af7bd9a512580a797a4711a6398763ebe:.mcp.json:github-fine-grained-pat:10
