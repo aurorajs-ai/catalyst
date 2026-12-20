@@ -2,10 +2,14 @@
  * @aurora-catalyst-generated
  * @source blueprint/automation/state-machine-transition.module.yaml
  */
-import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  BooleanCell,
+  resolveI18nValue,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationStateMachineTransition } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getStateMachineTransitionStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -98,7 +102,7 @@ export const getStateMachineTransitionStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorFn: (row) =>

@@ -3,6 +3,7 @@
  * @source blueprint/tools/mailbox.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -15,7 +16,6 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ToolsMailbox } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-mailbox-list-actions-cell',
@@ -100,7 +100,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class MailboxListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<ToolsMailbox, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<ToolsMailbox>>();
 
   // inputs
   readonly onRequestEdit = input.required<(mailbox: ToolsMailbox) => void>();

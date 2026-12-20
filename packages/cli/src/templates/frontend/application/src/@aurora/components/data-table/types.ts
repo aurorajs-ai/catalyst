@@ -1,7 +1,8 @@
 import type { Signal } from '@angular/core';
-import type { ColumnDef, PaginationState, SortingState } from '@tanstack/angular-table';
+import type { PaginationState, RowData, SortingState } from '@tanstack/angular-table';
 import type { ValueOf } from '../../types';
 import type { Option } from '../types';
+import type { AuroraColumnDef } from './lib/table-engine';
 
 export const DEFAULT_PAGE_SIZE = 10;
 
@@ -170,7 +171,9 @@ type DataTableColumnProps = {
   readonly numeric?: boolean;
 };
 
-export type DataTableColumnDef<T> = ColumnDef<T> & DataTableColumnProps & ColumnFilterDeclaration;
+export type DataTableColumnDef<T extends RowData> = AuroraColumnDef<T> &
+  DataTableColumnProps &
+  ColumnFilterDeclaration;
 
 /**
  * TanStack Table merges every `columnDef` with internal defaults
@@ -195,7 +198,7 @@ export const TANSTACK_DEFAULT_MIN_SIZE = 20;
  * TanStack default) are **rigid**: they keep their width regardless of
  * available space.
  */
-export function isElasticColumn<T>(colDef: DataTableColumnDef<T>): boolean {
+export function isElasticColumn<T extends RowData>(colDef: DataTableColumnDef<T>): boolean {
   const size = colDef.size ?? 150;
   const minSize = colDef.minSize ?? TANSTACK_DEFAULT_MIN_SIZE;
   return minSize > TANSTACK_DEFAULT_MIN_SIZE && minSize < size;
@@ -207,7 +210,7 @@ export function isElasticColumn<T>(colDef: DataTableColumnDef<T>): boolean {
  * receive triple-locked width (`width` = `min-width` = `max-width` = `size`)
  * to prevent `table-layout: fixed` from rescaling them.
  */
-export function isRigidColumn<T>(colDef: DataTableColumnDef<T>): boolean {
+export function isRigidColumn<T extends RowData>(colDef: DataTableColumnDef<T>): boolean {
   if (colDef.size === undefined) return false;
   const minSize = colDef.minSize ?? TANSTACK_DEFAULT_MIN_SIZE;
   return minSize <= TANSTACK_DEFAULT_MIN_SIZE;

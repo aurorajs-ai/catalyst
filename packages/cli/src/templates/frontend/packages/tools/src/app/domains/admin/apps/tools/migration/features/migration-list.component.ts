@@ -2,6 +2,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -32,7 +33,6 @@ import { lucideDatabaseZap, lucidePlay } from '@ng-icons/lucide';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsMigration } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { Apollo } from 'apollo-angular';
 import { lastValueFrom } from 'rxjs';
 import { runScriptsMigrationMutation } from '../data-access/migration.graphql';
@@ -202,7 +202,7 @@ export default class MigrationListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(MigrationListActionsCell, {
+        auroraRenderComponent(MigrationListActionsCell, {
           inputs: {
             onRequestView: (migration: ToolsMigration) => this.onView(migration),
           },
@@ -214,8 +214,8 @@ export default class MigrationListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

@@ -1,14 +1,14 @@
 import { Component, computed, input, output } from '@angular/core';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import {
-  FlexRenderDirective,
-  type Cell,
-  type Header,
-  type Row,
-  type Table,
-} from '@tanstack/angular-table';
+import type { Cell, Header, RowData } from '@tanstack/angular-table';
 import { resolveLabel } from '../lib/column-helpers';
+import {
+  AuroraRender,
+  type AuroraFeatures,
+  type AuroraRow,
+  type AuroraTable,
+} from '../lib/table-engine';
 import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../types';
 
 /**
@@ -28,9 +28,10 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
  * Sticky columns (column pinning): the table is built with TanStack's
  * `enableColumnPinning: true`. Pinning state is seeded from each column's
  * declarative `sticky: 'left' | 'right'` (see `derivePinningState` in
- * `lib/column-helpers.ts`) but lives in TanStack thereafter. The component
- * reads `column.getIsPinned()` and `column.getStart('left')` /
- * `column.getAfter('right')` to position pinned cells. TanStack guarantees
+ * `lib/column-helpers.ts`) but lives in the engine thereafter. The component
+ * reads `column.getIsPinned()` and `column.getStart('start')` /
+ * `column.getAfter('end')` to position pinned cells (physical `left`/`right`
+ * offsets: no Aurora screen runs right-to-left). The engine guarantees
  * pinned columns form a contiguous group on each edge, even if the column
  * order is changed at runtime.
  *
@@ -57,7 +58,7 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
  */
 @Component({
   selector: 'au-data-table',
-  imports: [FlexRenderDirective, HlmSpinnerImports, HlmTableImports],
+  imports: [AuroraRender, HlmSpinnerImports, HlmTableImports],
   host: { class: 'block' },
   template: `
     <div
@@ -166,11 +167,11 @@ import { isElasticColumn, isRigidColumn, type DataTableColumnDef } from '../type
     </div>
   `,
 })
-export class DataTable<T> {
-  readonly table = input.required<Table<T>>();
+export class DataTable<T extends RowData> {
+  readonly table = input.required<AuroraTable<T>>();
   readonly loading = input<boolean>(false);
   readonly emptyMessage = input<string>('No items');
-  readonly rowClickable = input<(row: Row<T>) => boolean>(() => false);
+  readonly rowClickable = input<(row: AuroraRow<T>) => boolean>(() => false);
   /** CSS max-height for the scroll wrapper. Defaults to `700px` for full-page
    * lists; dialog hosts pass `480px` to fit inside the modal. */
   readonly maxHeight = input<string>('700px');
@@ -214,82 +215,82 @@ export class DataTable<T> {
     return `${this.tableMinWidth()}px`;
   });
 
-  protected onRowClick(row: Row<T>): void {
+  protected onRowClick(row: AuroraRow<T>): void {
     if (!this.rowClickable()(row)) return;
     this.rowClick.emit(row.original);
   }
 
-  protected isHeaderSticky(header: Header<T, unknown>): boolean {
+  protected isHeaderSticky(header: Header<AuroraFeatures, T, unknown>): boolean {
     return header.column.getIsPinned() !== false;
   }
 
-  protected headerStickyLeftFor(header: Header<T, unknown>): number | null {
-    return header.column.getIsPinned() === 'left' ? header.column.getStart('left') : null;
+  protected headerStickyLeftFor(header: Header<AuroraFeatures, T, unknown>): number | null {
+    return header.column.getIsPinned() === 'start' ? header.column.getStart('start') : null;
   }
 
-  protected headerStickyRightFor(header: Header<T, unknown>): number | null {
-    return header.column.getIsPinned() === 'right' ? header.column.getAfter('right') : null;
+  protected headerStickyRightFor(header: Header<AuroraFeatures, T, unknown>): number | null {
+    return header.column.getIsPinned() === 'end' ? header.column.getAfter('end') : null;
   }
 
   /** Full label as a native tooltip: the `<th>` clips a header longer than its column. */
-  protected headerTooltipFor(header: Header<T, unknown>): string | null {
+  protected headerTooltipFor(header: Header<AuroraFeatures, T, unknown>): string | null {
     const label = (header.column.columnDef as DataTableColumnDef<T>).label;
     if (label === undefined) return null;
     const text = resolveLabel(label);
     return text.length > 0 ? text : null;
   }
 
-  protected headerWidthFor(header: Header<T, unknown>): number | null {
+  protected headerWidthFor(header: Header<AuroraFeatures, T, unknown>): number | null {
     const colDef = header.column.columnDef as DataTableColumnDef<T>;
     return isRigidColumn(colDef) ? (colDef.size ?? null) : null;
   }
 
-  protected headerMinWidthFor(header: Header<T, unknown>): number | null {
+  protected headerMinWidthFor(header: Header<AuroraFeatures, T, unknown>): number | null {
     const colDef = header.column.columnDef as DataTableColumnDef<T>;
     if (isRigidColumn(colDef)) return colDef.size ?? null;
     if (isElasticColumn(colDef)) return colDef.minSize ?? null;
     return null;
   }
 
-  protected headerMaxWidthFor(header: Header<T, unknown>): number | null {
+  protected headerMaxWidthFor(header: Header<AuroraFeatures, T, unknown>): number | null {
     const colDef = header.column.columnDef as DataTableColumnDef<T>;
     return isRigidColumn(colDef) ? (colDef.size ?? null) : null;
   }
 
-  protected isCellSticky(cell: Cell<T, unknown>): boolean {
+  protected isCellSticky(cell: Cell<AuroraFeatures, T, unknown>): boolean {
     return cell.column.getIsPinned() !== false;
   }
 
-  protected cellStickyLeftFor(cell: Cell<T, unknown>): number | null {
-    return cell.column.getIsPinned() === 'left' ? cell.column.getStart('left') : null;
+  protected cellStickyLeftFor(cell: Cell<AuroraFeatures, T, unknown>): number | null {
+    return cell.column.getIsPinned() === 'start' ? cell.column.getStart('start') : null;
   }
 
-  protected cellStickyRightFor(cell: Cell<T, unknown>): number | null {
-    return cell.column.getIsPinned() === 'right' ? cell.column.getAfter('right') : null;
+  protected cellStickyRightFor(cell: Cell<AuroraFeatures, T, unknown>): number | null {
+    return cell.column.getIsPinned() === 'end' ? cell.column.getAfter('end') : null;
   }
 
-  protected isCellTruncatable(cell: Cell<T, unknown>): boolean {
+  protected isCellTruncatable(cell: Cell<AuroraFeatures, T, unknown>): boolean {
     return !this.isCellOverflowVisible(cell);
   }
 
-  protected isCellOverflowVisible(cell: Cell<T, unknown>): boolean {
+  protected isCellOverflowVisible(cell: Cell<AuroraFeatures, T, unknown>): boolean {
     const colDef = cell.column.columnDef as DataTableColumnDef<T>;
     const meta = colDef.meta as { overflow?: string } | undefined;
     return meta?.overflow === 'visible';
   }
 
-  protected isHeaderRightAligned(header: Header<T, unknown>): boolean {
+  protected isHeaderRightAligned(header: Header<AuroraFeatures, T, unknown>): boolean {
     const colDef = header.column.columnDef as DataTableColumnDef<T>;
     const meta = colDef.meta as { headerAlign?: string } | undefined;
     return colDef.align === 'right' || meta?.headerAlign === 'right';
   }
 
-  protected isCellRightAligned(cell: Cell<T, unknown>): boolean {
+  protected isCellRightAligned(cell: Cell<AuroraFeatures, T, unknown>): boolean {
     const colDef = cell.column.columnDef as DataTableColumnDef<T>;
     return colDef.align === 'right';
   }
 
-  protected cellTooltipFor(cell: Cell<T, unknown>): string | null {
+  protected cellTooltipFor(cell: Cell<AuroraFeatures, T, unknown>): string | null {
     if (this.isCellOverflowVisible(cell)) return null;
     const colDef = cell.column.columnDef as DataTableColumnDef<T>;
     if (!isElasticColumn(colDef)) return null;

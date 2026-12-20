@@ -406,11 +406,15 @@ export class ReportViewerComponent {
     this.prepareColumns(result);
     const rows = this.rowData;
     const cols = this.cols;
-    const binding = useStaticDataTable<unknown[]>({
-      columns: cols,
-      rows: () => rows,
-      pageSize: 50,
-    });
+    // Called after `await adapter.fetch()`: outside the synchronous injection context that
+    // `injectTable` requires.
+    const binding = runInInjectionContext(this.injector, () =>
+      useStaticDataTable<unknown[]>({
+        columns: cols,
+        rows: () => rows,
+        pageSize: 50,
+      }),
+    );
     this.tableBinding.set(binding);
   }
 

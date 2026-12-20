@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/assistant-conversation.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsAssistantConversation } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAssistantConversationStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -91,7 +90,7 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'tools.assistant-conversation.Coverage' },
         }),
     },
@@ -173,7 +172,7 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'tools.assistant-conversation.ModelHosting' },
         }),
     },
@@ -227,7 +226,7 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'feedback',
@@ -243,7 +242,7 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'tools.assistant-conversation.Feedback' },
         }),
     },
@@ -262,7 +261,7 @@ export const getAssistantConversationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'tools.assistant-conversation.FeedbackReason' },
         }),
     },

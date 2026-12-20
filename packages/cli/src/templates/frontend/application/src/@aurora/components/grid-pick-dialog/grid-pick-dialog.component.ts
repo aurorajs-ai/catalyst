@@ -5,22 +5,23 @@ import { lucideCheck, lucideLink2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import {
-  type CellContext,
-  flexRenderComponent,
-  type HeaderContext,
-  injectFlexRenderContext,
-  type Row,
-} from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { useTableSearch } from '../../composables/atoms/data-table/use-table-search';
 import { useDataTable } from '../../composables/presets/use-data-table';
 import { DataTable } from '../data-table/components/data-table.component';
 import { TablePagination } from '../data-table/components/table-pagination.component';
 import { TableSearch } from '../data-table/components/table-search.component';
 import {
+  auroraRenderComponent,
+  injectAuroraRenderContext,
+  type AuroraCellContext,
+  type AuroraHeaderContext,
+  type AuroraRow,
+} from '../data-table/lib/table-engine';
+import {
+  DEFAULT_PAGE_SIZE,
   type DataTableColumnDef,
   type DataTableData,
-  DEFAULT_PAGE_SIZE,
   type ServerTableState,
 } from '../data-table/types';
 
@@ -174,7 +175,7 @@ export class GridPickDialog<T extends { id: string }> {
         enableSorting: false,
         header: '',
         cell: () =>
-          flexRenderComponent(GridPickDialogRowLinkCell, {
+          auroraRenderComponent(GridPickDialogRowLinkCell, {
             inputs: { onRequestLink: onLinkRow, linkLabel },
           }),
       },
@@ -184,8 +185,8 @@ export class GridPickDialog<T extends { id: string }> {
         sticky: 'left',
         enableHiding: false,
         enableSorting: false,
-        header: () => flexRenderComponent(GridPickDialogHeadCell),
-        cell: () => flexRenderComponent(GridPickDialogRowCell),
+        header: () => auroraRenderComponent(GridPickDialogHeadCell),
+        cell: () => auroraRenderComponent(GridPickDialogRowCell),
       },
       ...this.columns(),
     ];
@@ -210,7 +211,8 @@ export class GridPickDialog<T extends { id: string }> {
    * lights up rows that are still selectable (i.e. NOT in `disabledIds`). In
    * multi-pick mode we never want row-click — selection happens via the
    * checkbox column, so the predicate returns false. */
-  protected readonly canPickRow = (row: Row<T>): boolean => !this.multi() && row.getCanSelect();
+  protected readonly canPickRow = (row: AuroraRow<T>): boolean =>
+    !this.multi() && row.getCanSelect();
 
   constructor() {
     // Emit stateChange when debounced search settles. The emission reads sort/pagination
@@ -279,7 +281,7 @@ export class GridPickDialog<T extends { id: string }> {
     @if (context.row.getCanSelect()) {
       <hlm-checkbox
         [checked]="context.row.getIsSelected()"
-        (checkedChange)="context.row.getToggleSelectedHandler()($event)"
+        (checkedChange)="context.row.toggleSelected($event)"
       />
     } @else {
       <ng-icon
@@ -291,7 +293,7 @@ export class GridPickDialog<T extends { id: string }> {
   `,
 })
 export class GridPickDialogRowCell {
-  protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraCellContext<RowData>>();
 }
 
 @Component({
@@ -304,13 +306,15 @@ export class GridPickDialogRowCell {
   template: `
     <hlm-checkbox
       [checked]="context.table.getIsAllRowsSelected()"
-      [indeterminate]="context.table.getIsSomeRowsSelected()"
+      [indeterminate]="
+        context.table.getIsSomeRowsSelected() && !context.table.getIsAllRowsSelected()
+      "
       (checkedChange)="context.table.toggleAllRowsSelected()"
     />
   `,
 })
 export class GridPickDialogHeadCell {
-  protected readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraHeaderContext<RowData>>();
 }
 
 @Component({
@@ -334,7 +338,7 @@ export class GridPickDialogHeadCell {
   `,
 })
 export class GridPickDialogRowLinkCell {
-  protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraCellContext<RowData>>();
   readonly onRequestLink = input.required<(row: unknown) => void>();
   readonly linkLabel = input<string>('Link');
 

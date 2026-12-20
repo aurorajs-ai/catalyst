@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/sap-integration/sap-event-log.module.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSapEventLogStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -59,7 +58,7 @@ export const getSapEventLogStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'source',
@@ -98,7 +97,7 @@ export const getSapEventLogStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'sap-integration.sap-event-log.Status' },
         }),
     },
@@ -123,7 +122,7 @@ export const getSapEventLogStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'connectionId',

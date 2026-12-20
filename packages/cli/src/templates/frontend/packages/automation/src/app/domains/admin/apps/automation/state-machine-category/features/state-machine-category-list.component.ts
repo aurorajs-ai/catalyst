@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -39,7 +40,6 @@ import {
   type AutomationStateMachineCategory,
   type AutomationStateMachineMachine,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine/data-access';
 import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
 import { STATE_MACHINE_CATEGORY_LIST_CONFIG } from '../data-access/state-machine-category.list-config';
@@ -168,7 +168,7 @@ export default class StateMachineCategoryListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(StateMachineCategoryListActionsCell, {
+        auroraRenderComponent(StateMachineCategoryListActionsCell, {
           inputs: {
             onRequestEdit: (stateMachineCategory: AutomationStateMachineCategory) =>
               this.onEdit(stateMachineCategory),
@@ -181,8 +181,8 @@ export default class StateMachineCategoryListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

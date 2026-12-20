@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -34,7 +35,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHistory } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type AuditingDataChange } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { DATA_CHANGE_LIST_CONFIG } from '../data-access/data-change.list-config';
 import { getDataChangeStandaloneColumns } from '../data-change.columns';
 import { DataChangeListActionsCell } from './data-change-list-actions-cell.component';
@@ -156,7 +156,7 @@ export default class DataChangeListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(DataChangeListActionsCell, {
+        auroraRenderComponent(DataChangeListActionsCell, {
           inputs: {
             onRequestView: (dataChange: AuditingDataChange) => this.onOpen(dataChange),
           },
@@ -168,8 +168,8 @@ export default class DataChangeListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

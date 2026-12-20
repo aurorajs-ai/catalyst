@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/auditing/http-communication.module.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AuditingHttpCommunication } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getHttpCommunicationStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -51,7 +50,7 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'auditing.http-communication.CaptureLevel' },
         }),
     },
@@ -127,7 +126,7 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'auditing.http-communication.ActorKind' },
         }),
     },
@@ -189,7 +188,7 @@ export const getHttpCommunicationStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     // #region AI customizations
     // The list search is a `contains` match ORed over every `searchable` column, so a business key

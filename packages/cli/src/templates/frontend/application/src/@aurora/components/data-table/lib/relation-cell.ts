@@ -1,4 +1,5 @@
-import type { CellContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import type { AuroraCellContext } from './table-engine';
 
 /**
  * Cell renderer for a to-ONE relation column: '—' only when the relation object itself is missing
@@ -6,8 +7,8 @@ import type { CellContext } from '@tanstack/angular-table';
  * empty displayed field still renders empty. Shared across every module declaring a `relation:
  * { association }` column (T-4.3) — first established ad hoc in supplier-document.columns.ts (T-17).
  */
-export function relationCell<T, K extends keyof T>(
+export function relationCell<T extends RowData, K extends keyof T>(
   relation: K,
-): (info: CellContext<T, unknown>) => string {
+): (info: AuroraCellContext<T>) => string {
   return (info) => (info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? ''));
 }

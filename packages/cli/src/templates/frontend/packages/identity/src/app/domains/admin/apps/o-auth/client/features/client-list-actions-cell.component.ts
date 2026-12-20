@@ -3,13 +3,13 @@
  * @source blueprint/o-auth/client.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type OAuthClient } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-client-list-actions-cell',
@@ -59,7 +59,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class ClientListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<OAuthClient, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<OAuthClient>>();
 
   // inputs
   readonly onRequestEdit = input.required<(client: OAuthClient) => void>();

@@ -2,10 +2,14 @@
  * @aurora-catalyst-generated
  * @source blueprint/automation/state-machine-state.module.yaml
  */
-import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  BooleanCell,
+  resolveI18nValue,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationStateMachineState } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getStateMachineStateStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -109,7 +113,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'isMinimum',
@@ -120,7 +124,7 @@ export const getStateMachineStateStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'sort',

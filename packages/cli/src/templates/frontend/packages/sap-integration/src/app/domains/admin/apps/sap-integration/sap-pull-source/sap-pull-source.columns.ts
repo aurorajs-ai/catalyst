@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/sap-integration/sap-pull-source.module.yaml
  */
-import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSapPullSourceStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -234,7 +233,7 @@ export const getSapPullSourceStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'watermarkDate',
@@ -246,7 +245,7 @@ export const getSapPullSourceStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'watermarkTime',
@@ -273,7 +272,7 @@ export const getSapPullSourceStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'creationWatermarkTime',

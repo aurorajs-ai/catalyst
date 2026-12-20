@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -41,7 +42,6 @@ import {
   type ToolsCustomFieldDefinition,
   type ToolsCustomFieldOption,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCustomFieldDefinitionStandaloneColumns } from '../../custom-field-definition/custom-field-definition.columns';
 import { CUSTOM_FIELD_DEFINITION_LIST_CONFIG } from '../../custom-field-definition/data-access';
@@ -218,7 +218,7 @@ export default class CustomFieldOptionListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(CustomFieldOptionListActionsCell, {
+        auroraRenderComponent(CustomFieldOptionListActionsCell, {
           inputs: {
             onRequestEdit: (customFieldOption: ToolsCustomFieldOption) =>
               this.onEdit(customFieldOption),
@@ -233,8 +233,8 @@ export default class CustomFieldOptionListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     {
       id: 'translations',
@@ -243,7 +243,7 @@ export default class CustomFieldOptionListComponent {
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(CustomFieldOptionListTranslationsCell),
+      cell: () => auroraRenderComponent(CustomFieldOptionListTranslationsCell),
     },
     ...this.baseColumns,
   ];

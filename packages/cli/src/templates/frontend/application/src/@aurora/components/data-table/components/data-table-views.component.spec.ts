@@ -6,6 +6,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { of } from 'rxjs';
 import type { UrlWorkingStateBinding } from '../../../composables/presets/use-url-working-state';
 import { CurrentAccountService } from '../../../modules/authentication/shared/current-account.service';
+import { layoutPinningToEngine } from '../lib/column-layout-pinning';
 import { encodeFilterTree } from '../lib/filter-tree-codec';
 import type { WorkingStateParams } from '../lib/parse-working-state';
 import { buildViewState } from '../lib/table-view-state';
@@ -175,7 +176,15 @@ describe('DataTableViews', () => {
     );
     const toggle = {
       columns: signal(TOGGLE_COLUMNS),
-      table: signal({ getState: () => layoutState() }),
+      table: signal({
+        atoms: {
+          columnPinning: {
+            get: () => layoutPinningToEngine(layoutState().columnPinning),
+          },
+          columnVisibility: { get: () => layoutState().columnVisibility },
+          columnOrder: { get: () => layoutState().columnOrder },
+        },
+      }),
       declaredLayout: vi.fn(() => DECLARED),
       applyLayout: vi.fn((): readonly string[] => []),
       reset: vi.fn(),

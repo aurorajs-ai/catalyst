@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -43,7 +44,6 @@ import {
   type FiscalTax,
   type FiscalTaxGroup,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
@@ -220,7 +220,7 @@ export default class TaxListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(TaxListActionsCell, {
+        auroraRenderComponent(TaxListActionsCell, {
           inputs: {
             onRequestEdit: (tax: FiscalTax) => this.onEdit(tax),
             onRequestDelete: (tax: FiscalTax) => this.onDelete(tax),
@@ -233,8 +233,8 @@ export default class TaxListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

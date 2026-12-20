@@ -1,7 +1,8 @@
+import type { RowData } from '@tanstack/angular-table';
 import { usePaginatedDataTable, type PaginatedDataTableConfig } from './use-paginated-data-table';
 import { usePivotMembership, type PivotMembershipConfig } from './use-pivot-membership';
 
-export interface RelationshipPivotConfig<TLinked, TCandidate> {
+export interface RelationshipPivotConfig<TLinked extends RowData, TCandidate extends RowData> {
   readonly linkedListConfig: PaginatedDataTableConfig<TLinked>;
   readonly candidatesListConfig: PaginatedDataTableConfig<TCandidate>;
   readonly pivotMembershipConfig: PivotMembershipConfig;
@@ -21,8 +22,8 @@ export interface RelationshipPivotConfig<TLinked, TCandidate> {
  * hand instead of using this orchestrator.
  */
 export function useRelationshipPivot<
-  TLinked,
-  TCandidate,
+  TLinked extends RowData,
+  TCandidate extends RowData,
   TPivot extends Record<string, unknown> = Record<string, unknown>,
 >(config: RelationshipPivotConfig<TLinked, TCandidate>) {
   const linked = usePaginatedDataTable<TLinked>(config.linkedListConfig);
@@ -57,6 +58,6 @@ export function useRelationshipPivot<
   };
 }
 
-export type RelationshipPivot<TLinked, TCandidate> = ReturnType<
+export type RelationshipPivot<TLinked extends RowData, TCandidate extends RowData> = ReturnType<
   typeof useRelationshipPivot<TLinked, TCandidate>
 >;

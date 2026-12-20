@@ -4,8 +4,9 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import type { Table } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { generateExportCsv } from '../../../composables/atoms/data-table/use-table-export';
+import type { AuroraTable } from '../lib/table-engine';
 import type { LabeledColumn } from '../types';
 
 @Component({
@@ -50,8 +51,8 @@ import type { LabeledColumn } from '../types';
     </hlm-popover>
   `,
 })
-export class TableExport<T> {
-  readonly table = input.required<Table<T>>();
+export class TableExport<T extends RowData> {
+  readonly table = input.required<AuroraTable<T>>();
   readonly columns = input.required<LabeledColumn[]>();
   readonly filename = input('export');
 

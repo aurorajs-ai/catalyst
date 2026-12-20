@@ -1,13 +1,13 @@
-import type { CellContext } from '@tanstack/angular-table';
+import type { AuroraCellContext } from '../../components/data-table/lib/table-engine';
 import { buildReportColumns } from './build-report-columns';
 import { provideReportCellRenderer } from './report-cell-renderer.registry';
 import type { ColumnDisplay, ReportColumnMeta } from './report-viewer.types';
 
 /** Helper to call a column's cell function in tests without Angular bootstrapping. */
 function callCell(col: ReturnType<typeof buildReportColumns>[number], value: unknown): unknown {
-  const cellFn = col.cell as ((ctx: CellContext<unknown[], unknown>) => unknown) | undefined;
+  const cellFn = col.cell as ((ctx: AuroraCellContext<unknown[]>) => unknown) | undefined;
   if (!cellFn) throw new Error('cell is undefined');
-  const fakeCtx = { getValue: () => value } as unknown as CellContext<unknown[], unknown>;
+  const fakeCtx = { getValue: () => value } as unknown as AuroraCellContext<unknown[]>;
   return cellFn(fakeCtx);
 }
 

@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/auditing/data-change.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AuditingDataChange } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 // #region AI customizations
 import { DateCell } from '@aurora';
 // #endregion
@@ -49,7 +48,7 @@ export const getDataChangeStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'auditing.data-change.Event' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'auditing.data-change.Event' } }),
     },
     {
       accessorKey: 'modelPath',
@@ -91,7 +90,7 @@ export const getDataChangeStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'auditing.data-change.ActorKind' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'auditing.data-change.ActorKind' } }),
     },
     {
       accessorKey: 'actorId',
@@ -153,7 +152,7 @@ export const getDataChangeStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     // #endregion
   ];

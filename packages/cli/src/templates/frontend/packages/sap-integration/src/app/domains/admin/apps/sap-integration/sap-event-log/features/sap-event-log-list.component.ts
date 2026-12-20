@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type SapIntegrationSapEventLog } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { SAP_EVENT_LOG_LIST_CONFIG } from '../data-access/sap-event-log.list-config';
 import { getSapEventLogStandaloneColumns } from '../sap-event-log.columns';
@@ -191,7 +191,7 @@ export default class SapEventLogListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(SapEventLogListActionsCell, {
+        auroraRenderComponent(SapEventLogListActionsCell, {
           inputs: {
             onRequestView: (sapEventLog: SapIntegrationSapEventLog) => this.onView(sapEventLog),
             onRequestDelete: (sapEventLog: SapIntegrationSapEventLog) => this.onDelete(sapEventLog),
@@ -204,8 +204,8 @@ export default class SapEventLogListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

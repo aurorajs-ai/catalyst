@@ -1,18 +1,18 @@
-import type { Table } from '@tanstack/angular-table';
+import type { AuroraTable } from '../../../components/data-table/lib/table-engine';
 import type { LabeledColumn } from '../../../components/data-table/types';
 import { generateExportCsv, useTableExport } from './use-table-export';
 
 /**
- * Builds a minimal fake `Table<unknown[]>` whose rows expose only
+ * Builds a minimal fake `AuroraTable<unknown[]>` whose rows expose only
  * `getValue(key)` — the sole method `generateExportCsv` reads.
  */
-function buildFakeTable(rows: Record<string, unknown>[]): Table<unknown[]> {
+function buildFakeTable(rows: Record<string, unknown>[]): AuroraTable<unknown[]> {
   const fakeRows = rows.map((data) => ({
     getValue: (key: string) => data[key],
   }));
   return {
     getRowModel: () => ({ rows: fakeRows }),
-  } as unknown as Table<unknown[]>;
+  } as unknown as AuroraTable<unknown[]>;
 }
 
 describe('generateExportCsv', () => {
