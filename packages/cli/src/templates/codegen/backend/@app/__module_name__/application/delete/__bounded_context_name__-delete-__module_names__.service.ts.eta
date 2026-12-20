@@ -42,11 +42,21 @@ export class <%= bcPascal %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames)
     handlerMeta?: HandlerMeta,
   ): Promise<void>
   {
+<% if (isI18nTable) { -%>
+    // Only `where` selects the rows read: the ids below feed the companion cascade, and a client
+    // `aggregation` would replace the SELECT list and so choose which ids that cascade deletes.
+    const <%= moduleNamesVar %> = await this.repository.get({
+      queryStatement: { where: queryStatement?.where },
+      constraint: { where: constraint?.where },
+      handlerMeta,
+    });
+<% } else { -%>
     const <%= moduleNamesVar %> = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+<% } -%>
 
     if (<%= moduleNamesVar %>.length === 0) return;
 
