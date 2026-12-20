@@ -1,9 +1,11 @@
 import {
   Component,
   computed,
+  createEnvironmentInjector,
+  DestroyRef,
   effect,
+  EnvironmentInjector,
   inject,
-  Injector,
   input,
   runInInjectionContext,
   signal,
@@ -318,11 +320,29 @@ export class ReportViewerComponent {
   private readonly transloco = inject(TranslocoService);
 
   /**
-   * Component injector captured at construction time so `usePaginatedDataTable`
-   * (which calls `inject(Injector)` internally via `useTableData`) can be invoked
-   * from outside the synchronous injection context (i.e., after an async await).
+   * Parent of the per-table injectors. Captured at construction time so the table composables
+   * (`injectTable`, and `inject(Injector)` inside `useTableData`) can run after an async await,
+   * outside the synchronous injection context.
    */
-  private readonly injector = inject(Injector);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+
+  /**
+   * Injector of the CURRENT table. `injectTable` registers an effect and a cleanup on the injector
+   * it runs in; giving each table its own lets a rebuild release the previous one instead of
+   * keeping its effect, options closure, rows and columns alive until the component dies.
+   */
+  private tableInjector: EnvironmentInjector | null = null;
+
+  private releaseTable(): void {
+    this.tableInjector?.destroy();
+    this.tableInjector = null;
+  }
+
+  private newTableInjector(): EnvironmentInjector {
+    this.releaseTable();
+    this.tableInjector = createEnvironmentInjector([], this.environmentInjector);
+    return this.tableInjector;
+  }
 
   /** Skeleton row placeholders (8 rows). */
   protected readonly skeletonRows = Array.from({ length: 8 }, (_, i) => i);
@@ -408,7 +428,7 @@ export class ReportViewerComponent {
     const cols = this.cols;
     // Called after `await adapter.fetch()`: outside the synchronous injection context that
     // `injectTable` requires.
-    const binding = runInInjectionContext(this.injector, () =>
+    const binding = runInInjectionContext(this.newTableInjector(), () =>
       useStaticDataTable<unknown[]>({
         columns: cols,
         rows: () => rows,
@@ -442,7 +462,7 @@ export class ReportViewerComponent {
     // change, by which time `binding` is already assigned.
     let binding!: ReturnType<typeof usePaginatedDataTable<unknown[]>>;
 
-    binding = runInInjectionContext(this.injector, () =>
+    binding = runInInjectionContext(this.newTableInjector(), () =>
       usePaginatedDataTable<unknown[]>({
         columns: cols,
         // MUST equal the pageSize the initial/Apply fetch uses (ReportFetchAdapter's
@@ -522,11 +542,13 @@ export class ReportViewerComponent {
   private requestSeq = 0;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.releaseTable());
     effect(() => {
       const r = this.report();
       untracked(() => {
         // Reset column visibility on report change (spec: "Column visibility resets on report change")
         this.tableBinding.set(null);
+        this.releaseTable();
         this.cols = [];
         this.rowData = [];
         this.toggleColumns = [];
