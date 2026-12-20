@@ -74,7 +74,7 @@ Evidencia de los criterios (verificada por un juez ciego de judgment-day, confor
 - #4: `.github/workflows/gitleaks.yml` (imagen Docker fijada por digest, rango base..head de la PR) y bloque gitleaks en `.husky/pre-commit`. El packager quita ese bloque del scaffold (`stripGitleaksHook()`, test en `monorepo-mirror-artifacts.test.mjs`).
 - #5: historial completo analizado con gitleaks 8.30.1; `.gitleaksignore` justifica cada grupo (fixtures de test, ejemplos de documentación, falso positivo de nombres de variables). El único hallazgo real es un token de GitHub ya revocado y retirado en bd82db059. Reanálisis: "no leaks found".
 - #6: `backend/src/@aurora/services/security-headers.ts` con Helmet 9, llamado desde `main.ts`; CSP relajada solo para `GET /graphql` con `GRAPHQL_PLAYGROUND=true`. `test/app.e2e-spec.ts` comprueba CSP, HSTS, X-Frame-Options, CORP y la ausencia de x-powered-by (4/4).
-- #7: `.github/workflows/zap-baseline.yml`: cron semanal (lunes 05:00) contra acme development (front y API), informe como artefacto por objetivo.
+- #7 (workflow retirado después en T-514, porque apuntaba a un entorno de otro proyecto): `zap-baseline.yml`: cron semanal (lunes 05:00) contra acme development (front y API), informe como artefacto por objetivo.
 
 Además: @nestjs-modules/mailer 4, nodemailer 10 y actualizaciones transitivas para dejar producción sin altas ni críticas; `MjmlHandlebarsAdapter` propio porque el `MjmlAdapter` de mailer 4.0.0 carga Pug y EJS al importarse. `HUSKY=0` en los workflows con commits de bot.
 
