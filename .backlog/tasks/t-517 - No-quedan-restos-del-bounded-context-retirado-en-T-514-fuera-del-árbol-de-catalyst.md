@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T21:37:59Z'
-updated_date: '2026-12-20T21:58:13Z'
+updated_date: '2026-12-20T22:03:17Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -40,9 +40,9 @@ Sin Test command: ningún paso cambia código de este repositorio.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La base de datos de desarrollo no tiene ninguna fila de permisos, asignaciones ni bounded context del módulo retirado
-- [ ] #2 claude-workspace no nombra ningún proyecto consumidor en su rama principal
-- [ ] #3 Decidido con el propietario si se reescribe el histórico de claude-workspace
+- [x] #1 La base de datos de desarrollo no tiene ninguna fila de permisos, asignaciones ni bounded context del módulo retirado
+- [x] #2 claude-workspace no nombra ningún proyecto consumidor en su rama principal
+- [x] #3 Decidido con el propietario si se reescribe el histórico de claude-workspace
 - [ ] #4 Solicitud al soporte de GitHub enviada; el cierre registra su respuesta o la comprobación de que los commits ya no se sirven
 <!-- AC:END -->
 
@@ -53,3 +53,11 @@ Sin Test command: ningún paso cambia código de este repositorio.
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC#1 (2026-12-20): el propietario borró las filas a mano en una transacción. Medido después con pnpm db:query: 0 permisos, 0 asignaciones y 0 bounded contexts con el prefijo del módulo retirado; 0 filas de iam_permission_role sin permiso asociado.
+
+AC#2-#3 (2026-12-20): el propietario decidió reescribir el histórico de claude-workspace. Se rehízo el único commit que introdujo la mención (src/title.test.ts usa ahora un nombre ficticio) y el commit de release posterior, con el mismo autor, fechas y mensajes; main y la etiqueta v0.6.2 se subieron con force push. git log --all -G sobre los nombres de proyectos consumidores: 0 commits. El test de title pasa (2/2). Copia espeja previa y lista de los 2 hashes huérfanos en la carpeta privada de copias de seguridad; GitHub aún los sirve (200 sin credenciales): van en la solicitud de soporte del AC#4.
+<!-- SECTION:NOTES:END -->
