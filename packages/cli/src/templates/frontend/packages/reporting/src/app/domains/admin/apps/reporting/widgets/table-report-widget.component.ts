@@ -27,7 +27,9 @@
 import {
   Component,
   computed,
+  createEnvironmentInjector,
   DestroyRef,
+  EnvironmentInjector,
   inject,
   Injector,
   input,
@@ -168,6 +170,14 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
 
   private readonly _injector = inject(Injector);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _environmentInjector = inject(EnvironmentInjector);
+
+  /**
+   * Injector of the CURRENT table. `injectTable` registers an effect and a cleanup on the injector
+   * it runs in; one per table lets a refresh release the previous table instead of keeping it
+   * alive until the widget is destroyed.
+   */
+  private _tableInjector: EnvironmentInjector | null = null;
   private readonly _state = signal<TableWidgetState>('loading');
 
   protected readonly state = this._state.asReadonly();
@@ -175,6 +185,10 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
   protected readonly skeletonRows = Array.from({ length: 5 });
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
+
+  constructor() {
+    this._destroyRef.onDestroy(() => this._tableInjector?.destroy());
+  }
 
   ngOnInit(): void {
     this._run();
@@ -237,8 +251,10 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
           );
 
           // The subscription callback runs outside the injection context `injectTable` needs.
+          this._tableInjector?.destroy();
+          this._tableInjector = createEnvironmentInjector([], this._environmentInjector);
           this.tableBinding.set(
-            runInInjectionContext(this._injector, () =>
+            runInInjectionContext(this._tableInjector, () =>
               useStaticDataTable<unknown[]>({
                 columns,
                 rows: () => rows,

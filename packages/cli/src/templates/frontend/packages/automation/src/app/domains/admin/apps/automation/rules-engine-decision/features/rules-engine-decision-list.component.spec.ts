@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { DataTableViewsStore, NoDataTableViewsStore } from '@aurora/components';
 import { TranslocoService } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import RulesEngineDecisionListComponent from './rules-engine-decision-list.component';
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
@@ -31,7 +31,10 @@ describe('RulesEngineDecisionListComponent', () => {
         },
         { provide: Router, useValue: { navigate } },
         { provide: Apollo, useValue: { query, mutate: () => of({}) } },
-        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        {
+          provide: TranslocoService,
+          useValue: { translate: (key: string) => key, langChanges$: EMPTY, events$: EMPTY },
+        },
       ],
     });
     return TestBed.createComponent(RulesEngineDecisionListComponent)

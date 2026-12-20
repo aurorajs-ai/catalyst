@@ -1,5 +1,6 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { auroraTableFeatures } from '../../components/data-table/lib/table-engine';
 import type { DataTableColumnDef } from '../../components/data-table/types';
 import { useDataTable } from './use-data-table';
@@ -27,6 +28,18 @@ function build(config: Partial<Parameters<typeof useDataTable<Row>>[0]> = {}) {
     }),
   );
 }
+
+// `useDataTable` reads Transloco's language signals to refresh translated headers.
+beforeEach(() => {
+  TestBed.configureTestingModule({
+    imports: [
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+  });
+});
 
 describe('useDataTable', () => {
   it('builds the table with the shared feature set of the facade', () => {
@@ -62,6 +75,21 @@ describe('useDataTable', () => {
     TestBed.tick();
 
     expect(table.getRowModel().rows.map((row) => row.original.name)).toEqual(['a', 'b']);
+  });
+
+  it('sorts text with the registered alphanumeric function, not the basic fallback', () => {
+    // `basic` would compare the strings as they are and put 'item10' first.
+    const { table } = build({
+      data: () => [
+        { id: '1', name: 'item10' },
+        { id: '2', name: 'item2' },
+      ],
+    });
+
+    table.setSorting([{ id: 'name', desc: false }]);
+    TestBed.tick();
+
+    expect(table.getRowModel().rows.map((row) => row.original.name)).toEqual(['item2', 'item10']);
   });
 
   it('seeds the pinning atom from the declared sticky columns as start and end', () => {

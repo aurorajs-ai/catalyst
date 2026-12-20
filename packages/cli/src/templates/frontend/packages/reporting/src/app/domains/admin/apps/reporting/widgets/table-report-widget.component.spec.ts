@@ -12,6 +12,7 @@
  */
 import '@angular/compiler';
 
+import { DestroyRef, type EnvironmentInjector } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -131,5 +132,25 @@ describe('TableReportWidgetComponent — no in-tile controls', () => {
     expect(el.querySelector('au-table-pagination')).toBeNull();
     expect(el.querySelector('au-column-toggle')).toBeNull();
     expect(el.querySelector('au-table-export')).toBeNull();
+  });
+});
+
+// ── Table lifecycle ───────────────────────────────────────────────────────────
+
+describe('TableReportWidgetComponent — table lifecycle', () => {
+  it('releases the previous table when a refresh replaces it, and the last one on destroy', () => {
+    const fixture = setup(baseConfig, rawResult(manyRows(2)));
+    const component = fixture.componentInstance;
+    const firstReleased = vi.fn();
+    (component['_tableInjector'] as EnvironmentInjector).get(DestroyRef).onDestroy(firstReleased);
+
+    component.refresh();
+    expect(firstReleased).toHaveBeenCalledTimes(1);
+
+    const secondReleased = vi.fn();
+    (component['_tableInjector'] as EnvironmentInjector).get(DestroyRef).onDestroy(secondReleased);
+    fixture.destroy();
+
+    expect(secondReleased).toHaveBeenCalledTimes(1);
   });
 });

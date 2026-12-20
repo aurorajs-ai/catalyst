@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
 import { useStaticDataTable } from '../../../composables/presets/use-static-data-table';
 import { AuroraRender, auroraRenderComponent } from '../lib/table-engine';
@@ -42,6 +43,17 @@ class Host {
 }
 
 describe('RowSelection', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+    });
+  });
+
   it('selects its row when the checkbox reports a check, without throwing', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();

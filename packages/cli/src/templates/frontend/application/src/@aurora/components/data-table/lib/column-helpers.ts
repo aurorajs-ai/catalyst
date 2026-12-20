@@ -49,20 +49,34 @@ export function resolveLabel(label: string | (() => string)): string {
  * - Sortable headers: `SortButton` receives `align` here and applies `!justify-end` on
  *   its own `<button>`. The inner `<div>` path is bypassed because `flexRenderComponent`
  *   replaces the string slot entirely. Both paths are driven by `colDef.align`.
+ *
+ * `refreshOn` is read inside every header function it builds: the engine caches a header's
+ * result in a `computed`, so a signal passed here is what makes a translated label re-render
+ * (a label function alone reads no signal). See `deriveTranslationsVersionSignal`.
  */
 export function applySortHeaders<T extends RowData>(
   columns: DataTableColumnDef<T>[],
+  refreshOn?: () => unknown,
 ): DataTableColumnDef<T>[] {
   return columns.map((col) => {
     if (col.header || !col.label) return col;
     const labelFn = typeof col.label === 'function' ? col.label : () => col.label as string;
     // Without a header TanStack renders the column id, so a non-sortable column gets its label as text.
-    if (!col.sortable) return Object.assign({}, col, { header: () => labelFn() });
+    if (!col.sortable) {
+      return Object.assign({}, col, {
+        header: () => {
+          refreshOn?.();
+          return labelFn();
+        },
+      });
+    }
     return Object.assign({}, col, {
-      header: () =>
-        auroraRenderComponent(SortButton, {
+      header: () => {
+        refreshOn?.();
+        return auroraRenderComponent(SortButton, {
           inputs: { label: labelFn(), align: col.align },
-        }),
+        });
+      },
     });
   });
 }
