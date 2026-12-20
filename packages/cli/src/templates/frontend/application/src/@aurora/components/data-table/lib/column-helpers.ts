@@ -40,6 +40,25 @@ export function resolveLabel(label: string | (() => string)): string {
 }
 
 /**
+ * Wraps a function-valued `cell` so it reads `refreshOn` first: `FlexRender` caches the cell
+ * content in a `computed`, so a cell that calls `translate()` only re-runs when a signal it read
+ * changes. Cells that are not functions, and columns with no `refreshOn`, come back unchanged.
+ */
+function withRefreshingCell<T extends RowData>(
+  col: DataTableColumnDef<T>,
+  refreshOn: (() => unknown) | undefined,
+): DataTableColumnDef<T> {
+  const cell = col.cell;
+  if (typeof cell !== 'function' || !refreshOn) return col;
+  return Object.assign({}, col, {
+    cell: (context: Parameters<typeof cell>[0]) => {
+      refreshOn();
+      return cell(context);
+    },
+  });
+}
+
+/**
  * Adds default SortButton headers to columns with `sortable: true`, a `label`, and no
  * explicit `header`. Called internally by `useDataTable`.
  *
@@ -58,7 +77,8 @@ export function applySortHeaders<T extends RowData>(
   columns: DataTableColumnDef<T>[],
   refreshOn?: () => unknown,
 ): DataTableColumnDef<T>[] {
-  return columns.map((col) => {
+  return columns.map((column) => {
+    const col = withRefreshingCell(column, refreshOn);
     if (col.header) {
       // An explicit header function (the generator emits them for many-to-many columns) can
       // translate too: it must read `refreshOn` like the ones built below. Other headers stay as is.

@@ -100,6 +100,9 @@ export interface DataTableResult<T extends RowData> {
  * `useTableSelection` atom keeps a `Set<string>` keyed by entity id; the
  * `state.rowSelection` of TanStack is derived per-render from that Set + the
  * currently visible rows.
+ *
+ * Needs an injection context and a provided `TranslocoService`: translated headers and cells
+ * re-render on a language switch through its language signals.
  */
 export function useDataTable<T extends RowData>(config: DataTableConfig<T>): DataTableResult<T> {
   const sort = config.sort ?? useTableSort();

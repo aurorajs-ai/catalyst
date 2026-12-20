@@ -75,6 +75,10 @@ export const getTagBaseColumns = (properties?: {
 - **No `header` needed** for a column with a `label`. `useDataTable` calls `applySortHeaders`
   internally: a `sortable: true` column gets a `SortButton` header, any other column gets its
   label as plain text. A column without `label` and `header` shows its `id` (TanStack fallback).
+- **Translated headers and cells refresh on a language switch** because `useDataTable` (and so
+  `useStaticDataTable` / `usePaginatedDataTable`) wraps every function `header` and `cell` to read
+  Transloco's language signal; it therefore needs an injection context and a provided
+  `TranslocoService`, which a spec must provide too.
 - **`filterable: true` requires `filter`.** `DataTableColumnDef` is typed so that a forgotten
   `filter` fails the type checker; `filterable: false` (or absent) forbids `filter`.
 

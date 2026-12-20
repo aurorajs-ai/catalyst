@@ -19,6 +19,8 @@ export interface StaticDataTableConfig<T extends RowData> {
  *
  * Use for storybook stories, tests, or any view where the full dataset is
  * already in memory and pagination is purely cosmetic.
+ *
+ * Needs an injection context and a provided `TranslocoService` (see `useDataTable`).
  */
 export function useStaticDataTable<T extends RowData>(
   config: StaticDataTableConfig<T>,

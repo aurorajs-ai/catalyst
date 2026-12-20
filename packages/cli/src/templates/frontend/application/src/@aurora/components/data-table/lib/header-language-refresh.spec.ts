@@ -28,6 +28,17 @@ interface Row {
         </div>
       }
     }
+    @for (row of table.getRowModel().rows; track row.id) {
+      @for (cell of row.getVisibleCells(); track cell.id) {
+        <div [attr.data-cell]="cell.column.id">
+          <ng-container
+            *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cellText"
+          >
+            <span [innerHTML]="cellText"></span>
+          </ng-container>
+        </div>
+      }
+    }
   `,
 })
 class Host {
@@ -41,6 +52,8 @@ class Host {
       { id: 'scoped', label: () => this.translator.translate('sc.Name') },
       // A column that declares its own header (the generator does for many-to-many columns).
       { id: 'explicit', header: () => this.translator.translate('Name') },
+      { id: 'cell', cell: () => this.translator.translate('Name') },
+      { id: 'scopedCell', cell: () => this.translator.translate('sc.Name') },
     ] satisfies DataTableColumnDef<Row>[],
   }).table;
 }
@@ -64,7 +77,9 @@ async function setup(preloadLangs: boolean) {
   await fixture.whenStable();
   const text = (column: string): string =>
     fixture.nativeElement.querySelector(`[data-column="${column}"]`).textContent.trim();
-  return { fixture, text, translator: TestBed.inject(TranslocoService) };
+  const cellText = (column: string): string =>
+    fixture.nativeElement.querySelector(`[data-cell="${column}"]`).textContent.trim();
+  return { fixture, text, cellText, translator: TestBed.inject(TranslocoService) };
 }
 
 describe('header labels through FlexRender', () => {
@@ -90,6 +105,28 @@ describe('header labels through FlexRender', () => {
     fixture.detectChanges();
 
     expect(text('explicit')).toBe('Nombre');
+  });
+
+  it('refresh a translated cell when the active language changes', async () => {
+    const { fixture, cellText, translator } = await setup(true);
+    expect(cellText('cell')).toBe('Name');
+
+    translator.setActiveLang('es');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(cellText('cell')).toBe('Nombre');
+  });
+
+  it('replace a raw key a cell rendered before its scope finished loading', async () => {
+    const { fixture, cellText, translator } = await setup(false);
+    expect(cellText('scopedCell')).toBe('sc.Name');
+
+    await firstValueFrom(translator.load('sc/en'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(cellText('scopedCell')).toBe('Scoped name');
   });
 
   it('replace a raw key rendered before its scope translations finished loading', async () => {

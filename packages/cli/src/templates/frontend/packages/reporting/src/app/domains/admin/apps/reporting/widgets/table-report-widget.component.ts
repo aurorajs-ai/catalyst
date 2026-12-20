@@ -39,6 +39,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import type { Subscription } from 'rxjs';
 import type { DataTableColumnDef, DataTableResult, RefreshableWidget } from '@aurora';
 import { buildReportColumns, DataTable, isTooLargeResult, useStaticDataTable } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -178,6 +179,7 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
    * alive until the widget is destroyed.
    */
   private _tableInjector: EnvironmentInjector | null = null;
+  private _runSubscription: Subscription | null = null;
   private readonly _state = signal<TableWidgetState>('loading');
 
   protected readonly state = this._state.asReadonly();
@@ -207,6 +209,8 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
   // ─── Private ──────────────────────────────────────────────────────────────
 
   private _run(): void {
+    // A newer run supersedes the previous one: its late response must not replace the newer table.
+    this._runSubscription?.unsubscribe();
     const cfg = parseWidgetConfig<TableWidgetConfig>(this.config(), validateTableWidgetConfig);
     if (!cfg) {
       this._state.set('out-of-date');
@@ -220,7 +224,7 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
     );
     const filters = resolvePrimaryFilters(cfg.filters, new Date());
 
-    executeFn({ filters })
+    this._runSubscription = executeFn({ filters })
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (result) => {

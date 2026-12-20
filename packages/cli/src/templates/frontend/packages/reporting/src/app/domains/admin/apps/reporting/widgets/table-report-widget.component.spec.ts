@@ -18,7 +18,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { TableReportWidgetComponent } from './table-report-widget.component';
 
@@ -136,6 +136,45 @@ describe('TableReportWidgetComponent — no in-tile controls', () => {
 });
 
 // ── Table lifecycle ───────────────────────────────────────────────────────────
+
+describe('TableReportWidgetComponent — superseded runs', () => {
+  it('keeps the newer table when an older response settles after it', () => {
+    const responses: Subject<unknown>[] = [];
+    const mutate = vi.fn(() => {
+      const response = new Subject<unknown>();
+      responses.push(response);
+      return response;
+    });
+    TestBed.configureTestingModule({
+      imports: [
+        TableReportWidgetComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { reporting: {} } },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [provideRouter([]), { provide: Apollo, useValue: { mutate } }],
+    });
+    const fixture = TestBed.createComponent(TableReportWidgetComponent);
+    fixture.componentRef.setInput('config', baseConfig);
+    fixture.detectChanges(); // run 1 (older)
+    fixture.componentInstance.refresh(); // run 2 (newer)
+    expect(responses).toHaveLength(2);
+    const reply = (rows: unknown[][]) => ({ data: { reportingExecuteReportReport: rawResult(rows) } });
+
+    responses[1].next(reply(manyRows(2)));
+    fixture.detectChanges();
+    const newerInjector = fixture.componentInstance['_tableInjector'] as EnvironmentInjector;
+    const newerReleased = vi.fn();
+    newerInjector.get(DestroyRef).onDestroy(newerReleased);
+
+    responses[0].next(reply(manyRows(40)));
+    fixture.detectChanges();
+
+    expect(newerReleased).not.toHaveBeenCalled();
+    expect(bodyRowCount(fixture)).toBe(2);
+  });
+});
 
 describe('TableReportWidgetComponent — table lifecycle', () => {
   it('releases the previous table when a refresh replaces it, and the last one on destroy', () => {
