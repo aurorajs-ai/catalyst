@@ -21,7 +21,7 @@
       "path": "backend/src/@app/sap-integration/sap-event-log/application/delete/sap-integration-delete-sap-event-log-by-id.service.ts"
     },
     {
-      "integrity": "sha1:ab902ae4efeb1b6ea74abe5938d2ddbd0c55e369",
+      "integrity": "sha1:45770121e13e9850100e9ea480c58c5d007604d7",
       "path": "backend/src/@app/sap-integration/sap-event-log/application/delete/sap-integration-delete-sap-event-logs.handler.ts"
     },
     {

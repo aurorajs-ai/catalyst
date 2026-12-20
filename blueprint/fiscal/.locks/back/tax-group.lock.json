@@ -21,7 +21,7 @@
       "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-group-by-id.service.ts"
     },
     {
-      "integrity": "sha1:ed521d9923d0335691181b2f4787c46274b8a046",
+      "integrity": "sha1:839c81fbc4f5a670c3ed344e6b0dca9af5413bc2",
       "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-groups.handler.ts"
     },
     {

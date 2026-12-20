@@ -21,7 +21,7 @@
       "path": "backend/src/@app/sap-integration/sap-sync-state/application/delete/sap-integration-delete-sap-sync-state-by-id.service.ts"
     },
     {
-      "integrity": "sha1:fdc18d3a6b3b41fdf1e0cb677285a646319c2a8a",
+      "integrity": "sha1:fa785d16c74d95f42e218db0f2b43a3ad00475d0",
       "path": "backend/src/@app/sap-integration/sap-sync-state/application/delete/sap-integration-delete-sap-sync-states.handler.ts"
     },
     {

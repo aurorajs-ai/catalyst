@@ -29,7 +29,7 @@
       "path": "backend/src/@app/sap-integration/sap-pull-record/application/delete/sap-integration-delete-sap-pull-record-by-id.service.ts"
     },
     {
-      "integrity": "sha1:dae900189c2a54225642dafc5216cafb5fb129a9",
+      "integrity": "sha1:e5cf25e6e481ed9452722c76f82bbeb3ee3564fe",
       "path": "backend/src/@app/sap-integration/sap-pull-record/application/delete/sap-integration-delete-sap-pull-records.handler.ts"
     },
     {

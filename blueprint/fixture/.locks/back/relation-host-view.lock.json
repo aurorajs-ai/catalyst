@@ -37,7 +37,7 @@
       "path": "backend/src/@app/fixture/relation-host-view/application/delete/fixture-delete-relation-host-view-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d7e86179c530d7866bd28c9ab2b4e2fc14af03f2",
+      "integrity": "sha1:01878bb25683cd20be3e80fcdebe66e3392ee13f",
       "path": "backend/src/@app/fixture/relation-host-view/application/delete/fixture-delete-relation-host-views.handler.ts"
     },
     {
@@ -489,7 +489,7 @@
       "path": "backend/src/@app/fixture/relation-host-view-grid-multiple-item/application/create/fixture-create-relation-host-view-grid-multiple-items.service.ts"
     },
     {
-      "integrity": "sha1:59878999686c3c4fc67cce38feae544e3388a55a",
+      "integrity": "sha1:c631d70673bcc0cd253bb1e31078a1f76bedbc31",
       "path": "backend/src/@app/fixture/relation-host-view-grid-multiple-item/application/delete/fixture-delete-relation-host-view-grid-multiple-items.handler.ts"
     },
     {

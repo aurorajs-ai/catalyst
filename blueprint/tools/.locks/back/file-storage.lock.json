@@ -21,7 +21,7 @@
       "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storage-by-id.service.ts"
     },
     {
-      "integrity": "sha1:74e8273cfc1b43fdd8868f535f891c98b9d04782",
+      "integrity": "sha1:62da58a16ae55a1a3b39ddbb18e67ad504fd2fb6",
       "path": "backend/src/@app/tools/file-storage/application/delete/tools-delete-file-storages.handler.ts"
     },
     {

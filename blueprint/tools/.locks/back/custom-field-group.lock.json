@@ -25,7 +25,7 @@
       "path": "backend/src/@app/tools/custom-field-group/application/delete/tools-delete-custom-field-group-by-id.service.ts"
     },
     {
-      "integrity": "sha1:4f1c9f3317cd5bfcf31aa720ef2e78ab43d6a2d8",
+      "integrity": "sha1:f3fbb06285fa9bbe5e50ebb8e1a6a44fda75082b",
       "path": "backend/src/@app/tools/custom-field-group/application/delete/tools-delete-custom-field-groups.handler.ts"
     },
     {

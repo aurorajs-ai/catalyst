@@ -37,7 +37,7 @@
       "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialog-by-id.service.ts"
     },
     {
-      "integrity": "sha1:bb27e9d171ac2a61af70a1734c46c6b7c616043b",
+      "integrity": "sha1:bc1d23c4040b1d1a899f59fccb6f68f4982b3c10",
       "path": "backend/src/@app/fixture/relation-host-dialog/application/delete/fixture-delete-relation-host-dialogs.handler.ts"
     },
     {

@@ -45,7 +45,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/application/delete/fixture-delete-custom-field-parent-by-id.service.ts"
     },
     {
-      "integrity": "sha1:9df5f64b4f6e0cb042311e7b99e089c18e61b7e4",
+      "integrity": "sha1:50ee733c97bd5570fbefff654018cde1e6b4594e",
       "path": "backend/src/@app/fixture/custom-field-parent/application/delete/fixture-delete-custom-field-parents.handler.ts"
     },
     {

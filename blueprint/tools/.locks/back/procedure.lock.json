@@ -13,7 +13,7 @@
       "path": "backend/src/@app/tools/procedure/application/delete/tools-delete-procedure-by-id.service.ts"
     },
     {
-      "integrity": "sha1:faaa595154907dfa25b6ba4c110ec664db128351",
+      "integrity": "sha1:973c45f2a919c8f6f2819acb84d33c4eb586c472",
       "path": "backend/src/@app/tools/procedure/application/delete/tools-delete-procedures.handler.ts"
     },
     {

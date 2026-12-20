@@ -97,7 +97,7 @@
       "path": "backend/src/@app/iam/permission-role/application/create/iam-create-permissions-roles.service.ts"
     },
     {
-      "integrity": "sha1:b72479eb5574627e2f1f9057c29bf73aa3bedbea",
+      "integrity": "sha1:85c158ba72d2a332bfcf8616c713095ad5122328",
       "path": "backend/src/@app/iam/permission-role/application/delete/iam-delete-permissions-roles.handler.ts"
     },
     {

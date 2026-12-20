@@ -792,7 +792,14 @@ export abstract class DrizzleCatalystRepository<
       const mergedStatement = hookResponse.queryStatement;
 
       await this.deletingAggregateHook(
-        async () => (await this.executeFindMany(mergedStatement, readMeta)) as ModelClass[],
+        // Only `where` selects the rows: the DELETE ignores `limit`, `offset`, `order` and
+        // `aggregation`, so reading with them would audit a different set than the one deleted.
+        async () =>
+          (await this.executeFindMany(
+            // `where` only when present: the Query DSL validator rejects a key holding `undefined`.
+            mergedStatement?.where ? { where: mergedStatement.where } : {},
+            readMeta,
+          )) as ModelClass[],
         options,
       );
 
