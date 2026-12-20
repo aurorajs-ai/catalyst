@@ -280,7 +280,7 @@
   if (hasForeignKey) auroraItems.push('getRelationsNode');
   if (hasFilterSources) auroraItems.push('useRelationFilterSource');
   if (embedLoadsOptions) auroraItems.push('buildSortOrder', 'queryGet');
-  auroraItems.push('type DataTableColumnDef', 'type DataTableData');
+  auroraItems.push('auroraRenderComponent', 'type DataTableColumnDef', 'type DataTableData');
   if (hasCustomFields) {
     auroraItems.push(
       'CustomFieldCatalogService',
@@ -322,7 +322,6 @@
     ...(!deleteByIdExcluded ? [{ items: ['HlmAlertDialog', 'HlmAlertDialogImports'], path: '@spartan-ng/helm/alert-dialog' }] : []),
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
-    { items: ['flexRenderComponent'], path: '@tanstack/angular-table' },
     // lastValueFrom is only used in onConfirmDelete.
     ...(!deleteByIdExcluded ? [{ items: ['lastValueFrom'], path: 'rxjs' }] : []),
     { items: [modUpperSnake + '_LIST_CONFIG'], path: '../data-access/' + modKebab + '.list-config' },
@@ -918,7 +917,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(<%= modPascal %>ListActionsCell, {
+        auroraRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
 <% if (readOnlyDetail) { -%>
             onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
@@ -939,8 +938,8 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
 <% if (it.isI18n) { -%>
     {
@@ -950,7 +949,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
+      cell: () => auroraRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
     ...this.customFieldColumns(),
@@ -966,7 +965,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(<%= modPascal %>ListActionsCell, {
+        auroraRenderComponent(<%= modPascal %>ListActionsCell, {
           inputs: {
 <% if (readOnlyDetail) { -%>
             onRequestView: (<%= modCamel %>: <%= aggregate %>) => this.onOpen(<%= modCamel %>),
@@ -987,8 +986,8 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
 <% if (it.isI18n) { -%>
     {
@@ -998,7 +997,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
+      cell: () => auroraRenderComponent(<%= modPascal %>ListTranslationsCell),
     },
 <% } -%>
     ...this.baseColumns,

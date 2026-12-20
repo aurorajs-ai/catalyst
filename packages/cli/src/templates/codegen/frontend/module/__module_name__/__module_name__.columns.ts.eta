@@ -91,6 +91,7 @@
   const auroraItems = ['type DataTableColumnDef'];
   if (hasBooleanProperty) auroraItems.push('BooleanCell');
   if (hasDateProperty) auroraItems.push('DateCell');
+  if (hasBooleanProperty || hasEnumProperty || hasDateProperty) auroraItems.push('auroraRenderComponent');
   if (hasEnumProperty) auroraItems.push('EnumCell');
   if (hasEmbeddedI18nColumns) auroraItems.push('resolveI18nValue');
 
@@ -99,9 +100,6 @@
     { items: ['TranslocoService'], path: '@jsverse/transloco' },
     { items: ['type ' + aggregate], path: '@src/src/app/aurora.types' },
   ];
-  if (hasBooleanProperty || hasEnumProperty || hasDateProperty) {
-    importsArray.push({ items: ['flexRenderComponent'], path: '@tanstack/angular-table' });
-  }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export const get<%= modPascal %>StandaloneColumns = (properties?: {
@@ -281,7 +279,7 @@ _%>
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
 <% } else if (property.type === it.propertyType.ENUM) { -%>
 <%_
@@ -300,7 +298,7 @@ _%>
       filterable: true,
       filter: { type: 'enum', options: [<%= enumOptionsLiteral %>], i18nPrefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: '<%= bcKebab %>.<%= modKebab %>.<%= enumPascal %>' } }),
     },
 <% } else if (property.type === it.propertyType.DATE || property.type === it.propertyType.DATE_TIME) { -%>
 <%_
@@ -323,7 +321,7 @@ _%>
       filterable: true,
       filter: { type: '<%= property.type %>' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: <%= dateInputs %> }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: <%= dateInputs %> }),
     },
 <% } else if (property.type !== it.propertyType.ID) { -%>
 <%_

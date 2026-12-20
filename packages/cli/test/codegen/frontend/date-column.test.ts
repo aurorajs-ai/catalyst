@@ -96,7 +96,7 @@ describe('frontend codegen — date list columns (DateCell dispatch)', () => {
     it('routes to DateCell with no inputs — kind defaults to the non-converting date frame', () => {
       const column = captureColumn(renderDateColumnsFixture(), 'startDate');
 
-      expect(column).to.include('cell: () => flexRenderComponent(DateCell, { inputs: {} })');
+      expect(column).to.include('cell: () => auroraRenderComponent(DateCell, { inputs: {} })');
       expect(column).to.not.include('kind');
     });
 
@@ -121,7 +121,7 @@ describe('frontend codegen — date list columns (DateCell dispatch)', () => {
       const column = captureColumn(renderDateColumnsFixture(), 'issuedAt');
 
       expect(column).to.include(
-        "cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } })",
+        "cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } })",
       );
     });
 
@@ -142,11 +142,12 @@ describe('frontend codegen — date list columns (DateCell dispatch)', () => {
   });
 
   describe('imports', () => {
-    it('imports DateCell from @aurora and flexRenderComponent from TanStack', () => {
+    it('imports DateCell and auroraRenderComponent from @aurora, and nothing from TanStack', () => {
       const out = renderDateColumnsFixture();
 
       expect(out).to.match(/import\s*\{[^}]*\bDateCell\b[^}]*\}\s*from\s*'@aurora'/s);
-      expect(out).to.include("from '@tanstack/angular-table'");
+      expect(out).to.match(/import\s*\{[^}]*\bauroraRenderComponent\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.include('@tanstack/angular-table');
     });
 
     /**

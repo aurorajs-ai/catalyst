@@ -9,7 +9,7 @@
  * `LangService` scaffold) — none of which compile against those backend
  * ambients. This harness stubs the FRONTEND boundaries those templates cross
  * (`@angular/core`, `@angular/router`, `@angular/forms/signals`, `@aurora`,
- * `@jsverse/transloco`, `@tanstack/angular-table`, spartan/ng-icons cosmetic
+ * `@jsverse/transloco`, spartan/ng-icons cosmetic
  * imports, `rxjs`, `environments/environment`) and runs a REAL typecheck
  * (`ts.Program.getPreEmitDiagnostics`, not `transpileModule`) over the
  * rendered `.eta` output, exactly like the backend keystone.
@@ -356,17 +356,6 @@ declare module 'graphql-tag' {
 }
 `;
 
-/** Static ambient for `@tanstack/angular-table` — cell context surface. */
-const TANSTACK_ANGULAR_TABLE_AMBIENT = `
-declare module '@tanstack/angular-table' {
-  export interface CellContext<TData, TValue> {
-    row: { original: TData };
-  }
-  export declare function injectFlexRenderContext<T>(): T;
-  export declare function flexRenderComponent(component: unknown, options?: unknown): unknown;
-}
-`;
-
 /**
  * Static ambient for `@angular/common` — the `NgTemplateOutlet` directive a
  * `hasCustomFieldGroupTabs` view-mode form imports (design D3,
@@ -467,6 +456,11 @@ declare module '@spartan-ng/brain/sonner' {
  */
 const AURORA_AMBIENT = `
 declare module '@aurora' {
+  export interface AuroraCellContext<TData, TValue = unknown> {
+    row: { original: TData };
+  }
+  export declare function injectAuroraRenderContext<T>(): T;
+  export declare function auroraRenderComponent(component: unknown, options?: unknown): unknown;
   import type { Signal } from '@angular/core';
   import type { FieldTree } from '@angular/forms/signals';
   import type { TypedDocumentNode } from '@apollo/client/core';
@@ -856,7 +850,6 @@ export function typecheckRenderedFrontend(
     RXJS_AMBIENT,
     SIGNAL_FORMS_AMBIENT,
     TRANSLOCO_AMBIENT,
-    TANSTACK_ANGULAR_TABLE_AMBIENT,
     ENVIRONMENT_AMBIENT,
     COSMETIC_AMBIENT,
     AURORA_AMBIENT,

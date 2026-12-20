@@ -15,9 +15,8 @@
     { items: ['lucideLanguages'], path: '@ng-icons/lucide' },
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
-    { items: ['langFlagIconName', 'langFlagIcons', 'LangService'], path: '@aurora' },
+    { items: ['langFlagIconName', 'langFlagIcons', 'LangService', 'injectAuroraRenderContext', 'type AuroraCellContext'], path: '@aurora' },
     { items: ['type CoreLang', 'type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
-    { items: ['type CellContext', 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -70,7 +69,7 @@ export class <%= modPascal %>ListTranslationsCell {
   // injections
   private readonly router = inject(Router);
   readonly langService = inject(LangService);
-  private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<<%= it.schema.aggregateName %>>>();
 
   flagIcon(lang: CoreLang): string | undefined {
     return langFlagIconName(lang.image);
