@@ -9,8 +9,6 @@ import {
 import { email, minLength, required } from '@angular/forms/signals';
 import { SignalFormControl } from '@angular/forms/signals/compat';
 import { RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGithub } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -23,9 +21,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
     HlmFieldImports,
     HlmInputImports,
     HlmButtonImports,
-    NgIcon,
   ],
-  providers: [provideIcons({ lucideGithub })],
   template: `
     <form
       [formGroup]="form"
@@ -160,19 +156,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
             Create Account
           </button>
         </hlm-field>
-        <hlm-field-separator>Or continue with</hlm-field-separator>
         <hlm-field>
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-          >
-            <ng-icon
-              name="lucideGithub"
-              class="text-xl"
-            />
-            Sign up with GitHub
-          </button>
           <p
             class="text-center"
             hlmFieldDescription
