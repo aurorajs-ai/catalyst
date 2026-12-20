@@ -10,7 +10,7 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@inquirer/checkbox": "^5.1.0",
-    "@inquirer/confirm": "^6.0.4",
+    "@inquirer/confirm": "^8.0.1",
     "@inquirer/select": "^7.0.1",
     "@oclif/core": "^5.1.18",
     "@oclif/plugin-autocomplete": "^4.0.6",
