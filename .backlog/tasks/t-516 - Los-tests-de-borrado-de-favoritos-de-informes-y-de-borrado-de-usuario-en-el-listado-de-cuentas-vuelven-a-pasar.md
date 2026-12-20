@@ -3,10 +3,11 @@ id: T-516
 title: >-
   Los tests de borrado de favoritos de informes y de borrado de usuario en el
   listado de cuentas vuelven a pasar
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-20T21:31:45Z'
-updated_date: '2026-12-20T21:32:06Z'
+updated_date: '2026-12-20T21:37:42Z'
 labels:
   - tier:medium
   - lane:frontier
