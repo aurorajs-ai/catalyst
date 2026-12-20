@@ -26,6 +26,11 @@ export class OAuthRevokeAccountSessionsService {
     );
 
     await this.db.transaction(async (tx) => {
+      // First on purpose: it locks the code rows, so a concurrent exchange waits and then finds its
+      // code spent, and the tokens of an exchange that already finished fall in the updates below.
+      await tx.execute(
+        sql`UPDATE o_auth_authorization_code SET is_used = true WHERE account_id IN (${ids})`,
+      );
       await tx.execute(
         sql`UPDATE o_auth_refresh_token SET is_revoked = true WHERE access_token_id IN (SELECT id FROM o_auth_access_token WHERE account_id IN (${ids}))`,
       );
@@ -34,9 +39,6 @@ export class OAuthRevokeAccountSessionsService {
       );
       await tx.execute(
         sql`UPDATE o_auth_session SET is_revoked = true WHERE account_id IN (${ids})`,
-      );
-      await tx.execute(
-        sql`UPDATE o_auth_authorization_code SET is_used = true WHERE account_id IN (${ids})`,
       );
     });
   }

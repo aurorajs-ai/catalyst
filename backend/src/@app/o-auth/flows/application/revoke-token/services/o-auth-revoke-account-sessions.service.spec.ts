@@ -66,6 +66,13 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(code?.params).toEqual(['account-1', 'account-2']);
   });
 
+  it('spends the codes before it revokes the tokens, so an exchange cannot slip in between', async () => {
+    await service.main(['account-1']);
+
+    const first = compiled(tx.execute.mock.calls[0][0] as SQL);
+    expect(first.sql).toMatch(/^UPDATE o_auth_authorization_code /);
+  });
+
   it('runs every statement on the transaction handle, never on the bare connection', async () => {
     await service.main(['account-1']);
 
