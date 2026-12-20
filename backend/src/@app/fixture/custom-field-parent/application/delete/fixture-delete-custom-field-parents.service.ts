@@ -19,9 +19,11 @@ export class FixtureDeleteCustomFieldParentsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
+    // Only `where` selects the rows read: the ids below feed the companion cascade, and a client
+    // `aggregation` would replace the SELECT list and so choose which ids that cascade deletes.
     const customFieldParents = await this.repository.get({
-      queryStatement,
-      constraint,
+      queryStatement: { where: queryStatement?.where },
+      constraint: { where: constraint?.where },
       handlerMeta,
     });
 

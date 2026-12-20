@@ -4,7 +4,7 @@
  */
 import { FixtureDrizzleStatefulItemRepository } from '@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class FixtureDeleteStatefulItemByIdService {
@@ -16,7 +16,11 @@ export class FixtureDeleteStatefulItemByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(statefulItem.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!statefulItem) throw new NotFoundException('FixtureStatefulItem not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

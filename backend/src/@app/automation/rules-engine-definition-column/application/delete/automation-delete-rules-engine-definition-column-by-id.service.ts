@@ -4,7 +4,7 @@
  */
 import { AutomationDrizzleRulesEngineDefinitionColumnRepository } from '@app/automation/rules-engine-definition-column/infrastructure/drizzle/automation-drizzle-rules-engine-definition-column.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class AutomationDeleteRulesEngineDefinitionColumnByIdService {
@@ -18,7 +18,12 @@ export class AutomationDeleteRulesEngineDefinitionColumnByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(rulesEngineDefinitionColumn.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!rulesEngineDefinitionColumn)
+      throw new NotFoundException('AutomationRulesEngineDefinitionColumn not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

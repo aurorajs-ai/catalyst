@@ -4,7 +4,7 @@
  */
 import { AutomationDrizzleRulesEngineRuleRepository } from '@app/automation/rules-engine-rule/infrastructure/drizzle/automation-drizzle-rules-engine-rule.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class AutomationDeleteRulesEngineRuleByIdService {
@@ -16,7 +16,11 @@ export class AutomationDeleteRulesEngineRuleByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(rulesEngineRule.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!rulesEngineRule) throw new NotFoundException('AutomationRulesEngineRule not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

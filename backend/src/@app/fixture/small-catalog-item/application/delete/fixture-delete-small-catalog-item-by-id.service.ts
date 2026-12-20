@@ -4,7 +4,7 @@
  */
 import { FixtureDrizzleSmallCatalogItemRepository } from '@app/fixture/small-catalog-item/infrastructure/drizzle/fixture-drizzle-small-catalog-item.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class FixtureDeleteSmallCatalogItemByIdService {
@@ -16,7 +16,11 @@ export class FixtureDeleteSmallCatalogItemByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(smallCatalogItem.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!smallCatalogItem) throw new NotFoundException('FixtureSmallCatalogItem not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });

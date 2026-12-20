@@ -4,7 +4,7 @@
  */
 import { SapIntegrationDrizzleSapSyncStateRepository } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class SapIntegrationDeleteSapSyncStateByIdService {
@@ -16,7 +16,11 @@ export class SapIntegrationDeleteSapSyncStateByIdService {
       handlerMeta,
     });
 
-    await this.repository.deleteById(sapSyncState.id, {
+    // The read enforces the caller's scope. The delete targets the REQUESTED key: the row read is
+    // never trusted, because a client aggregation in the constraint can shape its values.
+    if (!sapSyncState) throw new NotFoundException('SapIntegrationSapSyncState not found');
+
+    await this.repository.deleteById(id, {
       deleteOptions: handlerMeta?.repositoryOptions,
       handlerMeta,
     });
