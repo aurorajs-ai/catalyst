@@ -1,10 +1,11 @@
 ---
 id: T-515
 title: El borrado múltiple audita y comunica exactamente las filas que borra
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-20T10:32:20Z'
-updated_date: '2026-12-20T10:32:24Z'
+updated_date: '2026-12-20T12:05:38Z'
 labels:
   - tier:medium
   - lane:frontier
