@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T19:05:22Z'
+updated_date: '2026-12-20T19:27:22Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,7 +41,6 @@ LISTAS — sin dependencias abiertas
   T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
-  T-514 [In Progress] - Retirar del repositorio los datos que no pertenecen a catalyst
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
