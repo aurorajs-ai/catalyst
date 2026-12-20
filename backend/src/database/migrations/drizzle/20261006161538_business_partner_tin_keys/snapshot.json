@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "2da6dbcb-be48-477f-8360-a457ba206dab",
   "prevIds": [
@@ -83,7 +83,6 @@
         "where": null,
         "with": "",
         "method": "GIN",
-        "concurrently": false,
         "entityType": "indexes"
       }
     }
