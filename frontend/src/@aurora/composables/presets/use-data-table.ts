@@ -1,4 +1,5 @@
-import { computed, type Signal } from '@angular/core';
+import { computed, inject, type Signal } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   injectTable,
   type PaginationState,
@@ -16,6 +17,7 @@ import {
   type AuroraTable,
 } from '../../components/data-table/lib/table-engine';
 import type { DataTableColumnDef } from '../../components/data-table/types';
+import { deriveTranslationsVersionSignal } from '../../lib/translations-version';
 import {
   useTableColumnOrder,
   type TableColumnOrderAtom,
@@ -137,7 +139,9 @@ export function useDataTable<T extends RowData>(config: DataTableConfig<T>): Dat
 
   // Resolved outside the options initializer: the initializer reruns `setOptions` on every signal
   // it reads, and a fresh columns array would make the engine rebuild every column each time.
-  const columns = computed(() => applySortHeaders(resolveColumns()));
+  // The header functions read `translationsVersion` so FlexRender re-runs them on a language switch.
+  const translationsVersion = deriveTranslationsVersionSignal(inject(TranslocoService));
+  const columns = computed(() => applySortHeaders(resolveColumns(), translationsVersion));
 
   const table = injectTable<AuroraFeatures, T>(() => ({
     features: auroraTableFeatures,
