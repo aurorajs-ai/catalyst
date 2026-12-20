@@ -149,6 +149,24 @@ describe('IamDeleteAccountByIdHandler', () => {
     });
   });
 
+  it('hands the delete service the stripped constraint, never aggregation, limit, offset or order (T-510)', async () => {
+    const constraint = {
+      where: { code: { eq: 'x' } },
+      aggregation: { fields: [{ fn: 'max', field: 'code', as: 'id' }] },
+      limit: 1,
+      offset: 0,
+      order: [{ field: 'id', dir: 'asc' }],
+    };
+
+    await handler.main(ACCOUNT_ID, buildCaller(), constraint as never);
+
+    expect(deleteByIdService.main).toHaveBeenCalledWith(
+      ACCOUNT_ID,
+      { where: constraint.where },
+      undefined,
+    );
+  });
+
   describe('account with a user (T-510)', () => {
     const accountWithUser = () =>
       buildAccount({

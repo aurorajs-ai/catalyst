@@ -166,4 +166,22 @@ describe('IamDeleteUserByIdHandler', () => {
       undefined,
     );
   });
+
+  it('hands the delete service the stripped constraint, never aggregation, limit, offset or order', async () => {
+    const constraint = {
+      where: { id: { eq: USER_ID } },
+      aggregation: { fields: [{ fn: 'max', field: 'name', as: 'id' }] },
+      limit: 1,
+      offset: 0,
+      order: [{ field: 'id', dir: 'asc' }],
+    };
+
+    await handler.main(USER_ID, buildCaller(), constraint as never);
+
+    expect(deleteByIdService.main).toHaveBeenCalledWith(
+      USER_ID,
+      { where: constraint.where },
+      undefined,
+    );
+  });
 });

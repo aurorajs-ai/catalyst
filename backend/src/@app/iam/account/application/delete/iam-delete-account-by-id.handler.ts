@@ -71,7 +71,7 @@ export class IamDeleteAccountByIdHandler {
       });
     }
 
-    await this.deleteByIdService.main(id, constraint, handlerMeta);
+    await this.deleteByIdService.main(id, guardConstraint, handlerMeta);
 
     return account;
   }

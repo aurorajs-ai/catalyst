@@ -51,11 +51,8 @@ export class IamDeleteUserByIdHandler {
     // A client `constraint.aggregation` (or limit/offset/order) would route this find to the
     // aggregate-only SELECT, whose row carries no `accountId`: the guards below would then read
     // the wrong account (T-201 CRITICAL). `where`/`relations` stay: they are the caller's scope.
-    const user = await this.findByIdService.main(
-      id,
-      iamStripWindowingKeys(constraint),
-      handlerMeta,
-    );
+    const guardConstraint = iamStripWindowingKeys(constraint);
+    const user = await this.findByIdService.main(id, guardConstraint, handlerMeta);
 
     if (!user) {
       throw new NotFoundException(`IamUser with id: ${id}, not found`);
@@ -73,7 +70,9 @@ export class IamDeleteUserByIdHandler {
       this.getRolesService.main(query, undefined, handlerMeta),
     );
 
-    await this.deleteByIdService.main(id, constraint, handlerMeta);
+    // The same stripped constraint: the delete service reads the row again, and that read must not
+    // be steerable by `aggregation` either.
+    await this.deleteByIdService.main(id, guardConstraint, handlerMeta);
 
     // Synchronous after the write: a failed revocation fails the request instead of leaving
     // tokens alive silently.
