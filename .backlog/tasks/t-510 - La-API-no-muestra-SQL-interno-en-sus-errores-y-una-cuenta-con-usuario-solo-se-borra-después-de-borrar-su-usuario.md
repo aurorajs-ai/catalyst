@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-19T18:23:34Z'
-updated_date: '2026-12-20T02:33:27Z'
+updated_date: '2026-12-20T09:06:58Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -61,7 +61,7 @@ Files to touch:
 - [x] #9 El panel permite seguir ese orden y muestra el motivo cuando rechaza borrar una cuenta con usuario
 - [x] #10 La regla «una cuenta con usuario no se borra hasta borrar su usuario» está en el catálogo de reglas de negocio de iam
 - [x] #11 Procesos y reglas de negocio de `iam` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #12 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #13 Manual de `iam` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #14 Una cuenta sin usuario es un estado válido, porque hay tipos de cuenta que no lo tienen: borrar el usuario no desactiva la cuenta ni cambia su tipo, sus roles o sus tenants
 <!-- AC:END -->
@@ -70,7 +70,7 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -125,4 +125,6 @@ Revisiones: seguridad, dos jueces ciegos en dos rondas (aprobado) y /code-review
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #920
+
+Criterio 12 (documentación técnica): actualizada en https://github.com/aurorajs-ai/docs/pull/55. Concepto nuevo database-errors y concepto authentication-strategies actualizado, en español e inglés. Build sin errores y 556 enlaces comprobados.
 <!-- SECTION:NOTES:END -->
