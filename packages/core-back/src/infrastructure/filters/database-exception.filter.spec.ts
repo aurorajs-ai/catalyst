@@ -4,14 +4,25 @@ import { RequestContext } from '../../domain/request-context/index.js';
 import { DatabaseExceptionFilter } from './database-exception.filter.js';
 
 const SQL = 'select "secret_column" from "iam_account" where "id" = $1';
-const PARAMS = ['not-a-uuid'];
+const SECRET = 'SENTINEL-s3cr3t-hash';
+const PARAMS = ['not-a-uuid', SECRET];
 
-function driverError(code: string): Error & { code: string; detail: string; table: string } {
-  return Object.assign(new Error(`driver text for ${code} on "iam_account"`), {
-    code,
-    detail: 'Key (secret_column)=(x) is secret',
-    table: 'iam_account',
-  });
+function driverError(code: string) {
+  return Object.assign(
+    new Error(
+      `driver text for ${code} on "iam_account"\n  value ${SECRET}\n    at fake (x.js:1:1)`,
+    ),
+    {
+      code,
+      detail: `Key (secret_column)=(${SECRET}) is secret`,
+      where: `context ${SECRET}`,
+      schema: 'public',
+      table: 'iam_account',
+      column: 'email',
+      constraint: 'iam_account_email_unique',
+      routine: 'ExecConstraints',
+    },
+  );
 }
 
 function queryError(code: string): DrizzleQueryError {
@@ -103,13 +114,39 @@ describe('DatabaseExceptionFilter', () => {
     expect(serialize(result)).not.toMatch(/select|iam_account|secret_column|not-a-uuid|driver/i);
   });
 
-  it('logs the full detail with the same correlation id the client receives', () => {
+  it('logs the diagnostic detail with the correlation id but never a value', () => {
     open(() => filter.catch(queryError('23503'), graphqlHost));
 
-    const [message] = errorLog.mock.calls[0] as [string];
-    expect(message).toContain('corr-1');
-    expect(message).toContain(SQL);
-    expect(message).toContain('23503');
+    const args = errorLog.mock.calls[0];
+    const logged = JSON.stringify(args);
+    expect(logged).toContain('corr-1');
+    expect(args[0]).toContain(SQL);
+    expect(logged).toContain('23503');
+    expect(logged).toContain('iam_account_email_unique');
+    expect(logged).toContain('public');
+    expect(logged).toContain('iam_account');
+    expect(logged).toContain('email');
+    expect(logged).toContain('ExecConstraints');
+    expect(logged).toMatch(/params[^"]*2/);
+    expect(logged).not.toContain(SECRET);
+    expect(logged).not.toContain('not-a-uuid');
+    expect(logged).not.toContain('driver text');
+    expect(logged).not.toContain('Failed query');
+    expect(logged).not.toContain('is secret');
+  });
+
+  it('logs the stack frames only, even when a parameter value mimics a frame line', () => {
+    const error = new DrizzleQueryError(
+      SQL,
+      [`x\n    at ${SECRET} (evil.js:1:1)`],
+      driverError('23503'),
+    );
+
+    open(() => filter.catch(error, graphqlHost));
+
+    const logged = JSON.stringify(errorLog.mock.calls[0]);
+    expect(logged).toMatch(/at .*database-exception\.filter\.spec/);
+    expect(logged).not.toContain(SECRET);
   });
 
   it('generates an id when no request context is open', () => {
@@ -117,7 +154,7 @@ describe('DatabaseExceptionFilter', () => {
 
     const body = result.getResponse() as { params: { correlationId: string } };
     expect(body.params.correlationId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(errorLog.mock.calls[0][0]).toContain(body.params.correlationId);
+    expect(JSON.stringify(errorLog.mock.calls[0])).toContain(body.params.correlationId);
   });
 
   it('does not touch the HTTP response on a non-HTTP host', () => {

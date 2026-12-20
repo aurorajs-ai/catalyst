@@ -34,10 +34,7 @@ export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryErro
     const correlationId = this.resolveCorrelationId();
     const driverCode = (exception.cause as { code?: string } | undefined)?.code;
 
-    this.logger.error(
-      `[${correlationId}] ${driverCode ?? 'no driver code'}: ${exception.message}`,
-      exception.cause instanceof Error ? exception.cause.stack : undefined,
-    );
+    this.logger.error(this.describe(correlationId, exception), this.frames(exception));
 
     const replacement =
       driverCode === INVALID_TEXT_REPRESENTATION
@@ -66,6 +63,37 @@ export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryErro
 
     // GraphQL (and any other non-HTTP host) surfaces whatever the filter returns.
     return replacement;
+  }
+
+  /**
+   * Everything needed to diagnose except VALUES: `exception.message`, `cause.message`, `cause.detail`
+   * and `cause.where` echo bound parameters and row data (hashes, tokens, personal data), so none of
+   * them is logged. The SQL keeps its `$n` placeholders; only the parameter count is kept.
+   */
+  private describe(correlationId: string, exception: DrizzleQueryError): string {
+    const cause = (exception.cause ?? {}) as Record<string, unknown>;
+    const metadata = ['code', 'schema', 'table', 'column', 'constraint', 'routine']
+      .filter((key) => typeof cause[key] === 'string')
+      .map((key) => `${key}=${String(cause[key])}`);
+
+    return [
+      `[${correlationId}] database error`,
+      ...metadata,
+      `params=${exception.params?.length ?? 0}`,
+      `query=${exception.query}`,
+    ].join(' ');
+  }
+
+  /**
+   * The stack minus its message lines: the message embeds the parameter values and may span several
+   * lines, so it is cut out by content before keeping only the frame lines.
+   */
+  private frames(exception: DrizzleQueryError): string {
+    const withoutMessage = (exception.stack ?? '').replace(exception.message, '');
+    return withoutMessage
+      .split('\n')
+      .filter((line) => /^\s+at /.test(line))
+      .join('\n');
   }
 
   /** A request context is open for every HTTP request; a job or a boot task has none. */
