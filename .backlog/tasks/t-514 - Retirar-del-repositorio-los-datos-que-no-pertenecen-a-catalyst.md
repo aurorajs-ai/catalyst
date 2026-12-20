@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:55:24Z'
-updated_date: '2026-12-20T18:08:40Z'
+updated_date: '2026-12-20T18:30:21Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -41,8 +41,8 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 El árbol versionado no contiene documentos ni nombres de proyectos consumidores
-- [ ] #2 Los tests usan identificadores fiscales y nombres ficticios y pasan
-- [ ] #3 Ningún workflow apunta a un entorno de otro proyecto
+- [x] #2 Los tests usan identificadores fiscales y nombres ficticios y pasan
+- [x] #3 Ningún workflow apunta a un entorno de otro proyecto
 - [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -53,3 +53,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-12-20). #2: fixtures con identificadores ficticios y digito de control valido; CLI 5798 y packager 617 en verde; backend y frontend en verde salvo 1 y 3 tests que fallan igual en main (reporting-delete-reports-favorites, account-list). #3: zap-baseline.yml retirado; ningun otro workflow llama a un entorno externo. #1 sigue abierto: queda por decidir un bounded context completo de otro proyecto. Publicado sin PR: el historico se reescribio y el repositorio se sustituyo; las PR anteriores estan en el archivo privado aurorajs-ai/catalyst-archive.
+<!-- SECTION:NOTES:END -->
