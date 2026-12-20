@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T21:37:59Z'
-updated_date: '2026-12-20T22:06:54Z'
+updated_date: '2026-12-20T22:22:45Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -62,4 +62,6 @@ AC#1 (2026-12-20): el propietario borró las filas a mano en una transacción. M
 AC#2-#3 (2026-12-20): el propietario decidió reescribir el histórico de claude-workspace. Se rehízo el único commit que introdujo la mención (src/title.test.ts usa ahora un nombre ficticio) y el commit de release posterior, con el mismo autor, fechas y mensajes; main y la etiqueta v0.6.2 se subieron con force push. git log --all -G sobre los nombres de proyectos consumidores: 0 commits. El test de title pasa (2/2). Copia espeja previa y lista de los 2 hashes huérfanos en la carpeta privada de copias de seguridad; GitHub aún los sirve (200 sin credenciales): van en la solicitud de soporte del AC#4.
 
 2026-12-20: en lugar de pedir al soporte de GitHub la purga de los 2 huérfanos de claude-workspace, el propietario decidió sustituir el repositorio: el anterior es ahora aurorajs-ai/claude-workspace-archive (privado) y aurorajs-ai/claude-workspace es un repositorio público nuevo con main y las 11 etiquetas del histórico limpio. Medido: los 2 hashes antiguos responden 404 sin credenciales; el actual 8935924 responde 200. El mismo método explica por qué los hashes del repositorio catalyst archivado ya dan 404 en catalyst, mientras los 8219 huérfanos de la 1.ª reescritura (force push en el mismo repositorio) siguen respondiendo 200. AC#4 sigue abierto solo para catalyst.
+
+2026-12-20: el propietario borró aurorajs-ai/claude-workspace-archive. La única copia del histórico anterior de claude-workspace es la copia espejo de la carpeta privada de copias de seguridad (verificada con git fsck). Configuración de GitHub de catalyst medida y guardada en esa carpeta, para aplicarla si se sustituye el repositorio.
 <!-- SECTION:NOTES:END -->
