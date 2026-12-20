@@ -78,7 +78,7 @@
   },
   "error": {
     "accountHasUser": "La cuenta todavía tiene un usuario. Borra primero el usuario.",
-    "insufficientPermissions": "No tienes permisos suficientes para hacer esto sobre una cuenta con SUDO",
+    "insufficientPermissions": "No tienes permisos suficientes: la cuenta o los roles incluyen permisos que tú no tienes",
     "managedRecordLocked": "Este registro lo gestiona otro módulo y no se puede modificar desde aquí",
     "wrongCurrentPassword": "La contraseña actual no es correcta",
     "currentPasswordRequired": "Para cambiar el email es necesaria la contraseña actual",

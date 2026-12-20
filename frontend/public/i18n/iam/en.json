@@ -78,7 +78,7 @@
   },
   "error": {
     "accountHasUser": "The account still has a user. Delete the user first.",
-    "insufficientPermissions": "You do not have enough permissions to do this on an account that holds SUDO",
+    "insufficientPermissions": "Insufficient permissions: the account or the roles include permissions that you do not hold",
     "managedRecordLocked": "This record is managed by another module and cannot be modified from here",
     "wrongCurrentPassword": "The current password is not correct",
     "currentPasswordRequired": "The current password is required to change the email",
