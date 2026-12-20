@@ -19,9 +19,9 @@
  *
  * ENVIRONMENT. The capability switch (`IAM_TWO_FACTOR_ENABLED`) and the lockout limits are set by
  * this file before the app boots, so the developer's `.env` never decides anything here. The forced
- * policy is the `iam.twoFactor.required` key-value, written through the `TOOLS_KEY_VALUE_CONFIG`
- * port and restored to its original row state in `afterAll`. It is shared state in a shared
- * database: every test that turns it on turns it off again in `afterEach`.
+ * policy is the `iam.twoFactor.required` key-value, answered by the in-memory double of
+ * `two-factor-policy.fixture.ts`: it never reaches the shared `tools_key_value` row, which every
+ * other suite reads when it signs in. Every test that turns it on turns it off again in `afterEach`.
  *
  * FIXTURE ISOLATION. Every account/user is created by this suite with ids generated per run and
  * deleted in `afterAll`, together with the sessions the sign-ins created.
@@ -51,7 +51,6 @@ const ENV_BEFORE = vi.hoisted(() => {
   return before;
 });
 
-import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import {
   IAM_TOTP_PERIOD_SECONDS,
   iamBase32Decode,
@@ -63,10 +62,7 @@ import {
   iamHashRecoveryCode,
 } from '@app/iam/shared/functions/iam-two-factor-recovery-code.function.js';
 import { Crypt, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import {
-  TOOLS_KEY_VALUE_CONFIG,
-  type IToolsKeyValueConfig,
-} from '@bridges/tools/key-value/index.js';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
@@ -79,7 +75,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
-import { inSystemContext } from '../request-context/system-context.fixture.js';
+import {
+  TwoFactorPolicyKeyValueDouble,
+  withTwoFactorPolicyDouble,
+} from '../iam/two-factor-policy.fixture.js';
 
 const ALLOWED_ORIGIN = 'https://hub.e2e-two-factor-sign-in.test';
 const FOREIGN_ORIGIN = 'https://evil.example';
@@ -92,7 +91,6 @@ const REDIRECT_URI = 'https://app.e2e-two-factor.test/auth/callback';
 // Any well-formed S256 challenge: these tests only need /authorize to find the session and mint a code.
 const PKCE_CHALLENGE = createHash('sha256').update('e2e-two-factor-verifier').digest('base64url');
 const MAX_ATTEMPTS = 5;
-const POLICY_KEY = 'iam.twoFactor.required';
 
 const SIGN_IN = '/o-auth/sign-in';
 const SECOND_STEP = '/o-auth/sign-in/two-factor';
@@ -123,11 +121,10 @@ const wrongCodeFor = (secret: string): string => {
 describe('o-auth — two-factor sign-in (e2e)', () => {
   let app: INestApplication<App>;
   let db: NodePgDatabase;
-  let keyValue: IToolsKeyValueConfig;
+  let policy: TwoFactorPolicyKeyValueDouble;
   let tmpKeysDir: string;
   let previousPublicKeyPath: string | undefined;
   let previousPrivateKeyPath: string | undefined;
-  let originalPolicyRow: { value: string | null; is_active: boolean } | undefined;
 
   interface Principal {
     accountId: string;
@@ -267,25 +264,8 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     expect(location.searchParams.get('code')).toEqual(expect.any(String));
   };
 
-  const setPolicy = async (value: boolean): Promise<void> => {
-    await inSystemContext(() =>
-      keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN),
-    );
-    // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
-    // fails here instead of turning every policy test into a false pass.
-    expect(await keyValue.getKeyValue(POLICY_KEY)).toBe(value);
-  };
-
-  /** Waits for the IAM bootstrap seeder to have created the policy row (it runs `void` at boot). */
-  const readPolicyRow = async () => {
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const { rows } = await db.execute<{ value: string | null; is_active: boolean }>(
-        sql`SELECT value, is_active FROM tools_key_value WHERE key = ${POLICY_KEY}`,
-      );
-      if (rows[0]) return rows[0];
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-    throw new Error(`The key-value '${POLICY_KEY}' was never seeded: boot the app once first`);
+  const setPolicy = (value: boolean): void => {
+    policy.required = value;
   };
 
   beforeAll(async () => {
@@ -309,15 +289,15 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
     process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
 
-    const moduleRef: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+    const moduleRef: TestingModule = await withTwoFactorPolicyDouble(
+      Test.createTestingModule({ imports: [AppModule] }),
+    ).compile();
 
     app = moduleRef.createNestApplication();
     await app.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
-    keyValue = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
+    policy = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
 
     // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot, so
     // `/o-auth/authorize` can be exercised with a real hub_session cookie.
@@ -333,27 +313,16 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
       INSERT INTO o_auth_application_client (application_id, client_id)
       VALUES (${APP_ID}, ${CODE_CLIENT_ID})
     `);
-
-    originalPolicyRow = await readPolicyRow();
-    await db.execute(sql`UPDATE tools_key_value SET is_active = true WHERE key = ${POLICY_KEY}`);
-    await setPolicy(false);
   }, 60_000);
 
   afterEach(async () => {
     process.env.IAM_TWO_FACTOR_ENABLED = 'true';
-    if (app) await setPolicy(false);
+    if (app) setPolicy(false);
   });
 
   afterAll(async () => {
     try {
       if (db) {
-        if (originalPolicyRow) {
-          await db.execute(sql`
-            UPDATE tools_key_value
-            SET value = ${originalPolicyRow.value}, is_active = ${originalPolicyRow.is_active}
-            WHERE key = ${POLICY_KEY}
-          `);
-        }
         if (principals.length > 0) {
           const accounts = sql.join(
             principals.map((principal) => sql`${principal.accountId}`),
@@ -650,7 +619,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
 
   describe('the forced policy', () => {
     it('turns a user without two-factor into step enroll, which finishes through the enrollment endpoints', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal();
 
       const signedIn = await signIn(principal).expect(200);
@@ -698,7 +667,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     });
 
     it('a wrong first code leaves the enrollment pending and creates no session', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal();
       const challenge = await startChallenge(principal, 'enroll');
       const started = await post(ENROLLMENT_START, { challenge }).expect(200);
@@ -718,7 +687,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     });
 
     it('confirming before starting the enrollment, or using an enroll challenge as a code step, is invalid_challenge', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal();
       const challenge = await startChallenge(principal, 'enroll');
 
@@ -734,7 +703,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     });
 
     it('a totp challenge cannot be used to start an enrollment (it would replace the secret)', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal({ twoFactor: true });
       const before = await userRow(principal.userId);
       const challenge = await startChallenge(principal, 'totp');
@@ -751,7 +720,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
       const cookie = hubSessionOf(signedIn)!.split(';')[0];
       await expectAuthorizeIssuesCode(cookie);
 
-      await setPolicy(true);
+      setPolicy(true);
 
       await expectAuthorizeIssuesCode(cookie);
       // A NEW sign-in of the same user is where the policy bites.
@@ -759,7 +728,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     });
 
     it('a user who already has two-factor still gets the totp step under the policy', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal({ twoFactor: true });
 
       const res = await signIn(principal).expect(200);
@@ -781,7 +750,7 @@ describe('o-auth — two-factor sign-in (e2e)', () => {
     });
 
     it('ignores the forced policy: a user without two-factor signs in directly', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const principal = await createPrincipal();
       process.env.IAM_TWO_FACTOR_ENABLED = 'false';
 
