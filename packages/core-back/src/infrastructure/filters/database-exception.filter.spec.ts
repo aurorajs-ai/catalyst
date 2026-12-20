@@ -127,7 +127,6 @@ describe('DatabaseExceptionFilter', () => {
     expect(logged).toContain('iam_account');
     expect(logged).toContain('email');
     expect(logged).toContain('ExecConstraints');
-    expect(logged).toMatch(/params[^"]*2/);
     expect(logged).not.toContain(SECRET);
     expect(logged).not.toContain('not-a-uuid');
     expect(logged).not.toContain('driver text');

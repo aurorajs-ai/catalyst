@@ -68,7 +68,7 @@ export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryErro
   /**
    * Everything needed to diagnose except VALUES: `exception.message`, `cause.message`, `cause.detail`
    * and `cause.where` echo bound parameters and row data (hashes, tokens, personal data), so none of
-   * them is logged. The SQL keeps its `$n` placeholders; only the parameter count is kept.
+   * them is logged. The SQL keeps its `$n` placeholders.
    */
   private describe(correlationId: string, exception: DrizzleQueryError): string {
     const cause = (exception.cause ?? {}) as Record<string, unknown>;
@@ -76,12 +76,7 @@ export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryErro
       .filter((key) => typeof cause[key] === 'string')
       .map((key) => `${key}=${String(cause[key])}`);
 
-    return [
-      `[${correlationId}] database error`,
-      ...metadata,
-      `params=${exception.params?.length ?? 0}`,
-      `query=${exception.query}`,
-    ].join(' ');
+    return [`[${correlationId}] database error`, ...metadata, `query=${exception.query}`].join(' ');
   }
 
   /**

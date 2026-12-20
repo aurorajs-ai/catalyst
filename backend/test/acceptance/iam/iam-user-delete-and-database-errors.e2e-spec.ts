@@ -35,13 +35,13 @@ const ADMIN_PERMISSIONS = [
   'iam.user.delete',
   'iam.tag.get',
   'iam.tag.create',
-  'iam.tenant.create',
+  'iam.permission.create',
   'reporting.reportCategory.get',
 ];
 
 /** Anything a database error could leak: SQL text, table names, the driver's own wording. */
 const LEAK_PATTERN =
-  /select |insert into|delete from|failed query|params:|iam_tag|iam_tenant|iam_account|iam_user|violates|syntax for type|out of range|reporting_report_category/i;
+  /select |insert into|delete from|failed query|params:|iam_tag|iam_permission|iam_account|iam_user|violates|syntax for type|out of range|reporting_report_category/i;
 
 describe('database errors and the account/user delete order (e2e)', () => {
   let app: INestApplication<App>;
@@ -142,7 +142,8 @@ describe('database errors and the account/user delete order (e2e)', () => {
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
 
-    await insertAccount(ADMIN_ID, ADMIN_PERMISSIONS);
+    // Creating a permission with roles requires the caller to hold that same permission name.
+    await insertAccount(ADMIN_ID, [...ADMIN_PERMISSIONS, `e2e-t510-${RUN_KEY}`]);
     adminToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: ADMIN_ID })).token;
   }, 60_000);
 
@@ -158,6 +159,7 @@ describe('database errors and the account/user delete order (e2e)', () => {
         await db.execute(sql`DELETE FROM o_auth_access_token WHERE account_id IN (${accounts})`);
         await db.execute(sql`DELETE FROM iam_user WHERE account_id IN (${accounts})`);
         await db.execute(sql`DELETE FROM iam_account WHERE id IN (${accounts})`);
+        await db.execute(sql`DELETE FROM iam_permission WHERE name LIKE 'e2e-t510-%'`);
         for (const name of tagNames) {
           await db.execute(sql`DELETE FROM iam_tag WHERE name = ${name}`);
         }
@@ -209,8 +211,8 @@ describe('database errors and the account/user delete order (e2e)', () => {
       const res = await graphql(
         adminToken,
         `
-          mutation ($payload: IamCreateTenantInput!) {
-            iamCreateTenant(payload: $payload) {
+          mutation ($payload: IamCreatePermissionInput!) {
+            iamCreatePermission(payload: $payload) {
               id
             }
           }
@@ -219,8 +221,8 @@ describe('database errors and the account/user delete order (e2e)', () => {
           payload: {
             id: randomUUID(),
             name: `e2e-t510-${RUN_KEY}`,
-            isActive: true,
-            accountIds: [randomUUID()],
+            boundedContextId: randomUUID(),
+            roleIds: [randomUUID()],
           },
         },
       );
