@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T18:13:44Z'
+updated_date: '2026-12-20T19:05:22Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -31,7 +31,6 @@ LISTAS — sin dependencias abiertas
   T-231 [To Do] - Login por magic link activable por configuración
   T-248 [To Do] - Corregir el consumo de Event Mesh y la pérdida de eventos en el ingest de sap-integration
   T-251 [To Do] - Pulir la interfaz del panel del motor de reglas
-  T-341.1 [To Do] - Documentar las medidas del ENS de categoría media aplicadas al despliegue del portal en la VM de Azure de ACME
   T-351 [To Do] - Experimento: vía directa con plan para las tareas de solución, frente a SDD y a la vía directa sin plan
   T-423 [To Do] - Inventario de instalaciones con versiones, salud y copias de seguridad
   T-424 [To Do] - Procedimiento de despliegue offline con imágenes Docker
@@ -44,6 +43,5 @@ LISTAS — sin dependencias abiertas
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-514 [In Progress] - Retirar del repositorio los datos que no pertenecen a catalyst
 EN ESPERA
-  T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
