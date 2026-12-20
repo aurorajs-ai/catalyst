@@ -38,11 +38,12 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import type {
   ColumnOrderState,
   ColumnPinningState,
-  VisibilityState,
+  ColumnVisibilityState,
 } from '@tanstack/angular-table';
 import { finalize, type Observable } from 'rxjs';
 import type { UrlWorkingStateBinding } from '../../../composables/presets/use-url-working-state';
 import { CurrentAccountService } from '../../../modules/authentication/shared/current-account.service';
+import { enginePinningToLayout } from '../lib/column-layout-pinning';
 import { describeFilterNode } from '../lib/describe-filter-node';
 import { groupChildrenOf } from '../lib/filter-draft';
 import { decodeFilterParam } from '../lib/filter-tree-codec';
@@ -66,10 +67,10 @@ import type {
 export interface ViewsColumnToggle {
   readonly columns: Signal<readonly LabeledColumn[]>;
   readonly table: Signal<{
-    getState(): {
-      columnPinning: ColumnPinningState;
-      columnVisibility: VisibilityState;
-      columnOrder: ColumnOrderState;
+    readonly atoms: {
+      readonly columnPinning: { get(): ColumnPinningState };
+      readonly columnVisibility: { get(): ColumnVisibilityState };
+      readonly columnOrder: { get(): ColumnOrderState };
     };
   }>;
   declaredLayout(): ColumnLayout;
@@ -517,11 +518,11 @@ export class DataTableViews {
   private readonly rendered = signal(false);
 
   private readonly layout = computed<ColumnLayout>(() => {
-    const state = this.columnToggle().table().getState();
+    const { atoms } = this.columnToggle().table();
     return this.normalize({
-      columnPinning: state.columnPinning,
-      columnVisibility: state.columnVisibility,
-      columnOrder: state.columnOrder,
+      columnPinning: enginePinningToLayout(atoms.columnPinning.get()),
+      columnVisibility: atoms.columnVisibility.get(),
+      columnOrder: atoms.columnOrder.get(),
     });
   });
 

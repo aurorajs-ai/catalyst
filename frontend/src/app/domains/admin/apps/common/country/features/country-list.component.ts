@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type CommonCountry } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCountryStandaloneColumns } from '../country.columns';
 import { COUNTRY_LIST_CONFIG } from '../data-access/country.list-config';
@@ -202,7 +202,7 @@ export default class CountryListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(CountryListActionsCell, {
+        auroraRenderComponent(CountryListActionsCell, {
           inputs: {
             onRequestEdit: (country: CommonCountry) => this.onEdit(country),
             onRequestDelete: (country: CommonCountry) => this.onDelete(country),
@@ -215,8 +215,8 @@ export default class CountryListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     {
       id: 'translations',
@@ -225,7 +225,7 @@ export default class CountryListComponent {
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(CountryListTranslationsCell),
+      cell: () => auroraRenderComponent(CountryListTranslationsCell),
     },
     ...this.baseColumns,
   ];

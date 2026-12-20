@@ -3,13 +3,13 @@
  * @source blueprint/tools/assistant-usage-policy.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ToolsAssistantUsagePolicy } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-assistant-usage-policy-list-actions-cell',
@@ -60,7 +60,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class AssistantUsagePolicyListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<ToolsAssistantUsagePolicy, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<ToolsAssistantUsagePolicy>>();
 
   // inputs
   readonly onRequestEdit =

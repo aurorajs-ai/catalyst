@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -34,7 +35,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideActivity } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsAssistantUsage } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { getAssistantUsageStandaloneColumns } from '../assistant-usage.columns';
 import { ASSISTANT_USAGE_LIST_CONFIG } from '../data-access/assistant-usage.list-config';
 
@@ -152,8 +152,8 @@ export default class AssistantUsageListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

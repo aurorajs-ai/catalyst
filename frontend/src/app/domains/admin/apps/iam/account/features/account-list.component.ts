@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   AuthenticationService,
   buildWorkingStateMetadata,
   ColumnToggle,
@@ -45,7 +46,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type IamAccount } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { USER_LIST_CONFIG } from '../../user';
 import { getAccountStandaloneColumns } from '../account.columns';
@@ -69,7 +69,7 @@ import { AccountListActionsCell } from './account-list-actions-cell.component';
   ],
   providers: [
     // lucideBuilding2 / lucideTag / lucideTarget back the HlmBadgeIconCell columns in account.columns.ts;
-    // flexRenderComponent resolves icons from THIS injector, not from the sidebar icon set.
+    // auroraRenderComponent resolves icons from THIS injector, not from the sidebar icon set.
     provideIcons({
       lucideBuilding2,
       lucidePlus,
@@ -252,7 +252,7 @@ export default class AccountListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(AccountListActionsCell, {
+        auroraRenderComponent(AccountListActionsCell, {
           inputs: {
             onRequestEdit: (account: IamAccount) => this.onEdit(account),
             onRequestDelete: (account: IamAccount) => this.onDelete(account),
@@ -267,8 +267,8 @@ export default class AccountListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

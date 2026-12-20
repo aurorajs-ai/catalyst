@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/automation/rules-engine-decision.module.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationRulesEngineDecision } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { matchedRuleNames } from './data-access/rules-engine-decision.derive';
 
 export const getRulesEngineDecisionStandaloneColumns = (properties?: {
@@ -22,7 +21,7 @@ export const getRulesEngineDecisionStandaloneColumns = (properties?: {
         translator?.translate('automation.rules-engine-decision.CreatedAt') ?? 'CreatedAt',
       sortable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'rowId',

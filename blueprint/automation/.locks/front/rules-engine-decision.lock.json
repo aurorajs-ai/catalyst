@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/rules-engine-decision-form.component.ts"
     },
     {
-      "integrity": "sha1:f9ca83a28565ef53f32f570076677125de75c99d",
+      "integrity": "sha1:9c47086acc965d1218a88469088043b3ca648922",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-decision/features/rules-engine-decision-list.component.ts"
     },
     {

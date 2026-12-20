@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { type IamRole } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import RoleListComponent from './role-list.component';
 import {
   NoKnownPermissionsError,
@@ -46,7 +46,10 @@ describe('RoleListComponent permissions transfer', () => {
         },
         { provide: Router, useValue: { navigate: vi.fn() } },
         { provide: Apollo, useValue: { query: () => of({ data: {} }), mutate: () => of({}) } },
-        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        {
+          provide: TranslocoService,
+          useValue: { translate: (key: string) => key, langChanges$: EMPTY, events$: EMPTY },
+        },
       ],
     });
     return TestBed.createComponent(RoleListComponent).componentInstance;

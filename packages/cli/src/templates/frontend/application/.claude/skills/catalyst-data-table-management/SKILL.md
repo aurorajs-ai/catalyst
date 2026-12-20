@@ -75,6 +75,10 @@ export const getTagBaseColumns = (properties?: {
 - **No `header` needed** for a column with a `label`. `useDataTable` calls `applySortHeaders`
   internally: a `sortable: true` column gets a `SortButton` header, any other column gets its
   label as plain text. A column without `label` and `header` shows its `id` (TanStack fallback).
+- **Translated headers and cells refresh on a language switch** because `useDataTable` (and so
+  `useStaticDataTable` / `usePaginatedDataTable`) wraps every function `header` and `cell` to read
+  Transloco's language signal; it therefore needs an injection context and a provided
+  `TranslocoService`, which a spec must provide too.
 - **`filterable: true` requires `filter`.** `DataTableColumnDef` is typed so that a forgotten
   `filter` fails the type checker; `filterable: false` (or absent) forbids `filter`.
 
@@ -123,17 +127,17 @@ to static HTML — no Angular bindings or event handlers.
 For cells that need interactivity, Angular bindings, icons, tooltips, or complex layouts:
 
 ```typescript
-import { flexRenderComponent } from '@tanstack/angular-table';
+import { auroraRenderComponent } from '@aurora';
 
 {
   id: 'actions',
-  cell: () => flexRenderComponent(TagListActionsCell, {
+  cell: () => auroraRenderComponent(TagListActionsCell, {
     inputs: { onRequestDelete: (tag: IamTag) => this.requestDelete(tag) },
   }),
 }
 ```
 
-The component is a standard Angular standalone component that uses `injectFlexRenderContext` to
+The component is a standard Angular standalone component that uses `injectAuroraRenderContext` to
 access row data:
 
 ```typescript
@@ -144,7 +148,7 @@ access row data:
   `,
 })
 export class TagListActionsCell {
-  private readonly context = injectFlexRenderContext<CellContext<IamTag, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<IamTag>>();
   readonly onRequestDelete = input.required<(tag: IamTag) => void>();
 
   onEdit() {
@@ -157,11 +161,16 @@ export class TagListActionsCell {
 }
 ```
 
+`@aurora` is the only code that imports `@tanstack/angular-table`: columns, cells and specs
+outside `frontend/src/@aurora` take `auroraRenderComponent`, `injectAuroraRenderContext`,
+`AuroraRender` and the `Aurora*` types (`AuroraCellContext`, `AuroraHeaderContext`,
+`AuroraColumnDef`, `AuroraTable`, `AuroraRow`, `AuroraColumn`) from the `@aurora` barrel.
+
 ### Decision guide
 
 ```
 Need event handlers, Angular bindings, or icons?
-  YES → flexRenderComponent (Angular component)
+  YES → auroraRenderComponent (Angular component)
   NO  → Need HTML formatting (badges, colors)?
           YES → HTML string with Tailwind classes
           NO  → Plain text string
@@ -819,4 +828,4 @@ effect(() => {
 | `t(col.label)` in infrastructure for entity data    | Mixes UI and entity responsibilities        | Receive translated labels via `input()`                         |
 | Signal read + write in `effect` without `untracked` | Infinite loop                               | Wrap in `untracked()` + guard with `needsUpdate`                |
 | Inferring sortable from `label` presence            | Opaque, implicit behavior                   | Use explicit `sortable: true`                                   |
-| HTML string for interactive cells                   | No Angular bindings or events               | Use `flexRenderComponent` with Angular component                |
+| HTML string for interactive cells                   | No Angular bindings or events               | Use `auroraRenderComponent` with Angular component                |

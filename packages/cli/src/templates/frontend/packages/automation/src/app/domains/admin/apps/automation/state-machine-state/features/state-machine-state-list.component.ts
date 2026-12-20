@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -42,7 +43,6 @@ import {
   type AutomationStateMachineMachine,
   type AutomationStateMachineState,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { STATE_MACHINE_CATEGORY_LIST_CONFIG } from '../../state-machine-category/data-access';
 import { getStateMachineCategoryStandaloneColumns } from '../../state-machine-category/state-machine-category.columns';
@@ -221,7 +221,7 @@ export default class StateMachineStateListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(StateMachineStateListActionsCell, {
+        auroraRenderComponent(StateMachineStateListActionsCell, {
           inputs: {
             onRequestEdit: (stateMachineState: AutomationStateMachineState) =>
               this.onEdit(stateMachineState),
@@ -236,8 +236,8 @@ export default class StateMachineStateListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     {
       id: 'translations',
@@ -246,7 +246,7 @@ export default class StateMachineStateListComponent {
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(StateMachineStateListTranslationsCell),
+      cell: () => auroraRenderComponent(StateMachineStateListTranslationsCell),
     },
     ...this.baseColumns,
   ];

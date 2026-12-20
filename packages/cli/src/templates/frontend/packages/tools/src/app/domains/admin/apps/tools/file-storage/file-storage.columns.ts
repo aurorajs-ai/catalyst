@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/file-storage.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsFileStorage } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getFileStorageStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -47,7 +46,7 @@ export const getFileStorageStandaloneColumns = (properties?: {
       filter: { type: 'enum', options: ['SFTP'], i18nPrefix: 'tools.file-storage.Provider' },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Provider' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Provider' } }),
     },
     {
       accessorKey: 'status',
@@ -63,7 +62,7 @@ export const getFileStorageStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Status' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'tools.file-storage.Status' } }),
     },
   ];
 };

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type ReportingReportCategory } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { REPORT_CATEGORY_DETAIL_CONFIG } from '../data-access/report-category.detail-config';
 import { REPORT_CATEGORY_LIST_CONFIG } from '../data-access/report-category.list-config';
@@ -267,7 +267,7 @@ export default class ReportCategoryListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ReportCategoryListActionsCell, {
+        auroraRenderComponent(ReportCategoryListActionsCell, {
           inputs: {
             onRequestEdit: (reportCategory: ReportingReportCategory) => this.onEdit(reportCategory),
             onRequestDelete: (reportCategory: ReportingReportCategory) =>
@@ -281,8 +281,8 @@ export default class ReportCategoryListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

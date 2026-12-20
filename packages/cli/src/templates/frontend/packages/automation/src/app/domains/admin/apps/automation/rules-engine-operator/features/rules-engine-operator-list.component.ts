@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -34,7 +35,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEqual } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type AutomationRulesEngineOperator } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { RULES_ENGINE_OPERATOR_LIST_CONFIG } from '../data-access/rules-engine-operator.list-config';
 import { getRulesEngineOperatorStandaloneColumns } from '../rules-engine-operator.columns';
 import { RulesEngineOperatorListActionsCell } from './rules-engine-operator-list-actions-cell.component';
@@ -158,7 +158,7 @@ export default class RulesEngineOperatorListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(RulesEngineOperatorListActionsCell, {
+        auroraRenderComponent(RulesEngineOperatorListActionsCell, {
           inputs: {
             onRequestEdit: (rulesEngineOperator: AutomationRulesEngineOperator) =>
               this.onEdit(rulesEngineOperator),
@@ -171,8 +171,8 @@ export default class RulesEngineOperatorListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

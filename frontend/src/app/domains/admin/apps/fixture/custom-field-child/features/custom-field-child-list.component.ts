@@ -16,6 +16,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   CUSTOM_FIELD_COLUMN_PREFIX,
@@ -59,7 +60,6 @@ import {
   type FixtureCustomFieldChild,
   type FixtureCustomFieldParent,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCustomFieldParentStandaloneColumns } from '../../custom-field-parent/custom-field-parent.columns';
 import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../../custom-field-parent/data-access';
@@ -447,7 +447,7 @@ export default class CustomFieldChildListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(CustomFieldChildListActionsCell, {
+        auroraRenderComponent(CustomFieldChildListActionsCell, {
           inputs: {
             onRequestEdit: (customFieldChild: FixtureCustomFieldChild) =>
               this.onEdit(customFieldChild),
@@ -462,8 +462,8 @@ export default class CustomFieldChildListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.customFieldColumns(),
   ];

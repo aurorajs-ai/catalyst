@@ -7,11 +7,10 @@ import { CHANGE_LOG_LIST_CONFIG } from '../data-access/change-log.list-config';
 import { ChangeLogListActionsCell } from './change-log-list-actions-cell.component';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useBreadcrumbs, useGraphqlList, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
+import { auroraRenderComponent, buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useBreadcrumbs, useGraphqlList, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type AuditingChangeLog } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 @Component({
   imports: [
@@ -126,7 +125,7 @@ export default class ChangeLogListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ChangeLogListActionsCell, {
+        auroraRenderComponent(ChangeLogListActionsCell, {
           inputs: {
             onRequestView: (changeLog: AuditingChangeLog) => this.onOpen(changeLog),
           },
@@ -138,8 +137,8 @@ export default class ChangeLogListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

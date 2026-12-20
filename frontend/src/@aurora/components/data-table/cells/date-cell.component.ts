@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
-import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { formatIsoDate } from '../../../lib/format-iso-date';
 import { formatIsoDateTime } from '../../../lib/format-iso-datetime';
 import type { ValueOf } from '../../../types';
+import { injectAuroraRenderContext, type AuroraCellContext } from '../lib/table-engine';
 
 /** Which Aurora date type the column holds — it decides the timezone frame. */
 export const DateCellKind = {
@@ -34,7 +35,7 @@ export type DateCellKind = ValueOf<typeof DateCellKind>;
  * value, so this cell cannot affect them.
  *
  * @example
- * cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+ * cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
  */
 @Component({
   selector: 'au-date-cell',
@@ -42,14 +43,15 @@ export type DateCellKind = ValueOf<typeof DateCellKind>;
     <span class="tabular-nums">{{ display }}</span>
   `,
 })
-export class DateCell<T = unknown> {
+export class DateCell<T extends RowData = RowData> {
   /** The column's Aurora type. Defaults to `date`, the non-converting frame. */
   readonly kind = input<DateCellKind>(DateCellKind.DATE);
 
-  private readonly context = injectFlexRenderContext<CellContext<T, string | null | undefined>>();
+  private readonly context =
+    injectAuroraRenderContext<AuroraCellContext<T, string | null | undefined>>();
 
   /**
-   * A getter, NOT a `computed()`. `injectFlexRenderContext()` returns a Proxy
+   * A getter, NOT a `computed()`. `injectAuroraRenderContext()` returns a Proxy
    * whose `getValue()` is a plain method rather than a signal, so a `computed`
    * would track no dependency and cache the first value forever — and `kind`
    * never changes for a given column, so it would not save the computed either.

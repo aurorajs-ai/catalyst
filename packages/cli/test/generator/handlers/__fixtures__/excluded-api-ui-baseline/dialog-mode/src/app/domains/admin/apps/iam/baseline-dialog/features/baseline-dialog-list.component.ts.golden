@@ -9,7 +9,7 @@ import { BaselineDialogFormComponent } from './baseline-dialog-form.component';
 import { BaselineDialogListActionsCell } from './baseline-dialog-list-actions-cell.component';
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useAggregateShell, useBreadcrumbs, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
+import { auroraRenderComponent, buildWorkingStateMetadata, ColumnToggle, DataTable, DataTableViews, DEFAULT_PAGE_SIZE, getExportableColumns, getFilterableColumns, getSearchableColumnIds, getToggleableColumns, HeadSelection, listContainerClass, RowSelection, TableExport, TableFilters, TablePagination, TableSearch, type DataTableColumnDef, type DataTableData, type ResolvedWorkingState, useAggregateShell, useBreadcrumbs, usePaginatedDataTable, useUrlWorkingState } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -19,7 +19,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBaselineSample } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 
 @Component({
@@ -231,7 +230,7 @@ export default class BaselineDialogListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(BaselineDialogListActionsCell, {
+        auroraRenderComponent(BaselineDialogListActionsCell, {
           inputs: {
             onRequestEdit: (baselineDialog: IamBaselineSample) => this.onEdit(baselineDialog),
             onRequestDelete: (baselineDialog: IamBaselineSample) => this.onDelete(baselineDialog),
@@ -244,8 +243,8 @@ export default class BaselineDialogListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

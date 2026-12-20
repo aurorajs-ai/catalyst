@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-form.component.ts"
     },
     {
-      "integrity": "sha1:4dff9b178c7648a7a65ae01f57a5245a29b35535",
+      "integrity": "sha1:4425aa5fb85621dabb78843d9313d408165a802d",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:87bf961ccedec4f933f29a0fee2fa92a506a06ae",
+      "integrity": "sha1:89d200241c76ccbc45a128d4c21714476da5cb89",
       "path": "frontend/src/app/domains/admin/apps/reporting/report/features/report-list.component.ts"
     },
     {

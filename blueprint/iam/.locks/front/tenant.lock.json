@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:fa13a4a902c05722a8107fca24112bb2b49e622d",
+      "integrity": "sha1:e822c94b54ff434b8558e2b8b3dcd9dec15f40ee",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/tenant.columns.ts"
     },
     {
@@ -33,11 +33,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-form.component.ts"
     },
     {
-      "integrity": "sha1:3a120ac3df43ed3e5b6d925aa3a5e71cb3b496ca",
+      "integrity": "sha1:64a9ed0a29b852b98bc66dbf62ba7cbaead431d3",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:7d14df8ac2889b974c0cb47a06d66daffbd0178c",
+      "integrity": "sha1:d2978a55698a5de49bfb4f8ab7ab3bc97b9f1bf9",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant/features/tenant-list.component.ts"
     },
     {

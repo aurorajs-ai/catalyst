@@ -1,20 +1,20 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
-import type { Table } from '@tanstack/angular-table';
+import type { AuroraTable } from '../lib/table-engine';
 import type { LabeledColumn } from '../types';
 import { TableExport } from './table-export.component';
 
 /**
- * Builds a minimal fake `Table<unknown[]>` whose rows expose only
+ * Builds a minimal fake `AuroraTable<unknown[]>` whose rows expose only
  * `getValue(key)` — the sole method the shared export generator reads.
  */
-function buildFakeTable(rows: Record<string, unknown>[]): Table<unknown[]> {
+function buildFakeTable(rows: Record<string, unknown>[]): AuroraTable<unknown[]> {
   const fakeRows = rows.map((data) => ({
     getValue: (key: string) => data[key],
   }));
   return {
     getRowModel: () => ({ rows: fakeRows }),
-  } as unknown as Table<unknown[]>;
+  } as unknown as AuroraTable<unknown[]>;
 }
 
 /**

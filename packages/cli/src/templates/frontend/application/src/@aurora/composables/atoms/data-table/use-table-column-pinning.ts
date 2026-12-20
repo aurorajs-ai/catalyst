@@ -8,14 +8,15 @@ export interface TableColumnPinningAtom {
 
 /**
  * Atom: column pinning. Single responsibility — owns a `ColumnPinningState`
- * signal (`{ left: string[]; right: string[] }`). Used by `useDataTable` to
- * power TanStack Table's column pinning feature, which guarantees that
- * pinned columns form a contiguous group on the chosen edge and exposes
- * pre-calculated cumulative offsets via `column.getStart('left')` /
- * `column.getAfter('right')`.
+ * signal (`{ start: string[]; end: string[] }`, the engine's logical
+ * regions: left and right in a left-to-right layout). Used by `useDataTable`
+ * to power the engine's column pinning feature, which guarantees that pinned
+ * columns form a contiguous group on the chosen edge and exposes
+ * pre-calculated cumulative offsets via `column.getStart('start')` /
+ * `column.getAfter('end')`.
  */
 export function useTableColumnPinning(
-  initial: ColumnPinningState = { left: [], right: [] },
+  initial: ColumnPinningState = { start: [], end: [] },
 ): TableColumnPinningAtom {
   const state = signal(initial);
   return {

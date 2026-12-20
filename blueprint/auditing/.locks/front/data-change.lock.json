@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/auditing.types.ts"
     },
     {
-      "integrity": "sha1:15f3ddb251e6c93457619bb42144ae83474390b0",
+      "integrity": "sha1:4d5103b6879f00ae8db83c040d0316d8002dfd2f",
       "path": "frontend/src/app/domains/admin/apps/auditing/data-change/data-change.columns.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/data-change-detail.component.ts"
     },
     {
-      "integrity": "sha1:ba43c6045e89b9bc766fcc976c0ad9ea72787827",
+      "integrity": "sha1:cd06d463f88152c3428d13b564659c1805fcc92d",
       "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/data-change-list.component.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "frontend/src/app/domains/admin/apps/auditing/index.ts"
     },
     {
-      "integrity": "sha1:ca10b3b7acdc1e45ae41c41076da0eb3aff930e1",
+      "integrity": "sha1:bbddd1eb17d2b1647e277e80aa23b21c8f1db0bc",
       "path": "frontend/src/app/domains/admin/apps/auditing/data-change/features/data-change-list-actions-cell.component.ts"
     }
   ],

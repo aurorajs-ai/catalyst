@@ -27,7 +27,9 @@
 import {
   Component,
   computed,
+  createEnvironmentInjector,
   DestroyRef,
+  EnvironmentInjector,
   inject,
   Injector,
   input,
@@ -40,6 +42,7 @@ import { RouterLink } from '@angular/router';
 import type { DataTableColumnDef, DataTableResult, RefreshableWidget } from '@aurora';
 import { buildReportColumns, DataTable, isTooLargeResult, useStaticDataTable } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import type { Subscription } from 'rxjs';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { TableWidgetConfig } from './report-widget-config.types';
 import { validateTableWidgetConfig } from './report-widget-config.validators';
@@ -168,6 +171,15 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
 
   private readonly _injector = inject(Injector);
   private readonly _destroyRef = inject(DestroyRef);
+  private readonly _environmentInjector = inject(EnvironmentInjector);
+
+  /**
+   * Injector of the CURRENT table. `injectTable` registers an effect and a cleanup on the injector
+   * it runs in; one per table lets a refresh release the previous table instead of keeping it
+   * alive until the widget is destroyed.
+   */
+  private _tableInjector: EnvironmentInjector | null = null;
+  private _runSubscription: Subscription | null = null;
   private readonly _state = signal<TableWidgetState>('loading');
 
   protected readonly state = this._state.asReadonly();
@@ -175,6 +187,10 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
   protected readonly skeletonRows = Array.from({ length: 5 });
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
+
+  constructor() {
+    this._destroyRef.onDestroy(() => this._tableInjector?.destroy());
+  }
 
   ngOnInit(): void {
     this._run();
@@ -193,6 +209,8 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
   // ─── Private ──────────────────────────────────────────────────────────────
 
   private _run(): void {
+    // A newer run supersedes the previous one: its late response must not replace the newer table.
+    this._runSubscription?.unsubscribe();
     const cfg = parseWidgetConfig<TableWidgetConfig>(this.config(), validateTableWidgetConfig);
     if (!cfg) {
       this._state.set('out-of-date');
@@ -206,7 +224,7 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
     );
     const filters = resolvePrimaryFilters(cfg.filters, new Date());
 
-    executeFn({ filters })
+    this._runSubscription = executeFn({ filters })
       .pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
         next: (result) => {
@@ -236,12 +254,17 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
             (col) => Object.assign({}, col, { sortable: false }),
           );
 
+          // The subscription callback runs outside the injection context `injectTable` needs.
+          this._tableInjector?.destroy();
+          this._tableInjector = createEnvironmentInjector([], this._environmentInjector);
           this.tableBinding.set(
-            useStaticDataTable<unknown[]>({
-              columns,
-              rows: () => rows,
-              pageSize: Math.max(cfg.mapping.limit, 1),
-            }),
+            runInInjectionContext(this._tableInjector, () =>
+              useStaticDataTable<unknown[]>({
+                columns,
+                rows: () => rows,
+                pageSize: Math.max(cfg.mapping.limit, 1),
+              }),
+            ),
           );
           this._state.set('data');
         },

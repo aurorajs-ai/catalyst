@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-extraction-field.module.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPartnerExtractionField } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -68,7 +67,7 @@ export const getPartnerExtractionFieldStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'context',

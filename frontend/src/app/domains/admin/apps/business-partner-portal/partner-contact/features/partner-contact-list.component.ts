@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -55,7 +56,6 @@ import {
   type IamAccount,
   type IamTenant,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAccountStandaloneColumns } from '../../../iam/account/account.columns';
 import { ACCOUNT_LIST_CONFIG } from '../../../iam/account/data-access';
@@ -367,7 +367,7 @@ export default class PartnerContactListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PartnerContactListActionsCell, {
+        auroraRenderComponent(PartnerContactListActionsCell, {
           inputs: {
             onRequestEdit: (partnerContact: BusinessPartnerPortalPartnerContact) =>
               this.onEdit(partnerContact),
@@ -382,8 +382,8 @@ export default class PartnerContactListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

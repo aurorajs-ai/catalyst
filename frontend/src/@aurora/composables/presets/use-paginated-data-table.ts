@@ -1,5 +1,5 @@
 import { computed, type Signal } from '@angular/core';
-import type { ColumnPinningState, Row } from '@tanstack/angular-table';
+import type { ColumnPinningState, RowData } from '@tanstack/angular-table';
 import type { Observable } from 'rxjs';
 import { buildFilterWhere } from '../../components/data-table/lib/build-filter-where';
 import { buildSearchWhere } from '../../components/data-table/lib/build-search-where';
@@ -9,6 +9,7 @@ import type {
   CustomFieldFilter,
   CustomFieldSearchColumn,
 } from '../../components/data-table/lib/custom-field-column';
+import type { AuroraRow } from '../../components/data-table/lib/table-engine';
 import {
   DEFAULT_PAGE_SIZE,
   type ColumnFilter,
@@ -31,7 +32,7 @@ import { useTableSelection } from '../atoms/data-table/use-table-selection';
 import { useTableSort } from '../atoms/data-table/use-table-sort';
 import { useDataTable, type DataTableResult } from './use-data-table';
 
-export interface PaginatedDataTableConfig<T> {
+export interface PaginatedDataTableConfig<T extends RowData> {
   readonly paginate: (input: {
     query: QueryStatement;
     constraint?: QueryStatement;
@@ -78,10 +79,10 @@ export interface PaginatedDataTableConfig<T> {
    */
   readonly relations?: () => RelationsBlock | undefined;
   readonly getRowId?: (row: T, index: number) => string;
-  readonly enableRowSelection?: boolean | ((row: Row<T>) => boolean);
+  readonly enableRowSelection?: boolean | ((row: AuroraRow<T>) => boolean);
 }
 
-export interface PaginatedDataTable<T> extends DataTableResult<T> {
+export interface PaginatedDataTable<T extends RowData> extends DataTableResult<T> {
   readonly data: Signal<DataTableData<T>>;
   readonly loading: Signal<boolean>;
   readonly state: Signal<ServerTableState>;
@@ -119,8 +120,10 @@ export interface PaginatedDataTable<T> extends DataTableResult<T> {
  * Designed to replace the inline boilerplate in standard list components
  * (e.g. `tag-list.component.ts`) and to be consumed by `grid-pick-dialog`
  * and the `grid-select-multiple-elements` manager outer table.
+ *
+ * Needs an injection context and a provided `TranslocoService` (see `useDataTable`).
  */
-export function usePaginatedDataTable<T>(
+export function usePaginatedDataTable<T extends RowData>(
   config: PaginatedDataTableConfig<T>,
 ): PaginatedDataTable<T> {
   const initial = config.initialState;
@@ -144,7 +147,7 @@ export function usePaginatedDataTable<T>(
   // aren't set at construction time (component tests). In that case we
   // start empty and the column-toggle (or external setter) applies the
   // right state when columns become available.
-  let initialPinning: ColumnPinningState = { left: [], right: [] };
+  let initialPinning: ColumnPinningState = { start: [], end: [] };
   try {
     initialPinning = derivePinningState(resolveColumns());
   } catch {

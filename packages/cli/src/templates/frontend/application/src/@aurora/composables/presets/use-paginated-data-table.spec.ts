@@ -12,6 +12,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import type {
   DataTableColumnDef,
@@ -89,6 +90,18 @@ function setup(overrides?: Partial<PaginatedDataTableConfig<Row>>) {
 function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+// `useDataTable` reads Transloco's language signals to refresh translated headers.
+beforeEach(() => {
+  TestBed.configureTestingModule({
+    imports: [
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+  });
+});
 
 describe('usePaginatedDataTable — DSL query composition', () => {
   it('emits the canonical baseline statement on refetch (order, relations, paging)', async () => {

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsMailbox } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { MAILBOX_LIST_CONFIG } from '../data-access/mailbox.list-config';
 import { getMailboxStandaloneColumns } from '../mailbox.columns';
@@ -219,7 +219,7 @@ export default class MailboxListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(MailboxListActionsCell, {
+        auroraRenderComponent(MailboxListActionsCell, {
           inputs: {
             onRequestEdit: (mailbox: ToolsMailbox) => this.onEdit(mailbox),
             onRequestDelete: (mailbox: ToolsMailbox) => this.onDelete(mailbox),
@@ -234,8 +234,8 @@ export default class MailboxListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

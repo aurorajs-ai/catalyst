@@ -8,6 +8,7 @@ import { flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableColumnDef } from '../types';
 import {
   applySortHeaders,
+  derivePinningState,
   filterOperatorsOf,
   getExportableColumns,
   getFilterableColumns,
@@ -15,7 +16,7 @@ import {
 
 describe('applySortHeaders', () => {
   it('passes align to SortButton inputs when column declares align: "right"', () => {
-    const col: DataTableColumnDef<unknown> = {
+    const col: DataTableColumnDef<Record<string, unknown>> = {
       id: 'amount',
       label: 'Amount',
       sortable: true,
@@ -37,7 +38,7 @@ describe('applySortHeaders', () => {
   });
 
   it('passes align as undefined to SortButton inputs when column has no align', () => {
-    const col: DataTableColumnDef<unknown> = {
+    const col: DataTableColumnDef<Record<string, unknown>> = {
       id: 'name',
       label: 'Name',
       sortable: true,
@@ -50,7 +51,7 @@ describe('applySortHeaders', () => {
   });
 
   it('gives a non-sortable column a plain-text header with its label, so TanStack never renders the id', () => {
-    const col: DataTableColumnDef<unknown> = {
+    const col: DataTableColumnDef<Record<string, unknown>> = {
       id: 'customField.ac31218',
       label: 'Name',
       sortable: false,
@@ -64,7 +65,7 @@ describe('applySortHeaders', () => {
 
   it('resolves a function label of a non-sortable column on each render, so a language change re-translates it', () => {
     let lang = 'es';
-    const col: DataTableColumnDef<unknown> = {
+    const col: DataTableColumnDef<Record<string, unknown>> = {
       id: 'businessPartner.tenant.name',
       label: () => (lang === 'es' ? 'Sociedad del partner' : 'Business Partner Company'),
     };
@@ -78,7 +79,7 @@ describe('applySortHeaders', () => {
   });
 
   it('does not add a header to a column without a label', () => {
-    const col: DataTableColumnDef<unknown> = { id: 'actions', sortable: false };
+    const col: DataTableColumnDef<Record<string, unknown>> = { id: 'actions', sortable: false };
 
     const [result] = applySortHeaders([col]);
 
@@ -87,7 +88,7 @@ describe('applySortHeaders', () => {
 
   it('does not override an explicitly set header', () => {
     const existingHeader = () => 'custom header';
-    const col: DataTableColumnDef<unknown> = {
+    const col: DataTableColumnDef<Record<string, unknown>> = {
       id: 'name',
       label: 'Name',
       sortable: true,
@@ -102,7 +103,7 @@ describe('applySortHeaders', () => {
 
 describe('getExportableColumns', () => {
   it('propagates numeric: true from the column def, so an ordinary list export formats it as an unquoted number', () => {
-    const cols: DataTableColumnDef<unknown>[] = [
+    const cols: DataTableColumnDef<Record<string, unknown>>[] = [
       { id: 'total', label: 'Total', exportable: true, numeric: true },
     ];
 
@@ -112,7 +113,9 @@ describe('getExportableColumns', () => {
   });
 
   it('omits numeric when the column does not declare it (unchanged behavior)', () => {
-    const cols: DataTableColumnDef<unknown>[] = [{ id: 'name', label: 'Name', exportable: true }];
+    const cols: DataTableColumnDef<Record<string, unknown>>[] = [
+      { id: 'name', label: 'Name', exportable: true },
+    ];
 
     const [result] = getExportableColumns(cols);
 
@@ -120,7 +123,7 @@ describe('getExportableColumns', () => {
   });
 
   it('omits numeric when the column explicitly declares numeric: false', () => {
-    const cols: DataTableColumnDef<unknown>[] = [
+    const cols: DataTableColumnDef<Record<string, unknown>>[] = [
       { id: 'code', label: 'Code', exportable: true, numeric: false },
     ];
 
@@ -131,7 +134,7 @@ describe('getExportableColumns', () => {
 });
 
 describe('getFilterableColumns', () => {
-  const columns: DataTableColumnDef<unknown>[] = [
+  const columns: DataTableColumnDef<Record<string, unknown>>[] = [
     { id: 'name', label: 'Name', filterable: true, filter: { type: 'text' } },
     { id: 'amount', label: () => 'Amount', filterable: true, filter: { type: 'number' } },
     {
@@ -206,5 +209,22 @@ describe('filterOperatorsOf', () => {
         customField: { definitionId: 'd1', type: 'date' },
       }),
     ).toEqual(['contains', 'equals', 'startsWith', 'endsWith', 'greaterThan', 'lessThan']);
+  });
+});
+
+describe('derivePinningState', () => {
+  it('maps sticky left to start and sticky right to end, in declaration order', () => {
+    const columns: DataTableColumnDef<{ a: string }>[] = [
+      { id: 'a', sticky: 'left' },
+      { id: 'b' },
+      { id: 'c', sticky: 'right' },
+      { id: 'd', sticky: 'left' },
+    ];
+
+    expect(derivePinningState(columns)).toEqual({ start: ['a', 'd'], end: ['c'] });
+  });
+
+  it('seeds empty regions when no column declares sticky', () => {
+    expect(derivePinningState([{ id: 'a' }])).toEqual({ start: [], end: [] });
   });
 });

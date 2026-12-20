@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:d9869847b87716e78d9cbf215b76538704987d33",
+      "integrity": "sha1:a0c5773731e1d539239ad6fd60eaced714710c06",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/key-value.columns.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:6ec241c600022187fc0cdccb6ee61f67daf97f97",
+      "integrity": "sha1:80790a17d6bc44f3aa9f1c767e9902465860fc6e",
       "path": "frontend/src/app/domains/admin/apps/tools/key-value/features/key-value-list.component.ts"
     },
     {

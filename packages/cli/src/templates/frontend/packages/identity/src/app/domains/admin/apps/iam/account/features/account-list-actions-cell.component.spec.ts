@@ -3,16 +3,17 @@
  * reachable through Edit, so hiding Edit made a managed account unreachable from the UI.
  */
 import '@angular/compiler';
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CurrentAccountService, TokenStore } from '@aurora';
+import {
+  AuroraRender,
+  auroraRenderComponent,
+  CurrentAccountService,
+  TokenStore,
+  type AuroraCellContext,
+} from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamAccount } from '@src/src/app/aurora.types';
-import {
-  FlexRenderDirective,
-  flexRenderComponent,
-  type CellContext,
-} from '@tanstack/angular-table';
 import { AccountListActionsCell } from './account-list-actions-cell.component';
 
 function buildRow(managedBy: string | null, user: { id: string } | null = null): IamAccount {
@@ -25,11 +26,11 @@ function buildRow(managedBy: string | null, user: { id: string } | null = null):
 }
 
 /**
- * Renders the cell through the real `FlexRenderDirective` so `injectFlexRenderContext()`
+ * Renders the cell through the real `AuroraRender` so `injectFlexRenderContext()`
  * resolves without manual DI setup (see `production-order-header-list-actions-cell.component.spec.ts`).
  */
 @Component({
-  imports: [FlexRenderDirective],
+  imports: [AuroraRender],
   template: `
     <ng-container *flexRender="cellContent; props: context()" />
   `,
@@ -41,11 +42,14 @@ class ActionsCellTestHost {
   readonly onRequestImpersonate = vi.fn();
   readonly onRequestDeleteUser = vi.fn();
 
-  readonly context = (): CellContext<IamAccount, unknown> =>
-    ({ row: { original: this.row() } }) as CellContext<IamAccount, unknown>;
+  // A computed: the render directive reads `props` as an input, and a new object on every change
+  // detection pass would refresh the view forever (NG0103).
+  readonly context = computed(
+    () => ({ row: { original: this.row() } }) as AuroraCellContext<IamAccount>,
+  );
 
-  readonly cellContent = (_context: CellContext<IamAccount, unknown>) =>
-    flexRenderComponent(AccountListActionsCell, {
+  readonly cellContent = (_context: AuroraCellContext<IamAccount>) =>
+    auroraRenderComponent(AccountListActionsCell, {
       inputs: {
         onRequestEdit: this.onRequestEdit,
         onRequestDelete: this.onRequestDelete,

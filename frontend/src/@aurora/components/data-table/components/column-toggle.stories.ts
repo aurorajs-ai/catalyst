@@ -5,7 +5,8 @@ import { ColumnToggle } from './column-toggle.component';
 // biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
 type Story = StoryObj<ColumnToggle<any>>;
 
-const meta: Meta<ColumnToggle<unknown>> = {
+// biome-ignore lint/suspicious/noExplicitAny: Story type must be concrete to be rendered by CSF tooling
+const meta: Meta<ColumnToggle<any>> = {
   title: '@aurora/components/data-table/column-toggle',
   component: ColumnToggle,
   tags: ['autodocs'],
@@ -32,7 +33,7 @@ const meta: Meta<ColumnToggle<unknown>> = {
   parameters: {
     aurora: {
       category: 'data-table',
-      when: "A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is kept in sessionStorage by tableId so the layout survives reloads of the tab.",
+      when: 'A popover that lets the user manage column visibility, reorder columns within their zone (sticky-left or scrollable), pin/unpin columns, and reset to declared defaults. State is kept in sessionStorage by tableId so the layout survives reloads of the tab.',
       whenNot:
         'If the consumer wants no user customization (a fixed table), do NOT mount this component. Layout/sticky stays controlled exclusively by the column definitions in that case.',
     },
@@ -59,7 +60,7 @@ export const PinnedByUser: Story = {
     docs: {
       description: {
         story:
-          "After the user clicks the open lock on a column not declared `sticky`, that column moves to the upper sticky zone with a NORMAL lock icon. Clicking that lock again unpins the column and returns it to the scroll zone. The user can pin any number of columns; soft-locked columns can be reordered within the sticky zone via drag.\n\nA `play` interaction (when Storybook is reintroduced) should verify: (1) clicking unlock on a scroll-zone item moves it to the sticky zone with `column.getIsPinned() === 'left'`; (2) clicking the resulting lock unpins it; (3) the item NEVER appears between the dev-declared stickies and the scroll boundary in a non-contiguous way.",
+          "After the user clicks the open lock on a column not declared `sticky`, that column moves to the upper sticky zone with a NORMAL lock icon. Clicking that lock again unpins the column and returns it to the scroll zone. The user can pin any number of columns; soft-locked columns can be reordered within the sticky zone via drag.\n\nA `play` interaction (when Storybook is reintroduced) should verify: (1) clicking unlock on a scroll-zone item moves it to the sticky zone with `column.getIsPinned() === 'start'`; (2) clicking the resulting lock unpins it; (3) the item NEVER appears between the dev-declared stickies and the scroll boundary in a non-contiguous way.",
       },
     },
   },

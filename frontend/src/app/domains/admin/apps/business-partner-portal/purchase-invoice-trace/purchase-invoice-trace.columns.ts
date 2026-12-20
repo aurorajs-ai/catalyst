@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/purchase-invoice-trace.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceTrace } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPurchaseInvoiceTraceStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -79,7 +78,7 @@ export const getPurchaseInvoiceTraceStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.purchase-invoice-trace.EventType' },
         }),
     },

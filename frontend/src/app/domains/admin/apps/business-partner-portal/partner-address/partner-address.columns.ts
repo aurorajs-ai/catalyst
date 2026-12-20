@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/partner-address.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPartnerAddress } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getPartnerAddressStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -84,7 +83,7 @@ export const getPartnerAddressStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'business-partner-portal.partner-address.Type' },
         }),
     },
@@ -256,7 +255,7 @@ export const getPartnerAddressStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'isActive',
@@ -268,7 +267,7 @@ export const getPartnerAddressStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'notes',

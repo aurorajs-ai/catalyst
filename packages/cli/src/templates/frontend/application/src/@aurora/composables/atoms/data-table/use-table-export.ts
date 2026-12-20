@@ -1,14 +1,23 @@
-import type { Table } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import type { AuroraTable } from '../../../components/data-table/lib/table-engine';
 import type { LabeledColumn } from '../../../components/data-table/types';
 
 export interface TableExportAtom {
-  exportCsv<T>(table: Table<T>, columns: LabeledColumn[], filename: string): void;
-  exportXls<T>(table: Table<T>, columns: LabeledColumn[], filename: string): void;
+  exportCsv<T extends RowData>(
+    table: AuroraTable<T>,
+    columns: LabeledColumn[],
+    filename: string,
+  ): void;
+  exportXls<T extends RowData>(
+    table: AuroraTable<T>,
+    columns: LabeledColumn[],
+    filename: string,
+  ): void;
 }
 
 /**
  * Atom: table export helpers. Single responsibility — generates CSV/XLS
- * blobs from the visible rows of a TanStack `Table<T>` and triggers a
+ * blobs from the visible rows of an engine `AuroraTable<T>` and triggers a
  * browser download. Stateless — pure functions wrapped as an atom for
  * uniformity with the other table atoms.
  *
@@ -17,11 +26,19 @@ export interface TableExportAtom {
  */
 export function useTableExport(): TableExportAtom {
   return {
-    exportCsv<T>(table: Table<T>, columns: LabeledColumn[], filename: string): void {
+    exportCsv<T extends RowData>(
+      table: AuroraTable<T>,
+      columns: LabeledColumn[],
+      filename: string,
+    ): void {
       const csv = generateExportCsv(table, columns);
       downloadFile(csv, `${filename}.csv`, 'text/csv');
     },
-    exportXls<T>(table: Table<T>, columns: LabeledColumn[], filename: string): void {
+    exportXls<T extends RowData>(
+      table: AuroraTable<T>,
+      columns: LabeledColumn[],
+      filename: string,
+    ): void {
       const csv = generateExportCsv(table, columns);
       downloadFile(csv, `${filename}.xls`, 'application/vnd.ms-excel');
     },
@@ -71,7 +88,10 @@ function formatExportCell(value: unknown, numeric: boolean | undefined): string 
  * places. The duplication is what let the numeric-formatting fix land in only
  * one of the two paths; keep them merged here going forward.
  */
-export function generateExportCsv<T>(table: Table<T>, columns: LabeledColumn[]): string {
+export function generateExportCsv<T extends RowData>(
+  table: AuroraTable<T>,
+  columns: LabeledColumn[],
+): string {
   const rows = table.getRowModel().rows;
   const header = columns.map((c) => `"${c.label}"`).join(';');
   const body = rows.map((row) =>

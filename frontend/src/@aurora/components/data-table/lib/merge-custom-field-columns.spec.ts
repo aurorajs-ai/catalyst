@@ -1,4 +1,4 @@
-import { FlexRenderComponent } from '@tanstack/angular-table';
+import { FlexRenderComponentInstance, type FlexRenderComponent } from '@tanstack/angular-table';
 import { BooleanCell } from '../cells/boolean-cell.component';
 import type { DataTableColumnDef } from '../types';
 import {
@@ -252,7 +252,7 @@ describe('mergeCustomFieldColumns', () => {
     it('renders a boolean definition via the shared BooleanCell component, not raw text', () => {
       const col = mergedSynthetic({ definitionId: 'def-5', type: 'boolean' });
       const rendered = col.cell();
-      expect(rendered).toBeInstanceOf(FlexRenderComponent);
+      expect(rendered).toBeInstanceOf(FlexRenderComponentInstance);
       expect((rendered as FlexRenderComponent).component).toBe(BooleanCell);
     });
   });

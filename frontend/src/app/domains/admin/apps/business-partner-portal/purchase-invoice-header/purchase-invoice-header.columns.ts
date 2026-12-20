@@ -2,10 +2,14 @@
  * @aurora-catalyst-generated
  * @source blueprint/business-partner-portal/purchase-invoice-header.module.yaml
  */
-import { DateCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  DateCell,
+  resolveI18nValue,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 // #region customizations
 import { PurchaseInvoiceHeaderStateBadge } from './features/purchase-invoice-header-state-badge.component';
 // #endregion
@@ -68,7 +72,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       // #region customizations
       // The state's own color, set in the machine configuration; exports keep the plain name.
       cell: (info) =>
-        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+        auroraRenderComponent(PurchaseInvoiceHeaderStateBadge, {
           inputs: {
             nameI18n: info.row.original.state?.nameI18n,
             translatedLocales: info.row.original.state?.translatedLocales,
@@ -100,7 +104,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       exportable: true,
       // #region customizations
       cell: (info) =>
-        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+        auroraRenderComponent(PurchaseInvoiceHeaderStateBadge, {
           inputs: {
             nameI18n: info.row.original.erpStatus?.nameI18n,
             translatedLocales: info.row.original.erpStatus?.translatedLocales,
@@ -360,7 +364,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'registrationDate',
@@ -373,7 +377,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'receivedDate',
@@ -386,7 +390,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'dueDate',
@@ -399,7 +403,7 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'date' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: {} }),
     },
     // #region customizations
     // The category is the stable vocabulary the code reasons on: filtering by it groups the

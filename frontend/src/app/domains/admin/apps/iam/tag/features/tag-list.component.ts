@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamTag } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAG_DETAIL_CONFIG } from '../data-access/tag.detail-config';
 import { TAG_LIST_CONFIG } from '../data-access/tag.list-config';
@@ -260,7 +260,7 @@ export default class TagListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(TagListActionsCell, {
+        auroraRenderComponent(TagListActionsCell, {
           inputs: {
             onRequestEdit: (tag: IamTag) => this.onEdit(tag),
             onRequestDelete: (tag: IamTag) => this.onDelete(tag),
@@ -273,8 +273,8 @@ export default class TagListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

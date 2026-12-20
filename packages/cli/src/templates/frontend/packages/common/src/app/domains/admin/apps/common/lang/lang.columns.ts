@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/common/lang.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type CommonLang } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getLangStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -111,7 +110,7 @@ export const getLangStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'enum', options: ['LTR', 'RTL'], i18nPrefix: 'common.lang.Dir' },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'common.lang.Dir' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: 'common.lang.Dir' } }),
     },
     {
       accessorKey: 'sort',
@@ -133,7 +132,7 @@ export const getLangStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

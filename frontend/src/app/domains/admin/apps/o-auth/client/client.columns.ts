@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/o-auth/client.module.yaml
  */
-import { BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthClient } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getClientStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -37,7 +36,8 @@ export const getClientStandaloneColumns = (properties?: {
         i18nPrefix: 'o-auth.client.GrantType',
       },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'o-auth.client.GrantType' } }),
+      cell: () =>
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'o-auth.client.GrantType' } }),
     },
     {
       accessorFn: (row) =>
@@ -91,7 +91,7 @@ export const getClientStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'authUrl',
@@ -154,7 +154,7 @@ export const getClientStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

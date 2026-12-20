@@ -2,7 +2,8 @@ import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDown, lucideArrowUp, lucideChevronsUpDown } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import { injectAuroraRenderContext, type AuroraHeaderContext } from '../lib/table-engine';
 import type { ColumnAlign } from '../types';
 
 @Component({
@@ -61,7 +62,7 @@ export class SortButton {
    * the prefix if this button's variant/size changes.
    */
   readonly align = input<ColumnAlign>();
-  private readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraHeaderContext<RowData>>();
   protected readonly sortIcon = () => {
     const sort = this.context.column.getIsSorted();
     if (sort === 'asc') return 'lucideArrowUp';

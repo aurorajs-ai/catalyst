@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEye, lucideMoreHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type AutomationRulesEngineDecision } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 /** Hand-written: the generator emits no actions cell for a module whose `update` is excluded. */
 @Component({
@@ -46,7 +46,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class RulesEngineDecisionListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<AutomationRulesEngineDecision, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<AutomationRulesEngineDecision>>();
 
   // inputs
   readonly onRequestView =

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type IamBoundedContext } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBoundedContextStandaloneColumns } from '../bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../data-access/bounded-context.list-config';
@@ -205,7 +205,7 @@ export default class BoundedContextListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(BoundedContextListActionsCell, {
+        auroraRenderComponent(BoundedContextListActionsCell, {
           inputs: {
             onRequestEdit: (boundedContext: IamBoundedContext) => this.onEdit(boundedContext),
             onRequestDelete: (boundedContext: IamBoundedContext) => this.onDelete(boundedContext),
@@ -218,8 +218,8 @@ export default class BoundedContextListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

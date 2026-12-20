@@ -1,3 +1,4 @@
+import type { RowData } from '@tanstack/angular-table';
 import type { RelationNode, RelationsBlock } from '../../../query-dsl';
 import type { ColumnRelation, DataTableColumnDef } from '../types';
 
@@ -30,7 +31,7 @@ import type { ColumnRelation, DataTableColumnDef } from '../types';
  * const relations = getRelationsNode(getEntityStandaloneColumns());
  * queryPaginate({ query: { offset: 0, limit: DEFAULT_PAGE_SIZE, order, relations } });
  */
-export function getRelationsNode<T>(
+export function getRelationsNode<T extends RowData>(
   columns: DataTableColumnDef<T>[],
 ): RelationsBlock | undefined {
   let node: RelationsBlock | undefined;

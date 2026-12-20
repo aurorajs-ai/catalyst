@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -41,7 +42,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamRole, type ToolsAssistantUsagePolicy } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { ROLE_LIST_CONFIG } from '../../../iam/role/data-access/role.list-config';
 import { getRoleStandaloneColumns } from '../../../iam/role/role.columns';
@@ -287,7 +287,7 @@ export default class AssistantUsagePolicyListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(AssistantUsagePolicyListActionsCell, {
+        auroraRenderComponent(AssistantUsagePolicyListActionsCell, {
           inputs: {
             onRequestEdit: (assistantUsagePolicy: ToolsAssistantUsagePolicy) =>
               this.onEdit(assistantUsagePolicy),
@@ -302,8 +302,8 @@ export default class AssistantUsagePolicyListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

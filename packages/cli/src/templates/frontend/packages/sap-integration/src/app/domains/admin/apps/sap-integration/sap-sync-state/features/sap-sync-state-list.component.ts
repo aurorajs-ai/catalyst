@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -37,7 +38,6 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { type SapIntegrationSapSyncState } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { SAP_SYNC_STATE_DETAIL_CONFIG } from '../data-access/sap-sync-state.detail-config';
 import { SAP_SYNC_STATE_LIST_CONFIG } from '../data-access/sap-sync-state.list-config';
@@ -224,7 +224,7 @@ export default class SapSyncStateListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(SapSyncStateListActionsCell, {
+        auroraRenderComponent(SapSyncStateListActionsCell, {
           inputs: {
             onRequestView: (sapSyncState: SapIntegrationSapSyncState) => this.onView(sapSyncState),
             onRequestDelete: (sapSyncState: SapIntegrationSapSyncState) =>
@@ -238,8 +238,8 @@ export default class SapSyncStateListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -43,7 +44,6 @@ import {
   type FiscalPosition,
   type IamTenant,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { POSITION_LIST_CONFIG } from '../../../fiscal/position/data-access';
 import { getPositionStandaloneColumns } from '../../../fiscal/position/position.columns';
@@ -226,7 +226,7 @@ export default class BusinessPartnerListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(BusinessPartnerListActionsCell, {
+        auroraRenderComponent(BusinessPartnerListActionsCell, {
           inputs: {
             onRequestEdit: (businessPartner: BusinessPartnerPortalBusinessPartner) =>
               this.onEdit(businessPartner),
@@ -241,8 +241,8 @@ export default class BusinessPartnerListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

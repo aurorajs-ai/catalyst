@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/sap-integration/sap-sync-state.module.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type SapIntegrationSapSyncState } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSapSyncStateStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -63,7 +62,7 @@ export const getSapSyncStateStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'processedCount',

@@ -3,13 +3,13 @@
  * @source blueprint/fiscal/position.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type FiscalPosition } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-position-list-actions-cell',
@@ -59,7 +59,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class PositionListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<FiscalPosition, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<FiscalPosition>>();
 
   // inputs
   readonly onRequestEdit = input.required<(position: FiscalPosition) => void>();

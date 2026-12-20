@@ -3,6 +3,7 @@
  * @source blueprint/iam/role.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -15,7 +16,6 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type IamRole } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-role-list-actions-cell',
@@ -93,7 +93,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class RoleListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<IamRole, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<IamRole>>();
 
   // inputs
   readonly onRequestEdit = input.required<(role: IamRole) => void>();

@@ -1,7 +1,7 @@
 // #region AI customizations
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { type SapIntegrationSapSyncState } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 import { formatSyncLag } from '../sap-sync-state-lag.utils';
 
 /**
@@ -18,7 +18,7 @@ import { formatSyncLag } from '../sap-sync-state-lag.utils';
 })
 export class SapSyncStateLagCell {
   private readonly context =
-    injectFlexRenderContext<CellContext<SapIntegrationSapSyncState, number>>();
+    injectAuroraRenderContext<AuroraCellContext<SapIntegrationSapSyncState, number>>();
 
   private readonly nowMs = signal(Date.now());
 

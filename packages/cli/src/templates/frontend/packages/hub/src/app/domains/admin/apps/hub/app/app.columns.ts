@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/hub/app.module.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type HubApp } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAppStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -115,7 +114,7 @@ export const getAppStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

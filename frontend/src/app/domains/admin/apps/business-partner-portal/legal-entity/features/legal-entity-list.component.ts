@@ -6,6 +6,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   CUSTOM_FIELD_COLUMN_PREFIX,
@@ -52,7 +53,6 @@ import {
   type ToolsFileStorage,
   type ToolsMailbox,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getAdministrativeAreaLevel1StandaloneColumns } from '../../../common/administrative-area-level-1/administrative-area-level-1.columns';
 import { ADMINISTRATIVE_AREA_LEVEL_1_LIST_CONFIG } from '../../../common/administrative-area-level-1/data-access';
@@ -337,7 +337,7 @@ export default class LegalEntityListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(LegalEntityListActionsCell, {
+        auroraRenderComponent(LegalEntityListActionsCell, {
           inputs: {
             onRequestEdit: (legalEntity: BusinessPartnerPortalLegalEntity) =>
               this.onEdit(legalEntity),
@@ -352,8 +352,8 @@ export default class LegalEntityListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.customFieldColumns(),
   ];

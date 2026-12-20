@@ -6,15 +6,15 @@
  * registry resolves the key to a `CellFactory` at build-column time.
  *
  * Usage:
- *   provideReportCellRenderer('severityBadge', (info) => flexRenderComponent(SeverityBadgeCell, {}));
+ *   provideReportCellRenderer('severityBadge', (info) => auroraRenderComponent(SeverityBadgeCell, {}));
  *
  * Fallback behavior (D5): an unregistered key produces undefined so the caller
  * falls back to columnType/role rendering — never throws.
  */
-import type { CellContext } from '@tanstack/angular-table';
+import type { AuroraCellContext } from '../../components/data-table/lib/table-engine';
 
-/** Factory function type: receives a TanStack CellContext and returns a renderable value. */
-export type ReportCellFactory = (ctx: CellContext<unknown[], unknown>) => unknown;
+/** Factory function type: receives an Aurora cell context and returns a renderable value. */
+export type ReportCellFactory = (ctx: AuroraCellContext<unknown[]>) => unknown;
 
 // Module-level registry (global singleton — one per Angular application).
 const REGISTRY = new Map<string, ReportCellFactory>();

@@ -3,13 +3,13 @@
  * @source blueprint/tools/custom-field-group.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-custom-field-group-list-actions-cell',
@@ -59,7 +59,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 })
 export class CustomFieldGroupListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<ToolsCustomFieldGroup, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<ToolsCustomFieldGroup>>();
 
   // inputs
   readonly onRequestEdit = input.required<(customFieldGroup: ToolsCustomFieldGroup) => void>();

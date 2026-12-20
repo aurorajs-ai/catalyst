@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -47,7 +48,6 @@ import {
   type FixtureRelationHostDialog,
   type FixtureSmallCatalogItem,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LARGE_CATALOG_ITEM_LIST_CONFIG } from '../../large-catalog-item/data-access/large-catalog-item.list-config';
 import { getLargeCatalogItemStandaloneColumns } from '../../large-catalog-item/large-catalog-item.columns';
@@ -355,7 +355,7 @@ export default class RelationHostDialogListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(RelationHostDialogListActionsCell, {
+        auroraRenderComponent(RelationHostDialogListActionsCell, {
           inputs: {
             onRequestEdit: (relationHostDialog: FixtureRelationHostDialog) =>
               this.onEdit(relationHostDialog),
@@ -370,8 +370,8 @@ export default class RelationHostDialogListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

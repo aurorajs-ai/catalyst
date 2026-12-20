@@ -1,5 +1,5 @@
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { BooleanCell } from '../../components/data-table/cells/boolean-cell.component';
+import { auroraRenderComponent } from '../../components/data-table/lib/table-engine';
 import { ColumnAlign, type DataTableColumnDef } from '../../components/data-table/types';
 import { resolveReportCellRenderer } from './report-cell-renderer.registry';
 import type { ColumnDisplay, ReportColumnMeta } from './report-viewer.types';
@@ -78,7 +78,7 @@ function buildCellFn(meta: ReportColumnMeta, display: ColumnDisplay | undefined,
 
   // 2. BOOLEAN — its own renderer, independent of the NUMBER/text decision below.
   if (isBooleanColumn(meta, display)) {
-    return () => flexRenderComponent(BooleanCell, { inputs: {} });
+    return () => auroraRenderComponent(BooleanCell, { inputs: {} });
   }
 
   // 3. NUMBER vs. text — isNumericColumn is the single source of truth (also drives the

@@ -1,3 +1,4 @@
+import type { RowData } from '@tanstack/angular-table';
 import type { FieldWhere, WhereClause, WhereLeaf } from '../../../query-dsl';
 import type {
   ColumnFilter,
@@ -50,7 +51,7 @@ export function toFilterLeaf(operator: string, value: string): WhereLeaf {
  *
  * @returns A DSL where clause, or undefined when the tree yields no condition
  */
-export function buildFilterWhere<T>(
+export function buildFilterWhere<T extends RowData>(
   tree: FilterTree | null,
   columns: readonly DataTableColumnDef<T>[],
   resolveFilter?: (filter: ColumnFilter) => ColumnFilter | CustomFieldFilter | undefined,
@@ -65,7 +66,7 @@ function isLeaf(node: FilterNode): node is FilterLeaf {
   return 'c' in node;
 }
 
-function compileNode<T>(
+function compileNode<T extends RowData>(
   node: FilterNode,
   columns: readonly DataTableColumnDef<T>[],
   resolveFilter: ResolveFilter | undefined,
@@ -82,7 +83,7 @@ function compileNode<T>(
   return { [operator]: children } as WhereClause;
 }
 
-function compileLeaf<T>(
+function compileLeaf<T extends RowData>(
   leaf: FilterLeaf,
   columns: readonly DataTableColumnDef<T>[],
   resolveFilter: ResolveFilter | undefined,

@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/features/business-partner-form.component.ts"
     },
     {
-      "integrity": "sha1:5b82b164f3a575163beaeb07cf17b0d157534740",
+      "integrity": "sha1:d07177c2cdf66390c629973321ce1f0011d0a733",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/features/business-partner-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:013f59d7ebad5d3b5c832fa1adc741ce0a4ffcbe",
+      "integrity": "sha1:a4f9c7bb45c0de33f7b660f510f7ddf219581eb2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/features/business-partner-list.component.ts"
     },
     {

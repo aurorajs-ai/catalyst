@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/o-auth/access-token.module.yaml
  */
-import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthAccessToken } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAccessTokenStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -47,7 +46,7 @@ export const getAccessTokenStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'expiresAt',
@@ -58,7 +57,7 @@ export const getAccessTokenStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorFn: (row) => row.refreshToken?.id ?? '',

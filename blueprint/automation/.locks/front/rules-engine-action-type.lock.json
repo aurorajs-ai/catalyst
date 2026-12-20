@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:70b418df8b4b3afeaa2bde5aa6343886aa0e3c3b",
+      "integrity": "sha1:aff6f8333806f9edf5120f6bd8a4cc3b8c09488f",
       "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list.component.ts"
     },
     {

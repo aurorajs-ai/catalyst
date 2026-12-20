@@ -12,7 +12,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { hlmMuted } from '@spartan-ng/helm/typography';
-import type { Table } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import type { AuroraTable } from '../lib/table-engine';
 import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
 
 @Component({
@@ -58,7 +59,7 @@ import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
           </span>
           <hlm-select
             class="inline-block"
-            [ngModel]="table().getState().pagination.pageSize"
+            [ngModel]="table().atoms.pagination.get().pageSize"
             (ngModelChange)="table().setPageSize($event); table().resetPageIndex()"
           >
             <hlm-select-trigger
@@ -80,7 +81,7 @@ import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
         </div>
 
         <span hlmLabel>
-          {{ t('Page') }} {{ table().getState().pagination.pageIndex + 1 }} {{ t('Of') }}
+          {{ t('Page') }} {{ table().atoms.pagination.get().pageIndex + 1 }} {{ t('Of') }}
           {{ table().getPageCount() }}
         </span>
 
@@ -128,8 +129,8 @@ import { DEFAULT_PAGE_SIZE_OPTIONS } from '../types';
     </div>
   `,
 })
-export class TablePagination<T> {
-  readonly table = input.required<Table<T>>();
+export class TablePagination<T extends RowData> {
+  readonly table = input.required<AuroraTable<T>>();
   readonly pageSizes = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
   /**
    * When true, hides the row-selection count and shows only the total row count.

@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/fiscal/tax-group.module.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type FiscalTaxGroup } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getTaxGroupStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -59,7 +58,7 @@ export const getTaxGroupStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };

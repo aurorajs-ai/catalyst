@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
+import { injectAuroraRenderContext, type AuroraHeaderContext } from '../lib/table-engine';
 
 @Component({
   selector: 'au-head-selection',
@@ -9,15 +10,16 @@ import { type HeaderContext, injectFlexRenderContext } from '@tanstack/angular-t
     class: 'flex',
     'aria-label': 'Select all',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <hlm-checkbox
       [checked]="context.table.getIsAllRowsSelected()"
-      [indeterminate]="context.table.getIsSomeRowsSelected()"
+      [indeterminate]="
+        context.table.getIsSomeRowsSelected() && !context.table.getIsAllRowsSelected()
+      "
       (checkedChange)="context.table.toggleAllRowsSelected()"
     />
   `,
 })
 export class HeadSelection {
-  protected readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraHeaderContext<RowData>>();
 }

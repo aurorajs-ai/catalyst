@@ -53,11 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-form.component.ts"
     },
     {
-      "integrity": "sha1:ef0dde84537e2f73021f147e6fa1ca564d1f40bf",
+      "integrity": "sha1:966404b7a48dabc310f6f4c4c896eb70d6aaa9e1",
       "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:785a1920d58d1cd69440a6fd351168ccae2847bd",
+      "integrity": "sha1:73dc937bfbc23fbb7f9d64ffe045f033832976f0",
       "path": "frontend/src/app/domains/admin/apps/fixture/large-catalog-item/features/large-catalog-item-list.component.ts"
     },
     {

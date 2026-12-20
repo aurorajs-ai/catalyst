@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -39,7 +40,6 @@ import {
   type AutomationRulesEngineDecision,
   type AutomationRulesEngineEntity,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { RULES_ENGINE_ENTITY_LIST_CONFIG } from '../../rules-engine-entity/data-access';
 import { getRulesEngineEntityStandaloneColumns } from '../../rules-engine-entity/rules-engine-entity.columns';
 import { restrictItemIdFilterToExactMatch } from '../data-access/rules-engine-decision.derive';
@@ -169,7 +169,7 @@ export default class RulesEngineDecisionListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(RulesEngineDecisionListActionsCell, {
+        auroraRenderComponent(RulesEngineDecisionListActionsCell, {
           inputs: {
             onRequestView: (rulesEngineDecision: AutomationRulesEngineDecision) =>
               this.onView(rulesEngineDecision),
@@ -182,8 +182,8 @@ export default class RulesEngineDecisionListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

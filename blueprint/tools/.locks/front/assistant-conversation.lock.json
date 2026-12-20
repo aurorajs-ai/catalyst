@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:bb8a93c931e9d8ae641a46482187a22b373c025e",
+      "integrity": "sha1:f111f3f0e74ec041bf08c5caad801048022c4c61",
       "path": "frontend/src/app/domains/admin/apps/tools/assistant-conversation/assistant-conversation.columns.ts"
     },
     {

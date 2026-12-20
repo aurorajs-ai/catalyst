@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/auditing/change-log.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AuditingChangeLog } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getChangeLogStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -22,7 +21,7 @@ export const getChangeLogStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'enum', options: ['CREATED', 'UPDATED'], i18nPrefix: 'auditing.change-log.Event' },
       exportable: true,
-      cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'auditing.change-log.Event' } }),
+      cell: () => auroraRenderComponent(EnumCell, { inputs: { prefix: 'auditing.change-log.Event' } }),
     },
 {
       accessorKey: 'modelName',

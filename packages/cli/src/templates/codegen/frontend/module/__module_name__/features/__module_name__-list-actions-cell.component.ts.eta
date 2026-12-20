@@ -40,7 +40,7 @@
     { items: ['HlmButtonImports'], path: '@spartan-ng/helm/button' },
     { items: ['HlmDropdownMenuImports'], path: '@spartan-ng/helm/dropdown-menu' },
     { items: ['type ' + it.schema.aggregateName], path: '@src/src/app/aurora.types' },
-    { items: ['type CellContext', 'injectFlexRenderContext'], path: '@tanstack/angular-table' },
+    { items: ['injectAuroraRenderContext', 'type AuroraCellContext'], path: '@aurora' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -110,7 +110,7 @@ _%>
 })
 export class <%= modPascal %>ListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<<%= it.schema.aggregateName %>, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<<%= it.schema.aggregateName %>>>();
 
   // inputs
 <% if (readOnlyDetail) { -%>

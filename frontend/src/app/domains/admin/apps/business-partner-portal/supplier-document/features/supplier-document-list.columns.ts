@@ -1,6 +1,5 @@
-import { type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, type DataTableColumnDef } from '@aurora';
 import { type BusinessPartnerPortalSupplierDocument } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { SupplierDocumentStatusBadge } from './supplier-document-status-badge.component';
 
 type SupplierDocumentColumn = DataTableColumnDef<BusinessPartnerPortalSupplierDocument>;
@@ -27,7 +26,7 @@ const SUPPLIER_DOCUMENT_LIST_COLUMN_OVERRIDES: Partial<
 > = {
   status: {
     cell: (info) =>
-      flexRenderComponent(SupplierDocumentStatusBadge, {
+      auroraRenderComponent(SupplierDocumentStatusBadge, {
         inputs: { status: info.getValue<string>() },
       }),
   },

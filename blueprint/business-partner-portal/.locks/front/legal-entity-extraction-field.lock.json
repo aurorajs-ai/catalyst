@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8a1a9048ddb106c850afcccf88a3260f5ebb0b93",
+      "integrity": "sha1:c3e88357f4b06e6165f04c1058a54af1adc69d0d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity-extraction-field/features/legal-entity-extraction-field-list.component.ts"
     },
     {

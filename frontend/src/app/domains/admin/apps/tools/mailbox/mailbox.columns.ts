@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/mailbox.module.yaml
  */
-import { EnumCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, StatusBadgeCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsMailbox } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { MAILBOX_STATUS_COLORS, worseMailboxStatus } from './mailbox.status';
 
 export const getMailboxStandaloneColumns = (properties?: {
@@ -37,7 +36,7 @@ export const getMailboxStandaloneColumns = (properties?: {
       label: () => translator?.translate('tools.mailbox.Status') ?? 'Status',
       header: () => translator?.translate('tools.mailbox.Status') ?? 'Status',
       cell: () =>
-        flexRenderComponent(StatusBadgeCell, {
+        auroraRenderComponent(StatusBadgeCell, {
           inputs: { colors: MAILBOX_STATUS_COLORS, prefix: 'tools.mailbox.Status' },
         }),
     },
@@ -80,7 +79,7 @@ export const getMailboxStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.mailbox.InboundProvider' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'tools.mailbox.InboundProvider' } }),
     },
     {
       accessorKey: 'outboundProvider',
@@ -96,7 +95,7 @@ export const getMailboxStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, { inputs: { prefix: 'tools.mailbox.OutboundProvider' } }),
+        auroraRenderComponent(EnumCell, { inputs: { prefix: 'tools.mailbox.OutboundProvider' } }),
     },
     {
       accessorKey: 'rowId',

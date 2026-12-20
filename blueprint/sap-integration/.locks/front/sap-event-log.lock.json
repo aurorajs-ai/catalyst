@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
     },
     {
-      "integrity": "sha1:ad21956a98177709ab7a69b41da8f97fa1be179e",
+      "integrity": "sha1:a1a9d2cf890db5d762c2a44489c00adeb8762a1d",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/sap-event-log.columns.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-form.component.ts"
     },
     {
-      "integrity": "sha1:e3fe6b1d92ec17406ce4a99c03f81123149fe519",
+      "integrity": "sha1:8b74caa1e239a1bc3ef19220a0e09c348de89638",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:99b63132600d9ed19317981735285431382b1983",
+      "integrity": "sha1:5e248ec9578add57dfbbf10c93ba53589d3651f0",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-event-log/features/sap-event-log-list.component.ts"
     },
     {

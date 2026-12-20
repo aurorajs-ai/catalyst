@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:177680a3238c9172c04f0f27db40676ae0d74927",
+      "integrity": "sha1:429a900d20c69912458083e3c609abf8b0077ee2",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/migration.columns.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-form.component.ts"
     },
     {
-      "integrity": "sha1:1a8d0a78f668df8d9079a0acfbd0b32a6904c55b",
+      "integrity": "sha1:2c2ad39344cf765e6b8e1a74398d6b7e2795776f",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:3dae3b67a31f232346baacc2b01385cc1c31ca78",
+      "integrity": "sha1:b7040918dbc05c296a5b23c992902771c13513d8",
       "path": "frontend/src/app/domains/admin/apps/tools/migration/features/migration-list.component.ts"
     },
     {

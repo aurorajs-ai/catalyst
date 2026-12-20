@@ -3,7 +3,12 @@
  * @source blueprint/iam/account.module.yaml
  */
 import { Component, computed, inject, input } from '@angular/core';
-import { CurrentAccountService, TokenStore } from '@aurora';
+import {
+  CurrentAccountService,
+  injectAuroraRenderContext,
+  TokenStore,
+  type AuroraCellContext,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -17,7 +22,6 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type IamAccount } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 import { canShowImpersonateAction } from '../data-access/account.derive';
 
 @Component({
@@ -128,7 +132,7 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
 })
 export class AccountListActionsCell {
   // injections
-  private readonly context = injectFlexRenderContext<CellContext<IamAccount, unknown>>();
+  private readonly context = injectAuroraRenderContext<AuroraCellContext<IamAccount>>();
   private readonly currentAccount = inject(CurrentAccountService);
   private readonly tokenStore = inject(TokenStore);
 

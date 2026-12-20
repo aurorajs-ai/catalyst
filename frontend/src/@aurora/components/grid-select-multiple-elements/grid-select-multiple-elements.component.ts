@@ -3,21 +3,22 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLink2Off, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import {
-  type CellContext,
-  flexRenderComponent,
-  type HeaderContext,
-  injectFlexRenderContext,
-} from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { useTableSearch } from '../../composables/atoms/data-table/use-table-search';
 import { useDataTable } from '../../composables/presets/use-data-table';
 import { DataTable } from '../data-table/components/data-table.component';
 import { TablePagination } from '../data-table/components/table-pagination.component';
 import { TableSearch } from '../data-table/components/table-search.component';
 import {
+  auroraRenderComponent,
+  injectAuroraRenderContext,
+  type AuroraCellContext,
+  type AuroraHeaderContext,
+} from '../data-table/lib/table-engine';
+import {
+  DEFAULT_PAGE_SIZE,
   type DataTableColumnDef,
   type DataTableData,
-  DEFAULT_PAGE_SIZE,
   type ServerTableState,
 } from '../data-table/types';
 import { GridPickDialog } from '../grid-pick-dialog/grid-pick-dialog.component';
@@ -178,7 +179,7 @@ export class GridSelectMultipleElements<
         enableSorting: false,
         header: '',
         cell: () =>
-          flexRenderComponent(GridManagerRowActionsCell, {
+          auroraRenderComponent(GridManagerRowActionsCell, {
             inputs: {
               onRequestUnlink: onUnlinkRow,
               unlinkLabel,
@@ -191,8 +192,8 @@ export class GridSelectMultipleElements<
         sticky: 'left',
         enableHiding: false,
         enableSorting: false,
-        header: () => flexRenderComponent(GridManagerHeadCell),
-        cell: () => flexRenderComponent(GridManagerRowCell),
+        header: () => auroraRenderComponent(GridManagerHeadCell),
+        cell: () => auroraRenderComponent(GridManagerRowCell),
       },
       ...userColumns,
     ];
@@ -289,7 +290,7 @@ export class GridSelectMultipleElements<
   `,
 })
 export class GridManagerRowActionsCell {
-  protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraCellContext<RowData>>();
   readonly onRequestUnlink = input.required<(row: unknown) => void>();
   readonly unlinkLabel = input<string>('Unlink');
 
@@ -305,12 +306,12 @@ export class GridManagerRowActionsCell {
   template: `
     <hlm-checkbox
       [checked]="context.row.getIsSelected()"
-      (checkedChange)="context.row.getToggleSelectedHandler()($event)"
+      (checkedChange)="context.row.toggleSelected($event)"
     />
   `,
 })
 export class GridManagerRowCell {
-  protected readonly context = injectFlexRenderContext<CellContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraCellContext<RowData>>();
 }
 
 @Component({
@@ -320,11 +321,13 @@ export class GridManagerRowCell {
   template: `
     <hlm-checkbox
       [checked]="context.table.getIsAllRowsSelected()"
-      [indeterminate]="context.table.getIsSomeRowsSelected()"
+      [indeterminate]="
+        context.table.getIsSomeRowsSelected() && !context.table.getIsAllRowsSelected()
+      "
       (checkedChange)="context.table.toggleAllRowsSelected()"
     />
   `,
 })
 export class GridManagerHeadCell {
-  protected readonly context = injectFlexRenderContext<HeaderContext<unknown, unknown>>();
+  protected readonly context = injectAuroraRenderContext<AuroraHeaderContext<RowData>>();
 }

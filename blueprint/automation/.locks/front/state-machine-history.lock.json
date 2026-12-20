@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:b5d804edbdf968eba3000a66a0d279353a9acf06",
+      "integrity": "sha1:d81e886537d9f8297b08a54a9c8392f1a950a8bc",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/state-machine-history.columns.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-form.component.ts"
     },
     {
-      "integrity": "sha1:7ed7fef890bacddb0f47478452e6e2ebe8d8341f",
+      "integrity": "sha1:4ab11cee7ab715bc2b2854bda76ab5d41623cef1",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-history/features/state-machine-history-list.component.ts"
     },
     {

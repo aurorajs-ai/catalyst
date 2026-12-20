@@ -1,10 +1,12 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import type { Table, VisibilityState } from '@tanstack/angular-table';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { ColumnVisibilityState } from '@tanstack/angular-table';
 import { Subject, of } from 'rxjs';
 import { useTableColumnVisibility } from '../../../composables/atoms/data-table/use-table-column-visibility';
 import { useDataTable } from '../../../composables/presets/use-data-table';
+import type { AuroraTable } from '../lib/table-engine';
 import { DataTableLayoutStore, type ColumnLayout } from '../services/data-table-layout-store';
 import { SessionStorageDataTableLayoutStore } from '../services/session-storage-data-table-layout-store';
 import type { DataTableColumnDef, LabeledColumn } from '../types';
@@ -39,9 +41,15 @@ function mount(
   tableId: string,
   router = { url: '/iam/tag' },
   store: DataTableLayoutStore = new SessionStorageDataTableLayoutStore(),
-  declared: { columns?: DataTableColumnDef<Row>[]; visibility?: VisibilityState } = {},
+  declared: { columns?: DataTableColumnDef<Row>[]; visibility?: ColumnVisibilityState } = {},
 ) {
   TestBed.configureTestingModule({
+    imports: [
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
     providers: [
       { provide: Router, useValue: router },
       { provide: DataTableLayoutStore, useValue: store },
@@ -58,7 +66,7 @@ function mount(
       }).table,
   );
   const fixture = TestBed.createComponent(ColumnToggle<Row>);
-  fixture.componentRef.setInput('table', table as Table<Row>);
+  fixture.componentRef.setInput('table', table as AuroraTable<Row>);
   fixture.componentRef.setInput('columns', COLUMNS);
   fixture.componentRef.setInput('tableId', tableId);
   fixture.detectChanges();
@@ -87,8 +95,8 @@ describe('ColumnToggle persistence key', () => {
 
     const { table } = mount('iam.tag.list');
 
-    expect(table.getState().columnVisibility).toEqual({ b: false });
-    expect(table.getState().columnOrder).toEqual(['b', 'a']);
+    expect(table.atoms.columnVisibility.get()).toEqual({ b: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['b', 'a']);
   });
 
   it('does not change the key when router.url or the query string change', () => {
@@ -107,7 +115,7 @@ describe('ColumnToggle persistence key', () => {
     sessionStorage.setItem(OTHER_KEY, JSON.stringify(PERSISTED_B_HIDDEN));
 
     const { fixture, table } = mount('iam.tag.list');
-    expect(table.getState().columnVisibility).toEqual({});
+    expect(table.atoms.columnVisibility.get()).toEqual({});
 
     table.setColumnVisibility({ a: false });
     fixture.detectChanges();
@@ -124,8 +132,8 @@ describe('ColumnToggle persistence key', () => {
 
     const { table } = mount('iam.tag.list');
 
-    expect(table.getState().columnVisibility).toEqual({});
-    expect(table.getState().columnOrder).toEqual([]);
+    expect(table.atoms.columnVisibility.get()).toEqual({});
+    expect(table.atoms.columnOrder.get()).toEqual([]);
   });
 
   it('removes the entry of the current key on reset and restores the defaults', () => {
@@ -139,7 +147,7 @@ describe('ColumnToggle persistence key', () => {
     expect(stored(OTHER_KEY)).toEqual(PERSISTED_B_HIDDEN);
 
     fixture.detectChanges();
-    expect(table.getState().columnVisibility).toEqual({});
+    expect(table.atoms.columnVisibility.get()).toEqual({});
   });
 });
 
@@ -162,8 +170,8 @@ describe('ColumnToggle through the layout store port', () => {
     const { table } = mount('iam.tag.list', undefined, store);
 
     expect(store.load).toHaveBeenCalledWith('iam.tag.list');
-    expect(table.getState().columnVisibility).toEqual({ b: false });
-    expect(table.getState().columnOrder).toEqual(['b', 'a']);
+    expect(table.atoms.columnVisibility.get()).toEqual({ b: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['b', 'a']);
   });
 
   it('applies the declared defaults first and a late layout on arrival', () => {
@@ -171,13 +179,13 @@ describe('ColumnToggle through the layout store port', () => {
     const store = fakeStore(() => arrival);
     const { fixture, table } = mount('iam.tag.list', undefined, store);
 
-    expect(table.getState().columnVisibility).toEqual({});
+    expect(table.atoms.columnVisibility.get()).toEqual({});
 
     arrival.next(LOADED);
     fixture.detectChanges();
 
-    expect(table.getState().columnVisibility).toEqual({ b: false });
-    expect(table.getState().columnOrder).toEqual(['b', 'a']);
+    expect(table.atoms.columnVisibility.get()).toEqual({ b: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['b', 'a']);
   });
 
   it('does not save before the port has emitted, so a late layout is not overwritten', () => {
@@ -185,7 +193,7 @@ describe('ColumnToggle through the layout store port', () => {
     const store = fakeStore(() => arrival);
     const { fixture, table } = mount('iam.tag.list', undefined, store);
 
-    table.setColumnPinning({ left: ['a'], right: [] });
+    table.setColumnPinning({ start: ['a'], end: [] });
     fixture.detectChanges();
     expect(store.save).not.toHaveBeenCalled();
 
@@ -193,8 +201,8 @@ describe('ColumnToggle through the layout store port', () => {
     fixture.detectChanges();
 
     expect(store.save).not.toHaveBeenCalled();
-    expect(table.getState().columnVisibility).toEqual({ b: false });
-    expect(table.getState().columnOrder).toEqual(['b', 'a']);
+    expect(table.atoms.columnVisibility.get()).toEqual({ b: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['b', 'a']);
 
     table.setColumnVisibility({ a: false });
     fixture.detectChanges();
@@ -208,7 +216,7 @@ describe('ColumnToggle through the layout store port', () => {
       fakeStore(() => of(null)),
     );
 
-    expect(table.getState().columnVisibility).toEqual({});
+    expect(table.atoms.columnVisibility.get()).toEqual({});
   });
 
   it('persists every change through the port, not through sessionStorage', () => {
@@ -243,7 +251,7 @@ describe('ColumnToggle through the layout store port', () => {
 
     expect(store.clear).toHaveBeenCalledWith('iam.tag.list');
     expect(store.save).not.toHaveBeenCalled();
-    expect(table.getState().columnVisibility).toEqual({});
+    expect(table.atoms.columnVisibility.get()).toEqual({});
   });
 });
 
@@ -255,7 +263,7 @@ describe('ColumnToggle apply API', () => {
     { id: 'c', accessorKey: 'a' },
     { id: 'd', accessorKey: 'b' },
   ];
-  const DECLARED_VISIBILITY: VisibilityState = { d: false };
+  const DECLARED_VISIBILITY: ColumnVisibilityState = { d: false };
 
   function mountDeclared(store: DataTableLayoutStore = fakeStore(() => of(null))) {
     return mount('iam.tag.list', undefined, store, {
@@ -289,7 +297,7 @@ describe('ColumnToggle apply API', () => {
     const { fixture, table } = mountDeclared();
 
     table.setColumnVisibility({ b: false });
-    table.setColumnPinning({ left: ['a', 'b'], right: [] });
+    table.setColumnPinning({ start: ['a', 'b'], end: [] });
     fixture.detectChanges();
 
     expect(fixture.componentInstance.declaredLayout()).toMatchObject({
@@ -309,10 +317,11 @@ describe('ColumnToggle apply API', () => {
       }),
     );
 
+    TestBed.tick();
     expect(dropped).toEqual([]);
-    expect(table.getState().columnPinning).toEqual({ left: ['a', 'b'], right: [] });
-    expect(table.getState().columnVisibility).toEqual({ d: false, c: false });
-    expect(table.getState().columnOrder).toEqual(['c', 'b', 'a', 'd']);
+    expect(table.atoms.columnPinning.get()).toEqual({ start: ['a', 'b'], end: [] });
+    expect(table.atoms.columnVisibility.get()).toEqual({ d: false, c: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['c', 'b', 'a', 'd']);
   });
 
   it('applyLayout drops the ids the table does not have and returns them once each', () => {
@@ -326,10 +335,11 @@ describe('ColumnToggle apply API', () => {
       }),
     );
 
+    TestBed.tick();
     expect(dropped).toEqual(['ghost', 'phantom']);
-    expect(table.getState().columnPinning).toEqual({ left: ['a'], right: [] });
-    expect(table.getState().columnVisibility).toEqual({ d: false, c: false });
-    expect(table.getState().columnOrder).toEqual(['c', 'a']);
+    expect(table.atoms.columnPinning.get()).toEqual({ start: ['a'], end: [] });
+    expect(table.atoms.columnVisibility.get()).toEqual({ d: false, c: false });
+    expect(table.atoms.columnOrder.get()).toEqual(['c', 'a']);
   });
 
   it('applyLayout keeps a declared sticky column pinned when the layout leaves it unpinned', () => {
@@ -339,7 +349,8 @@ describe('ColumnToggle apply API', () => {
       layout({ columnPinning: { left: ['b'], right: [] }, columnOrder: ['b', 'a', 'c', 'd'] }),
     );
 
-    expect(table.getState().columnPinning.left).toEqual(['a', 'b']);
+    TestBed.tick();
+    expect(table.atoms.columnPinning.get().start).toEqual(['a', 'b']);
   });
 
   it('applyLayout keeps the declared visibility of a column the layout omits', () => {
@@ -347,7 +358,8 @@ describe('ColumnToggle apply API', () => {
 
     fixture.componentInstance.applyLayout(layout({ columnVisibility: { b: false } }));
 
-    expect(table.getState().columnVisibility).toEqual({ d: false, b: false });
+    TestBed.tick();
+    expect(table.atoms.columnVisibility.get()).toEqual({ d: false, b: false });
   });
 
   it('applyLayout lets the layout override a declared visibility it names', () => {
@@ -355,7 +367,8 @@ describe('ColumnToggle apply API', () => {
 
     fixture.componentInstance.applyLayout(layout({ columnVisibility: { d: true } }));
 
-    expect(table.getState().columnVisibility).toEqual({ d: true });
+    TestBed.tick();
+    expect(table.atoms.columnVisibility.get()).toEqual({ d: true });
   });
 
   it('persists the applied layout through the layout store', () => {
@@ -385,8 +398,135 @@ describe('ColumnToggle apply API', () => {
     fixture.componentInstance.reset();
     fixture.detectChanges();
 
+    TestBed.tick();
     expect(store.clear).toHaveBeenCalledWith('iam.tag.list');
-    expect(table.getState().columnVisibility).toEqual({ d: false });
-    expect(table.getState().columnPinning).toEqual({ left: ['a'], right: [] });
+    expect(table.atoms.columnVisibility.get()).toEqual({ d: false });
+    expect(table.atoms.columnPinning.get()).toEqual({ start: ['a'], end: [] });
+  });
+});
+
+describe('ColumnToggle pinning vocabulary', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('applies a stored layout that pins under left as the start region', () => {
+    const store = fakeStore(() =>
+      of({
+        columnPinning: { left: ['b'] },
+        columnVisibility: {},
+        columnOrder: [],
+      }),
+    );
+
+    const { table } = mount('iam.tag.list', undefined, store);
+
+    expect(table.atoms.columnPinning.get()).toEqual({ start: ['b'], end: [] });
+    expect(table.getColumn('b')?.getIsPinned()).toBe('start');
+  });
+
+  it('applyLayout pins a left column to the start region', () => {
+    const { fixture, table } = mount(
+      'iam.tag.list',
+      undefined,
+      fakeStore(() => of(null)),
+    );
+
+    fixture.componentInstance.applyLayout({
+      columnPinning: { left: ['a'], right: ['b'] },
+      columnVisibility: {},
+      columnOrder: [],
+    });
+
+    TestBed.tick();
+    expect(table.atoms.columnPinning.get()).toEqual({ start: ['a'], end: ['b'] });
+  });
+
+  it('saves a layout whose pinning has only left and right keys', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+
+    table.getColumn('a')?.pin('start');
+    fixture.detectChanges();
+
+    const saved = store.save.mock.lastCall?.[1] as ColumnLayout;
+    expect(saved.columnPinning).toEqual({ left: ['a'], right: [] });
+    expect(Object.keys(saved.columnPinning).sort()).toEqual(['left', 'right']);
+  });
+
+  it('exposes the declared layout with left and right keys', () => {
+    const { fixture } = mount(
+      'iam.tag.list',
+      undefined,
+      fakeStore(() => of(null)),
+      {
+        columns: [
+          { id: 'a', accessorKey: 'a', sticky: 'right' },
+          { id: 'b', accessorKey: 'b' },
+        ],
+      },
+    );
+
+    expect(fixture.componentInstance.declaredLayout().columnPinning).toEqual({
+      left: [],
+      right: ['a'],
+    });
+  });
+});
+
+describe('ColumnToggle toggleSticky', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  function toggleSticky(fixture: { componentInstance: ColumnToggle<Row> }, key: string): void {
+    // The lock icon of the template calls this protected method.
+    fixture.componentInstance['toggleSticky'](key);
+  }
+
+  it('pins a previously unpinned column to the start region and saves it under left', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+    expect(table.getColumn('a')?.getIsPinned()).toBe(false);
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe('start');
+    expect((store.save.mock.lastCall?.[1] as ColumnLayout).columnPinning).toEqual({
+      left: ['a'],
+      right: [],
+    });
+  });
+
+  it('unpins a column the user pinned (soft lock) and drops it from the saved layout', () => {
+    const store = fakeStore(() => of(null));
+    const { fixture, table } = mount('iam.tag.list', undefined, store);
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe(false);
+    expect((store.save.mock.lastCall?.[1] as ColumnLayout).columnPinning).toEqual({
+      left: [],
+      right: [],
+    });
+  });
+
+  it('leaves a column that declares sticky pinned (hard lock)', () => {
+    const { fixture, table } = mount(
+      'iam.tag.list',
+      undefined,
+      fakeStore(() => of(null)),
+      {
+        columns: [
+          { id: 'a', accessorKey: 'a', sticky: 'left' },
+          { id: 'b', accessorKey: 'b' },
+        ],
+      },
+    );
+
+    toggleSticky(fixture, 'a');
+    fixture.detectChanges();
+
+    expect(table.getColumn('a')?.getIsPinned()).toBe('start');
   });
 });

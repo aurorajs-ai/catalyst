@@ -3,13 +3,13 @@
  * @source blueprint/common/administrative-area-level-1.module.yaml
  */
 import { Component, input } from '@angular/core';
+import { injectAuroraRenderContext, type AuroraCellContext } from '@aurora';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type CommonAdministrativeAreaLevel1 } from '@src/src/app/aurora.types';
-import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
 @Component({
   selector: 'au-administrative-area-level-1-list-actions-cell',
@@ -60,7 +60,7 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
 export class AdministrativeAreaLevel1ListActionsCell {
   // injections
   private readonly context =
-    injectFlexRenderContext<CellContext<CommonAdministrativeAreaLevel1, unknown>>();
+    injectAuroraRenderContext<AuroraCellContext<CommonAdministrativeAreaLevel1>>();
 
   // inputs
   readonly onRequestEdit =

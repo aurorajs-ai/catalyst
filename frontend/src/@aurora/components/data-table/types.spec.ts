@@ -94,14 +94,14 @@ describe('TableId', () => {
 
 describe('column filter declaration (compile-time)', () => {
   it('requires a filter when filterable is true', () => {
-    const typed: DataTableColumnDef<unknown> = {
+    const typed: DataTableColumnDef<Record<string, unknown>> = {
       id: 'name',
       filterable: true,
       filter: { type: 'text' },
     };
     // @ts-expect-error a filterable column must declare its filter type
-    const untyped: DataTableColumnDef<unknown> = { id: 'name', filterable: true };
-    const plain: DataTableColumnDef<unknown> = { id: 'name' };
+    const untyped: DataTableColumnDef<Record<string, unknown>> = { id: 'name', filterable: true };
+    const plain: DataTableColumnDef<Record<string, unknown>> = { id: 'name' };
 
     expect([typed, untyped, plain]).toHaveLength(3);
   });

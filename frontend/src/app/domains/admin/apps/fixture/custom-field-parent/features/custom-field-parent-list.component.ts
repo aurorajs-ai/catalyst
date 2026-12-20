@@ -6,6 +6,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   CUSTOM_FIELD_COLUMN_PREFIX,
@@ -42,7 +43,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCustomFieldParentStandaloneColumns } from '../custom-field-parent.columns';
 import { CUSTOM_FIELD_PARENT_LIST_CONFIG } from '../data-access/custom-field-parent.list-config';
@@ -306,7 +306,7 @@ export default class CustomFieldParentListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(CustomFieldParentListActionsCell, {
+        auroraRenderComponent(CustomFieldParentListActionsCell, {
           inputs: {
             onRequestEdit: (customFieldParent: FixtureCustomFieldParent) =>
               this.onEdit(customFieldParent),
@@ -321,8 +321,8 @@ export default class CustomFieldParentListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     {
       id: 'translations',
@@ -331,7 +331,7 @@ export default class CustomFieldParentListComponent {
       enableHiding: false,
       enableSorting: false,
       header: '',
-      cell: () => flexRenderComponent(CustomFieldParentListTranslationsCell),
+      cell: () => auroraRenderComponent(CustomFieldParentListTranslationsCell),
     },
     ...this.customFieldColumns(),
   ];

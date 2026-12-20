@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:bed86c2ff965f5e007a5b235c8e441e0256f9a18",
+      "integrity": "sha1:4e3020416f42f2af843ce22ec2bb3e23fbb06c03",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2ccea862cb15351e60cfd3e9d99d319f93fa77b4",
+      "integrity": "sha1:46a5551601b0e7eeedf8c37575978cb7b9146401",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:8fc4823f428a2e382d47408e545cb9d4d55949e0",
+      "integrity": "sha1:5ebb6dae7ecb4bcd78528aea9c4a2fd118c1904b",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {

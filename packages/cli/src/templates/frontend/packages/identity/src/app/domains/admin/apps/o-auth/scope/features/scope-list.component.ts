@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -38,7 +39,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type OAuthScope } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { SCOPE_DETAIL_CONFIG } from '../data-access/scope.detail-config';
 import { SCOPE_LIST_CONFIG } from '../data-access/scope.list-config';
@@ -260,7 +260,7 @@ export default class ScopeListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(ScopeListActionsCell, {
+        auroraRenderComponent(ScopeListActionsCell, {
           inputs: {
             onRequestEdit: (scope: OAuthScope) => this.onEdit(scope),
             onRequestDelete: (scope: OAuthScope) => this.onDelete(scope),
@@ -273,8 +273,8 @@ export default class ScopeListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

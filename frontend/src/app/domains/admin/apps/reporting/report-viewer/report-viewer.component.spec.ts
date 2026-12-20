@@ -21,6 +21,7 @@
  * effects, then wait one micro-tick for the Promise to resolve.
  */
 import '@angular/compiler';
+import { DestroyRef, type EnvironmentInjector } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -735,5 +736,79 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
     expect(component['viewerKind']()).toBe('forbidden');
     const formDebug = fixture.debugElement.query(By.directive(ReportFilterFormComponent));
     expect(formDebug).toBeNull();
+  });
+});
+
+// ── Table lifecycle ───────────────────────────────────────────────────────────
+//
+// `injectTable` registers an effect and a cleanup on the injector it runs in. Each rebuild gets
+// its own injector, so the previous table is released instead of living until the component dies.
+
+describe('ReportViewerComponent — table lifecycle', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        ReportViewerComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { reporting: {} }, es: { reporting: {} } },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+    });
+    TestBed.overrideComponent(ReportViewerComponent, { set: { imports: [], template: '' } });
+  });
+
+  async function mountAndWatchFirstTable(mode: 'client' | 'server') {
+    const spy = makeSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport(mode, [periodDescriptor]));
+    fixture.detectChanges();
+    await runEffectsAndFlush();
+
+    const firstInjector = component['tableInjector'] as EnvironmentInjector;
+    const released = vi.fn();
+    firstInjector.get(DestroyRef).onDestroy(released);
+    return { fixture, component, released };
+  }
+
+  it.each(['client', 'server'] as const)(
+    'releases the previous %s table when a rebuild replaces it',
+    async (mode) => {
+      const { component, released } = await mountAndWatchFirstTable(mode);
+
+      component['onFiltersChange']([]);
+      await runEffectsAndFlush();
+
+      expect(released).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('builds no table when a fetch settles after the component was destroyed', async () => {
+    const spy = makeControllableSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport('server'));
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(spy.subjects).toHaveLength(1);
+
+    fixture.destroy();
+    spy.subjects[0].next(mockResult);
+    spy.subjects[0].complete();
+    await runEffectsAndFlush();
+
+    expect(component['tableInjector']).toBeNull();
+    expect(component['tableBinding']()).toBeNull();
+  });
+
+  it('releases the table when the component is destroyed', async () => {
+    const { fixture, released } = await mountAndWatchFirstTable('server');
+
+    fixture.destroy();
+
+    expect(released).toHaveBeenCalledTimes(1);
   });
 });

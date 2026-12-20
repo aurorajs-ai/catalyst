@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/automation/rules-engine-operator.module.yaml
  */
-import { EnumCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type AutomationRulesEngineOperator } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getRulesEngineOperatorStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -65,7 +64,7 @@ export const getRulesEngineOperatorStandaloneColumns = (properties?: {
       },
       exportable: true,
       cell: () =>
-        flexRenderComponent(EnumCell, {
+        auroraRenderComponent(EnumCell, {
           inputs: { prefix: 'automation.rules-engine-operator.ValueKind' },
         }),
     },

@@ -53,11 +53,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-form.component.ts"
     },
     {
-      "integrity": "sha1:a2dfb0a4b4e329f8b3a3892188e58485d50a29a3",
+      "integrity": "sha1:f1b1862e1fede68b905c1ef813cb68c838b8521f",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:fdd94e54a8124fab733a46130f4fbacac80285d8",
+      "integrity": "sha1:3e317016fe97491001172bb5c46bee007534834b",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-view/features/relation-host-view-list.component.ts"
     },
     {

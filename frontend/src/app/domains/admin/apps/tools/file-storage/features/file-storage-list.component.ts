@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsFileStorage } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { FILE_STORAGE_LIST_CONFIG } from '../data-access/file-storage.list-config';
 import { getFileStorageStandaloneColumns } from '../file-storage.columns';
@@ -207,7 +207,7 @@ export default class FileStorageListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(FileStorageListActionsCell, {
+        auroraRenderComponent(FileStorageListActionsCell, {
           inputs: {
             onRequestEdit: (fileStorage: ToolsFileStorage) => this.onEdit(fileStorage),
             onRequestDelete: (fileStorage: ToolsFileStorage) => this.onDelete(fileStorage),
@@ -222,8 +222,8 @@ export default class FileStorageListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

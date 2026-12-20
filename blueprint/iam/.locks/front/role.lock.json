@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/iam.types.ts"
     },
     {
-      "integrity": "sha1:98e02896efc9ad52cac1b5d6220143a44631b049",
+      "integrity": "sha1:8c183a4efa2e06e35a44ce673ae21099aa03e297",
       "path": "frontend/src/app/domains/admin/apps/iam/role/role.columns.ts"
     },
     {
@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-form.component.ts"
     },
     {
-      "integrity": "sha1:d2d4520934eae8bf452f87a4ac8a9f017bde63b2",
+      "integrity": "sha1:552e8d6b964856c5f64c47ec422ac07071ff1b75",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:904cbfb81b86e490d9771623a1d252c6280a9a00",
+      "integrity": "sha1:2f146266cc4c79f27a32b4a78cfcbeab604eb057",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-list.component.ts"
     },
     {

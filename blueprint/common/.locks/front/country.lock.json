@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:e77e18b62cf192c072c786d4250d487848b4cb25",
+      "integrity": "sha1:c1caf9f4c63689d2087589b61fd5c6dbbc23ccea",
       "path": "frontend/src/app/domains/admin/apps/common/country/country.columns.ts"
     },
     {
@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:14d72194260b2a8fc64116ad885dd41f79afd168",
+      "integrity": "sha1:afda101d18ea7e7a619d461c899701251316298a",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:bd4200fee6de6bf81c2c9cfe832c47eb6f5137da",
+      "integrity": "sha1:e2b8af18e1c538bb752db1ac3dc7a7722091c079",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-list.component.ts"
     },
     {

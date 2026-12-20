@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -41,7 +42,6 @@ import {
   type AutomationStateMachineState,
   type FixtureStatefulItem,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { STATE_MACHINE_STATE_LIST_CONFIG } from '../../../automation/state-machine-state/data-access';
 import { getStateMachineStateStandaloneColumns } from '../../../automation/state-machine-state/state-machine-state.columns';
@@ -215,7 +215,7 @@ export default class StatefulItemListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(StatefulItemListActionsCell, {
+        auroraRenderComponent(StatefulItemListActionsCell, {
           inputs: {
             onRequestEdit: (statefulItem: FixtureStatefulItem) => this.onEdit(statefulItem),
             onRequestDelete: (statefulItem: FixtureStatefulItem) => this.onDelete(statefulItem),
@@ -228,8 +228,8 @@ export default class StatefulItemListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

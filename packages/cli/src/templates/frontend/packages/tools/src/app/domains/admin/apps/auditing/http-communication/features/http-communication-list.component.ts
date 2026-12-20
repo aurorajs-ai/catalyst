@@ -5,6 +5,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -34,7 +35,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGlobe } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type AuditingHttpCommunication } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { HTTP_COMMUNICATION_LIST_CONFIG } from '../data-access/http-communication.list-config';
 import { getHttpCommunicationStandaloneColumns } from '../http-communication.columns';
 import { HttpCommunicationListActionsCell } from './http-communication-list-actions-cell.component';
@@ -158,7 +158,7 @@ export default class HttpCommunicationListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(HttpCommunicationListActionsCell, {
+        auroraRenderComponent(HttpCommunicationListActionsCell, {
           inputs: {
             onRequestView: (httpCommunication: AuditingHttpCommunication) =>
               this.onOpen(httpCommunication),
@@ -171,8 +171,8 @@ export default class HttpCommunicationListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

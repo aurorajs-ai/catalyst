@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:402f8ba8a77d80c7c7508a037dbaf65e852f746a",
+      "integrity": "sha1:100403a1cecc83f3cabab6ee9368110ab8ff08b0",
       "path": "frontend/src/app/domains/admin/apps/common/lang/lang.columns.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:584e860570ad8717610f74c824f0b17606c63d3f",
+      "integrity": "sha1:4a14c3f413095aa128fdde49d1593785b215bd58",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-list.component.ts"
     },
     {

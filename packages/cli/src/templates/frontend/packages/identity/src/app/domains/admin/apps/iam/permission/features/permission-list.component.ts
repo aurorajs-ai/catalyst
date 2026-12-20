@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -50,7 +51,6 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type IamBoundedContext, type IamPermission } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBoundedContextStandaloneColumns } from '../../bounded-context/bounded-context.columns';
 import { BOUNDED_CONTEXT_LIST_CONFIG } from '../../bounded-context/data-access';
@@ -344,7 +344,7 @@ export default class PermissionListComponent implements OnInit {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(PermissionListActionsCell, {
+        auroraRenderComponent(PermissionListActionsCell, {
           inputs: {
             onRequestEdit: (permission: IamPermission) => this.onEdit(permission),
             onRequestDelete: (permission: IamPermission) => this.onDelete(permission),
@@ -357,8 +357,8 @@ export default class PermissionListComponent implements OnInit {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

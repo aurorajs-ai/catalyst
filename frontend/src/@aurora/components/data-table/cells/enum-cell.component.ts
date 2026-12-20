@@ -1,7 +1,8 @@
 import { Component, inject, input } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { deriveLanguageLoadedSignal, resolveEnumLabel } from '../../../lib/resolve-enum-label';
+import { injectAuroraRenderContext, type AuroraCellContext } from '../lib/table-engine';
 
 @Component({
   selector: 'au-enum-cell',
@@ -9,15 +10,16 @@ import { deriveLanguageLoadedSignal, resolveEnumLabel } from '../../../lib/resol
     {{ label }}
   `,
 })
-export class EnumCell<T = unknown> {
+export class EnumCell<T extends RowData = RowData> {
   readonly prefix = input.required<string>();
 
   private readonly translator = inject(TranslocoService);
-  private readonly context = injectFlexRenderContext<CellContext<T, string | null | undefined>>();
+  private readonly context =
+    injectAuroraRenderContext<AuroraCellContext<T, string | null | undefined>>();
   private readonly languageLoaded = deriveLanguageLoadedSignal(this.translator, this.prefix);
 
   /**
-   * A getter, NOT a `computed()`. `injectFlexRenderContext()` returns a Proxy whose `getValue()`
+   * A getter, NOT a `computed()`. `injectAuroraRenderContext()` returns a Proxy whose `getValue()`
    * is a plain method rather than a signal, so a `computed` tracks no dependency on the row's
    * value — it only tracks `languageLoaded()` — and caches the FIRST label forever. FlexRender
    * reuses this same component instance across rows and only marks it dirty for a fresh change

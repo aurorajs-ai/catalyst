@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/procedure.module.yaml
  */
-import { DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsProcedure } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 // #region AI customizations — status badge helpers
 
@@ -139,7 +138,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'checkedAt',
@@ -150,7 +149,7 @@ export const getProcedureStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'rowId',

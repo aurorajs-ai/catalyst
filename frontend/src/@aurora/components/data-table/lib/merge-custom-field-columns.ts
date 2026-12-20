@@ -1,4 +1,4 @@
-import { flexRenderComponent } from '@tanstack/angular-table';
+import type { RowData } from '@tanstack/angular-table';
 import { BooleanCell } from '../cells/boolean-cell.component';
 import type { CustomFieldValueType, DataTableColumnDef } from '../types';
 import {
@@ -6,6 +6,7 @@ import {
   pickCustomFieldValue,
   type CustomFieldValueRow,
 } from './custom-field-column';
+import { auroraRenderComponent } from './table-engine';
 
 /**
  * The minimal shape a consumer needs to produce a synthetic custom-field
@@ -78,7 +79,7 @@ const GENERAL_SEARCH_ELIGIBLE_TYPES: ReadonlySet<CustomFieldValueType> = new Set
  * @param associatedGroupIds - The `groupId`s whose `entityTypes` contains the
  *   queried entity's `entityType` (array-contains resolution).
  */
-export function mergeCustomFieldColumns<T>(
+export function mergeCustomFieldColumns<T extends RowData>(
   staticColumns: DataTableColumnDef<T>[],
   definitions: readonly CustomFieldDefinitionInput[],
   associatedGroupIds: ReadonlySet<string> | readonly string[],
@@ -97,7 +98,9 @@ export function mergeCustomFieldColumns<T>(
   return [...staticColumns, ...syntheticColumns];
 }
 
-function toSyntheticColumn<T>(definition: CustomFieldDefinitionInput): DataTableColumnDef<T> {
+function toSyntheticColumn<T extends RowData>(
+  definition: CustomFieldDefinitionInput,
+): DataTableColumnDef<T> {
   const generalSearchEligible = GENERAL_SEARCH_ELIGIBLE_TYPES.has(definition.type);
 
   return {
@@ -121,7 +124,7 @@ function toSyntheticColumn<T>(definition: CustomFieldDefinitionInput): DataTable
     customField: { definitionId: definition.definitionId, type: definition.type },
     cell:
       definition.type === 'boolean'
-        ? () => flexRenderComponent(BooleanCell, { inputs: {} })
+        ? () => auroraRenderComponent(BooleanCell, { inputs: {} })
         : (info) => formatCustomFieldCellValue(info.getValue(), definition),
   };
 }

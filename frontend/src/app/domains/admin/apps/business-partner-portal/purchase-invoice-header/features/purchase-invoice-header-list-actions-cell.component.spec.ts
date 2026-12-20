@@ -1,8 +1,8 @@
 import '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AuroraRender, auroraRenderComponent } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { FlexRender, flexRenderComponent } from '@tanstack/angular-table';
 import scopeEn from '../../../../../../../../public/i18n/business-partner-portal/en.json';
 import rootEn from '../../../../../../../../public/i18n/en.json';
 import { PurchaseInvoiceHeaderListActionsCell } from './purchase-invoice-header-list-actions-cell.component';
@@ -29,7 +29,7 @@ describe('PurchaseInvoiceHeaderListActionsCell', () => {
 
   it('follows the row of the flexRender context when the table reuses the cell', async () => {
     @Component({
-      imports: [FlexRender],
+      imports: [AuroraRender],
       template: `
         <ng-container *flexRender="content; props: props()" />
       `,
@@ -37,7 +37,7 @@ describe('PurchaseInvoiceHeaderListActionsCell', () => {
     class Host {
       readonly props = signal<object>({ row: { original: invoice('ERROR') } });
       readonly content = () =>
-        flexRenderComponent(PurchaseInvoiceHeaderListActionsCell, {
+        auroraRenderComponent(PurchaseInvoiceHeaderListActionsCell, {
           inputs: {
             onRequestEdit: () => undefined,
             onRequestDelete: () => undefined,

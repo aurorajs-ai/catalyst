@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -36,7 +37,6 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type SapIntegrationSapPullSource } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { SAP_PULL_SOURCE_LIST_CONFIG } from '../data-access/sap-pull-source.list-config';
 import { getSapPullSourceStandaloneColumns } from '../sap-pull-source.columns';
@@ -208,7 +208,7 @@ export default class SapPullSourceListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(SapPullSourceListActionsCell, {
+        auroraRenderComponent(SapPullSourceListActionsCell, {
           inputs: {
             onRequestEdit: (sapPullSource: SapIntegrationSapPullSource) =>
               this.onEdit(sapPullSource),
@@ -223,8 +223,8 @@ export default class SapPullSourceListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

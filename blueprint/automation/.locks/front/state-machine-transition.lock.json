@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
     },
     {
-      "integrity": "sha1:c947844dd2b848d489d2c035bcc72c34e57c3514",
+      "integrity": "sha1:2eb03b5375f11b9894a0038768da815b20c67e22",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/state-machine-transition.columns.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:2bed6296cef96402b8a271eab815859c2e36cc4c",
+      "integrity": "sha1:5063e582371f507e121c8748120fea7f8ac0125f",
       "path": "frontend/src/app/domains/admin/apps/automation/state-machine-transition/features/state-machine-transition-list.component.ts"
     },
     {

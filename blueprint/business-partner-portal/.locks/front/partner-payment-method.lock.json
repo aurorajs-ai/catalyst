@@ -37,11 +37,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-form.component.ts"
     },
     {
-      "integrity": "sha1:085d503c2cc8053393fbc14c5e185027e1222fe9",
+      "integrity": "sha1:062753c9eac2ab9b9f0cc467529698afa049dd54",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:4ad54e28dc6da5be4849a814df8917fefe13f145",
+      "integrity": "sha1:8d32ed3d8bb2673eb03e5ffa9964a0b8f1c55470",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/partner-payment-method/features/partner-payment-method-list.component.ts"
     },
     {

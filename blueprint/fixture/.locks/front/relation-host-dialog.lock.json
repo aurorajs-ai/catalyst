@@ -49,11 +49,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-form.component.ts"
     },
     {
-      "integrity": "sha1:fd6a37f427c84da03705c1af38b1d39e24f45f26",
+      "integrity": "sha1:3aa08b2358a9925b872bddfec1aeb9e68bef630f",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:9d210a7d97b412a4aff562208f71e1d9206caa78",
+      "integrity": "sha1:4435943cbd133d5be8eba139cbdd741564ea9a60",
       "path": "frontend/src/app/domains/admin/apps/fixture/relation-host-dialog/features/relation-host-dialog-list.component.ts"
     },
     {

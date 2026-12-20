@@ -1,8 +1,8 @@
 import '@angular/compiler';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AuroraRender, auroraRenderComponent } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { FlexRender, flexRenderComponent } from '@tanstack/angular-table';
 import rootEn from '../../../../../../../../public/i18n/en.json';
 import { RulesEngineDecisionListActionsCell } from './rules-engine-decision-list-actions-cell.component';
 
@@ -26,7 +26,7 @@ describe('RulesEngineDecisionListActionsCell', () => {
     const viewed: unknown[] = [];
 
     @Component({
-      imports: [FlexRender],
+      imports: [AuroraRender],
       template: `
         <ng-container *flexRender="content; props: props()" />
       `,
@@ -34,7 +34,7 @@ describe('RulesEngineDecisionListActionsCell', () => {
     class Host {
       readonly props = signal<object>({ row: { original: row } });
       readonly content = () =>
-        flexRenderComponent(RulesEngineDecisionListActionsCell, {
+        auroraRenderComponent(RulesEngineDecisionListActionsCell, {
           inputs: { onRequestView: (decision: unknown) => viewed.push(decision) },
         });
     }

@@ -5,10 +5,14 @@
  *
  * Overrides blueprint/iam/account.module.yaml → see excludedFiles.
  */
-import { BooleanCell, HlmBadgeIconCell, type DataTableColumnDef } from '@aurora';
+import {
+  auroraRenderComponent,
+  BooleanCell,
+  HlmBadgeIconCell,
+  type DataTableColumnDef,
+} from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type IamAccount, type IamTenant } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAccountStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -26,7 +30,7 @@ export const getAccountStandaloneColumns = (properties?: {
       filter: { type: 'text' },
       relation: { association: 'tenants' },
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCell, {
+        auroraRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<IamTenant[]>() ?? []) as IamTenant[],
             label: (tenant: unknown) => (tenant as IamTenant).name,
@@ -43,7 +47,7 @@ export const getAccountStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'textArray' },
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCell, {
+        auroraRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<string[]>() ?? []) as string[],
             label: (tag: unknown) => String(tag),
@@ -60,7 +64,7 @@ export const getAccountStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'textArray' },
       cell: (info) =>
-        flexRenderComponent(HlmBadgeIconCell, {
+        auroraRenderComponent(HlmBadgeIconCell, {
           inputs: {
             items: (info.getValue<string[]>() ?? []) as string[],
             label: (scope: unknown) => String(scope),
@@ -145,7 +149,7 @@ export const getAccountStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
       accessorKey: 'type',

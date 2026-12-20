@@ -5,6 +5,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  auroraRenderComponent,
   buildWorkingStateMetadata,
   ColumnToggle,
   DataTable,
@@ -42,7 +43,6 @@ import {
   type AutomationStateMachineState,
   type AutomationStateMachineTransition,
 } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { STATE_MACHINE_MACHINE_LIST_CONFIG } from '../../state-machine-machine/data-access';
 import { getStateMachineMachineStandaloneColumns } from '../../state-machine-machine/state-machine-machine.columns';
@@ -225,7 +225,7 @@ export default class StateMachineTransitionListComponent {
       enableSorting: false,
       header: '',
       cell: () =>
-        flexRenderComponent(StateMachineTransitionListActionsCell, {
+        auroraRenderComponent(StateMachineTransitionListActionsCell, {
           inputs: {
             onRequestEdit: (stateMachineTransition: AutomationStateMachineTransition) =>
               this.onEdit(stateMachineTransition),
@@ -240,8 +240,8 @@ export default class StateMachineTransitionListComponent {
       size: 40,
       enableHiding: false,
       enableSorting: false,
-      header: () => flexRenderComponent(HeadSelection),
-      cell: () => flexRenderComponent(RowSelection),
+      header: () => auroraRenderComponent(HeadSelection),
+      cell: () => auroraRenderComponent(RowSelection),
     },
     ...this.baseColumns,
   ];

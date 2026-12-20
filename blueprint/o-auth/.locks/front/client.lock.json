@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/o-auth.types.ts"
     },
     {
-      "integrity": "sha1:bb36d9d9519480db6c100d7031103583b857dbcf",
+      "integrity": "sha1:29c204ba8a8252acc2e8e5d15344d85a92c69ca9",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/client.columns.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:34283f811b86069c3d69b0890e39f4c6e487b400",
+      "integrity": "sha1:85db79e765b86d67cd1c265410db6f7402f83a32",
       "path": "frontend/src/app/domains/admin/apps/o-auth/client/features/client-list.component.ts"
     },
     {

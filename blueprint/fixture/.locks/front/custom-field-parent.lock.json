@@ -41,11 +41,11 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:97ad3d2d4033f549d86481c816a79c761e3d3d8d",
+      "integrity": "sha1:d2a8ecc259d8bffda54cb6629cd6a5af5b6c023f",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:cc3de899f80a6ad59e57f38c09ba29ffb1007f09",
+      "integrity": "sha1:3d3f308093facc3c0e4021ebc78d83a071eb2495",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-list.component.ts"
     },
     {

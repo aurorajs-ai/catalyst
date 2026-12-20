@@ -2,10 +2,9 @@
  * @aurora-catalyst-generated
  * @source blueprint/o-auth/authorization-code.module.yaml
  */
-import { BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
+import { auroraRenderComponent, BooleanCell, DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getAuthorizationCodeStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -112,7 +111,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'dateTime' },
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => auroraRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'isUsed',
@@ -123,7 +122,7 @@ export const getAuthorizationCodeStandaloneColumns = (properties?: {
       filterable: true,
       filter: { type: 'boolean' },
       exportable: true,
-      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+      cell: () => auroraRenderComponent(BooleanCell, { inputs: {} }),
     },
   ];
 };
