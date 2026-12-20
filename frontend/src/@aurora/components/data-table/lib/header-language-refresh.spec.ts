@@ -39,6 +39,8 @@ class Host {
       { id: 'plain', label: () => this.translator.translate('Name') },
       { id: 'sortable', sortable: true, label: () => this.translator.translate('Name') },
       { id: 'scoped', label: () => this.translator.translate('sc.Name') },
+      // A column that declares its own header (the generator does for many-to-many columns).
+      { id: 'explicit', header: () => this.translator.translate('Name') },
     ] satisfies DataTableColumnDef<Row>[],
   }).table;
 }
@@ -77,6 +79,17 @@ describe('header labels through FlexRender', () => {
 
     expect(text('plain')).toBe('Nombre');
     expect(text('sortable')).toBe('Nombre');
+  });
+
+  it('refresh a header the column declares itself when the active language changes', async () => {
+    const { fixture, text, translator } = await setup(true);
+    expect(text('explicit')).toBe('Name');
+
+    translator.setActiveLang('es');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(text('explicit')).toBe('Nombre');
   });
 
   it('replace a raw key rendered before its scope translations finished loading', async () => {

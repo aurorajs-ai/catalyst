@@ -59,7 +59,19 @@ export function applySortHeaders<T extends RowData>(
   refreshOn?: () => unknown,
 ): DataTableColumnDef<T>[] {
   return columns.map((col) => {
-    if (col.header || !col.label) return col;
+    if (col.header) {
+      // An explicit header function (the generator emits them for many-to-many columns) can
+      // translate too: it must read `refreshOn` like the ones built below. Other headers stay as is.
+      const explicitHeader = col.header;
+      if (typeof explicitHeader !== 'function' || !refreshOn) return col;
+      return Object.assign({}, col, {
+        header: (context: Parameters<typeof explicitHeader>[0]) => {
+          refreshOn();
+          return explicitHeader(context);
+        },
+      });
+    }
+    if (!col.label) return col;
     const labelFn = typeof col.label === 'function' ? col.label : () => col.label as string;
     // Without a header TanStack renders the column id, so a non-sortable column gets its label as text.
     if (!col.sortable) {
