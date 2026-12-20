@@ -112,12 +112,13 @@ const READ_ONLY_SUFFIXES = ['.access', '.get'];
  *     inside the impersonated session.
  *   - `oAuth.client.` / `oAuth.application.` / `oAuth.credential.` — full write surface. Minting
  *     a new OAuth client, application, or credential row is the o-auth side of the same risk.
- *   - `iam.user.update` / `iam.user.upsert` — deliberately NARROWER than the full `iam.user.`
- *     prefix (create/delete/get/access are NOT included): both can set `IamUser.password`,
- *     closing the password-reset takeover path onto another admin account. `.create`/`.delete`
- *     are excluded on purpose — new-account privilege already requires `iam.account.create`
- *     (denylisted above), so including them here would duplicate that coverage without closing
- *     a distinct gap.
+ *   - `iam.user.update` / `iam.user.upsert` / `iam.user.delete` — deliberately NARROWER than the
+ *     full `iam.user.` prefix (create/get/access are NOT included). `update` and `upsert` can set
+ *     `IamUser.password`, closing the password-reset takeover path onto another admin account.
+ *     `delete` is live (the user is deleted before its account, see BR-IAM-ACCOUNT-024) and ends the
+ *     target's sessions; the account delete is already covered by `iam.account.`. `.create` is
+ *     excluded on purpose — new-account privilege already requires `iam.account.create`
+ *     (denylisted above), so it would duplicate that coverage without closing a distinct gap.
  *   - `tools.keyValue.` — full write surface (NEW-1 fix). This is the table
  *     `resolveImpersonationPrivilegeDenylist` itself reads back on every request; without this
  *     entry, a target holding `tools.keyValue.update` could mutate THIS very deny-list from inside
@@ -148,6 +149,7 @@ export const DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST: readonly string[] = [
   'oAuth.credential.',
   'iam.user.update',
   'iam.user.upsert',
+  'iam.user.delete',
   'tools.keyValue.',
   'oAuth.authorizationCode.',
   'oAuth.authorizationCode.get',

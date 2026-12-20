@@ -125,7 +125,8 @@ export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {
 
     // Leaf-first: IamUser.accountId → IamAccount has no cascade; delete the
     // user BEFORE the account to avoid an FK violation.
-    await this.deleteUserByIdHandler.main(userId, undefined, handlerMeta);
+    // System caller (no account), like the account delete below.
+    await this.deleteUserByIdHandler.main(userId, undefined, undefined, handlerMeta);
     // System caller (no account): if a managed account ever held SUDO, this delete fails with 401
     // by BR-IAM-ACCOUNT-018 and rolls back the caller's transaction.
     await this.deleteAccountByIdHandler.main(accountId, undefined, undefined, handlerMeta);

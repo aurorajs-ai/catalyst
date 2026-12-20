@@ -186,8 +186,6 @@ excludedOperations:
   - operation: deleteById
     layers:
       - rest
-      - graphql
-      - ui
   - find
   - operation: findById
     layers:

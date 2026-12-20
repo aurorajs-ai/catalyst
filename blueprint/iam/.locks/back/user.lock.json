@@ -61,11 +61,11 @@
       "path": "backend/src/@api/iam/user/dto/index.ts"
     },
     {
-      "integrity": "sha1:883af25711169f05019fc5be1fddb1021132d263",
+      "integrity": "sha1:e769e69679a1b71bd43bb538b995c7d75d3b5092",
       "path": "backend/src/@api/iam/user/graphql/iam-user.graphql"
     },
     {
-      "integrity": "sha1:54cba8c6aad1e46f365d812da0f44ff8a18af51f",
+      "integrity": "sha1:4624c50995f83c30f5214e3c167ca1cbe91a13c3",
       "path": "backend/src/@api/iam/user/index.ts"
     },
     {
@@ -87,6 +87,10 @@
     {
       "integrity": "sha1:7deab203c62213ece1625741900db14895bab551",
       "path": "backend/src/@app/iam/user/application/iam-user.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:dd4d29a4046dd06b5bfedc10feaecb856efc6ab2",
+      "path": "backend/src/@api/iam/user/resolvers/iam-delete-user-by-id.resolver.ts"
     }
   ],
   "version": "0.2.0"
