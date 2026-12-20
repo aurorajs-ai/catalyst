@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { randomUUID } from 'node:crypto';
+import { DatabaseError } from 'pg';
 import { RequestContext } from '../../domain/request-context/index.js';
 
 /** The slice of the HTTP response the filter uses; the adapter (express) is the app's choice. */
@@ -19,20 +20,23 @@ interface JsonResponse {
 /** Postgres `invalid_text_representation`: a malformed value, e.g. a non-uuid id for a uuid column. */
 const INVALID_TEXT_REPRESENTATION = '22P02';
 
+/** Drizzle wraps the driver error; a query sent straight to the `pg` pool throws it bare. */
+type DatabaseQueryError = DrizzleQueryError | DatabaseError;
+
 /**
- * Turns any `DrizzleQueryError` that reaches the edge into a generic response. `DrizzleQueryError`
- * is not an `HttpException`, so `@nestjs/apollo` and Nest's base filter would send its `message`
- * (the full SQL text and bound parameters) to the client. The full detail goes to the server log
+ * Turns any database error that reaches the edge into a generic response. These errors are not an
+ * `HttpException`, so `@nestjs/apollo` and Nest's base filter would send its `message`
+ * (SQL text, bound parameters, driver text) to the client. The diagnostic detail goes to the server log
  * under the same correlation id the client receives. Database errors only: business errors stay
  * `HttpException`s thrown by the code that detects them.
  */
-@Catch(DrizzleQueryError)
-export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryError> {
+@Catch(DrizzleQueryError, DatabaseError)
+export class DatabaseExceptionFilter implements ExceptionFilter<DatabaseQueryError> {
   private readonly logger = new Logger(DatabaseExceptionFilter.name);
 
-  catch(exception: DrizzleQueryError, host: ArgumentsHost): HttpException {
+  catch(exception: DatabaseQueryError, host: ArgumentsHost): HttpException {
     const correlationId = this.resolveCorrelationId();
-    const driverCode = (exception.cause as { code?: string } | undefined)?.code;
+    const driverCode = this.driverError(exception).code;
 
     this.logger.error(this.describe(correlationId, exception), this.frames(exception));
 
@@ -70,20 +74,27 @@ export class DatabaseExceptionFilter implements ExceptionFilter<DrizzleQueryErro
    * and `cause.where` echo bound parameters and row data (hashes, tokens, personal data), so none of
    * them is logged. The SQL keeps its `$n` placeholders.
    */
-  private describe(correlationId: string, exception: DrizzleQueryError): string {
-    const cause = (exception.cause ?? {}) as Record<string, unknown>;
+  private describe(correlationId: string, exception: DatabaseQueryError): string {
+    const driverError = this.driverError(exception);
     const metadata = ['code', 'schema', 'table', 'column', 'constraint', 'routine']
-      .filter((key) => typeof cause[key] === 'string')
-      .map((key) => `${key}=${String(cause[key])}`);
+      .filter((key) => typeof driverError[key] === 'string')
+      .map((key) => `${key}=${String(driverError[key])}`);
 
-    return [`[${correlationId}] database error`, ...metadata, `query=${exception.query}`].join(' ');
+    const query = exception instanceof DrizzleQueryError ? [`query=${exception.query}`] : [];
+
+    return [`[${correlationId}] database error`, ...metadata, ...query].join(' ');
+  }
+
+  private driverError(exception: DatabaseQueryError): Record<string, unknown> {
+    const error = exception instanceof DrizzleQueryError ? exception.cause : exception;
+    return (error ?? {}) as unknown as Record<string, unknown>;
   }
 
   /**
    * The stack minus its message lines: the message embeds the parameter values and may span several
    * lines, so it is cut out by content before keeping only the frame lines.
    */
-  private frames(exception: DrizzleQueryError): string {
+  private frames(exception: DatabaseQueryError): string {
     const withoutMessage = (exception.stack ?? '').replace(exception.message, '');
     return withoutMessage
       .split('\n')

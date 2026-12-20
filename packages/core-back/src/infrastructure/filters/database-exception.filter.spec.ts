@@ -1,5 +1,6 @@
 import { ArgumentsHost, HttpException, Logger } from '@nestjs/common';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
+import { DatabaseError } from 'pg';
 import { RequestContext } from '../../domain/request-context/index.js';
 import { DatabaseExceptionFilter } from './database-exception.filter.js';
 
@@ -145,6 +146,27 @@ describe('DatabaseExceptionFilter', () => {
 
     const logged = JSON.stringify(errorLog.mock.calls[0]);
     expect(logged).toMatch(/at .*database-exception\.filter\.spec/);
+    expect(logged).not.toContain(SECRET);
+  });
+
+  it('catches a raw pg error, from a query that does not go through Drizzle', () => {
+    expect(Reflect.getMetadata('__filterCatchExceptions__', DatabaseExceptionFilter)).toEqual([
+      DrizzleQueryError,
+      DatabaseError,
+    ]);
+
+    const raw = Object.assign(new DatabaseError(`bad value "${SECRET}"`, 0, 'error'), {
+      code: '22P02',
+      routine: 'boolin',
+    });
+    const result = open(() => filter.catch(raw, graphqlHost)) as HttpException;
+
+    expect(result.getStatus()).toBe(400);
+    expect(serialize(result)).not.toContain(SECRET);
+    const logged = JSON.stringify(errorLog.mock.calls[0]);
+    expect(logged).toContain('code=22P02');
+    expect(logged).toContain('routine=boolin');
+    expect(logged).not.toContain('query=');
     expect(logged).not.toContain(SECRET);
   });
 
