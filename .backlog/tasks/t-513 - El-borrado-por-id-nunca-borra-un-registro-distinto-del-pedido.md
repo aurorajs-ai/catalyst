@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:11:53Z'
-updated_date: '2026-12-20T09:22:03Z'
+updated_date: '2026-12-20T09:29:55Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -75,4 +75,11 @@ Reproducción (2026-12-20), backend/test/acceptance/business-partner-portal/part
 Causa: el servicio generado borra partnerContact.id (fila leída); DrizzleRepository.findById (packages/core-back/.../drizzle.repository.ts:142-149) aplica la agregación del cliente; @TenantConstraint solo añade el where de tenant. iam está protegido porque su handler quita aggregation (iam-delete-account-by-id.handler.ts:41).
 
 Medición del conjunto vacío (2026-12-20), prueba 5 del mismo describe: el llamante (tenant A) borra una fila del tenant B por su propio id con { aggregation: { fields: [{ fn: 'max', field: 'firstName', as: 'firstName' | 'id' }] } }. findById NO devuelve null: devuelve { firstName: null } o { id: null } (agregado sin GROUP BY sobre 0 filas). Con el código actual la fila sobrevive solo porque core-back rechaza un DELETE sin WHERE (500). Con la forma de iam en el servicio (if (!row) return; deleteById(id)) las pruebas 1-3 pasan, pero la prueba 5 FALLA: la fila del tenant B se borra. Conclusión: borrar el id pedido no basta; la agregación del cliente debe salir de la lectura por id. Origen: DrizzleRepository.findById (packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle.repository.ts:126-160) fusiona el constraint completo, aggregation incluida.
+
+Decisión (2026-12-20, @carlos): opción A, el arreglo va a core-back. La lectura por id deja de aplicar `aggregation` del constraint del cliente. Revisión de los demás métodos (lectura de código, sin ejecutar):
+- Ningún llamante usa `aggregation` a través de findById a propósito (frontend, plantillas, backend): ignorarla no pierde nada.
+- Las escrituras (update, updateById, updateAndIncrement, delete, deleteById) compilan solo `where`: aggregation, limit, offset y order no amplían ni desvían la escritura.
+- updateById y deleteById hacen una pre-lectura (executeFindFirst) que SÍ aplica aggregation: sobre 0 filas devuelve una fila falsa y salta su comprobación de NotFound. La escritura no cambia de fila, pero el arreglo de core-back debe cubrir también estas pre-lecturas.
+- count y max/min/sum: seguros (solo where / sobrescriben aggregation).
+- VULNERABLE fuera de findById: el borrado múltiple de módulos con tabla i18n (plantilla delete/*delete-__module_names__.service.ts.eta; copias en common-delete-countries.service.ts:20-48 y, por confirmar, fixture custom-field-parent). Lee con get(queryStatement, constraint) y borra las filas i18n de `rows.map(row => row.id)`: con una agregación de alias «id», borra las traducciones de cualquier id, también de otro tenant. Verificado leyendo common-delete-countries.service.ts; el ataque NO se ha ejecutado.
 <!-- SECTION:NOTES:END -->
