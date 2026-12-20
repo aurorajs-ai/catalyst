@@ -119,4 +119,4 @@ Borra el usuario cuando la persona ya no debe entrar con su contraseña pero la 
 
 Se borran los datos personales y la contraseña del usuario, y se cierran todas las sesiones de la cuenta. La cuenta se conserva tal cual: sigue activa o inactiva como estaba, con su tipo, sus roles y sus tenants. Una cuenta sin usuario no puede iniciar sesión con contraseña.
 
-La opción **Borrar usuario** solo aparece en las filas que tienen usuario, si tu cuenta tiene permiso para ello y si la cuenta no la gestiona otro módulo. Igual que al eliminar una cuenta, una cuenta con permisos de administración completos solo puede ser tratada por otra cuenta con esos mismos permisos.
+La opción **Borrar usuario** solo aparece en las filas que tienen usuario, si tu cuenta tiene permiso para ello y si la cuenta no la gestiona otro módulo. Igual que al eliminar una cuenta, una cuenta con permisos de administración total solo puede ser tratada por otra cuenta con esos mismos permisos.
