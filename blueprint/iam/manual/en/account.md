@@ -107,3 +107,16 @@ When the **Managed by** column shows a value, another module of the application 
 ## Delete an account
 
 See [Delete a row](/manual/general.02-listados#general.02-listados.delete-a-row). Delete an account only when it is no longer needed; to stop a person from signing in without deleting their account, [deactivate it](/manual/iam.account#iam.account.deactivate-an-account).
+
+An account that has a user cannot be deleted directly: the application refuses with the notice "The account still has a user. Delete the user first." and changes nothing. First [delete the user](/manual/iam.account#iam.account.delete-the-user-of-an-account) and then delete the account. An account without a user is deleted directly.
+
+## Delete the user of an account
+
+Delete the user when the person must no longer sign in with their password but the account must be kept.
+
+1. In the accounts list, open the row menu and choose **Delete user**.
+2. Confirm in the dialog.
+
+The user's personal data and password are deleted, and every session of the account is closed. The account is kept as it was: still active or inactive, with its type, roles and tenants. An account without a user cannot sign in with a password.
+
+The **Delete user** option appears only on rows that have a user, if your account has permission for it and if the account is not managed by another module. As when deleting an account, an account with full administration permissions can only be handled by another account with those same permissions.

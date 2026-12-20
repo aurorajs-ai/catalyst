@@ -107,3 +107,16 @@ Cuando la columna **Gestionado por** muestra un valor, la cuenta la mantiene otr
 ## Eliminar una cuenta
 
 Consulta [Eliminar una fila](/manual/general.02-listados#general.02-listados.eliminar-una-fila). Elimina una cuenta solo si ya no hace falta; para impedir que una persona entre sin borrar su cuenta, [desactívala](/manual/iam.account#iam.account.desactivar-una-cuenta).
+
+Una cuenta que tiene un usuario no se puede eliminar directamente: la aplicación lo rechaza con el aviso «La cuenta todavía tiene un usuario. Borra primero el usuario.» y no cambia nada. Primero [borra el usuario](/manual/iam.account#iam.account.borrar-el-usuario-de-una-cuenta) y después elimina la cuenta. Una cuenta sin usuario se elimina directamente.
+
+## Borrar el usuario de una cuenta
+
+Borra el usuario cuando la persona ya no debe entrar con su contraseña pero la cuenta debe conservarse.
+
+1. En la lista de cuentas, abre el menú de la fila y elige **Borrar usuario**.
+2. Confirma en el diálogo.
+
+Se borran los datos personales y la contraseña del usuario, y se cierran todas las sesiones de la cuenta. La cuenta se conserva tal cual: sigue activa o inactiva como estaba, con su tipo, sus roles y sus tenants. Una cuenta sin usuario no puede iniciar sesión con contraseña.
+
+La opción **Borrar usuario** solo aparece en las filas que tienen usuario, si tu cuenta tiene permiso para ello y si la cuenta no la gestiona otro módulo. Igual que al eliminar una cuenta, una cuenta con permisos de administración completos solo puede ser tratada por otra cuenta con esos mismos permisos.
