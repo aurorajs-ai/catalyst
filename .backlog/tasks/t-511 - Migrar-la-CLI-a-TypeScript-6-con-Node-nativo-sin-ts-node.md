@@ -1,11 +1,11 @@
 ---
 id: T-511
 title: Migrar la CLI a TypeScript 6 con Node nativo, sin ts-node
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-19T19:15:16Z'
-updated_date: '2026-12-19T19:42:58Z'
+updated_date: '2026-12-20T01:46:50Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -92,3 +92,15 @@ tsx es devDependency de packages/cli solo porque @oclif/core 5.1.18 exige un loa
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #917
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T01:46:50Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->

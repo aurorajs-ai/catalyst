@@ -3,10 +3,11 @@ id: T-510
 title: >-
   La API no muestra SQL interno en sus errores y una cuenta con usuario solo se
   borra después de borrar su usuario
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-19T18:23:34Z'
-updated_date: '2026-12-19T19:04:15Z'
+updated_date: '2026-12-20T01:45:59Z'
 labels:
   - tier:medium
   - lane:frontier
