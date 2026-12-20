@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T10:32:20Z'
-updated_date: '2026-12-20T12:05:38Z'
+updated_date: '2026-12-20T16:22:01Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -44,20 +44,55 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una prueba e2e demuestra si una aggregation, limit u offset del cliente en un borrado múltiple deja filas borradas sin auditoría de pivotes; el resultado queda en las notas
-- [ ] #2 Una prueba e2e demuestra si la respuesta y el evento <bc>.<module>.deleted del borrado múltiple difieren de las filas borradas; el resultado queda en las notas
-- [ ] #3 Si un fallo no se reproduce, su parte se cierra con esa evidencia y sin cambios de código
-- [ ] #4 La lectura de deletingAggregateHook del delete() masivo usa solo where, en DrizzleRepository y DrizzleCatalystRepository
-- [ ] #5 La plantilla del handler de borrado múltiple devuelve y emite solo las filas que cumplen where; una prueba del generador falla con la plantilla anterior; las copias de backend/src/@app quedan corregidas
-- [ ] #6 Las notas indican cómo llega el arreglo a los proyectos ya instalados
-- [ ] #7 Procesos y reglas de negocio de cli revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #1 Una prueba e2e demuestra si una aggregation, limit u offset del cliente en un borrado múltiple deja filas borradas sin auditoría de pivotes; el resultado queda en las notas
+- [x] #2 Una prueba e2e demuestra si la respuesta y el evento <bc>.<module>.deleted del borrado múltiple difieren de las filas borradas; el resultado queda en las notas
+- [x] #3 Si un fallo no se reproduce, su parte se cierra con esa evidencia y sin cambios de código
+- [x] #4 La lectura de deletingAggregateHook del delete() masivo usa solo where, en DrizzleRepository y DrizzleCatalystRepository
+- [x] #5 La plantilla del handler de borrado múltiple devuelve y emite solo las filas que cumplen where; una prueba del generador falla con la plantilla anterior; las copias de backend/src/@app quedan corregidas
+- [x] #6 Las notas indican cómo llega el arreglo a los proyectos ya instalados
+- [x] #7 Procesos y reglas de negocio de cli revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #8 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Reproducción (AC #1, #2)
+Prueba: backend/test/acceptance/fiscal/tax-delete-many-statement-scope.e2e-spec.ts (módulo fiscal/tax, pivote FiscalTaxPosition, el único módulo real con borrado múltiple y auditoría de pivotes). 5 filas cumplen where en cada caso. Antes del arreglo:
+| consulta | borradas | auditadas | respuesta/evento |
+|---|---|---|---|
+| sin ventana | 5 | 5 | 5 |
+| limit 2 | 5 | 2 | 2 |
+| offset 3 | 5 | 2 | 2 |
+| aggregation (count + groupBy) | 5 | 0 | 1 fila agregada (+ error GraphQL de id nulo) |
+Los dos fallos se reproducen; AC #3 no aplica. fiscal_tax_position no tiene FK: la auditoría es su único registro.
+
+## Arreglo (AC #4, #5)
+- core-back, DrizzleRepository y DrizzleCatalystRepository: la lectura de deletingAggregateHook del delete() masivo usa solo el where combinado (o {} con allRows sin where).
+- Plantilla del handler de borrado múltiple: la lectura lleva where y relations del cliente y de la restricción, cada una solo si existe. relations se conserva por decisión del owner: carga hijos y nunca quita filas padre. Sin where, el repositorio devuelve 400 (no el 500 del validador).
+- Prueba del generador: packages/cli/test/codegen/backend/delete-many-handler-statement-scope.test.ts, falla con la plantilla anterior.
+- Copias corregidas: 37 handlers de backend/src/@app (con sus sha1 en blueprint/**/.locks/back), 8 goldens del generador y 25 handlers de la copia empaquetada (node scripts/packager/publish.mjs).
+- Revisión: /security-review sin hallazgos; judgment-day con dos jueces APPROVED en ronda 2; /code-review medium.
+- Rechazado (INFO): sin where, el handler lee todas las filas de la restricción antes del 400. Sin where y sin limit ya pasaba antes; una comprobación en el handler duplicaría la del repositorio.
+
+## Cómo llega a los proyectos instalados (AC #6)
+1. core-back: el arreglo del repositorio llega con la siguiente versión publicada de @aurorajs.dev/core-back (patch sobre 7.1.1); el proyecto actualiza la dependencia.
+2. Módulos propios del proyecto: catalyst generate vuelve a emitir el handler de borrado múltiple. Si el proyecto no lo modificó (sha1 del lock igual), se sustituye; si lo modificó, queda un .origin para conciliar.
+3. Paquetes instalados con catalyst add (tools, fiscal, common, reporting, sap-integration, automation, identity): catalyst upgrade trae la copia empaquetada corregida.
+
+## Procesos y reglas (AC #7)
+No existe blueprint/cli: el BC cli no tiene processes.yaml ni catálogo de reglas. Sin cambios.
+
+## Documentación técnica (AC #8)
+catalyst-docs-from-spec, modo B: el arreglo restaura el comportamiento documentado («Delete many rows by filter», docs concepts/backend/module-scaffolding.md:80). Sin cambios.
+
+PR: https://github.com/aurorajs-ai/catalyst/pull/924
+<!-- SECTION:NOTES:END -->
