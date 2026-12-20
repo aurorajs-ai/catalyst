@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-20T09:11:53Z'
-updated_date: '2026-12-20T09:29:55Z'
+updated_date: '2026-12-20T10:32:43Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -45,15 +45,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una prueba e2e contra un módulo generado fuera de iam, con una agregación de alias «id» en el constraint, demuestra si el borrado por id elimina otro registro; el resultado queda en las notas
-- [ ] #2 La misma prueba cubre un módulo con alcance por tenant y dice si se puede borrar un registro de otro tenant
+- [x] #1 Una prueba e2e contra un módulo generado fuera de iam, con una agregación de alias «id» en el constraint, demuestra si el borrado por id elimina otro registro; el resultado queda en las notas
+- [x] #2 La misma prueba cubre un módulo con alcance por tenant y dice si se puede borrar un registro de otro tenant
 - [ ] #3 Si el fallo no se reproduce, la tarea se cierra con esa evidencia y sin cambios de código; los criterios siguientes se marcan como no aplicables
-- [ ] #4 La plantilla del generador borra el id pedido, o la clave compuesta pedida, nunca el de la fila leída; una prueba del generador falla con la plantilla anterior
-- [ ] #5 Todos los servicios de borrado por id de backend/src/@app quedan corregidos, incluidos los 3 de clave compuesta; un recuento repetido da 0 pendientes
-- [ ] #6 El filtro del cliente sigue limitando el borrado: un registro fuera de su alcance no se borra
-- [ ] #7 Las demás plantillas que escriben tras leer con el constraint del cliente están revisadas, y las notas dicen cuáles comparten el fallo
-- [ ] #8 Las notas indican cómo llega el arreglo a los proyectos ya instalados
-- [ ] #9 Procesos y reglas de negocio revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #4 La plantilla del generador borra el id pedido, o la clave compuesta pedida, nunca el de la fila leída; una prueba del generador falla con la plantilla anterior
+- [x] #5 Todos los servicios de borrado por id de backend/src/@app quedan corregidos, incluidos los 3 de clave compuesta; un recuento repetido da 0 pendientes
+- [x] #6 El filtro del cliente sigue limitando el borrado: un registro fuera de su alcance no se borra
+- [x] #7 Las demás plantillas que escriben tras leer con el constraint del cliente están revisadas, y las notas dicen cuáles comparten el fallo
+- [x] #8 Las notas indican cómo llega el arreglo a los proyectos ya instalados
+- [x] #9 Procesos y reglas de negocio revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #10 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -82,4 +82,18 @@ Decisión (2026-12-20, @carlos): opción A, el arreglo va a core-back. La lectur
 - updateById y deleteById hacen una pre-lectura (executeFindFirst) que SÍ aplica aggregation: sobre 0 filas devuelve una fila falsa y salta su comprobación de NotFound. La escritura no cambia de fila, pero el arreglo de core-back debe cubrir también estas pre-lecturas.
 - count y max/min/sum: seguros (solo where / sobrescriben aggregation).
 - VULNERABLE fuera de findById: el borrado múltiple de módulos con tabla i18n (plantilla delete/*delete-__module_names__.service.ts.eta; copias en common-delete-countries.service.ts:20-48 y, por confirmar, fixture custom-field-parent). Lee con get(queryStatement, constraint) y borra las filas i18n de `rows.map(row => row.id)`: con una agregación de alias «id», borra las traducciones de cualquier id, también de otro tenant. Verificado leyendo common-delete-countries.service.ts; el ataque NO se ha ejecutado.
+
+Implementación (2026-12-20, decisión opción A de @carlos):
+- core-back: nuevo `composeByIdStatement` (drizzle-base.repository.ts) quita `aggregation` del constraint en findById y en las pre-lecturas de updateById y deleteById, en DrizzleRepository y DrizzleCatalystRepository. `get` conserva aggregation a propósito.
+- Plantilla de borrado por id y sus 70 copias (3 de clave compuesta): 404 si la lectura con el constraint no encuentra la fila; borran el id o la clave PEDIDOS. Recuento de `deleteById(<fila>.id|clave)` en backend/src/@app: 70 antes, 0 después; 0 en la copia de packages/cli/src/templates/backend.
+- Plantilla de borrado múltiple con i18n y sus copias (common/country, fixture/custom-field-parent): los ids de la cascada salen de una lectura solo con `where`.
+- Pruebas: core-back (3 RED por repositorio, luego GREEN), generador delete-services-never-trust-read-row.test.ts (4 RED con la plantilla anterior), e2e partner-contact (6) y e2e country-delete-many-i18n-cascade (2; el ataque se reprodujo con el código anterior: se borraron las traducciones de otro país).
+
+Criterio #6: la prueba de control y las pruebas de conjunto vacío (partner-contact-tenant-scoping.e2e-spec.ts) muestran que un registro de otro tenant no se borra: 404 y la fila sigue.
+
+Criterio #7, plantillas que escriben tras leer con el constraint del cliente: comparten el fallo el borrado por id (arreglado) y el borrado múltiple con i18n (arreglado). updateById, update, updateAndIncrement, upsert y el borrado múltiple sin i18n: seguros, la escritura compila solo `where`. /code-review medium encontró dos defectos previos de la misma familia que no borran otro registro pero falsean lo que se registra o comunica: la lectura de auditoría de pivotes del delete() masivo y la respuesta/evento del handler de borrado múltiple. Van a T-515.
+
+Criterio #8, cómo llega a proyectos instalados: (1) el arreglo de core-back protege todas las lecturas por id sin regenerar, y llega con una nueva versión de @aurorajs.dev/core-back (`pnpm release:core-back` tras el merge) y su actualización en cada proyecto; (2) el cambio de plantillas llega con `catalyst generate` del módulo y la conciliación de `.origin`, o con `catalyst upgrade` para los módulos de paquetes (copia en packages/cli/src/templates/backend). Con solo (1) el proyecto ya está protegido: la e2e de partner-contact pasa con el arreglo de core-back sin cambiar el servicio.
+
+Criterio #9: /business-rules:check (working tree) lista reglas por ruta en los 70 módulos; ninguna cambia: en un borrado legítimo se borra el mismo registro (id pedido == id leído). Reglas de borrado revisadas: BR-HUB-APP-015, BR-BPP-SUPPLIER-DOCUMENT-019, BR-TOOLS-FILE-STORAGE-003, BR-IAM-TENANT-002. /processes:check: processes:validate y manual:compile en verde; sin cambios (no cambia pantalla, orden ni paso). Resultado: sin cambios.
 <!-- SECTION:NOTES:END -->
