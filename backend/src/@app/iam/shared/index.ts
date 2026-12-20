@@ -1,4 +1,5 @@
 export * from './cubes/index.js';
+export * from './functions/iam-assert-sudo-target-deletable.function.js';
 export * from './functions/iam-assert-valid-avatar-data-uri.function.js';
 export * from './functions/iam-create-permissions-from-roles.function.js';
 export * from './functions/iam-hash-password-reset-token.function.js';
