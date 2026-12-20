@@ -18,9 +18,9 @@
  *
  * ENVIRONMENT. The capability switch (`IAM_TWO_FACTOR_ENABLED`) and the lockout limits are set by
  * this file before the app boots, so the developer's `.env` never decides anything here. The forced
- * policy is the `iam.twoFactor.required` key-value, written through the `TOOLS_KEY_VALUE_CONFIG`
- * port and restored to its original row state in `afterAll`. It is shared state in a shared
- * database: every test that turns it on turns it off again in `afterEach`.
+ * policy is the `iam.twoFactor.required` key-value, answered by the in-memory double of
+ * `two-factor-policy.fixture.ts`: it never reaches the shared `tools_key_value` row, which every
+ * other suite reads when it signs in. Every test that turns it on turns it off again in `afterEach`.
  *
  * FIXTURE ISOLATION. Every account/user/token is created by this suite with ids generated per run
  * and deleted in `afterAll`. Principals are seeded directly in the database in the state each test
@@ -53,7 +53,6 @@ const ENV_BEFORE = vi.hoisted(() => {
   return before;
 });
 
-import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import {
   IAM_TOTP_PERIOD_SECONDS,
   iamBase32Decode,
@@ -66,10 +65,7 @@ import {
 } from '@app/iam/shared/functions/iam-two-factor-recovery-code.function.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Crypt, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import {
-  TOOLS_KEY_VALUE_CONFIG,
-  type IToolsKeyValueConfig,
-} from '@bridges/tools/key-value/index.js';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
@@ -86,9 +82,11 @@ import {
   createAccessTokenFixture,
   deleteAccessTokenFixtures,
 } from '../authentication/authentication-access-token.fixture.js';
-import { inSystemContext } from '../request-context/system-context.fixture.js';
+import {
+  TwoFactorPolicyKeyValueDouble,
+  withTwoFactorPolicyDouble,
+} from './two-factor-policy.fixture.js';
 
-const POLICY_KEY = 'iam.twoFactor.required';
 const PASSWORD = 'e2e-2fa-password-123';
 const ALLOWED_ORIGIN = 'https://hub.e2e-two-factor-self-service.test';
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -127,11 +125,10 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
   let app: INestApplication<App>;
   let db: NodePgDatabase;
   let jwtSigner: IJwtSigner;
-  let keyValue: IToolsKeyValueConfig;
+  let policy: TwoFactorPolicyKeyValueDouble;
   let tmpKeysDir: string;
   let previousPublicKeyPath: string | undefined;
   let previousPrivateKeyPath: string | undefined;
-  let originalPolicyRow: { value: string | null; is_active: boolean } | undefined;
 
   interface Principal {
     accountId: string;
@@ -335,25 +332,8 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
 
   const usernameOf = (accountId: string) => `e2e-2fa-self-service-${accountId}`;
 
-  const setPolicy = async (value: boolean): Promise<void> => {
-    await inSystemContext(() =>
-      keyValue.setKeyValue(POLICY_KEY, value, ToolsKeyValueTypeEnum.BOOLEAN),
-    );
-    // `setKeyValue` is a silent no-op when the key has no row: read it back so a missing seed
-    // fails here instead of turning every policy test into a false pass.
-    expect(await keyValue.getKeyValue(POLICY_KEY)).toBe(value);
-  };
-
-  /** Waits for the IAM bootstrap seeder to have created the policy row (it runs `void` at boot). */
-  const readPolicyRow = async () => {
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const { rows } = await db.execute<{ value: string | null; is_active: boolean }>(
-        sql`SELECT value, is_active FROM tools_key_value WHERE key = ${POLICY_KEY}`,
-      );
-      if (rows[0]) return rows[0];
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-    throw new Error(`The key-value '${POLICY_KEY}' was never seeded: boot the app once first`);
+  const setPolicy = (value: boolean): void => {
+    policy.required = value;
   };
 
   beforeAll(async () => {
@@ -377,16 +357,16 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
     process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
 
-    const moduleRef: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+    const moduleRef: TestingModule = await withTwoFactorPolicyDouble(
+      Test.createTestingModule({ imports: [AppModule] }),
+    ).compile();
 
     app = moduleRef.createNestApplication();
     await app.listen(0, '127.0.0.1');
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
-    keyValue = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
+    policy = moduleRef.get(TOOLS_KEY_VALUE_CONFIG, { strict: false });
 
     // A public application (no secret) and its AUTHORIZATION_CODE client, bound by the pivot, so
     // `/o-auth/authorize` can be exercised with a real hub_session cookie.
@@ -402,27 +382,16 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
       INSERT INTO o_auth_application_client (application_id, client_id)
       VALUES (${APP_ID}, ${CODE_CLIENT_ID})
     `);
-
-    originalPolicyRow = await readPolicyRow();
-    await db.execute(sql`UPDATE tools_key_value SET is_active = true WHERE key = ${POLICY_KEY}`);
-    await setPolicy(false);
   }, 60_000);
 
   afterEach(async () => {
     process.env.IAM_TWO_FACTOR_ENABLED = 'true';
-    if (app) await setPolicy(false);
+    if (app) setPolicy(false);
   });
 
   afterAll(async () => {
     try {
       if (db) {
-        if (originalPolicyRow) {
-          await db.execute(sql`
-            UPDATE tools_key_value
-            SET value = ${originalPolicyRow.value}, is_active = ${originalPolicyRow.is_active}
-            WHERE key = ${POLICY_KEY}
-          `);
-        }
         await deleteAccessTokenFixtures(db);
         const accountIds = [...principals.map((p) => p.accountId), ...extraAccountIds];
         if (accountIds.length > 0) {
@@ -598,7 +567,7 @@ describe('iam/account — two-factor self-service and reset (e2e)', () => {
     });
 
     it('refuses a deactivation under the forced policy even with a valid code', async () => {
-      await setPolicy(true);
+      setPolicy(true);
       const owner = await createPrincipal({ twoFactor: true });
       const before = await userRow(owner.userId);
 
