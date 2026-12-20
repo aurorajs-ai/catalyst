@@ -1,6 +1,6 @@
 {
   "name": "@aurorajs.dev/core-back",
-  "version": "7.1.0",
+  "version": "7.1.1",
   "description": "Aurora npm core back package",
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "Apache-2.0",
