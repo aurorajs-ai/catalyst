@@ -1,0 +1,66 @@
+# Runs the unit suites of the backend and frontend applications on every pull request that can
+# break them.
+#
+# Before this workflow the two suites ran only by hand, so a change could break a spec it did not
+# touch and reach `main` unseen (T-516 repaired two such specs on 2026-12-20). Both suites need no
+# database, secret or `.env`: measured green in a clean worktree without `backend/.env` and
+# `backend/.keys`. The backend e2e suite (`back:test:e2e`) is NOT here: it boots the real
+# `AppModule` against PostgreSQL.
+#
+# Same structure and action versions as `core-front-tests.yml`. The framework packages are in each
+# filter because both applications compile against their output, and `pnpm-lock.yaml` and the
+# workspace file because a resolution change can break a suite without touching its directory.
+name: app unit tests
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'packages/core-back/**'
+      - 'packages/core-front/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - '.github/workflows/app-unit-tests.yml'
+
+env:
+  NODE_VERSION: 26
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.app }} unit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: back
+            command: pnpm back:test
+          # `--no-watch` as in `mobile/package.json`: `ng test` must exit after one run.
+          - app: front
+            command: pnpm --filter aurora-front exec ng test --no-watch
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      # `packages/core-back` and `packages/core-front` build their output in their `prepare`
+      # script, which this install runs.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run the unit suite
+        run: ${{ matrix.command }}
