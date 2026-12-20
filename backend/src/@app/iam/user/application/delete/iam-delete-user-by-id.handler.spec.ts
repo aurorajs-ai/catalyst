@@ -2,6 +2,7 @@ import { IamAccount, IamUser } from '@api/graphql.js';
 import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -29,9 +30,12 @@ describe('IamDeleteUserByIdHandler', () => {
   let getRolesService: { main: Mock };
   let sessionRevoker: { revokeAllForAccounts: Mock };
   let calls: string[];
+  let db: { transaction: Mock };
+  const TX = { name: 'own transaction' };
 
   beforeEach(async () => {
     calls = [];
+    db = { transaction: vi.fn().mockImplementation(async (callback) => callback(TX)) };
     deleteByIdService = {
       main: vi.fn().mockImplementation(async () => {
         calls.push('delete');
@@ -54,6 +58,7 @@ describe('IamDeleteUserByIdHandler', () => {
         { provide: IamFindUserByIdService, useValue: findByIdService },
         { provide: IamFindAccountByIdService, useValue: findAccountByIdService },
         { provide: IamGetRolesService, useValue: getRolesService },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: IAM_ACCOUNT_SESSION_REVOKER, useValue: sessionRevoker },
       ],
     }).compile();
@@ -73,7 +78,9 @@ describe('IamDeleteUserByIdHandler', () => {
     const result = await handler.main(USER_ID, buildCaller());
 
     expect(calls).toEqual(['delete', 'revoke']);
-    expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith([ACCOUNT_ID]);
+    expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith([ACCOUNT_ID], {
+      transaction: TX,
+    });
     expect(result).toEqual(buildUser());
   });
 
@@ -82,6 +89,35 @@ describe('IamDeleteUserByIdHandler', () => {
 
     await expect(handler.main(USER_ID, buildCaller())).rejects.toThrow('boom');
     expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+  });
+
+  it('deletes and revokes in ONE transaction, so a failed revocation keeps the user', async () => {
+    sessionRevoker.revokeAllForAccounts.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(handler.main(USER_ID, buildCaller())).rejects.toThrow('db down');
+
+    // The failure leaves through the transaction callback, which is what rolls the delete back.
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    await expect(db.transaction.mock.results[0].value).rejects.toThrow('db down');
+    expect(deleteByIdService.main).toHaveBeenCalledWith(
+      USER_ID,
+      undefined,
+      expect.objectContaining({ repositoryOptions: { transaction: TX } }),
+    );
+  });
+
+  it('joins the transaction of the caller for the delete and the revocation', async () => {
+    const repositoryOptions = { transaction: { name: 'caller' } };
+    const handlerMeta = { timezone: 'UTC', repositoryOptions };
+
+    await handler.main(USER_ID, undefined, undefined, handlerMeta);
+
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(deleteByIdService.main).toHaveBeenCalledWith(USER_ID, undefined, handlerMeta);
+    expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith(
+      [ACCOUNT_ID],
+      repositoryOptions,
+    );
   });
 
   it('never writes the account: it only reads it inside the caller transaction', async () => {
@@ -181,7 +217,7 @@ describe('IamDeleteUserByIdHandler', () => {
     expect(deleteByIdService.main).toHaveBeenCalledWith(
       USER_ID,
       { where: constraint.where },
-      undefined,
+      expect.objectContaining({ repositoryOptions: { transaction: TX } }),
     );
   });
 });

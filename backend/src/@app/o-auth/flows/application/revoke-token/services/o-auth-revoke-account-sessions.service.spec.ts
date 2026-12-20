@@ -80,6 +80,15 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(db).not.toHaveProperty('execute');
   });
 
+  it('joins the transaction of the caller instead of opening another one', async () => {
+    const callerTx = { execute: vi.fn().mockResolvedValue({ rows: [] }) };
+
+    await service.main(['account-1'], { transaction: callerTx });
+
+    expect(callerTx.execute).toHaveBeenCalledTimes(4);
+    expect(db.transaction).not.toHaveBeenCalled();
+  });
+
   it('does nothing for an empty account list', async () => {
     await service.main([]);
 

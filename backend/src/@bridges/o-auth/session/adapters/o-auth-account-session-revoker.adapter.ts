@@ -1,4 +1,5 @@
 import { OAuthRevokeAccountSessionsService } from '@app/o-auth/flows/index.js';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import type { IIamAccountSessionRevoker } from '@bridges/iam/account-session/index.js';
 import { Injectable } from '@nestjs/common';
 
@@ -11,7 +12,7 @@ import { Injectable } from '@nestjs/common';
 export class OAuthAccountSessionRevokerAdapter implements IIamAccountSessionRevoker {
   constructor(private readonly revokeAccountSessions: OAuthRevokeAccountSessionsService) {}
 
-  async revokeAllForAccounts(accountIds: string[]): Promise<void> {
-    await this.revokeAccountSessions.main(accountIds);
+  async revokeAllForAccounts(accountIds: string[], options?: RepositoryOptions): Promise<void> {
+    await this.revokeAccountSessions.main(accountIds, options);
   }
 }

@@ -13,13 +13,23 @@ import {
 import { IamDeleteUserByIdService } from '@app/iam/user/application/delete/iam-delete-user-by-id.service.js';
 import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service.js';
 import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
-import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DRIZZLE_CONNECTION,
+  EmitEvent,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import {
   IAM_ACCOUNT_SESSION_REVOKER,
   IIamAccountSessionRevoker,
 } from '@bridges/iam/account-session/index.js';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+interface IamTransactionalConnection {
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+}
 
 @Injectable()
 export class IamDeleteUserByIdHandler {
@@ -31,6 +41,8 @@ export class IamDeleteUserByIdHandler {
     private readonly getRolesService: IamGetRolesService,
     @Inject(IAM_ACCOUNT_SESSION_REVOKER)
     private readonly sessionRevoker: IIamAccountSessionRevoker,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: IamTransactionalConnection,
   ) {}
 
   /**
@@ -70,13 +82,25 @@ export class IamDeleteUserByIdHandler {
       this.getRolesService.main(query, undefined, handlerMeta),
     );
 
-    // The same stripped constraint: the delete service reads the row again, and that read must not
-    // be steerable by `aggregation` either.
-    await this.deleteByIdService.main(id, guardConstraint, handlerMeta);
+    // One transaction: once the user is gone this request cannot be retried, so a failed revocation
+    // must bring the user back instead of leaving its tokens alive.
+    const deleteAndRevoke = async (txMeta: HandlerMeta): Promise<void> => {
+      // The same stripped constraint: the delete service reads the row again, and that read must
+      // not be steerable by `aggregation` either.
+      await this.deleteByIdService.main(id, guardConstraint, txMeta);
+      await this.sessionRevoker.revokeAllForAccounts([user.accountId], txMeta.repositoryOptions);
+    };
 
-    // Synchronous after the write: a failed revocation fails the request instead of leaving
-    // tokens alive silently.
-    await this.sessionRevoker.revokeAllForAccounts([user.accountId]);
+    if (handlerMeta?.repositoryOptions?.transaction) {
+      await deleteAndRevoke(handlerMeta);
+    } else {
+      await this.db.transaction((transaction) =>
+        deleteAndRevoke({
+          ...handlerMeta,
+          repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction },
+        }),
+      );
+    }
 
     return user;
   }

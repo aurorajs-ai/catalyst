@@ -201,6 +201,11 @@ describe('IamDeleteAccountByIdHandler', () => {
       await expect(
         handler.main(ACCOUNT_ID, buildCaller(), { relations: { user: false } } as never),
       ).rejects.toMatchObject({ response: { translation: 'iam.error.accountHasUser' } });
+      expect(findByIdService.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { relations: { roles: true, user: true } },
+        undefined,
+      );
     });
 
     it('keeps the managed-record rejection ahead of the user guard', async () => {
