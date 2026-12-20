@@ -39,10 +39,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import type { Subscription } from 'rxjs';
 import type { DataTableColumnDef, DataTableResult, RefreshableWidget } from '@aurora';
 import { buildReportColumns, DataTable, isTooLargeResult, useStaticDataTable } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import type { Subscription } from 'rxjs';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { TableWidgetConfig } from './report-widget-config.types';
 import { validateTableWidgetConfig } from './report-widget-config.validators';

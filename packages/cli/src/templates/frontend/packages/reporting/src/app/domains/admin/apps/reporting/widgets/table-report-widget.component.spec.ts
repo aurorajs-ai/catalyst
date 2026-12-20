@@ -160,7 +160,9 @@ describe('TableReportWidgetComponent — superseded runs', () => {
     fixture.detectChanges(); // run 1 (older)
     fixture.componentInstance.refresh(); // run 2 (newer)
     expect(responses).toHaveLength(2);
-    const reply = (rows: unknown[][]) => ({ data: { reportingExecuteReportReport: rawResult(rows) } });
+    const reply = (rows: unknown[][]) => ({
+      data: { reportingExecuteReportReport: rawResult(rows) },
+    });
 
     responses[1].next(reply(manyRows(2)));
     fixture.detectChanges();

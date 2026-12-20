@@ -59,7 +59,8 @@ its "green" task.
   - Result: no missing item. Two partial items were spec-text drift present on `main` (no `filters` atom in `useDataTable`; `auroraRenderComponent` is also imported for enum/date cells). The delta specs now describe the code; no code change (YAGNI).
 - [x] 7.4 FINAL verification (fresh context, not the implementer): `judgment-day` with two blind judges, orchestrator verifies every severe finding, fix, one scoped re-judge; plus `/code-review high` because the diff touches `packages/`. Each judge checks that every new test would fail if the logic it covers broke
   - Result: `judgment-day` two blind judges -> APPROVED after 2 fix rounds; `/code-review high` -> round 3 fixes (translated cells, superseded widget run, facade import, docs); scoped re-judge of round 3 -> clean. Frontend 321 files / 4890 tests, CLI 5788 passing, build OK.
-- [ ] 7.5 Technical documentation reviewed with `catalyst-docs-from-spec` over the task and the diff, including the upgrade note for applications (regenerate frontend modules; migrate hand-written `@tanstack/angular-table` imports to `@aurora`); record "sin cambios" or the docs PR (acceptance criterion #9)
+- [x] 7.5 Technical documentation reviewed with `catalyst-docs-from-spec` over the task and the diff, including the upgrade note for applications (regenerate frontend modules; migrate hand-written `@tanstack/angular-table` imports to `@aurora`); record "sin cambios" or the docs PR (acceptance criterion #9)
+  - Result: actualizada aurorajs-ai/docs#57 (new guide `guides/frontend/upgrade-the-table-engine.md` EN/ES; `cell-renderers`, `tanstack-column-pinning`, `aurora-import-surface`, `composables` updated).
 
 ## Workflow follow-up
 

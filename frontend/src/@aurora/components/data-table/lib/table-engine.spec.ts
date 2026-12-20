@@ -9,9 +9,9 @@ import {
 } from '@tanstack/angular-table';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  AuroraRender,
   auroraRenderComponent,
   auroraTableFeatures,
-  AuroraRender,
   injectAuroraRenderContext,
   type AuroraCellContext,
   type AuroraFeatures,

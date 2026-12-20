@@ -21,8 +21,7 @@ export function deriveTranslationsVersionSignal(
   const loaded$ = translator.events$.pipe(
     filter((event) => event.type === 'translationLoadSuccess'),
   );
-  return toSignal(
-    merge(translator.langChanges$, loaded$).pipe(scan((version) => version + 1, 0)),
-    { initialValue: 0 },
-  );
+  return toSignal(merge(translator.langChanges$, loaded$).pipe(scan((version) => version + 1, 0)), {
+    initialValue: 0,
+  });
 }
