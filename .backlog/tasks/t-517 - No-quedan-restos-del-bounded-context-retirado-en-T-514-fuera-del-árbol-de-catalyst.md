@@ -1,0 +1,53 @@
+---
+id: T-517
+title: >-
+  No quedan restos del bounded context retirado en T-514 fuera del árbol de
+  catalyst
+status: To Do
+assignee: []
+created_date: '2026-12-20T21:37:59Z'
+labels:
+  - tier:minor
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:harness
+dependencies: []
+priority: medium
+type: chore
+ordinal: 389001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: T-514 retiró del árbol y del histórico un bounded context de un proyecto consumidor. Fuera del árbol quedan tres restos. Este tablero es público: la tarea no nombra el proyecto ni da hashes. Los datos concretos están en la carpeta privada de copias de seguridad del propietario, fuera de cualquier repositorio.
+
+1. Base de datos compartida de desarrollo (medido el 2026-12-20; la tabla del módulo ya está borrada):
+- 7 filas en iam_permission con el prefijo del módulo retirado.
+- 7 filas en iam_permission_role que las asignan a roles.
+- 1 fila en iam_bounded_context para ese bounded context.
+Se borran a mano, en una transacción, en este orden: iam_permission_role, iam_permission, iam_bounded_context. Sin migración: el baseline ya no crea nada de ese módulo, y una instalación nueva no tiene estas filas.
+
+2. Repositorio público aurorajs-ai/claude-workspace: src/title.test.ts, línea 7, usa como ejemplo la ruta de un proyecto consumidor. Se cambia por un nombre ficticio, con una PR en ese repositorio. Decidir con el propietario si también se reescribe su histórico (un solo commit la introdujo).
+
+3. Commits huérfanos de aurorajs-ai/catalyst: la primera reescritura de T-514 publicó 8219 commits que la segunda sustituyó. GitHub aún los sirve por su hash (responden 200 sin credenciales) y contienen el bounded context retirado. Solo el soporte de GitHub puede purgarlos: abrir una solicitud de borrado de datos sensibles para el repositorio, con la lista privada de commits.
+
+Sin Test command: ningún paso cambia código de este repositorio.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 La base de datos de desarrollo no tiene ninguna fila de permisos, asignaciones ni bounded context del módulo retirado
+- [ ] #2 claude-workspace no nombra ningún proyecto consumidor en su rama principal
+- [ ] #3 Decidido con el propietario si se reescribe el histórico de claude-workspace
+- [ ] #4 Solicitud al soporte de GitHub enviada; el cierre registra su respuesta o la comprobación de que los commits ya no se sirven
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
