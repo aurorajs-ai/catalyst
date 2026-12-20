@@ -1,11 +1,11 @@
 ---
 id: T-515
 title: El borrado múltiple audita y comunica exactamente las filas que borra
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T10:32:20Z'
-updated_date: '2026-12-20T16:22:01Z'
+updated_date: '2026-12-20T17:51:48Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -95,4 +95,35 @@ No existe blueprint/cli: el BC cli no tiene processes.yaml ni catálogo de regla
 catalyst-docs-from-spec, modo B: el arreglo restaura el comportamiento documentado («Delete many rows by filter», docs concepts/backend/module-scaffolding.md:80). Sin cambios.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/924
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #924
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-20T17:51:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-20T17:51:48Z
+
+---
+
+rama task/T-515 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->
