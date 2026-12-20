@@ -542,7 +542,11 @@ export class ReportViewerComponent {
   private requestSeq = 0;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.releaseTable());
+    inject(DestroyRef).onDestroy(() => {
+      // Invalidate an in-flight fetch: its result must not build a table nobody will release.
+      this.requestSeq++;
+      this.releaseTable();
+    });
     effect(() => {
       const r = this.report();
       untracked(() => {

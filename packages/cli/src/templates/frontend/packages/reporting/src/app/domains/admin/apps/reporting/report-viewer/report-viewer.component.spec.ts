@@ -785,6 +785,25 @@ describe('ReportViewerComponent — table lifecycle', () => {
     },
   );
 
+  it('builds no table when a fetch settles after the component was destroyed', async () => {
+    const spy = makeControllableSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport('server'));
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(spy.subjects).toHaveLength(1);
+
+    fixture.destroy();
+    spy.subjects[0].next(mockResult);
+    spy.subjects[0].complete();
+    await runEffectsAndFlush();
+
+    expect(component['tableInjector']).toBeNull();
+    expect(component['tableBinding']()).toBeNull();
+  });
+
   it('releases the table when the component is destroyed', async () => {
     const { fixture, released } = await mountAndWatchFirstTable('server');
 
