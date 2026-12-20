@@ -23,6 +23,7 @@ export * from './lib/relation-cell';
 export * from './lib/resolve-custom-field-filter';
 export * from './lib/resolve-list-working-state';
 export * from './lib/serialize-working-state';
+export * from './lib/table-engine';
 export * from './lib/table-view-state';
 export * from './services/column-config-storage';
 export * from './services/data-table-layout-store';
