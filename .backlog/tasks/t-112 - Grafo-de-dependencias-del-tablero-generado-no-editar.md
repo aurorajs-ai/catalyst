@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-20T10:45:24Z'
+updated_date: '2026-12-20T12:14:23Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,10 +43,9 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-512 [In Progress] - Migrar las tablas a @tanstack/angular-table 9 detrás de una fachada en @aurora
-  T-513 [In Progress] - El borrado por id nunca borra un registro distinto del pedido
   T-514 [To Do] - Retirar del repositorio los datos que no pertenecen a catalyst
+  T-515 [In Progress] - El borrado múltiple audita y comunica exactamente las filas que borra
 EN ESPERA
   T-341 [To Do] - Instalar el portal de proveedores en la aplicación de ACME y desplegarlo en su VM de Azure  espera a: T-341.1
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
-  T-515 [To Do] - El borrado múltiple audita y comunica exactamente las filas que borra  espera a: T-513
 <!-- SECTION:DESCRIPTION:END -->
