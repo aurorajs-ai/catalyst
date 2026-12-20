@@ -826,6 +826,72 @@ describe('audited writes — transaction helper (DrizzleRepositoryBase)', () => 
       expect(log).toEqual(['db:transaction', 'hook', 'tx:delete', 'writer:tx']);
     });
 
+    describe.each([['catalyst'], ['aggregate']] as const)(
+      'delete (%s) reads the hook rows with the filter the DELETE uses',
+      (flavor) => {
+        // The set read must equal the set deleted: `limit`, `offset`, `order` and `aggregation` of
+        // the client statement only shape a SELECT, while the DELETE ignores them.
+        it.each([
+          ['limit', { limit: 2 }],
+          ['offset', { offset: 3 }],
+          ['order', { order: [{ field: 'name', dir: 'asc' }] }],
+          [
+            'aggregation',
+            {
+              aggregation: {
+                fields: [{ fn: 'count', field: 'id', as: 'total' }],
+                groupBy: ['name'],
+              },
+            },
+          ],
+        ] as const)('drops the client %s from the read', async (_name, extra) => {
+          const harness = createHarness({
+            audited: false,
+            auditedPivots: true,
+            readRows: [{ id: ID_A, name: 'Old' }],
+            writeRows: [{ id: ID_A, name: 'Old' }],
+          });
+          const repository = harness[flavor];
+          hookLogging(repository, harness.log, { read: true });
+          const findMany = vi.spyOn(repository as any, 'executeFindMany');
+
+          await inContext(() =>
+            repository.delete({
+              queryStatement: { where: { name: { eq: 'Old' } }, ...extra } as never,
+              constraint: { where: { id: { ne: ID_B } }, limit: 1 },
+            }),
+          );
+
+          const statement = findMany.mock.calls[0][0] as Record<string, unknown>;
+          expect(Object.keys(statement)).toEqual(['where']);
+          expect(JSON.stringify(statement.where)).toContain('Old');
+          expect(JSON.stringify(statement.where)).toContain(ID_B);
+        });
+      },
+    );
+
+    it.each([['catalyst'], ['aggregate']] as const)(
+      'delete (%s) with allRows and no where reads the hook rows with no where key',
+      async (flavor) => {
+        // The Query DSL validator throws on a `where` key holding `undefined`, which would break
+        // the documented `allRows` delete on a repository whose hook reads the rows.
+        const harness = createHarness({
+          audited: false,
+          auditedPivots: true,
+          readRows: [{ id: ID_A, name: 'Old' }],
+          writeRows: [{ id: ID_A, name: 'Old' }],
+        });
+        const repository = harness[flavor];
+        hookLogging(repository, harness.log, { read: true });
+        const findMany = vi.spyOn(repository as any, 'executeFindMany');
+
+        await inContext(() => repository.delete({ deleteOptions: { allRows: true } }));
+
+        const statement = findMany.mock.calls[0][0] as Record<string, unknown>;
+        expect(Object.keys(statement)).toEqual([]);
+      },
+    );
+
     it('the aggregate flavor calls the hook before deleteById and delete too', async () => {
       const { aggregate, log } = createHarness({
         readRows: [{ id: ID_A, name: 'Old' }],
