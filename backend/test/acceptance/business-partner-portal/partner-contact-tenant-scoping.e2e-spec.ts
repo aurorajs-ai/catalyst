@@ -1132,4 +1132,130 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       expect(await readPosition()).toBe(position);
     });
   });
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // Delete-by-id reads the row with the client's constraint, then deletes. An `id`-aliased
+  // aggregation over a text column must never make the service delete a row other than the one
+  // whose id was requested (T-513, mirrors the iam T-510 attack test).
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  describe('delete-by-id never deletes a different row when the constraint aliases a column as id', () => {
+    const SAME_TENANT_TARGET_ID = randomUUID();
+    const SAME_TENANT_VICTIM_ID = randomUUID();
+    const CROSS_TENANT_TARGET_ID = randomUUID();
+    const CROSS_TENANT_VICTIM_ID = randomUUID();
+    const REST_TARGET_ID = randomUUID();
+    const REST_VICTIM_ID = randomUUID();
+    const CONTROL_FOREIGN_ID = randomUUID();
+    const EMPTY_SET_FOREIGN_IDS = [randomUUID(), randomUUID()];
+    const insertContact = (
+      id: string,
+      tenantId: string,
+      businessPartnerId: string,
+      firstName: string,
+    ) =>
+      db.execute(sql`
+        INSERT INTO business_partner_portal_partner_contact
+          (id, tenant_id, business_partner_id, first_name, last_name, email, created_at)
+        VALUES (${id}, ${tenantId}, ${businessPartnerId}, ${firstName}, 'Del-Attack',
+          ${`del-${id}@e2e-tenant-scope.test`}, NOW())
+      `);
+    const exists = async (id: string) =>
+      (
+        await selectRows(
+          db,
+          sql`SELECT id FROM business_partner_portal_partner_contact WHERE id = ${id}`,
+        )
+      ).length === 1;
+    const DELETE = `mutation ($id: ID!, $constraint: QueryStatementInput) {
+      businessPartnerPortalDeletePartnerContactById(id: $id, constraint: $constraint) { id }
+    }`;
+    const aliasAsId = { aggregation: { fields: [{ fn: 'max', field: 'firstName', as: 'id' }] } };
+
+    beforeAll(async () => {
+      // Targets hold the victim's id in `first_name` (varchar(128) fits a UUID).
+      await insertContact(SAME_TENANT_VICTIM_ID, TENANT_A_ID, BP_A_ID, 'Victim');
+      await insertContact(SAME_TENANT_TARGET_ID, TENANT_A_ID, BP_A_ID, SAME_TENANT_VICTIM_ID);
+      await insertContact(CROSS_TENANT_VICTIM_ID, TENANT_B_ID, BP_B_ID, 'Victim');
+      await insertContact(CROSS_TENANT_TARGET_ID, TENANT_A_ID, BP_A_ID, CROSS_TENANT_VICTIM_ID);
+      await insertContact(REST_VICTIM_ID, TENANT_B_ID, BP_B_ID, 'Victim');
+      await insertContact(REST_TARGET_ID, TENANT_A_ID, BP_A_ID, REST_VICTIM_ID);
+      await insertContact(CONTROL_FOREIGN_ID, TENANT_B_ID, BP_B_ID, 'Control');
+      for (const id of EMPTY_SET_FOREIGN_IDS)
+        await insertContact(id, TENANT_B_ID, BP_B_ID, 'Empty');
+    });
+
+    afterAll(async () => {
+      await db.execute(sql`
+        DELETE FROM business_partner_portal_partner_contact WHERE id IN
+          (${SAME_TENANT_TARGET_ID}, ${SAME_TENANT_VICTIM_ID}, ${CROSS_TENANT_TARGET_ID}, ${CROSS_TENANT_VICTIM_ID},
+           ${REST_TARGET_ID}, ${REST_VICTIM_ID}, ${CONTROL_FOREIGN_ID}, ${EMPTY_SET_FOREIGN_IDS[0]}, ${EMPTY_SET_FOREIGN_IDS[1]})
+      `);
+    });
+
+    it('same tenant: GraphQL delete of A with an id-aliased aggregation leaves record B alive', async () => {
+      const res = await graphql({
+        query: DELETE,
+        variables: { id: SAME_TENANT_TARGET_ID, constraint: aliasAsId },
+      });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalDeletePartnerContactById.id).toBe(
+        SAME_TENANT_TARGET_ID,
+      );
+      expect(await exists(SAME_TENANT_TARGET_ID)).toBe(false);
+      expect(await exists(SAME_TENANT_VICTIM_ID)).toBe(true);
+    });
+
+    it('cross tenant: GraphQL delete of A with an id-aliased aggregation leaves the other tenant record alive', async () => {
+      const res = await graphql({
+        query: DELETE,
+        variables: { id: CROSS_TENANT_TARGET_ID, constraint: aliasAsId },
+      });
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalDeletePartnerContactById.id).toBe(
+        CROSS_TENANT_TARGET_ID,
+      );
+      expect(await exists(CROSS_TENANT_TARGET_ID)).toBe(false);
+      expect(await exists(CROSS_TENANT_VICTIM_ID)).toBe(true);
+    });
+
+    it('REST: the same cross-tenant attack leaves the other tenant record alive', async () => {
+      const res = await request(app.getHttpServer())
+        .delete(`/business-partner-portal/partner-contact/delete/${REST_TARGET_ID}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ constraint: aliasAsId });
+
+      expect(res.status).toBeGreaterThanOrEqual(200);
+      expect(res.status).toBeLessThan(300);
+      expect(res.body.id).toBe(REST_TARGET_ID);
+      expect(await exists(REST_TARGET_ID)).toBe(false);
+      expect(await exists(REST_VICTIM_ID)).toBe(true);
+    });
+
+    it('control: a plain delete of a record outside the caller scope is refused and deletes nothing', async () => {
+      const res = await graphql({ query: DELETE, variables: { id: CONTROL_FOREIGN_ID } });
+
+      expect(res.body.errors).toBeDefined();
+      expect(await exists(CONTROL_FOREIGN_ID)).toBe(true);
+    });
+    it.each([
+      ['firstName', 0],
+      ['id', 1],
+    ])(
+      'empty set: deleting a tenant-B row by its own id with an aggregation aliased as %s leaves it alive',
+      async (alias, index) => {
+        const res = await graphql({
+          query: DELETE,
+          variables: {
+            id: EMPTY_SET_FOREIGN_IDS[index],
+            constraint: { aggregation: { fields: [{ fn: 'max', field: 'firstName', as: alias }] } },
+          },
+        });
+
+        expect(res.body.errors?.[0]?.message).toContain('not found');
+        expect(res.body.errors?.[0]?.extensions?.originalError?.statusCode).toBe(404);
+        expect(await exists(EMPTY_SET_FOREIGN_IDS[index])).toBe(true);
+      },
+    );
+  });
 });
