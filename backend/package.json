@@ -100,7 +100,7 @@
     "@nestjs/testing": "^12.7.3",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
-    "@types/node": "^22.10.7",
+    "@types/node": "^26.6.12",
     "@types/passport-jwt": "^4.0.2",
     "@types/pdfmake": "^0.3.6",
     "@types/pg": "^8.23.1",
