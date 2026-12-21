@@ -104,7 +104,6 @@
     "@types/passport-jwt": "^4.0.2",
     "@types/pdfmake": "^0.3.6",
     "@types/pg": "^8.23.1",
-    "@types/ssh2-sftp-client": "^9.0.6",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",
     "drizzle-kit": "1.0.0-rc.6",
