@@ -1,9 +1,11 @@
 ---
 id: T-521
 title: Migrar gridstack de la versión 12 a la 14 en la rejilla del dashboard
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-21T09:05:46Z'
+updated_date: '2026-12-21T09:38:04Z'
 labels:
   - tier:medium
   - lane:frontier
