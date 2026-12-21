@@ -1,0 +1,103 @@
+# TEMPORARY measurement workflow for T-520. It is removed before the PR merges: it only
+# measures how long the backend e2e suite takes on the GitHub runner. The decision about a
+# permanent job belongs to the owner.
+name: t520 e2e measure
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/t520-e2e-measure.yml'
+
+env:
+  NODE_VERSION: 26
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: back e2e (workers=${{ matrix.workers }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [1, 2]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: e2e
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U e2e" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: 5432
+      DATABASE_USER: e2e
+      DATABASE_PASSWORD: e2e
+      DATABASE_SCHEMA: e2e
+      DATABASE_MIGRATE_ON_BOOT: 'true'
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      MAILER_ENABLED: 'true'
+      APP_CORS_ORIGIN: http://localhost:4200
+      PGPASSWORD: e2e
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Runner size
+        run: nproc && free -m
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate throwaway OAuth keys
+        working-directory: backend
+        run: |
+          mkdir -p .keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out .keys/oauth-private.key
+          openssl rsa -in .keys/oauth-private.key -pubout -out .keys/oauth-public.key
+
+      # The first boot applies the Drizzle migrations and loads the tools scripts.
+      - name: First boot on the empty database
+        working-directory: backend
+        run: time npx vitest run --config ./vitest.config.e2e.ts test/app.e2e-spec.ts
+
+      # Boot only LOADS tools migrations and procedures; a person runs them. One script per psql
+      # call: 0002 fails on an empty database and must not stop the others.
+      - name: Apply tools scripts
+        run: |
+          q() { psql -h 127.0.0.1 -U e2e -d e2e -Atc "$1"; }
+          for n in $(q "select name from tools_migration order by execution_order"); do
+            q "select up_script from tools_migration where name='$n'" \
+              | psql -h 127.0.0.1 -U e2e -d e2e -v ON_ERROR_STOP=1 -q || echo "::warning::migration $n failed"
+          done
+          for n in $(q "select name from tools_procedure order by name"); do
+            q "select up_script from tools_procedure where name='$n'" \
+              | psql -h 127.0.0.1 -U e2e -d e2e -v ON_ERROR_STOP=1 -q || echo "::warning::procedure $n failed"
+          done
+
+      - name: Full e2e suite
+        working-directory: backend
+        run: time npx vitest run --config ./vitest.config.e2e.ts --maxWorkers=${{ matrix.workers }}
