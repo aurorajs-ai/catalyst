@@ -20,6 +20,7 @@ import {
 import { AutomationRulesEngineRegistryService } from '@app/automation/shared/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
+import { StringChunk } from 'drizzle-orm';
 import {
   AUTOMATION_RULES_ENGINE_VALUE_KIND,
   type AutomationRulesEngineEntityDeclaration,
@@ -76,8 +77,18 @@ const operator = (
   ...overrides,
 });
 
+/** Static text of a drizzle `sql` object, and its bound (interpolated) values. */
+const sqlText = (query: unknown): string =>
+  ((query as { queryChunks: unknown[] }).queryChunks ?? [])
+    .map((chunk) => (chunk instanceof StringChunk ? chunk.value : '?'))
+    .join(' ');
+const boundParams = (query: unknown): unknown[] =>
+  ((query as { queryChunks: unknown[] }).queryChunks ?? []).filter(
+    (chunk) => !(chunk instanceof StringChunk),
+  );
+
 describe('AutomationRulesEngineRegistrarAdapter', () => {
-  const tx = { marker: 'FAKE_TX_HANDLE' };
+  const tx = { marker: 'FAKE_TX_HANDLE', execute: vi.fn() };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<unknown>) => callback(tx)),
   };
@@ -110,6 +121,7 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    tx.execute.mockResolvedValue({ rows: [] });
     findEntityService.main.mockResolvedValue(null);
     getFieldsService.main.mockResolvedValue([]);
     getActionTypesService.main.mockResolvedValue([]);
@@ -145,6 +157,32 @@ describe('AutomationRulesEngineRegistrarAdapter', () => {
 
     adapter = moduleRef.get(AutomationRulesEngineRegistrarAdapter);
     registry = moduleRef.get(AutomationRulesEngineRegistryService);
+  });
+
+  describe('registerEntity, concurrent boots', () => {
+    it('takes a blocking transaction-scoped advisory lock on the tx before any read or write', async () => {
+      const order: string[] = [];
+      tx.execute.mockImplementation(async () => {
+        order.push('lock');
+        return { rows: [] };
+      });
+      findEntityService.main.mockImplementation(async () => {
+        order.push('read');
+        return null;
+      });
+      createEntityService.main.mockImplementation(async () => {
+        order.push('write');
+      });
+
+      await adapter.registerEntity(declaration());
+
+      expect(tx.execute).toHaveBeenCalledTimes(1);
+      const lockQuery = tx.execute.mock.calls[0][0];
+      expect(sqlText(lockQuery)).toContain('pg_advisory_xact_lock');
+      expect(sqlText(lockQuery)).not.toContain('pg_try_');
+      expect(boundParams(lockQuery)).toEqual([expect.any(Number)]);
+      expect(order.slice(0, 2)).toEqual(['lock', 'read']);
+    });
   });
 
   describe('registerEntity, first boot', () => {
