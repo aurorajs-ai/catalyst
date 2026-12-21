@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-21T09:05:46Z'
-updated_date: '2026-12-21T09:38:04Z'
+updated_date: '2026-12-21T11:09:58Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -15,6 +15,7 @@ labels:
 dependencies: []
 references:
   - https://github.com/aurorajs-ai/catalyst/pull/23
+  - https://github.com/aurorajs-ai/catalyst/pull/43
 priority: low
 type: chore
 ordinal: 393001
@@ -39,19 +40,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 frontend/package.json declara gridstack ^14 y pnpm-lock.yaml resuelve la 14
-- [ ] #2 La gravedad vertical que daba float:false se mantiene con la API de gridstack 14, cubierta por un test que falla si los widgets dejan de compactarse hacia arriba
-- [ ] #3 pnpm --filter aurora-front build compila sin errores y la suite del frontend pasa
-- [ ] #4 Dashboard revisado en el navegador: añadir, mover y redimensionar widgets se comporta igual que con gridstack 12
-- [ ] #5 Procesos y reglas de negocio de `dashboard` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
+- [x] #1 frontend/package.json declara gridstack ^14 y pnpm-lock.yaml resuelve la 14
+- [x] #2 La gravedad vertical que daba float:false se mantiene con la API de gridstack 14, cubierta por un test que falla si los widgets dejan de compactarse hacia arriba
+- [x] #3 pnpm --filter aurora-front build compila sin errores y la suite del frontend pasa
+- [x] #4 Dashboard revisado en el navegador: añadir, mover y redimensionar widgets se comporta igual que con gridstack 12
+- [x] #5 Procesos y reglas de negocio de `dashboard` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 - [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
-- [ ] #7 Manual de `dashboard` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #7 Manual de `dashboard` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencias (commit b8d71a2597, rama task/T-521):
+- AC#1: frontend/package.json:51 declara gridstack ^14.1.1; pnpm-lock.yaml resuelve solo gridstack@14.1.1. pnpm test:peer-singleton en verde.
+- AC#2: float:false pasa a mode: DASHBOARD_GRID_MODE ('top', dashboard-grid.helpers.ts:10) en las tres rejillas (estándar, dock y grid-fixed). El test nuevo de dashboard-grid.component.spec.ts usa el GridStackEngine real: con 'float' falla (y=2 e y=5), con 'top' pasa.
+- AC#3: pnpm --filter aurora-front build compila sin avisos de budget. Suite del frontend 4903/4903. test:packager 617/617 y cli:test 5798 sin fallos tras regenerar el espejo.
+- AC#4: revisado en el navegador con pnpm dev del worktree. Dashboard: mover (cae en y=4 sin huecos), redimensionar (h 1→2) y añadir (entra en 0,0 y el resto se compacta), sin errores de consola y sin guardar. Launchpad: dock y grid-fixed con mode 'top' y tiles de 394 px.
+- AC#5: dashboard no tiene processes.yaml; BR-DASHBOARD-LAYOUT-001/002 no tratan la colocación — sin cambios.
+- AC#6: pendiente hasta fusionar la PR (catalyst-docs-from-spec, modo B).
+- AC#7: el comportamiento es igual que con gridstack 12 — manual sin cambios. Nota: manual/es/layout.md:58 («Los demás conservan su posición y tamaño») ya era inexacta antes de este cambio, porque la gravedad sube los widgets de debajo.
+- Decisión del usuario: budget anyComponentStyle a 7kB aviso / 12kB error (el CSS de gridstack 14 ocupa 6,1 kB).
+- Revisión: judgment-day (un juez) APPROVED; /code-review medium solo señaló ruido del codegen de graphql.ts, descartado.
+<!-- SECTION:NOTES:END -->
