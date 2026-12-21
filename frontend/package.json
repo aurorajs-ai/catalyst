@@ -48,7 +48,7 @@
     "embla-carousel-angular": "^22.0.0",
     "graphql": "^16",
     "graphql-tag": "^2.13.0",
-    "gridstack": "^12.6.0",
+    "gridstack": "^14.1.1",
     "ngx-scrollbar": "^19.1.5",
     "onnxruntime-web": "^1.17.0",
     "pdfjs-dist": "^6.5.438",

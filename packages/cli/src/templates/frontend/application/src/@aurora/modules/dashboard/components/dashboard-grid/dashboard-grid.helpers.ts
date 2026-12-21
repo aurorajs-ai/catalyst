@@ -1,5 +1,13 @@
-import type { GridStackOptions, Responsive } from 'gridstack';
+import type { GridStackMode, GridStackOptions, Responsive } from 'gridstack';
 import type { DashboardGridItem, DashboardGridItemGeometry } from './dashboard-grid.component';
+
+// ── Layout mode ─────────────────────────────────────────────────────────────────
+
+/**
+ * Gridstack layout mode for every dashboard grid: `'top'` is vertical gravity — widgets compact
+ * upward into free rows. It does NOT pack horizontally; the dock does that in `buildDockPacking`.
+ */
+export const DASHBOARD_GRID_MODE: GridStackMode = 'top';
 
 // ── Fixed-cell resize lock ──────────────────────────────────────────────────────
 
@@ -7,7 +15,7 @@ import type { DashboardGridItem, DashboardGridItemGeometry } from './dashboard-g
  * Resize-disabling gridstack options for the launchpad fixed-cell modes (`dock`, `grid-fixed`).
  * Every tile is a uniform 1×1 and must be DRAG-ONLY — no resize handles. `disableResize` turns
  * off resize behavior; `resizable.handles: ''` asks gridstack not to register handle directions.
- * (Gridstack 12.6 still injects a handle element for an empty `handles` string, so the launchpad
+ * (Gridstack 14 still injects a handle element for an empty `handles` string, so the launchpad
  * CSS also hard-hides `.ui-resizable-handle` in these modes — this config is the engine-level half.)
  */
 export const FIXED_CELL_RESIZE_DISABLED: Pick<GridStackOptions, 'resizable' | 'disableResize'> = {
@@ -91,7 +99,7 @@ export interface DockTilePosition {
 /**
  * Computes the contiguous, left-packed positions for a single-row horizontal dock.
  *
- * Gridstack's `float:false` only provides VERTICAL gravity (items fall to the lowest free
+ * Gridstack's `'top'` mode (`DASHBOARD_GRID_MODE`) only provides VERTICAL gravity (items fall to the lowest free
  * row); it does NOT pack horizontally. So when a dock tile is removed, the surviving tiles
  * keep their old `x` and a gap opens where the removed tile was. This helper produces the
  * desired layout — every item placed at `x = its index in the ordered list`, `y = 0` — which

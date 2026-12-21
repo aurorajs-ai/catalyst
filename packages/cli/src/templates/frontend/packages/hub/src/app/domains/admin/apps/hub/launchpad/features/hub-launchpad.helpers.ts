@@ -10,7 +10,7 @@
  *
  * Persistence model:
  * - Favorites live in the single-row dock: y = 0, x = left-to-right order.
- * - Others live in the 2D grid: free (x, y), float:false (gravity, no gaps above a tile).
+ * - Others live in the 2D grid: free (x, y), gridstack `top` mode (gravity, no gaps above a tile).
  * - null stored position = never placed → flow fallback within the group.
  *
  * All functions are side-effect-free and fully unit-testable without Angular or the DOM.

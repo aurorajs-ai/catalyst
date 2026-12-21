@@ -140,7 +140,7 @@
 }
 
 /* Launchpad fixed-cell grids (dock + grid-fixed) are DRAG-ONLY: every tile is a uniform 1×1 and
-   must never be resizable. Gridstack 12.6 still injects a `.ui-resizable-handle` element even with
+   must never be resizable. Gridstack 14 still injects a `.ui-resizable-handle` element even with
    `disableResize:true` + `resizable.handles:''` (an empty `handles` string splits to one empty-dir
    handle), so the corner triangle would show on mousedown. Hard-hide every resize handle in these
    modes — the standard `grid` mode keeps its handle (rule above) untouched. */

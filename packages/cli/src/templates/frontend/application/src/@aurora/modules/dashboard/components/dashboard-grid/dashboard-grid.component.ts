@@ -22,6 +22,7 @@ import {
   buildDockPacking,
   buildResponsiveColumnOpts,
   currentViewportWidth,
+  DASHBOARD_GRID_MODE,
   dockColsForViewport,
   dockTileWidth,
   FIXED_CELL_RESIZE_DISABLED,
@@ -357,8 +358,8 @@ export class AuDashboardGrid implements OnDestroy {
   private buildFixedCellOptions(overrides: Partial<GridStackOptions>): GridStackOptions {
     return {
       cellHeight: DOCK_TILE_HEIGHT,
-      // float:false → items compact (vertical gravity); horizontal packing is done in repackDock.
-      float: false,
+      // Vertical gravity; horizontal packing is done in repackDock.
+      mode: DASHBOARD_GRID_MODE,
       margin: DOCK_MARGIN,
       // No columnOpts — the column count is managed per-mode (item count for dock, viewport
       // breakpoints for grid-fixed), not by gridstack's own responsive reflow.
@@ -408,8 +409,8 @@ export class AuDashboardGrid implements OnDestroy {
     const options: GridStackOptions = {
       column: GRID_COLUMNS,
       cellHeight: CELL_HEIGHT,
-      // float:false → items compact upward; vertical growth is unbounded (no maxRow).
-      float: false,
+      // Items compact upward; vertical growth is unbounded (no maxRow).
+      mode: DASHBOARD_GRID_MODE,
       margin: 8,
       // Responsive: reflow by the grid's own width (12 → 6 → 1 columns) so widgets stay usable on
       // tablet/phone instead of shrinking 12 fixed columns into uselessness. See the helper.
@@ -430,7 +431,7 @@ export class AuDashboardGrid implements OnDestroy {
 
     // Terminal events only — re-enter the zone to emit. NOT drag/resize (per-move) events.
     this.attachDragStop();
-    this.grid.on('resizestop', (_event, el) => this.onResizeStop(el));
+    this.grid?.on('resizestop', (_event, el) => this.onResizeStop(el));
 
     // Watch the grid's OWN width to drive the desktop-only edit gate. Stays outside the zone;
     // re-enters only to emit the terminal threshold-cross event. Gridstack handles the column
@@ -506,7 +507,7 @@ export class AuDashboardGrid implements OnDestroy {
    *   width by the column count, giving each tile ≈ container/cols (same as dock).
    * - `cellHeight = DOCK_TILE_HEIGHT` — tiles are the same height as dock tiles.
    * - NO `row` / `maxRow` — items wrap into as many rows as needed (unbounded vertical growth).
-   * - `float:false` — items compact to the top-left; gridstack handles the 2D packing.
+   * - `DASHBOARD_GRID_MODE` — items compact to the top-left; gridstack handles the 2D packing.
    * - `disableResize:true` — all tiles are 1×1, never resizable.
    * - On viewport resize, `column()` is updated to the new breakpoint count so the grid reflows.
    * - `editableByWidthChange` is NOT emitted — editability is controlled by `editMode` only.
@@ -647,8 +648,8 @@ export class AuDashboardGrid implements OnDestroy {
 
   /**
    * Re-packs the dock so every surviving tile sits contiguously from the left (x = 0,1,2,…, y = 0)
-   * in `items()` order — eliminating the gaps that `float:false` leaves behind on remove/reorder
-   * (gridstack's `float:false` is VERTICAL gravity only; it never compacts horizontally).
+   * in `items()` order — eliminating the gaps that `DASHBOARD_GRID_MODE` leaves behind on remove/reorder
+   * (its `'top'` mode is VERTICAL gravity only; it never compacts horizontally).
    *
    * The desired positions come from the pure `buildDockPacking` helper; we apply them to each
    * managed engine node via `grid.update()` between `batchUpdate(true)` … `batchUpdate(false)` so
