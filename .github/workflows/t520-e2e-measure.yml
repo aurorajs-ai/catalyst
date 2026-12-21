@@ -94,6 +94,7 @@ jobs:
           mkdir -p .keys
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out .keys/oauth-private.key
           openssl rsa -in .keys/oauth-private.key -pubout -out .keys/oauth-public.key
+          echo "STORAGE_ACCOUNT_SIGNING_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       # The first boot applies the Drizzle migrations and loads the tools scripts.
       - name: First boot on the empty database
