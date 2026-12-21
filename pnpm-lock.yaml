@@ -366,8 +366,8 @@ importers:
         specifier: ^7.2.12
         version: 7.2.12
       chalk:
-        specifier: ^4.1.2
-        version: 4.1.2
+        specifier: ^6.0.1
+        version: 6.0.1
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
