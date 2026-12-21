@@ -595,8 +595,8 @@ importers:
         specifier: 1.11.3
         version: 1.11.3(bf4937c1ff1f269cbe7ecc60d896b282)
       '@tanstack/angular-table':
-        specifier: ^9.3.2
-        version: 9.3.2(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+        specifier: ^9.3.3
+        version: 9.3.3(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       apollo-angular:
         specifier: ^14.2.0
         version: 14.2.0(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@apollo/client@4.3.12(graphql-ws@6.5.0(graphql@16.15.0)(ws@8.23.3))(graphql@16.15.0)(rxjs@7.8.2)(subscriptions-transport-ws@0.11.0(graphql@16.15.0)))(graphql@16.15.0)(rxjs@7.8.2)
@@ -925,8 +925,8 @@ importers:
         specifier: ^0.8.1
         version: 0.8.1(prettier-plugin-organize-attributes@1.0.0(prettier@3.10.3))(prettier-plugin-organize-imports@4.3.0(prettier@3.10.3)(typescript@6.0.3))(prettier@3.10.3)
       rimraf:
-        specifier: ^6.1.5
-        version: 6.1.5
+        specifier: ^6.1.6
+        version: 6.1.6
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
@@ -1007,8 +1007,8 @@ importers:
         specifier: ^0.8.1
         version: 0.8.1(prettier-plugin-organize-attributes@1.0.0(prettier@3.10.3))(prettier-plugin-organize-imports@4.3.0(prettier@3.10.3)(typescript@6.0.3))(prettier@3.10.3)
       rimraf:
-        specifier: ^6.1.5
-        version: 6.1.5
+        specifier: ^6.1.6
+        version: 6.1.6
       ts-jest:
         specifier: ^29.4.15
         version: 29.4.15(@babel/core@7.29.7(supports-color@11.0.0))(@jest/transform@30.5.2(supports-color@11.0.0))(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(esbuild@0.28.2)(jest-util@30.5.1)(jest@30.5.2(@types/node@25.9.5)(babel-plugin-macros@3.1.0)(supports-color@11.0.0)(ts-node@10.9.2(@types/node@25.9.5)(typescript@6.0.3)))(typescript@6.0.3)
@@ -4964,8 +4964,8 @@ packages:
       '@angular/common': '>=19.0.0'
       '@angular/core': '>=19.0.0'
 
-  '@tanstack/angular-table@9.3.2':
-    resolution: {integrity: sha512-07g1t02m8JWVMq/RjyRduLyfV6tQKAz14gHdyVzeddFxHCsK3ltsghsTa3E6l8XOEORDjYESG3ZzTz/talxewg==}
+  '@tanstack/angular-table@9.3.3':
+    resolution: {integrity: sha512-dk67fYiGMw3q3afpRku1Ucv9CsoBqAhUwV1r2a99oFsnVKSSprPC4+dMJtOFYnBUsRwP6hR0mJeynWQIFUebJw==}
     engines: {node: '>=20'}
     peerDependencies:
       '@angular/core': '>=19'
@@ -4973,8 +4973,8 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/table-core@9.3.1':
-    resolution: {integrity: sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ==}
+  '@tanstack/table-core@9.3.3':
+    resolution: {integrity: sha512-8otYA5iJCimwFp6b/gnZDPCgK8JMAfU6NM3tlAx4Oj25DX6tDQPICdXppD3OHS0Rjj+ILxpO3FFzkb6rDBsi1Q==}
     engines: {node: '>=20'}
 
   '@tokenizer/inflate@0.6.1':
@@ -7585,6 +7585,10 @@ packages:
     resolution: {integrity: sha512-7VD35dP9lPgD6E8QIlQcFxUv28cu04HE7EsLOzb4fvbJmdy3NazgLGMd+SGrZWjob0ZPYubRz95Am9M7bH/RDQ==}
     engines: {node: 20 || >=22}
 
+  glob@15.0.9:
+    resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
+    engines: {node: 20 || >=22}
+
   global-directory@5.0.0:
     resolution: {integrity: sha512-1pgFdhK3J2LeM+dVf2Pd424yHx2ou338lC0ErNP2hPx4j8eW1Sp0XqSjNxtk6Tc4Kr5wlWtSvz8cn2yb7/SG/w==}
     engines: {node: '>=20'}
@@ -8851,6 +8855,10 @@ packages:
     resolution: {integrity: sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.19:
+    resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
+    engines: {node: 20 || >=22}
+
   minimatch@11.0.9:
     resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
     engines: {node: 20 || >=22}
@@ -9368,6 +9376,10 @@ packages:
 
   path-scurry@4.1.2:
     resolution: {integrity: sha512-oq4e9nNEdqaaFQVKfx2agcXj8kQbUq0R3dHXYuI5vOUfDKgCamsNKqvpeEaCTJa2MkYSvsfH9s2RH0CSIzoBug==}
+    engines: {node: 20 || >=22}
+
+  path-scurry@4.1.4:
+    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@8.4.2:
@@ -10019,8 +10031,8 @@ packages:
   rfdc@1.4.1:
     resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
 
-  rimraf@6.1.5:
-    resolution: {integrity: sha512-gcNfGUwu0LdM82sEP6J43BqBEtmPXbUEFRqLx44N5QuWI/juZWh78V6op/0LAO0oEZF11+4niWgJqpzKdmpQVw==}
+  rimraf@6.1.6:
+    resolution: {integrity: sha512-pM3zwgzD1R0teSBwc/fPtyCmfdrU/xz6eS/3zK0obbTmDV1Pg50ep2qnSiXO4On71AMBgsSSrnET5U12OtYdlw==}
     engines: {node: 20 || >=22}
     hasBin: true
 
@@ -12504,7 +12516,7 @@ snapshots:
       open: 8.4.2
       plist: 3.1.1
       prompts: 2.4.2
-      rimraf: 6.1.5
+      rimraf: 6.1.6
       semver: 7.8.6
       tar: 8.1.8
       tslib: 2.9.1
@@ -15456,18 +15468,18 @@ snapshots:
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@tanstack/store': 0.11.3
 
-  '@tanstack/angular-table@9.3.2(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))':
+  '@tanstack/angular-table@9.3.3(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))':
     dependencies:
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@tanstack/angular-store': 0.11.3(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
-      '@tanstack/table-core': 9.3.1
+      '@tanstack/table-core': 9.3.3
       tslib: 2.9.1
     transitivePeerDependencies:
       - '@angular/common'
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/table-core@9.3.1':
+  '@tanstack/table-core@9.3.3':
     dependencies:
       '@tanstack/store': 0.11.3
 
@@ -18080,6 +18092,11 @@ snapshots:
       minimatch: 11.0.18
       path-scurry: 4.1.2
 
+  glob@15.0.9:
+    dependencies:
+      minimatch: 11.0.19
+      path-scurry: 4.1.4
+
   global-directory@5.0.0:
     dependencies:
       ini: 6.0.0
@@ -19761,6 +19778,11 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.5
 
+  minimatch@11.0.19:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.9
+      brace-expansion: 5.1.5
+
   minimatch@11.0.9:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
@@ -20698,6 +20720,8 @@ snapshots:
 
   path-scurry@4.1.2: {}
 
+  path-scurry@4.1.4: {}
+
   path-to-regexp@8.4.2: {}
 
   path-type@4.0.0: {}
@@ -21281,9 +21305,9 @@ snapshots:
 
   rfdc@1.4.1: {}
 
-  rimraf@6.1.5:
+  rimraf@6.1.6:
     dependencies:
-      glob: 15.0.8
+      glob: 15.0.9
       package-json-from-dist: 1.0.1
 
   rolldown-plugin-dts@0.30.1(rolldown@1.3.1)(typescript@6.0.3):

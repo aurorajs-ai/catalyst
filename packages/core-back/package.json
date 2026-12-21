@@ -76,7 +76,7 @@
     "prettier-plugin-organize-attributes": "^1.0.0",
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.6",
     "typescript": "^6.0.2",
