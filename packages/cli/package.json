@@ -32,7 +32,7 @@
   "devDependencies": {
     "@oclif/prettier-config": "^0.2.2",
     "@oclif/test": "^5.0.3",
-    "@types/chai": "^4",
+    "@types/chai": "^5",
     "@types/lodash-es": "^4.17.12",
     "@types/mocha": "^10",
     "@types/node": "^22.20.1",
