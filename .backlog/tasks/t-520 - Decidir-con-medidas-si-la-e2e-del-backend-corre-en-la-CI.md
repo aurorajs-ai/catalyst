@@ -1,11 +1,11 @@
 ---
 id: T-520
 title: Decidir con medidas si la e2e del backend corre en la CI
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-21T08:07:05Z'
-updated_date: '2026-12-21T12:00:04Z'
+updated_date: '2026-12-21T12:07:06Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -75,3 +75,15 @@ DoD: run 50791868552 de la PR #36, job back e2e en verde en 4 min 41 s: 79 fiche
 - Tiempo de ciclo: desconocido
 - Fuente: PR #36
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-21T12:07:06Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
