@@ -36,6 +36,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # @types/node follows the minimum Node the CLI supports (engines.node), not the newest release.
+      # Move both together when the minimum changes.
+      - dependency-name: '@types/node'
+        versions: ['>=25']
 
   - package-ecosystem: github-actions
     directory: /

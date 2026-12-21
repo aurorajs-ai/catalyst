@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING — the CLI requires Node.js 24.** `engines.node` moves from
+  `^22.22.2 || ^24.15.0 || >=26.0.0` to `^24.15.0 || >=26.0.0`, the minimum the
+  rest of the toolchain already assumes (native TypeScript type stripping,
+  Capacitor 9). `@types/node` follows the minimum (`^24`), so the compiler
+  rejects APIs that Node 24 does not have. Upgrade Node before you upgrade the CLI.
+
 - **BREAKING: the folder that holds everything a project declares is now `blueprint/`.**
   The CLI reads and writes module definitions, locks, package manifests and sidecars only under
   `blueprint/`, resolved from the single constant `BLUEPRINT_FOLDER`. There is no fallback and no
