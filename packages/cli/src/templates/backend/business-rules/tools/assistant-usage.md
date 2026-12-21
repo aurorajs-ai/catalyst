@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-usage
-last_updated: 2026-11-24
+last_updated: 2026-12-21
 keywords:
   - uso del asistente
   - assistant usage
@@ -563,3 +563,48 @@ El servidor solo sintetiza el texto `answer` que produce su propia llamada al mo
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones no se ejecutan por voz; siguen ofrecidas como botones.
 - **BR-TOOLS-ASSISTANT-USAGE-011** — la pregunta hablada cuya respuesta se pronuncia.
 - **BR-TOOLS-ASSISTANT-USAGE-009** — regla derogada que esta sustituye; el socket pronunciaba un turno guardado por id.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-013 — Una cita del asistente ofrece el recorrido guiado de la pantalla del capítulo citado solo cuando ese capítulo declara una ruta y un recorrido; el modelo nunca nombra el recorrido y ofrecerlo no es una acción guiada
+
+| Campo     | Valor                                                                                  |
+| --------- | -------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                               |
+| Severidad | `blocking`                                                                             |
+| Origen    | Backlog T-522 (vía directa)                                                            |
+
+### Enunciado
+
+Junto a cada cita de una respuesta, el chat ofrece el recorrido guiado de la pantalla que documenta el capítulo citado cuando el índice del manual de la cuenta declara para ese capítulo una ruta y un recorrido. El enlace sale solo de las declaraciones (sección → capítulo → ruta → recorrido): el modelo no nombra ningún recorrido y el puerto del asistente no cambia. Ofrecerlo no es una acción guiada de `actions.yaml` (BR-TOOLS-ASSISTANT-USAGE-004): no la elige el modelo, solo navega a la ruta declarada y arranca el recorrido declarado desde el primer paso; no abre ningún formulario, no rellena nada y no envía ningún informe del turno.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                        | Resultado                                                                                                   |
+| --- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | El capítulo citado declara ruta y recorrido                                      | Junto al enlace de la cita aparece el control del recorrido                                                 |
+| 2   | El capítulo citado declara recorrido pero no ruta (capítulo general)             | Solo el enlace de la cita                                                                                   |
+| 3   | El capítulo citado no declara recorrido                                          | Solo el enlace de la cita                                                                                   |
+| 4   | Ningún capítulo del índice de la cuenta tiene el id de la cita, o el índice aún no ha cargado | Solo el enlace de la cita; el control aparece cuando el índice carga y el capítulo cumple el caso 1 |
+| 5   | La cuenta pulsa el control del recorrido                                         | Navega a la ruta declarada del capítulo y arranca su recorrido declarado desde el primer paso               |
+| 6   | La cuenta ya está en la pantalla del capítulo                                    | No navega de nuevo; arranca el recorrido                                                                    |
+| 7   | Cualquier ejecución del control                                                  | No abre formulario, no rellena campos y no envía ninguna mutación, tampoco los informes del turno           |
+| 8   | El asistente tiene pasos en curso: responde una pregunta o ejecuta una acción    | El control está deshabilitado, igual que los controles de las acciones                                      |
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'has a tour when the chapter of the citation declares a route and a tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'has no tour when the chapter declares a tour but no route'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'has no tour when the chapter declares no tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'has no tour when no chapter of the index has the id of the citation'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'follows the index once it loads'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'opens the screen and starts the tour from the first step, reporting nothing'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant.service.spec.ts:'does nothing for a citation without a tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'offers a tour control beside a citation whose screen declares a tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'shows only the link for a citation whose screen declares no tour'`
+- `frontend/src/app/domains/admin/apps/tools/assistant/tools-assistant-chat.component.spec.ts:'disables the tour control of a citation while an action is running'`
+- `` frontend/src/@aurora/modules/guided-action/guided-action-runner.service.spec.ts:'resolves `true` when the router ignores a navigation to the screen it is already on' `` (caso 6)
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones guiadas siguen saliendo solo de `actions.yaml`; el recorrido de una cita no es una acción ni se añade a las de la sección.

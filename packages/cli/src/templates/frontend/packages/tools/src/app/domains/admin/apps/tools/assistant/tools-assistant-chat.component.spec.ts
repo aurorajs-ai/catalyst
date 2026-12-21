@@ -5,7 +5,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { AssistedFormService } from '@aurora/modules/assisted-form';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner } from '@aurora/modules/guided-action';
-import { ManualHelpService, TourRunnerService } from '@aurora/modules/manual';
+import { ManualHelpService, ManualService, TourRunnerService } from '@aurora/modules/manual';
 import { provideTransloco, TranslocoService, type TranslocoLoader } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { NEVER, of, type Observable } from 'rxjs';
@@ -63,6 +63,8 @@ function setup(
     formWrites?: { field: string; value: string }[];
     written?: string[];
     reducedMotion?: boolean;
+    /** Chapters of the manual index; a chapter with route and tour makes its citation guidable. */
+    guidedChapterIds?: string[];
   } = {},
 ) {
   const permitted = signal(options.permitted ?? true);
@@ -98,6 +100,13 @@ function setup(
       Promise.resolve(true),
   );
   const openHelp = vi.fn();
+  const manualIndex = signal(
+    (options.guidedChapterIds ?? []).map((id) => ({
+      id,
+      route: `/${id}`,
+      tour: { id, title: id, steps: [] },
+    })),
+  );
   const helpOpen = signal(false);
   const written = options.written ?? [];
   const openForm = options.formWrites ? { formId: 'tools.job' } : null;
@@ -165,6 +174,7 @@ function setup(
       },
       { provide: ManualHelpService, useValue: { openHelp, isOpen: helpOpen } },
       { provide: GuidedActionRunner, useValue: { run } },
+      { provide: ManualService, useValue: { index: manualIndex } },
       { provide: AssistedFormService, useValue: assistedForm },
       { provide: TourRunnerService, useValue: { isTourRunning } },
       provideTransloco({
@@ -401,6 +411,44 @@ describe('ToolsAssistantChat', () => {
       $$('assistant-citation')[0].click();
 
       expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account', 'iam.account.intro');
+    });
+
+    it('offers a tour control beside a citation whose screen declares a tour', async () => {
+      const { fixture, service, run } = await open({ guidedChapterIds: ['iam.account'] });
+      service.ask('q');
+      await settle(fixture);
+
+      const control = $$('assistant-citation-tour')[0];
+      expect(control.getAttribute('aria-label')).toBe('tools.assistant.CitationTour: Accounts');
+
+      control.click();
+
+      expect(run).toHaveBeenCalledExactlyOnceWith(
+        { id: 'iam.account', route: '/iam.account', kind: 'open', tourId: 'iam.account' },
+        { withTour: true },
+      );
+    });
+
+    it('disables the tour control of a citation while an action is running', async () => {
+      const { fixture, service, run } = await open({ guidedChapterIds: ['iam.account'] });
+      service.ask('q');
+      await settle(fixture);
+      expect($<HTMLButtonElement>('assistant-citation-tour')?.disabled).toBe(false);
+
+      run.mockReturnValue(new Promise(() => undefined));
+      void service.runAction('turn-1', ACTION, false);
+      await settle(fixture);
+
+      expect($<HTMLButtonElement>('assistant-citation-tour')?.disabled).toBe(true);
+    });
+
+    it('shows only the link for a citation whose screen declares no tour', async () => {
+      const { fixture, service } = await open({ guidedChapterIds: ['iam.role'] });
+      service.ask('q');
+      await settle(fixture);
+
+      expect($$('assistant-citation')).toHaveLength(1);
+      expect($$('assistant-citation-tour')).toHaveLength(0);
     });
 
     it('labels the citations as the manual, apart from the actions', async () => {

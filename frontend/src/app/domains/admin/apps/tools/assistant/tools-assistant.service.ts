@@ -6,8 +6,13 @@ import {
   type AssistedFormSnapshot,
 } from '@aurora/modules/assisted-form';
 import { CurrentAccountService } from '@aurora/modules/authentication';
-import { GuidedActionRunner } from '@aurora/modules/guided-action';
-import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import { GuidedActionRunner, type GuidedAction } from '@aurora/modules/guided-action';
+import {
+  ManualHelpService,
+  manualSearchQuery,
+  ManualService,
+  TourRunnerService,
+} from '@aurora/modules/manual';
 import { ScreenContextService, type ScreenContextSnapshot } from '@aurora/modules/screen-context';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -97,6 +102,7 @@ export class ToolsAssistantService {
   private readonly manualHelp = inject(ManualHelpService);
   private readonly tours = inject(TourRunnerService);
   private readonly runner = inject(GuidedActionRunner);
+  private readonly manual = inject(ManualService);
   private readonly assistedForm = inject(AssistedFormService);
   private readonly screenContext = inject(ScreenContextService);
 
@@ -133,6 +139,25 @@ export class ToolsAssistantService {
   readonly isPending: Signal<boolean> = this._isPending.asReadonly();
   readonly messages: Signal<ToolsAssistantMessage[]> = this._messages.asReadonly();
   readonly steps: Signal<ToolsAssistantStep[]> = this._steps.asReadonly();
+
+  /**
+   * The action that opens the screen of each chapter that declares a route and a tour, by chapter
+   * id. Derived from the manual index, never from the model: a citation offers a tour only when
+   * its screen declares one.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-013 — the tour of a citation comes from the declarations, not
+   *   from the model, and is not a guided action of `actions.yaml`.
+   */
+  private readonly citationTourActions: Signal<ReadonlyMap<string, GuidedAction>> = computed(
+    () =>
+      new Map(
+        this.manual
+          .index()
+          .flatMap(({ id, route, tour }) =>
+            route && tour ? [[id, { id, route, kind: 'open', tourId: tour.id }] as const] : [],
+          ),
+      ),
+  );
 
   /**
    * Reads the switch for the current account. Without the permission the query is forbidden, so
@@ -369,6 +394,21 @@ export class ToolsAssistantService {
   /** A citation opens the help sheet on its chapter and section; the chat keeps its state meanwhile. */
   openCitation(citation: Pick<ToolsAssistantCitation, 'chapterId' | 'sectionId'>): void {
     this.manualHelp.openHelp(citation.chapterId, citation.sectionId);
+  }
+
+  /** The screen the citation documents declares a guided tour. Reactive: reads the manual index. */
+  hasCitationTour(citation: Pick<ToolsAssistantCitation, 'chapterId'>): boolean {
+    return this.citationTourActions().has(citation.chapterId);
+  }
+
+  /**
+   * Opens the screen of the citation and starts its tour from the first step. Reports nothing.
+   *
+   * @rule BR-TOOLS-ASSISTANT-USAGE-013 — navigation and the declared tour only; no form, no report.
+   */
+  async startCitationTour(citation: Pick<ToolsAssistantCitation, 'chapterId'>): Promise<void> {
+    const action = this.citationTourActions().get(citation.chapterId);
+    if (action) await this.runner.run(action, { withTour: true });
   }
 
   private reportAction(payload: {

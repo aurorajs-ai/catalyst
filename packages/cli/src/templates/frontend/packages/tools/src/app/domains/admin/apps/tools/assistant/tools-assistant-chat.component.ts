@@ -287,6 +287,28 @@ const EXAMPLE_QUESTIONS = ['WhatCanIDo', 'HowToCreate', 'WhichPermissions'] as c
                                               >
                                                 {{ citation.title }}
                                               </button>
+                                              @if (assistant.hasCitationTour(citation)) {
+                                                <button
+                                                  data-testid="assistant-citation-tour"
+                                                  type="button"
+                                                  class="px-0"
+                                                  [attr.aria-label]="
+                                                    t('tools.assistant.CitationTour') +
+                                                    ': ' +
+                                                    citation.title
+                                                  "
+                                                  [disabled]="assistant.steps().length > 0"
+                                                  hlmBtn
+                                                  size="xs"
+                                                  variant="link"
+                                                  (click)="assistant.startCitationTour(citation)"
+                                                >
+                                                  <ng-icon
+                                                    name="lucideRoute"
+                                                    aria-hidden="true"
+                                                  />
+                                                </button>
+                                              }
                                             }
                                           </div>
                                         }
