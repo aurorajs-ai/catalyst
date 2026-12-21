@@ -307,6 +307,7 @@
     "Step.PreparingAction": "Preparing the action",
     "Step.StartingTour": "Starting the tour",
     "CitationsLabel": "In the manual:",
+    "CitationTour": "Guided tour",
     "FieldWritten": "{{field}}: {{value}}",
     "ActionGo": "Go to the screen",
     "ActionWithGuide": "With a guide",

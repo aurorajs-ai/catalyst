@@ -9,7 +9,13 @@ import {
 } from '@aurora/modules/assisted-form';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { GuidedActionRunner } from '@aurora/modules/guided-action';
-import { ManualHelpService, manualSearchQuery, TourRunnerService } from '@aurora/modules/manual';
+import {
+  ManualHelpService,
+  manualSearchQuery,
+  ManualService,
+  TourRunnerService,
+  type ManualIndexChapter,
+} from '@aurora/modules/manual';
 import { ScreenContextService, type ScreenContextSnapshot } from '@aurora/modules/screen-context';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -126,6 +132,7 @@ interface Options {
   pushToTalk?: boolean;
   handsFree?: boolean;
   accountId?: string | null;
+  manualIndex?: Pick<ManualIndexChapter, 'id' | 'route' | 'tour'>[];
 }
 
 function setup(options: Options = {}) {
@@ -165,6 +172,7 @@ function setup(options: Options = {}) {
       Promise.resolve(true),
   );
   const openHelp = vi.fn();
+  const manualIndex = signal(options.manualIndex ?? []);
   let isPatched = false;
   const assistedForm = {
     registration: (options.snapshot ? { formId: options.snapshot.formId } : null) as {
@@ -211,6 +219,7 @@ function setup(options: Options = {}) {
       { provide: Router, useValue: { url: options.url ?? '/tools/key-value' } },
       { provide: ManualHelpService, useValue: { openHelp } },
       { provide: GuidedActionRunner, useValue: { run } },
+      { provide: ManualService, useValue: { index: manualIndex } },
       { provide: TourRunnerService, useValue: { isTourRunning } },
     ],
   });
@@ -223,6 +232,7 @@ function setup(options: Options = {}) {
     mutate,
     run,
     openHelp,
+    manualIndex,
     assistedForm,
     screenContext,
   };
@@ -1221,6 +1231,65 @@ describe('ToolsAssistantService', () => {
       service.openCitation(ANSWER.citations[0]);
 
       expect(openHelp).toHaveBeenCalledExactlyOnceWith('iam.account', 'iam.account.intro');
+    });
+
+    describe('citation tour', () => {
+      const citation = ANSWER.citations[0];
+      const tour = { id: 'iam.account', title: 'Accounts', steps: [] };
+      const chapter = { id: 'iam.account', route: '/iam/account', tour };
+
+      it('has a tour when the chapter of the citation declares a route and a tour', () => {
+        const { service } = setup({ manualIndex: [chapter] });
+
+        expect(service.hasCitationTour(citation)).toBe(true);
+      });
+
+      it('has no tour when the chapter declares a tour but no route', () => {
+        const { service } = setup({ manualIndex: [{ ...chapter, route: null }] });
+
+        expect(service.hasCitationTour(citation)).toBe(false);
+      });
+
+      it('has no tour when the chapter declares no tour', () => {
+        const { service } = setup({ manualIndex: [{ ...chapter, tour: null }] });
+
+        expect(service.hasCitationTour(citation)).toBe(false);
+      });
+
+      it('has no tour when no chapter of the index has the id of the citation', () => {
+        const { service } = setup({ manualIndex: [{ ...chapter, id: 'iam.role' }] });
+
+        expect(service.hasCitationTour(citation)).toBe(false);
+      });
+
+      it('follows the index once it loads', () => {
+        const { service, manualIndex } = setup();
+        expect(service.hasCitationTour(citation)).toBe(false);
+
+        manualIndex.set([chapter]);
+
+        expect(service.hasCitationTour(citation)).toBe(true);
+      });
+
+      it('opens the screen and starts the tour from the first step, reporting nothing', async () => {
+        const { service, run, mutate } = setup({ manualIndex: [chapter] });
+
+        await service.startCitationTour(citation);
+
+        expect(run).toHaveBeenCalledExactlyOnceWith(
+          { id: 'iam.account', route: '/iam/account', kind: 'open', tourId: 'iam.account' },
+          { withTour: true },
+        );
+        expect(mutate).not.toHaveBeenCalled();
+      });
+
+      it('does nothing for a citation without a tour', async () => {
+        const { service, run } = setup({ manualIndex: [{ ...chapter, tour: null }] });
+
+        await service.startCitationTour(citation);
+
+        expect(run).not.toHaveBeenCalled();
+      });
     });
   });
 });
