@@ -55,6 +55,22 @@ run_catalog 'business-rules' '^blueprint/[^/]+/business-rules/.*\.md$' 'br:gener
 # Harness rules: blueprint/harness-rules/*.md (core scope) or blueprint/<bc>/harness-rules/*.md (bc-bound / multi-bc)
 run_catalog 'harness-rules' '^blueprint/harness-rules/.*\.md$|^blueprint/[^/]+/harness-rules/.*\.md$' 'hr:generate' 'hr:validate' 'blueprint/harness-rules-index.json' 'docs/harness-rules/INDEX.md'
 
+# GraphQL typings: `backend/src/@api/graphql.ts` derives from every `*.graphql` under backend/src,
+# and `pnpm back:graphql:types` is its only writer (it formats with the project's Prettier config).
+# `catalyst generate` already runs it; this step covers a `.graphql` edited by hand or by an agent.
+staged_graphql=$(git diff --cached --name-only --diff-filter=ACMRD | grep -E '^backend/src/.*\.graphql$' || true)
+
+if [ -n "$staged_graphql" ]; then
+  echo "› graphql:types: detectados cambios en .graphql, regenerando backend/src/@api/graphql.ts…"
+  if ! pnpm --silent back:graphql:types; then
+    echo "✗ graphql:types: la generación de tipos falló."
+    echo "  Corrige el esquema .graphql y vuelve a commitear."
+    exit 1
+  fi
+  git add backend/src/@api/graphql.ts
+  echo "✓ graphql:types: tipos regenerados y añadidos al commit."
+fi
+
 # Barrel lint: lint staged .ts files governed by HR-BARRELS-005 and HR-BARRELS-002.
 # Exit semantics from pnpm hr:lint-barrels (D6 del design):
 #   0  → limpio (no violations) or only fixes needed for generated files — no block.
