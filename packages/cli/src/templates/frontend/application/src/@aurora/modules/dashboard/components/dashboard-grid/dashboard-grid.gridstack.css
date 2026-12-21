@@ -2,7 +2,7 @@
  * Third-party Gridstack engine stylesheet for <au-dashboard-grid>.
  *
  * Split into its OWN component style (declared as a second styleUrl) so the `anyComponentStyle`
- * budget measures this vendored library CSS (~3.8 kB) separately from our hand-written theming in
+ * budget measures this vendored library CSS (~6.1 kB) separately from our hand-written theming in
  * dashboard-grid.component.css — neither asset then trips the per-stylesheet budget (the budget is
  * checked per emitted component-style file, not summed per component). Both files still ship in
  * this component's lazy dashboard chunk, NOT the eager global styles.css, so the grid engine stays

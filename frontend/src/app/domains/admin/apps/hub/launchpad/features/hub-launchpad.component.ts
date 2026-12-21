@@ -55,7 +55,7 @@ import {
  *
  * - Favorites grid (top): `mode="dock"` — a single horizontal row with horizontal scroll
  *   (`overflow-x-auto` + `auScrollFade` edge-fade). Drag REORDERS within the row only.
- * - All-apps grid (bottom): `mode="grid-fixed"`, 2D, `float:false` (gravity, NO empty space
+ * - All-apps grid (bottom): `mode="grid-fixed"`, 2D, gridstack `top` mode (gravity, NO empty space
  *   above a tile). Drag REORDERS within this grid only.
  *
  * Moving an app between zones is done EXCLUSIVELY by the card's star toggle (`toggleFavorite`) —
@@ -167,7 +167,7 @@ import {
         </section>
       }
 
-      <!-- All-apps grid — 2D wrapping gridstack grid (float:false, no gaps) -->
+      <!-- All-apps grid — 2D wrapping gridstack grid (top mode, no gaps) -->
       @if (!loading() && otherApps().length > 0) {
         <section>
           @if (favoriteApps().length > 0) {

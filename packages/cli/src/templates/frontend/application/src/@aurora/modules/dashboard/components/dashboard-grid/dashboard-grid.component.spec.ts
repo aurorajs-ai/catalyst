@@ -18,11 +18,13 @@
  * Every assertion FAILS if the mapping or clamp logic is inverted/removed.
  */
 import '@angular/compiler';
+import { GridStackEngine } from 'gridstack';
 import type { DashboardGridItem } from './dashboard-grid.component';
 import {
   buildDockPacking,
   buildResponsiveColumnOpts,
   currentViewportWidth,
+  DASHBOARD_GRID_MODE,
   DASHBOARD_PHONE_MAX_W,
   DASHBOARD_TABLET_MAX_W,
   dockColsForViewport,
@@ -284,5 +286,30 @@ describe('FIXED_CELL_RESIZE_DISABLED — resize is turned off for the fixed-cell
 
   it('requests no resize handle directions (resizable.handles is empty)', () => {
     expect(FIXED_CELL_RESIZE_DISABLED.resizable).toEqual({ handles: '' });
+  });
+});
+
+// ── 14. DASHBOARD_GRID_MODE — vertical gravity (widgets compact upward) ──────────
+
+describe('DASHBOARD_GRID_MODE — widgets compact upward', () => {
+  // The gridstack engine does layout without the DOM, so the real packing runs here.
+  const makeEngine = () => new GridStackEngine({ column: 12, mode: DASHBOARD_GRID_MODE });
+
+  it('moves a widget up when the widget above it is removed', () => {
+    const engine = makeEngine();
+    const top = engine.addNode({ id: 'top', x: 0, y: 0, w: 3, h: 2 });
+    const below = engine.addNode({ id: 'below', x: 0, y: 2, w: 3, h: 2 });
+
+    engine.removeNode(top);
+
+    // FAILS if the mode loses vertical gravity ('float' keeps the widget at y=2).
+    expect(below.y).toBe(0);
+  });
+
+  it('places a widget added below an empty space at the top', () => {
+    const engine = makeEngine();
+    const node = engine.addNode({ id: 'late', x: 0, y: 5, w: 3, h: 2 });
+
+    expect(node.y).toBe(0);
   });
 });
