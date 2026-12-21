@@ -127,6 +127,11 @@ jobs:
             echo "The patch touches paths outside the CLI scaffold mirror." >&2
             exit 1
           fi
+          # A symlink or gitlink in the mirror would reach outside it once the CLI copies a template.
+          if git diff --cached --summary --no-renames | grep -E 'mode 1(2|6)0000'; then
+            echo "The patch adds a symlink or a gitlink to the CLI scaffold mirror." >&2
+            exit 1
+          fi
 
       - name: Mint the App token
         id: app-token
