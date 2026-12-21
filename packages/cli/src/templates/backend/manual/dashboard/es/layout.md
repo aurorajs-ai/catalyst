@@ -55,4 +55,4 @@ El widget se vuelve a cargar con la nueva configuración. Si un widget te avisa 
 2. Pulsa el botón de quitar (la **X**) de la esquina del widget.
 3. Pulsa **Guardar**.
 
-El widget desaparece de tu dashboard. Los demás conservan su posición y tamaño.
+El widget desaparece de tu dashboard. Los demás conservan su tamaño, y los que estaban debajo suben para ocupar el hueco.

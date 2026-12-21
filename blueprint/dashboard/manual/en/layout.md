@@ -55,4 +55,4 @@ The widget reloads with the new configuration. If a widget tells you its configu
 2. Click the remove button (the **X**) in the corner of the widget.
 3. Click **Save**.
 
-The widget disappears from your dashboard. The others keep their position and size.
+The widget disappears from your dashboard. The others keep their size, and the widgets below it move up to fill the gap.
