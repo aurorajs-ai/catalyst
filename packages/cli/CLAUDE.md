@@ -1,6 +1,6 @@
 # Aurora Catalyst CLI Project
 
-aurora-catalyst is a TypeScript CLI application built on the [oclif](https://oclif.io/) framework. It runs as an ES module on Node.js >= 22 and is published to npm as `aurora-catalyst-cli` with the binary name `catalyst`.
+aurora-catalyst is a TypeScript CLI application built on the [oclif](https://oclif.io/) framework. It runs as an ES module on Node.js >= 24 and is published to npm as `aurora-catalyst-cli` with the binary name `catalyst`.
 
 ## Rules
 
