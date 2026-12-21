@@ -79,7 +79,7 @@
     "nest-winston": "^2.0.0",
     "nestjs-i18n": "^10.8.5",
     "nodemailer": "10.6.8",
-    "openai": "^6.46.0",
+    "openai": "^7.80.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pdfmake": "^0.3.16",
