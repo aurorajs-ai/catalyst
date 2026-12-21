@@ -51,7 +51,21 @@ jobs:
       REDIS_PORT: 6379
       REDIS_DB: 0
       MAILER_ENABLED: 'true'
+      MAILER_HOST: 127.0.0.1
+      MAILER_PORT: 1025
+      MAILER_SECURE: 'false'
+      MAILER_IGNORE_TLS: 'true'
+      MAILER_FROM: noreply@example.test
       APP_CORS_ORIGIN: http://localhost:4200
+      APP_URL: http://localhost:9080
+      APP_TIMEZONE: Europe/Madrid
+      APP_FALLBACK_LANG: es
+      APP_SEARCH_KEY_LANG: iso6392
+      APP_LIMIT_REQUEST_SIZE: 50mb
+      APP_MAX_FILE_SIZE_UPLOADED: 50000000
+      APP_MAX_FILES_UPLOADED: 10
+      OAUTH_STRATEGY: local-provider
+      OAUTH_APPLICATION_CODE: aurora
       PGPASSWORD: e2e
     steps:
       - name: Checkout
