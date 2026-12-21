@@ -13,9 +13,13 @@
 #   - MIRROR_SYNC_CLIENT_ID    the App's client ID
 #   - MIRROR_SYNC_PRIVATE_KEY  a private key of the App
 #
-# Security: the install steps run the lifecycle scripts of the bumped packages. The checkout keeps
-# no credential and the App token is minted only after them, so no third-party script sees a token
-# that can write.
+# Security — two jobs on purpose: `regenerate` installs the bumped packages, so it runs third-party
+# lifecycle scripts, which could plant a git hook, a fake binary on $GITHUB_PATH or anything else that
+# survives into later steps of the same job. It therefore holds no secret and only uploads a patch.
+# `push` runs on a fresh runner, installs and executes nothing from the branch, refuses a patch that
+# touches anything outside the mirror, and only then mints the App token.
+# Both jobs check out the event's exact SHA, not the branch name: if the branch moves meanwhile, the
+# push is no longer a fast-forward and is rejected instead of landing on code nobody regenerated from.
 #
 # `[dependabot skip]` in the commit message lets Dependabot keep rebasing its branch. A rebase drops
 # this commit; the next run on the rebased branch creates it again.
@@ -42,16 +46,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  sync:
+  regenerate:
     # Only a push by Dependabot itself: the App's own push re-triggers this workflow, and that run
-    # is skipped here instead of regenerating an already fresh mirror.
-    if: github.actor == 'dependabot[bot]'
+    # is skipped here instead of regenerating an already fresh mirror. `triggering_actor` too,
+    # because a re-run keeps the original `actor`: without it, a person could push to the branch
+    # and re-run Dependabot's run to get their own code into it.
+    if: github.actor == 'dependabot[bot]' && github.triggering_actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
     steps:
       - name: Checkout the pull request branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Setup pnpm
@@ -73,15 +81,53 @@ jobs:
       - name: Regenerate the CLI scaffold mirror
         run: node scripts/packager/publish.mjs
 
-      - name: Detect mirror changes
-        id: mirror
+      # `git add` first so new files the packager writes are part of the patch too.
+      - name: Build the mirror patch
+        id: patch
         run: |
-          if [ -n "$(git status --porcelain -- packages/cli/src/templates/{backend,frontend,mobile,monorepo})" ]; then
+          git add -- packages/cli/src/templates/{backend,frontend,mobile,monorepo}
+          git diff --cached --binary --no-renames -- packages/cli/src/templates/{backend,frontend,mobile,monorepo} > "$RUNNER_TEMP/mirror.patch"
+          if [ -s "$RUNNER_TEMP/mirror.patch" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Upload the mirror patch
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mirror-patch
+          path: ${{ runner.temp }}/mirror.patch
+          retention-days: 1
+
+  push:
+    needs: regenerate
+    if: needs.regenerate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the pull request branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Download the mirror patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mirror-patch
+          path: ${{ runner.temp }}
+
+      # The patch was produced on a runner that executed third-party code: apply it only if every
+      # path it touches lies inside the mirror.
+      - name: Apply the patch to the mirror only
+        run: |
+          git apply --numstat "$RUNNER_TEMP/mirror.patch" | cut -f3 > "$RUNNER_TEMP/paths.txt"
+          if grep -vE '^packages/cli/src/templates/(backend|frontend|mobile|monorepo)/' "$RUNNER_TEMP/paths.txt"; then
+            echo "The patch touches paths outside the CLI scaffold mirror." >&2
+            exit 1
+          fi
+          git apply --index "$RUNNER_TEMP/mirror.patch"
+
       - name: Mint the App token
-        if: steps.mirror.outputs.changed == 'true'
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -90,7 +136,6 @@ jobs:
           permission-contents: write
 
       - name: Commit and push the mirror
-        if: steps.mirror.outputs.changed == 'true'
         env:
           TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
@@ -99,6 +144,5 @@ jobs:
         run: |
           git config user.name "${APP_SLUG}[bot]"
           git config user.email "${APP_SLUG}[bot]@users.noreply.github.com"
-          git add -- packages/cli/src/templates/{backend,frontend,mobile,monorepo}
           git commit -m "chore(cli): sync the scaffold mirror with the dependency bump [dependabot skip]"
-          git push "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" "HEAD:${HEAD_REF}"
+          git push "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"
