@@ -3,8 +3,11 @@
  * D5). Zero-leak variant: registered in `AutomationModule.providers`, so it injects the generated
  * services intra-module without exporting them.
  *
- * The catalog is ENSURED on every boot inside ONE transaction: the entity, its fields and its action
- * types are found by code and created when missing. For an existing field or action type it syncs
+ * The catalog is ENSURED on every boot: the entity, its fields and its action types are found by
+ * code and created when missing. `registerEntity` does it inside ONE transaction, serialized across
+ * concurrent boots (several instances, parallel e2e files) by a transaction-scoped advisory lock
+ * taken before the first read, so a later boot sees what the earlier one committed;
+ * `registerOperator` takes no lock. For an existing field or action type it syncs
  * only the metadata the code owns (the field's `valueType` and `isLine`, the action type's
  * `parameters`, the operator's `valueKind` and `valueTypes`), and only when it differs from the declaration. It never
  * touches a label and never deletes a row, so a client-edited label survives and a code the
@@ -52,6 +55,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
+import { sql, type SQL } from 'drizzle-orm';
 import {
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_CODE,
   AUTOMATION_RULES_ENGINE_MOVE_TO_STATE_PARAMETERS,
@@ -66,6 +70,16 @@ import {
   assertValidAutomationRulesEngineOperatorDeclaration,
 } from './automation-rules-engine-declaration.validator.js';
 
+/** `DrizzleDatabaseLike` does not declare raw `execute`, which the advisory lock needs on the tx. */
+interface AutomationRulesEngineRegistrarConnection {
+  transaction<T>(
+    callback: (tx: DrizzleDatabaseLike & { execute(query: SQL): Promise<unknown> }) => Promise<T>,
+  ): Promise<T>;
+}
+
+/** Serializes concurrent boots (several instances, parallel e2e files) over the same catalog. */
+const AUTOMATION_RULES_ENGINE_REGISTRAR_LOCK_ID = 604815273;
+
 /** What the catalog stores of a parameter: the declaration without its options resolver. */
 const toStoredParameters = (
   parameters: AutomationRulesEngineActionParameterDeclaration[] | undefined,
@@ -78,7 +92,7 @@ const toStoredParameters = (
 export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEngineRegistrar {
   constructor(
     @Inject(DRIZZLE_CONNECTION)
-    private readonly db: DrizzleDatabaseLike,
+    private readonly db: AutomationRulesEngineRegistrarConnection,
     private readonly registry: AutomationRulesEngineRegistryService,
     private readonly findEntityService: AutomationFindRulesEngineEntityService,
     private readonly getFieldsService: AutomationGetRulesEngineFieldsService,
@@ -101,6 +115,12 @@ export class AutomationRulesEngineRegistrarAdapter implements IAutomationRulesEn
     this.registry.assertEntityNotRegistered(declaration.entityType);
 
     await this.db.transaction(async (tx) => {
+      // Blocking (not `try`): a concurrent boot waits, then reads the rows the first one committed
+      // and still completes its own work. Released automatically at commit or rollback.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(${AUTOMATION_RULES_ENGINE_REGISTRAR_LOCK_ID})`,
+      );
+
       const handlerMeta: HandlerMeta = {
         timezone: process.env.TZ,
         repositoryOptions: { transaction: tx },
