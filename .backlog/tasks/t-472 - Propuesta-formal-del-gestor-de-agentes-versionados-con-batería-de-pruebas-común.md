@@ -3,9 +3,11 @@ id: T-472
 title: >-
   Propuesta formal del gestor de agentes versionados con batería de pruebas
   común
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-03T18:08:37Z'
+updated_date: '2026-12-21T21:17:47Z'
 labels:
   - tier:complex
   - lane:frontier
