@@ -3,9 +3,11 @@ id: T-519
 title: >-
   Evitar que dos arranques simultáneos de la app siembren la misma fila en la
   e2e
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-21T08:06:57Z'
+updated_date: '2026-12-21T08:08:55Z'
 labels:
   - tier:medium
   - lane:frontier
