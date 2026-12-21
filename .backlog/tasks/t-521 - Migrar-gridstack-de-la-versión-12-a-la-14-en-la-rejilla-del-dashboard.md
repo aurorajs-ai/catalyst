@@ -1,11 +1,11 @@
 ---
 id: T-521
 title: Migrar gridstack de la versión 12 a la 14 en la rejilla del dashboard
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-21T09:05:46Z'
-updated_date: '2026-12-21T11:09:58Z'
+updated_date: '2026-12-21T11:32:11Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -70,4 +70,27 @@ Evidencias (commit b8d71a2597, rama task/T-521):
 - AC#7: el comportamiento es igual que con gridstack 12 — manual sin cambios. Nota: manual/es/layout.md:58 («Los demás conservan su posición y tamaño») ya era inexacta antes de este cambio, porque la gravedad sube los widgets de debajo.
 - Decisión del usuario: budget anyComponentStyle a 7kB aviso / 12kB error (el CSS de gridstack 14 ocupa 6,1 kB).
 - Revisión: judgment-day (un juez) APPROVED; /code-review medium solo señaló ruido del codegen de graphql.ts, descartado.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #43
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-21T11:32:11Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
