@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-21T08:07:05Z'
-updated_date: '2026-12-21T09:32:15Z'
+updated_date: '2026-12-21T10:09:16Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -39,8 +39,8 @@ Test command: pnpm --filter aurora-back test:e2e
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Medido si el backend arranca sobre un Postgres vacío aplicando todas las migraciones, con el resultado y el error si falla
-- [ ] #2 Medida la duración de la e2e completa en el runner de la CI (2 vCPU / 7,9 GB) con Postgres y Redis como service containers
+- [x] #1 Medido si el backend arranca sobre un Postgres vacío aplicando todas las migraciones, con el resultado y el error si falla
+- [x] #2 Medida la duración de la e2e completa en el runner de la CI (2 vCPU / 7,9 GB) con Postgres y Redis como service containers
 - [ ] #3 Propuesta presentada al dueño con disparo (cada PR, periódico o ninguno) y coste; el job solo se crea con su consentimiento explícito
 <!-- AC:END -->
 
@@ -51,3 +51,11 @@ Test command: pnpm --filter aurora-back test:e2e
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Medición (2026-12-21, origin/main 58d59081b9):
+- #1: el backend arranca sobre un Postgres 18 vacío con DATABASE_MIGRATE_ON_BOOT=true (113 tablas, app.e2e-spec 4/4). El arranque solo CARGA las migraciones y procedimientos de tools (is_active=f): sin la secuencia y el trigger de invoice_number fallan 6 ficheros business-partner-portal/purchase-invoice* (23502 NOT NULL). Tras aplicar sus up_script con psql, e2e completa 79/79. La migración 0002_backfill_custom_field_group_entity_types falla en base vacía (la tabla tools_custom_field_group_entity ya no existe): un run-scripts con todas activas aborta el lote.
+- #2: PR #36 (workflow temporal), run 50775475624. Runner: 4 vCPU / 16 GB (repo público). Job completo con workers=2: 5 min 31 s (e2e 4 min 7 s, 1183 tests en verde). Con workers=1: 8 min 49 s (e2e 7 min 22 s). Variación entre runs: workers=2 dio 339 s en el run 50774155800. El job necesita: Postgres y Redis como service containers, claves OAuth generadas con openssl, STORAGE_ACCOUNT_SIGNING_SECRET aleatorio, ANTHROPIC_API_KEY de relleno y ~18 variables de entorno no secretas.
+<!-- SECTION:NOTES:END -->
