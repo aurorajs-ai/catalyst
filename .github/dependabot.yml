@@ -22,6 +22,12 @@ updates:
       # Remove once @nestjs/apollo accepts 6.
       - dependency-name: '@apollo/server'
         update-types: ['version-update:semver-major']
+      # @apollo/server 5 needs graphql ^16.11.0, and graphql-upload 18 needs graphql 17. Both move
+      # together with the @apollo/server rule above: remove the three once @nestjs/apollo accepts 6.
+      - dependency-name: 'graphql'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'graphql-upload'
+        update-types: ['version-update:semver-major']
       # jsdom 31 breaks Vitest 5.1.2 ("Vitest cannot read the bytes of a jsdom Blob") in the frontend
       # and mobile suites. Remove once a Vitest release supports jsdom 31.
       - dependency-name: 'jsdom'
