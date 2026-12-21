@@ -3,11 +3,11 @@ id: T-522
 title: >-
   Una cita del asistente ofrece el recorrido guiado de su pantalla cuando esa
   pantalla lo tiene
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-21T19:09:58Z'
-updated_date: '2026-12-21T19:51:13Z'
+updated_date: '2026-12-21T20:22:03Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -75,4 +75,27 @@ Evidencia (commit c9a2af92dc, rama task/T-522):
 - Revisión: juez ciego (conformidad 3/3 presente) + /code-review medium; corregidos el conflicto con la 004 (regla 013) y el control activo durante una acción ([disabled]); re-juicio acotado sin hallazgos graves. JUDGMENT: APPROVED.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/10
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #10
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-21T20:22:03Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
