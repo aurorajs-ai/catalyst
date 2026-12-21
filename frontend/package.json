@@ -36,7 +36,7 @@
     "@ng-icons/lucide": "^36.2.0",
     "@ricky0123/vad-web": "0.0.31",
     "@spartan-ng/brain": "1.11.3",
-    "@tanstack/angular-table": "^9.3.2",
+    "@tanstack/angular-table": "^9.3.3",
     "apollo-angular": "^14.2.0",
     "apollo-upload-client": "^20.0.0",
     "class-variance-authority": "^0.7.0",
