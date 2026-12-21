@@ -28,7 +28,7 @@ importers:
         version: 4.0.6(supports-color@8.1.1)
       '@oclif/plugin-help':
         specifier: ^7.0.13
-        version: 7.0.14
+        version: 7.0.15
       '@oclif/plugin-plugins':
         specifier: ^7.0.21
         version: 7.0.22(supports-color@8.1.1)
@@ -622,8 +622,8 @@ packages:
     resolution: {integrity: sha512-TCdtU3jMG2OJPTIUu9a4qpG/CW6t0ymbk4/GdLfc/o2455AhdYJphIaIpNe772xFhcqceVDg1kWUB5lacDaw2w==}
     engines: {node: '>=22.0.0'}
 
-  '@oclif/plugin-help@7.0.14':
-    resolution: {integrity: sha512-WnwD2sgjhAE4BBXB620Sz4rDIuR+hMWOu6yKm6FdQaelDK1LG9BbTzyORqJSVtw8mFypfflH75AitEqNSNRNZA==}
+  '@oclif/plugin-help@7.0.15':
+    resolution: {integrity: sha512-uxWOCImQbVcvpitkbh05ZRbhwkZHNlo0dzYlSFoUSlnjxGXGF0453LC0vMtujJQicZg0r5tEu5N6jrQhPOI+mw==}
     engines: {node: '>=22.0.0'}
 
   '@oclif/plugin-not-found@4.0.7':
@@ -2611,7 +2611,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@oclif/plugin-help@7.0.14':
+  '@oclif/plugin-help@7.0.15':
     dependencies:
       '@oclif/core': 5.1.18
 
@@ -3555,7 +3555,7 @@ snapshots:
       '@inquirer/input': 2.3.0
       '@inquirer/select': 2.5.0
       '@oclif/core': 5.1.18
-      '@oclif/plugin-help': 7.0.14
+      '@oclif/plugin-help': 7.0.15
       '@oclif/plugin-not-found': 4.0.7(@types/node@24.19.5)
       '@oclif/plugin-warn-if-update-available': 4.0.5(supports-color@8.1.1)
       ansis: 3.17.0
