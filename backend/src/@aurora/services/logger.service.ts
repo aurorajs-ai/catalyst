@@ -65,7 +65,7 @@ export const logger = (): LoggerService => {
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
           winston.format.printf(({ level: _level, message, label, timestamp, context }) => {
-            return chalk`${toLogString(timestamp)}   {keyword('green') ${toLogString(label)}} {keyword('yellow') [${toLogString(context)}]} ${toLogString(message)}`;
+            return `${toLogString(timestamp)}   ${chalk.green(toLogString(label))} ${chalk.yellow(`[${toLogString(context)}]`)} ${toLogString(message)}`;
           }),
         ),
       }),
