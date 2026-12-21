@@ -3,11 +3,11 @@ id: T-517
 title: >-
   No quedan restos del bounded context retirado en T-514 fuera del árbol de
   catalyst
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-20T21:37:59Z'
-updated_date: '2026-12-20T22:22:45Z'
+updated_date: '2026-12-21T18:48:25Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,14 +43,14 @@ Sin Test command: ningún paso cambia código de este repositorio.
 - [x] #1 La base de datos de desarrollo no tiene ninguna fila de permisos, asignaciones ni bounded context del módulo retirado
 - [x] #2 claude-workspace no nombra ningún proyecto consumidor en su rama principal
 - [x] #3 Decidido con el propietario si se reescribe el histórico de claude-workspace
-- [ ] #4 Solicitud al soporte de GitHub enviada; el cierre registra su respuesta o la comprobación de que los commits ya no se sirven
+- [x] #4 Solicitud al soporte de GitHub enviada; el cierre registra su respuesta o la comprobación de que los commits ya no se sirven
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -64,4 +64,19 @@ AC#2-#3 (2026-12-20): el propietario decidió reescribir el histórico de claude
 2026-12-20: en lugar de pedir al soporte de GitHub la purga de los 2 huérfanos de claude-workspace, el propietario decidió sustituir el repositorio: el anterior es ahora aurorajs-ai/claude-workspace-archive (privado) y aurorajs-ai/claude-workspace es un repositorio público nuevo con main y las 11 etiquetas del histórico limpio. Medido: los 2 hashes antiguos responden 404 sin credenciales; el actual 8935924 responde 200. El mismo método explica por qué los hashes del repositorio catalyst archivado ya dan 404 en catalyst, mientras los 8219 huérfanos de la 1.ª reescritura (force push en el mismo repositorio) siguen respondiendo 200. AC#4 sigue abierto solo para catalyst.
 
 2026-12-20: el propietario borró aurorajs-ai/claude-workspace-archive. La única copia del histórico anterior de claude-workspace es la copia espejo de la carpeta privada de copias de seguridad (verificada con git fsck). Configuración de GitHub de catalyst medida y guardada en esa carpeta, para aplicarla si se sustituye el repositorio.
+
+AC#4 (2026-12-21): no se envió la solicitud al soporte de GitHub; el propietario decidió sustituir el repositorio, como en claude-workspace. Pasos: copia espejo previa (3 ramas, 60 etiquetas, 51 refs de PR) en la carpeta privada; aurorajs-ai/catalyst renombrado a catalyst-archive-2 y privado; repositorio público nuevo aurorajs-ai/catalyst con la configuración medida (Dependabot alerts y security updates, secret scanning, push protection, delete_branch_on_merge, opciones de fusión, permisos de Actions read); secrets de Dependabot MIRROR_SYNC_CLIENT_ID y MIRROR_SYNC_PRIVATE_KEY (clave nueva de la app catalyst-mirror-sync); la instalación de la app cubre solo aurorajs-ai/catalyst (catalyst-archive-2 retirado a petición del propietario); push de main, las 3 ramas y las 60 etiquetas. Medido: 11 de 11 hashes huérfanos de la muestra (1 de cada 800 de la lista de 8219) responden 404; main 0f6788c responde 200. Se pierden las páginas de las 11 PR anteriores (las 10 de Dependabot las resolvió el propietario antes).
+
+Definition of Done: #1, #2 y #4 no aplican (la tarea no declara Test command, no hay diff en este repositorio y no hay PR); #3 cumplido. El propietario ordenó el paso a Done a mano, porque no hay PR cuyo merge lo haga.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — decisiones del propietario y acciones fuera del repositorio (base de datos, GitHub)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** sin evidencia
 <!-- SECTION:NOTES:END -->
