@@ -25,11 +25,17 @@ import {
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
 } from '@bridges/tools/custom-field/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { sql, type SQL } from 'drizzle-orm';
 
-/** Structural transaction-opening surface of the Drizzle connection (see the payment-method seeder). */
+/** Structural surface of the Drizzle connection: open a transaction, run raw SQL on its `tx`. */
 interface BusinessPartnerPortalTransactionalConnection {
-  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+  transaction<T>(
+    callback: (tx: { execute(query: SQL): Promise<unknown> }) => Promise<T>,
+  ): Promise<T>;
 }
+
+/** Serializes concurrent runs (several instances at boot, custom field events) over the dictionary. */
+const BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_CUSTOM_RECONCILER_LOCK_ID = 604815274;
 
 const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
 
@@ -47,16 +53,17 @@ const SCOPE = BusinessPartnerPortalExtractionFieldScopeEnum;
  * template and supplier profile) that reference it are deleted in the same transaction, so either
  * all of them go or none does. Rows of fields that stay are never touched.
  *
- * Runs at bootstrap and on every custom field definition or group event (see the listener). Writes
- * go through the generated handlers in ONE transaction. No lock, no retry: overlapping runs are
- * settled by the unique `(scope, origin, code)` index, and a run that loses rolls back and is logged by
- * the event loader; the next trigger completes the set. A custom key equal to a FIXED code of the
+ * Runs at bootstrap and on every custom field definition or group event (see the listener). Reads
+ * and writes go through the generated handlers in ONE transaction. Overlapping runs (several
+ * instances booting, or events) are serialized by a transaction-scoped advisory lock, and the rows
+ * and the definitions are read AFTER it, so a later run sees what the earlier one committed and the unique
+ * `(scope, origin, code)` index is never hit. A custom key equal to a FIXED code of the
  * same scope is a different field (another origin), so it creates its own CUSTOM row.
  *
  * @rule BR-TOOLS-CUSTOM-FIELD-001
  * @rule BR-TOOLS-CUSTOM-FIELD-004
  * @rule BR-BPP-EXTRACTION-FIELD-001
- * @rule BR-BPP-EXTRACTION-FIELD-002
+ * @rule BR-BPP-EXTRACTION-FIELD-005
  * @rule BR-BPP-EXTRACTION-FIELD-004
  */
 @Injectable()
@@ -80,43 +87,59 @@ export class BusinessPartnerPortalExtractionFieldCustomReconcilerService impleme
   }
 
   async main(): Promise<void> {
-    const { HEADER, POSITION } = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
-    const headerDefinitions = await this.customFieldDefinitions.listActiveDefinitions(HEADER);
-    const positionDefinitions = await this.customFieldDefinitions.listActiveDefinitions(POSITION);
-
-    const wanted = new Map<string, BusinessPartnerPortalCreateExtractionFieldInput>();
-    for (const [scope, definitions] of [
-      [SCOPE.HEADER, headerDefinitions],
-      [SCOPE.LINE, positionDefinitions],
-    ] as const) {
-      for (const { key } of definitions) {
-        wanted.set(`${scope}:${key}`, {
-          id: randomUUID(),
-          scope,
-          code: key,
-          origin: BusinessPartnerPortalExtractionFieldOriginEnum.CUSTOM,
-          context: null,
-        });
-      }
-    }
-
-    const existing = await this.getExtractionFieldsHandler.main({
-      where: { origin: { eq: 'CUSTOM' } },
-    } satisfies QueryStatement);
-    const existingKeys = new Set(existing.map(({ scope, code }) => `${scope}:${code}`));
-
-    const missing = [...wanted].filter(([key]) => !existingKeys.has(key)).map(([, row]) => row);
-    const staleIds = existing
-      .filter(({ scope, code }) => !wanted.has(`${scope}:${code}`))
-      .map(({ id }) => id);
-
-    if (missing.length === 0 && staleIds.length === 0) return;
-
     await this.db.transaction(async (tx) => {
+      // Blocking (not `try`): a concurrent run waits, then reads and completes on fresh data.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(${BUSINESS_PARTNER_PORTAL_EXTRACTION_FIELD_CUSTOM_RECONCILER_LOCK_ID})`,
+      );
+
       const handlerMeta: HandlerMeta = {
         timezone: process.env.TZ,
         repositoryOptions: { transaction: tx },
       };
+
+      // The definitions are read here too: a run that waited must not act on a set that an
+      // earlier run already superseded, or it would delete the rows that run created.
+      const { HEADER, POSITION } =
+        BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
+      const headerDefinitions = await this.customFieldDefinitions.listActiveDefinitions(
+        HEADER,
+        handlerMeta.repositoryOptions,
+      );
+      const positionDefinitions = await this.customFieldDefinitions.listActiveDefinitions(
+        POSITION,
+        handlerMeta.repositoryOptions,
+      );
+
+      const wanted = new Map<string, BusinessPartnerPortalCreateExtractionFieldInput>();
+      for (const [scope, definitions] of [
+        [SCOPE.HEADER, headerDefinitions],
+        [SCOPE.LINE, positionDefinitions],
+      ] as const) {
+        for (const { key } of definitions) {
+          wanted.set(`${scope}:${key}`, {
+            id: randomUUID(),
+            scope,
+            code: key,
+            origin: BusinessPartnerPortalExtractionFieldOriginEnum.CUSTOM,
+            context: null,
+          });
+        }
+      }
+
+      const existing = await this.getExtractionFieldsHandler.main(
+        { where: { origin: { eq: 'CUSTOM' } } } satisfies QueryStatement,
+        undefined,
+        handlerMeta,
+      );
+      const existingKeys = new Set(existing.map(({ scope, code }) => `${scope}:${code}`));
+
+      const missing = [...wanted].filter(([key]) => !existingKeys.has(key)).map(([, row]) => row);
+      const staleIds = existing
+        .filter(({ scope, code }) => !wanted.has(`${scope}:${code}`))
+        .map(({ id }) => id);
+
+      if (missing.length === 0 && staleIds.length === 0) return;
 
       if (missing.length > 0) {
         await this.createExtractionFieldsHandler.main(missing, handlerMeta);

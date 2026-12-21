@@ -9,6 +9,7 @@ import { BusinessPartnerPortalDeletePartnerExtractionFieldsHandler } from '@app/
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
 import { Test } from '@nestjs/testing';
+import { StringChunk } from 'drizzle-orm';
 
 import { BusinessPartnerPortalExtractionFieldCustomReconcilerService } from './business-partner-portal-extraction-field-custom-reconciler.service.js';
 
@@ -35,7 +36,10 @@ const definition = (key: string) => ({ key });
 
 /** A fake `DRIZZLE_CONNECTION`: `transaction()` hands a marker standing in for the Drizzle `tx`. */
 function createDbConnection() {
-  const tx = { marker: 'FAKE_TX_HANDLE' };
+  const tx = {
+    marker: 'FAKE_TX_HANDLE',
+    execute: vi.fn(async (..._args: any[]) => ({ rows: [] })),
+  };
   const db = {
     transaction: vi.fn(async (callback: (t: unknown) => Promise<void>) => callback(tx)),
   };
@@ -48,7 +52,9 @@ function createDbConnection() {
  */
 async function build(definitions: Record<string, { key: string }[]>, stored: StoredRow[]) {
   const reader = {
-    listActiveDefinitions: vi.fn(async (entityType: string) => definitions[entityType] ?? []),
+    listActiveDefinitions: vi.fn(
+      async (entityType: string, _repositoryOptions?: unknown) => definitions[entityType] ?? [],
+    ),
   };
   const get = {
     main: vi.fn(async (query: { where?: { origin?: { eq?: string } } }) =>
@@ -108,7 +114,84 @@ async function build(definitions: Record<string, { key: string }[]>, stored: Sto
   };
 }
 
+const sqlText = (query: unknown): string =>
+  ((query as { queryChunks: unknown[] }).queryChunks ?? [])
+    .map((chunk) => (chunk instanceof StringChunk ? chunk.value : '?'))
+    .join(' ');
+
 describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
+  describe('concurrent runs', () => {
+    it('takes a blocking advisory lock on the tx BEFORE reading the existing rows', async () => {
+      const { service, get, tx } = await build({}, []);
+      const order: string[] = [];
+      tx.execute.mockImplementation(async (query: unknown) => {
+        order.push(sqlText(query).includes('pg_advisory_xact_lock') ? 'lock' : 'other');
+        return { rows: [] };
+      });
+      get.main.mockImplementation(async () => {
+        order.push('read');
+        return [];
+      });
+
+      await service.main();
+
+      expect(order).toEqual(['lock', 'read']);
+      expect(sqlText(tx.execute.mock.calls[0][0])).not.toContain('pg_try_');
+    });
+
+    it('reads the active definitions AFTER the lock, on the transaction connection', async () => {
+      const { service, reader, get, tx } = await build({}, []);
+      const order: string[] = [];
+      tx.execute.mockImplementation(async () => {
+        order.push('lock');
+        return { rows: [] };
+      });
+      reader.listActiveDefinitions.mockImplementation(async () => {
+        order.push('definitions');
+        return [];
+      });
+      get.main.mockImplementation(async () => {
+        order.push('rows');
+        return [];
+      });
+
+      await service.main();
+
+      expect(order).toEqual(['lock', 'definitions', 'definitions', 'rows']);
+      for (const [entityType, repositoryOptions] of reader.listActiveDefinitions.mock.calls) {
+        expect([HEADER_ENTITY_TYPE, POSITION_ENTITY_TYPE]).toContain(entityType);
+        expect(repositoryOptions).toEqual({ transaction: tx });
+      }
+    });
+
+    it('reads the existing rows on the transaction connection, after the lock', async () => {
+      const { service, get, tx } = await build({}, []);
+
+      await service.main();
+
+      const [, , handlerMeta] = get.main.mock.calls[0] as unknown[] as [
+        unknown,
+        unknown,
+        { repositoryOptions?: { transaction?: unknown } },
+      ];
+      expect(handlerMeta?.repositoryOptions?.transaction).toBe(tx);
+    });
+
+    it('opens a transaction (and so takes the lock) even when nothing needs writing, and writes nothing', async () => {
+      const { service, create, remove, db, tx } = await build(
+        { [HEADER_ENTITY_TYPE]: [definition('costCenter')] },
+        [row('1', 'HEADER', 'costCenter')],
+      );
+
+      await service.main();
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(tx.execute).toHaveBeenCalledTimes(1);
+      expect(create.main).not.toHaveBeenCalled();
+      expect(remove.main).not.toHaveBeenCalled();
+    });
+  });
+
   it('creates a missing header definition as a HEADER / CUSTOM row with a null context, inside the transaction', async () => {
     const { service, create, db, tx } = await build(
       { [HEADER_ENTITY_TYPE]: [definition('costCenter')] },
@@ -222,7 +305,7 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
 
     await service.main();
 
-    expect(get.main).toHaveBeenCalledWith({ where: { origin: { eq: 'CUSTOM' } } });
+    expect(get.main.mock.calls[0][0]).toEqual({ where: { origin: { eq: 'CUSTOM' } } });
     expect(remove.main.mock.calls[0][0]).toEqual({ where: { id: { in: ['stale-id'] } } });
   });
 
@@ -240,7 +323,7 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
     expect(remove.main).not.toHaveBeenCalled();
   });
 
-  it('writes nothing and opens no transaction when the rows already match, keeping any context', async () => {
+  it('writes nothing when the rows already match, keeping any context', async () => {
     const { service, create, remove, db } = await build(
       {
         [HEADER_ENTITY_TYPE]: [definition('costCenter')],
@@ -254,7 +337,6 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
 
     await service.main();
 
-    expect(db.transaction).not.toHaveBeenCalled();
     expect(create.main).not.toHaveBeenCalled();
     expect(remove.main).not.toHaveBeenCalled();
   });
@@ -322,15 +404,14 @@ describe('BusinessPartnerPortalExtractionFieldCustomReconcilerService', () => {
     expect(removePartnerRows.main).not.toHaveBeenCalled();
   });
 
-  it('opens no transaction and deletes no configuration row when the rows already match', async () => {
-    const { service, removeTemplateRows, removeLegalEntityRows, removePartnerRows, db } =
-      await build({ [HEADER_ENTITY_TYPE]: [definition('costCenter')] }, [
-        row('1', 'HEADER', 'costCenter'),
-      ]);
+  it('deletes no configuration row when the rows already match', async () => {
+    const { service, removeTemplateRows, removeLegalEntityRows, removePartnerRows } = await build(
+      { [HEADER_ENTITY_TYPE]: [definition('costCenter')] },
+      [row('1', 'HEADER', 'costCenter')],
+    );
 
     await service.main();
 
-    expect(db.transaction).not.toHaveBeenCalled();
     expect(removeTemplateRows.main).not.toHaveBeenCalled();
     expect(removeLegalEntityRows.main).not.toHaveBeenCalled();
     expect(removePartnerRows.main).not.toHaveBeenCalled();
