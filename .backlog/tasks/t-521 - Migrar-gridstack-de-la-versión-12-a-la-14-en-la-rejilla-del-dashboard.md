@@ -1,11 +1,11 @@
 ---
 id: T-521
 title: Migrar gridstack de la versión 12 a la 14 en la rejilla del dashboard
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-21T09:05:46Z'
-updated_date: '2026-12-21T11:37:06Z'
+updated_date: '2026-12-21T11:39:31Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,7 +46,7 @@ Files to touch:
 - [x] #3 pnpm --filter aurora-front build compila sin errores y la suite del frontend pasa
 - [x] #4 Dashboard revisado en el navegador: añadir, mover y redimensionar widgets se comporta igual que con gridstack 12
 - [x] #5 Procesos y reglas de negocio de `dashboard` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
-- [ ] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #6 Documentación técnica revisada con `catalyst-docs-from-spec` (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #7 Manual de `dashboard` revisado con `catalyst-user-manual` (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
 
@@ -67,29 +67,35 @@ Evidencias (commit b8d71a2597, rama task/T-521):
 - AC#3: pnpm --filter aurora-front build compila sin avisos de budget. Suite del frontend 4903/4903. test:packager 617/617 y cli:test 5798 sin fallos tras regenerar el espejo.
 - AC#4: revisado en el navegador con pnpm dev del worktree. Dashboard: mover (cae en y=4 sin huecos), redimensionar (h 1→2) y añadir (entra en 0,0 y el resto se compacta), sin errores de consola y sin guardar. Launchpad: dock y grid-fixed con mode 'top' y tiles de 394 px.
 - AC#5: dashboard no tiene processes.yaml; BR-DASHBOARD-LAYOUT-001/002 no tratan la colocación — sin cambios.
-- AC#6: pendiente hasta fusionar la PR (catalyst-docs-from-spec, modo B).
-- AC#7: el comportamiento es igual que con gridstack 12 — manual sin cambios. Nota: manual/es/layout.md:58 («Los demás conservan su posición y tamaño») ya era inexacta antes de este cambio, porque la gravedad sube los widgets de debajo.
+- AC#6: catalyst-docs-from-spec (modo B, tarea + PR #43) — sin cambios. La documentación no menciona gridstack ni anyComponentStyle (solo el budget initial, que no cambia), y la colocación de widgets es la misma.
+- AC#7: manual actualizado — layout.md (es y en) decía que los demás widgets conservaban su posición al quitar uno; ahora dice que los de debajo suben. PR #44 (rama docs/dashboard-manual-remove-widget), con el espejo del packager regenerado.
 - Decisión del usuario: budget anyComponentStyle a 7kB aviso / 12kB error (el CSS de gridstack 14 ocupa 6,1 kB).
-- Revisión: judgment-day (un juez) APPROVED; /code-review medium solo señaló ruido del codegen de graphql.ts, descartado.
+- Revisión: judgment-day (un juez) APPROVED con una sugerencia aplicada (comentarios que citaban gridstack 12.6); /code-review medium solo señaló ruido del codegen de graphql.ts, descartado.
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
-- **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Modo:** supervisada — etiqueta mode:supervised, sesión interactiva con /task
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** PR #44
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #43
-
-AC#7 actualizado: el usuario pidió corregir la frase del manual. layout.md (es y en) ahora dice que los widgets de debajo suben al quitar uno. PR #44 (rama docs/dashboard-manual-remove-widget), con el espejo del packager regenerado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
 created: 2026-12-21T11:32:11Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-21T11:39:31Z
 
 ---
 
