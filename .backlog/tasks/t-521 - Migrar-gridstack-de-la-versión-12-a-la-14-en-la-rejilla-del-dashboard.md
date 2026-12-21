@@ -1,11 +1,11 @@
 ---
 id: T-521
 title: Migrar gridstack de la versión 12 a la 14 en la rejilla del dashboard
-status: Done
+status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-21T09:05:46Z'
-updated_date: '2026-12-21T11:32:11Z'
+updated_date: '2026-12-21T11:37:06Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -16,6 +16,7 @@ dependencies: []
 references:
   - https://github.com/aurorajs-ai/catalyst/pull/23
   - https://github.com/aurorajs-ai/catalyst/pull/43
+  - https://github.com/aurorajs-ai/catalyst/pull/44
 priority: low
 type: chore
 ordinal: 393001
@@ -81,6 +82,8 @@ Evidencias (commit b8d71a2597, rama task/T-521):
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #43
+
+AC#7 actualizado: el usuario pidió corregir la frase del manual. layout.md (es y en) ahora dice que los widgets de debajo suben al quitar uno. PR #44 (rama docs/dashboard-manual-remove-widget), con el espejo del packager regenerado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
