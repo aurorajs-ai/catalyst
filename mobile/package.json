@@ -54,7 +54,7 @@
     "prettier-plugin-organize-attributes": "^1.0.0",
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
 }
