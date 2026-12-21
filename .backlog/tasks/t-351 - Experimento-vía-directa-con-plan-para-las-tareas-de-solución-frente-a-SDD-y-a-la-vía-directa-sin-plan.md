@@ -7,7 +7,7 @@ status: To Do
 assignee:
   - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-12-09T22:15:41Z'
+updated_date: '2026-12-21T19:11:59Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -85,6 +85,10 @@ Mismo trabajo (doc-15: extracción de facturas con Claude en dos pasos y retirad
 Medición final (2026-11-24, T-426): la carpeta de declaraciones pasó a llamarse blueprint/ antes de cerrar las ventanas de 4 semanas. Los ficheros movidos a blueprint/ (reglas, procesos, *.module.yaml, CONTEXT.md, .locks) cambiaron de ruta: cuenta sus commits fix con la ruta anterior y con la nueva, o con git log --follow. El commit de la reescritura es refactor y no cuenta como arreglo; la cabecera @source de los generados no cambia rutas.
 
 Criterio 2 (2026-12-09): doc-10, sección «Medición del 2026-12-09 — tareas del experimento», commit ba736cf59 en task/T-351 (PR #611). Las 10 con ventana cerrada: Medium 2,56 y Complex 0,78 arreglos por 1.000 líneas (línea base 0,61 y 0,32); muestra de 4 arreglos por grupo, no concluye. Control del mismo BC y periodo (informe fuera del repo): el histórico de business-partner-portal (0,64 Medium, 0,43 Complex SDD) iguala la línea base global, así que el BC no explica la diferencia; en noviembre todas las vías Medium salen altas (1,65 a 2,08), con celdas de 1 a 4 tareas. Pendiente para el criterio 5: repetir la comparación por BC, tier y vía después del 2026-12-22, cuando cierre la ventana de las 22 tareas posteriores que siguieron doc-14.
+
+2026-12-21: tras sustituir el repositorio (T-517), la PR #7 del repositorio nuevo fusionó en main la rama task/T-351 (los 4 commits de doc-10: la línea base del criterio #1) y GitHub borró la rama. El propietario aceptó esa fusión. La PR #611 del repositorio archivado ya no aplica.
+
+Aviso para quien la retome: el reconciliador pasa a Done una tarea In Progress si gh pr view task/T-351 devuelve una PR fusionada (maintenance.ts, paso 3; dispatch.ts isPrMerged). Sin una PR abierta desde task/T-351, esa consulta devuelve la #7 fusionada. Antes de pasar T-351 a In Progress, crea task/T-351 desde main y abre su PR en borrador.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
