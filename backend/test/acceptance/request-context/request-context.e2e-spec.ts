@@ -13,8 +13,6 @@
 vi.hoisted(() => {
   process.env.OAUTH_STRATEGY = 'none';
   process.env.REDIS_DB = '15';
-  // The probe below extends the schema; do not rewrite the committed `src/@api/graphql.ts` for it.
-  process.env.GRAPHQL_CREATE_DEFINITIONS = 'false';
 });
 
 import { Auth } from '@aurora/decorators/index.js';

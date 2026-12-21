@@ -5,7 +5,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { GraphQLSchema } from 'graphql';
 import GraphQLJSON from 'graphql-type-json';
-import { join } from 'path';
 import { Hello } from './hello.resolver.js';
 import { SchemaStoreModule } from './schema-store.module.js';
 import { SchemaStoreService } from './schema-store.service.js';
@@ -24,12 +23,6 @@ import { SchemaStoreService } from './schema-store.service.js';
         resolvers: {
           JSON: GraphQLJSON, // define JSON Scalar type
         },
-        definitions:
-          configService.get('GRAPHQL_CREATE_DEFINITIONS') === 'true'
-            ? {
-                path: join(process.cwd(), configService.get('GRAPHQL_TYPE_PATH')),
-              }
-            : undefined,
         transformSchema: (schema: GraphQLSchema) => {
           schemaStoreService.load(schema);
           return schema;
