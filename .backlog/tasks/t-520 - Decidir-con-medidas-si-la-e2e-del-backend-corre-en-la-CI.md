@@ -1,10 +1,11 @@
 ---
 id: T-520
 title: Decidir con medidas si la e2e del backend corre en la CI
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-21T08:07:05Z'
-updated_date: '2026-12-21T08:07:06Z'
+updated_date: '2026-12-21T09:32:15Z'
 labels:
   - tier:medium
   - lane:frontier
