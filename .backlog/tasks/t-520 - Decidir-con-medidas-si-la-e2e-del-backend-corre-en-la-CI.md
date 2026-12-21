@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-21T08:07:05Z'
-updated_date: '2026-12-21T12:07:06Z'
+updated_date: '2026-12-21T12:16:52Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -40,7 +40,7 @@ Test command: pnpm --filter aurora-back test:e2e
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Medido si el backend arranca sobre un Postgres vacío aplicando todas las migraciones, con el resultado y el error si falla
-- [x] #2 Medida la duración de la e2e completa en el runner de la CI (2 vCPU / 7,9 GB) con Postgres y Redis como service containers
+- [x] #2 Medida la duración de la e2e completa en el runner de la CI (4 vCPU / 16 GB) con Postgres y Redis como service containers
 - [x] #3 Propuesta presentada al dueño con disparo (cada PR, periódico o ninguno) y coste; el job solo se crea con su consentimiento explícito
 <!-- AC:END -->
 
