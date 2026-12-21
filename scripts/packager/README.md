@@ -2,7 +2,9 @@
 
 Publishes the CLI's scaffold and package trees from this monorepo into `packages/cli/src/templates/`.
 `.github/workflows/cli-template-drift-check.yml` regenerates them on every pull request and fails when
-the committed mirror differs.
+the committed mirror differs. On a Dependabot pull request, `.github/workflows/dependabot-mirror-sync.yml`
+regenerates the mirror and pushes it to the branch first; its header lists the GitHub App and the two
+Dependabot secrets it needs.
 
 ```sh
 node scripts/packager/publish.mjs            # regenerate the mirror
