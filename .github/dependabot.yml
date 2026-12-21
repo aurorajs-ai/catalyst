@@ -17,6 +17,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # @apollo/server 6 needs graphql 17, and @nestjs/apollo 14.2.2 only supports @apollo/server ^5.
+      # Remove once @nestjs/apollo accepts 6.
+      - dependency-name: '@apollo/server'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /packages/cli
