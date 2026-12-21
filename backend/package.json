@@ -31,7 +31,7 @@
     "db:query": "tsx scripts/db/query.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.111.0",
+    "@anthropic-ai/sdk": "^1.23.0",
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
     "@aurorajs.dev/core-back": "workspace:*",
