@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-21T21:26:59Z'
+updated_date: '2026-12-22T19:18:37Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -43,4 +43,5 @@ LISTAS — sin dependencias abiertas
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-523 [To Do] - Gestor de agentes de IA versionados con batería de pruebas, y migración de los agentes de facturas y del asistente  espera a: T-472
 <!-- SECTION:DESCRIPTION:END -->
