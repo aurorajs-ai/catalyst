@@ -48,18 +48,18 @@
 
 ## 5. Execution
 
-- [ ] 5.1 Write failing tests for the template: lists, conditions, literal template syntax in a
+- [x] 5.1 Write failing tests for the template: lists, conditions, literal template syntax in a
       value, rejected partials and unknown fields; verify they fail
-- [ ] 5.2 Implement the closed Handlebars renderer and the shared field check; verify the tests of
+- [x] 5.2 Implement the closed Handlebars renderer and the shared field check; verify the tests of
       5.1 pass
-- [ ] 5.3 Write failing tests for the runner: active and pinned version, answer validation, not
+- [x] 5.3 Write failing tests for the runner: active and pinned version, answer validation, not
       stored fields, failed answers with tokens, streaming, deferred collection and `eraseRuns`
       inside a transaction; verify they fail
-- [ ] 5.4 Implement the runner, the `@bridges/tools/agent` ports and the run record; verify the
+- [x] 5.4 Implement the runner, the `@bridges/tools/agent` ports and the run record; verify the
       tests of 5.3 pass
-- [ ] 5.5 Write failing contract tests that both provider adapters must pass, with unsupported
+- [x] 5.5 Write failing contract tests that both provider adapters must pass, with unsupported
       inputs and missing configuration; verify they fail
-- [ ] 5.6 Implement the `anthropic` and `openai-compatible` adapters and the list in
+- [x] 5.6 Implement the `anthropic` and `openai-compatible` adapters and the list in
       `@config/tools-agent/`; verify the tests of 5.5 pass
 - [ ] 5.7 Write failing tests for the agent state: missing and rejected credential, unusable model,
       provider without answer, retirement date, boot not delayed, new check on request and changes

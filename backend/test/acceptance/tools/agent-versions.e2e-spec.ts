@@ -57,6 +57,12 @@ class FakeProvider implements ToolsAgentProvider {
     this.checked.push(version.model);
     return this.failure ? { ok: false, message: this.failure } : { ok: true };
   }
+
+  // Activation and import never call a model.
+  generate = vi.fn<ToolsAgentProvider['generate']>();
+  stream = vi.fn<ToolsAgentProvider['stream']>();
+  submit = vi.fn<ToolsAgentProvider['submit']>();
+  collect = vi.fn<ToolsAgentProvider['collect']>();
 }
 
 const VERSION_FIELDS = `id minor status provider model effort maxTokens systemPrompt messageTemplate descriptions`;

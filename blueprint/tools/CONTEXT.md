@@ -48,9 +48,22 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   the provider adapter for a check before the transaction, retires the previous version and records
   the account. It demands a reason unless the last completed battery against the active version,
   started after the last change of the version, compared at least one case, had no error and no field lost more cases than its threshold.
-- **Providers.** Adapters implement `ToolsAgentProvider` and are listed in `@config/tools-agent/`.
-  None is bound yet, so no version can be activated by a person; the version `.0` of the boot does
-  not need one.
+- **Providers.** Adapters implement `ToolsAgentProvider` and are listed in `@config/tools-agent/`:
+  `anthropic` (documents, streaming, deferred through batches, the effort levels of its SDK;
+  `ANTHROPIC_API_KEY`) and `openai-compatible` (text and streaming, effort `none`;
+  `TOOLS_ASSISTANT_LOCAL_MODEL_URL`). Each variable is read on each call, never at boot. Their check
+  is not implemented and fails, so no version can be activated by a person yet; the version `.0` of
+  the boot does not need one.
+- **Running.** A bounded context runs an agent through `TOOLS_AGENT_RUNNER` (`run`, `stream`,
+  `submit`, `collect`, `eraseRuns`). The active version is read on each call; a pinned one may be
+  active or retired. Input, capabilities and version are checked before the call, and a refusal there
+  records nothing. Every call that reaches the provider leaves one run, without the fields not stored
+  and with documents as their reference, written outside any transaction of the consumer. A good
+  answer whose run cannot be written fails with `RECORD_FAILED`, because an unrecorded run would
+  escape the usage figures and the erasure. Every failure is a `ToolsAgentRunError` with a code, a
+  retryable mark and the usage when the provider reported it. A stream the consumer stops is a
+  `FAILED` run with the tokens reported until then. `eraseRuns` runs inside the transaction of the
+  consumer and removes content, corrections and cases; the figures stay.
 - **Export and import.** A `.agent` file without the shape: `code`, `boundedContext`, `version`
   (quoted), `shapeHash` and `content`, at most 64 KiB, without aliases or tags. An import always
   creates a draft.

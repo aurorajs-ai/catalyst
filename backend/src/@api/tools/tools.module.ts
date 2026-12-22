@@ -4,6 +4,7 @@
  */
 import {
   ToolsAgentRegistryService,
+  ToolsAgentRunnerService,
   ToolsAgentVersionLockService,
   ToolsLoadAgentsService,
 } from '@app/tools/agent/shared/services/index.js';
@@ -31,7 +32,10 @@ import {
 import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
-import { ToolsAgentRegistrarAdapter } from '@bridges/tools/agent/adapters/index.js';
+import {
+  ToolsAgentRegistrarAdapter,
+  ToolsAgentRunnerAdapter,
+} from '@bridges/tools/agent/adapters/index.js';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
 import {
   ToolsCustomFieldDefinitionReaderAdapter,
@@ -236,6 +240,8 @@ import { ToolsSeeder } from './tools.seeder.js';
     // Agent manager (zero-leak): consumers declare their agents through the registrar adapter.
     ToolsAgentRegistryService,
     ToolsAgentRegistrarAdapter,
+    ToolsAgentRunnerService,
+    ToolsAgentRunnerAdapter,
     ToolsAgentVersionLockService,
     ToolsLoadAgentsService,
     ...toolsAgentProviderBindings,
@@ -272,6 +278,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsMailboxSenderAdapter,
     ToolsFileStorageWriterAdapter,
     ToolsAgentRegistrarAdapter,
+    ToolsAgentRunnerAdapter,
   ],
 })
 export class ToolsModule {}
