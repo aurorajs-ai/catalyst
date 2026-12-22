@@ -1,7 +1,7 @@
 ---
 # Business rules potencialmente relevantes para este prompt
 
-Detectadas 10 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `blueprint/<bc>/business-rules/<aggregate>.md`.
+Detectadas 11 reglas activas/propuestas con relación al prompt; mostrando las 3 más relevantes. El catálogo completo vive en `blueprint/<bc>/business-rules/<aggregate>.md`.
 
 ## BR-BPP-001 — Provisión atómica del IamTenant hijo al crear un business-partner
 
