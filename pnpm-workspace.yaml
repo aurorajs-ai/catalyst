@@ -13,10 +13,9 @@ packages:
   # openspec/changes/consolidate-cli-into-monorepo/design.md D8.
 overrides:
   rxjs: "7.8.2"
-  # @types/mjml 4.18.0 and 5.4.0 ask for @types/mjml-core versions that were never published, so a
-  # lockfile-less install (catalyst new) fails with ERR_PNPM_NO_MATCHING_VERSION. Pinned to the
-  # version the monorepo lockfile already resolves.
-  "@types/mjml": "4.7.4"
+  # GHSA-rwwr-mcmf-whxp is fixed in plist 5.0.1, and @capacitor/cli 9.2.0, native-run and simple-plist
+  # still ask for 3.x. Remove it when the three ask for 5.x or later.
+  "plist@3": "^5.0.1"
   # @aparajita/capacitor-secure-storage 8.0.1 declares Capacitor 8 as REGULAR dependencies, which
   # installs a second copy of @capacitor/core next to the one the mobile application uses. Scoped to
   # that package so the whole install keeps ONE Capacitor (task 5.2; proven in mobile/README.md).
@@ -37,11 +36,11 @@ overrides:
   # vite across the whole repository.
   # UPDATE: mailer stopped measuring SHARED. The Angular 22.1 and Spartan 1.3.1 bumps left three
   # chokidar majors in the tree, and pnpm satisfied the OPTIONAL `chokidar: ^3.3.0` peer of nunjucks
-  # with 3.6.0 under core-back but with 4.0.3 under backend, where mjml-cli and @nestjs/graphql make
+  # with 3.6.0 under core-back but with 4.0.3 under backend, where @nestjs/graphql makes
   # 4.x available. 4.x is OUT of the range nunjucks declares; strict-peer-dependencies=false lets it
   # link anyway. Two nunjucks copies then forked the mailer above them.
   # A repo-wide pin stays rejected for the reason above, and it would also be WRONG in either
-  # direction: 4.x breaks the range nunjucks declares, and 3.x breaks mjml-cli and @nestjs/graphql.
+  # direction: 4.x breaks the range nunjucks declares, and 3.x breaks @nestjs/graphql.
   # Closed by removing the cause instead: the note above already said core-back referenced the
   # package only in TYPE position, so `MailerTransportService` is now GENERIC over its transport
   # type and core-back declares no mailer dependency at all. The consumer, which owns that
