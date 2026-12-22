@@ -12,14 +12,14 @@
 
 ## 2. The `.agent` file and its generator
 
-- [ ] 2.1 Write failing CLI tests for the file validation: missing major, unknown comparator,
+- [x] 2.1 Write failing CLI tests for the file validation: missing major, unknown comparator,
       unknown template field, invalid shape; verify they fail for the expected reason
-- [ ] 2.2 Implement the parser, the validation and the shape hash; verify the tests of 2.1 pass
-- [ ] 2.3 Write failing tests for `catalyst generate back agent`: types, JSON Schema, definition,
+- [x] 2.2 Implement the parser, the validation and the shape hash; verify the tests of 2.1 pass
+- [x] 2.3 Write failing tests for `catalyst generate back agent`: types, JSON Schema, definition,
       `.origin` file and nothing written on error; verify they fail
-- [ ] 2.4 Implement the command and its `.eta` template; verify the tests of 2.3 pass and the output
+- [x] 2.4 Implement the command and its `.eta` template; verify the tests of 2.3 pass and the output
       compiles
-- [ ] 2.5 Document the format in the `catalyst-cli` skill; verify the documented example generates
+- [x] 2.5 Document the format in the `catalyst-cli` skill; verify the documented example generates
       without errors
 
 ## 3. Data model

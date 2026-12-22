@@ -1,0 +1,50 @@
+code: invoice-fields
+major: 1
+input:
+  invoice: { type: document }
+  requestedFields:
+    type: list
+    items:
+      type: object
+      fields:
+        code: { type: text }
+        scope: { type: text, enum: [HEADER, LINE] }
+output:
+  header:
+    type: list
+    description: One entry per requested HEADER field
+    key: [code]
+    items:
+      type: object
+      fields: &fieldEntry
+        code: { type: text, compare: exact, description: Exactly one of the requested field codes }
+        value: &fieldValue
+          anyOf:
+            - { type: text }
+            - { type: list, items: { type: text } }
+            - { type: 'null' }
+          compare: exact
+          description: A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it
+  lines:
+    type: list
+    description: One entry per listed position, with one field entry per requested LINE field of that position
+    key: [positionNumber]
+    items:
+      type: object
+      fields:
+        positionNumber: { type: integer, compare: exact, description: The positionNumber of a listed line }
+        fields:
+          type: list
+          key: [code]
+          items:
+            type: object
+            fields: *fieldEntry
+content:
+  provider: anthropic
+  model: claude-fictitious-model
+  effort: high
+  maxTokens: 32000
+  systemPrompt: You read supplier invoices.
+  messageTemplate: |
+    {{#each requestedFields}}- {{scope}} {{code}}
+    {{/each}}
