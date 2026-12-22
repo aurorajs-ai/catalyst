@@ -290,7 +290,9 @@ export async function editPnpmWorkspace(publishDir = PUBLISH, { mobile = false }
         // The Capacitor overrides (comment and entries) belong to `mobile/`, which a scaffolded app
         // without it does not have: the override would pin a plugin it never installs.
         .replace(/^[ \t]*# @aparajita\/capacitor-secure-storage.*\n(?:[ \t]*#.*\n)*/m, '')
-        .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '');
+        .replace(/^[ \t]*["']?@aparajita\/capacitor-secure-storage>.*\n/gm, '')
+        // Same reason: only @capacitor/cli brings plist.
+        .replace(/^[ \t]*# GHSA-rwwr-mcmf-whxp.*\n(?:[ \t]*#.*\n)*?[ \t]*["']?plist@3["']?:.*\n/m, '');
   const edited = withoutMobileOverrides
     // Same reason: a scaffolded app has no packages/cli directory and no
     // openspec/changes/consolidate-cli-into-monorepo to point at.

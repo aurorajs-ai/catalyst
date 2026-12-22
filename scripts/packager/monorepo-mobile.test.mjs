@@ -97,7 +97,8 @@ describe('pnpm-workspace.yaml with the mobile application', () => {
     const added = Object.keys(mobile.overrides).filter((name) => !(name in base.overrides));
 
     assert.ok(added.length > 0, 'the overrides of @aparajita/capacitor-secure-storage are missing');
-    assert.ok(added.every((name) => name.startsWith('@aparajita/capacitor-secure-storage>')));
+    assert.ok(added.includes('plist@3'), 'the security override of plist is missing');
+    assert.ok(added.every((name) => name.startsWith('@aparajita/capacitor-secure-storage>') || name === 'plist@3'));
     for (const name of Object.keys(base.overrides)) assert.equal(mobile.overrides[name], base.overrides[name]);
   });
 

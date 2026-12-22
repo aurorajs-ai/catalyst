@@ -300,6 +300,7 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
     assert.deepEqual(Object.keys(parsed.overrides), [
       'rxjs',
       '@types/mjml',
+      'parse5@7',
     ]);
     assert.ok(parsed.packages.includes('backend'));
     assert.ok(parsed.allowBuilds);
