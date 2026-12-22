@@ -1,0 +1,9 @@
+{
+  "model": "claude-fictitious-model",
+  "document": {
+    "mediaType": "image/png",
+    "contentBase64": "ZmljdGl0aW91cyBwbmcgaW52b2ljZSBieXRlcw=="
+  },
+  "extraFieldNames": ["bookingLocator"],
+  "legalEntityTin": "B00000000"
+}

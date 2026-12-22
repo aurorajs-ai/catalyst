@@ -14,7 +14,7 @@ import { ConflictException, HttpStatus } from '@nestjs/common';
  *   tenant scope (`dTenants`); any value a REST controller or GraphQL resolver computes. A
  *   transport NEVER sets `meta.managedBy`.
  * - **How it is read**: only through this file's functions, which narrow `unknown` to
- *   `string | undefined` with a type check, never a cast (HR-ACL-001). Handlers never read
+ *   `string | undefined` with a type check, never a cast (HR-ACL-002). Handlers never read
  *   `handlerMeta.meta.managedBy` inline.
  */
 

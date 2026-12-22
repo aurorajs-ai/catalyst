@@ -2,13 +2,13 @@
 
 ## 1. Snapshots and rule change
 
-- [ ] 1.1 Capture the provider requests of the current step 1, step 2 (with and without review) and
+- [x] 1.1 Capture the provider requests of the current step 1, step 2 (with and without review) and
       assistant (text and voice) as test snapshots; verify the snapshot tests pass against the
       current code
-- [ ] 1.2 Derogate HR-ACL-001 and create its replacement that admits ajv, with the same `detect`
+- [x] 1.2 Derogate HR-ACL-001 and create its replacement that admits ajv, with the same `detect`
       pattern, and update the files that cite it; verify `pnpm hr:generate && pnpm hr:validate`
       passes
-- [ ] 1.3 Add `ajv` and `yaml` to the backend; verify `pnpm test:peer-singleton` passes
+- [x] 1.3 Add `ajv` and `yaml` to the backend; verify `pnpm test:peer-singleton` passes
 
 ## 2. The `.agent` file and its generator
 

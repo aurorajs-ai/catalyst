@@ -7,7 +7,7 @@
  * that semantically belongs to IAM. `provision` reuses the canonical GraphQL
  * input type verbatim (`IamCreateAccountInput` from `@api/graphql`, which
  * already carries the embedded `user` block) — no local near-duplicate
- * interface (HR-ACL-001).
+ * interface (HR-ACL-002).
  *
  * `provision` forwards `currentAccount` because `IamCreateAccountHandler.main`
  * requires it for its permission-escalation guard (compares the computed

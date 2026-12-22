@@ -10,7 +10,7 @@ const MISMATCH = 'The model answer does not match the expected shape';
 /**
  * Narrows the text the model returned to the port's answer, without the usage (the adapter adds
  * it). The text crosses the trust boundary, so every level is checked with a type guard and nothing
- * is cast (HR-ACL-001). A coverage outside the three values is a failure, never a default.
+ * is cast (HR-ACL-002). A coverage outside the three values is a failure, never a default.
  */
 export function toolsAssistantParseModelAnswer(
   text: string,

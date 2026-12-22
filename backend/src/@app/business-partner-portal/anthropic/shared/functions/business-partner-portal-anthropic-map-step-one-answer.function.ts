@@ -20,7 +20,7 @@ type StepOneMapped = Omit<BusinessPartnerPortalInvoiceOcrResult, 'reading'>;
 /**
  * Narrows the text the model returned in step 1 to the OCR port's result (without its `reading`).
  * The text crosses the trust boundary, so every level is checked with a type guard and nothing is
- * cast (HR-ACL-001). Nulls stay null, a negative line stays a line, an extra field the model did
+ * cast (HR-ACL-002). Nulls stay null, a negative line stays a line, an extra field the model did
  * not find is dropped, and the parsed answer is the raw response.
  * Each line the model returns stands for `printedCount` identical printed lines: it is expanded
  * here, so positions, the lines-vs-subtotal check and step 2 see one line per printed line

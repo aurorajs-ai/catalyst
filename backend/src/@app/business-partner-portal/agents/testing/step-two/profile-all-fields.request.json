@@ -1,0 +1,115 @@
+{
+  "model": "claude-fictitious-model",
+  "max_tokens": 16000,
+  "system": "You read supplier invoices for an accounts-payable team and answer only with the requested JSON.\nLook for exactly the fields you are asked for, using the context given for each one.\nCopy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.\nNever invent a value: use null for a field the document does not show.\nA field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.\nFor a listed position, unit price x quantity - line discount = total, so a discounted line is not an error to correct.\nWhen admitted values are listed, prefer one of them, but answer what is printed if none matches.\nWhen option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "source": {
+            "type": "base64",
+            "media_type": "application/pdf",
+            "data": "JVBERi0xLjcgZmljdGl0aW91cyBpbnZvaWNlIGJ5dGVz"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Read the attached invoice and answer the fields below.\n\nRequested fields:\n- HEADER agencyCode (text)\n  Dictionary context: Code of the issuing agency\n  Profile context: Printed top right\n  Admitted values: AG-01, AG-02\n- HEADER accessPin (text)\n  Dictionary context: Access code printed on the voucher\n- HEADER legacyNote (text)\n  Profile context: Free note at the bottom\n- HEADER exchangeRate (number)\n  Answer format: a number with a dot as decimal separator and no thousands separator, such as 1234.56\n- LINE serviceDate (date)\n  Answer format: a date as YYYY-MM-DD\n- LINE isRefundable (boolean)\n  Answer format: true or false\n- HEADER cabinClass (option code)\n  Answer with exactly one of these option codes: ECONOMY, BUSINESS\n- LINE extras (option code)\n  Answer with a list of the option codes that apply, using only these codes: BAGGAGE, MEAL\n\nThe tax id of our company is B00000000: it is the customer, never the supplier.\n\nPositions already stored for this invoice (use positionNumber to answer the LINE fields):\n- positionNumber 1: Sample flight (quantity 2, unit price 40, total 80, no tax)\n- positionNumber 2: Sample hotel night (quantity 1, unit price 120, total 120, tax rate 10)\n- positionNumber 3: Sample transfer (quantity 1, unit price 50 before a line discount of 5, total 45, tax rate 21)\n- positionNumber 4: Sample insurance (quantity 1, unit price 100 before a line discount of 10 (10 %), total 90, tax rate 0)"
+        }
+      ]
+    }
+  ],
+  "output_config": {
+    "format": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["header", "lines"],
+        "properties": {
+          "header": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "value"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Exactly one of the requested field codes"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it"
+                }
+              }
+            },
+            "description": "One entry per requested HEADER field"
+          },
+          "lines": {
+            "type": "array",
+            "description": "One entry per listed position, with one field entry per requested LINE field of that position",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["positionNumber", "fields"],
+              "properties": {
+                "positionNumber": {
+                  "type": "integer",
+                  "description": "The positionNumber of a listed line"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["code", "value"],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Exactly one of the requested field codes"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "effort": "low"
+  }
+}

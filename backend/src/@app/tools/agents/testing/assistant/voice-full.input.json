@@ -1,0 +1,58 @@
+{
+  "model": "claude-fictitious-model",
+  "input": {
+    "question": "Explain this screen",
+    "lang": "en",
+    "channel": "voice",
+    "sections": [
+      {
+        "id": "sales.order.create",
+        "title": "Create an order",
+        "text": "Press \"New\" and fill the form.\nThen save.",
+        "screen": "Orders",
+        "route": "/sales/order",
+        "navPath": ["Sales", "Orders"],
+        "linkedFrom": null
+      }
+    ],
+    "actions": [
+      {
+        "id": "sales.order.open",
+        "label": "Open orders",
+        "kind": "open",
+        "prefill": []
+      }
+    ],
+    "form": {
+      "formId": "sales.order",
+      "mode": "create",
+      "fields": [
+        {
+          "name": "reference",
+          "label": "Reference",
+          "kind": "text",
+          "options": [],
+          "value": "SO-\"001\"",
+          "isMasked": false,
+          "isDisabled": false,
+          "isRequired": true,
+          "isEmpty": false,
+          "errors": []
+        }
+      ]
+    },
+    "screen": {
+      "screenId": "sales.order"
+    },
+    "openScreen": {
+      "route": "/sales/unknown",
+      "title": null
+    },
+    "previousTurns": [
+      {
+        "question": "Where am I?",
+        "answer": "In the orders screen."
+      }
+    ]
+  }
+}

@@ -119,7 +119,7 @@ context: |
   ADVISORY — surfaced via the skill, prompt-time injection, and checkpoint
   messaging, with the agent applying judgment. Which rules are content-blocked is
   read from `blueprint/harness-rules-index.json` (`byId[<id>].detect` present or
-  absent), never from a list written in prose; today `HR-ACL-001` (the
+  absent), never from a list written in prose; today `HR-ACL-002` (the
   `as unknown as` double cast) and `HR-DOCS-001` (rule-format content in the
   `docs/` orientation maps) declare one. A path glob cannot tell a legitimate new
   flow from a shadow module, so advisory rules are never auto-blocked.
@@ -171,7 +171,7 @@ rules:
       before `## Impact`).
     - For every ACTIVE Harness Rule whose `byPath` pattern matches a file path
       the change touches, list its identifier and declare COMPLY, VIOLATE, or
-      DEROGATE with a one-line justification (for example, HR-ACL-001 COMPLY when
+      DEROGATE with a one-line justification (for example, HR-ACL-002 COMPLY when
       the new adapters import the canonical type from `@api/graphql` with no
       double cast).
     - In the Harness section do NOT use the Business Rules `mantiene / deroga /

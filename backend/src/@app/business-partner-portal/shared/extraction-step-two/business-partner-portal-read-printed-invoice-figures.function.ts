@@ -33,7 +33,7 @@ export const BUSINESS_PARTNER_PORTAL_MAX_EXPANDED_LINES = 2000;
  * Narrows the raw step 1 answer stored in `supplier-document.ocrData` (jsonb, so untrusted) to the
  * figures the line tax correction needs. The positions of the invoice store the amounts already
  * converted to net, so only this answer still holds what the document prints. Returns null when
- * the shape is not the expected one: no printed figures to rely on. Nothing is cast (HR-ACL-001).
+ * the shape is not the expected one: no printed figures to rely on. Nothing is cast (HR-ACL-002).
  * Since `step-one-v10` the stored answer groups identical lines with a `printedCount`: each entry is
  * expanded here into that many printed lines, so there is one per position, as in the step 1
  * mapper (BR-BPP-SUPPLIER-DOCUMENT-036). Absent, null or lower than 1 counts as 1. Since

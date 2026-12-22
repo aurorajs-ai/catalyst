@@ -85,4 +85,4 @@ Un futuro guard / la IA debe vigilar:
 ### Reglas relacionadas
 
 - **HR-MODULES-001** — no crear módulos paralelos; el registro va por barrel-and-spread en el generado (mismo mecanismo que este flujo usa).
-- **HR-ACL-001** — el input GraphQL del flujo es el tipo canónico de `@api/graphql`, no una interface local.
+- **HR-ACL-002** — el input GraphQL del flujo es el tipo canónico de `@api/graphql`, no una interface local.

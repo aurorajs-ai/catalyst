@@ -5,7 +5,7 @@
  * have no domain vocabulary of their own for a stored file — they relay data that
  * semantically belongs to `storage-account`. The DTOs are therefore the
  * supplier's own domain descriptors, reused verbatim (no local `Raw*` duplicate,
- * per HR-ACL-001): `@app/storage-account/file-manager` is the canonical shape,
+ * per HR-ACL-002): `@app/storage-account/file-manager` is the canonical shape,
  * identical to what the internal `StorageAccountFileManagerService` accepts and
  * returns. The `@api/graphql` generated counterpart of the upload input models
  * the UNRESOLVED `Upload` scalar (pre-stream-resolution) and is therefore the

@@ -136,7 +136,7 @@ El cruce entre `business-partner-portal` y `iam` SHALL realizarse por ports y
 adapters ubicados en `@bridges/iam/tenant/` y `@bridges/iam/account/`
 (per HR-BRIDGES-001), exponiendo interfaces + tokens por el barrel del módulo y
 los adapters por su sub-barrel (per HR-BARRELS-002). Los adapters SHALL usar los
-tipos canónicos de `@api/graphql` sin doble cast (per HR-ACL-001).
+tipos canónicos de `@api/graphql` sin doble cast (per HR-ACL-002).
 
 #### Scenario: El BC proveedor no importa código de @app/iam directamente
 - **WHEN** se compila el backend

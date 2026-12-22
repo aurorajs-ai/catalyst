@@ -1,0 +1,14 @@
+{
+  "model": "claude-fictitious-model",
+  "input": {
+    "question": "How do I create an order?",
+    "lang": "en",
+    "channel": "text",
+    "sections": [],
+    "actions": [],
+    "form": null,
+    "screen": null,
+    "openScreen": null,
+    "previousTurns": []
+  }
+}

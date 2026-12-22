@@ -1,0 +1,42 @@
+{
+  "model": "claude-fictitious-model",
+  "document": {
+    "mediaType": "image/png",
+    "contentBase64": "ZmljdGl0aW91cyBwbmcgaW52b2ljZSBieXRlcw=="
+  },
+  "requestedFields": [],
+  "positions": [],
+  "doubtReview": {
+    "reasons": [
+      {
+        "code": "TOTALS_MISMATCH",
+        "taxBase": 335,
+        "taxAmount": 21.45,
+        "total": 360
+      }
+    ],
+    "stepOneReading": {
+      "header": {
+        "totalAmount": 360
+      },
+      "positions": [],
+      "taxBreakdowns": []
+    },
+    "printedTaxSummary": [
+      {
+        "kind": "TAX",
+        "rate": 10,
+        "taxableAmount": 120,
+        "taxAmount": 12
+      },
+      {
+        "kind": "TAX",
+        "rate": null,
+        "taxableAmount": 80,
+        "taxAmount": 0
+      }
+    ],
+    "catalogTaxPercentages": null
+  },
+  "legalEntityTin": null
+}

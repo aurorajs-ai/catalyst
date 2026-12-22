@@ -20,7 +20,7 @@ const MISMATCH = 'The Anthropic answer does not match the expected shape';
 
 /**
  * Narrows the text the model returned to the port's answer. The text crosses the trust boundary,
- * so every level is checked with a type guard and nothing is cast (HR-ACL-001). An entry without
+ * so every level is checked with a type guard and nothing is cast (HR-ACL-002). An entry without
  * `value` is the model not finding the field: it is kept as null, never dropped.
  */
 export function businessPartnerPortalAnthropicMapStepTwoAnswer(

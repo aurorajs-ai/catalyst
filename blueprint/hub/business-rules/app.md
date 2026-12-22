@@ -566,7 +566,7 @@ El endpoint `hubGetApps`, una vez autorizado por `hub.launchpad.access` (BR-HUB-
 
 ### Implementa
 
-- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:42-44` — interfaz `LaunchpadCaller` con `dPermissions?: { all?: string[] }`; narrowing localizado sin `Raw*` ni double cast (HR-ACL-001).
+- `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:42-44` — interfaz `LaunchpadCaller` con `dPermissions?: { all?: string[] }`; narrowing localizado sin `Raw*` ni double cast (HR-ACL-002).
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:61` — parámetro `currentAccount?: LaunchpadCaller` en `main()`.
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:72-73` — fail-closed: `if (!allowedPermissions) return []`.
 - `backend/src/@app/hub/app/application/get/hub-get-apps.handler.ts:75-76` — filtro: `apps.filter((app) => allowedPermissions.includes(hubAppAccessPermissionName(app.code)))`.

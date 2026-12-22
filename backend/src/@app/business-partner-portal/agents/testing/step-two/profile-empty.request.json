@@ -1,0 +1,115 @@
+{
+  "model": "claude-fictitious-model",
+  "max_tokens": 16000,
+  "system": "You read supplier invoices for an accounts-payable team and answer only with the requested JSON.\nLook for exactly the fields you are asked for, using the context given for each one.\nCopy a text exactly as printed. Answer a number, a date or a boolean in the format given for each field, whatever format the document prints.\nNever invent a value: use null for a field the document does not show.\nA field marked HEADER is answered once. A field marked LINE is answered for every listed position, matched by its positionNumber.\nFor a listed position, unit price x quantity - line discount = total, so a discounted line is not an error to correct.\nWhen admitted values are listed, prefer one of them, but answer what is printed if none matches.\nWhen option codes are listed for a field, answer only with those codes, exactly as written: one code, or a list of codes when a list is asked for. Use null when none applies.",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "image",
+          "source": {
+            "type": "base64",
+            "media_type": "image/png",
+            "data": "ZmljdGl0aW91cyBwbmcgaW52b2ljZSBieXRlcw=="
+          }
+        },
+        {
+          "type": "text",
+          "text": "Read the attached invoice and answer the fields below.\n\nRequested fields:\n- none\n\nPositions already stored for this invoice (use positionNumber to answer the LINE fields):\n- none"
+        }
+      ]
+    }
+  ],
+  "output_config": {
+    "format": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["header", "lines"],
+        "properties": {
+          "header": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "value"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Exactly one of the requested field codes"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it"
+                }
+              }
+            },
+            "description": "One entry per requested HEADER field"
+          },
+          "lines": {
+            "type": "array",
+            "description": "One entry per listed position, with one field entry per requested LINE field of that position",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["positionNumber", "fields"],
+              "properties": {
+                "positionNumber": {
+                  "type": "integer",
+                  "description": "The positionNumber of a listed line"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["code", "value"],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Exactly one of the requested field codes"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "A text as printed in the document; a number, a date or a boolean in the answer format of its field; a list of option codes for a field that asks for a list; null when the document does not show it"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "effort": "low"
+  }
+}

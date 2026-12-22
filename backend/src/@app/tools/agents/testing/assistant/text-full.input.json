@@ -1,0 +1,186 @@
+{
+  "model": "claude-fictitious-model",
+  "input": {
+    "question": "What is missing here?",
+    "lang": "en",
+    "channel": "text",
+    "sections": [
+      {
+        "id": "sales.order.create",
+        "title": "Create an order",
+        "text": "Press \"New\" and fill the form.\nThen save.",
+        "screen": "Orders",
+        "route": "/sales/order",
+        "navPath": ["Sales", "Orders"],
+        "linkedFrom": null
+      },
+      {
+        "id": "common.save",
+        "title": "Saving",
+        "text": "Every form has a Save button.",
+        "screen": null,
+        "route": null,
+        "navPath": [],
+        "linkedFrom": "sales.order.create"
+      }
+    ],
+    "actions": [
+      {
+        "id": "sales.order.open",
+        "label": "Open orders",
+        "kind": "open",
+        "prefill": []
+      },
+      {
+        "id": "sales.order.new",
+        "label": "New order",
+        "kind": "create",
+        "prefill": [
+          {
+            "field": "priority",
+            "options": ["LOW", "HIGH"]
+          },
+          {
+            "field": "isUrgent",
+            "options": ["true", "false"]
+          }
+        ]
+      }
+    ],
+    "form": {
+      "formId": "sales.order",
+      "mode": "edit",
+      "fields": [
+        {
+          "name": "reference",
+          "label": "Reference",
+          "kind": "text",
+          "options": [],
+          "value": "SO-\"001\"",
+          "isMasked": false,
+          "isDisabled": false,
+          "isRequired": true,
+          "isEmpty": false,
+          "errors": []
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "kind": "password",
+          "options": [],
+          "isMasked": true,
+          "isDisabled": false,
+          "isRequired": true,
+          "isEmpty": false,
+          "errors": []
+        },
+        {
+          "name": "total",
+          "label": "Total",
+          "kind": "number",
+          "options": [],
+          "value": 125.5,
+          "isMasked": false,
+          "isDisabled": true,
+          "isRequired": false,
+          "isEmpty": false,
+          "errors": []
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "options": [],
+          "isMasked": false,
+          "isDisabled": false,
+          "isRequired": false,
+          "isEmpty": true,
+          "errors": []
+        },
+        {
+          "name": "priority",
+          "label": "Priority",
+          "kind": "enum",
+          "options": [
+            {
+              "value": "LOW",
+              "label": "Low"
+            },
+            {
+              "value": "HIGH",
+              "label": "High"
+            }
+          ],
+          "value": "LOW",
+          "isMasked": false,
+          "isDisabled": false,
+          "isRequired": false,
+          "isEmpty": false,
+          "errors": []
+        },
+        {
+          "name": "dueDate",
+          "label": "Due date",
+          "kind": "date",
+          "options": [],
+          "isMasked": false,
+          "isDisabled": false,
+          "isRequired": true,
+          "isEmpty": true,
+          "errors": ["The date is required", "Choose a future date"]
+        }
+      ]
+    },
+    "screen": {
+      "screenId": "sales.order",
+      "status": {
+        "label": "Pending \"approval\""
+      },
+      "issues": ["A line has no tax", "Second line\nwith a break"],
+      "actions": [
+        {
+          "label": "Approve",
+          "available": true,
+          "missingConditions": []
+        },
+        {
+          "label": "Send",
+          "available": false,
+          "missingConditions": ["The order is approved", "A contact is set"]
+        }
+      ],
+      "facts": [
+        {
+          "label": "Total",
+          "value": "125.50 EUR"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Lines",
+          "count": 3,
+          "rows": [
+            {
+              "label": "Line 2",
+              "warnings": ["No tax", "No price"]
+            }
+          ]
+        }
+      ]
+    },
+    "openScreen": {
+      "route": "/sales/order",
+      "title": "Orders"
+    },
+    "previousTurns": [
+      {
+        "question": "What is an order?",
+        "answer": "A request from a customer."
+      },
+      {
+        "question": "Can I edit it?",
+        "answer": "Yes, until it is approved."
+      }
+    ]
+  }
+}

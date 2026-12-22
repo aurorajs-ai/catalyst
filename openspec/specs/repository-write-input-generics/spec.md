@@ -98,4 +98,4 @@ The change MUST be type-only and behavior-preserving with respect to BR-OAUTH-AP
 #### Scenario: No new double cast is introduced
 
 - **WHEN** the generated repositories adopt the five-argument extends clause
-- **THEN** they continue to import the canonical input types from `@api/graphql` with no `as unknown as` double cast (HR-ACL-001 COMPLY).
+- **THEN** they continue to import the canonical input types from `@api/graphql` with no `as unknown as` double cast (HR-ACL-002 COMPLY).

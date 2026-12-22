@@ -328,7 +328,7 @@ describe('businessPartnerPortalAnthropicMapStepOneAnswer', () => {
     expect(result.taxes[0]!.kind).toBe(kind);
   });
 
-  describe('values that would fail the header insert (HR-ACL-001: narrowed at the boundary)', () => {
+  describe('values that would fail the header insert (HR-ACL-002: narrowed at the boundary)', () => {
     const header = (overrides: Record<string, unknown>) =>
       map(answer({ header: { ...answer().header, ...overrides } })).header;
 

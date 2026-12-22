@@ -159,7 +159,7 @@ every per-app permission (attached at creation and by the migration), not becaus
 filter SHALL run server-side because the read path is the single trust boundary; client-side filtering
 would leak the full catalog over the wire. The narrowing of `dPermissions.all` (typed `any` on the
 model) SHALL be performed with a localized assertion at the use site — no `Raw*` interface, no
-`as unknown as` double cast (HR-ACL-001).
+`as unknown as` double cast (HR-ACL-002).
 
 #### Scenario: Non-admin sees only permitted apps
 
