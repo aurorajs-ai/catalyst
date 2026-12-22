@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-21T20:58:47Z'
+updated_date: '2026-12-22T19:18:37Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -38,9 +38,10 @@ LISTAS — sin dependencias abiertas
   T-435 [To Do] - Palabra de activación «Aurora» para la sesión de voz
   T-436 [To Do] - Métricas del canal de voz y batería comparativa en español
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
-  T-472 [To Do] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
+  T-472 [In Progress] - Propuesta formal del gestor de agentes versionados con batería de pruebas común
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
+  T-523 [To Do] - Gestor de agentes de IA versionados con batería de pruebas, y migración de los agentes de facturas y del asistente  espera a: T-472
 <!-- SECTION:DESCRIPTION:END -->
