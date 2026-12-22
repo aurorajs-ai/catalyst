@@ -4,13 +4,6 @@ packages:
   - "mobile"
 overrides:
   rxjs: "7.8.2"
-  # @types/mjml 4.18.0 and 5.4.0 ask for @types/mjml-core versions that were never published, so a
-  # lockfile-less install (catalyst new) fails with ERR_PNPM_NO_MATCHING_VERSION. Pinned to the
-  # version the monorepo lockfile already resolves.
-  "@types/mjml": "4.7.4"
-  # GHSA-wp8c-jm64-5g84 is fixed in parse5 8.1.1, and cheerio 1.2.0 (through mjml) still asks for 7.x.
-  # Remove it when cheerio asks for 8.x.
-  "parse5@7": "^8.1.1"
   # GHSA-rwwr-mcmf-whxp is fixed in plist 5.0.1, and @capacitor/cli 9.2.0, native-run and simple-plist
   # still ask for 3.x. Remove it when the three ask for 5.x or later.
   "plist@3": "^5.0.1"

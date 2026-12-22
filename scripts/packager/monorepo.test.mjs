@@ -296,12 +296,7 @@ describe('the mobile workspace the packager keeps out of a scaffolded app', () =
 
     const parsed = parseYaml(workspaceYaml);
     assert.equal(parsed.overrides.rxjs, '7.8.2');
-    assert.equal(parsed.overrides['@types/mjml'], '4.7.4');
-    assert.deepEqual(Object.keys(parsed.overrides), [
-      'rxjs',
-      '@types/mjml',
-      'parse5@7',
-    ]);
+    assert.deepEqual(Object.keys(parsed.overrides), ['rxjs']);
     assert.ok(parsed.packages.includes('backend'));
     assert.ok(parsed.allowBuilds);
   });

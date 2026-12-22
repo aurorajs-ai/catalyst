@@ -2,10 +2,10 @@
 
 This capability defines how the backend mailer renders transactional email templates: MJML markup
 compiled through the hand-written `MjmlHandlebarsAdapter`, using Handlebars only as the wrapped data-injection engine,
-with CSS inlining delegated entirely to MJML's own compiler. It exists to replace a standalone
+compiled to HTML by the `mrml` engine, with no CSS inliner after it. It exists to replace a standalone
 Handlebars template pipeline — which pulled in the abandoned, security-deprecated `handlebars-helpers`
 package for a rarely-used generic helper set — with a smaller, purpose-built pipeline that keeps the
-project's single custom i18n helper (`t`) and adds only the `mjml` dependency the adapter actually
+project's single custom i18n helper (`t`) and adds only the `mrml` dependency the adapter actually
 requires. The scope covers the adapter wiring in `@aurora/modules/mailer/`, the removal of the legacy
 dependency, and the presence of a base layout plus sample template so the pipeline is demonstrably
 exercised, while leaving the mailer's default-disabled boot behavior untouched.
@@ -15,7 +15,7 @@ exercised, while leaving the mailer's default-disabled boot behavior untouched.
 ### Requirement: Mailer uses the MJML template adapter wrapping Handlebars
 
 The backend mailer SHALL configure its template engine with the hand-written `MjmlHandlebarsAdapter` in
-`@aurora/modules/mailer/`, which fills the template with Handlebars and then compiles the result with MJML, so that
+`@aurora/modules/mailer/`, which fills the template with Handlebars and then compiles the result with `mrml`, so that
 templates are authored as MJML with Handlebars data injection and compiled to responsive HTML. This change touches
 `@aurora/modules/mailer/` and COMPLIES with HR-PORTS-001 (no `@aurora → app` dependency is introduced).
 
@@ -23,7 +23,12 @@ templates are authored as MJML with Handlebars data injection and compiled to re
 
 - **WHEN** `MAILER_ENABLED` is `'true'` and `MailerCLientModule.forRootAsync()` builds the MailerModule template configuration
 - **THEN** the configured template adapter is an instance of `MjmlHandlebarsAdapter`
-- **AND** a Handlebars MJML template rendered through it produces HTML compiled by MJML
+- **AND** a Handlebars MJML template rendered through it produces HTML
+
+#### Scenario: A template with an MJML syntax error is not sent
+
+- **WHEN** the adapter compiles a template that `mrml` cannot parse
+- **THEN** it passes an error that names the template to the callback of the mailer
 
 ### Requirement: The adapter is constructed with a helper map and a config
 
@@ -51,10 +56,11 @@ MUST NOT use a standalone `HandlebarsAdapter` as its template adapter.
 - **WHEN** the mailer template configuration is inspected
 - **THEN** the template adapter is not a bare `HandlebarsAdapter` instance
 
-### Requirement: CSS inlining is delegated to MJML
+### Requirement: No CSS inliner runs after MJML
 
-The mailer template adapter SHALL be configured with `inlineCssEnabled: false` so that CSS inlining is
-performed by MJML's compiler alone and not duplicated by the wrapped engine's CSS inliner.
+The mailer template adapter SHALL be configured with `inlineCssEnabled: false`: the MJML engine writes the styles of
+its tags as inline attributes. A template MUST NOT use `<mj-style inline="inline">` or `<mj-html-attributes>`, because
+`mrml` does not support them.
 
 #### Scenario: Adapter config disables the wrapped-engine CSS inliner
 
@@ -98,29 +104,17 @@ helper a future template needs MUST be registered explicitly through the adapter
 - **THEN** it contains no `import` of `handlebars-helpers`
 - **AND** it contains no `...handlebarsHelpers()` spread
 
-### Requirement: `mjml` is a direct backend dependency
+### Requirement: `mrml` is a direct backend dependency
 
-The backend SHALL declare `mjml` (version `^5.3.0` or compatible) as a direct dependency in
-`backend/package.json`, because the `MjmlHandlebarsAdapter` imports the `mjml` package at runtime and it is not
-otherwise installed.
+The backend SHALL declare `mrml` as a direct dependency in `backend/package.json`, because the `MjmlHandlebarsAdapter`
+imports it at runtime. The backend MUST NOT depend on the `mjml` package: its dependencies carry high vulnerabilities
+that have no fix in the versions it accepts.
 
-#### Scenario: package.json declares mjml
+#### Scenario: package.json declares mrml and not mjml
 
 - **WHEN** `backend/package.json` dependencies are inspected
-- **THEN** `mjml` is present with a version range satisfying `^5.3.0`
-
-### Requirement: Adopting `mjml` must not reintroduce a deprecated transitive tail
-
-Installing `mjml` SHALL be verified not to reintroduce a deprecated transitive dependency tail
-comparable in severity to the one `handlebars-helpers` carried (e.g. security-deprecated `lodash.*`,
-abandoned highlighters). If such a tail is introduced, the change is halted for an explicit decision
-before proceeding.
-
-#### Scenario: Transitive tail is inspected after install
-
-- **WHEN** `mjml` is installed and the new transitive dependencies are inspected (e.g. via `pnpm why`)
-- **THEN** no security-deprecated transitive comparable to the removed `handlebars-helpers` tail is present
-- **OR** if one is present, the change is halted and surfaced for a decision rather than silently accepted
+- **THEN** `mrml` is present
+- **AND** `mjml` is absent
 
 ### Requirement: A base MJML layout and a sample template exist
 
