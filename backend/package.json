@@ -75,7 +75,7 @@
     "helmet": "^9.0.0",
     "imapflow": "^2.15.1",
     "jwks-rsa": "^4.1.0",
-    "mjml": "^5.4.1",
+    "mrml": "^2.0.0",
     "nest-winston": "^2.0.0",
     "nestjs-i18n": "^10.8.5",
     "nodemailer": "10.6.8",

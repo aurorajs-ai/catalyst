@@ -1,4 +1,6 @@
 import type { MailerOptions } from '@nestjs-modules/mailer';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MjmlHandlebarsAdapter } from './mjml-handlebars.adapter.js';
 
@@ -8,9 +10,10 @@ const compile = (
   adapter: MjmlHandlebarsAdapter,
   template: string,
   context: Record<string, unknown>,
+  dir = templateDir,
 ): Promise<string> => {
   const mail = { data: { template, context, html: undefined as unknown as string } };
-  const options: MailerOptions = { template: { dir: templateDir, options: { strict: true } } };
+  const options: MailerOptions = { template: { dir, options: { strict: true } } };
 
   return new Promise((resolve, reject) => {
     adapter.compile(
@@ -47,5 +50,17 @@ describe('MjmlHandlebarsAdapter', () => {
     const adapter = new MjmlHandlebarsAdapter({}, { inlineCssEnabled: false });
 
     await expect(compile(adapter, 'missing-template.mjml', {})).rejects.toBeDefined();
+  });
+
+  it('passes an MJML syntax error to the callback', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'mjml-'));
+    try {
+      await writeFile(join(dir, 'broken.mjml'), '<mjml><mj-body><mj-section></mj-body></mjml>');
+      const adapter = new MjmlHandlebarsAdapter({}, { inlineCssEnabled: false });
+
+      await expect(compile(adapter, 'broken.mjml', {}, dir)).rejects.toThrow(/broken\.mjml/);
+    } finally {
+      await rm(dir, { recursive: true });
+    }
   });
 });
