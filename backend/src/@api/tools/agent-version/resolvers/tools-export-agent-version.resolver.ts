@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsAgentVersion } from '@api/graphql.js';
+import { ToolsAgentVersionFile } from '@api/graphql.js';
 import { ToolsExportAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
@@ -15,12 +15,10 @@ export class ToolsExportAgentVersionResolver {
 
   @Query('toolsExportAgentVersion')
   async main(
-    @Args('query') queryStatement?: QueryStatement,
+    @Args('id') id: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-  ): Promise<ToolsAgentVersion[]> {
-    return await this.handler.main(queryStatement, constraint, {
-      timezone,
-    });
+  ): Promise<ToolsAgentVersionFile> {
+    return await this.handler.main(id, constraint, { timezone });
   }
 }

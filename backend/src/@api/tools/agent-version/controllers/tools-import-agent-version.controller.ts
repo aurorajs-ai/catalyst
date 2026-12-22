@@ -2,10 +2,13 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsUpdateAgentVersionByIdDto } from '@api/tools/agent-version/index.js';
+import {
+  ToolsAgentVersionDto,
+  ToolsImportAgentVersionDto,
+} from '@api/tools/agent-version/index.js';
 import { ToolsImportAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -19,15 +22,9 @@ export class ToolsImportAgentVersionController {
   @ApiOperation({ summary: 'import agent-version' })
   @ApiCreatedResponse({
     description: 'The operation has been successfully executed.',
-    type: Boolean,
+    type: ToolsAgentVersionDto,
   })
-  async main(
-    @Body() payload: ToolsUpdateAgentVersionByIdDto,
-    @Body('constraint') constraint?: QueryStatement,
-    @Timezone() timezone?: string,
-  ) {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+  async main(@Body() payload: ToolsImportAgentVersionDto, @Timezone() timezone?: string) {
+    return await this.handler.main(payload, { timezone });
   }
 }

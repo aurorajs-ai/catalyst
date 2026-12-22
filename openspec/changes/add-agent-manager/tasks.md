@@ -35,16 +35,16 @@
 
 ## 4. Loader and versions
 
-- [ ] 4.1 Write failing tests for the loader: new major, same shape, changed shape, edited content
+- [x] 4.1 Write failing tests for the loader: new major, same shape, changed shape, edited content
       and two instances at once; verify they fail
-- [ ] 4.2 Implement the registrar port and the loader with its advisory lock; verify the tests of
+- [x] 4.2 Implement the registrar port and the loader with its advisory lock; verify the tests of
       4.1 pass
-- [ ] 4.3 Write failing acceptance tests for draft creation, immutability, activation, reason,
+- [x] 4.3 Write failing acceptance tests for draft creation, immutability, activation, reason,
       rollback, unavailable provider, deletion and concurrent activation; verify they fail
-- [ ] 4.4 Implement the version operations and the activation record; verify the tests of 4.3 pass
-- [ ] 4.5 Write failing tests for export and import: round trip, existing version, unknown agent,
+- [x] 4.4 Implement the version operations and the activation record; verify the tests of 4.3 pass
+- [x] 4.5 Write failing tests for export and import: round trip, existing version, unknown agent,
       different shape, oversized file; verify they fail
-- [ ] 4.6 Implement export and import; verify the tests of 4.5 pass
+- [x] 4.6 Implement export and import; verify the tests of 4.5 pass
 
 ## 5. Execution
 

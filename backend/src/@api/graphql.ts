@@ -4089,6 +4089,32 @@ export interface ToolsUpdateAgentVersionsInput {
   descriptions?: Nullable<JSON>;
 }
 
+export interface ToolsCreateDraftAgentVersionInput {
+  id: string;
+  sourceVersionId: string;
+}
+
+export interface ToolsUpdateDraftAgentVersionInput {
+  id: string;
+  provider?: Nullable<GraphQLString>;
+  model?: Nullable<GraphQLString>;
+  effort?: Nullable<GraphQLString>;
+  maxTokens?: Nullable<GraphQLInt>;
+  systemPrompt?: Nullable<GraphQLString>;
+  messageTemplate?: Nullable<GraphQLString>;
+  descriptions?: Nullable<JSON>;
+}
+
+export interface ToolsActivateAgentVersionInput {
+  id: string;
+  reason?: Nullable<GraphQLString>;
+}
+
+export interface ToolsImportAgentVersionInput {
+  id: string;
+  content: GraphQLString;
+}
+
 export interface ToolsCreateAgentInput {
   id: string;
   threshold: GraphQLInt;
@@ -6296,9 +6322,9 @@ export interface IQuery {
     constraint?: Nullable<QueryStatementInput>,
   ): Pagination | Promise<Pagination>;
   toolsExportAgentVersion(
-    query?: Nullable<QueryStatementInput>,
+    id: string,
     constraint?: Nullable<QueryStatementInput>,
-  ): Nullable<ToolsAgentVersion>[] | Promise<Nullable<ToolsAgentVersion>[]>;
+  ): ToolsAgentVersionFile | Promise<ToolsAgentVersionFile>;
   toolsFindAgent(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -7775,25 +7801,24 @@ export interface IMutation {
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsCreateDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput,
+    payload: ToolsCreateDraftAgentVersionInput,
     constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
+  ): ToolsAgentVersion | Promise<ToolsAgentVersion>;
   toolsUpdateDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput,
+    payload: ToolsUpdateDraftAgentVersionInput,
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsActivateAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput,
+    payload: ToolsActivateAgentVersionInput,
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsDeleteDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput,
+    id: string,
     constraint?: Nullable<QueryStatementInput>,
   ): boolean | Promise<boolean>;
   toolsImportAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput,
-    constraint?: Nullable<QueryStatementInput>,
-  ): boolean | Promise<boolean>;
+    payload: ToolsImportAgentVersionInput,
+  ): ToolsAgentVersion | Promise<ToolsAgentVersion>;
   toolsUpdateAgentById(
     payload: ToolsUpdateAgentByIdInput,
     constraint?: Nullable<QueryStatementInput>,
@@ -10061,6 +10086,11 @@ export interface ToolsAgentVersion {
   createdAt?: Nullable<GraphQLISODateTime>;
   updatedAt?: Nullable<GraphQLISODateTime>;
   deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsAgentVersionFile {
+  fileName: GraphQLString;
+  content: GraphQLString;
 }
 
 export interface ToolsAgent {

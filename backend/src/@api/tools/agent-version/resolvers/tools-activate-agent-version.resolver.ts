@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsUpdateAgentVersionByIdInput } from '@api/graphql.js';
+import { ToolsActivateAgentVersionInput } from '@api/graphql.js';
 import { ToolsActivateAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,12 +16,16 @@ export class ToolsActivateAgentVersionResolver {
 
   @Mutation('toolsActivateAgentVersion')
   async main(
-    @Args('payload') payload: ToolsUpdateAgentVersionByIdInput,
+    @Args('payload') payload: ToolsActivateAgentVersionInput,
+    @CurrentAccount() account: AuthenticatedAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<boolean> {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+    return await this.handler.main(
+      payload,
+      { accountId: account.id, accountUsername: account.username },
+      constraint,
+      { timezone },
+    );
   }
 }

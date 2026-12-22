@@ -7,6 +7,12 @@ export { ToolsAgentVersionDto } from './dto/tools-agent-version.dto.js';
 export { ToolsUpdateAgentVersionByIdDto } from './dto/tools-update-agent-version-by-id.dto.js';
 export { ToolsUpdateAgentVersionsDto } from './dto/tools-update-agent-versions.dto.js';
 
+export { ToolsActivateAgentVersionDto } from './dto/tools-activate-agent-version.dto.js';
+export { ToolsAgentVersionFileDto } from './dto/tools-agent-version-file.dto.js';
+export { ToolsCreateDraftAgentVersionDto } from './dto/tools-create-draft-agent-version.dto.js';
+export { ToolsImportAgentVersionDto } from './dto/tools-import-agent-version.dto.js';
+export { ToolsUpdateDraftAgentVersionDto } from './dto/tools-update-draft-agent-version.dto.js';
+
 // 2 - export controllers
 export {
   ToolsActivateAgentVersionController,

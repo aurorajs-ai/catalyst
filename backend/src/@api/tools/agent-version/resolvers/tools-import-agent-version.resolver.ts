@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsUpdateAgentVersionByIdInput } from '@api/graphql.js';
+import { ToolsAgentVersion, ToolsImportAgentVersionInput } from '@api/graphql.js';
 import { ToolsImportAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -15,12 +15,9 @@ export class ToolsImportAgentVersionResolver {
 
   @Mutation('toolsImportAgentVersion')
   async main(
-    @Args('payload') payload: ToolsUpdateAgentVersionByIdInput,
-    @Args('constraint') constraint?: QueryStatement,
+    @Args('payload') payload: ToolsImportAgentVersionInput,
     @Timezone() timezone?: string,
-  ): Promise<boolean> {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+  ): Promise<ToolsAgentVersion> {
+    return await this.handler.main(payload, { timezone });
   }
 }

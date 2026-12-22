@@ -38,7 +38,22 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   of `agent-case`. Every other change is an operation of its own.
 - **Operations.** Version: `create-draft`, `update-draft`, `activate`, `delete-draft`, `export`,
   `import`. Also `check-state` (agent-major), `get-usage` (agent), `start` (agent-battery-run),
-  `review` (agent-correction) and `load` (agent-case). Their handlers are still scaffolds.
+  `review` (agent-correction) and `load` (agent-case). The six version operations work; the handlers
+  of the others are still scaffolds.
+- **Declaration and boot.** A bounded context declares an agent through `TOOLS_AGENT_REGISTRAR` in
+  `onModuleInit`, optionally with `prepareInput` and `readDocument` for its test cases. At boot the
+  loader writes a new major version with its active version `.0`, refreshes comparators and
+  not-stored marks of a registered one, and fails on a changed shape. It never changes content.
+- **Versions.** Every write of the versions of a major version locks its row first. Activation asks
+  the provider adapter for a check before the transaction, retires the previous version and records
+  the account. It demands a reason unless the last completed battery against the active version,
+  started after the last change of the version, compared at least one case, had no error and no field lost more cases than its threshold.
+- **Providers.** Adapters implement `ToolsAgentProvider` and are listed in `@config/tools-agent/`.
+  None is bound yet, so no version can be activated by a person; the version `.0` of the boot does
+  not need one.
+- **Export and import.** A `.agent` file without the shape: `code`, `boundedContext`, `version`
+  (quoted), `shapeHash` and `content`, at most 64 KiB, without aliases or tags. An import always
+  creates a draft.
 - **Permissions.** One per operation, seeded with `roleIds: []` and assigned by hand. `editDraft`
   covers `create-draft` and `update-draft`; `delete-draft` needs `tools.agentVersion.delete`;
   `get-usage` needs `tools.agent.get`; the threshold and the limit need `tools.agent.update`.

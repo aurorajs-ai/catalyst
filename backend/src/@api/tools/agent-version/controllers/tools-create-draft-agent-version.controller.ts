@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsUpdateAgentVersionByIdDto } from '@api/tools/agent-version/index.js';
+import {
+  ToolsAgentVersionDto,
+  ToolsCreateDraftAgentVersionDto,
+} from '@api/tools/agent-version/index.js';
 import { ToolsCreateDraftAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
@@ -19,15 +22,13 @@ export class ToolsCreateDraftAgentVersionController {
   @ApiOperation({ summary: 'create-draft agent-version' })
   @ApiCreatedResponse({
     description: 'The operation has been successfully executed.',
-    type: Boolean,
+    type: ToolsAgentVersionDto,
   })
   async main(
-    @Body() payload: ToolsUpdateAgentVersionByIdDto,
+    @Body() payload: ToolsCreateDraftAgentVersionDto,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(payload, constraint, {
-      timezone,
-    });
+    return await this.handler.main(payload, constraint, { timezone });
   }
 }

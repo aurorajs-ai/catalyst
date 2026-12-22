@@ -46,6 +46,20 @@
     "tableViewShareTenantInvalid": "Una vista compartida necesita uno de tus propios tenants",
     "tableViewDefaultNotShareable": "La vista predeterminada no se puede compartir",
     "tableViewForeignSharingChange": "No se puede cambiar el uso compartido de una vista de otra cuenta",
-    "tableViewNotFound": "No existe ninguna vista con id \"{id}\""
+    "tableViewNotFound": "No existe ninguna vista con id \"{id}\"",
+    "agentVersionNotFound": "No existe la versión de agente con id \"{id}\"",
+    "agentVersionNotDraft": "Solo se puede editar o eliminar un borrador",
+    "agentVersionAlreadyActive": "La versión ya está activa",
+    "agentVersionChanged": "La versión ha cambiado mientras se comprobaba. Actívala de nuevo",
+    "agentContentInvalid": "El contenido de la versión no es válido: {detail}",
+    "agentProviderUnavailable": "El proveedor \"{provider}\" no tiene adaptador en esta instalación",
+    "agentProviderCheckFailed": "No se puede activar la versión: {detail}",
+    "agentActivationReasonRequired": "Ninguna batería sin errores ha comparado esta versión con la activa. Escribe un motivo",
+    "agentActivationRegression": "Estos campos han empeorado más que el umbral: {fields}. Escribe un motivo para activarla igualmente",
+    "agentImportInvalidFile": "No se puede importar el fichero: {detail}",
+    "agentImportUnknownAgent": "Esta instalación no tiene el agente \"{agent}\"",
+    "agentImportUnknownMajor": "El agente \"{agent}\" no tiene la versión mayor {major}",
+    "agentImportShapeMismatch": "La forma del fichero ({fileHash}) difiere de la forma de esta instalación ({hash})",
+    "agentVersionExists": "La versión {version} ya existe: cambia la versión en el fichero"
   }
 }

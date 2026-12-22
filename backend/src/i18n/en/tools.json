@@ -46,6 +46,20 @@
     "tableViewShareTenantInvalid": "A shared view needs one of your own tenants",
     "tableViewDefaultNotShareable": "The default view cannot be shared",
     "tableViewForeignSharingChange": "The sharing of a view of another account cannot be changed",
-    "tableViewNotFound": "No view with id \"{id}\""
+    "tableViewNotFound": "No view with id \"{id}\"",
+    "agentVersionNotFound": "No agent version with id \"{id}\"",
+    "agentVersionNotDraft": "Only a draft can be edited or deleted",
+    "agentVersionAlreadyActive": "The version is already active",
+    "agentVersionChanged": "The version changed while it was being checked. Activate it again",
+    "agentContentInvalid": "The content of the version is not valid: {detail}",
+    "agentProviderUnavailable": "The provider \"{provider}\" has no adapter in this installation",
+    "agentProviderCheckFailed": "The version cannot be activated: {detail}",
+    "agentActivationReasonRequired": "No battery without errors compared this version with the active one. Write a reason",
+    "agentActivationRegression": "These fields got worse than the threshold: {fields}. Write a reason to activate anyway",
+    "agentImportInvalidFile": "The file cannot be imported: {detail}",
+    "agentImportUnknownAgent": "This installation has no agent \"{agent}\"",
+    "agentImportUnknownMajor": "The agent \"{agent}\" has no major version {major}",
+    "agentImportShapeMismatch": "The shape of the file ({fileHash}) differs from the shape of this installation ({hash})",
+    "agentVersionExists": "Version {version} already exists: change the version in the file"
   }
 }

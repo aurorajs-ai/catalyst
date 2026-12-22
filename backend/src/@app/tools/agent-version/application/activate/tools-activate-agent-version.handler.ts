@@ -2,31 +2,169 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsUpdateAgentVersionByIdInput } from '@api/graphql.js';
-import { ToolsUpdateAgentVersionByIdDto } from '@api/tools/agent-version/index.js';
-import { ToolsAgentVersionFieldSchema } from '@app/tools/agent-version/domain/index.js';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import {
+  ToolsActivateAgentVersionInput,
+  ToolsAgentBatteryRunStatusEnum,
+  ToolsAgentVersion,
+  ToolsAgentVersionStatusEnum,
+} from '@api/graphql.js';
+import { ToolsActivateAgentVersionDto } from '@api/tools/agent-version/index.js';
+import { ToolsDrizzleAgentActivationRepository } from '@app/tools/agent-activation/infrastructure/drizzle/tools-drizzle-agent-activation.repository.js';
+import { ToolsDrizzleAgentBatteryResultRepository } from '@app/tools/agent-battery-result/infrastructure/drizzle/tools-drizzle-agent-battery-result.repository.js';
+import { ToolsDrizzleAgentBatteryRunRepository } from '@app/tools/agent-battery-run/infrastructure/drizzle/tools-drizzle-agent-battery-run.repository.js';
+import { ToolsDrizzleAgentVersionRepository } from '@app/tools/agent-version/infrastructure/drizzle/tools-drizzle-agent-version.repository.js';
+import {
+  TOOLS_AGENT_PROVIDERS,
+  toolsAgentActivationReasonRequired,
+  toolsAgentActivationRegression,
+  toolsAgentProviderCheckFailed,
+  toolsAgentProviderUnavailable,
+  toolsAgentVersionAlreadyActive,
+  toolsAgentVersionChanged,
+  toolsAgentVersionNotFound,
+  type ToolsAgentProvider,
+} from '@app/tools/agent/domain/index.js';
+import { toolsCompareAgentBatteryHits } from '@app/tools/agent/shared/functions/index.js';
+import { ToolsAgentVersionLockService } from '@app/tools/agent/shared/services/index.js';
+import { HandlerMeta, QueryStatement, uuid } from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+export interface ToolsAgentActivationPrincipal {
+  accountId: string;
+  accountUsername: string;
+}
 
 @Injectable()
 export class ToolsActivateAgentVersionHandler {
-  // TODO: inject services needed for this operation
-  constructor() {}
+  constructor(
+    private readonly repository: ToolsDrizzleAgentVersionRepository,
+    private readonly activationRepository: ToolsDrizzleAgentActivationRepository,
+    private readonly batteryRunRepository: ToolsDrizzleAgentBatteryRunRepository,
+    private readonly batteryResultRepository: ToolsDrizzleAgentBatteryResultRepository,
+    private readonly lock: ToolsAgentVersionLockService,
+    @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
+  ) {}
 
-  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
-  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
-  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
-  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
-  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
-  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
-  // mangled, because the pipeline copies it with a spread.
-  @ApplySchema({ schema: ToolsAgentVersionFieldSchema, operation: 'update' })
+  /** Activates a draft, or rolls back to a retired version. */
   async main(
-    payload: ToolsUpdateAgentVersionByIdInput | ToolsUpdateAgentVersionByIdDto,
+    payload: ToolsActivateAgentVersionInput | ToolsActivateAgentVersionDto,
+    principal: ToolsAgentActivationPrincipal,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
-    // TODO: implement business logic
+    const found = await this.repository.findById(payload.id, { constraint, handlerMeta });
+    if (!found) throw toolsAgentVersionNotFound(payload.id);
+    if (found.status === ToolsAgentVersionStatusEnum.ACTIVE) throw toolsAgentVersionAlreadyActive();
+
+    // Before the transaction: a provider call must not hold the lock of the major version.
+    await this.check(found);
+
+    await this.lock.run(found.majorId, async (transaction) => {
+      const meta: HandlerMeta = { ...handlerMeta, repositoryOptions: { transaction } };
+      const version = await this.repository.findById(found.id, { handlerMeta: meta });
+      if (!version) throw toolsAgentVersionNotFound(found.id);
+      if (version.status === ToolsAgentVersionStatusEnum.ACTIVE) {
+        throw toolsAgentVersionAlreadyActive();
+      }
+      const checked = ['provider', 'model', 'effort', 'maxTokens'] as const;
+      if (checked.some((key) => version[key] !== found[key])) throw toolsAgentVersionChanged();
+
+      const active = await this.repository.find({
+        queryStatement: {
+          where: {
+            majorId: { eq: version.majorId },
+            status: { eq: ToolsAgentVersionStatusEnum.ACTIVE },
+          },
+        },
+        handlerMeta: meta,
+      });
+      const reason = payload.reason?.trim() || null;
+      const batteryRunId = await this.assessBattery(version, active, reason, meta);
+      const write = { updateByIdOptions: { transaction }, handlerMeta: meta };
+
+      // Retired first: the database allows one active version per major at every statement.
+      if (active) {
+        await this.repository.updateById(
+          { id: active.id, status: ToolsAgentVersionStatusEnum.RETIRED },
+          write,
+        );
+      }
+      await this.repository.updateById(
+        { id: version.id, status: ToolsAgentVersionStatusEnum.ACTIVE },
+        write,
+      );
+      await this.activationRepository.create(
+        {
+          id: uuid(),
+          versionId: version.id,
+          previousVersionId: active?.id ?? null,
+          accountId: principal.accountId,
+          accountUsername: principal.accountUsername,
+          batteryRunId,
+          reason,
+        },
+        { createOptions: { transaction } },
+      );
+    });
+
     return true;
+  }
+
+  private async check(version: ToolsAgentVersion): Promise<void> {
+    const provider = this.providers.find((candidate) => candidate.name === version.provider);
+    if (!provider) throw toolsAgentProviderUnavailable(version.provider);
+
+    const { model, effort, maxTokens } = version;
+    const result = await provider.check({ model, effort, maxTokens });
+    if (!result.ok) throw toolsAgentProviderCheckFailed(result.message ?? provider.name);
+  }
+
+  /**
+   * The battery the activation relies on: the last one that compared this version, as it is now,
+   * with the active one. Without a passed one a reason is demanded.
+   */
+  private async assessBattery(
+    version: ToolsAgentVersion,
+    active: ToolsAgentVersion | null,
+    reason: string | null,
+    meta: HandlerMeta,
+  ): Promise<string | null> {
+    const latest = active
+      ? await this.batteryRunRepository.find({
+          queryStatement: {
+            where: {
+              candidateVersionId: { eq: version.id },
+              activeVersionId: { eq: active.id },
+              status: { eq: ToolsAgentBatteryRunStatusEnum.COMPLETED },
+            },
+            order: [{ field: 'rowId', dir: 'desc' }],
+          },
+          handlerMeta: meta,
+        })
+      : null;
+    // One started before the last change tested other content; a status change moves `updatedAt`
+    // too. Not a `where` clause: the criteria cuts timestamp filter values down to the second.
+    const battery =
+      latest && Date.parse(latest.createdAt) >= Date.parse(version.updatedAt) ? latest : null;
+    const comparison = battery
+      ? toolsCompareAgentBatteryHits({
+          results: await this.batteryResultRepository.get({
+            queryStatement: { where: { batteryRunId: { eq: battery.id } } },
+            handlerMeta: meta,
+          }),
+          candidateVersionId: version.id,
+          activeVersionId: active!.id,
+          threshold: battery.threshold,
+        })
+      : null;
+
+    if (!comparison?.hasPassed && !reason) {
+      if (comparison?.worseFields.length) {
+        throw toolsAgentActivationRegression(comparison.worseFields);
+      }
+      throw toolsAgentActivationReasonRequired();
+    }
+
+    return comparison?.comparedCases ? battery!.id : null;
   }
 }

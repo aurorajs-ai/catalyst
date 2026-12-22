@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools/agent-version.module.yaml
  */
-import { ToolsAgentVersionDto } from '@api/tools/agent-version/index.js';
+import { ToolsAgentVersionFileDto } from '@api/tools/agent-version/index.js';
 import { ToolsExportAgentVersionHandler } from '@app/tools/agent-version/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
-import { Body, Controller, Get, HttpCode } from '@nestjs/common';
+import { Body, Controller, Get, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[tools] agent-version')
@@ -15,20 +15,17 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 export class ToolsExportAgentVersionController {
   constructor(private readonly handler: ToolsExportAgentVersionHandler) {}
 
-  @Get()
-  @HttpCode(200)
+  @Get(':id')
   @ApiOperation({ summary: 'export agent-version' })
   @ApiOkResponse({
     description: 'The operation has been successfully executed.',
-    type: ToolsAgentVersionDto,
+    type: ToolsAgentVersionFileDto,
   })
   async main(
-    @Body('query') queryStatement?: QueryStatement,
+    @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(queryStatement, constraint, {
-      timezone,
-    });
+    return await this.handler.main(id, constraint, { timezone });
   }
 }

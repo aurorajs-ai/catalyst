@@ -2,6 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/tools
  */
+import {
+  ToolsAgentRegistryService,
+  ToolsAgentVersionLockService,
+  ToolsLoadAgentsService,
+} from '@app/tools/agent/shared/services/index.js';
 import { ToolsAssistantConversationRetentionService } from '@app/tools/assistant-conversation/shared/services/index.js';
 import {
   ToolsCustomFieldDefinitionResolverService,
@@ -26,6 +31,7 @@ import {
 import { boundedContexts, permissions } from '@app/tools/tools.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import { ToolsAgentRegistrarAdapter } from '@bridges/tools/agent/adapters/index.js';
 import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
 import {
   ToolsCustomFieldDefinitionReaderAdapter,
@@ -43,6 +49,7 @@ import {
 } from '@bridges/tools/mailbox/adapters/index.js';
 import { FileStorageCatalogProvidersModule } from '@config/file-storage/index.js';
 import { MailboxCatalogProvidersModule, MailboxReaderModule } from '@config/mailbox/index.js';
+import { toolsAgentProviderBindings } from '@config/tools-agent/index.js';
 // #region AI customizations — assistant model provider and manual reader
 import { ToolsAssistantVoiceService } from '@app/tools/assistant-voice/application/index.js';
 import { ManualModule } from '@aurora/modules/manual/index.js';
@@ -226,6 +233,12 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsFileStorageConnectionTestService,
     ToolsFileStorageWriterService,
     ToolsFileStorageWriterAdapter,
+    // Agent manager (zero-leak): consumers declare their agents through the registrar adapter.
+    ToolsAgentRegistryService,
+    ToolsAgentRegistrarAdapter,
+    ToolsAgentVersionLockService,
+    ToolsLoadAgentsService,
+    ...toolsAgentProviderBindings,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
@@ -258,6 +271,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ToolsMailboxInboundAdapter,
     ToolsMailboxSenderAdapter,
     ToolsFileStorageWriterAdapter,
+    ToolsAgentRegistrarAdapter,
   ],
 })
 export class ToolsModule {}

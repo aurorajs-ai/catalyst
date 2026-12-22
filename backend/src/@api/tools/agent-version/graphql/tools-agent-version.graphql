@@ -111,6 +111,37 @@ input ToolsUpdateAgentVersionsInput {
   messageTemplate: GraphQLString
   descriptions: JSON
 }
+input ToolsCreateDraftAgentVersionInput {
+  id: ID!
+  sourceVersionId: ID!
+}
+
+input ToolsUpdateDraftAgentVersionInput {
+  id: ID!
+  provider: GraphQLString
+  model: GraphQLString
+  effort: GraphQLString
+  maxTokens: GraphQLInt
+  systemPrompt: GraphQLString
+  messageTemplate: GraphQLString
+  descriptions: JSON
+}
+
+input ToolsActivateAgentVersionInput {
+  id: ID!
+  reason: GraphQLString
+}
+
+input ToolsImportAgentVersionInput {
+  id: ID!
+  content: GraphQLString!
+}
+
+type ToolsAgentVersionFile {
+  fileName: GraphQLString!
+  content: GraphQLString!
+}
+
 type Query {
   toolsFindAgentVersion(
     query: QueryStatementInput
@@ -130,36 +161,27 @@ type Query {
   ): Pagination!
 
   # additionalApis
-  toolsExportAgentVersion(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [ToolsAgentVersion]!
+  toolsExportAgentVersion(id: ID!, constraint: QueryStatementInput): ToolsAgentVersionFile!
 }
 
 type Mutation {
   # additionalApis
   toolsCreateDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput!
+    payload: ToolsCreateDraftAgentVersionInput!
     constraint: QueryStatementInput
-  ): Boolean!
+  ): ToolsAgentVersion!
 
   toolsUpdateDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput!
+    payload: ToolsUpdateDraftAgentVersionInput!
     constraint: QueryStatementInput
   ): Boolean!
 
   toolsActivateAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput!
+    payload: ToolsActivateAgentVersionInput!
     constraint: QueryStatementInput
   ): Boolean!
 
-  toolsDeleteDraftAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  toolsDeleteDraftAgentVersion(id: ID!, constraint: QueryStatementInput): Boolean!
 
-  toolsImportAgentVersion(
-    payload: ToolsUpdateAgentVersionByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  toolsImportAgentVersion(payload: ToolsImportAgentVersionInput!): ToolsAgentVersion!
 }
