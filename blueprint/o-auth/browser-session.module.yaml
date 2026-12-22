@@ -1,0 +1,130 @@
+version: 0.0.1
+boundedContextName: o-auth
+moduleName: browser-session
+moduleNames: browser-sessions
+aggregateName: OAuthBrowserSession
+hasOAuth: true
+hasTenant: false
+description: |
+  Module containing the server-side session of a browser application (Backend For Frontend). The browser holds one opaque cookie; each row backs one cookie, is found by the digest of its value and keeps the OAuth tokens encrypted, so no token reaches the browser. It is the session at the client, unlike `OAuthSession`, which is the session of the user at the issuer. Rows are written only by the browser session flow inside the o-auth bounded context, never through a CRUD API.
+aggregateProperties:
+  - name: id
+    description: |
+      Unique identifier for the browser session. UUID v4 format, generated on creation. It never leaves the backend.
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: tokenHash
+    description: |
+      Lowercase hex SHA-256 digest of the session cookie value; the value itself is never stored. A digest of a random value of at least 256 bits needs no salt or slow hash and allows an exact indexed lookup when the browser presents the cookie.
+    type: char
+    length: 64
+    index: unique
+    nullable: false
+  - name: accountId
+    description: |
+      ID of the account that signed in. Indexed so account-wide revocation (deactivation, password change) can revoke every browser session of one account. No relationship declared: the account lives in another bounded context (iam).
+    type: id
+    index: index
+    nullable: false
+  - name: accessToken
+    description: |
+      Access token of the signed-in account, encrypted at rest and decrypted only server-side to serve the requests of the session. Never returned to any client.
+    type: encrypted
+    nullable: false
+  - name: refreshToken
+    description: |
+      Refresh token of the signed-in account, encrypted at rest and decrypted only server-side to renew or revoke the pair. Never returned to any client.
+    type: encrypted
+    nullable: false
+  - name: accessTokenExpiresAt
+    description: |
+      Expiration timestamp of the access token. It decides whether the pair needs a renewal without decrypting the token.
+    type: dateTime
+    nullable: false
+  - name: impersonatedAccountId
+    description: |
+      ID of the account that the session impersonates; null outside an impersonation. No relationship declared: the account lives in another bounded context (iam).
+    type: id
+    nullable: true
+  - name: impersonationAccessToken
+    description: |
+      Access token of the impersonated account, encrypted at rest and never returned to any client; null outside an impersonation.
+    type: encrypted
+    nullable: true
+  - name: impersonationExpiresAt
+    description: |
+      Expiration timestamp of the impersonation access token; null outside an impersonation.
+    type: dateTime
+    nullable: true
+  - name: identityKey
+    description: |
+      Random opaque value of the identity the session currently acts as. It changes at the start and at the end of an impersonation and differs between sessions; a request that carries the key of another identity is refused.
+    type: varchar
+    maxLength: 64
+    nullable: false
+  - name: renewalLeaseExpiresAt
+    description: |
+      End of the lease held by the request that is renewing the token pair, so that concurrent requests cause a single refresh grant; null when no renewal is in progress.
+    type: dateTime
+    nullable: true
+  - name: isRevoked
+    description: |
+      Indicates whether the session has ended. Set to true on sign-out and on account-wide revocation; a revoked session no longer authenticates even when its cookie has not expired.
+    type: boolean
+    defaultValue: false
+    example: false
+    nullable: false
+  - name: expiresAt
+    description: |
+      Absolute expiration timestamp of the session, fixed at sign-in. No activity, renewal or impersonation moves it.
+    type: dateTime
+    index: index
+    nullable: false
+  - name: createdAt
+    description: |
+      Timestamp when the session was created. Automatically set on creation.
+    type: dateTime
+    nullable: true
+  - name: updatedAt
+    description: |
+      Timestamp when the session was last updated. Automatically updated on modification.
+    type: dateTime
+    nullable: true
+excludedOperations:
+  - count
+  - operation: create
+    layers:
+      - api
+  - createBatch
+  - delete
+  - deleteById
+  - operation: find
+    layers:
+      - api
+  - operation: findById
+    layers:
+      - api
+  - operation: get
+    layers:
+      - api
+      - app
+  - getRaw
+  - max
+  - min
+  - operation: paginate
+    layers:
+      - api
+      - app
+  - sum
+  - update
+  - updateAndIncrement
+  - operation: updateById
+    layers:
+      - api
+  - upsert
+excludedFiles:
+  - src/@api/o-auth/browser-session/dto/o-auth-browser-session.dto.ts
+  - src/@api/o-auth/browser-session/dto/o-auth-update-browser-session-by-id.dto.ts
+  - src/@api/o-auth/browser-session/dto/o-auth-update-browser-sessions.dto.ts
+  - src/@api/o-auth/browser-session/dto/index.ts

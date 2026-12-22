@@ -6,9 +6,9 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 1. Session module and table
 
-- [ ] 1.1 Create `blueprint/o-auth/browser-session.module.yaml` with the fields of design decision 3, no API operation and no DTO; verify it against the Aurora schema
-- [ ] 1.2 Add `browser-session` to the `o-auth` aggregates of `blueprint/packages/identity.yaml`, run `catalyst generate` for the module and reconcile every `.origin` file; verify the backend compiles and no GraphQL type or REST route appears for the module
-- [ ] 1.3 Generate the migration of `o_auth_browser_session` (unique `token_hash`, index on `account_id` and on `expires_at`); verify it applies on an empty disposable database and on one with the previous schema
+- [x] 1.1 Create `blueprint/o-auth/browser-session.module.yaml` with the fields of design decision 3, no API operation and no DTO; verify it against the Aurora schema
+- [x] 1.2 Add `browser-session` to the `o-auth` aggregates of `blueprint/packages/identity.yaml`, run `catalyst generate` for the module and reconcile every `.origin` file; verify the backend compiles and no GraphQL operation and no REST route appears for the module (the generated repository needs the GraphQL types)
+- [x] 1.3 Generate the migration of `o_auth_browser_session` (unique `token_hash`, index on `account_id` and on `expires_at`); verify it applies on an empty disposable database and on one with the previous schema
 
 ## 2. Move of the BFF into `o-auth`
 

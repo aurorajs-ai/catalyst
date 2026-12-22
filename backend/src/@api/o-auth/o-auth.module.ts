@@ -32,6 +32,10 @@ import {
   OAuthAuthorizationCodeApiControllers,
   OAuthAuthorizationCodeApiResolvers,
 } from './authorization-code/index.js';
+import {
+  OAuthBrowserSessionApiControllers,
+  OAuthBrowserSessionApiResolvers,
+} from './browser-session/index.js';
 import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client/index.js';
 import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential/index.js';
 import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows/index.js';
@@ -62,6 +66,7 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     ...OAuthCredentialApiControllers,
     ...OAuthFlowsApiControllers,
     ...OAuthSessionApiControllers,
+    ...OAuthBrowserSessionApiControllers,
   ],
   providers: [
     {
@@ -90,6 +95,7 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     OAuthAccessTokenStateReaderAdapter,
     OAuthAccountSessionRevokerAdapter,
     ...OAuthSessionApiResolvers,
+    ...OAuthBrowserSessionApiResolvers,
   ],
   exports: [
     OAuthClientReaderAdapter,

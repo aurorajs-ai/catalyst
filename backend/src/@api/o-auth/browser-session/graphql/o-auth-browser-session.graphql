@@ -1,0 +1,113 @@
+# @aurora-catalyst-generated
+# @source blueprint/o-auth/browser-session.module.yaml
+
+type OAuthBrowserSession {
+  """
+  Unique identifier for the browser session. UUID v4 format, generated on creation. It never leaves the backend.
+  """
+  id: ID!
+  """
+  Lowercase hex SHA-256 digest of the session cookie value; the value itself is never stored. A digest of a random value of at least 256 bits needs no salt or slow hash and allows an exact indexed lookup when the browser presents the cookie.
+  """
+  tokenHash: GraphQLString!
+  """
+  ID of the account that signed in. Indexed so account-wide revocation (deactivation, password change) can revoke every browser session of one account. No relationship declared: the account lives in another bounded context (iam).
+  """
+  accountId: ID!
+  """
+  Access token of the signed-in account, encrypted at rest and decrypted only server-side to serve the requests of the session. Never returned to any client. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that.
+  """
+  accessToken: GraphQLString
+  """
+  Refresh token of the signed-in account, encrypted at rest and decrypted only server-side to renew or revoke the pair. Never returned to any client. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that.
+  """
+  refreshToken: GraphQLString
+  """
+  Expiration timestamp of the access token. It decides whether the pair needs a renewal without decrypting the token.
+  """
+  accessTokenExpiresAt: GraphQLISODateTime!
+  """
+  ID of the account that the session impersonates; null outside an impersonation. No relationship declared: the account lives in another bounded context (iam).
+  """
+  impersonatedAccountId: ID
+  """
+  Access token of the impersonated account, encrypted at rest and never returned to any client; null outside an impersonation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that.
+  """
+  impersonationAccessToken: GraphQLString
+  """
+  Expiration timestamp of the impersonation access token; null outside an impersonation.
+  """
+  impersonationExpiresAt: GraphQLISODateTime
+  """
+  Random opaque value of the identity the session currently acts as. It changes at the start and at the end of an impersonation and differs between sessions; a request that carries the key of another identity is refused.
+  """
+  identityKey: GraphQLString!
+  """
+  End of the lease held by the request that is renewing the token pair, so that concurrent requests cause a single refresh grant; null when no renewal is in progress.
+  """
+  renewalLeaseExpiresAt: GraphQLISODateTime
+  """
+  Indicates whether the session has ended. Set to true on sign-out and on account-wide revocation; a revoked session no longer authenticates even when its cookie has not expired.
+  """
+  isRevoked: GraphQLBoolean!
+  """
+  Absolute expiration timestamp of the session, fixed at sign-in. No activity, renewal or impersonation moves it.
+  """
+  expiresAt: GraphQLISODateTime!
+  """
+  Timestamp when the session was created. Automatically set on creation.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp when the session was last updated. Automatically updated on modification.
+  """
+  updatedAt: GraphQLISODateTime
+}
+
+input OAuthCreateBrowserSessionInput {
+  id: ID!
+  tokenHash: GraphQLString!
+  accountId: ID!
+  accessToken: GraphQLString!
+  refreshToken: GraphQLString!
+  accessTokenExpiresAt: GraphQLISODateTime!
+  impersonatedAccountId: ID
+  impersonationAccessToken: GraphQLString
+  impersonationExpiresAt: GraphQLISODateTime
+  identityKey: GraphQLString!
+  renewalLeaseExpiresAt: GraphQLISODateTime
+  isRevoked: GraphQLBoolean!
+  expiresAt: GraphQLISODateTime!
+}
+
+input OAuthUpdateBrowserSessionByIdInput {
+  id: ID!
+  tokenHash: GraphQLString
+  accountId: ID
+  accessToken: GraphQLString
+  refreshToken: GraphQLString
+  accessTokenExpiresAt: GraphQLISODateTime
+  impersonatedAccountId: ID
+  impersonationAccessToken: GraphQLString
+  impersonationExpiresAt: GraphQLISODateTime
+  identityKey: GraphQLString
+  renewalLeaseExpiresAt: GraphQLISODateTime
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}
+
+input OAuthUpdateBrowserSessionsInput {
+  id: ID
+  tokenHash: GraphQLString
+  accountId: ID
+  accessToken: GraphQLString
+  refreshToken: GraphQLString
+  accessTokenExpiresAt: GraphQLISODateTime
+  impersonatedAccountId: ID
+  impersonationAccessToken: GraphQLString
+  impersonationExpiresAt: GraphQLISODateTime
+  identityKey: GraphQLString
+  renewalLeaseExpiresAt: GraphQLISODateTime
+  isRevoked: GraphQLBoolean
+  expiresAt: GraphQLISODateTime
+}

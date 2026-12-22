@@ -63,11 +63,12 @@ describe('auroraFieldSchemas', () => {
     // measurement rows of `queue-manager`) + ToolsTableView (the saved list views of `tools`) +
     // the 11 fixture relation-widget aggregates (2 catalogs, 2 hosts, 7 pivots) +
     // AutomationRulesEngineDecision (T-467, the recorded decisions of the rules engine) +
-    // AuditingDataChange (the data-change audit log).
+    // AuditingDataChange (the data-change audit log) + OAuthBrowserSession (T-524, the server-side
+    // session of a browser application).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(111);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(112);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -138,7 +139,7 @@ describe('auroraFieldSchemas', () => {
     expect(auroraFieldSchemas.ToolsFileStorage).toBeDefined();
   });
 
-  it('exactly ten aggregates declare a masked property of their own', () => {
+  it('exactly eleven aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -155,6 +156,8 @@ describe('auroraFieldSchemas', () => {
       'FixtureCustomFieldParentCustomFieldValue',
       'IamUser',
       'OAuthApplication',
+      // The token pairs of a browser session are `encrypted`.
+      'OAuthBrowserSession',
       // The file storage catalog: the connection secret is `encrypted`.
       'ToolsFileStorage',
       // The mailbox catalog: both direction secrets are `encrypted`.

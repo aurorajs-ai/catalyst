@@ -19,6 +19,11 @@ import {
   OAuthDrizzleAuthorizationCodeRepository,
 } from './authorization-code/index.js';
 import {
+  OAuthBrowserSessionHandlers,
+  OAuthBrowserSessionServices,
+  OAuthDrizzleBrowserSessionRepository,
+} from './browser-session/index.js';
+import {
   OAuthClientHandlers,
   OAuthClientServices,
   OAuthDrizzleClientRepository,
@@ -58,6 +63,7 @@ export const OAuthHandlers = [
   ...OAuthScopeHandlers,
   ...OAuthCredentialHandlers,
   ...OAuthSessionHandlers,
+  ...OAuthBrowserSessionHandlers,
 ];
 export const OAuthServices = [
   ...OAuthClientServices,
@@ -69,6 +75,7 @@ export const OAuthServices = [
   ...OAuthScopeServices,
   ...OAuthCredentialServices,
   ...OAuthSessionServices,
+  ...OAuthBrowserSessionServices,
 ];
 export const OAuthRepositories = [
   OAuthDrizzleAccessTokenRepository,
@@ -80,4 +87,5 @@ export const OAuthRepositories = [
   OAuthDrizzleRefreshTokenRepository,
   OAuthDrizzleScopeRepository,
   OAuthDrizzleSessionRepository,
+  OAuthDrizzleBrowserSessionRepository,
 ];
