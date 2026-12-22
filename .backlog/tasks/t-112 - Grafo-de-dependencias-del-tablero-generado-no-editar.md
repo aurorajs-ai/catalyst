@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-22T22:52:45Z'
+updated_date: '2026-12-22T23:01:36Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,7 +41,7 @@ LISTAS — sin dependencias abiertas
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-523 [In Progress] - Gestor de agentes de IA versionados con batería de pruebas, y migración de los agentes de facturas y del asistente
-  T-524 [To Do] - Los tokens de sesión dejan de llegar al navegador (F-002)
+  T-524 [In Progress] - Los tokens de sesión dejan de llegar al navegador (F-002)
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
