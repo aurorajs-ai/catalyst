@@ -24,13 +24,13 @@
 
 ## 3. Data model
 
-- [ ] 3.1 Declare the nine modules of design D1 in `blueprint/tools/` with the `catalyst-schema`
+- [x] 3.1 Declare the nine modules of design D1 in `blueprint/tools/` with the `catalyst-schema`
       skill, with their excluded operations; verify each module generates and the backend compiles
-- [ ] 3.2 Add the partial unique index and the foreign keys of design D1, and create the Drizzle
+- [x] 3.2 Add the partial unique index and the foreign keys of design D1, and create the Drizzle
       migration; verify it applies to an empty and to an existing database
-- [ ] 3.3 Declare the permissions (read, edit draft, edit limit, activate, delete, export, import,
+- [x] 3.3 Declare the permissions (read, edit draft, edit limit, activate, delete, export, import,
       run battery, review corrections, read runs) with empty `roleIds`; verify the seed test passes
-- [ ] 3.4 Update the `CONTEXT.md` of `tools` with the modules, naming no consumer; verify it covers
+- [x] 3.4 Update the `CONTEXT.md` of `tools` with the modules, naming no consumer; verify it covers
       every new module
 
 ## 4. Loader and versions

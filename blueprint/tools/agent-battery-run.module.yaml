@@ -1,0 +1,145 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-battery-run
+moduleNames: agent-battery-runs
+aggregateName: ToolsAgentBatteryRun
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{id}"
+  gender: feminine
+  outlineIcon: lucideListChecks
+  solidIcon: lucideListChecks
+description: |
+  Module holding one row per battery: the comparison of a candidate version with the active one over every test case of a major version. It holds the parameters and the verdict, never the data of the cases. Started only through its operation; the job writes the progress.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the battery. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: majorId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentMajor
+      modulePath: tools/agent-major
+      key: id
+      field: major
+      avoidConstraint: false
+      onDelete: restrict
+    description: |
+      Major version whose test cases the battery ran.
+  - name: candidateVersionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: candidateVersion
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Version under test. Deleting a draft deletes its batteries.
+  - name: activeVersionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: activeVersion
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Version that was active when the battery started, used as the baseline. Null when there was none, and then nothing is compared.
+  - name: repetitions
+    type: smallint
+    unsigned: true
+    nullable: false
+    defaultValue: 1
+    description: |
+      Times each case is run with each version: 1, 3 or 5. A field is a hit when most repetitions are, and odd values leave no tie.
+  - name: threshold
+    type: int
+    unsigned: true
+    nullable: false
+    description: |
+      Cases a field could lose without counting as a regression, copied from the agent when the battery started so that a later change does not rewrite the verdict.
+  - name: status
+    type: enum
+    nullable: false
+    defaultValue: PENDING
+    enumOptions:
+      - PENDING
+      - RUNNING
+      - COMPLETED
+      - FAILED
+    description: |
+      PENDING: queued. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
+  - name: hasPassed
+    type: boolean
+    nullable: true
+    description: |
+      Verdict: false when a field got worse than the threshold or a case had an error. Null until finished and when there was no active version to compare.
+  - name: accountId
+    type: id
+    nullable: true
+    description: |
+      Account that started the battery. A plain identifier with no relationship, so the record survives the account. Null when the system started it.
+  - name: accountUsername
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Copy of the username of that account at the start. Null when the system started it.
+  - name: finishedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the battery ended. Null while pending or running.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the battery was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the battery. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent-battery-run/start
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

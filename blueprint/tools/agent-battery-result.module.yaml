@@ -1,0 +1,138 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-battery-result
+moduleNames: agent-battery-results
+aggregateName: ToolsAgentBatteryResult
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{id}"
+  outlineIcon: lucideTable
+  solidIcon: lucideTable
+description: |
+  Module holding what each version answered for each case of a battery, per repetition, with its hits and its cost. These are not runs: they do not count in use figures or in the monthly limit. It holds customer data, so it has a read permission of its own and is not audited. Written only by the battery job.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the battery result. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: batteryRunId
+    type: id
+    index: index
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentBatteryRun
+      modulePath: tools/agent-battery-run
+      key: id
+      field: batteryRun
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Battery that produced the result.
+  - name: agentCaseId
+    type: id
+    index: index
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentCase
+      modulePath: tools/agent-case
+      key: id
+      field: agentCase
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Test case that was run. Deleting the case deletes its results, which hold its data.
+  - name: versionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentVersion
+      modulePath: tools/agent-version
+      key: id
+      field: version
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Version that answered: the candidate or the active one.
+  - name: repetition
+    type: smallint
+    unsigned: true
+    nullable: false
+    description: |
+      Ordinal of the repetition, from 1 to the repetitions of the battery.
+  - name: output
+    type: json
+    nullable: true
+    description: |
+      Validated answer of this execution. Null when it ended in error.
+  - name: hits
+    type: json
+    nullable: true
+    description: |
+      Hit (true) or miss (false) per checked field path. Null when it ended in error, which counts as neither.
+  - name: inputTokens
+    type: int
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Tokens sent to the provider by this execution.
+  - name: outputTokens
+    type: int
+    unsigned: true
+    nullable: false
+    defaultValue: 0
+    description: |
+      Tokens received from the provider by this execution.
+  - name: durationMs
+    type: int
+    unsigned: true
+    nullable: true
+    description: |
+      Duration of the provider call in milliseconds. Null when no call ended.
+  - name: error
+    type: text
+    nullable: true
+    description: |
+      Why the input could not be prepared or the call failed. Null when it ended well.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the battery result was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the battery result. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

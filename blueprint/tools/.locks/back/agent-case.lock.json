@@ -1,0 +1,153 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:ef10e8cc711ad74e3c7569a668ad717c9f27349d",
+      "path": "backend/src/@app/tools/tools.seed.ts"
+    },
+    {
+      "integrity": "sha1:f5e7ffeac982279058152e0bda041d61cb49cc73",
+      "path": "backend/src/@app/tools/agent-case/application/delete/tools-delete-agent-case-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:21a31405773875633943b5e0bc18e59f905db5a8",
+      "path": "backend/src/@app/tools/agent-case/application/delete/tools-delete-agent-case-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2b6e61b53d6665ee0e9d22f0f7139d26c918e551",
+      "path": "backend/src/@app/tools/agent-case/application/find/tools-find-agent-case-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:51d1411f9c7e9cdb88b718f3f7babc71000be5eb",
+      "path": "backend/src/@app/tools/agent-case/application/find/tools-find-agent-case-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:b0140787eb73a55ae3005d0a4b0a2235ec43fa46",
+      "path": "backend/src/@app/tools/agent-case/application/find/tools-find-agent-case.handler.ts"
+    },
+    {
+      "integrity": "sha1:76a9d04a3ca09d6a522740db6478b22f4e725bf9",
+      "path": "backend/src/@app/tools/agent-case/application/find/tools-find-agent-case.service.ts"
+    },
+    {
+      "integrity": "sha1:7f866a14b2096b9fbb216c4e1a5c91579b67aeff",
+      "path": "backend/src/@app/tools/agent-case/application/get/tools-get-agent-cases.handler.ts"
+    },
+    {
+      "integrity": "sha1:997862d27dfe04b9e0822073332d734d0f8f571e",
+      "path": "backend/src/@app/tools/agent-case/application/get/tools-get-agent-cases.service.ts"
+    },
+    {
+      "integrity": "sha1:3f927b37acf9eaa8b522b1c4bf151be5678a1742",
+      "path": "backend/src/@app/tools/agent-case/application/paginate/tools-paginate-agent-cases.handler.ts"
+    },
+    {
+      "integrity": "sha1:7e7105fac5124a61ed7340724e1a0ea71b62c21c",
+      "path": "backend/src/@app/tools/agent-case/application/paginate/tools-paginate-agent-cases.service.ts"
+    },
+    {
+      "integrity": "sha1:0ce47eddcad205cab7ba03a81b958dae3405fecc",
+      "path": "backend/src/@app/tools/agent-case/domain/tools-agent-case.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:549b7c4c053b69aeaee7a71c3531b2e53540130d",
+      "path": "backend/src/@app/tools/agent-case/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:011389ff0cf0fce74f536077b4f18dee55e74f3c",
+      "path": "backend/src/@app/tools/agent-case/index.ts"
+    },
+    {
+      "integrity": "sha1:0c4232cd70ac9b450b302760837d3be7ce942a76",
+      "path": "backend/src/@app/tools/agent-case/infrastructure/drizzle/tools-drizzle-agent-case.repository.ts"
+    },
+    {
+      "integrity": "sha1:6ec26f0c74d4fed4a483a3c154792ae756456c7f",
+      "path": "backend/src/@app/tools/agent-case/infrastructure/drizzle/tools-drizzle-agent-case.schema.ts"
+    },
+    {
+      "integrity": "sha1:28cad887ebf4febd8339ca93eb211490147a5832",
+      "path": "backend/src/@app/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:c31d1b48419b4b54cbf0496c229403473f45d723",
+      "path": "backend/src/@api/tools/tools.module.ts"
+    },
+    {
+      "integrity": "sha1:2d596530fa1aaddf4d00cc2375dd3135d492f5a8",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-delete-agent-case-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:3c0d89962edfcca35a6575e60fea7a7f8a495f25",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-find-agent-case-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:3f57e4a9a6f8a5dd493dba06320661a02700909d",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-find-agent-case.controller.ts"
+    },
+    {
+      "integrity": "sha1:43fb581eaad5b5470fb8f6a13609cb89335aa049",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-get-agent-cases.controller.ts"
+    },
+    {
+      "integrity": "sha1:dd3905c8e76fbb5f90b376afc7807b8145960798",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-paginate-agent-cases.controller.ts"
+    },
+    {
+      "integrity": "sha1:6b588e8f6d732f6a1ca0d5319ea9f706339aeb9b",
+      "path": "backend/src/@api/tools/agent-case/dto/tools-agent-case.dto.ts"
+    },
+    {
+      "integrity": "sha1:102338d4cc6d28ed4aec653133a8fb16e4cc6690",
+      "path": "backend/src/@api/tools/agent-case/dto/tools-update-agent-case-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:82190acd02952401d82aad1e3f41db434eef5fd6",
+      "path": "backend/src/@api/tools/agent-case/dto/tools-update-agent-cases.dto.ts"
+    },
+    {
+      "integrity": "sha1:e3e5731153234cc778e0f92ca0751e8055b68ee5",
+      "path": "backend/src/@api/tools/agent-case/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:a43396af439823d294f4610774e4226e85b242bf",
+      "path": "backend/src/@api/tools/agent-case/graphql/tools-agent-case.graphql"
+    },
+    {
+      "integrity": "sha1:cdbf38454515ff28296f3c664d2ce67ad995bdf3",
+      "path": "backend/src/@api/tools/agent-case/index.ts"
+    },
+    {
+      "integrity": "sha1:9cd4cfa517d7c3337625773ab0eaaab387612423",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-delete-agent-case-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ea784647504005e8d9d6afb34598a7f2cf6baa99",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-find-agent-case-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:16c1e6b188920e353b8b78373abfa30503b1c99d",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-find-agent-case.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f8b4bbe0b54e8b67d9e95cad3bf196b5bfb91679",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-get-agent-cases.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6ede0ee91959f7d1168c16ce55bae9d1f1f0da1d",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-paginate-agent-cases.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1c6f785564af54171ae76ec0b36a8f24baa76f31",
+      "path": "backend/src/@api/tools/agent-case/controllers/tools-load-agent-case.controller.ts"
+    },
+    {
+      "integrity": "sha1:fddad799e1b2c261618924003d730731b9eb3008",
+      "path": "backend/src/@api/tools/agent-case/resolvers/tools-load-agent-case.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cf5a599b42d71ef68ef916d36bb1176dc1a784c9",
+      "path": "backend/src/@app/tools/agent-case/application/load/tools-load-agent-case.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

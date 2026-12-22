@@ -1,0 +1,101 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: agent-correction
+moduleNames: agent-corrections
+aggregateName: ToolsAgentCorrection
+hasOAuth: true
+hasTenant: false
+front:
+  displayField: "{fieldPath}"
+  gender: feminine
+  outlineIcon: lucidePencilLine
+  solidIcon: lucidePencilLine
+description: |
+  Module holding the differences between what a run answered and what a person accepted, one row per field, waiting for a person to classify them. It holds customer data, so it has read and review permissions of its own and is not audited. Written only by the agent manager.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier of the correction. UUID v4 format, generated on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing number used for stable sorting and internal ordering.
+  - name: runId
+    type: id
+    index: index
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsAgentRun
+      modulePath: tools/agent-run
+      key: id
+      field: run
+      avoidConstraint: false
+      onDelete: cascade
+    description: |
+      Run that answered. Deleting or erasing the run removes its corrections.
+  - name: fieldPath
+    type: varchar
+    maxLength: 255
+    nullable: false
+    description: |
+      Output field that differs, such as `header.total` or an item of a keyed list.
+  - name: answeredValue
+    type: json
+    nullable: true
+    description: |
+      Value the model answered. Null when the model answered none.
+  - name: finalValue
+    type: json
+    nullable: true
+    description: |
+      Value the person accepted. Null when the person left the field empty.
+  - name: status
+    type: enum
+    nullable: false
+    defaultValue: PENDING
+    enumOptions:
+      - PENDING
+      - AGENT_ERROR
+      - DISCARDED
+    description: |
+      PENDING: not classified. AGENT_ERROR: the model was wrong, so the final value becomes an expectation. DISCARDED: the difference is not an error of the agent.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant the correction was created. Set automatically.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the last change of the correction. Set automatically.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Column required by the module contract. Not used: a delete removes the row.
+additionalApis:
+  - path: tools/agent-correction/review
+    resolverType: mutation
+    httpMethod: put
+excludedOperations:
+  - count
+  - create
+  - createBatch
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert

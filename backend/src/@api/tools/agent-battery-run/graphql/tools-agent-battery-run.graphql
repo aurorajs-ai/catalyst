@@ -1,0 +1,142 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent-battery-run.module.yaml
+enum ToolsAgentBatteryRunStatusEnum {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+type ToolsAgentBatteryRun {
+  """
+  Unique identifier of the battery. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Major version whose test cases the battery ran.
+  """
+  majorId: ID!
+  major: ToolsAgentMajor
+  """
+  Version under test. Deleting a draft deletes its batteries.
+  """
+  candidateVersionId: ID!
+  candidateVersion: ToolsAgentVersion
+  """
+  Version that was active when the battery started, used as the baseline. Null when there was none, and then nothing is compared.
+  """
+  activeVersionId: ID
+  activeVersion: ToolsAgentVersion
+  """
+  Times each case is run with each version: 1, 3 or 5. A field is a hit when most repetitions are, and odd values leave no tie.
+  """
+  repetitions: GraphQLInt!
+  """
+  Cases a field could lose without counting as a regression, copied from the agent when the battery started so that a later change does not rewrite the verdict.
+  """
+  threshold: GraphQLInt!
+  """
+  PENDING: queued. RUNNING: calls in progress. COMPLETED: every case was processed. FAILED: the battery could not finish.
+  """
+  status: ToolsAgentBatteryRunStatusEnum!
+  """
+  Verdict: false when a field got worse than the threshold or a case had an error. Null until finished and when there was no active version to compare.
+  """
+  hasPassed: GraphQLBoolean
+  """
+  Account that started the battery. A plain identifier with no relationship, so the record survives the account. Null when the system started it.
+  """
+  accountId: ID
+  """
+  Copy of the username of that account at the start. Null when the system started it.
+  """
+  accountUsername: GraphQLString
+  """
+  Instant the battery ended. Null while pending or running.
+  """
+  finishedAt: GraphQLISODateTime
+  """
+  Instant the battery was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the battery. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentBatteryRunInput {
+  id: ID!
+  majorId: ID!
+  candidateVersionId: ID!
+  activeVersionId: ID
+  repetitions: GraphQLInt!
+  threshold: GraphQLInt!
+  status: ToolsAgentBatteryRunStatusEnum!
+  hasPassed: GraphQLBoolean
+  accountId: ID
+  accountUsername: GraphQLString
+  finishedAt: GraphQLISODateTime
+}
+
+input ToolsUpdateAgentBatteryRunByIdInput {
+  id: ID!
+  majorId: ID
+  candidateVersionId: ID
+  activeVersionId: ID
+  repetitions: GraphQLInt
+  threshold: GraphQLInt
+  status: ToolsAgentBatteryRunStatusEnum
+  hasPassed: GraphQLBoolean
+  accountId: ID
+  accountUsername: GraphQLString
+  finishedAt: GraphQLISODateTime
+}
+
+input ToolsUpdateAgentBatteryRunsInput {
+  id: ID
+  majorId: ID
+  candidateVersionId: ID
+  activeVersionId: ID
+  repetitions: GraphQLInt
+  threshold: GraphQLInt
+  status: ToolsAgentBatteryRunStatusEnum
+  hasPassed: GraphQLBoolean
+  accountId: ID
+  accountUsername: GraphQLString
+  finishedAt: GraphQLISODateTime
+}
+type Query {
+  toolsFindAgentBatteryRun(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAgentBatteryRun
+
+  toolsFindAgentBatteryRunById(id: ID, constraint: QueryStatementInput): ToolsAgentBatteryRun
+
+  toolsGetAgentBatteryRuns(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentBatteryRun]!
+
+  toolsPaginateAgentBatteryRuns(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  # additionalApis
+  toolsStartAgentBatteryRun(
+    payload: ToolsUpdateAgentBatteryRunByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+}

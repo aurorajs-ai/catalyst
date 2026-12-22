@@ -67,6 +67,30 @@ import { AuthenticationModule } from '@aurora/modules/authentication/index.js';
 import { ToolsAssistantVoiceGateways } from './assistant-voice/index.js';
 // #endregion
 import {
+  ToolsAgentActivationApiControllers,
+  ToolsAgentActivationApiResolvers,
+} from './agent-activation/index.js';
+import {
+  ToolsAgentBatteryResultApiControllers,
+  ToolsAgentBatteryResultApiResolvers,
+} from './agent-battery-result/index.js';
+import {
+  ToolsAgentBatteryRunApiControllers,
+  ToolsAgentBatteryRunApiResolvers,
+} from './agent-battery-run/index.js';
+import { ToolsAgentCaseApiControllers, ToolsAgentCaseApiResolvers } from './agent-case/index.js';
+import {
+  ToolsAgentCorrectionApiControllers,
+  ToolsAgentCorrectionApiResolvers,
+} from './agent-correction/index.js';
+import { ToolsAgentMajorApiControllers, ToolsAgentMajorApiResolvers } from './agent-major/index.js';
+import { ToolsAgentRunApiControllers, ToolsAgentRunApiResolvers } from './agent-run/index.js';
+import {
+  ToolsAgentVersionApiControllers,
+  ToolsAgentVersionApiResolvers,
+} from './agent-version/index.js';
+import { ToolsAgentApiControllers, ToolsAgentApiResolvers } from './agent/index.js';
+import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
 } from './custom-field-definition/index.js';
@@ -127,6 +151,15 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantConversationApiControllers,
     ...ToolsFileStorageApiControllers,
     ...ToolsTableViewApiControllers,
+    ...ToolsAgentApiControllers,
+    ...ToolsAgentMajorApiControllers,
+    ...ToolsAgentVersionApiControllers,
+    ...ToolsAgentRunApiControllers,
+    ...ToolsAgentCaseApiControllers,
+    ...ToolsAgentBatteryRunApiControllers,
+    ...ToolsAgentActivationApiControllers,
+    ...ToolsAgentCorrectionApiControllers,
+    ...ToolsAgentBatteryResultApiControllers,
   ],
   providers: [
     {
@@ -205,6 +238,15 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsAssistantConversationApiResolvers,
     ...ToolsFileStorageApiResolvers,
     ...ToolsTableViewApiResolvers,
+    ...ToolsAgentApiResolvers,
+    ...ToolsAgentMajorApiResolvers,
+    ...ToolsAgentVersionApiResolvers,
+    ...ToolsAgentRunApiResolvers,
+    ...ToolsAgentCaseApiResolvers,
+    ...ToolsAgentBatteryRunApiResolvers,
+    ...ToolsAgentActivationApiResolvers,
+    ...ToolsAgentCorrectionApiResolvers,
+    ...ToolsAgentBatteryResultApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,

@@ -1,0 +1,165 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent-version.module.yaml
+enum ToolsAgentVersionStatusEnum {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+type ToolsAgentVersion {
+  """
+  Unique identifier of the version. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Major version, and therefore shape, this content belongs to.
+  """
+  majorId: ID!
+  major: ToolsAgentMajor
+  """
+  Minor version number inside the major version, starting at 0 (the content declared in the `.agent` file). Unique per major version.
+  """
+  minor: GraphQLInt!
+  """
+  Lifecycle. DRAFT: editable, not used by runs unless a battery runs it. ACTIVE: the one runs use; one per major version. RETIRED: was active; immutable, can be pinned or activated again.
+  """
+  status: ToolsAgentVersionStatusEnum!
+  """
+  Name of the provider adapter that answers, such as `anthropic` or `openai-compatible`.
+  """
+  provider: GraphQLString!
+  """
+  Model id asked from the provider.
+  """
+  model: GraphQLString!
+  """
+  Reasoning effort level asked from the model, in the vocabulary of the provider adapter.
+  """
+  effort: GraphQLString!
+  """
+  Maximum number of tokens the model may generate in one answer. A positive integer.
+  """
+  maxTokens: GraphQLInt!
+  """
+  System instructions sent with every run of this version.
+  """
+  systemPrompt: GraphQLString!
+  """
+  Handlebars template of the user message, limited to the input fields of the major version and a closed set of helpers. Values are inserted as data and never evaluated.
+  """
+  messageTemplate: GraphQLString!
+  """
+  Descriptions of the output fields by field path, added to the schema of the major version before it is sent to the provider.
+  """
+  descriptions: JSON!
+  """
+  Instant the version was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the version. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentVersionInput {
+  id: ID!
+  majorId: ID!
+  minor: GraphQLInt!
+  status: ToolsAgentVersionStatusEnum!
+  provider: GraphQLString!
+  model: GraphQLString!
+  effort: GraphQLString!
+  maxTokens: GraphQLInt!
+  systemPrompt: GraphQLString!
+  messageTemplate: GraphQLString!
+  descriptions: JSON!
+}
+
+input ToolsUpdateAgentVersionByIdInput {
+  id: ID!
+  majorId: ID
+  minor: GraphQLInt
+  status: ToolsAgentVersionStatusEnum
+  provider: GraphQLString
+  model: GraphQLString
+  effort: GraphQLString
+  maxTokens: GraphQLInt
+  systemPrompt: GraphQLString
+  messageTemplate: GraphQLString
+  descriptions: JSON
+}
+
+input ToolsUpdateAgentVersionsInput {
+  id: ID
+  majorId: ID
+  minor: GraphQLInt
+  status: ToolsAgentVersionStatusEnum
+  provider: GraphQLString
+  model: GraphQLString
+  effort: GraphQLString
+  maxTokens: GraphQLInt
+  systemPrompt: GraphQLString
+  messageTemplate: GraphQLString
+  descriptions: JSON
+}
+type Query {
+  toolsFindAgentVersion(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAgentVersion
+
+  toolsFindAgentVersionById(id: ID, constraint: QueryStatementInput): ToolsAgentVersion
+
+  toolsGetAgentVersions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentVersion]!
+
+  toolsPaginateAgentVersions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  # additionalApis
+  toolsExportAgentVersion(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentVersion]!
+}
+
+type Mutation {
+  # additionalApis
+  toolsCreateDraftAgentVersion(
+    payload: ToolsUpdateAgentVersionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsUpdateDraftAgentVersion(
+    payload: ToolsUpdateAgentVersionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsActivateAgentVersion(
+    payload: ToolsUpdateAgentVersionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsDeleteDraftAgentVersion(
+    payload: ToolsUpdateAgentVersionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+
+  toolsImportAgentVersion(
+    payload: ToolsUpdateAgentVersionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+}

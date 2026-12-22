@@ -1,0 +1,128 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent-battery-result.module.yaml
+
+type ToolsAgentBatteryResult {
+  """
+  Unique identifier of the battery result. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Battery that produced the result.
+  """
+  batteryRunId: ID!
+  batteryRun: ToolsAgentBatteryRun
+  """
+  Test case that was run. Deleting the case deletes its results, which hold its data.
+  """
+  agentCaseId: ID!
+  agentCase: ToolsAgentCase
+  """
+  Version that answered: the candidate or the active one.
+  """
+  versionId: ID!
+  version: ToolsAgentVersion
+  """
+  Ordinal of the repetition, from 1 to the repetitions of the battery.
+  """
+  repetition: GraphQLInt!
+  """
+  Validated answer of this execution. Null when it ended in error.
+  """
+  output: JSON
+  """
+  Hit (true) or miss (false) per checked field path. Null when it ended in error, which counts as neither.
+  """
+  hits: JSON
+  """
+  Tokens sent to the provider by this execution.
+  """
+  inputTokens: GraphQLInt!
+  """
+  Tokens received from the provider by this execution.
+  """
+  outputTokens: GraphQLInt!
+  """
+  Duration of the provider call in milliseconds. Null when no call ended.
+  """
+  durationMs: GraphQLInt
+  """
+  Why the input could not be prepared or the call failed. Null when it ended well.
+  """
+  error: GraphQLString
+  """
+  Instant the battery result was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the battery result. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentBatteryResultInput {
+  id: ID!
+  batteryRunId: ID!
+  agentCaseId: ID!
+  versionId: ID!
+  repetition: GraphQLInt!
+  output: JSON
+  hits: JSON
+  inputTokens: GraphQLInt!
+  outputTokens: GraphQLInt!
+  durationMs: GraphQLInt
+  error: GraphQLString
+}
+
+input ToolsUpdateAgentBatteryResultByIdInput {
+  id: ID!
+  batteryRunId: ID
+  agentCaseId: ID
+  versionId: ID
+  repetition: GraphQLInt
+  output: JSON
+  hits: JSON
+  inputTokens: GraphQLInt
+  outputTokens: GraphQLInt
+  durationMs: GraphQLInt
+  error: GraphQLString
+}
+
+input ToolsUpdateAgentBatteryResultsInput {
+  id: ID
+  batteryRunId: ID
+  agentCaseId: ID
+  versionId: ID
+  repetition: GraphQLInt
+  output: JSON
+  hits: JSON
+  inputTokens: GraphQLInt
+  outputTokens: GraphQLInt
+  durationMs: GraphQLInt
+  error: GraphQLString
+}
+type Query {
+  toolsFindAgentBatteryResult(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAgentBatteryResult
+
+  toolsFindAgentBatteryResultById(id: ID, constraint: QueryStatementInput): ToolsAgentBatteryResult
+
+  toolsGetAgentBatteryResults(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentBatteryResult]!
+
+  toolsPaginateAgentBatteryResults(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}

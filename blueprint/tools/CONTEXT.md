@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, a catalog of mailboxes the platform reads and sends from, a catalog of file storages the platform writes files to, and server-side saved views of a list. Central hub for cross-cutting technical concerns.
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, a catalog of mailboxes the platform reads and sends from, a catalog of file storages the platform writes files to, server-side saved views of a list, and the manager of the AI agents that bounded contexts run. Central hub for cross-cutting technical concerns.
 
 ## Modules
 
@@ -20,6 +20,35 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 | custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to one group (BR-TOOLS-CUSTOM-FIELD-001). Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is `createOnly` (BR-TOOLS-CUSTOM-FIELD-008). An ENCRYPTED value lives in `value_encrypted` (BR-TOOLS-CUSTOM-FIELD-007). `sort` orders it among sibling definitions within its group (BR-TOOLS-CUSTOM-FIELD-009). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries a machine `code` (BR-TOOLS-CUSTOM-FIELD-005) plus a translatable label. |
 | custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
+| agent | One row per AI agent (`boundedContext` + `code`), with the two settings a person changes: the regression `threshold` and the `monthlyTokenLimit` (null = no limit). Only those two are writable through the API. |
+| agent-major | One input and output shape of an agent: input definition, output JSON Schema (stored as text to keep key order), comparators, fields not stored and shape hash, plus the state (`READY`/`ERROR`) of its active version. |
+| agent-version | The content that runs (provider, model, effort, maximum tokens, system prompt, message template, output descriptions) with its lifecycle `DRAFT`/`ACTIVE`/`RETIRED`. A partial unique index allows one `ACTIVE` version per major version. |
+| agent-activation | Append-only record of each activation and rollback: version, previous version, account, battery and reason. |
+| agent-run | One row per execution asked by a consumer: version, input, output, final values, tokens, duration and error. Holds customer data. |
+| agent-correction | Differences between the answer of a run and the values a person accepted, waiting to be classified. Holds customer data. |
+| agent-case | Test cases of a major version: fixed input or starting data, and expected values. Holds customer data. |
+| agent-battery-run | One comparison of a candidate version with the active one over the test cases: repetitions, threshold, status and verdict. |
+| agent-battery-result | Answer, hits and tokens of each version, case and repetition of a battery. Holds customer data. |
+
+## Agent manager
+
+- **Model.** An agent has major versions (one shape each) and minor versions (the content). Runs, the
+  activation record, corrections, cases and batteries hang from a version, a major version or a run.
+- **Writes.** No generic write operation is exposed, except `updateById` of `agent` and `deleteById`
+  of `agent-case`. Every other change is an operation of its own.
+- **Operations.** Version: `create-draft`, `update-draft`, `activate`, `delete-draft`, `export`,
+  `import`. Also `check-state` (agent-major), `get-usage` (agent), `start` (agent-battery-run),
+  `review` (agent-correction) and `load` (agent-case). Their handlers are still scaffolds.
+- **Permissions.** One per operation, seeded with `roleIds: []` and assigned by hand. `editDraft`
+  covers `create-draft` and `update-draft`; `delete-draft` needs `tools.agentVersion.delete`;
+  `get-usage` needs `tools.agent.get`; the threshold and the limit need `tools.agent.update`.
+- **Customer data.** `agent-run`, `agent-correction`, `agent-case` and `agent-battery-result` have
+  their own read permissions and no data auditing, which would copy the data. No relation of `agent`,
+  `agent-major`, `agent-version`, `agent-activation` or `agent-battery-run` reaches them. Among these
+  four, a relation does cross permissions: reading corrections or cases reaches their run, and reading
+  battery results reaches their case and its run.
+- **Deletes.** A version with a run or an activation record cannot be deleted. Deleting a draft
+  deletes its batteries and their results. Deleting a run deletes its corrections and cases.
 
 ## Custom fields capability
 

@@ -1,0 +1,104 @@
+# @aurora-catalyst-generated
+# @source blueprint/tools/agent-correction.module.yaml
+enum ToolsAgentCorrectionStatusEnum {
+  PENDING
+  AGENT_ERROR
+  DISCARDED
+}
+
+type ToolsAgentCorrection {
+  """
+  Unique identifier of the correction. UUID v4 format, generated on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing number used for stable sorting and internal ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Run that answered. Deleting or erasing the run removes its corrections.
+  """
+  runId: ID!
+  run: ToolsAgentRun
+  """
+  Output field that differs, such as `header.total` or an item of a keyed list.
+  """
+  fieldPath: GraphQLString!
+  """
+  Value the model answered. Null when the model answered none.
+  """
+  answeredValue: JSON
+  """
+  Value the person accepted. Null when the person left the field empty.
+  """
+  finalValue: JSON
+  """
+  PENDING: not classified. AGENT_ERROR: the model was wrong, so the final value becomes an expectation. DISCARDED: the difference is not an error of the agent.
+  """
+  status: ToolsAgentCorrectionStatusEnum!
+  """
+  Instant the correction was created. Set automatically.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Instant of the last change of the correction. Set automatically.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Column required by the module contract. Not used: a delete removes the row.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateAgentCorrectionInput {
+  id: ID!
+  runId: ID!
+  fieldPath: GraphQLString!
+  answeredValue: JSON
+  finalValue: JSON
+  status: ToolsAgentCorrectionStatusEnum!
+}
+
+input ToolsUpdateAgentCorrectionByIdInput {
+  id: ID!
+  runId: ID
+  fieldPath: GraphQLString
+  answeredValue: JSON
+  finalValue: JSON
+  status: ToolsAgentCorrectionStatusEnum
+}
+
+input ToolsUpdateAgentCorrectionsInput {
+  id: ID
+  runId: ID
+  fieldPath: GraphQLString
+  answeredValue: JSON
+  finalValue: JSON
+  status: ToolsAgentCorrectionStatusEnum
+}
+type Query {
+  toolsFindAgentCorrection(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsAgentCorrection
+
+  toolsFindAgentCorrectionById(id: ID, constraint: QueryStatementInput): ToolsAgentCorrection
+
+  toolsGetAgentCorrections(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsAgentCorrection]!
+
+  toolsPaginateAgentCorrections(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  # additionalApis
+  toolsReviewAgentCorrection(
+    payload: ToolsUpdateAgentCorrectionByIdInput!
+    constraint: QueryStatementInput
+  ): Boolean!
+}

@@ -15,6 +15,15 @@ backend:
       - data-change
       - http-communication
     tools:
+      - agent
+      - agent-activation
+      - agent-battery-result
+      - agent-battery-run
+      - agent-case
+      - agent-correction
+      - agent-major
+      - agent-run
+      - agent-version
       - assistant-conversation
       - assistant-usage
       - assistant-usage-policy
