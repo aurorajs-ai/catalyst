@@ -1,10 +1,11 @@
 ---
 id: T-524
 title: Los tokens de sesión dejan de llegar al navegador (F-002)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-22T22:36:34Z'
+updated_date: '2026-12-22T22:48:15Z'
 labels:
   - tier:complex
   - lane:frontier
