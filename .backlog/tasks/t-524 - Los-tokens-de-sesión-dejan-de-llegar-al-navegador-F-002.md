@@ -4,6 +4,7 @@ title: Los tokens de sesión dejan de llegar al navegador (F-002)
 status: To Do
 assignee: []
 created_date: '2026-12-22T19:48:15Z'
+updated_date: '2026-12-22T21:57:42Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -56,6 +57,8 @@ Files to touch:
 - packages/cli/
 - scripts/packager/
 - scripts/dev.ts
+- scripts/dev-ports.ts
+- scripts/manual/record.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
