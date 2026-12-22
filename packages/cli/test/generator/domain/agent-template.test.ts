@@ -181,6 +181,24 @@ describe('agent template check', () => {
       '{{#each conversation}}{{content}}{{/each}}',
       '"conversation" cannot be printed',
     ],
+    // Handlebars reads a literal in this position as the name of a field or of a helper.
+    ['a field named by a text', '{{"invoice"}}', 'a literal cannot name'],
+    ['a field named by a number', '{{1}}', 'a literal cannot name'],
+    [
+      'a helper named by a text',
+      '{{"lookup" this "invoice"}}',
+      'a literal cannot name',
+    ],
+    [
+      'a block helper named by a text',
+      '{{#"if" question}}x{{/"if"}}',
+      'a literal cannot name',
+    ],
+    [
+      'a subexpression helper named by a text',
+      '{{#if ("eq" question "x")}}y{{/if}}',
+      'a literal cannot name',
+    ],
     ['a parse error', '{{#if question}}x', 'the template does not parse'],
   ];
 

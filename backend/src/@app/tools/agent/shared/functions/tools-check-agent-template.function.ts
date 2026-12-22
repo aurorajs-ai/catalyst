@@ -103,7 +103,7 @@ function walkProgram(program: hbs.AST.Program, scopes: Scope[], problems: string
 }
 
 function walkMustache(node: hbs.AST.MustacheStatement, scopes: Scope[], problems: string[]): void {
-  if (node.path.type !== 'PathExpression') return;
+  if (isNamedByLiteral(node.path, problems)) return;
 
   const path = node.path as hbs.AST.PathExpression;
   const isCall =
@@ -125,6 +125,8 @@ function walkValueHelper(
   scopes: Scope[],
   problems: string[],
 ): void {
+  if (isNamedByLiteral(path, problems)) return;
+
   const name = path.original;
   const arity = VALUE_HELPERS.get(name);
   if (!arity) {
@@ -164,6 +166,8 @@ function walkExpression(
 }
 
 function walkBlock(node: hbs.AST.BlockStatement, scopes: Scope[], problems: string[]): void {
+  if (isNamedByLiteral(node.path, problems)) return;
+
   const name = node.path.original;
   const arity = BLOCK_HELPERS.get(name);
   if (arity === undefined) {
@@ -281,6 +285,17 @@ function resolveField(path: hbs.AST.PathExpression, scopes: Scope[]): Shape | un
 // `this.x` and `./x` name a field of the context, never a block param or a helper.
 function isUnscoped(path: hbs.AST.PathExpression): boolean {
   return !/^(\.\/|this\b)/.test(path.original);
+}
+
+// Handlebars looks up `{{"invoice"}}` as the field `invoice`, so a literal would skip the checks.
+function isNamedByLiteral(
+  path: hbs.AST.PathExpression | hbs.AST.Literal,
+  problems: string[],
+): boolean {
+  if (path.type === 'PathExpression') return false;
+
+  problems.push(`a literal cannot name a field or a helper: "${textOf(path)}"`);
+  return true;
 }
 
 function isSimpleName(path: hbs.AST.PathExpression): boolean {
