@@ -1,0 +1,85 @@
+---
+id: T-524
+title: Los tokens de sesión dejan de llegar al navegador (F-002)
+status: To Do
+assignee: []
+created_date: '2026-12-22T19:48:15Z'
+labels:
+  - tier:complex
+  - lane:frontier
+  - path:sdd
+  - mode:supervised
+  - bc:o-auth
+  - bc:tools
+dependencies: []
+references:
+  - openspec/changes/adopt-full-bff-browser-session
+  - https://www.rfc-editor.org/rfc/rfc10017
+priority: high
+type: enhancement
+ordinal: 396001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: los tokens de acceso y de refresco viven en `localStorage`. Un script inyectado en el front (XSS) puede copiarlos y usar la sesión desde otro equipo.
+Evidencia: hallazgo F-002 del pentest de 2026-12-18 (medio, 4.2), en `token-store.service.ts:84` y `:145`.
+Solución acordada: BFF completo (RFC 10017 §6.1). El navegador recibe solo una cookie de sesión HttpOnly. El backend guarda los tokens cifrados y los renueva. Vale para el modo local y para los satélites.
+Artefactos nuevos permitidos: el módulo `browser-session` en `o-auth` (tabla y migración) y un puerto en `@aurora/modules/authentication` con su adaptador en `@bridges/o-auth`. Se retira el paquete `authorization-code`; su código pasa a `o-auth`.
+Fuera de alcance: F-001 (CSP y cabeceras).
+Hecho cuando: ningún token llega al navegador y el login funciona en modo local y en modo satélite.
+
+Test command: pnpm --filter aurora-back test src/@api/o-auth/
+
+Files to touch:
+- blueprint/o-auth/
+- blueprint/hub/CONTEXT.md
+- blueprint/packages/identity.yaml
+- blueprint/packages/authorization-code.yaml
+- backend/src/@api/o-auth/
+- backend/src/@app/o-auth/
+- backend/src/@api/authorization-code/
+- backend/src/@bridges/o-auth/
+- backend/src/@bridges/providers/
+- backend/src/@aurora/modules/authentication/
+- backend/src/@api/tools/assistant-voice/gateways/
+- backend/src/@api/mcp/
+- backend/src/main.ts
+- backend/test/acceptance/o-auth/
+- frontend/src/@aurora/modules/authentication/
+- frontend/src/@aurora/modules/graphql/
+- frontend/src/app/domains/auth/
+- frontend/src/app/domains/admin/
+- mobile/src/environments/
+- mobile/README.md
+- packages/cli/
+- scripts/packager/
+- scripts/dev.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Tras iniciar sesión en modo local, ni el almacenamiento del navegador ni ninguna respuesta que recibe contienen un token de acceso o de refresco
+- [ ] #2 Lo mismo se cumple en un satélite (OAUTH_STRATEGY=aurora-hub) con el hub en otro sitio
+- [ ] #3 Una petición con la cookie de sesión y sin la cabecera propia, o con un Origin no permitido, se rechaza
+- [ ] #4 La sesión del navegador termina a las 12 horas del inicio, y cada proyecto puede configurar ese máximo
+- [ ] #5 Cerrar sesión, desactivar la cuenta o cambiar su contraseña termina la sesión del navegador en la petición siguiente
+- [ ] #6 Suplantar una cuenta y volver a la propia funciona sin que el navegador reciba un token
+- [ ] #7 La voz del asistente funciona con la cookie de sesión
+- [ ] #8 La app móvil, el servidor MCP y las integraciones siguen funcionando con Bearer
+- [ ] #9 El paquete authorization-code ya no existe y las rutas /auth/* funcionan desde o-auth
+- [ ] #10 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #11 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #12 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #13 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [ ] #14 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
