@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T18:07:14Z'
+updated_date: '2026-12-23T18:27:40Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -79,14 +79,14 @@ Files to touch:
 - [x] #11 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #12 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #13 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #14 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #14 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -143,6 +143,8 @@ Incidencia sin reproducir: en un intento anterior la segunda pregunta no se dete
 - **Fuente:** PR #24
 
 - Archivado y promoción de reglas (PR #26): nuevas BR-OAUTH-BROWSERSESSION-001 a -005, BR-IAM-ACCOUNT-025 y BR-OAUTH-APPLICATION-004 (sucede a -003, derogada). Con referencia nueva: BR-OAUTH-ACCESSTOKEN-004, BR-OAUTH-CREDENTIAL-005, BR-IAM-ACCOUNT-016 y BR-TOOLS-ASSISTANT-USAGE-012. Queda la documentación técnica (AC #14).
+
+- Documentación técnica actualizada en aurorajs-ai/docs#66 (AC #14): concepto «Sesión de navegador», guía de actualización y páginas corregidas, en inglés y español. Build, enlaces y tests sin errores.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

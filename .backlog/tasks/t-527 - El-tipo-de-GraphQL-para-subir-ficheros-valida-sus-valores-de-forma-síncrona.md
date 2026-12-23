@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-23T15:14:51Z'
-updated_date: '2026-12-23T17:56:30Z'
+updated_date: '2026-12-23T18:27:05Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -70,4 +70,17 @@ Evidencia (commit f1602e1334):
 - Tras el merge: publicar core-back, subir el suelo ^7.1.0 en scripts/packager/backend/application.mjs y después publicar el CLI.
 
 PR: https://github.com/aurorajs-ai/catalyst/pull/25
+
+- Fallo de CI corregido en el PR: la prueba de refresh concurrente de o-auth dependía del orden de las peticiones (commit ee131372c6).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca packages/core-back/
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #25
 <!-- SECTION:NOTES:END -->
