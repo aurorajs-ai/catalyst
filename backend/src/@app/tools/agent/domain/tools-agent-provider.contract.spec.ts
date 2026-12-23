@@ -442,6 +442,15 @@ describe('agent provider anthropic: request and deferred calls', () => {
     expect(result.status === 'FAILED' && result.error.message).toContain(type);
   });
 
+  it('ends a batch the provider no longer has, without blaming the model', async () => {
+    fetchMock.mockResolvedValue(json({ type: 'error', error: { type: 'not_found_error' } }, 404));
+
+    await expect(provider.collect('batch_1')).resolves.toMatchObject({
+      status: 'FAILED',
+      error: { code: 'DEFERRED_ENDED' },
+    });
+  });
+
   it('ends a batch answer that was refused, with its usage', async () => {
     results({ type: 'succeeded', message: message('refusal') });
 

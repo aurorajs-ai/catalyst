@@ -169,6 +169,8 @@ export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
 
       return ended('holds no result');
     } catch (error) {
+      // Of the batch, not of the model: deleted, or of the account of an earlier credential.
+      if (error instanceof Anthropic.NotFoundError) return ended('no longer exists');
       throw toolsAgentProviderFailure(NAME, error);
     }
   }

@@ -168,7 +168,7 @@
       Result: no High. Fixed: the erasure of loaded cases and of any form of the uuid. Not changed
       (Low): a case can name any document, documented in `blueprint/tools/CONTEXT.md`; the nesting
       of `each` in a draft has no limit
-- [ ] 11.5 FINAL verification in fresh context: `judgment-day` with two blind judges and
+- [x] 11.5 FINAL verification in fresh context: `judgment-day` with two blind judges and
       `/code-review high`, because the change touches `packages/`; verify every confirmed finding is
       fixed
 

@@ -211,14 +211,16 @@ describe('AgentDetailComponent', () => {
 
   it('keeps its major version and says so when the draft belongs to another agent', async () => {
     const { fixture } = await setup();
-    const versions = fixture.debugElement.query(By.directive(AgentVersionsComponent))
-      .componentInstance as AgentVersionsComponent;
-    const before = versions.major().id;
+    // Asked each time: a screen without a major version destroys the component.
+    const versions = () =>
+      fixture.debugElement.query(By.directive(AgentVersionsComponent))
+        ?.componentInstance as AgentVersionsComponent;
+    const before = versions().major().id;
 
-    versions.imported.emit({ majorId: 'major-of-another-agent' } as never);
+    versions().imported.emit({ majorId: 'major-of-another-agent' } as never);
     await settle(fixture);
 
-    expect(versions.major().id).toBe(before);
+    expect(versions()?.major().id).toBe(before);
     expect(toast.warning).toHaveBeenCalledWith(
       'The file belongs to another agent. The draft was created in that agent, not in this one.',
     );
