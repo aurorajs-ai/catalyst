@@ -3,11 +3,11 @@ id: T-351
 title: >-
   Experimento: vía directa con plan para las tareas de solución, frente a SDD y
   a la vía directa sin plan
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-11-02T09:19:00Z'
-updated_date: '2026-12-23T07:12:19Z'
+updated_date: '2026-12-23T08:05:14Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -143,6 +143,14 @@ created: 2026-12-09T22:15:41Z
 ---
 
 Pausa (2026-12-09): retomar después del 2026-12-22, cuando cierre la ventana de 28 días de las 22 tareas posteriores que siguieron doc-14. Entonces: repetir la medición con los scripts de doc-10 § Método («Tareas del experimento» y «Grupo de control del experimento»), comparar por BC, tier y vía, y escribir la sección del criterio 5. Worktree .claude/worktrees/T-351 y PR #611 en borrador se conservan.
+
+---
+
+created: 2026-12-23T08:05:14Z
+
+---
+
+PR mergeado: tarea completada.
 
 ---
 <!-- COMMENTS:END -->
