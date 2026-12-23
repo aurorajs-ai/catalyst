@@ -157,8 +157,12 @@
 
 ## 11. Integration checks
 
-- [ ] 11.1 Read a real invoice of each type and ask the assistant in the worktree application;
-      verify the readings, the runs and the versions
+- [x] 11.1 Read a real invoice of each type and ask the assistant in the worktree application;
+      verify the readings, the runs and the versions. Result (2026-12-23, real Anthropic API,
+      disposable database, through the public API): three real invoices, one clean and two
+      doubtful; `invoice-step-one` ran with versions 1.0 and 1.1, `invoice-fields` once,
+      `invoice-review` twice and `assistant` once; the seven runs completed and every stored
+      reading names its run, version and model; the assistant answered with one citation
 - [x] 11.2 Regenerate the packager mirror as the last write; verify a second run changes nothing and
       `pnpm test:packager` and `pnpm cli:test` pass
 - [x] 11.3 SPEC CONFORMITY in fresh context with a read-only verifier: classify every requirement
