@@ -182,5 +182,6 @@
   "RulesEngineDecisions": "Decisions",
   "DataChanges": "Data changes",
   "Auditing": "Auditing",
-  "HttpCommunications": "HTTP communications"
+  "HttpCommunications": "HTTP communications",
+  "Agents": "Agents"
 }

@@ -296,5 +296,8 @@ before its removal.
    model of `1.0`, creates, tests and activates that version by hand.
 5. A batch that was pending during the deploy fails its attempt once and is submitted again.
 
-Between steps 1 and 2 the agents use the model of the file. Rollback: deploy the previous release
+Between steps 1 and 2 the agents use the model of the file. The assistant also has no
+monthly limit then, and an installation with a local model could call the hosted provider of `1.0`.
+An installation with a cap or a local model therefore turns `tools.assistant.isEnabled` off before
+the deploy, and on again after step 2. Rollback: deploy the previous release
 and restore the four key-values; the new tables can stay.

@@ -133,9 +133,9 @@
 
 ## 9. Screens and manual
 
-- [ ] 9.1 Generate the agent list and detail, and add the state, its message and the button that
+- [x] 9.1 Generate the agent list and detail, and add the state, its message and the button that
       checks it again; verify both open with the read permission only
-- [ ] 9.2 Write failing component tests and implement the version editor with activation, reason,
+- [x] 9.2 Write failing component tests and implement the version editor with activation, reason,
       rollback, export and import; verify the tests pass
 - [ ] 9.3 Write failing component tests and implement the battery start (repetitions and number of
       calls) and its comparison with the cases that differ; verify the tests pass
@@ -144,7 +144,7 @@
       conversation turn; verify the tests pass
 - [ ] 9.6 Add the two processes, the guided actions and the manual chapters in Spanish and English;
       verify `pnpm processes:validate` and `pnpm manual:compile` pass
-- [ ] 9.7 Write failing component tests and implement the use panel in the agent detail, with the
+- [x] 9.7 Write failing component tests and implement the use panel in the agent detail, with the
       monthly limit and its consumption; verify the tests pass
 - [ ] 9.8 Check the screens in the running application in light and dark themes; verify with
       screenshots

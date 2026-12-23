@@ -182,5 +182,6 @@
   "RulesEngineDecisions": "Decisiones",
   "DataChanges": "Cambios de datos",
   "Auditing": "Auditoría",
-  "HttpCommunications": "Comunicaciones HTTP"
+  "HttpCommunications": "Comunicaciones HTTP",
+  "Agents": "Agentes"
 }
