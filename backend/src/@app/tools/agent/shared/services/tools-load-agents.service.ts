@@ -78,9 +78,9 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
             `Declare major version ${next} in its .agent file`,
         );
       }
-      // Neither is shape, so a later change of the file must reach the database.
+      // The hash ignores these marks and how the schema is written: order and spelling of a union.
       await this.majorRepository.updateById(
-        { id: registered.id, comparators, notStored },
+        { id: registered.id, outputSchema: definition.outputSchema, comparators, notStored },
         {
           updateByIdOptions: { transaction },
           handlerMeta,

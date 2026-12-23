@@ -455,6 +455,21 @@ describe('tools agent state (e2e)', () => {
       expect(await stateAfter(() => runner.collect(definition, bad.reference))).toBe('ERROR');
     });
 
+    it('records a credential rejected while it asks for a deferred answer', async () => {
+      const definition = await declare('collect-rejected');
+      const { reference } = await runner.submit(definition, INPUT);
+      const collect = vi
+        .spyOn(provider, 'collect')
+        .mockRejectedValueOnce(rejected('REJECTED_CREDENTIAL'));
+
+      await expect(runner.collect(definition, reference)).rejects.toMatchObject({
+        code: 'REJECTED_CREDENTIAL',
+      });
+      collect.mockRestore();
+
+      expect((await majorOf(definition.code)).state).toBe('ERROR');
+    });
+
     it('never stops a run, and a state that cannot be written does not break it', async () => {
       const definition = await declare('unwritable');
       await failingRun(definition, rejected('REJECTED_CREDENTIAL'));

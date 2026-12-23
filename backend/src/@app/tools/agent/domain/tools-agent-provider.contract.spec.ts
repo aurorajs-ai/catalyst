@@ -221,6 +221,20 @@ describe.each(ADAPTERS)('agent provider contract: $name', (adapter) => {
     });
   });
 
+  it('ends with the answer when the consumer is slower than the provider', async () => {
+    fetchMock.mockResolvedValue(adapter.events('end'));
+
+    const events: ToolsAgentProviderStreamEvent[] = [];
+    for await (const event of provider.stream(call())) {
+      events.push(event);
+      // The whole response arrives meanwhile.
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+
+    expect(events.filter((e) => e.type === 'usage').at(-1)).toMatchObject({ usage: USAGE });
+    expect(events.at(-1)).toMatchObject({ type: 'answer', answer: { text: ANSWER, usage: USAGE } });
+  });
+
   it('cancels the request when the consumer stops the stream', async () => {
     fetchMock.mockResolvedValue(adapter.events('end', true));
 

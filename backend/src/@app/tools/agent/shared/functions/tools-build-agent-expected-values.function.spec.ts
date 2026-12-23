@@ -8,8 +8,10 @@ const comparators = {
     'header[].value': { compare: 'exact' as const },
     'items[].code': { compare: 'exact' as const },
     'items[].note': { compare: 'exact' as const },
+    'lines[].position': { compare: 'exact' as const },
+    'lines[].fields[].value': { compare: 'exact' as const },
   },
-  listKeys: { header: ['code'] },
+  listKeys: { header: ['code'], lines: ['position'] },
 };
 
 /** The expected values of a case after discarding the differences at `discarded`. */
@@ -64,6 +66,22 @@ describe('toolsBuildAgentExpectedValues', () => {
 
     expect(paths).toEqual(['header[a]', 'header[c]']);
     expect(expected).toEqual({ header: [{ code: 'b', value: 2 }] });
+  });
+
+  it('drops a discarded item and one nested in a later item of the same list', () => {
+    const line = (position: number, values: number[]) => ({
+      position,
+      fields: values.map((value) => ({ value })),
+    });
+
+    const { expected, paths } = build(
+      { lines: [line(1, [1]), line(2, [2]), line(3, [3])] },
+      { lines: [line(2, []), line(3, [3])] },
+      ['lines[1]', 'lines[2].fields[0]'],
+    );
+
+    expect(paths).toEqual(['lines[1]', 'lines[2].fields[0]']);
+    expect(expected).toEqual({ lines: [line(2, []), line(3, [3])] });
   });
 
   it('accepts a discarded extra item of the answer, without expecting its values', () => {

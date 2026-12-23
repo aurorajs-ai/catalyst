@@ -199,8 +199,10 @@ export class ToolsAgentRunnerService implements Omit<
     const provider = this.providerOf(resolved.version);
 
     // A failure here says nothing about the call: the run stays pending.
-    const result = await provider.collect(reference).catch((error: unknown) => {
-      throw toolsAgentRunError(error);
+    const result = await provider.collect(reference).catch(async (cause: unknown) => {
+      const error = toolsAgentRunError(cause);
+      await this.stateService.recordRun(resolved, error);
+      throw error;
     });
     if (result.status === 'PENDING') return { status: 'PENDING' };
     if (result.status === 'FAILED') {

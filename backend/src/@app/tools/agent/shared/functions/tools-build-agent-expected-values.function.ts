@@ -15,7 +15,7 @@ export function toolsBuildAgentExpectedValues(
   const expected = structuredClone(finalValues) as Record<string, unknown>;
   const parentOf = (location: ToolsAgentValueLocation): any =>
     location.slice(0, -1).reduce<any>((node, segment) => node[segment], expected);
-  const removedItems: ToolsAgentValueLocation[] = [];
+  const removedItems: { list: unknown[]; index: number }[] = [];
   const addedItems: { list: unknown[]; item: unknown }[] = [];
 
   for (const difference of discarded) {
@@ -23,17 +23,18 @@ export function toolsBuildAgentExpectedValues(
     if (difference.kind === 'extraItem') {
       const list = parentOf([...location, 0]) as unknown[];
       addedItems.push({ list, item: difference.placeholder });
-    } else if (typeof location.at(-1) === 'number') {
-      removedItems.push(location);
-    } else {
-      delete parentOf(location)[location.at(-1)!];
+      continue;
     }
+    const last = location.at(-1)!;
+    // The list is found now: removing an item moves the locations of the ones after it.
+    if (typeof last === 'number') removedItems.push({ list: parentOf(location), index: last });
+    else delete parentOf(location)[last];
   }
 
   // The last items first, so that removing one does not move those still to remove.
   removedItems
-    .sort((left, right) => (right.at(-1) as number) - (left.at(-1) as number))
-    .forEach((location) => parentOf(location).splice(location.at(-1) as number, 1));
+    .sort((left, right) => right.index - left.index)
+    .forEach(({ list, index }) => list.splice(index, 1));
   addedItems.forEach(({ list, item }) => list.push(item));
 
   return expected;

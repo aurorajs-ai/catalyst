@@ -98,17 +98,26 @@ export class ToolsAnthropicAgentProviderService implements ToolsAgentProvider {
   async *stream(request: ToolsAgentProviderRequest): AsyncGenerator<ToolsAgentProviderStreamEvent> {
     const client = this.client();
     const params = buildParams(request);
-    let reported: { usage?: ToolsAgentUsage; model?: string } = {};
+    let reported: { usage: ToolsAgentUsage; model: string } | undefined;
 
     let message: Anthropic.Message;
     try {
       const stream = client.messages.stream(params);
       // Leaving this loop early aborts the request.
       for await (const event of stream) {
-        if (event.type === 'message_start' || event.type === 'message_delta') {
-          const { usage, model } = stream.currentMessage!;
+        // From the event: the SDK drops its message once the response ends, even with events left.
+        if (event.type === 'message_start') {
+          const { usage, model } = event.message;
           reported = { usage: toUsage(usage), model };
-          yield { type: 'usage', usage: toUsage(usage), model };
+          yield { type: 'usage', ...reported };
+        }
+        if (event.type === 'message_delta' && reported) {
+          const { input_tokens, output_tokens } = event.usage;
+          reported.usage = {
+            inputTokens: input_tokens ?? reported.usage.inputTokens,
+            outputTokens: output_tokens,
+          };
+          yield { type: 'usage', ...reported };
         }
         if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
           yield { type: 'text-delta', text: event.delta.text };

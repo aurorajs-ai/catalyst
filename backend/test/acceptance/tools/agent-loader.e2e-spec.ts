@@ -115,7 +115,7 @@ describe('tools agent loader (e2e)', () => {
     ]);
   });
 
-  it('refreshes comparators and not stored marks of the same shape and never the content', async () => {
+  it('refreshes the schema, comparators and marks of the same shape and never the content', async () => {
     const code = `e2e-same-${RUN_KEY}`;
     await loaderFor(agentDefinition(code)).load();
     await db.execute(sql`
@@ -126,12 +126,18 @@ describe('tools agent loader (e2e)', () => {
     const changed = agentDefinition(code);
     changed.comparators = { fields: { category: { compare: 'none' } }, listKeys: {} };
     changed.notStored = { input: ['subject'], output: ['category'] };
+    // Another way to write the same shape.
+    changed.outputSchema = JSON.stringify({
+      ...JSON.parse(changed.outputSchema),
+      title: 'rewritten',
+    });
     changed.content.systemPrompt = 'changed in the file';
     await loaderFor(changed).load();
 
     const rows = await versionsOf(code);
     expect(rows).toHaveLength(1);
     expect(rows[0].system_prompt).toBe('edited in Aurora');
+    expect(rows[0].output_schema).toBe(changed.outputSchema);
     expect(rows[0].comparators).toEqual(changed.comparators);
     expect(rows[0].not_stored).toEqual(changed.notStored);
   });
