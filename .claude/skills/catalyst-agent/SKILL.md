@@ -80,7 +80,11 @@ catalyst generate back agent --name=<bc>/<agent>   # --force once the file exist
 
 It writes `backend/src/@app/<bc>/agents/<agent>.agent.ts` (constant `<BC>_<AGENT>_AGENT`, types
 `<Bc><Agent>AgentInput` and `...Output`), its `index.ts` export and a lock under
-`blueprint/<bc>/.locks/back/`. Change the `.agent` file, never the generated one.
+`blueprint/<bc>/.locks/back/`. Change the `.agent` file, never the generated one. In this
+monorepo run the CLI from its source: `node packages/cli/bin/dev.js generate back agent …`.
+
+`effort` is `low`, `medium`, `high`, `xhigh` or `max` with `anthropic` (each model supports its own
+subset, and the state check of the agent reports a wrong one) and `none` with `openai-compatible`.
 
 **Never in a file:** API keys or any credential, customer or business data, real examples taken from
 production. The file is versioned in the repository, and provider credentials are environment
@@ -108,6 +112,9 @@ the model through the input.
 
 - `stored: false` keeps a field out of every run. On an **input** it also means a reviewed run
   cannot become a test case, and a case must give `startingData` instead of that input.
+- `stored: false` covers that field only. The same value written inside another input text, or repeated
+  by the model in its answer, is stored: exclude that field too, or remove the value from the answer
+  with `removeSecrets`.
 - `eraseRuns` finds runs only by the `reference` of a top-level `document` input. Personal or
   customer data that must be erasable and travels without a document has to be `stored: false`.
 - A secret that a fixed path cannot name (a value in a list of name and value pairs) needs
@@ -117,6 +124,8 @@ the model through the input.
   written with other case or spacing; `containsAll` when extra items are fine; `none` for free
   wording, which would never match and would turn every run into a correction.
 - A list of objects is matched by position unless it declares `key`. Declare it when order can vary.
+  Keys match by their exact text, whatever the comparator of the key field, so choose a code or an
+  enum and avoid free text.
 
 ## Connect a consumer
 

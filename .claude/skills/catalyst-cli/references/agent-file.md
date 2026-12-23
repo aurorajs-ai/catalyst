@@ -85,6 +85,7 @@ data. An unknown key anywhere is an error. A field name is a letter followed by 
 | `conversation` (top level only)         | `ToolsAgentMessage[]`     |            |
 
 A field also takes `required: false`, `nullable: true` and `stored: false` (never written to a run).
+Without them it is required, not nullable and stored.
 
 ## Output fields
 
@@ -126,7 +127,7 @@ Descriptions, comparators, list keys and not stored fields are listed by path: `
 
 ## Message template
 
-Handlebars, closed. Block helpers: `if`, `unless`, `each` (lists only). Value helpers:
+Handlebars, closed. Values are written as they are, with no HTML escape. Block helpers: `if`, `unless`, `each` (lists only). Value helpers:
 `(eq a b)`, `{{join list ", "}}`, `{{json value}}`. `this`, `../`, block params and `@index`,
 `@first`, `@last` work inside `each`. Partials, decorators, other helpers and unknown fields are
 errors. A `document` or a `conversation` cannot be printed. The check is
