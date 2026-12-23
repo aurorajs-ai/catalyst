@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-23T10:20:48Z'
-updated_date: '2026-12-23T10:20:55Z'
+updated_date: '2026-12-23T10:32:18Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -38,21 +38,43 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El Worktree Gate de CLAUDE.md pide preguntar, al abrir una PR, si la IA la fusiona y limpia; el sí vale solo para esa PR
-- [ ] #2 Con un sí: vigila los checks en segundo plano, fusiona con merge commit solo si todos pasan y la rama no cambió, y ejecuta pnpm worktree:prune --yes sin volver a preguntar
-- [ ] #3 Si un check falla o la PR tiene conflictos: avisa con el check y el error, y no fusiona; un corte de red o una PR sin checks todavía no cuentan ni como fallo ni como éxito
-- [ ] #4 Con un no se conserva el camino actual: el desarrollador fusiona, avisa, ve la lista y confirma
-- [ ] #5 Una ejecución despachada (BACKLOG_DISPATCH_ACTIVE=1) no pregunta ni fusiona
-- [ ] #6 La spec worktree-prune recoge las dos vías
-- [ ] #7 Espejo del packager regenerado con scripts/packager/publish.mjs
-- [ ] #8 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #1 El Worktree Gate de CLAUDE.md pide preguntar, al abrir una PR, si la IA la fusiona y limpia; el sí vale solo para esa PR
+- [x] #2 Con un sí: vigila los checks en segundo plano, fusiona con merge commit solo si todos pasan y la rama no cambió, y ejecuta pnpm worktree:prune --yes sin volver a preguntar
+- [x] #3 Si un check falla o la PR tiene conflictos: avisa con el check y el error, y no fusiona; un corte de red o una PR sin checks todavía no cuentan ni como fallo ni como éxito
+- [x] #4 Con un no se conserva el camino actual: el desarrollador fusiona, avisa, ve la lista y confirma
+- [x] #5 Una ejecución despachada (BACKLOG_DISPATCH_ACTIVE=1) no pregunta ni fusiona
+- [x] #6 La spec worktree-prune recoge las dos vías
+- [x] #7 Espejo del packager regenerado con scripts/packager/publish.mjs
+- [x] #8 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [ ] #9 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios:
+- #1 a #5: CLAUDE.md, Worktree Gate («Every time you open a PR») y «Headless execution».
+- #6: openspec/specs/worktree-prune/spec.md, cuatro requisitos nuevos y uno modificado; change archivado en 2026-12-23-offer-merge-on-pr-open.
+- #7: publish.mjs ejecutado tras el último cambio, sin deriva; test:packager 617, test:backlog 1684, cli:test 5798.
+- #8: sin cambios. harness no tiene processes.yaml; br:check, 0 reglas afectadas.
+- #9: pendiente, tras la fusión.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `CLAUDE.md`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #17
+<!-- SECTION:NOTES:END -->
