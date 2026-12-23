@@ -382,6 +382,21 @@ describe('agent shape hash', () => {
     expect(asTypes).to.equal(nullable);
     expect(asAnyOf).to.equal(nullable);
   });
+
+  it('writes a list of types with the names of JSON Schema', () => {
+    const document = validDocument();
+    document.output.greeting.type = ['text', 'null'];
+    const result = parse(document);
+    if (!result.ok) throw new Error(result.problems.join('\n'));
+
+    const schema = JSON.parse(
+      deriveAgentDefinition(result.agent).outputSchema,
+    ) as Document;
+
+    expect(schema.properties.greeting).to.deep.equal({
+      type: ['string', 'null'],
+    });
+  });
 });
 
 describe('agent derived definition', () => {

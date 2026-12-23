@@ -89,7 +89,8 @@ function objectSchema(fields: AgentOutputFields): object {
 function fieldSchema(field: AgentOutputField): object {
   if (field.anyOf)
     return { anyOf: field.anyOf.map((branch) => typeSchema(branch)) };
-  if (Array.isArray(field.type)) return { type: field.type };
+  if (Array.isArray(field.type))
+    return { type: field.type.map((type) => jsonType(type)) };
 
   const schema = typeSchema(field as AgentAlternative);
   return field.nullable ? { anyOf: [schema, { type: 'null' }] } : schema;
@@ -105,8 +106,12 @@ function typeSchema(value: AgentAlternative): object {
     };
   }
 
-  const type = value.type === 'text' ? 'string' : value.type;
+  const type = jsonType(value.type);
   return value.enum ? { type, enum: value.enum } : { type };
+}
+
+function jsonType(type: string): string {
+  return type === 'text' ? 'string' : type;
 }
 
 // Shape is what the code receives: names, types, required, nullable and enum values. The three
