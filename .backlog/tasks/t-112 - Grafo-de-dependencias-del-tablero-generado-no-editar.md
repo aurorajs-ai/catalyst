@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-23T16:26:59Z'
+updated_date: '2026-12-23T17:45:27Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,6 +41,7 @@ LISTAS — sin dependencias abiertas
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
   T-524 [In Progress] - Los tokens de sesión dejan de llegar al navegador (F-002)
   T-527 [To Do] - El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
+  T-528 [To Do] - El test de scroll de async-multiple-search-select deja de fallar de forma intermitente
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
