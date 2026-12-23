@@ -16,7 +16,7 @@ import {
   textOf,
   version,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentBatteriesComponent, BATTERY_POLL_MS } from './agent-batteries.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({

@@ -12,7 +12,7 @@ import {
   stubResizeObserver,
   textOf,
   type Handler,
-} from '../../agent/data-access/agent-manager.fixtures';
+} from '../../agent/testing';
 import { AssistantCaseDialogComponent } from './assistant-case-dialog.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({
