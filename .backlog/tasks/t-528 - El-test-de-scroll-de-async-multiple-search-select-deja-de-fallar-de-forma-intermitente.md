@@ -3,9 +3,11 @@ id: T-528
 title: >-
   El test de scroll de async-multiple-search-select deja de fallar de forma
   intermitente
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-23T17:35:15Z'
+updated_date: '2026-12-23T17:44:16Z'
 labels:
   - tier:minor
   - lane:frontier
