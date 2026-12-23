@@ -118,6 +118,20 @@ export function buildCorsOrigins(ports: DevPorts): string {
   return origins.join(',');
 }
 
+/**
+ * The browser session cookie for `pnpm dev`. Every checkout is served over `http://localhost`,
+ * where Safari drops a `Secure` cookie (WebKit bug 232088). Cookies ignore the port, so each
+ * worktree also gets its own name: a sign-in in one would end the session of the other.
+ */
+export function buildSessionCookieEnv(worktreeRoot: string, mainRoot: string): Record<string, string> {
+  return {
+    OAUTH_BROWSER_SESSION_COOKIE_SECURE: 'false',
+    ...(!isSameDirectory(worktreeRoot, mainRoot) && {
+      OAUTH_BROWSER_SESSION_COOKIE_SUFFIX: String(computePortOffset(worktreeRoot)),
+    }),
+  };
+}
+
 export interface DevPane {
   name: string;
   color: string;

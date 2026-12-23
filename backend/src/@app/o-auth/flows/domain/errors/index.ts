@@ -1,3 +1,6 @@
+export * from './browser-session-disabled.error.js';
+export * from './browser-session-identity-changed.error.js';
+export * from './browser-session-unavailable.error.js';
 export * from './cimd-document-refused.error.js';
 export * from './impersonation-audience-refused.error.js';
 export * from './impersonation-chain.error.js';

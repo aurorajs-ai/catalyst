@@ -1,14 +1,10 @@
 import '@angular/compiler';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  SessionRecoveryCoordinatorService,
-  TokenStore,
-  type RecoveryOutcome,
-} from '@aurora/modules/authentication';
+import { SessionRecoveryCoordinatorService, SessionStore } from '@aurora/modules/authentication';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
-import { of } from 'rxjs';
+import { io } from 'socket.io-client';
 import { vi } from 'vitest';
 import { VOICE_LEVEL_DOT, type VoiceLevels } from './tools-assistant-voice-level';
 import {
@@ -23,6 +19,9 @@ import { ToolsAssistantService } from './tools-assistant.service';
 // The default adapter loads the VAD on demand; only the options it hands over are observed here.
 vi.mock('@ricky0123/vad-web', () => ({
   MicVAD: { new: vi.fn((options: unknown) => Promise.resolve({ options })) },
+}));
+vi.mock('socket.io-client', () => ({
+  io: vi.fn(() => ({ on: vi.fn(), emit: vi.fn(), disconnect: vi.fn() })),
 }));
 
 const KEY = 'tools.assistant.Voice';
@@ -103,22 +102,16 @@ const TURN = {
 
 function setup(
   options: {
-    token?: string;
     micError?: Error;
     micPending?: boolean;
-    recovers?: boolean;
-    /** What the coordinator answers when the refresh does not succeed; defaults to `terminate`. */
-    outcome?: RecoveryOutcome;
+    /** Whether a refusal turns out to be a session matter, which the coordinator announces. */
+    sessionMatter?: boolean;
   } = {},
 ) {
-  const tokens = { current: options.token ?? 'jwt-1', generation: 4 };
-  const recoverForOperation = vi.fn((_generation: number) => {
-    if (options.recovers) tokens.current = 'jwt-2';
-    const outcome: RecoveryOutcome = options.recovers ? 'retry' : (options.outcome ?? 'terminate');
-    return of(outcome);
-  });
-  // The route guard's entry point: it never navigates, so the voice session must not use it.
-  const recoverForGuard = vi.fn(() => of(true));
+  const identity = { key: 'key-one' as string | null };
+  const explainRefusal = vi.fn((_sentKey: string | null) =>
+    Promise.resolve(options.sessionMatter ?? false),
+  );
   // One socket per connection, like the real adapter: the first is `socket`.
   const sockets: FakeSocket[] = [new FakeSocket()];
   const socket = sockets[0];
@@ -152,7 +145,7 @@ function setup(
   let resolveMic: (value: MediaStream) => void = () => undefined;
   const pendingMic = new Promise<MediaStream>((resolve) => (resolveMic = resolve));
   const adapters = {
-    connect: vi.fn((_url: string, _token: string) => {
+    connect: vi.fn((_url: string, _identityKey: string | null) => {
       const next = adapters.connect.mock.calls.length - 1;
       sockets[next] ??= new FakeSocket();
       return Promise.resolve(sockets[next]);
@@ -196,16 +189,10 @@ function setup(
     providers: [
       { provide: TOOLS_ASSISTANT_VOICE_ADAPTERS, useValue: adapters },
       { provide: ToolsAssistantService, useValue: assistant },
-      {
-        provide: TokenStore,
-        useValue: {
-          accessToken: () => tokens.current,
-          identityGeneration: () => tokens.generation,
-        },
-      },
+      { provide: SessionStore, useValue: { identityKey: () => identity.key } },
       {
         provide: SessionRecoveryCoordinatorService,
-        useValue: { recoverForOperation, recoverForGuard },
+        useValue: { explainRefusal },
       },
       { provide: TranslocoService, useValue: { getActiveLang: () => lang.current } },
     ],
@@ -254,9 +241,8 @@ function setup(
     buffers,
     audioContext,
     adapters,
-    recoverForOperation,
-    recoverForGuard,
-    tokens,
+    explainRefusal,
+    identity,
     assistant,
     isPending,
     form,
@@ -276,14 +262,15 @@ describe('ToolsAssistantVoiceService', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   describe('opening a session', () => {
-    it('connects with the access token, then asks for the mic and starts listening', async () => {
-      const { service, adapters, socket, expectState } = setup({ token: 'jwt-7' });
+    it('connects with the identity key of that moment, then asks for the mic and listens', async () => {
+      const { service, adapters, socket, identity, expectState } = setup();
+      identity.key = 'key-seven';
       expect(service.state()).toBe('idle');
 
       await service.start('hands-free');
 
       expect(service.state()).toBe('connecting');
-      expect(adapters.connect).toHaveBeenCalledWith(SOCKET_URL, 'jwt-7');
+      expect(adapters.connect).toHaveBeenCalledWith(SOCKET_URL, 'key-seven');
       expect(adapters.getUserMedia).not.toHaveBeenCalled();
 
       socket.fire('connect');
@@ -1467,113 +1454,108 @@ describe('ToolsAssistantVoiceService', () => {
       expect(service.errorKey()).toBe(`${KEY}.Error.VOICE_FAILED`);
     });
 
-    it('voice:session-ended closes the session and releases the mic', async () => {
-      const { listen, socket, service, track, expectState } = setup();
-      await listen('hands-free');
-
-      socket.fire('voice:session-ended', { reason: 'unauthorized' });
-
-      await expectState('idle');
-      expect(service.errorKey()).toBe(`${KEY}.SessionEnded.unauthorized`);
-      expect(track.stop).toHaveBeenCalled();
-    });
-
     it.each([
       ['unavailable', `${KEY}.SessionEnded.unavailable`],
       ['something-else', `${KEY}.SessionEnded.disconnected`],
     ])('voice:session-ended with reason %s shows %s', async (reason, key) => {
-      const { listen, socket, service, expectState } = setup();
+      const { listen, socket, service, explainRefusal, expectState } = setup();
       await listen('hands-free');
 
       socket.fire('voice:session-ended', { reason });
 
       await expectState('idle');
       expect(service.errorKey()).toBe(key);
+      expect(explainRefusal).not.toHaveBeenCalled();
     });
 
-    it('an unauthorized handshake refreshes the session and retries ONCE with the new token', async () => {
-      const { open, socket, service, adapters, recoverForOperation, recoverForGuard, expectState } =
-        setup({ recovers: true });
-      await open('hands-free');
+    const refusals = [
+      ['voice:session-ended', { reason: 'unauthorized' }, `${KEY}.SessionEnded.unauthorized`],
+      ['connect_error', new Error('unauthorized'), `${KEY}.Refused.unauthorized`],
+    ] as const;
 
-      socket.fire('connect_error', new Error('unauthorized'));
+    describe.each(refusals)('%s as unauthorized', (event, payload, key) => {
+      /** A session is ended while open; a handshake is refused before it opens. */
+      async function refused(options: Parameters<typeof setup>[0] = {}) {
+        const context = setup(options);
+        if (event === 'connect_error') await context.open('hands-free');
+        else await context.listen('hands-free');
+        return context;
+      }
 
-      await vi.waitFor(() => expect(adapters.connect).toHaveBeenCalledTimes(2));
-      expect(adapters.connect).toHaveBeenLastCalledWith(SOCKET_URL, 'jwt-2');
-      expect(recoverForOperation).toHaveBeenCalledTimes(1);
-      expect(recoverForGuard).not.toHaveBeenCalled();
-      expect(service.errorKey()).toBeNull();
-      socket.fire('connect');
-      await expectState('listening');
+      it('closes the session at once and asks why, with the key that was sent', async () => {
+        const { socket, service, identity, explainRefusal, settle } = await refused();
+        identity.key = 'key-after';
+
+        socket.fire(event, payload);
+
+        expect(service.state()).toBe('idle');
+        expect(socket.disconnect).toHaveBeenCalled();
+        expect(explainRefusal).toHaveBeenCalledExactlyOnceWith('key-one');
+        await settle();
+      });
+
+      it('never connects a second time', async () => {
+        const { socket, adapters, settle } = await refused();
+
+        socket.fire(event, payload);
+        await settle();
+
+        expect(adapters.connect).toHaveBeenCalledTimes(1);
+      });
+
+      it('shows its message in the chat when the session is not the reason', async () => {
+        const { socket, service, settle } = await refused({ sessionMatter: false });
+
+        socket.fire(event, payload);
+        await settle();
+
+        expect(service.errorKey()).toBe(key);
+      });
+
+      it('shows nothing of its own for a session matter: that notice has an owner', async () => {
+        const { socket, service, settle } = await refused({ sessionMatter: true });
+
+        socket.fire(event, payload);
+        await settle();
+
+        expect(service.errorKey()).toBeNull();
+      });
+
+      it('does not report on a session that a Stop discarded meanwhile', async () => {
+        const { socket, service, settle } = await refused({ sessionMatter: false });
+
+        socket.fire(event, payload);
+        service.stop();
+        await settle();
+
+        expect(service.errorKey()).toBeNull();
+      });
     });
 
-    it('recovers under the identity generation the refused handshake was sent with', async () => {
-      const { open, socket, tokens, recoverForOperation, settle } = setup({ recovers: true });
-      await open('hands-free');
-      tokens.generation = 9; // the identity changed while the handshake was in flight
+    it('releases the mic when an open session ends as unauthorized', async () => {
+      const { listen, socket, track, settle } = setup();
+      await listen('hands-free');
 
-      socket.fire('connect_error', new Error('unauthorized'));
+      socket.fire('voice:session-ended', { reason: 'unauthorized' });
       await settle();
 
-      expect(recoverForOperation).toHaveBeenCalledWith(4);
-    });
-
-    it('an unauthorized handshake refused again after the refresh keeps the unauthorized message', async () => {
-      const { open, socket, sockets, service, adapters, recoverForOperation, expectState } = setup({
-        recovers: true,
-      });
-      await open('hands-free');
-      socket.fire('connect_error', new Error('unauthorized'));
-      await vi.waitFor(() => expect(adapters.connect).toHaveBeenCalledTimes(2));
-
-      sockets[1].fire('connect_error', new Error('unauthorized'));
-
-      await expectState('idle');
-      expect(service.errorKey()).toBe(`${KEY}.Refused.unauthorized`);
-      expect(adapters.connect).toHaveBeenCalledTimes(2);
-      expect(recoverForOperation).toHaveBeenCalledTimes(1);
-    });
-
-    it('an unauthorized handshake whose refresh ends in terminate keeps the unauthorized message and never reconnects', async () => {
-      const { open, socket, service, adapters, recoverForOperation, expectState } = setup({
-        recovers: false,
-      });
-      await open('hands-free');
-
-      socket.fire('connect_error', new Error('unauthorized'));
-
-      await expectState('idle');
-      expect(service.errorKey()).toBe(`${KEY}.Refused.unauthorized`);
-      expect(recoverForOperation).toHaveBeenCalledTimes(1);
-      expect(adapters.connect).toHaveBeenCalledTimes(1);
-    });
-
-    it('Stop while the session refresh is in flight never reconnects', async () => {
-      const { open, socket, service, adapters, settle } = setup({ recovers: true });
-      await open('hands-free');
-
-      socket.fire('connect_error', new Error('unauthorized'));
-      service.stop();
-      await settle();
-
-      expect(adapters.connect).toHaveBeenCalledTimes(1);
-      expect(service.state()).toBe('idle');
+      expect(track.stop).toHaveBeenCalled();
     });
 
     it.each(['forbidden', 'unavailable'])(
-      'a handshake refused as %s is not retried',
+      'a handshake refused as %s is not a session matter',
       async (reason) => {
-        const { open, socket, recoverForOperation, expectState } = setup({ recovers: true });
+        const { open, socket, explainRefusal, expectState } = setup();
         await open('hands-free');
 
         socket.fire('connect_error', new Error(reason));
 
         await expectState('idle');
-        expect(recoverForOperation).not.toHaveBeenCalled();
+        expect(explainRefusal).not.toHaveBeenCalled();
       },
     );
 
-    it.each(['unauthorized', 'forbidden', 'unavailable'])(
+    it.each(['forbidden', 'unavailable'])(
       'a handshake refused as %s never asks for the mic',
       async (reason) => {
         const { open, socket, service, adapters, expectState } = setup();
@@ -1640,6 +1622,26 @@ describe('ToolsAssistantVoiceService', () => {
       await open('hands-free');
 
       expect(service.errorKey()).toBeNull();
+    });
+  });
+
+  describe('the default socket adapter', () => {
+    it('sends the cookie and the identity key over WebSocket, without a token nor a reconnect', async () => {
+      const adapters = TestBed.inject(TOOLS_ASSISTANT_VOICE_ADAPTERS);
+
+      await adapters.connect(SOCKET_URL, 'key-one');
+
+      expect(vi.mocked(io).mock.calls).toStrictEqual([
+        [
+          SOCKET_URL,
+          {
+            auth: { identityKey: 'key-one' },
+            withCredentials: true,
+            transports: ['websocket'],
+            reconnection: false,
+          },
+        ],
+      ]);
     });
   });
 

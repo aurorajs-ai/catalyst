@@ -20,10 +20,12 @@ import { AuthenticationModule } from './authentication.module.js';
 import {
   ACCESS_TOKEN_STATE_READER,
   ACCOUNT_LOADER,
+  BROWSER_SESSION_RESOLVER,
   HUB_SESSION_MANAGER,
   JWT_SIGNER,
 } from './domain/ports/index.js';
 import { AccessTokenLivenessService } from './infrastructure/strategies/access-token-liveness.service.js';
+import { BrowserSessionCredentialService } from './infrastructure/strategies/browser-session-credential.service.js';
 import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
@@ -45,8 +47,10 @@ describe('AuthenticationModule — none mode integration', () => {
       })
         .overrideProvider(ACCOUNT_LOADER)
         .useValue({ loadById: vi.fn() })
-        // Override LocalProviderAdapter and its liveness service so neither needs CACHE_MANAGER or
-        // the access-token state reader from a non-global module
+        // Override LocalProviderAdapter and the credential checks so none needs CACHE_MANAGER, the
+        // access-token state reader or the browser-session resolver from a non-global module
+        .overrideProvider(BrowserSessionCredentialService)
+        .useValue({ authenticate: vi.fn() })
         .overrideProvider(AccessTokenLivenessService)
         .useValue({ assertLive: vi.fn() })
         .overrideProvider(LocalProviderAdapter)
@@ -121,6 +125,14 @@ describe('AuthenticationModule — none mode integration', () => {
     }
   });
 
+  it('exports the two credential checks that the WebSocket gateways call', () => {
+    const exported = Reflect.getMetadata('exports', AuthenticationModule) as unknown[];
+
+    expect(exported).toEqual(
+      expect.arrayContaining([AccessTokenLivenessService, BrowserSessionCredentialService]),
+    );
+  });
+
   it('AuthenticationModule imports only PassportModule (HR-MODGRAPH-001)', () => {
     const metadata = Reflect.getMetadata('imports', AuthenticationModule) as { module: unknown }[];
 
@@ -129,14 +141,13 @@ describe('AuthenticationModule — none mode integration', () => {
   });
 });
 
-
 // ── Local defaults come from the composition point ─────────────────────────────
 // `@config/authentication` selects them per project: the scaffold (no identity) declares an
-// anonymous ACCOUNT_LOADER and a null ACCESS_TOKEN_STATE_READER, a project with identity declares
+// anonymous ACCOUNT_LOADER and null ACCESS_TOKEN_STATE_READER and BROWSER_SESSION_RESOLVER, a project with identity declares
 // none. NestJS is MODULE-WINS (nestjs-provider-precedence.spec.ts): a binding inside this module
 // shadows the @Global BridgesModule's IAM bridge, so with identity the module must carry none.
 
-const BOUND_TOKENS = [ACCOUNT_LOADER, ACCESS_TOKEN_STATE_READER];
+const BOUND_TOKENS = [ACCOUNT_LOADER, ACCESS_TOKEN_STATE_READER, BROWSER_SESSION_RESOLVER];
 
 function boundTokens(providers: unknown[]): unknown[] {
   return providers
@@ -154,7 +165,7 @@ describe('AuthenticationModule — local defaults of the composition point', () 
     }
   });
 
-  it('binds ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER only when the composition point does', () => {
+  it('binds the tokens with a local default only when the composition point does', () => {
     expect(boundTokens(providers)).toEqual(boundTokens(authenticationLocalProviders));
   });
 

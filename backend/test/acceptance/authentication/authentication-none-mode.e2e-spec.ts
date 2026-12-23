@@ -11,13 +11,20 @@
  */
 
 import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  ACCOUNT_LOADER,
+  BROWSER_SESSION_RESOLVER,
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   AuthenticationJwtGuard,
   AuthorizationPermissionsGuard,
 } from '@aurora/modules/authentication/infrastructure/guards/index.js';
-import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import {
+  AccessTokenLivenessService,
+  BrowserSessionCredentialService,
+} from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { NullBrowserSessionResolverAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/null-browser-session-resolver.adapter.js';
 import { RequestContextModule } from '@aurora/modules/request-context/index.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Controller, Get, INestApplication, Module, SetMetadata, UseGuards } from '@nestjs/common';
@@ -71,7 +78,11 @@ class TestProtectedController {
     RequestContextModule,
   ],
   controllers: [TestPublicController, TestProtectedController],
-  providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } }],
+  providers: [
+    Reflector,
+    { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } },
+    { provide: BROWSER_SESSION_RESOLVER, useClass: NullBrowserSessionResolverAdapter },
+  ],
 })
 class TestAppModule {}
 
@@ -93,6 +104,10 @@ describe('Authentication none-mode (e2e)', () => {
       .useValue({ loadById: vi.fn() })
       // The strategy is stubbed, so the liveness service it consumes is never reached; the stub only
       // satisfies DI (ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER come from BridgesModule, not imported here).
+      .overrideProvider(BrowserSessionCredentialService)
+      .useValue({ authenticate: vi.fn() })
+      .overrideProvider(BrowserSessionCredentialService)
+      .useValue({ authenticate: vi.fn() })
       .overrideProvider(AccessTokenLivenessService)
       .useValue({ assertLive: vi.fn() })
       // Override LocalProviderAdapter to avoid CACHE_MANAGER DI in test context

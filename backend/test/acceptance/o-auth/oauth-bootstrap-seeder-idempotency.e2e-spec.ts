@@ -1,16 +1,18 @@
 /**
- * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + the public `aurora` client (change
- * `spa-public-client-pkce-login`).
+ * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + the confidential `aurora` client (change
+ * `adopt-full-bff-browser-session`).
  *
  * Proves, against the real database the seeder ran on, that:
  *
- *   1. The seeded `aurora` application is a PUBLIC client: `tokenEndpointAuthMethod` is `NONE`
- *      and no secret is stored.
- *   2. The real login flow works for it with no secret: sign-in → authorize (cookie + PKCE) →
- *      token with `client_id` only.
+ *   1. The `aurora` application is a CONFIDENTIAL client: `tokenEndpointAuthMethod` is
+ *      `CLIENT_SECRET_BASIC` and the stored secret is the hash of `OAUTH_APPLICATION_SECRET`.
+ *   2. The real login flow works for it: sign-in → authorize (cookie + PKCE) → token with
+ *      `Authorization: Basic`.
  *   3. A second boot (seeder.onApplicationBootstrap() called again) writes nothing: the seeder only
  *      seeds an EMPTY `o_auth_application` table, so the application and client rows are unchanged.
  *   4. The login flow still works after the second boot.
+ *   5. The upgrade of an installation whose `aurora` is public (the SQL of the migration, then the
+ *      initializer) makes it confidential and changes no other application.
  *
  * Strategy:
  *  - Bootstrap the full AppModule (real DB, real Drizzle) — the seeder runs on app.init().
@@ -21,7 +23,8 @@
  *  - Clean up test-specific IAM and session rows in afterAll.
  *
  * Cleanup: test-specific rows are deleted in afterAll; bootstrap seed rows
- * (OAuthApplication + OAuthClient + pivot) are left intact (idempotent by design).
+ * (OAuthApplication + OAuthClient + pivot) are left intact (idempotent by design). Step 5 rewrites
+ * `aurora` and puts its columns back.
  */
 
 // Hoisted above the imports: the throttle limits are read when their modules load.
@@ -37,6 +40,7 @@ import {
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
 } from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import { OAuthCentralApplicationInitializer } from '@api/o-auth/o-auth-central-application.initializer.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -44,6 +48,7 @@ import * as bcrypt from 'bcrypt';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../../src/app.module.js';
@@ -58,6 +63,11 @@ const TEST_USER_EMAIL = `e2e-cj-${randomUUID().slice(0, 8)}@test.local`;
 const TEST_ACCOUNT_ID = randomUUID();
 const TEST_USER_ID = randomUUID();
 
+const UPGRADE_MIGRATION = new URL(
+  '../../../src/database/migrations/drizzle/20261223055941_o-auth-confidential-central-application/migration.sql',
+  import.meta.url,
+);
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -68,10 +78,11 @@ type Row = Record<string, unknown>;
 // Suite
 // ---------------------------------------------------------------------------
 
-describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', () => {
+describe('OAuthBootstrapSeeder — idempotency + confidential aurora client (e2e)', () => {
   let app: INestApplication<App>;
   let iamSeeder: IamBootstrapSeeder;
   let oAuthSeeder: OAuthBootstrapSeeder;
+  let initializer: OAuthCentralApplicationInitializer;
   let db: NodePgDatabase;
 
   // The rows as observed after the first boot.
@@ -96,7 +107,7 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
     return rows[0];
   };
 
-  /** The real flow for the public `aurora` client: sign-in → authorize (cookie + PKCE) → token. */
+  /** The real flow for the confidential `aurora` client: sign-in → authorize (cookie + PKCE) → token. */
   const signInAndExchange = async () => {
     const signedIn = await request(app.getHttpServer())
       .post('/o-auth/sign-in')
@@ -125,11 +136,11 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
 
     return request(app.getHttpServer())
       .post('/o-auth/token')
+      .auth(BOOTSTRAP_OAUTH_APP_CODE, process.env.OAUTH_APPLICATION_SECRET as string)
       .set('Content-Type', 'application/x-www-form-urlencoded')
       .send(
         new URLSearchParams({
           grant_type: 'authorization_code',
-          client_id: BOOTSTRAP_OAUTH_APP_CODE,
           code: code as string,
           redirect_uri: redirectUri,
           code_verifier: verifier,
@@ -152,6 +163,7 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
 
     iamSeeder = moduleRef.get(IamBootstrapSeeder, { strict: false });
     oAuthSeeder = moduleRef.get(OAuthBootstrapSeeder, { strict: false });
+    initializer = moduleRef.get(OAuthCentralApplicationInitializer, { strict: false });
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
     // ── Create a fresh test IAM account + user via raw SQL ────────────────
@@ -216,16 +228,21 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
     }
   });
 
-  // ─── Step 1: the application is a public client ───────────────────────────
+  // ─── Step 1: the application is a confidential client ─────────────────────
 
-  it('step 1 — aurora is a public client: method NONE and no stored secret', () => {
-    expect(applicationAfterFirstBoot['token_endpoint_auth_method']).toBe('NONE');
-    expect(applicationAfterFirstBoot['secret']).toBeNull();
+  it('step 1 — aurora is a confidential client that stores the hash of its secret', async () => {
+    expect(applicationAfterFirstBoot['token_endpoint_auth_method']).toBe('CLIENT_SECRET_BASIC');
+    expect(
+      await bcrypt.compare(
+        process.env.OAUTH_APPLICATION_SECRET as string,
+        applicationAfterFirstBoot['secret'] as string,
+      ),
+    ).toBe(true);
   });
 
-  // ─── Step 2: the real login flow succeeds with no secret ──────────────────
+  // ─── Step 2: the real login flow succeeds with the secret ─────────────────
 
-  it('step 2 — sign-in → authorize → token with client_id only returns access_token + refresh_token', async () => {
+  it('step 2 — sign-in → authorize → token with Basic authentication returns access_token + refresh_token', async () => {
     const res = await signInAndExchange();
 
     expect([200, 201]).toContain(res.status);
@@ -258,5 +275,45 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
       token_type: 'Bearer',
       expires_in: expect.any(Number),
     });
+  }, 30_000);
+
+  // ─── Step 5: the upgrade of an installation whose aurora is public ────────
+
+  it('step 5 — the upgrade makes a public aurora confidential and changes no other application', async () => {
+    const original = await readApplication();
+    const otherId = randomUUID();
+    const readOther = async (): Promise<Row> => {
+      const { rows } = await db.execute<Row>(
+        sql`SELECT * FROM o_auth_application WHERE id = ${otherId}`,
+      );
+      return rows[0];
+    };
+
+    try {
+      await db.execute(sql`
+        UPDATE o_auth_application SET token_endpoint_auth_method = 'NONE', secret = NULL
+        WHERE code = ${BOOTSTRAP_OAUTH_APP_CODE}
+      `);
+      await db.execute(sql`
+        INSERT INTO o_auth_application (id, code, name, secret, token_endpoint_auth_method, created_at)
+        VALUES (${otherId}, ${`e2e-public-${otherId.slice(0, 8)}`}, 'E2E Public', NULL, 'NONE', NOW())
+      `);
+      const otherBefore = await readOther();
+
+      await db.execute(sql.raw(readFileSync(UPGRADE_MIGRATION, 'utf8')));
+      await initializer.onApplicationBootstrap();
+
+      expect((await readApplication())['token_endpoint_auth_method']).toBe('CLIENT_SECRET_BASIC');
+      expect([200, 201]).toContain((await signInAndExchange()).status);
+      expect(await readOther()).toEqual(otherBefore);
+    } finally {
+      await db.execute(sql`DELETE FROM o_auth_application WHERE id = ${otherId}`);
+      await db.execute(sql`
+        UPDATE o_auth_application
+        SET token_endpoint_auth_method = ${original['token_endpoint_auth_method']},
+          secret = ${original['secret']}, updated_at = ${original['updated_at']}
+        WHERE id = ${original['id']}
+      `);
+    }
   }, 30_000);
 });

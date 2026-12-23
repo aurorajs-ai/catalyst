@@ -1,123 +1,66 @@
 # `@aurora/modules/authentication`
 
-## Architecture: state vs. behavior split
+The frontend holds no OAuth token. Its backend is the OAuth client and keeps the tokens of a browser
+session; the browser holds that session in an `HttpOnly` cookie that no script reads. Both
+strategies (`local` and `authorization-code`) work the same way.
 
-Authentication is split into two coordinated services with deliberately distinct responsibilities.
+## Parts
 
-### `TokenStore` — state only
+| Part                                | Role                                                            |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `SessionStore`                      | State of the session, in memory: what the backend answered      |
+| `BrowserSessionApi`                 | The `/auth/*` endpoints of the own backend                      |
+| `AuthenticationService`             | Actions of the user; abstract, with its adapters                |
+| `SessionRecoveryCoordinatorService` | What the user sees when an operation fails for a session reason |
+| `AUTH_GUARD`                        | The login guard of the protected routes                         |
+| `sessionCallbackGuard`              | `/auth/callback` and `/callback`                                |
+| `provideAuthenticatedInitializer`   | Callbacks that run each time a session starts                   |
 
-`shared/token-store.service.ts`. Holds the credentials, `accessToken`, `refreshToken`, and
-`authenticated` signals. Owns localStorage I/O for the session under `CREDENTIALS_KEY`. **Zero
-Apollo dependency.** Safe to inject from anywhere — including the Apollo factory itself.
+Read state from `SessionStore` (`authenticated`, `accountId`, `actorAccountId`, `identityKey`,
+`expiresAt`, `isImpersonating`). Call actions on `AuthenticationService` (`signIn`, `signOut`,
+`signUp`, `forgotPassword`, `resetPassword`, `check`, `impersonate`, `stopImpersonation`). A
+component that needs both injects both.
 
-Inject `TokenStore` when you need to READ auth state:
+`SessionStore` MUST NOT inject a transport: the Apollo factory injects it.
 
-- Route guards checking `tokenStore.authenticated()`.
-- Components gating UI on the current session.
-- The Apollo factory's `SetContextLink` reading `tokenStore.accessToken()` for the `Authorization`
-  header.
+## Requests
 
-### `AuthenticationService` — behavior only
+A request to the own backend that needs the session is sent with credentials and with the header
+`X-Aurora-Session`, whose value is the current identity key. The backend refuses it when the key is
+not the one of the session, so an operation never runs under an identity that the screen does not
+show. No request carries `Authorization`. The voice socket sends the key in its handshake `auth`.
 
-`shared/authentication.service.ts` (abstract) plus concrete adapters under `shared/adapters/`.
-Exposes the USER-STARTED auth actions: `signIn`, `signOut`, `signUp`, `forgotPassword`,
-`resetPassword`, `check`, `impersonate`, `stopImpersonation`.
+## Flow
 
-It does NOT expose a refresh grant. Renewing a credential belongs to
-`SessionRecoveryCoordinatorService` (below), which owns the only one.
+1. The guard calls `check()`, which reads `GET /auth/session` once per page load.
+2. Without a session, the browser goes to `GET /auth/login`. The route to come back to stays in
+   `sessionStorage` as `redirectURL`.
+3. The callback route posts `code` and `state` to `POST /auth/token`, which sets the cookie. A
+   failure ends on `/callback-error` and does not start again.
+4. `/sign-out` calls `signOut()` (`POST /auth/logout`) and then navigates to `GET /auth/logout`,
+   which ends the session of the issuer. If the first call fails, the session can still be alive:
+   the state stays, and the page says so and offers a retry.
 
-Concrete adapters (`AuthenticationAuroraAdapterService`, `AuthenticationDisabledService`) inject
-`Apollo` (impersonation mutation), `HttpClient` (the REST sign-in) and `TokenStore` (for state
-persistence). Every state mutation goes through the store.
+`signIn` only creates the cookie of the issuer (`POST /o-auth/sign-in`); it changes no state.
 
-`signIn` only creates the hub session cookie (`POST /o-auth/sign-in`); it never touches the store.
-Tokens arrive when `/auth/callback` redeems the authorization code of the PKCE request that
-`authenticationLocalGuard` (or the sign-in page) starts.
+At start, `SessionStore` deletes the `localStorage` entries `credentials` and `originCredentials`.
 
-Inject `AuthenticationService` when you need to CALL an auth action:
+## Session failures
 
-- Sign-in form's submit handler calling `signIn(...)`.
-- Sign-out button calling `signOut()`.
-- Route guards calling `check()` to validate / refresh on navigation.
+The backend renews the tokens before it runs an operation, so the client never sends an operation
+again. `sessionFailureOf` classifies by status and `error` code:
 
-### `SessionRecoveryCoordinatorService` — recovery only
+| Answer                         | What happens                                                    |
+| ------------------------------ | --------------------------------------------------------------- |
+| 401 `invalid_token`            | State cleared, one notice, sign-in                              |
+| 409 `session_identity_changed` | State read again, account reloaded, landing of the new identity |
+| 503 `session_unavailable`      | One notice; the user stays where they are                       |
 
-`shared/session-recovery-coordinator.service.ts`. The single owner of "a credential is no longer
-usable". It owns three things, and owning all three in one place is the point:
+A channel whose refusal carries no code (the voice socket) calls `explainRefusal`, which reads the
+state and answers whether the session was the reason.
 
-- **The single flight** — one pending operation per recovery kind (refresh grant, impersonation
-  unwind, terminal sign-out), shared by every caller. The latch is the pending promise a later
-  caller awaits, never a boolean reset on completion, which is already back to its initial value
-  before the next failure callback runs.
-- **The decision** — is the credential impersonated, is it expired, is a stash present, is a refresh
-  token present, does the operation's identity generation still match.
-- **The user-facing outcome** — exactly one notice per recovery event, on the coordinator's single
-  exit. A notice that lived on the branches would go missing the next time someone added a branch.
+When the first read of the session fails, the guard blocks the route and the notice stays until the
+user acts.
 
-It is the ONLY code that can issue a refresh grant. That is structural, not a convention: no other
-surface exposes one, so no caller can start a second grant against a single-use refresh token.
-
-Callers do not choose a recovery: they report a situation.
-
-- The route guard's `check()` delegates to `recoverForGuard()`, which never navigates — `check()`
-  runs inside `canActivate`, so forcing a route would cancel the navigation the guard is resolving.
-- The Apollo `ErrorLink` reports a failed operation to `recoverForOperation(generation)`, passing
-  the identity generation stamped on that operation when it was SENT. From there a terminal sign-out
-  DOES navigate to `/auth/sign-in`.
-
-### Identity generation — which session a request belongs to
-
-`TokenStore.identityGeneration` is a counter that advances exactly when the identity tuple
-`(account, actor)` derived from the active access token changes. A refresh rotation keeps the tuple,
-so it does not advance and a retry after a transparent refresh stays legal; a sign-in, an
-impersonation start, an impersonation end and a clear each advance it.
-
-The Apollo headers link stamps the current generation on every operation. The coordinator compares
-that stamp against the live value both when a failure is handled AND immediately before the
-operation is re-sent. The second check is not redundant: a refresh is a network round trip, and an
-impersonation can become active while it is in flight. Without it, re-sending re-runs the headers
-link and attaches a different identity's credential to the original request.
-
-The graphql side resolves the coordinator LAZILY through a captured `Injector`, for the same reason
-the Apollo factory injects `TokenStore` rather than `AuthenticationService`: a construction-time
-edge into the adapter's graph closes the cycle described below.
-
-## Why the split
-
-Originally `AuthenticationService` held both state and behavior. The Apollo factory needed the state
-(`accessToken`) to populate the `Authorization` header; the service needed Apollo to call OAuth
-mutations (`signIn`, `signInUsingRefreshToken`). Angular detected the cycle and threw
-[`NG0200`](https://angular.dev/errors/NG0200).
-
-A workaround using `Injector.get` for lazy lookup of `AuthenticationService` inside the Apollo link
-callback existed for a while. It worked but was folk wisdom — neither Apollo's docs,
-apollo-angular's docs, nor Angular's own NG0200 page documented the pattern. Angular's official
-guidance was "refactor the dependencies to not be reliant on one another".
-
-This module's current shape implements that refactor. The Apollo factory now injects `TokenStore`
-directly (zero cycle); `AuthenticationService` injects `TokenStore` + `Apollo` and orchestrates the
-OAuth mutations.
-
-The full rationale, alternatives considered, and migration plan are recorded in the archived
-OpenSpec change `split-token-store-from-authentication-service` under
-`openspec/changes/archive/<date>-split-token-store-from-authentication-service/`.
-
-## Consumer cheatsheet
-
-| Need                                                  | Inject                      |
-| ----------------------------------------------------- | --------------------------- |
-| Read `accessToken` / `refreshToken` / `authenticated` | `TokenStore`                |
-| Persist new credentials after an external flow        | `TokenStore.setCredentials` |
-| Wipe session on sign-out from a guard                 | `TokenStore.clear`          |
-| Call `signIn(email, password)`                        | `AuthenticationService`     |
-| Call `signOut()`                                      | `AuthenticationService`     |
-| Call `check()` from a guard                           | `AuthenticationService`     |
-| Both (e.g., sign-in form gating UI on auth state)     | both — they are independent |
-
-## Forbidden coupling
-
-- `TokenStore` MUST NOT inject Apollo, HttpClient, or any transport. Keep it pure state. The Apollo
-  factory depends on this contract.
-- Application code MUST NOT inject `TokenStore` to write tokens directly except in the narrow
-  "external auth callback" case (e.g., OAuth authorization-code callback guard receiving credentials
-  from a non-Apollo HTTP endpoint). All OAuth mutation flows go through `AuthenticationService`.
+Consumers reach the coordinator that serves the Apollo link through a lazy `Injector` lookup, so the
+Apollo client does not depend on it at construction.

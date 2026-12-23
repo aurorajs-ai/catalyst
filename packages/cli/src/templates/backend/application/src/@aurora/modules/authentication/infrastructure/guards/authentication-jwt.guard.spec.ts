@@ -11,6 +11,7 @@ import { Test } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import * as anonymousAccountModule from '../../domain/anonymous-account.js';
 import { InvalidTokenError } from '../../domain/errors/index.js';
+import { BROWSER_SESSION_RESOLVER } from '../../domain/ports/index.js';
 import { AuthenticationJwtGuard } from './authentication-jwt.guard.js';
 
 // ---------------------------------------------------------------------------
@@ -92,7 +93,11 @@ describe('AuthenticationJwtGuard', () => {
   beforeEach(async () => {
     configService = { get: vi.fn() };
     const module = await Test.createTestingModule({
-      providers: [AuthenticationJwtGuard, { provide: ConfigService, useValue: configService }],
+      providers: [
+        AuthenticationJwtGuard,
+        { provide: ConfigService, useValue: configService },
+        { provide: BROWSER_SESSION_RESOLVER, useValue: { hasSessionCookie: () => false } },
+      ],
     }).compile();
 
     guard = module.get(AuthenticationJwtGuard);
@@ -213,7 +218,7 @@ describe('AuthenticationJwtGuard', () => {
     });
 
     it('calls super.canActivate when mode is local-provider', async () => {
-      const userContainer: { user?: unknown } = {};
+      const userContainer: { user?: unknown; headers: object } = { headers: {} };
       const ctx = makeHttpContext(userContainer);
 
       const superSpy = vi
@@ -226,7 +231,7 @@ describe('AuthenticationJwtGuard', () => {
     });
 
     it('does NOT call createAnonymousAccount in local-provider mode', async () => {
-      const userContainer: { user?: unknown } = {};
+      const userContainer: { user?: unknown; headers: object } = { headers: {} };
       const ctx = makeHttpContext(userContainer);
 
       // Spy on the module-level factory so we can assert the short-circuit

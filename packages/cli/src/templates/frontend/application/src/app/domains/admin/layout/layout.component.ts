@@ -5,7 +5,6 @@ import { CommandPalette } from '@aurora/modules/command-palette';
 import { HelpAssistantEntry, ManualHelpPanel } from '@aurora/modules/manual';
 import { provideIcons } from '@ng-icons/core';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 
 import { navigationIcons } from '../navigation-data';
 import { AppSidebar } from './sidebar/app-sidebar';
@@ -16,7 +15,6 @@ import { SiteHeader } from './site-header';
   imports: [
     RouterOutlet,
     HlmSidebarImports,
-    HlmToasterImports,
     ManualHelpPanel,
     CommandPalette,
     NgComponentOutlet,
@@ -45,7 +43,6 @@ import { SiteHeader } from './site-header';
     @if (helpAssistant.hasValue() && helpAssistant.value(); as component) {
       <ng-container [ngComponentOutlet]="component" />
     }
-    <hlm-toaster />
   `,
 })
 export default class AdminLayout {

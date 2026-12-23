@@ -10,16 +10,16 @@ origins, association files, theme rules) is in [`README.md`](README.md); do not 
 
 `mobile/` lives in the aurora-catalyst repository and in every project created with
 `catalyst new --mobile`, where `catalyst upgrade` keeps it current. A line holds in both unless it
-says otherwise. What differs:
+says otherwise. In both, the OAuth application code is `aurora-mobile`, a public application
+registered by hand ([`README.md`](README.md), "Configure an environment"). What differs:
 
 - Only in the aurora-catalyst repository: the example process under `src/app/processes/operator/`, a
   committed `src/app/aurora.types.ts`, `pnpm theme:adapt` and `.github/workflows/mobile-tests.yml`.
-  Here the OAuth application code is `aurora-mobile`.
 - Only in a project: an empty `project-processes.ts` (the project registers its own processes), a
-  `src/app/aurora.types.ts` that `graphql:types` generates before `start`, `build` and `test`, and
-  the OAuth application code `aurora`, the one the `identity` package seeds. The application name
-  and identifier are the ones given to `catalyst new`; on Android only `applicationId` is the
-  project's, while `namespace` and the Java package keep the framework's, so no folder is renamed.
+  `src/app/aurora.types.ts` that `graphql:types` generates before `start`, `build` and `test`. The
+  application name and identifier are the ones given to `catalyst new`; on Android only
+  `applicationId` is the project's, while `namespace` and the Java package keep the framework's, so
+  no folder is renamed.
 
 Before the first native build of a new project, in this order: `pnpm install`,
 `catalyst add identity` (the GraphQL types need its schema), `pnpm mobile:build`, then

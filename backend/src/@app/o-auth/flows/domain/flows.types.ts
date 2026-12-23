@@ -283,3 +283,17 @@ export interface OAuthCreateImpersonateTokenResponse {
   tokenType: 'Bearer';
   expiresIn: number;
 }
+
+/**
+ * What the browser may know about its session (`GET /auth/session`, `POST /auth/token`). Every
+ * field is always present; without a session all but the first are null.
+ */
+export interface OAuthBrowserSessionState {
+  isAuthenticated: boolean;
+  accountId: string | null;
+  /** The operator behind an impersonation. */
+  actorAccountId: string | null;
+  identityKey: string | null;
+  /** ISO 8601 instant at which the session ends. */
+  expiresAt: string | null;
+}

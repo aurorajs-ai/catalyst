@@ -78,6 +78,8 @@ jobs:
       APP_MAX_FILES_UPLOADED: 10
       OAUTH_STRATEGY: local-provider
       OAUTH_APPLICATION_CODE: aurora
+      # Throwaway value: the boot demands it in local-provider mode, and the seeder stores its hash.
+      OAUTH_APPLICATION_SECRET: ci-placeholder-secret
       PGPASSWORD: e2e
     steps:
       - name: Checkout

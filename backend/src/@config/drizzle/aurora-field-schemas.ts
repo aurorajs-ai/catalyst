@@ -79,6 +79,7 @@ import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/ind
 import { OAuthApplicationClientFieldSchema } from '@app/o-auth/application-client/domain/index.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain/index.js';
+import { OAuthBrowserSessionFieldSchema } from '@app/o-auth/browser-session/domain/index.js';
 import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain/index.js';
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
@@ -166,6 +167,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   OAuthApplication: OAuthApplicationFieldSchema,
   OAuthApplicationClient: OAuthApplicationClientFieldSchema,
   OAuthAuthorizationCode: OAuthAuthorizationCodeFieldSchema,
+  OAuthBrowserSession: OAuthBrowserSessionFieldSchema,
   OAuthClient: OAuthClientFieldSchema,
   OAuthCredential: OAuthCredentialFieldSchema,
   OAuthRefreshToken: OAuthRefreshTokenFieldSchema,

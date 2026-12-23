@@ -9,7 +9,7 @@ import {
   AuroraRender,
   auroraRenderComponent,
   CurrentAccountService,
-  TokenStore,
+  SessionStore,
   type AuroraCellContext,
 } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -65,7 +65,11 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
   function setup(
     managedBy: string | null,
     canImpersonate = false,
-    options: { user?: { id: string } | null; permissions?: string[] } = {},
+    options: {
+      user?: { id: string } | null;
+      permissions?: string[];
+      isImpersonating?: boolean;
+    } = {},
   ) {
     TestBed.configureTestingModule({
       imports: [
@@ -89,7 +93,10 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
             email: () => 'admin@example.com',
           },
         },
-        { provide: TokenStore, useValue: { isImpersonating: () => false } },
+        {
+          provide: SessionStore,
+          useValue: { isImpersonating: () => options.isImpersonating ?? false },
+        },
       ],
     });
     fixture = TestBed.createComponent(ActionsCellTestHost);
@@ -149,6 +156,14 @@ describe('AccountListActionsCell — managed row shows View, not Edit/Delete (T-
     expect(item('impersonate-menu-item')).not.toBeNull();
   });
 
+  it('offers no second impersonation while the session is impersonated', () => {
+    setup(null, true, { isImpersonating: true });
+    openMenu();
+
+    expect(item('edit-menu-item')).not.toBeNull();
+    expect(item('impersonate-menu-item')).toBeNull();
+  });
+
   it('hides Impersonate on a managed row without the permission', () => {
     setup('business-partner-portal', false);
     openMenu();
@@ -182,7 +197,7 @@ describe('AccountListActionsCell — Delete user (T-510)', () => {
             email: () => 'admin@example.com',
           },
         },
-        { provide: TokenStore, useValue: { isImpersonating: () => false } },
+        { provide: SessionStore, useValue: { isImpersonating: () => false } },
       ],
     });
     fixture = TestBed.createComponent(ActionsCellTestHost);

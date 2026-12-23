@@ -124,9 +124,10 @@ describe('the mobile application template', () => {
     );
   });
 
-  it('signs in with the OAuth application that the identity package seeds', () => {
+  // The seeded `aurora` is confidential and an installable package holds no secret
+  it('signs in with its own public OAuth application, never the seeded one', () => {
     for (const file of ['src/environments/environment.ts', 'src/environments/environment.local.ts']) {
-      assert.match(read(published, file), /applicationCode: 'aurora',/, file);
+      assert.match(read(published, file), /applicationCode: 'aurora-mobile',/, file);
     }
   });
 
@@ -300,12 +301,6 @@ describe('the mobile step aborts naming the file and the element when it finds n
       return JSON.stringify(catalog, null, 2);
     },
     ['src/i18n/es.json', 'automation'],
-  );
-  abortsWhen(
-    'an environment no longer declares the framework application code',
-    'src/environments/environment.local.ts',
-    (content) => content.replace("'aurora-mobile'", "'other'"),
-    ['src/environments/environment.local.ts', 'aurora-mobile'],
   );
   abortsWhen(
     'the core-front dependency is not the workspace link the step replaces',

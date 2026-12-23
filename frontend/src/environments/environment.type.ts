@@ -32,8 +32,8 @@ export interface Environment {
   debug: boolean;
   /**
    * Authentication strategy for this deployment.
-   * - 'local': this app's own backend is the authorization server; the SPA is a public client
-   *   (authorization code + PKCE, no secret) that signs users in through its own login form.
+   * - 'local': this app's own backend is the authorization server; users sign in through the
+   *   login form of the SPA. In both strategies the OAuth client is the own backend.
    * - 'authorization-code': satellite mode — delegates ALL auth to a remote hub
    *   via OAuth Authorization Code; no local login UI is shown.
    */
@@ -90,7 +90,7 @@ export interface Environment {
     weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   };
   oAuth: {
-    /** The SPA's `client_id`. A public client declares no secret. */
+    /** The `OAuthApplication.code` of this application. The frontend declares no secret. */
     applicationCode: string;
   };
   appearance?: {

@@ -36,7 +36,7 @@ export class YourGuard implements CanActivate {
 ```
 
 - Extending `AuthGuard('<strategy>')` instead of `CanActivate` (passport-based guards) also requires
-  the `getRequest` override — see `AuthenticationJwtGuard` in `@app/authorization-code/guards/` for
+  the `getRequest` override — see `AuthenticationJwtGuard` in `@aurora/modules/authentication/infrastructure/guards/` for
   the canonical shape.
 - Permission-aware guards read `request.user.dPermissions.all` and compare with
   `Arr.intersects(required, accountPermissions)` from `@aurorajs.dev/core-back`. See the

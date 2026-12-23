@@ -6,6 +6,8 @@ export * from './account-loader.port.js';
 export * from './account-loader.token.js';
 export * from './authentication-strategy.port.js';
 export * from './authentication-strategy.token.js';
+export * from './browser-session-resolver.port.js';
+export * from './browser-session-resolver.token.js';
 export * from './credential-verifier.port.js';
 export * from './credential-verifier.token.js';
 export * from './hub-session-manager.port.js';

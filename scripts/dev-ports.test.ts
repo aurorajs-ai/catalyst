@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import { buildCorsOrigins, buildDevPanes, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
+import { buildCorsOrigins, buildDevPanes, buildSessionCookieEnv, computeDevPorts, computePortOffset, isSameDirectory, readBasePorts } from './dev-ports.ts';
 
 const BASE = { backend: 9080, frontend: 4200 };
 
@@ -253,6 +253,29 @@ describe('buildCorsOrigins', () => {
   });
 });
 
+describe('buildSessionCookieEnv', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dev-ports-cookie-'));
+  const [mainRoot, first, second] = ['main', 'first', 'second'].map((name) => join(root, name));
+  for (const dir of [mainRoot, first, second]) mkdirSync(dir);
+
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it('gives the main checkout a cookie that every browser accepts on http://localhost', () => {
+    assert.deepEqual(buildSessionCookieEnv(mainRoot, mainRoot), {
+      OAUTH_BROWSER_SESSION_COOKIE_SECURE: 'false',
+    });
+  });
+
+  it('adds a suffix per worktree, so two worktrees keep separate sessions', () => {
+    assert.deepEqual(buildSessionCookieEnv(first, mainRoot), {
+      OAUTH_BROWSER_SESSION_COOKIE_SECURE: 'false',
+      OAUTH_BROWSER_SESSION_COOKIE_SUFFIX: String(computePortOffset(first)),
+    });
+    assert.equal(computePortOffset(first) === computePortOffset(second), false);
+    assert.notDeepEqual(buildSessionCookieEnv(first, mainRoot), buildSessionCookieEnv(second, mainRoot));
+  });
+});
+
 describe('buildDevPanes', () => {
   it('starts the core pane first, in magenta, when the root declares core:dev', () => {
     const panes = buildDevPanes({ 'core:dev': 'pnpm --filter x start:dev' }, 'pnpm front:dev');
@@ -279,7 +302,7 @@ describe('buildDevPanes', () => {
   });
 });
 
-describe('mobile-dev.ts', () => {
+describe('mobile-dev.ts and dev.ts', () => {
   // Real path: the offset of a worktree derives from the path git prints
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'mobile-dev-test-')));
   const project = join(root, 'project');
@@ -297,8 +320,8 @@ describe('mobile-dev.ts', () => {
       },
     });
   // A `pnpm` first on the PATH that prints what it was asked to run
-  const run = (cwd: string) =>
-    execFileSync(join(import.meta.dirname, '../node_modules/.bin/tsx'), ['scripts/mobile-dev.ts'], {
+  const run = (cwd: string, script = 'mobile-dev.ts') =>
+    execFileSync(join(import.meta.dirname, '../node_modules/.bin/tsx'), [`scripts/${script}`], {
       cwd,
       encoding: 'utf8',
       env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` },
@@ -309,7 +332,12 @@ describe('mobile-dev.ts', () => {
       mkdirSync(join(root, dir), { recursive: true });
     }
     writeFileSync(join(root, 'bin/pnpm'), '#!/bin/sh\necho "pnpm $*"\n', { mode: 0o755 });
-    for (const script of ['dev-ports.ts', 'mobile-dev.ts']) {
+    writeFileSync(
+      join(root, 'bin/concurrently'),
+      '#!/bin/sh\necho "cookie secure=$OAUTH_BROWSER_SESSION_COOKIE_SECURE suffix=$OAUTH_BROWSER_SESSION_COOKIE_SUFFIX"\n',
+      { mode: 0o755 },
+    );
+    for (const script of ['dev-ports.ts', 'dev.ts', 'mobile-dev.ts']) {
       copyFileSync(join(import.meta.dirname, script), join(project, 'scripts', script));
     }
     writeFileSync(join(project, 'package.json'), '{ "type": "module" }');
@@ -339,5 +367,13 @@ describe('mobile-dev.ts', () => {
       output,
       new RegExp(`start:local --port ${ports.mobile} --define AURORA_BACKEND_PORT=${ports.backend}\\n`),
     );
+  });
+
+  it('starts the main checkout with the insecure cookie for http://localhost', () => {
+    assert.match(run(project, 'dev.ts'), /cookie secure=false suffix=\n/);
+  });
+
+  it('starts a worktree with a cookie name of its own', () => {
+    assert.match(run(worktree, 'dev.ts'), new RegExp(`cookie secure=false suffix=${computePortOffset(worktree)}\n`));
   });
 });

@@ -101,10 +101,21 @@ To run this backend as the identity authority:
    OAUTH_LOGIN_LOCK_SECONDS=900        # 15 min
 
    # Rate limiting per IP (defaults shown)
-   THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token
+   THROTTLE_OAUTH_TOKEN_LIMIT=5        # /o-auth/token and /revoke, public and unknown clients, per IP
+   THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT=120  # same endpoints, registered confidential clients, per client_id and IP
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
    THROTTLE_OAUTH_SIGN_IN_LIMIT=5      # POST /o-auth/sign-in
    THROTTLE_OAUTH_SIGN_IN_TTL_MS=60000
+
+   # Browser session of the web application (`/auth/*`, both strategies). The web application is
+   # the confidential client `aurora`: the backend holds its secret and the tokens, and the browser
+   # holds one HttpOnly cookie. Both are required in local-provider mode; generate your own secret,
+   # for example with `openssl rand -hex 32`.
+   OAUTH_APPLICATION_CODE=aurora
+   OAUTH_APPLICATION_SECRET=
+   OAUTH_BROWSER_SESSION_TTL_SECONDS=43200   # absolute maximum of a session, 12 hours
+   # OAUTH_BROWSER_SESSION_COOKIE_SECURE=false  # only for plain HTTP (local development)
+   # OAUTH_BROWSER_SESSION_COOKIE_SUFFIX=       # keeps two copies of one application on one host apart
 
    # Where /o-auth/authorize sends a user without a hub session (defaults shown)
    OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:4200
@@ -120,6 +131,8 @@ To run this backend as the identity authority:
    OAUTH_CIMD_MAX_AUTH_AGE_SECONDS=60      # A CIMD client is only authorized by a session created this recently
 
    # Origins allowed to call POST /o-auth/sign-in (comma-separated; unset = the backend's own origin)
+   # and to use the session cookie (requests and the voice socket). The frontend and its backend must
+   # be same-site: the cookie is SameSite=Strict.
    APP_CORS_ORIGIN=http://localhost:4200
 
    # Password reset (public REST endpoints POST /iam/user/forgot-password and /iam/user/reset-password).
@@ -163,10 +176,15 @@ To run this backend as the identity authority:
 
    Presenting the other method than the declared one answers `invalid_client`. The application is
    linked to its `OAuthClient` rows through the `OAuthApplicationClient` pivot table. Minimum seed
-   for the SPA login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
-   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'NONE' }`
+   for the web login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
+   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC' }`, its
+     secret taken from `OAUTH_APPLICATION_SECRET`
    - `OAuthClient { grantType: 'AUTHORIZATION_CODE', redirect: '<frontend>/auth/callback', ... }` +
      `OAuthApplicationClient { applicationId, clientId }`
+
+   In `local-provider` mode the boot fails without `OAUTH_APPLICATION_CODE` and
+   `OAUTH_APPLICATION_SECRET`. On a database that already holds a confidential `aurora` with no
+   stored secret, the boot stores the hash of that secret; a stored secret is never replaced.
 
    The token-issuance flow authenticates the application, then resolves the single client matching
    the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token is
@@ -206,9 +224,10 @@ To run this backend as the identity authority:
      --data-urlencode "state=<random>" --data-urlencode "code_challenge=$CHALLENGE" \
      --data-urlencode "code_challenge_method=S256"
 
-   # 3. Token: a public client sends client_id and no secret.
+   # 3. Token: a confidential client authenticates with Authorization: Basic.
    curl -X POST http://localhost:9080/api/o-auth/token \
-     -d "grant_type=authorization_code&client_id=aurora&code=<code>" \
+     -u "aurora:$OAUTH_APPLICATION_SECRET" \
+     -d "grant_type=authorization_code&code=<code>" \
      --data-urlencode "redirect_uri=http://localhost:4200/auth/callback" \
      -d "code_verifier=$VERIFIER"
    ```
@@ -282,8 +301,8 @@ the backend's own origin is allowed) and answers 403 `access_denied` otherwise, 
 `Origin` is absent; that check runs before the credentials are read.
 
 Deactivating an account (`isActive` true to false) or changing a password through the IAM account
-and user update handlers revokes every access token, refresh token and hub session of the account in
-the same request.
+and user update handlers revokes every access token, refresh token, hub session and browser session
+of the account in the same request.
 
 ### Validating tokens from another catalyst (HUB mode)
 
@@ -304,6 +323,9 @@ Set on the consumer instance:
 OAUTH_STRATEGY=aurora-hub
 OAUTH_HUB_SERVER_URL=http://<this-instance>:9080
 OAUTH_APPLICATION_CODE=<code of the application registered for this satellite>   # required
+OAUTH_APPLICATION_SECRET=<its secret>
+OAUTH_REDIRECT_URI=<frontend>/callback
+APP_CORS_ORIGIN=<frontend>                                                       # required for the web sign-in
 ```
 
 ### Error responses

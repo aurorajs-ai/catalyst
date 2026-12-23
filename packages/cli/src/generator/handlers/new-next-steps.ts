@@ -6,7 +6,10 @@ export function newNextSteps(appName: string, mobile = false): string {
   // With APP_CORS_ORIGIN empty the backend accepts no credentials and the browser blocks the sign-in
   const corsOrigins = ['http://localhost:4200', ...(mobile ? ['http://localhost:8100'] : [])].join(',');
   const mobileStep = mobile
-    ? `  6. Start the mobile application in the browser (it signs in with the OAuth application identity seeds):
+    ? `  6. In the administration panel, register the public OAuth application aurora-mobile (method NONE) with an
+     AUTHORIZATION_CODE client whose redirect is http://localhost:8299/auth/callback
+     (mobile/README.md, "Configure an environment").
+  7. Start the mobile application in the browser:
        pnpm mobile:dev
 `
     : '';
@@ -21,6 +24,8 @@ Next steps:
        APP_CORS_ORIGIN=${corsOrigins}
   3. Install a package, for example identity (IAM + OAuth + Tools):
        catalyst add identity
+     and set in backend/.env the secret of the application, a value of your own that identity needs to boot:
+       OAUTH_APPLICATION_SECRET=<the output of: openssl rand -hex 32>
   4. Generate the first migration from the schemas the project contains:
        pnpm db:generate --name init
   5. Start the backend and the frontend:

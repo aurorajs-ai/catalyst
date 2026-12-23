@@ -28,10 +28,9 @@ export const LANDING_WAIT_TIMEOUT_MS = 15_000;
 
 /**
  * Single entry point for the three session-materialization points (design.md Decision 1):
- * successful local sign-in, and both impersonation transitions through
- * `AuthenticationAuroraAdapterService#reMaterializeSession`. Deliberately NOT invoked on cold boot,
- * a transparent token refresh, or guard-driven recovery — those must never pull the user away from
- * the route they requested (capability `frontend-role-ui-preferences`).
+ * a completed sign-in, both impersonation transitions, and an identity change that the session
+ * coordinator follows. Deliberately NOT invoked on cold boot: that must never pull the user away
+ * from the route they requested (capability `frontend-role-ui-preferences`).
  *
  * Depends only on the `CurrentAccountService` PORT and `Router` — HR-PORTS-001.
  */
@@ -72,7 +71,7 @@ export class LandingResolverService {
    *
    * A load that never settles (a stalled network request — `catchError` only sees EMITTED errors,
    * not a request that simply hangs) would otherwise strand the user on the screen that started the
-   * session, with an impersonation credential already swapped in. `LANDING_WAIT_TIMEOUT_MS` bounds
+   * session, with the identity already changed. `LANDING_WAIT_TIMEOUT_MS` bounds
    * the wait: past it, the resolver gives up, navigates using ONLY the explicit redirect (or `/`) —
    * never a role's `defaultRedirection`, which it cannot trust without a settled load — and raises
    * no sidebar intent, since it has no idea whether the session hides the navigation.

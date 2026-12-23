@@ -30,7 +30,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
     await service.main(['account-1', 'account-2']);
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
-    expect(tx.execute).toHaveBeenCalledTimes(4);
+    expect(tx.execute).toHaveBeenCalledTimes(7);
 
     const statements = tx.execute.mock.calls.map(([query]) => compiled(query as SQL));
     const touching = (table: string) =>
@@ -52,6 +52,43 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(session?.sql).toContain('is_revoked = true');
     expect(session?.sql).toContain('account_id IN ($1, $2)');
     expect(session?.params).toEqual(['account-1', 'account-2']);
+  });
+
+  it('revokes the browser sessions of the accounts and returns those that impersonate one to their operator', async () => {
+    await service.main(['account-1', 'account-2']);
+
+    const statements = tx.execute.mock.calls
+      .map(([query]) => compiled(query as SQL))
+      .filter((statement) => statement.sql.startsWith('UPDATE o_auth_browser_session '));
+    const restored = statements.find((statement) =>
+      statement.sql.includes('impersonated_account_id IN ($1, $2)'),
+    );
+    const revoked = statements.find((statement) => /WHERE account_id IN/.test(statement.sql));
+
+    expect(revoked?.sql).toContain('SET is_revoked = true');
+    expect(revoked?.params).toEqual(['account-1', 'account-2']);
+    for (const cleared of [
+      'impersonated_account_id = NULL',
+      'impersonation_access_token = NULL',
+      'impersonation_expires_at = NULL',
+      'identity_key = ',
+    ]) {
+      expect(restored?.sql).toContain(cleared);
+    }
+    expect(restored?.sql).not.toContain('is_revoked');
+    expect(restored?.params).toEqual(['account-1', 'account-2']);
+  });
+
+  it('revokes the tokens that the accounts hold as impersonators of another account', async () => {
+    await service.main(['account-1', 'account-2']);
+
+    const impersonation = tx.execute.mock.calls
+      .map(([query]) => compiled(query as SQL))
+      .find((statement) => statement.sql.includes('impersonator_account_id'));
+
+    expect(impersonation?.sql).toMatch(/^UPDATE o_auth_access_token SET is_revoked = true/);
+    expect(impersonation?.sql).toContain('impersonator_account_id IN ($1, $2)');
+    expect(impersonation?.params).toEqual(['account-1', 'account-2']);
   });
 
   it('spends the unused authorization codes of the accounts, so none can open a new session', async () => {
@@ -76,7 +113,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
   it('runs every statement on the transaction handle, never on the bare connection', async () => {
     await service.main(['account-1']);
 
-    expect(tx.execute).toHaveBeenCalledTimes(4);
+    expect(tx.execute).toHaveBeenCalledTimes(7);
     expect(db).not.toHaveProperty('execute');
   });
 
@@ -85,7 +122,7 @@ describe('OAuthRevokeAccountSessionsService', () => {
 
     await service.main(['account-1'], { transaction: callerTx });
 
-    expect(callerTx.execute).toHaveBeenCalledTimes(4);
+    expect(callerTx.execute).toHaveBeenCalledTimes(7);
     expect(db.transaction).not.toHaveBeenCalled();
   });
 

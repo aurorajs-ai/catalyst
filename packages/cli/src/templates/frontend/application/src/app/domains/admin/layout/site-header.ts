@@ -5,11 +5,12 @@ import { Router, RouterLink } from '@angular/router';
 import {
   AuthenticationService,
   BreadcrumbService,
+  IMPERSONATION_ENDED_TOAST_ID,
   LangService,
   ManualHelpService,
   ManualService,
+  SessionStore,
   ThemePaletteService,
-  TokenStore,
 } from '@aurora';
 import { CommandPaletteTrigger } from '@aurora/modules/command-palette';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -286,7 +287,7 @@ export class SiteHeader {
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
   private readonly themePaletteService = inject(ThemePaletteService);
-  private readonly tokenStore = inject(TokenStore);
+  private readonly sessionStore = inject(SessionStore);
   private readonly authentication = inject(AuthenticationService);
   private readonly router = inject(Router);
   protected readonly manual = inject(ManualService);
@@ -309,9 +310,8 @@ export class SiteHeader {
 
   // public variables
   readonly breadcrumbs = this.breadcrumbService.items;
-  // Derived from the ACTIVE access token's actor claim (design D8) — never from the stash, so a
-  // stale/hand-edited stash can never make the indicator lie.
-  readonly isImpersonating = this.tokenStore.isImpersonating;
+  // Only the actor that the backend reports counts, so the indicator cannot lie.
+  readonly isImpersonating = this.sessionStore.isImpersonating;
 
   protected readonly themeIcon = () => {
     switch (this.theme()) {
@@ -363,21 +363,12 @@ export class SiteHeader {
 
   endImpersonation(): void {
     this.authentication.stopImpersonation().subscribe((ended) => {
+      // On `false` the service already told the user why, and the indicator stays.
       if (ended) {
-        toast.success(this.transloco.translate('navigation.Impersonation.EndedNotice'));
-        return;
+        toast.success(this.transloco.translate('navigation.Impersonation.EndedNotice'), {
+          id: IMPERSONATION_ENDED_TOAST_ID,
+        });
       }
-
-      // C10: the rollback did NOT happen — there is no stashed operator session behind the live
-      // impersonation credential (another tab signed out, or the stash entry was removed). Claiming
-      // "you are back in your own session" here would be a success message for a no-op, with the
-      // indicator still visible and every request still carrying the target's token. With nothing
-      // to return to, this IS the end of the session — the same outcome the expiry path takes.
-      toast.info(this.transloco.translate('navigation.Impersonation.NoStashedSessionNotice'));
-      this.authentication.signOut().subscribe({
-        next: () => void this.router.navigate(['/auth/sign-in']),
-        error: () => void this.router.navigate(['/auth/sign-in']),
-      });
     });
   }
 

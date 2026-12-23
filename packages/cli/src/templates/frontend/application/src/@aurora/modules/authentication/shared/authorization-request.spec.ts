@@ -1,4 +1,3 @@
-import '@angular/compiler';
 import { vi } from 'vitest';
 
 vi.mock('environments/environment', () => ({
@@ -9,27 +8,19 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
-import {
-  AUTHORIZATION_REQUEST_KEY,
-  clearPendingAuthorizationRequest,
-  readPendingAuthorizationRequest,
-  startAuthorizationRequest,
-} from './authorization-request';
-import { deriveCodeChallenge } from './pkce';
+import { startSignIn, takeRedirectURL } from './authorization-request';
 
-let assigned = '';
+let assignedHref: string;
 
 beforeEach(() => {
   sessionStorage.clear();
-  assigned = '';
+  assignedHref = '';
   vi.stubGlobal('location', {
-    ...window.location,
-    origin: 'http://localhost:4200',
     get href() {
-      return assigned;
+      return assignedHref;
     },
     set href(value: string) {
-      assigned = value;
+      assignedHref = value;
     },
   });
 });
@@ -39,55 +30,30 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-describe('startAuthorizationRequest', () => {
-  it('stores { state, codeVerifier, redirectURL } in sessionStorage', async () => {
-    await startAuthorizationRequest('/iam/accounts');
+describe('startSignIn', () => {
+  it('navigates to the backend login and keeps only redirectURL', () => {
+    startSignIn('/iam/accounts');
 
-    const stored = JSON.parse(sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY) ?? 'null');
-    expect(Object.keys(stored).sort()).toEqual(['codeVerifier', 'redirectURL', 'state']);
-    expect(stored.redirectURL).toBe('/iam/accounts');
-    expect(stored.codeVerifier).toHaveLength(43);
-    expect(readPendingAuthorizationRequest()).toEqual(stored);
+    expect(assignedHref).toBe('http://localhost:8080/api/auth/login');
+    expect(sessionStorage.length).toBe(1);
+    expect(sessionStorage.getItem('redirectURL')).toBe('/iam/accounts');
   });
 
-  it('navigates to /o-auth/authorize with the S256 challenge of the stored verifier', async () => {
-    await startAuthorizationRequest('/iam/accounts');
+  it('keeps a pending redirectURL when the caller has no URL of its own', () => {
+    sessionStorage.setItem('redirectURL', '/iam/accounts');
 
-    const stored = readPendingAuthorizationRequest()!;
-    const url = new URL(assigned);
-    expect(`${url.origin}${url.pathname}`).toBe('http://localhost:8080/api/o-auth/authorize');
-    expect(url.searchParams.get('response_type')).toBe('code');
-    expect(url.searchParams.get('client_id')).toBe('aurora');
-    expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:4200/auth/callback');
-    expect(url.searchParams.get('state')).toBe(stored.state);
-    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
-    expect(url.searchParams.get('code_challenge')).toBe(
-      await deriveCodeChallenge(stored.codeVerifier),
-    );
-  });
+    startSignIn();
 
-  it('uses a fresh state and verifier for every request', async () => {
-    await startAuthorizationRequest('/a');
-    const first = readPendingAuthorizationRequest()!;
-    await startAuthorizationRequest('/b');
-    const second = readPendingAuthorizationRequest()!;
-
-    expect(second.state).not.toBe(first.state);
-    expect(second.codeVerifier).not.toBe(first.codeVerifier);
+    expect(sessionStorage.getItem('redirectURL')).toBe('/iam/accounts');
+    expect(assignedHref).toContain('/auth/login');
   });
 });
 
-describe('pending authorization request', () => {
-  it('reads null when nothing is pending or the stored value is malformed', () => {
-    expect(readPendingAuthorizationRequest()).toBeNull();
-    sessionStorage.setItem(AUTHORIZATION_REQUEST_KEY, '{not json');
-    expect(readPendingAuthorizationRequest()).toBeNull();
-  });
+describe('takeRedirectURL', () => {
+  it('reads the pending value once', () => {
+    sessionStorage.setItem('redirectURL', '/iam/accounts');
 
-  it('clears the pending request', async () => {
-    await startAuthorizationRequest('/a');
-    clearPendingAuthorizationRequest();
-
-    expect(readPendingAuthorizationRequest()).toBeNull();
+    expect(takeRedirectURL()).toBe('/iam/accounts');
+    expect(takeRedirectURL()).toBeNull();
   });
 });

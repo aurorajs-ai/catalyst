@@ -56,7 +56,7 @@ describe('blueprint/packages manifests', () => {
     );
 
     for (const name of [
-      'authorization-code', 'automation', 'common', 'dashboard', 'fiscal', 'hub', 'identity', 'mcp',
+      'automation', 'common', 'dashboard', 'fiscal', 'hub', 'identity', 'mcp',
       'queue-manager', 'reporting', 'sap-integration', 'storage-account', 'tools',
     ]) {
       expect(kinds.get(name), name).to.equal('framework');
@@ -96,6 +96,16 @@ describe('blueprint/packages manifests', () => {
       .to.include('src/@app/iam')
       .and.to.include('src/@app/o-auth');
     expect(identity?.backend.paths).to.not.include('src/@app/tools');
+  });
+
+  it('gives identity the client code, and no default for the client secret and the allowed origins', () => {
+    const identity = loadPackageManifests(MANIFESTS_DIRECTORY).find(
+      (manifest) => manifest.name === 'identity',
+    );
+
+    expect(identity?.env).to.have.property('OAUTH_APPLICATION_CODE', 'aurora');
+    expect(identity?.env).to.have.property('OAUTH_APPLICATION_SECRET', null);
+    expect(identity?.env).to.have.property('APP_CORS_ORIGIN', null);
   });
 
   describe('the tools assistant', () => {

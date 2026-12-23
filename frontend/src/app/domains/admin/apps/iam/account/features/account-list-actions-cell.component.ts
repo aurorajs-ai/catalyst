@@ -6,7 +6,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import {
   CurrentAccountService,
   injectAuroraRenderContext,
-  TokenStore,
+  SessionStore,
   type AuroraCellContext,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -134,7 +134,7 @@ export class AccountListActionsCell {
   // injections
   private readonly context = injectAuroraRenderContext<AuroraCellContext<IamAccount>>();
   private readonly currentAccount = inject(CurrentAccountService);
-  private readonly tokenStore = inject(TokenStore);
+  private readonly sessionStore = inject(SessionStore);
 
   // inputs
   readonly onRequestEdit = input.required<(account: IamAccount) => void>();
@@ -151,7 +151,7 @@ export class AccountListActionsCell {
   protected readonly canImpersonate = computed(() =>
     canShowImpersonateAction(this.context.row.original.email, {
       hasImpersonatePermission: this.currentAccount.hasPermission('oAuth.credential.impersonalize'),
-      isImpersonating: this.tokenStore.isImpersonating(),
+      isImpersonating: this.sessionStore.isImpersonating(),
       currentEmail: this.currentAccount.email(),
     }),
   );

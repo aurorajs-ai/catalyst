@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T16:49:30.857Z",
+  "generatedAt": "2026-12-23T17:24:00.558Z",
   "totalFiles": 46,
   "totalRules": 406,
   "activeRules": 267,
@@ -14859,7 +14859,7 @@
       "paths": [
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts",
         "frontend/src/app/domains/auth/sign-out/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
@@ -14898,7 +14898,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-05"
+      "last_updated": "2026-12-23"
     },
     "BR-OAUTH-HUBSESSION-006": {
       "id": "BR-OAUTH-HUBSESSION-006",
@@ -14913,7 +14913,7 @@
       "paths": [
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts",
         "frontend/src/app/domains/auth/sign-out/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
@@ -14952,7 +14952,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-05"
+      "last_updated": "2026-12-23"
     },
     "BR-OAUTH-HUBSESSION-007": {
       "id": "BR-OAUTH-HUBSESSION-007",
@@ -14967,7 +14967,7 @@
       "paths": [
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts",
         "frontend/src/app/domains/auth/sign-out/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
@@ -15006,7 +15006,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-05"
+      "last_updated": "2026-12-23"
     },
     "BR-OAUTH-HUBSESSION-009": {
       "id": "BR-OAUTH-HUBSESSION-009",
@@ -15021,7 +15021,7 @@
       "paths": [
         "backend/src/@app/o-auth/flows/application/session/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
+        "backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts",
         "frontend/src/app/domains/auth/sign-out/**",
         "backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts",
         "backend/src/@app/o-auth/flows/application/sign-in/**",
@@ -15060,7 +15060,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-05"
+      "last_updated": "2026-12-23"
     },
     "BR-OAUTH-REFRESHTOKEN-002": {
       "id": "BR-OAUTH-REFRESHTOKEN-002",
@@ -37821,7 +37821,7 @@
       ]
     },
     {
-      "pattern": "backend/src/@api/authorization-code/controllers/**",
+      "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-003",
         "BR-OAUTH-HUBSESSION-006",

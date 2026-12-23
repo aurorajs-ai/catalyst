@@ -1,11 +1,13 @@
 /**
  * OAuthBootstrapSeeder — creates the minimum OAuth records for the SPA login to work out of the
- * box: the `aurora` application as a PUBLIC client (`tokenEndpointAuthMethod: NONE`, no secret),
- * the AUTHORIZATION_CODE client the SPA signs in through, and the pivot that links them.
+ * box: the `aurora` application as a CONFIDENTIAL client (`CLIENT_SECRET_BASIC`, the secret of
+ * `OAUTH_APPLICATION_SECRET`: the backend of the SPA holds it), the AUTHORIZATION_CODE client the
+ * SPA signs in through, and the pivot that links them.
  *
  * Seeds only an EMPTY `o_auth_application` table. On an initialized system it neither creates nor
- * reconciles anything: an operator who edited or deleted these rows keeps their decision, and
- * existing databases are moved to this shape by the `spa-public-client` data migration.
+ * reconciles anything: an operator who edited or deleted these rows keeps their decision. Existing
+ * databases are moved to this shape by the `o-auth-confidential-central-application` data
+ * migration and `OAuthCentralApplicationInitializer`, which stores the missing secret.
  *
  * Gate: only runs when BOOTSTRAP_SEED=true OR NODE_ENV !== 'production'.
  *
@@ -64,6 +66,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     private readonly createApplicationClientService: OAuthCreateApplicationClientService,
   ) {}
 
+  /** @rule BR-OAUTH-APPLICATION-003 */
   @WithSystemContext('o-auth.bootstrap-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {
@@ -83,6 +86,12 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
         return;
       }
 
+      const secret = process.env.OAUTH_APPLICATION_SECRET;
+      if (!secret) {
+        this.logger.warn('OAUTH_APPLICATION_SECRET is not set — nothing to seed');
+        return;
+      }
+
       // ONE transaction: a failure partway leaves the table empty, so the next boot retries
       // instead of the empty-table gate skipping a half-seeded installation forever.
       await this.db.transaction(async (tx) => {
@@ -91,7 +100,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
           repositoryOptions: { transaction: tx },
         };
 
-        await this.seedOAuthApplication(handlerMeta);
+        await this.seedOAuthApplication(secret, handlerMeta);
         await this.seedOAuthClient(handlerMeta);
         await this.seedOAuthApplicationClient(handlerMeta);
       });
@@ -104,14 +113,15 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     }
   }
 
-  private async seedOAuthApplication(handlerMeta: HandlerMeta): Promise<void> {
-    this.logger.log('Creating OAuthApplication (public client)...');
+  private async seedOAuthApplication(secret: string, handlerMeta: HandlerMeta): Promise<void> {
+    this.logger.log('Creating OAuthApplication (confidential client)...');
     await this.createApplicationHandler.main(
       {
         id: BOOTSTRAP_OAUTH_APP_ID,
         code: BOOTSTRAP_OAUTH_APP_CODE,
         name: 'Aurora',
-        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
+        secret,
         clientIds: [],
       },
       handlerMeta,

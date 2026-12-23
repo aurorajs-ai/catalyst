@@ -9,7 +9,7 @@ import {
   untracked,
   type EnvironmentProviders,
 } from '@angular/core';
-import { TokenStore } from './token-store.service';
+import { SessionStore } from './session-store.service';
 
 /**
  * Callbacks registered via {@link provideAuthenticatedInitializer}. They run once each time
@@ -37,13 +37,13 @@ export function provideAuthenticatedInitializer(callback: () => void): Environme
 
 /**
  * Fires the registered {@link AUTHENTICATED_INITIALIZER} callbacks on each `false → true` edge of
- * `TokenStore.authenticated()`, and re-arms on sign-out so the next sign-in runs them again. The
- * `authenticated` signal hydrates synchronously from localStorage, so a refresh / deep-link into
- * an authenticated URL also triggers them once. Bootstrapped by `provideAuthentication()`.
+ * `SessionStore.authenticated()`, and re-arms on sign-out so the next sign-in runs them again. On
+ * a reload the edge arrives when the first guard reads the session. Bootstrapped by
+ * `provideAuthentication()`.
  */
 @Service()
 export class AuthenticatedInitializerRunner {
-  private readonly tokenStore = inject(TokenStore);
+  private readonly sessionStore = inject(SessionStore);
   private readonly injector = inject(EnvironmentInjector);
   private readonly initializers = inject(AUTHENTICATED_INITIALIZER, { optional: true }) ?? [];
 
@@ -51,7 +51,7 @@ export class AuthenticatedInitializerRunner {
     let armed = true;
 
     effect(() => {
-      if (this.tokenStore.authenticated()) {
+      if (this.sessionStore.authenticated()) {
         if (armed) {
           armed = false;
           // Outside the reactive context, so a callback may create its own effect (`toObservable`).

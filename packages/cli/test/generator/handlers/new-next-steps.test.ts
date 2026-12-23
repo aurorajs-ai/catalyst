@@ -34,6 +34,14 @@ describe('newNextSteps', () => {
     expect(text).to.match(/APP_CORS_ORIGIN=http:\/\/localhost:4200\n/);
   });
 
+  // identity stops the boot without it, and a project never gets a shared default
+  it('tells the developer to create the secret of the application before the first boot', () => {
+    expect(text).to.include('OAUTH_APPLICATION_SECRET');
+    expect(text).to.include('openssl rand -hex 32');
+    expect(text.indexOf('OAUTH_APPLICATION_SECRET')).to.be.greaterThan(text.indexOf('catalyst add identity'));
+    expect(text.indexOf('OAUTH_APPLICATION_SECRET')).to.be.lessThan(text.indexOf('pnpm dev'));
+  });
+
   it('tells the developer to create an empty PostgreSQL database', () => {
     expect(text).to.match(/empty PostgreSQL database/);
   });
@@ -47,6 +55,14 @@ describe('newNextSteps with the mobile application', () => {
     expect(order, 'every step is present').to.not.include(-1);
     expect(order, 'the steps keep their order').to.deep.equal([...order].sort((a, b) => a - b));
     expect(text).to.contain('identity');
+  });
+
+  // The seeded `aurora` is confidential: without this step the mobile application cannot sign in
+  it('registers the public application of the mobile application before starting it', () => {
+    const text = newNextSteps('my-app', true);
+
+    expect(text).to.contain('aurora-mobile (method NONE)');
+    expect(text.indexOf('aurora-mobile (method NONE)')).to.be.lessThan(text.indexOf('pnpm mobile:dev'));
   });
 
   it('allows the mobile application to call the backend too', () => {

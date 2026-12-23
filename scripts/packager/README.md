@@ -50,9 +50,9 @@ What does not, and where it is dropped (`IGNORED` in `mobile/application.mjs`):
 
 The identity of the application is written as tokens, `__MOBILE_APP_ID__` and `__MOBILE_APP_NAME__`, in the files
 of `IDENTITY_FILES`; the CLI replaces them per project. Only the Android `applicationId` takes the identifier: the
-`namespace` and the Java package keep `dev.aurorajs.mobile`. `applicationCode` becomes `aurora`, the OAuth
-application the `identity` package seeds, and `@aurorajs.dev/core-front` takes the same range as the frontend
-template (`lib/core-front-version.mjs`).
+`namespace` and the Java package keep `dev.aurorajs.mobile`. `applicationCode` stays `aurora-mobile`: a project
+registers that public application, because the `aurora` that `identity` seeds is confidential. `@aurorajs.dev/core-front`
+takes the same range as the frontend template (`lib/core-front-version.mjs`).
 
 Each removal aborts naming the file and the element when it finds nothing to remove, and the run ends by failing
 on any symlink, any reference to the example process and any framework identity outside the declared places. A

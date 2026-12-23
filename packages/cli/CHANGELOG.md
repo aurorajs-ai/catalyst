@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING: the web application holds no token.** With `identity`, the backend keeps the tokens in a
+  server-side session and the browser holds one `HttpOnly` cookie. `OAUTH_APPLICATION_CODE`,
+  `OAUTH_APPLICATION_SECRET` and `APP_CORS_ORIGIN` are required, the frontend and its backend must be same-site, `aurora` is a
+  confidential client, `POST /auth/refresh` is removed and every user signs in again. An installed
+  project follows "Upgrade to the browser session" in the README.
+
 - **BREAKING — the CLI requires Node.js 24.** `engines.node` moves from
   `^22.22.2 || ^24.15.0 || >=26.0.0` to `^24.15.0 || >=26.0.0`, the minimum the
   rest of the toolchain already assumes (native TypeScript type stripping,

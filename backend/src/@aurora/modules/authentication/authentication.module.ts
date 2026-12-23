@@ -9,6 +9,7 @@ import { AccessTokenLivenessService } from './infrastructure/strategies/access-t
 import { AudienceConfinementService } from './infrastructure/strategies/audience-confinement.service.js';
 import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/index.js';
 import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter.js';
+import { BrowserSessionCredentialService } from './infrastructure/strategies/browser-session-credential.service.js';
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy.js';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
@@ -24,7 +25,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  * `@app/o-auth/shared/services/token-retention.service` and is registered in `OAuthModule`,
  * not here, for the same reason.
  *
- * The local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` defaults come from the
+ * The local `ACCOUNT_LOADER` / `ACCESS_TOKEN_STATE_READER` / `BROWSER_SESSION_RESOLVER` defaults come from the
  * `@config/authentication` composition point: the scaffold declares them, a project with
  * `identity` declares none (a binding inside this module would shadow the global IAM bridge).
  *
@@ -41,6 +42,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
  *     indirectly by controllers that read the hub_session cookie.
  *   - `AccessTokenLivenessService` — the access-token row + account check, consumed by
  *     `LocalProviderAdapter` and by WebSocket gateways at their handshake.
+ *   - `BrowserSessionCredentialService` — the cookie session as the credential of a WebSocket.
  *   - `AudienceConfinementService` — confines an `MCP_RESOURCE_URL`-audience token to the MCP endpoint
  *     and the internal loopback call; owns the per-process secret the `mcp` package sends.
  *   - `AuthenticationCacheInvalidatorAdapter` — exported as a concrete class (zero-leak variant);
@@ -61,6 +63,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
     AudienceConfinementService,
+    BrowserSessionCredentialService,
     ...authenticationLocalProviders,
   ],
   exports: [
@@ -69,6 +72,7 @@ import { AuthenticationBootWarning } from './infrastructure/warnings/authenticat
     AuthenticationCacheInvalidatorAdapter,
     AccessTokenLivenessService,
     AudienceConfinementService,
+    BrowserSessionCredentialService,
   ],
 })
 export class AuthenticationModule {}

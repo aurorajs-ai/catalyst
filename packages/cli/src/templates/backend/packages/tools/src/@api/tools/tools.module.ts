@@ -150,7 +150,7 @@ import { ToolsSeeder } from './tools.seeder.js';
     ManualModule,
     // #region AI customizations — assistant voice gateway
     // AuthenticationModule: direct import (same pattern as OAuthModule) so the voice gateway can
-    // @Inject(HUB_SESSION_MANAGER) for its handshake.
+    // @Inject(HUB_SESSION_MANAGER) and the credential checks for its handshake.
     AuthenticationModule,
     // #endregion
   ],

@@ -16,6 +16,8 @@ A new CLI generated with oclif
 * [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
 * [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
+* [Retirement of the authorization-code package](#retirement-of-the-authorization-code-package)
+* [Upgrade to the browser session](#upgrade-to-the-browser-session)
 * [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
@@ -251,7 +253,7 @@ From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at
 
 # Leave a package the CLI no longer ships
 
-A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`.
+A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`. `authorization-code` needs none of this: see "Retirement of the authorization-code package" below.
 
 1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. While the CLI ships a package, the render writes its `*.module.yaml` to `blueprint/<bc>/` (the module-definitions sidecar); the release that removes it stops delivering them, so copy them too, and copy by hand only what the render never delivers, such as `blueprint/<bc>/.locks/`.
 2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
@@ -267,6 +269,37 @@ A package the CLI stopped shipping leaves its files in the project, but the new 
 6. Run `pnpm back:graphql:types`, build both stacks, commit, and push `main` and `aurora/scaffold` (`git push origin main aurora/scaffold`).
 
 From then on the package is project-owned: nothing in the CLI mentions it, and `catalyst generate` registers its bounded contexts in `project.composition.ts` like any other bounded context of the project.
+
+# Retirement of the authorization-code package
+
+The CLI ships no `authorization-code` package: its code, and the `/auth/*` routes, arrive with `identity`. A project whose `aurora.lock.yaml` contains `authorization-code` is refused by `catalyst upgrade`, `catalyst add` and `catalyst generate` until that line is gone.
+
+1. On a clean `main`, remove `- authorization-code` from `aurora.lock.yaml` and commit.
+2. Run `catalyst upgrade`.
+
+Nothing is restored or taken over. The merge moves the controller and the PKCE files into `o-auth`, keeping the changes the project made to them, and deletes `backend/src/@api/authorization-code/`. A project that changed `authorization-code.module.ts` gets a modify/delete conflict on it: move what the project added to `backend/src/@api/o-auth/o-auth.module.ts`, run `git rm` on the old file and commit.
+
+# Upgrade to the browser session
+
+The web application holds no token any more: its own backend keeps them and the browser holds one `HttpOnly` cookie. The mobile application, MCP and integrations keep sending Bearer. `POST /auth/refresh` no longer exists. For an installed project with `identity`, in this order:
+
+1. Set the variables of the backend. In `local-provider` mode the boot now stops without `OAUTH_APPLICATION_CODE` (`aurora`) or `OAUTH_APPLICATION_SECRET` (a value of your own, for example `openssl rand -hex 32`). A satellite keeps the code and the secret that the hub gave it. `APP_CORS_ORIGIN` must list the origin of the frontend: a request with the session cookie from another origin is refused with 403. If the project is served over plain HTTP (case 3 of "Domains and DNS"), set `OAUTH_BROWSER_SESSION_COOKIE_SECURE=false`: a browser drops the `Secure` cookie and nobody can sign in. Set the variables in every environment, the encrypted files of the deployments included. Check that the frontend and its own backend are same-site; the hub may be on any site.
+2. With a mobile application: register the public application `aurora-mobile` and publish that version of the application first.
+3. Run `catalyst upgrade` (for a lockfile with `authorization-code`, see "Retirement of the authorization-code package" above).
+4. Generate the migration of the new table: `pnpm db:generate --name identity`.
+5. In `local-provider` mode, make the application `aurora` a confidential client. The CLI ships no migrations, so write it once: `pnpm db:generate --name confidential-aurora --custom`, and put this in the empty file that it creates:
+
+   ```sql
+   UPDATE "o_auth_application"
+   SET "token_endpoint_auth_method" = 'CLIENT_SECRET_BASIC', "secret" = NULL, "updated_at" = now()
+   WHERE "code" = 'aurora' AND "token_endpoint_auth_method" = 'NONE';
+   ```
+
+   The boot then stores the hash of `OAUTH_APPLICATION_SECRET`. Without this step every web sign-in fails. Check first that no satellite or integration uses `aurora` as a public client.
+6. Upgrade a hub before its satellites, so the request budget of confidential clients is active.
+7. Deploy the backend and the frontend together. Every user signs in again.
+
+**Rollback**: deploy the previous version and set `aurora` back to `NONE` with a null secret. The new table can stay. Every user signs in again.
 
 # Install a framework solution from its repository
 
@@ -540,7 +573,11 @@ catalyst env encrypt --env prod --config ../aurora.yaml   # writes .env.prod.enc
 
 | Variable | Value |
 | --- | --- |
-| `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com`. In case 3 it is `http://`, see "Domains and DNS" |
+| `APP_CORS_ORIGIN` | The frontend's public URL, e.g. `https://app.my-domain.com`. In case 3 it is `http://`, see "Domains and DNS". Required: the session cookie of the web application is accepted only from these origins |
+| `OAUTH_APPLICATION_CODE` | Required: the code with which the backend identifies itself. `aurora` with `local-provider` (the boot stops without it). With `aurora-hub`, the code that the hub gave the application |
+| `OAUTH_APPLICATION_SECRET` | Required with `local-provider` (the boot stops without it): a secret of this environment, for example from `openssl rand -hex 32`. With `aurora-hub`, the secret that the hub gave the application |
+| `OAUTH_SIGN_IN_FRONTEND_URL` | With `local-provider`, the frontend's public URL: the sign-in form and the callback of the web application live there. It defaults to `http://localhost:4200` |
+| `OAUTH_BROWSER_SESSION_COOKIE_SECURE` | Leave it unset in cases 1 and 2: the session cookie of the web application is `Secure` by default. Case 3 serves HTTP only: set `false` there, or nobody can sign in |
 | `TRUST_PROXY` | `1` (Traefik is one hop) |
 | `DATABASE_MIGRATE_ON_BOOT` | `true` (migrations run at boot) |
 | `NODE_ENV` | `production` |
@@ -626,6 +663,8 @@ api: {
 ```
 
 ## Domains and DNS
+
+The frontend and its backend must be same-site (the same registrable domain and scheme), because the session cookie is `SameSite=Strict`: two subdomains of one domain work, two different domains do not.
 
 The three cases are decided by what you declare:
 

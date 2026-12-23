@@ -4,17 +4,20 @@ import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services
 import {
   ACCESS_TOKEN_STATE_READER,
   ACCOUNT_LOADER,
+  BROWSER_SESSION_RESOLVER,
   HUB_SESSION_MANAGER,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   AccessTokenLivenessService,
   AudienceConfinementService,
+  BrowserSessionCredentialService,
 } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { RequestContext } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
 import type { Mock } from 'vitest';
 import {
   MAX_VOICE_CONTEXT_BYTES,
@@ -32,6 +35,7 @@ const FORM = { formId: 'billing.invoice', mode: 'new', fields: [] };
 const SCREEN = { screenId: 'billing.invoice' };
 const ASK = 'tools.assistant.ask';
 const MCP_URL = 'https://erp.example/mcp';
+const APP_ORIGIN = 'https://app.example';
 
 describe('ToolsAssistantVoiceGateway', () => {
   let gateway: ToolsAssistantVoiceGateway;
@@ -40,6 +44,8 @@ describe('ToolsAssistantVoiceGateway', () => {
   const accountLoader = { loadById: vi.fn() };
   const cache = { get: vi.fn(), set: vi.fn() };
   const voiceService = { runTurn: vi.fn() };
+  const sessionResolver = { hasSessionCookie: vi.fn(), resolve: vi.fn() };
+  let env: Record<string, string>;
   const keyValueConfig = { getKeyValue: vi.fn() };
   let keyValues: Record<string, unknown>;
   let permissions: string[];
@@ -53,6 +59,11 @@ describe('ToolsAssistantVoiceGateway', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    env = {
+      OAUTH_STRATEGY: 'local-provider',
+      MCP_RESOURCE_URL: MCP_URL,
+      APP_CORS_ORIGIN: `${APP_ORIGIN}, https://other.example`,
+    };
     voiceService.runTurn.mockReset();
     cache.get.mockResolvedValue(undefined);
     keyValues = {
@@ -85,10 +96,9 @@ describe('ToolsAssistantVoiceGateway', () => {
         // the HTTP guard applies, not a mock of it.
         AccessTokenLivenessService,
         AudienceConfinementService,
-        {
-          provide: ConfigService,
-          useValue: { get: (key: string) => (key === 'MCP_RESOURCE_URL' ? MCP_URL : undefined) },
-        },
+        BrowserSessionCredentialService,
+        { provide: ConfigService, useValue: { get: (key: string) => env[key] } },
+        { provide: BROWSER_SESSION_RESOLVER, useValue: sessionResolver },
         { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
         { provide: ACCESS_TOKEN_STATE_READER, useValue: accessTokenStateReader },
         { provide: ACCOUNT_LOADER, useValue: accountLoader },
@@ -299,6 +309,258 @@ describe('ToolsAssistantVoiceGateway', () => {
 
       expect(next).toHaveBeenCalledWith(expect.any(Error));
       expect(client.data.accountId).toBeUndefined();
+    });
+  });
+
+  describe('browser session cookie', () => {
+    let cookie: string;
+    let identityKey: string;
+    let session: { accessToken: string; identityKey: string };
+
+    const resolved = () => ({
+      kind: 'resolved' as const,
+      session: { ...session, accountId: ACCOUNT_ID },
+    });
+
+    /** The fake issuer: each token names one access-token row. */
+    let rows: Map<string, Record<string, unknown>>;
+    let jtiByToken: Map<string, string>;
+    const issueToken = (jti: string): string => {
+      const token = randomUUID();
+      jtiByToken.set(token, jti);
+      rows.set(jti, liveRow());
+      return token;
+    };
+    /** A renewal revokes the previous access token at once. */
+    const rotate = (): void => {
+      rows.set(jtiByToken.get(session.accessToken)!, liveRow({ isRevoked: true }));
+      session = { ...session, accessToken: issueToken(randomUUID()) };
+    };
+
+    beforeEach(() => {
+      cookie = `aurora-session=${randomUUID()}`;
+      identityKey = randomUUID();
+      rows = new Map();
+      jtiByToken = new Map();
+      hubSessionManager.verifyAccessToken.mockImplementation((token: string) => {
+        const jti = jtiByToken.get(token);
+        return jti ? { jti, accountId: ACCOUNT_ID, actorId: null } : null;
+      });
+      accessTokenStateReader.findById.mockImplementation(async (jti: string) => rows.get(jti));
+      session = { accessToken: issueToken(randomUUID()), identityKey };
+      sessionResolver.hasSessionCookie.mockImplementation((req) => Boolean(req.headers.cookie));
+      sessionResolver.resolve.mockImplementation(async () => resolved());
+    });
+
+    const cookieClient = (
+      overrides: { auth?: Record<string, unknown>; headers?: Record<string, unknown> } = {},
+    ): Client =>
+      buildClient({
+        auth: overrides.auth ?? { identityKey },
+        headers: overrides.headers ?? { cookie, origin: APP_ORIGIN },
+      });
+
+    const openCookieSession = async (): Promise<Client> => {
+      const client = cookieClient();
+      expect(await handshake(client)).toHaveBeenCalledWith();
+      return client;
+    };
+
+    const expectRefused = (client: Client, next: ReturnType<typeof vi.fn>): void => {
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(next.mock.calls[0][0].message).toBe('unauthorized');
+      expect(next.mock.calls[0][0].data).toBeUndefined();
+      expect(client.data.accountId).toBeUndefined();
+    };
+
+    const expectEnded = (client: Client, reason = 'unauthorized'): void => {
+      expect(client.emit.mock.calls).toEqual([['voice:session-ended', { reason }]]);
+      expect(client.disconnect).toHaveBeenCalled();
+      expect(voiceService.runTurn).not.toHaveBeenCalled();
+    };
+
+    it('accepts the cookie of a live session with an allowed origin and the identity key', async () => {
+      const client = cookieClient();
+
+      const next = await handshake(client);
+
+      expect(next).toHaveBeenCalledWith();
+      expect(client.data).toEqual({ accountId: ACCOUNT_ID, identityKey });
+    });
+
+    it.each([
+      ['no Origin', () => ({ headers: { cookie } })],
+      ['another origin', () => ({ headers: { cookie, origin: 'https://evil.example' } })],
+      ['no identity key', () => ({ auth: {} })],
+    ])('refuses %s without reading the session', async (_label, overrides) => {
+      const client = cookieClient(overrides());
+
+      const next = await handshake(client);
+
+      expectRefused(client, next);
+      expect(sessionResolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('refuses the key of another identity', async () => {
+      const client = cookieClient({ auth: { identityKey: randomUUID() } });
+
+      expectRefused(client, await handshake(client));
+    });
+
+    it.each(['ended', 'unavailable', 'none'])(
+      'refuses a session that resolves as %s',
+      async (kind) => {
+        sessionResolver.resolve.mockResolvedValue({ kind, expiredCookie: null });
+        const client = cookieClient();
+
+        expectRefused(client, await handshake(client));
+      },
+    );
+
+    it('logs the cause of a refusal without the cookie, the key or the token', async () => {
+      const warn = vi.spyOn(Logger.prototype, 'warn');
+      const wrongKey = randomUUID();
+
+      await handshake(cookieClient({ auth: { identityKey: wrongKey } }));
+
+      const logged = JSON.stringify(warn.mock.calls);
+      expect(logged).toContain('identity key');
+      for (const secret of [cookie.split('=')[1], wrongKey, identityKey, session.accessToken]) {
+        expect(logged).not.toContain(secret);
+      }
+    });
+
+    it('ignores the cookie when OAUTH_STRATEGY is none', async () => {
+      env.OAUTH_STRATEGY = 'none';
+      const client = cookieClient();
+
+      expectRefused(client, await handshake(client));
+      expect(sessionResolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('reads no session when the request carries no session cookie', async () => {
+      sessionResolver.hasSessionCookie.mockReturnValue(false);
+      const client = cookieClient();
+
+      expectRefused(client, await handshake(client));
+      expect(sessionResolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('resolves the session inside an open request context, which a renewal audits into', async () => {
+      const ids: string[] = [];
+      sessionResolver.resolve.mockImplementation(async () => {
+        await Promise.resolve();
+        ids.push(RequestContext.correlationId);
+        return resolved();
+      });
+
+      const client = await openCookieSession();
+      await gateway.onPhrase(client, phrase());
+
+      expect(ids).toHaveLength(2);
+    });
+
+    it('lets an invalid token win over a live cookie', async () => {
+      const client = cookieClient({ auth: { token: 'not-a-token', identityKey } });
+
+      expectRefused(client, await handshake(client));
+      expect(sessionResolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it.each([['Bearer not-a-token'], ['Basic abc']])(
+      'lets the header "%s" win over a live cookie',
+      async (authorization) => {
+        const client = cookieClient({
+          headers: { cookie, origin: APP_ORIGIN, authorization },
+        });
+
+        expectRefused(client, await handshake(client));
+        expect(sessionResolver.resolve).not.toHaveBeenCalled();
+      },
+    );
+
+    it('needs no origin for a valid token sent beside the cookie', async () => {
+      const client = cookieClient({
+        auth: { token: session.accessToken },
+        headers: { cookie },
+      });
+
+      expect(await handshake(client)).toHaveBeenCalledWith();
+      expect(sessionResolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('processes a message after the tokens of the session were renewed', async () => {
+      const client = await openCookieSession();
+      rotate();
+
+      await gateway.onPhrase(client, phrase());
+
+      expect(voiceService.runTurn).toHaveBeenCalledTimes(1);
+      expect(client.disconnect).not.toHaveBeenCalled();
+    });
+
+    it('resolves once more when a parallel rotation revoked the token it had read', async () => {
+      const client = await openCookieSession();
+      const stale = resolved();
+      rotate();
+      sessionResolver.resolve.mockClear();
+      sessionResolver.resolve.mockResolvedValueOnce(stale);
+
+      await gateway.onPhrase(client, phrase());
+
+      expect(voiceService.runTurn).toHaveBeenCalledTimes(1);
+      expect(sessionResolver.resolve).toHaveBeenCalledTimes(2);
+      expect(sessionResolver.resolve.mock.calls[1][1]).toBe(stale.session.accessToken);
+    });
+
+    const messages: [string, (client: Client) => Promise<void>][] = [
+      ['voice:phrase', (client) => gateway.onPhrase(client, phrase())],
+      ['voice:cancel-speech', (client) => gateway.onCancelSpeech(client)],
+    ];
+
+    it.each(messages)('%s: a new identity key ends the voice session', async (_event, send) => {
+      const client = await openCookieSession();
+      session = { ...session, identityKey: randomUUID() };
+
+      await send(client);
+
+      expectEnded(client);
+    });
+
+    it.each(messages)('%s: an ended session ends the voice session', async (_event, send) => {
+      const client = await openCookieSession();
+      sessionResolver.resolve.mockResolvedValue({ kind: 'ended', expiredCookie: null });
+
+      await send(client);
+
+      expectEnded(client);
+    });
+
+    it('ends the voice session when the refused token is the only one the session has', async () => {
+      const client = await openCookieSession();
+      rows.set(jtiByToken.get(session.accessToken)!, liveRow({ isRevoked: true }));
+
+      await gateway.onPhrase(client, phrase());
+
+      expectEnded(client);
+    });
+
+    it('ends the voice session as unavailable when a due renewal cannot run', async () => {
+      const client = await openCookieSession();
+      sessionResolver.resolve.mockResolvedValue({ kind: 'unavailable' });
+
+      await gateway.onPhrase(client, phrase());
+
+      expectEnded(client, 'unavailable');
+    });
+
+    it('checks the permission of the account on each message', async () => {
+      const client = await openCookieSession();
+      permissions = [];
+
+      await gateway.onPhrase(client, phrase());
+
+      expectEnded(client);
     });
   });
 

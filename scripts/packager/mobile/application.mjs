@@ -202,20 +202,6 @@ function removeExampleTranslations(publishDir) {
 }
 
 /**
- * Both environments sign in with the OAuth application the `identity` package seeds (`aurora`),
- * whose redirect the backend matches ignoring the port of a loopback address (design D7).
- */
-function setSeededApplicationCode(publishDir) {
-  for (const relative of ['src/environments/environment.ts', 'src/environments/environment.local.ts']) {
-    const source = readText(publishDir, relative);
-    const framework = "applicationCode: 'aurora-mobile',";
-    if (!source.includes(framework)) fail(relative, framework, 'does not declare');
-    writeText(publishDir, relative, source.replace(framework, "applicationCode: 'aurora',"));
-  }
-  console.log("✓ Set applicationCode to 'aurora'");
-}
-
-/**
  * The backend of a new project listens on 8080, and the frontend step writes that address in the web
  * environments. This repository runs on 9080.
  */
@@ -293,7 +279,6 @@ export async function buildMobileApplication({ sourceDir = 'mobile', publishDir 
   await editPackageJson(publishDir);
   writeEmptyProjectProcesses(publishDir);
   removeExampleTranslations(publishDir);
-  setSeededApplicationCode(publishDir);
   setBackendPort(publishDir);
   writeIdentityTokens(publishDir);
   assertCleanApplication(publishDir);

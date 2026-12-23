@@ -524,16 +524,17 @@ const AUTHENTICATION_GUARDS_DOC = {
 
 const AUTHENTICATION_PROVIDERS_DOC = {
   disabled: `/**
- * Local defaults of \`AuthenticationModule\`: an anonymous account loader and a null access-token
- * state reader that fails closed (the scaffold has no access-token table). Spread by
- * \`authentication.module.ts\`, which stays a leaf (HR-MODGRAPH-001).
+ * Local defaults of \`AuthenticationModule\`: an anonymous account loader, a null access-token
+ * state reader that fails closed (the scaffold has no access-token table) and a null browser-session
+ * resolver, so no cookie authenticates. Spread by \`authentication.module.ts\`, which stays a leaf
+ * (HR-MODGRAPH-001).
  */
 `,
   identity: `/**
- * Local defaults of \`AuthenticationModule\`: none. \`identity\` binds the real \`ACCOUNT_LOADER\` and
- * \`ACCESS_TOKEN_STATE_READER\` through \`BridgesModule\`, and a provider declared inside the module
- * would shadow the global one. Spread by \`authentication.module.ts\`, which stays a leaf
- * (HR-MODGRAPH-001).
+ * Local defaults of \`AuthenticationModule\`: none. \`identity\` binds the real \`ACCOUNT_LOADER\`,
+ * \`ACCESS_TOKEN_STATE_READER\` and \`BROWSER_SESSION_RESOLVER\` through \`BridgesModule\`, and a
+ * provider declared inside the module would shadow the global one. Spread by
+ * \`authentication.module.ts\`, which stays a leaf (HR-MODGRAPH-001).
  */
 `,
 };
@@ -566,10 +567,15 @@ export function authenticationComposition(withIdentity: boolean): string {
 
     imports.add(`${authentication}/domain/ports/index.js`, 'ACCESS_TOKEN_STATE_READER');
     imports.add(`${authentication}/domain/ports/index.js`, 'ACCOUNT_LOADER');
+    imports.add(`${authentication}/domain/ports/index.js`, 'BROWSER_SESSION_RESOLVER');
     imports.add(`${localProvider}/anonymous-account-loader.adapter.js`, 'AnonymousAccountLoaderAdapter');
     imports.add(
       `${localProvider}/null-access-token-state-reader.adapter.js`,
       'NullAccessTokenStateReaderAdapter',
+    );
+    imports.add(
+      `${localProvider}/null-browser-session-resolver.adapter.js`,
+      'NullBrowserSessionResolverAdapter',
     );
     imports.add('@aurorajs.dev/core-back', 'AuthenticationDisabledAdapterGuard');
     imports.add('@aurorajs.dev/core-back', 'AuthorizationDisabledAdapterGuard');
@@ -583,6 +589,8 @@ ${INDENT}AnonymousAccountLoaderAdapter,
 ${INDENT}{ provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
 ${INDENT}NullAccessTokenStateReaderAdapter,
 ${INDENT}{ provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter },
+${INDENT}NullBrowserSessionResolverAdapter,
+${INDENT}{ provide: BROWSER_SESSION_RESOLVER, useExisting: NullBrowserSessionResolverAdapter },
 ];
 `;
   }

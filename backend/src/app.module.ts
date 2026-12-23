@@ -5,7 +5,6 @@
  * Composed from the installed package manifests on every render. Register project entries in
  * project.composition.ts instead of editing this file.
  */
-import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module.js';
 import { AutomationModule } from '@api/automation/automation.module.js';
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { CommonModule } from '@api/common/common.module.js';
@@ -56,7 +55,6 @@ import { projectModules } from './project.composition.js';
     HandlerRegistryModule,
     HealthModule,
     ManualModule,
-    AuthorizationCodeModule,
     QueueManagerModule,
     AutomationModule,
     CommonModule,

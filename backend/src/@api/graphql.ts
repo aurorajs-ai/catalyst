@@ -3209,6 +3209,54 @@ export interface OAuthUpdateAuthorizationCodesInput {
   isUsed?: Nullable<GraphQLBoolean>;
 }
 
+export interface OAuthCreateBrowserSessionInput {
+  id: string;
+  tokenHash: GraphQLString;
+  accountId: string;
+  accessToken: GraphQLString;
+  refreshToken: GraphQLString;
+  accessTokenExpiresAt: GraphQLISODateTime;
+  impersonatedAccountId?: Nullable<string>;
+  impersonationAccessToken?: Nullable<GraphQLString>;
+  impersonationExpiresAt?: Nullable<GraphQLISODateTime>;
+  identityKey: GraphQLString;
+  renewalLeaseExpiresAt?: Nullable<GraphQLISODateTime>;
+  isRevoked: GraphQLBoolean;
+  expiresAt: GraphQLISODateTime;
+}
+
+export interface OAuthUpdateBrowserSessionByIdInput {
+  id: string;
+  tokenHash?: Nullable<GraphQLString>;
+  accountId?: Nullable<string>;
+  accessToken?: Nullable<GraphQLString>;
+  refreshToken?: Nullable<GraphQLString>;
+  accessTokenExpiresAt?: Nullable<GraphQLISODateTime>;
+  impersonatedAccountId?: Nullable<string>;
+  impersonationAccessToken?: Nullable<GraphQLString>;
+  impersonationExpiresAt?: Nullable<GraphQLISODateTime>;
+  identityKey?: Nullable<GraphQLString>;
+  renewalLeaseExpiresAt?: Nullable<GraphQLISODateTime>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface OAuthUpdateBrowserSessionsInput {
+  id?: Nullable<string>;
+  tokenHash?: Nullable<GraphQLString>;
+  accountId?: Nullable<string>;
+  accessToken?: Nullable<GraphQLString>;
+  refreshToken?: Nullable<GraphQLString>;
+  accessTokenExpiresAt?: Nullable<GraphQLISODateTime>;
+  impersonatedAccountId?: Nullable<string>;
+  impersonationAccessToken?: Nullable<GraphQLString>;
+  impersonationExpiresAt?: Nullable<GraphQLISODateTime>;
+  identityKey?: Nullable<GraphQLString>;
+  renewalLeaseExpiresAt?: Nullable<GraphQLISODateTime>;
+  isRevoked?: Nullable<GraphQLBoolean>;
+  expiresAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface OAuthCreateClientInput {
   id: string;
   grantType: OAuthClientGrantTypeEnum;
@@ -9541,6 +9589,24 @@ export interface OAuthAuthorizationCode {
   createdAt?: Nullable<GraphQLISODateTime>;
   updatedAt?: Nullable<GraphQLISODateTime>;
   deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface OAuthBrowserSession {
+  id: string;
+  tokenHash: GraphQLString;
+  accountId: string;
+  accessToken?: Nullable<GraphQLString>;
+  refreshToken?: Nullable<GraphQLString>;
+  accessTokenExpiresAt: GraphQLISODateTime;
+  impersonatedAccountId?: Nullable<string>;
+  impersonationAccessToken?: Nullable<GraphQLString>;
+  impersonationExpiresAt?: Nullable<GraphQLISODateTime>;
+  identityKey: GraphQLString;
+  renewalLeaseExpiresAt?: Nullable<GraphQLISODateTime>;
+  isRevoked: GraphQLBoolean;
+  expiresAt: GraphQLISODateTime;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthClient {

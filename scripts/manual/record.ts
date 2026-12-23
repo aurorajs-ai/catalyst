@@ -17,6 +17,7 @@
  * Run: pnpm manual:record <bc> [<lang>]  |  pnpm manual:record --general [<lang>]
  */
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -219,6 +220,7 @@ export const stepFailureMessage = (
 // ---------------------------------------------------------------------------------------------
 
 const BACKEND_PORT = 9480;
+const BACKEND_ORIGIN = `http://localhost:${BACKEND_PORT}`;
 const FRONTEND_PORT = 9481;
 // Its own Redis database, so its queue workers never take the jobs of a running `pnpm dev`.
 const REDIS_DB = 15;
@@ -396,24 +398,39 @@ interface RecordContext {
 }
 
 /**
+ * A GraphQL call of the signed-in page, authenticated as the application does it: the session
+ * cookie and the identity key that `GET /api/auth/session` gives. That read needs the header too,
+ * with any value.
+ */
+export const pageGraphql = (page: Pick<Page, 'evaluate'>, backendOrigin: string, query: string, variables?: object) =>
+  page.evaluate(
+    async ({ origin, body }) => {
+      const session = await fetch(`${origin}/api/auth/session`, {
+        credentials: 'include',
+        headers: { 'X-Aurora-Session': 'manual-record' },
+      });
+      const { identityKey } = await session.json();
+      const response = await fetch(`${origin}/graphql`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-Aurora-Session': identityKey },
+        body,
+      });
+      return response.json();
+    },
+    { origin: backendOrigin, body: JSON.stringify({ query, variables }) },
+  );
+
+/**
  * Marks every tour of the manual as seen for the signed-in account, through the mutation the tour
  * runner itself calls, so no driver.js overlay covers the screen while recording.
  */
 const markToursSeen = async (page: Page, tourIds: string[]): Promise<void> => {
-  const errors = await page.evaluate(
-    async ({ port, items }) => {
-      const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
-      const response = await fetch(`http://localhost:${port}/graphql`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
-        body: JSON.stringify({
-          query: 'mutation($payload: IamMeMetaItemsInput!) { iamAddMeMetaItems(payload: $payload) }',
-          variables: { payload: { key: 'tours', items } },
-        }),
-      });
-      return (await response.json()).errors ?? null;
-    },
-    { port: BACKEND_PORT, items: tourIds },
+  const { errors } = await pageGraphql(
+    page,
+    BACKEND_ORIGIN,
+    'mutation($payload: IamMeMetaItemsInput!) { iamAddMeMetaItems(payload: $payload) }',
+    { payload: { key: 'tours', items: tourIds } },
   );
   if (errors) throw new Error(`Could not mark the manual tours as seen: ${JSON.stringify(errors)}`);
 };
@@ -431,19 +448,7 @@ export const findLangId = (langs: { id: string; iso6392: string }[], iso: string
  * makes a video record the screen in its own language.
  */
 const setProfileLang = async (page: Page, iso: string): Promise<void> => {
-  const graphql = (query: string, variables?: object) =>
-    page.evaluate(
-      async ({ port, body }) => {
-        const credentials = JSON.parse(atob(localStorage.getItem('credentials') ?? ''));
-        const response = await fetch(`http://localhost:${port}/graphql`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credentials.accessToken}` },
-          body,
-        });
-        return response.json();
-      },
-      { port: BACKEND_PORT, body: JSON.stringify({ query, variables }) },
-    );
+  const graphql = (query: string, variables?: object) => pageGraphql(page, BACKEND_ORIGIN, query, variables);
 
   const catalog = await graphql('query { coreGetLangs { id iso6392 } }');
   if (catalog.errors) throw new Error(`Could not read the lang catalog: ${JSON.stringify(catalog.errors)}`);
@@ -455,6 +460,30 @@ const setProfileLang = async (page: Page, iso: string): Promise<void> => {
   );
   if (update.errors) throw new Error(`Could not set the profile language '${iso}': ${JSON.stringify(update.errors)}`);
 };
+
+/** The environment of a recorder backend: `backend/.env` plus what its own database and origin need. */
+export const recorderBackendEnv = (
+  fileEnv: Record<string, string>,
+  database: string,
+  frontendOrigin: string,
+): Record<string, string> => ({
+  ...fileEnv,
+  DATABASE_SCHEMA: database,
+  DATABASE_MIGRATE_ON_BOOT: 'true',
+  BOOTSTRAP_SEED: 'true',
+  BOOTSTRAP_ADMIN_EMAIL: ADMIN_EMAIL,
+  BOOTSTRAP_ADMIN_PASSWORD: ADMIN_PASSWORD,
+  APP_PORT: String(BACKEND_PORT),
+  REDIS_DB: String(REDIS_DB),
+  APP_CORS_ORIGIN: frontendOrigin,
+  APP_FRONTEND_URL: frontendOrigin,
+  OAUTH_SIGN_IN_FRONTEND_URL: frontendOrigin,
+  OAUTH_REDIRECT_URI: `${frontendOrigin}/callback`,
+  // The database is new, so the secret its seeder stores can be new too.
+  OAUTH_APPLICATION_SECRET: randomBytes(32).toString('hex'),
+  // Both servers are plain HTTP on localhost.
+  OAUTH_BROWSER_SESSION_COOKIE_SECURE: 'false',
+});
 
 const recordVideo = async (video: VideoSource, context: RecordContext): Promise<string> => {
   const steps = parseVideoSteps(readFileSync(video.file, 'utf8'), video.file);
@@ -471,18 +500,7 @@ const recordVideo = async (video: VideoSource, context: RecordContext): Promise<
   try {
     backend = await startBackend(join(context.repoRoot, 'backend'), {
       ...process.env,
-      ...context.backendEnv,
-      DATABASE_SCHEMA: database,
-      DATABASE_MIGRATE_ON_BOOT: 'true',
-      BOOTSTRAP_SEED: 'true',
-      BOOTSTRAP_ADMIN_EMAIL: ADMIN_EMAIL,
-      BOOTSTRAP_ADMIN_PASSWORD: ADMIN_PASSWORD,
-      APP_PORT: String(BACKEND_PORT),
-      REDIS_DB: String(REDIS_DB),
-      APP_CORS_ORIGIN: context.frontendOrigin,
-      APP_FRONTEND_URL: context.frontendOrigin,
-      OAUTH_SIGN_IN_FRONTEND_URL: context.frontendOrigin,
-      OAUTH_REDIRECT_URI: `${context.frontendOrigin}/callback`,
+      ...recorderBackendEnv(context.backendEnv, database, context.frontendOrigin),
     });
 
     // Sign-in and setup run without video; only the session passes on, through storageState.

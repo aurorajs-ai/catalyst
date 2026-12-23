@@ -1,5 +1,6 @@
 import type { OAuthCreateImpersonateTokenInput } from '@app/o-auth/flows/index.js';
 import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { ForbiddenException } from '@nestjs/common';
 import type { Mock } from 'vitest';
 import { OAuthCreateImpersonateTokenResolver } from './o-auth-create-impersonate-token.resolver.js';
 
@@ -15,7 +16,10 @@ describe('OAuthCreateImpersonateTokenResolver', () => {
     audience: 'HUB',
   } as AuthenticatedAccount;
   const context = {
-    req: { ip: '127.0.0.1', headers: { 'user-agent': 'jest/test' } } as never,
+    req: {
+      ip: '127.0.0.1',
+      headers: { authorization: 'Bearer the-operator', 'user-agent': 'jest/test' },
+    } as never,
   };
 
   beforeEach(() => {
@@ -27,6 +31,21 @@ describe('OAuthCreateImpersonateTokenResolver', () => {
       }),
     };
     resolver = new OAuthCreateImpersonateTokenResolver(handler as never);
+  });
+
+  it('refuses a request that no Authorization header authenticated, before the flow', async () => {
+    const cookieContext = {
+      req: { headers: { cookie: '__Host-Http-aurora-session-aurora=a-session' } } as never,
+    };
+
+    await expect(
+      resolver.oAuthCreateImpersonateToken(
+        currentAccount,
+        { targetAccountId: TARGET_ID },
+        cookieContext,
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(handler.main).not.toHaveBeenCalled();
   });
 
   it('keeps the camelCase GraphQL members: accessToken, tokenType, expiresIn', async () => {

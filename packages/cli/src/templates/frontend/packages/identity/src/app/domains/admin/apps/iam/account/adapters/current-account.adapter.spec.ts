@@ -26,7 +26,7 @@ vi.mock('environments/environment', () => ({
   },
 }));
 
-import { TokenStore } from '@aurora/modules/authentication';
+import { SessionStore } from '@aurora/modules/authentication';
 import { LangService } from '@aurora/modules/lang';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { type CoreLang } from '@src/src/app/aurora.types';
@@ -57,8 +57,8 @@ function makeIamAccountResponse(permissions: string[] = [], roles: RoleUiPrefere
   };
 }
 
-/** A `TokenStore` stand-in: only the `authenticated` signal the adapter watches. */
-function makeTokenStore(authenticated = true) {
+/** A `SessionStore` stand-in: only the `authenticated` signal the adapter watches. */
+function makeSessionStore(authenticated = true) {
   return { authenticated: signal(authenticated) };
 }
 
@@ -66,7 +66,7 @@ function makeAdapter(apolloMock: { query: ReturnType<typeof vi.fn> }): CurrentAc
   TestBed.configureTestingModule({
     providers: [
       CurrentAccountIamAdapter,
-      { provide: TokenStore, useValue: makeTokenStore() },
+      { provide: SessionStore, useValue: makeSessionStore() },
       { provide: Apollo, useValue: apolloMock },
       { provide: TranslocoService, useValue: { setActiveLang: vi.fn() } },
       { provide: LangService, useValue: { panel: signal([]), load: vi.fn() } },
@@ -526,7 +526,7 @@ function makeAdapterWithDialog(
   TestBed.configureTestingModule({
     providers: [
       CurrentAccountIamAdapter,
-      { provide: TokenStore, useValue: makeTokenStore() },
+      { provide: SessionStore, useValue: makeSessionStore() },
       { provide: Apollo, useValue: apolloMock },
       { provide: HlmDialogService, useValue: dialogMock },
       { provide: TranslocoService, useValue: { setActiveLang: vi.fn() } },
@@ -663,13 +663,13 @@ describe('CurrentAccountIamAdapter — openProfile()', () => {
 
 describe('CurrentAccountIamAdapter — sign-out', () => {
   let apolloMock: { query: ReturnType<typeof vi.fn> };
-  let tokenStore: ReturnType<typeof makeTokenStore>;
+  let sessionStore: ReturnType<typeof makeSessionStore>;
 
   function makeSessionAdapter(): CurrentAccountIamAdapter {
     TestBed.configureTestingModule({
       providers: [
         CurrentAccountIamAdapter,
-        { provide: TokenStore, useValue: tokenStore },
+        { provide: SessionStore, useValue: sessionStore },
         { provide: Apollo, useValue: apolloMock },
         { provide: TranslocoService, useValue: { setActiveLang: vi.fn() } },
         { provide: LangService, useValue: { panel: signal([]), load: vi.fn() } },
@@ -680,7 +680,7 @@ describe('CurrentAccountIamAdapter — sign-out', () => {
 
   beforeEach(() => {
     apolloMock = { query: vi.fn().mockReturnValue(of(makeProfileResponse())) };
-    tokenStore = makeTokenStore();
+    sessionStore = makeSessionStore();
   });
 
   it('keeps the loaded account while the session stays authenticated', () => {
@@ -710,7 +710,7 @@ describe('CurrentAccountIamAdapter — sign-out', () => {
     TestBed.tick();
     expect(adapter.accountId()).toBe('acc-1');
 
-    tokenStore.authenticated.set(false);
+    sessionStore.authenticated.set(false);
     TestBed.tick();
 
     // Each assertion FAILS if the adapter keeps the previous account after sign-out.
@@ -727,12 +727,12 @@ describe('CurrentAccountIamAdapter — sign-out', () => {
     const adapter = makeSessionAdapter();
     adapter.load();
     TestBed.tick();
-    tokenStore.authenticated.set(false);
+    sessionStore.authenticated.set(false);
     TestBed.tick();
     // Without this, the final assertion would pass even if sign-out cleared nothing.
     expect(adapter.accountId()).toBeNull();
 
-    tokenStore.authenticated.set(true);
+    sessionStore.authenticated.set(true);
     adapter.load();
     TestBed.tick();
 
@@ -760,7 +760,7 @@ describe('CurrentAccountIamAdapter — profile language preference', () => {
     TestBed.configureTestingModule({
       providers: [
         CurrentAccountIamAdapter,
-        { provide: TokenStore, useValue: makeTokenStore() },
+        { provide: SessionStore, useValue: makeSessionStore() },
         { provide: Apollo, useValue: apolloMock },
         { provide: TranslocoService, useValue: { setActiveLang } },
         { provide: LangService, useValue: { panel, load: langLoad } },

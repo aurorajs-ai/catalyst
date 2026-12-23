@@ -45,6 +45,17 @@ describe('the identity backend package', () => {
     }
   });
 
+  it('ships the browser session flow behind the /auth/* routes', () => {
+    for (const file of [
+      'src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts',
+      'src/@app/o-auth/flows/application/browser-session/pkce/pkce-helpers.ts',
+      'src/@app/o-auth/flows/application/browser-session/pkce/pkce-verifier-store.service.ts',
+    ]) {
+      assert.ok(exists(BACK, file), file);
+    }
+    assert.ok(!exists(TEMPLATES, 'backend', 'packages', 'authorization-code'));
+  });
+
   it('ships the mailer assets password recovery needs', () => {
     assert.ok(exists(BACK, 'src/i18n/en/iam.json'));
     assert.ok(exists(BACK, 'src/assets/email/templates/forgot-password.mjml'));

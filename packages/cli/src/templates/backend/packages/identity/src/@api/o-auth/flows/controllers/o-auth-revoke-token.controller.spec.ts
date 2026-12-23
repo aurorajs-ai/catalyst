@@ -1,9 +1,9 @@
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Mock } from 'vitest';
 import { OAuthRevokeTokenController } from './o-auth-revoke-token.controller.js';
+import { OAUTH_TOKEN_THROTTLE, OAuthTokenThrottlerGuard } from './o-auth-token.throttle.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';
 
@@ -24,9 +24,9 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       controllers: [OAuthRevokeTokenController],
       providers: [{ provide: OAuthRevokeTokenHandler, useValue: handler }],
     })
-      // ThrottlerGuard is the only NestJS guard wired by the controller. Bypass it here —
+      // OAuthTokenThrottlerGuard is the only NestJS guard wired by the controller. Bypass it here —
       // rate-limit behavior is an integration concern, not a transport-mapping concern.
-      .overrideGuard(ThrottlerGuard)
+      .overrideGuard(OAuthTokenThrottlerGuard)
       .useValue({ canActivate: () => true })
       .compile();
 
@@ -172,15 +172,18 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
   });
 
   describe('rate limiting', () => {
-    it('attaches ThrottlerGuard to the handler', () => {
+    it('attaches OAuthTokenThrottlerGuard to the handler', () => {
       // `overrideGuard` above passes even when the guard is gone, so assert the metadata itself.
       const guards: unknown[] = Reflect.getMetadata('__guards__', controller.main) ?? [];
 
-      expect(guards).toContain(ThrottlerGuard);
+      expect(guards).toContain(OAuthTokenThrottlerGuard);
     });
 
-    it('declares the default budget of 5 requests per 60 seconds', () => {
-      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(5);
+    // The budget itself is measured over HTTP in `o-auth-token.throttle.spec.ts`.
+    it('declares the budget shared with token issuance', () => {
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(
+        OAUTH_TOKEN_THROTTLE.default.limit,
+      );
       expect(Reflect.getMetadata('THROTTLER:TTLdefault', controller.main)).toBe(60_000);
     });
   });
