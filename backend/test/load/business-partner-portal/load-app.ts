@@ -54,6 +54,8 @@ export async function createLoadApp(latencies: {
   // No scheduler of the portal may wake up and reach an external system.
   process.env.BPP_MAILBOX_INGESTION_ENABLED = 'false';
   process.env.OAUTH_STRATEGY = 'local-provider';
+  // The boot demands it in local-provider mode.
+  process.env.OAUTH_APPLICATION_SECRET ??= 'load-test-secret';
 
   const keysDirectory = mkdtempSync(join(tmpdir(), 'aurora-load-keys-'));
   const { privateKey, publicKey } = generateKeyPairSync('rsa', {

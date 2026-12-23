@@ -15,9 +15,7 @@ import {
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-
-const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_TOKEN_LIMIT ?? 5);
-const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000);
+import { OAUTH_TOKEN_THROTTLE } from './o-auth-token.throttle.js';
 
 /**
  * REST endpoint `POST /api/o-auth/token` per RFC 6749. Pure transport layer:
@@ -44,7 +42,7 @@ export class OAuthCreateTokenController {
   // RFC 6749 §5.1 — a successful token response is 200 OK, not Nest's default 201 for POST.
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: THROTTLE_LIMIT, ttl: THROTTLE_TTL_MS } })
+  @Throttle(OAUTH_TOKEN_THROTTLE)
   // RFC 6749 §5.1 — token responses must be served with no-store/no-cache headers so that
   // intermediaries do not retain credentials.
   @Header('Cache-Control', 'no-store')

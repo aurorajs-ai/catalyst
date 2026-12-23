@@ -1,13 +1,13 @@
 /**
- * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + the public `aurora` client (change
- * `spa-public-client-pkce-login`).
+ * Crown-jewel E2E — OAuthBootstrapSeeder idempotency + the confidential `aurora` client (change
+ * `adopt-full-bff-browser-session`).
  *
  * Proves, against the real database the seeder ran on, that:
  *
- *   1. The seeded `aurora` application is a PUBLIC client: `tokenEndpointAuthMethod` is `NONE`
- *      and no secret is stored.
- *   2. The real login flow works for it with no secret: sign-in → authorize (cookie + PKCE) →
- *      token with `client_id` only.
+ *   1. The `aurora` application is a CONFIDENTIAL client: `tokenEndpointAuthMethod` is
+ *      `CLIENT_SECRET_BASIC` and the stored secret is the hash of `OAUTH_APPLICATION_SECRET`.
+ *   2. The real login flow works for it: sign-in → authorize (cookie + PKCE) → token with
+ *      `Authorization: Basic`.
  *   3. A second boot (seeder.onApplicationBootstrap() called again) writes nothing: the seeder only
  *      seeds an EMPTY `o_auth_application` table, so the application and client rows are unchanged.
  *   4. The login flow still works after the second boot.
@@ -68,7 +68,7 @@ type Row = Record<string, unknown>;
 // Suite
 // ---------------------------------------------------------------------------
 
-describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', () => {
+describe('OAuthBootstrapSeeder — idempotency + confidential aurora client (e2e)', () => {
   let app: INestApplication<App>;
   let iamSeeder: IamBootstrapSeeder;
   let oAuthSeeder: OAuthBootstrapSeeder;
@@ -96,7 +96,7 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
     return rows[0];
   };
 
-  /** The real flow for the public `aurora` client: sign-in → authorize (cookie + PKCE) → token. */
+  /** The real flow for the confidential `aurora` client: sign-in → authorize (cookie + PKCE) → token. */
   const signInAndExchange = async () => {
     const signedIn = await request(app.getHttpServer())
       .post('/o-auth/sign-in')
@@ -125,11 +125,11 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
 
     return request(app.getHttpServer())
       .post('/o-auth/token')
+      .auth(BOOTSTRAP_OAUTH_APP_CODE, process.env.OAUTH_APPLICATION_SECRET as string)
       .set('Content-Type', 'application/x-www-form-urlencoded')
       .send(
         new URLSearchParams({
           grant_type: 'authorization_code',
-          client_id: BOOTSTRAP_OAUTH_APP_CODE,
           code: code as string,
           redirect_uri: redirectUri,
           code_verifier: verifier,
@@ -216,16 +216,21 @@ describe('OAuthBootstrapSeeder — idempotency + public aurora client (e2e)', ()
     }
   });
 
-  // ─── Step 1: the application is a public client ───────────────────────────
+  // ─── Step 1: the application is a confidential client ─────────────────────
 
-  it('step 1 — aurora is a public client: method NONE and no stored secret', () => {
-    expect(applicationAfterFirstBoot['token_endpoint_auth_method']).toBe('NONE');
-    expect(applicationAfterFirstBoot['secret']).toBeNull();
+  it('step 1 — aurora is a confidential client that stores the hash of its secret', async () => {
+    expect(applicationAfterFirstBoot['token_endpoint_auth_method']).toBe('CLIENT_SECRET_BASIC');
+    expect(
+      await bcrypt.compare(
+        process.env.OAUTH_APPLICATION_SECRET as string,
+        applicationAfterFirstBoot['secret'] as string,
+      ),
+    ).toBe(true);
   });
 
-  // ─── Step 2: the real login flow succeeds with no secret ──────────────────
+  // ─── Step 2: the real login flow succeeds with the secret ─────────────────
 
-  it('step 2 — sign-in → authorize → token with client_id only returns access_token + refresh_token', async () => {
+  it('step 2 — sign-in → authorize → token with Basic authentication returns access_token + refresh_token', async () => {
     const res = await signInAndExchange();
 
     expect([200, 201]).toContain(res.status);

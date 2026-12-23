@@ -45,6 +45,7 @@ import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client/ind
 import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential/index.js';
 import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows/index.js';
 import { OAuthBootstrapSeeder } from './o-auth-bootstrap.seeder.js';
+import { OAuthCentralApplicationInitializer } from './o-auth-central-application.initializer.js';
 import { OAuthSeeder } from './o-auth.seeder.js';
 import {
   OAuthRefreshTokenApiControllers,
@@ -83,6 +84,8 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     },
     OAuthSeeder,
     OAuthBootstrapSeeder,
+    // manually maintained, re-apply after regen
+    OAuthCentralApplicationInitializer,
     ...OAuthHandlers,
     ...OAuthServices,
     ...OAuthRepositories,

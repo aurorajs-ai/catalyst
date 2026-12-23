@@ -78,6 +78,8 @@ jobs:
       APP_MAX_FILES_UPLOADED: 10
       OAUTH_STRATEGY: local-provider
       OAUTH_APPLICATION_CODE: aurora
+      # Throwaway value: the boot demands it in local-provider mode, and the seeder stores its hash.
+      OAUTH_APPLICATION_SECRET: ci-placeholder-secret
       # Placeholder: the provider only checks presence at boot; no spec calls the real API.
       ANTHROPIC_API_KEY: ci-placeholder
       PGPASSWORD: e2e

@@ -3,16 +3,9 @@
  *
  * The seeder acts only on an EMPTY `o_auth_application` table (the convention of every seeder):
  * on an initialized system it neither creates nor reconciles anything. On an empty one it seeds
- * `aurora` as a PUBLIC client (`NONE`, no secret) with the AUTHORIZATION_CODE client the SPA logs
- * in through, and never touches bcrypt.
+ * `aurora` as a CONFIDENTIAL client (`CLIENT_SECRET_BASIC`, the hash of
+ * `OAUTH_APPLICATION_SECRET`) with the AUTHORIZATION_CODE client the SPA logs in through.
  */
-
-vi.mock('bcrypt', () => ({
-  compare: vi.fn(),
-  compareSync: vi.fn(),
-  hash: vi.fn(),
-  hashSync: vi.fn(),
-}));
 
 import * as bcrypt from 'bcrypt';
 import type { Mock } from 'vitest';
@@ -24,10 +17,13 @@ import {
 import { OAuthCreateApplicationClientService } from '@app/o-auth/application-client/index.js';
 import {
   OAuthCreateApplicationHandler,
+  OAuthCreateApplicationService,
+  OAuthFindApplicationByIdService,
   OAuthFindApplicationService,
 } from '@app/o-auth/application/index.js';
 import { OAuthCreateClientHandler } from '@app/o-auth/client/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import {
@@ -45,12 +41,14 @@ describe('OAuthBootstrapSeeder', () => {
   let createAppClient: { main: Mock };
   let db: { transaction: Mock };
   const tx = { marker: 'FAKE_TX_HANDLE' };
+  const SECRET = 'central-application-secret';
 
   beforeEach(async () => {
     vi.clearAllMocks();
     process.env.NODE_ENV = 'test';
     delete process.env.BOOTSTRAP_SEED;
     delete process.env.OAUTH_SIGN_IN_FRONTEND_URL;
+    process.env.OAUTH_APPLICATION_SECRET = SECRET;
 
     findApp = { main: vi.fn().mockResolvedValue(null) };
     createApp = { main: vi.fn().mockResolvedValue(undefined) };
@@ -73,6 +71,7 @@ describe('OAuthBootstrapSeeder', () => {
   });
 
   afterAll(() => {
+    delete process.env.OAUTH_APPLICATION_SECRET;
     delete process.env.BOOTSTRAP_SEED;
     delete process.env.OAUTH_SIGN_IN_FRONTEND_URL;
   });
@@ -91,19 +90,14 @@ describe('OAuthBootstrapSeeder', () => {
       findApp.main.mockResolvedValue({ id: 'any-existing-application' });
     });
 
-    it('writes nothing: no application, client or pivot', async () => {
+    it('writes nothing, whatever secret the environment holds now', async () => {
+      process.env.OAUTH_APPLICATION_SECRET = 'a-different-secret';
+
       await seeder.onApplicationBootstrap();
 
       expect(createApp.main).not.toHaveBeenCalled();
       expect(createClient.main).not.toHaveBeenCalled();
       expect(createAppClient.main).not.toHaveBeenCalled();
-    });
-
-    it('does not reconcile a secret either: bcrypt is never called', async () => {
-      await seeder.onApplicationBootstrap();
-
-      expect(bcrypt.compare).not.toHaveBeenCalled();
-      expect(bcrypt.hash).not.toHaveBeenCalled();
     });
   });
 
@@ -114,7 +108,7 @@ describe('OAuthBootstrapSeeder', () => {
       expect(findApp.main).toHaveBeenCalledWith();
     });
 
-    it('seeds aurora as a public application: NONE and no secret', async () => {
+    it('seeds aurora as a confidential application with the secret of the environment', async () => {
       await seeder.onApplicationBootstrap();
 
       expect(createApp.main).toHaveBeenCalledTimes(1);
@@ -122,11 +116,24 @@ describe('OAuthBootstrapSeeder', () => {
       expect(payload).toMatchObject({
         id: BOOTSTRAP_OAUTH_APP_ID,
         code: BOOTSTRAP_OAUTH_APP_CODE,
-        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.NONE,
+        tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum.CLIENT_SECRET_BASIC,
+        secret: SECRET,
       });
-      expect(payload).not.toHaveProperty('secret');
       expect(payload).not.toHaveProperty('isMaster');
     });
+
+    it.each([undefined, ''])(
+      'seeds nothing when OAUTH_APPLICATION_SECRET is %j',
+      async (secret) => {
+        if (secret === undefined) delete process.env.OAUTH_APPLICATION_SECRET;
+        else process.env.OAUTH_APPLICATION_SECRET = secret;
+
+        await seeder.onApplicationBootstrap();
+
+        expect(db.transaction).not.toHaveBeenCalled();
+        expect(createApp.main).not.toHaveBeenCalled();
+      },
+    );
 
     it('seeds the AUTHORIZATION_CODE client the IAM bootstrap admin points at', async () => {
       await seeder.onApplicationBootstrap();
@@ -176,14 +183,6 @@ describe('OAuthBootstrapSeeder', () => {
       );
     });
 
-    it('never calls bcrypt: there is no secret to hash or compare', async () => {
-      await seeder.onApplicationBootstrap();
-
-      expect(bcrypt.compare).not.toHaveBeenCalled();
-      expect(bcrypt.hash).not.toHaveBeenCalled();
-      expect(bcrypt.hashSync).not.toHaveBeenCalled();
-    });
-
     it('writes the application, the client and the pivot inside ONE transaction', async () => {
       await seeder.onApplicationBootstrap();
 
@@ -226,6 +225,31 @@ describe('OAuthBootstrapSeeder', () => {
       createApp.main.mockRejectedValue(new Error('db down'));
 
       await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined();
+    });
+  });
+
+  describe('with the real create handler', () => {
+    it('stores the bcrypt hash of the secret, hashed exactly once', async () => {
+      const createService = { main: vi.fn().mockResolvedValue(undefined) };
+      const module = await Test.createTestingModule({
+        providers: [
+          OAuthBootstrapSeeder,
+          OAuthCreateApplicationHandler,
+          { provide: EventEmitter2, useValue: { emit: vi.fn() } },
+          { provide: OAuthCreateApplicationService, useValue: createService },
+          { provide: OAuthFindApplicationByIdService, useValue: { main: vi.fn() } },
+          { provide: DRIZZLE_CONNECTION, useValue: db },
+          { provide: OAuthFindApplicationService, useValue: findApp },
+          { provide: OAuthCreateClientHandler, useValue: createClient },
+          { provide: OAuthCreateApplicationClientService, useValue: createAppClient },
+        ],
+      }).compile();
+
+      await module.get(OAuthBootstrapSeeder).onApplicationBootstrap();
+
+      const [stored] = createService.main.mock.calls[0];
+      expect(stored.secret).toMatch(/^\$2[aby]\$10\$/);
+      expect(bcrypt.compareSync(SECRET, stored.secret)).toBe(true);
     });
   });
 });

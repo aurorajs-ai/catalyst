@@ -20,12 +20,12 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 3. Confidential client
 
-- [ ] 3.1 RED: specs of the seeder and of the initializer — confidential seed, missing secret stops the boot with the seeder off, null secret is completed, a stored secret is never replaced, no write outside `local-provider`
-- [ ] 3.2 Implement the seed and the separate initializer (design decision 11) and cite the active rule BR-OAUTH-APPLICATION-003 with `@rule` until its successor has an id; verify 3.1 passes
-- [ ] 3.3 Write the data migration that changes `aurora` from `NONE` to `CLIENT_SECRET_BASIC`; verify that other applications do not change and that a second run changes nothing
-- [ ] 3.4 RED: throttle spec — 60 Basic requests pass, request 121 answers 429 with a right or a wrong secret, a public client keeps the limit of 5
-- [ ] 3.5 Implement the budget with `THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT`; verify 3.4 passes
-- [ ] 3.6 Stop the replacement of `aurora-mobile` in `scripts/packager/mobile/application.mjs`, first in its test, and update `mobile/README.md`, `scripts/packager/README.md` and the next steps that the CLI prints; verify both test suites pass
+- [x] 3.1 RED: specs of the seeder and of the initializer — confidential seed, missing secret stops the boot with the seeder off, null secret is completed, a stored secret is never replaced, no write outside `local-provider`
+- [x] 3.2 Implement the seed and the separate initializer (design decision 11) and cite the active rule BR-OAUTH-APPLICATION-003 with `@rule` until its successor has an id; verify 3.1 passes
+- [x] 3.3 Write the data migration that changes `aurora` from `NONE` to `CLIENT_SECRET_BASIC`; verify that other applications do not change and that a second run changes nothing
+- [x] 3.4 RED: throttle spec — 60 Basic requests pass, request 121 answers 429 with a right or a wrong secret, a public client keeps the limit of 5
+- [x] 3.5 Implement the budget with `THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT`; verify 3.4 passes
+- [x] 3.6 Stop the replacement of `aurora-mobile` in `scripts/packager/mobile/application.mjs`, first in its test, and update `mobile/README.md`, `scripts/packager/README.md` and the next steps that the CLI prints; verify both test suites pass
 
 ## 4. Session store, renewal and resolution
 

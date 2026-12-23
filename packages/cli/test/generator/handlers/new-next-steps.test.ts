@@ -49,6 +49,14 @@ describe('newNextSteps with the mobile application', () => {
     expect(text).to.contain('identity');
   });
 
+  // The seeded `aurora` is confidential: without this step the mobile application cannot sign in
+  it('registers the public application of the mobile application before starting it', () => {
+    const text = newNextSteps('my-app', true);
+
+    expect(text).to.contain('aurora-mobile (method NONE)');
+    expect(text.indexOf('aurora-mobile (method NONE)')).to.be.lessThan(text.indexOf('pnpm mobile:dev'));
+  });
+
   it('allows the mobile application to call the backend too', () => {
     expect(newNextSteps('my-app', true)).to.match(
       /APP_CORS_ORIGIN=http:\/\/localhost:4200,http:\/\/localhost:8100\n/,

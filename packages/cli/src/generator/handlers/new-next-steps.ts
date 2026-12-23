@@ -6,7 +6,10 @@ export function newNextSteps(appName: string, mobile = false): string {
   // With APP_CORS_ORIGIN empty the backend accepts no credentials and the browser blocks the sign-in
   const corsOrigins = ['http://localhost:4200', ...(mobile ? ['http://localhost:8100'] : [])].join(',');
   const mobileStep = mobile
-    ? `  6. Start the mobile application in the browser (it signs in with the OAuth application identity seeds):
+    ? `  6. In the administration panel, register the public OAuth application aurora-mobile (method NONE) with an
+     AUTHORIZATION_CODE client whose redirect is http://localhost:8299/auth/callback
+     (mobile/README.md, "Configure an environment").
+  7. Start the mobile application in the browser:
        pnpm mobile:dev
 `
     : '';

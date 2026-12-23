@@ -11,9 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-
-const THROTTLE_LIMIT = Number(process.env.THROTTLE_OAUTH_TOKEN_LIMIT ?? 5);
-const THROTTLE_TTL_MS = Number(process.env.THROTTLE_OAUTH_TOKEN_TTL_MS ?? 60_000);
+import { OAUTH_TOKEN_THROTTLE } from './o-auth-token.throttle.js';
 
 /**
  * REST endpoint `POST /api/o-auth/revoke` per RFC 7009 (OAuth2 Token Revocation). Pure
@@ -37,7 +35,7 @@ export class OAuthRevokeTokenController {
   @Post('revoke')
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: THROTTLE_LIMIT, ttl: THROTTLE_TTL_MS } })
+  @Throttle(OAUTH_TOKEN_THROTTLE)
   // RFC 7009 §2.2 — revocation responses must not be cached by intermediaries.
   @Header('Cache-Control', 'no-store')
   @Header('Pragma', 'no-cache')
