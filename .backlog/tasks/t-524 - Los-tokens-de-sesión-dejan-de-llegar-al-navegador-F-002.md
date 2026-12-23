@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T15:13:18Z'
+updated_date: '2026-12-23T15:34:27Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -107,4 +107,6 @@ Grupo 8 de 10 implementado (42 de 56 tareas): el frontend usa el estado de sesi�
 Grupo 9 de 10: 47 de 56 tareas. Una aplicación nueva con identity compila, arranca e inicia sesión. La 9.4 sigue abierta: falta vaciar OAUTH_APPLICATION_SECRET en la plantilla .env del CLI.
 
 Cierre de sesión corregido en commit aparte: si POST /auth/logout falla, /sign-out avisa y ofrece reintentar, y solo navega al emisor tras la confirmación del backend. Frontend 4882, CLI 5801 y empaquetador 616 en verde. Pendiente 9.4 (vaciar el secreto de la plantilla .env).
+
+Grupo 9 en 378e33cc8a; cierre de sesión en e7380fcad1. Grupo 10: 10.1 probada en Chrome (inicio, renovación, suplantación, dos pestañas, cierre con fallo y reintento; de voz, solo la autenticación del socket), 10.2 probada con satélite en 127.0.0.1 y hub en localhost, 10.3 probada (móvil por HTTP, MCP y client credentials 40/40, suite móvil 350). En curso: conformidad con la especificación y revisión de seguridad.
 <!-- SECTION:NOTES:END -->
