@@ -1,11 +1,11 @@
 ---
 id: T-526
 title: Al abrir una PR, preguntar si la IA la fusiona y limpia
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T10:20:48Z'
-updated_date: '2026-12-23T10:32:18Z'
+updated_date: '2026-12-23T10:48:26Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -77,4 +77,19 @@ Evidencia de los criterios:
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #17
+
+PR #17 fusionada (2d17bae31b) y limpieza hecha por la IA con el sí del desarrollador: primer uso real de la regla, sin bloqueos del modo auto.
+Criterio #9: documentación actualizada en https://github.com/aurorajs-ai/docs/pull/62, pendiente de fusión.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T10:48:26Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
