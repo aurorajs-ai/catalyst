@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T10:34:12Z'
+updated_date: '2026-12-23T11:09:30Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -101,4 +101,6 @@ Grupo 5 de 10 implementado (24 de 56 tareas): la cookie de sesión autentica pet
 Grupo 6 de 10 implementado (32 de 56 tareas): login, estado, cierre e impersonación con sesión de navegador; revocación por cuenta y limpieza diaria.
 
 Grupo 7 de 10 implementado (34 de 56 tareas): el socket de voz acepta la cookie de sesión y la comprueba en cada mensaje.
+
+Grupo 8 de 10 implementado (42 de 56 tareas): el frontend usa el estado de sesión del backend y ya no guarda tokens. Falta probarlo en un navegador.
 <!-- SECTION:NOTES:END -->
