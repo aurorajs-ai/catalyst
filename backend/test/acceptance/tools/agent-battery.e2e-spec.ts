@@ -553,4 +553,79 @@ describe('tools agent battery (e2e)', () => {
     expect(await resultsOf(id)).toEqual([]);
     expect(error).not.toHaveBeenCalled();
   });
+
+  describe('secret values of an answer', () => {
+    const SECRET = 'sentinel-secret';
+
+    const setUpSecret = async (name: string, removeSecrets: (output: any) => any) => {
+      const definition = definitionOf(name);
+      app
+        .get(ToolsAgentRegistryService, { strict: false })
+        .register(definition, { ...options, removeSecrets });
+      await app.get(ToolsLoadAgentsService, { strict: false }).onApplicationBootstrap();
+      const [major] = await rows(sql`
+        SELECT m.id FROM tools_agent_major m JOIN tools_agent a ON a.id = m.agent_id
+        WHERE a.code = ${definition.code}
+      `);
+      const draftId = randomUUID();
+      await db.execute(sql`
+        INSERT INTO tools_agent_version (id, major_id, minor, status, provider, model, effort,
+          max_tokens, system_prompt, message_template, descriptions, created_at, updated_at)
+        SELECT ${draftId}, major_id, 1, 'DRAFT', provider, 'candidate-model', effort, max_tokens,
+          system_prompt, message_template, descriptions, NOW(), NOW()
+        FROM tools_agent_version WHERE major_id = ${major.id}
+      `);
+
+      return { definition, draftId };
+    };
+
+    const createCase = (definition: ToolsAgentDefinition<Input, typeof RIGHT>) =>
+      runner.createCase(definition, {
+        name: 'secret',
+        startingData: { subject: 'first' },
+        expectedValues: { category: SECRET, total: 10 },
+      });
+
+    it('neither stores nor judges them in a result', async () => {
+      const { definition, draftId } = await setUpSecret(
+        'secret',
+        ({ category: _secret, ...rest }) => rest,
+      );
+      await createCase(definition);
+      provider.script = () => ({ category: SECRET });
+
+      const battery = await run(draftId);
+
+      const results = await resultsOf(battery.id);
+      expect(results).toHaveLength(2);
+      for (const result of results) {
+        expect(result.output).toEqual({ total: 10 });
+        expect(result.hits).toEqual({ total: true });
+      }
+      expect(JSON.stringify(results)).not.toContain(SECRET);
+    });
+
+    it('ends a case in error, without answer or message, when they cannot be removed', async () => {
+      const removal = { fails: false };
+      const { definition, draftId } = await setUpSecret('secret-broken', (output) => {
+        if (removal.fails) throw new Error(SECRET);
+        const { category: _secret, ...rest } = output;
+        return rest;
+      });
+      await createCase(definition);
+      removal.fails = true;
+      provider.script = () => ({ category: SECRET });
+
+      const battery = await run(draftId);
+
+      const results = await resultsOf(battery.id);
+      expect(results).toHaveLength(2);
+      for (const result of results) {
+        expect(result.output).toBeNull();
+        expect(result.error).toContain('secret values');
+        expect(result.input_tokens).toBe(100);
+      }
+      expect(JSON.stringify(results)).not.toContain(SECRET);
+    });
+  });
 });

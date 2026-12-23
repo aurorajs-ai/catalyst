@@ -55,15 +55,39 @@ still be readable.
 - **WHEN** a person opens an invoice whose reading has only a prompt version
 - **THEN** the invoice opens and shows that reading
 
-### Requirement: An encrypted field is not sent to an agent
+### Requirement: An encrypted field is read once and stored only encrypted
 
-A custom field of type ENCRYPTED SHALL NOT be requested from any invoice agent, so its value never
-reaches a run record. Its outcome SHALL stay `NOT_FOUND` with null values.
+Step 1 SHALL request every active custom field, ENCRYPTED ones included, and their values SHALL be
+stored only encrypted: no run record, battery result, difference, test case, snapshot or `ocrData`
+SHALL hold them (BR-BPP-PURCHASE-INVOICE-HEADER-068). Step 2 SHALL NOT request an ENCRYPTED field;
+it SHALL stay `NOT_FOUND` and count as asked.
 
-#### Scenario: An encrypted profile field
+A battery therefore does not measure how a version reads these fields.
 
-- **WHEN** the profile has an ENCRYPTED field and a TEXT field
-- **THEN** the request names only the TEXT field
+#### Scenario: Step 1 reads it
+
+- **WHEN** an invoice with an ENCRYPTED header field is extracted
+- **THEN** the request names the field and its value is stored encrypted
+
+#### Scenario: Records of the run
+
+- **WHEN** the run of that invoice is recorded and a battery runs a test case made of it
+- **THEN** the run record and the battery results have no entry for that field
+
+#### Scenario: Differences and test cases
+
+- **WHEN** accepted values or expected values name an ENCRYPTED field
+- **THEN** no difference and no test case holds it
+
+#### Scenario: Snapshot and `ocrData`
+
+- **WHEN** the model reads an ENCRYPTED field of a header or a position definition
+- **THEN** neither `extractedData.extraFields` nor `ocrData` has its entry
+
+#### Scenario: Step 2
+
+- **WHEN** the only profile field left to read is ENCRYPTED and there is no doubt review
+- **THEN** no model is called, the outcome is `NOT_FOUND` and a later reprocess does not ask again
 
 ### Requirement: An approved invoice sends its final values
 
@@ -100,6 +124,23 @@ value.
 
 - **WHEN** a document enters extraction and the credential is not configured
 - **THEN** the document is in `ERROR` with a message that names the variable
+
+### Requirement: A call the provider refuses fails like a missing credential
+
+When the provider rejects the credential, cannot use the model of the active version or rejects the
+request, the job SHALL fail without retries, with the same final states as a missing credential: in
+step 1 the document SHALL be in `ERROR`, and in step 2 the invoice SHALL be in `IN_REVIEW` with
+`EXTENDING_FAILED`.
+
+#### Scenario: Rejected credential in step 1
+
+- **WHEN** a document enters extraction and the provider rejects the credential
+- **THEN** the document is in `ERROR` and there is no retry
+
+#### Scenario: Unusable model in step 2
+
+- **WHEN** an invoice enters `EXTENDING` and the provider cannot use the model of the active version
+- **THEN** the invoice is in `IN_REVIEW` with `EXTENDING_FAILED` and there is no retry
 
 ### Requirement: A reached limit fails the reading visibly
 

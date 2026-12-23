@@ -95,9 +95,11 @@ shape, because they change how results are judged and not what the code receives
 
 - `TOOLS_AGENT_RUNNER` in `@bridges/tools/agent/`: `run`, `stream`, `submit`, `collect`,
   `recordFinal`, `createCase`, `eraseRuns`.
-- `TOOLS_AGENT_REGISTRAR`, same folder: registers a definition with two optional functions,
-  `prepareInput(startingData)` and `readDocument(reference)`. The battery needs them, because
-  `tools` cannot search a manual or read a stored invoice.
+- `TOOLS_AGENT_REGISTRAR`, same folder: registers a definition with three optional functions.
+  `prepareInput(startingData)` and `readDocument(reference)` serve the battery, because `tools`
+  cannot search a manual or read a stored invoice. `removeSecrets(output)` returns a copy of an
+  answer without the values that must never be stored: only the consumer knows them, and `tools`
+  applies it wherever it writes or compares an answer (D8).
 - `ToolsAgentProvider` inside `tools`: declares its name, its capabilities (documents, streaming,
   deferred, effort levels) and whether it is configured. `@config/tools-agent/` lists the adapters
   under one multi-provider token (HR-PORTS-001). The runner picks one by the name in the version.
@@ -160,8 +162,14 @@ identifiers are stable.
   names a path and never a value.
 - The assistant marks its texts as not stored on input and on output, so its retention rule stays
   true. Its run keeps the version, coverage, cited sections, tokens and duration.
-- ENCRYPTED custom fields are not requested from the invoice agents. Today the model reads them and
-  the code drops the answer; the outcome is the same and no plaintext can reach a run.
+- Step 1 reads the ENCRYPTED custom fields, as before: without them every invoice that needs one
+  would be blocked until a person typed it. Their values are stored only encrypted. A not-stored
+  mark is a fixed path and cannot name them, so the portal registers `removeSecrets` for
+  `invoice-step-one`, and leaves the same entries out of the snapshot and of `ocrData`. When
+  `removeSecrets` fails, a run fails with `RECORD_FAILED` and writes nothing, and a battery records
+  an error. Limit: a battery cannot measure how a version reads those fields.
+- Step 2 does not request them: it never writes or traces an ENCRYPTED answer. They are recorded as
+  asked without a model call, so a reprocess does not send the invoice through step 2 again.
 - Deleting an invoice erases the content of its runs inside its transaction, through `eraseRuns`.
   The row stays with its version, date, tokens and duration, because the monthly limit and the use
   panel add them.

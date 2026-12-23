@@ -453,4 +453,103 @@ describe('tools agent corrections and cases (e2e)', () => {
       expect(await casesOf(definition.code)).toEqual([]);
     });
   });
+
+  describe('secret values of an answer', () => {
+    const SECRET = 'sentinel-secret';
+    const removal = { fails: false };
+    const options: ToolsAgentRegistrationOptions<Input> = {
+      removeSecrets: (output) => {
+        if (removal.fails) throw new Error(SECRET);
+        const { costCenter: _secret, ...rest } = output as Partial<Output>;
+        return rest;
+      },
+    };
+
+    const secretRun = async (definition: ToolsAgentDefinition<Input, Output>) => {
+      provider.answer = {
+        text: JSON.stringify({ ...ANSWER, costCenter: SECRET }),
+        model: 'fake-answered',
+        usage: FAKE_USAGE,
+      };
+      return (await runner.run(definition, { subject: 'Invoice' })).runId;
+    };
+
+    const persistedOf = async (code: string, runId: string) =>
+      JSON.stringify([
+        await rows(sql`SELECT * FROM tools_agent_run WHERE id = ${runId}`),
+        await correctionsOf(runId),
+        await casesOf(code),
+      ]);
+
+    afterEach(() => {
+      removal.fails = false;
+    });
+
+    it('neither stores nor compares them in the final values and the case made from them', async () => {
+      const definition = await declare('secret-final', [], options);
+      const runId = await secretRun(definition);
+
+      await runner.recordFinal(definition, runId, {
+        date: '2026-03-05',
+        costCenter: `${SECRET}-final`,
+        total: 1210,
+      });
+      const corrections = await correctionsOf(runId);
+      expect(corrections.map((row) => row.field_path)).toEqual(['date']);
+      expect((await review(corrections[0].id, 'AGENT_ERROR')).body.errors).toBeUndefined();
+
+      const [testCase] = await casesOf(definition.code);
+      expect(testCase.expected_values).toEqual({ date: '2026-03-05', total: 1210 });
+      expect(await persistedOf(definition.code, runId)).not.toContain(SECRET);
+    });
+
+    it('stores none in a case written by code or loaded from a file', async () => {
+      const definition = await declare('secret-case', [], options);
+      const expectedValues = { costCenter: SECRET, total: 1210 };
+
+      await runner.createCase(definition, {
+        name: 'by-code',
+        input: { subject: 's' },
+        expectedValues,
+      });
+      const loaded = await load(
+        JSON.stringify({
+          code: definition.code,
+          boundedContext: definition.boundedContext,
+          major: 1,
+          cases: [{ name: 'from-file', input: { subject: 's' }, expectedValues }],
+        }),
+      );
+
+      expect(loaded.body.errors).toBeUndefined();
+      expect((await casesOf(definition.code)).map((row) => row.expected_values)).toEqual([
+        { total: 1210 },
+        { total: 1210 },
+      ]);
+    });
+
+    it('writes nothing and quotes no message when they cannot be removed', async () => {
+      const definition = await declare('secret-broken', [], options);
+      const runId = await secretRun(definition);
+      removal.fails = true;
+
+      const recorded = await codeOf(runner.recordFinal(definition, runId, { costCenter: SECRET }));
+      const created = await codeOf(
+        runner.createCase(definition, {
+          name: 'n',
+          input: { subject: 's' },
+          expectedValues: { costCenter: SECRET },
+        }),
+      );
+
+      for (const error of [recorded, created]) {
+        expect(error.code).toBe('RECORD_FAILED');
+        expect(error.message).not.toContain(SECRET);
+      }
+      const [run] = await rows(sql`SELECT final_values FROM tools_agent_run WHERE id = ${runId}`);
+      expect(run.final_values).toBeNull();
+      expect(await correctionsOf(runId)).toEqual([]);
+      expect(await casesOf(definition.code)).toEqual([]);
+    });
+  });
 });

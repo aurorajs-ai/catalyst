@@ -12,6 +12,7 @@ export * from './tools-compare-agent-battery-hits.function.js';
 export * from './tools-compare-agent-values.function.js';
 export * from './tools-parse-agent-case-file.function.js';
 export * from './tools-read-agent-yaml.function.js';
+export * from './tools-remove-agent-secrets.function.js';
 export * from './tools-render-agent-template.function.js';
 export * from './tools-run-agent-battery-calls.function.js';
 export * from './tools-strip-agent-not-stored.function.js';

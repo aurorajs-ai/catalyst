@@ -14,6 +14,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { toolsCheckAgentInput } from '../functions/tools-check-agent-input.function.js';
 import type { ToolsAgentInputFields } from '../functions/tools-check-agent-template.function.js';
 import { toolsCheckAgentValues } from '../functions/tools-check-agent-values.function.js';
+import { toolsRemoveAgentSecrets } from '../functions/tools-remove-agent-secrets.function.js';
 import { toolsStripAgentNotStored } from '../functions/tools-strip-agent-not-stored.function.js';
 import { ToolsAgentRegistryService } from './tools-agent-registry.service.js';
 
@@ -64,15 +65,15 @@ export class ToolsAgentCaseService {
 
     const registration = this.registry.find(boundedContext, code, number);
 
-    return this.insert(major.id, this.prepare(major, registration, testCase));
+    return this.insert(major.id, await this.prepare(major, registration, testCase));
   }
 
   /** Checks a case against its major version and drops what is never written. */
-  prepare(
+  async prepare(
     major: ToolsAgentMajor,
     registration: ToolsAgentRegistration | undefined,
     testCase: { name: string; input?: unknown; startingData?: unknown; expectedValues: unknown },
-  ): ToolsAgentCaseRow {
+  ): Promise<ToolsAgentCaseRow> {
     const { name, input, startingData } = testCase;
     if (typeof name !== 'string' || !name.trim() || name.length > MAX_NAME_LENGTH) {
       throw invalid(`A case needs a name of at most ${MAX_NAME_LENGTH} characters`);
@@ -87,7 +88,10 @@ export class ToolsAgentCaseService {
 
     const expected = JSON.parse(JSON.stringify(testCase.expectedValues ?? null)) as unknown;
     toolsCheckAgentValues(expected, major);
-    const expectedValues = toolsStripAgentNotStored(expected, notStored.output) as object;
+    const expectedValues = toolsStripAgentNotStored(
+      await toolsRemoveAgentSecrets(expected, registration),
+      notStored.output,
+    ) as object;
     if (Object.keys(expectedValues).length === 0) {
       throw invalid('The expected values check no field that can be stored');
     }

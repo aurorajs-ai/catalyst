@@ -3,7 +3,7 @@ import type { BusinessPartnerPortalExtractionStepTwoResult } from '@app/business
 import { setTimeout as sleep } from 'node:timers/promises';
 
 /**
- * Load-test stand-in for the Anthropic step two adapter: the empty adapter's answer (every step 1
+ * Load-test stand-in for the agent step two adapter: the empty adapter's answer (every step 1
  * value stays) delivered after a fixed latency, as a real model call would take.
  */
 export class SimulatedExtractionStepTwoService extends BusinessPartnerPortalExtractionStepTwoEmptyService {

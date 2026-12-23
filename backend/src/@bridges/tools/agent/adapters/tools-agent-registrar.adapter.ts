@@ -12,7 +12,7 @@ export class ToolsAgentRegistrarAdapter implements IToolsAgentRegistrar {
 
   register<TInput, TOutput>(
     definition: ToolsAgentDefinition<TInput, TOutput>,
-    options?: ToolsAgentRegistrationOptions<TInput>,
+    options?: ToolsAgentRegistrationOptions<TInput, TOutput>,
   ): void {
     this.registry.register(definition, options);
   }

@@ -20,6 +20,7 @@ import {
 import {
   ToolsAgentCaseService,
   ToolsAgentRegistryService,
+  type ToolsAgentCaseRow,
 } from '@app/tools/agent/shared/services/index.js';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ToolsAgentRunError } from '@bridges/tools/agent/index.js';
@@ -57,14 +58,15 @@ export class ToolsLoadAgentCaseHandler {
     if (!major) throw toolsAgentImportUnknownMajor(name, String(file.major));
 
     const registration = this.registry.find(boundedContext, code, file.major);
-    const rows = file.cases.map((testCase, index) => {
+    const rows: ToolsAgentCaseRow[] = [];
+    for (const [index, testCase] of file.cases.entries()) {
       try {
-        return this.caseService.prepare(major, registration, testCase);
+        rows.push(await this.caseService.prepare(major, registration, testCase));
       } catch (error) {
         if (!(error instanceof ToolsAgentRunError)) throw error;
         throw toolsAgentCaseInvalid(`case ${index + 1} "${testCase.name}"`, error.message);
       }
-    });
+    }
 
     await this.db.transaction(async (transaction) => {
       for (const row of rows) await this.caseService.insert(major.id, row, { transaction });

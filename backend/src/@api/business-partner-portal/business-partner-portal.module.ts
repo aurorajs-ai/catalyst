@@ -24,6 +24,8 @@ import {
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
   BusinessPartnerPortalSupplierLegalEntityConditionService,
 } from '@app/business-partner-portal/shared/index.js';
+// Declares the invoice agents to `tools`.
+import { BusinessPartnerPortalInvoiceAgentsRegistration } from '@app/business-partner-portal/agents/infrastructure/index.js';
 // Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
 // (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
 // supplier-document create + update handlers; registered here (not in the
@@ -333,6 +335,8 @@ import {
     BusinessPartnerPortalSupplierLegalEntityConditionService,
     // Effective extraction profile of an invoice (global, legal entity, supplier merged at read time).
     BusinessPartnerPortalExtractionProfileService,
+    // Agents that read supplier invoices, declared to the agent manager of `tools`.
+    BusinessPartnerPortalInvoiceAgentsRegistration,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,

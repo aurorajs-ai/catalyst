@@ -216,6 +216,30 @@ an agent with such an input field SHALL NOT become a test case.
 - **WHEN** an agent marks `screen` as not stored and runs with a screen
 - **THEN** no table and no log holds the screen
 
+### Requirement: A consumer says which values of an answer are never stored
+
+The registration of an agent SHALL accept one optional function, `removeSecrets`, that returns a
+copy of an answer without the values that must never be stored. `tools` SHALL apply it to every
+answer, accepted value and expected value before it writes or compares it: run records, battery
+results, differences and test cases. The caller of a run SHALL still receive the whole answer. When
+the function fails, nothing unfiltered SHALL be written and no message of its error SHALL be stored
+or logged.
+
+#### Scenario: A run
+
+- **WHEN** an agent with `removeSecrets` answers
+- **THEN** the caller receives the whole answer and the record does not hold the removed values
+
+#### Scenario: The function fails on a run
+
+- **WHEN** `removeSecrets` throws for the answer of a run
+- **THEN** the call fails with `RECORD_FAILED` and no answer is written
+
+#### Scenario: The function fails in a battery
+
+- **WHEN** `removeSecrets` throws for an answer of a battery
+- **THEN** that execution is recorded as an error without its answer
+
 ### Requirement: A consumer can erase the content of its runs
 
 The port SHALL let a consumer erase its runs by id, inside the transaction of the consumer. Erasing

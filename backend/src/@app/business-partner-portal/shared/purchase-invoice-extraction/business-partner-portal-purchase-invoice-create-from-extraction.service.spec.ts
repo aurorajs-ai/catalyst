@@ -47,7 +47,12 @@ const ocrResult = (): BusinessPartnerPortalInvoiceOcrResult => ({
   ],
   taxes: [{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v4' },
+  reading: {
+    agent: 'invoice-step-one',
+    version: '1.0',
+    runId: 'run-1',
+    model: 'claude-haiku-5-5-20260101',
+  },
   rawResponse: {},
 });
 
@@ -224,7 +229,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
         {
           step: 'STEP_ONE',
           model: 'claude-haiku-5-5-20260101',
-          promptVersion: 'step-one-v4',
+          agent: 'invoice-step-one',
+          version: '1.0',
+          runId: 'run-1',
           replacedFields: [],
         },
       ]);
@@ -254,7 +261,22 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       );
     });
 
-    it('are all kept when no header definition is ENCRYPTED', async () => {
+    it('leave out the ones of an ENCRYPTED line definition too', async () => {
+      definitionReader.listActiveDefinitions.mockImplementation(async (entityType: string) =>
+        entityType === 'BusinessPartnerPortalPurchaseInvoicePosition'
+          ? [{ id: 'd-2', key: 'taxSecret', type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED }]
+          : [],
+      );
+
+      await run({ ...ocrResult(), extraFields });
+
+      const header = calls.find((call) => call.name === 'header')!.payload as {
+        extractedData: { extraFields: { name: string }[] };
+      };
+      expect(header.extractedData.extraFields.map((field) => field.name)).toEqual(['agencyCode']);
+    });
+
+    it('are all kept when no definition is ENCRYPTED', async () => {
       definitionReader.listActiveDefinitions.mockResolvedValue([
         { id: 'd-1', key: 'agencyCode', type: ToolsCustomFieldDefinitionTypeEnum.TEXT },
       ]);

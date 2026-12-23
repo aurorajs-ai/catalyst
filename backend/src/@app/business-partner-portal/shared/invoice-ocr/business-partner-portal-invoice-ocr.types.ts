@@ -2,6 +2,8 @@ export interface BusinessPartnerPortalInvoiceOcrInput {
   content: Buffer;
   // The media type the document was stored with: the model reads PDF and images.
   mediaType: string;
+  // Id of the supplier document, so a test case can read the same document again.
+  documentReference: string;
   extraFieldNames: readonly string[];
   // Tin of the legal entity the document belongs to; null when the document has none or it no
   // longer exists. It is OUR id, so it is never the supplier's.
@@ -82,11 +84,14 @@ export interface BusinessPartnerPortalInvoiceOcrExtraField {
   value: string;
 }
 
-// Which model read the document and with which prompt, so a later prompt can be measured against
-// the values people accepted (BR-BPP-PURCHASE-INVOICE-HEADER-069).
+// Which agent version read the document, in which run and with which model, so a later version can
+// be measured against the values people accepted (BR-BPP-PURCHASE-INVOICE-HEADER-069).
 export interface BusinessPartnerPortalInvoiceOcrReading {
+  agent: string;
+  /** `<major>.<minor>` of the agent version. */
+  version: string;
+  runId: string;
   model: string;
-  promptVersion: string;
 }
 
 export interface BusinessPartnerPortalInvoiceOcrResult {

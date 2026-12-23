@@ -705,6 +705,74 @@ describe('tools agent runner (e2e)', () => {
       expect(error.code).toBe('UNKNOWN_REFERENCE');
     });
   });
+
+  describe('secret values of an answer', () => {
+    const SECRET = 'sentinel-secret';
+    const ANSWERED = { category: SECRET, note: 'n' };
+
+    const declareSecret = async (
+      name: string,
+      removeSecrets: (output: Output) => Output | Promise<Output> = async (output) => ({
+        ...output,
+        category: 'removed',
+      }),
+    ) => {
+      const definition = definitionOf(name);
+      app.get(ToolsAgentRegistryService, { strict: false }).register(definition, { removeSecrets });
+      await app.get(ToolsLoadAgentsService, { strict: false }).onApplicationBootstrap();
+      provider.answer = { text: JSON.stringify(ANSWERED), model: 'fake-answered', usage: USAGE };
+
+      return definition;
+    };
+
+    const failingRemoval = () => {
+      throw new Error(SECRET);
+    };
+
+    it('returns the whole answer of a run and records it without them', async () => {
+      const definition = await declareSecret('secret-run');
+
+      const { output } = await runner.run(definition, input());
+
+      expect(output).toEqual(ANSWERED);
+      const [run] = await runsOf(definition.code);
+      expect(run.output).toEqual({ category: 'removed' });
+      expect(JSON.stringify(run)).not.toContain(SECRET);
+    });
+
+    it('records a streamed and a collected answer without them', async () => {
+      const definition = await declareSecret('secret-other');
+
+      for await (const _event of runner.stream(definition, input())) void _event;
+      const { reference } = await runner.submit(definition, input());
+      provider.deferred = { status: 'ANSWERED', answer: provider.answer };
+      const collected = await runner.collect(definition, reference);
+
+      expect(collected).toMatchObject({ output: ANSWERED });
+      const runs = await runsOf(definition.code);
+      expect(runs.map((run) => run.output)).toEqual([
+        { category: 'removed' },
+        { category: 'removed' },
+      ]);
+      expect(JSON.stringify(runs)).not.toContain(SECRET);
+    });
+
+    it('writes no answer and quotes no message when they cannot be removed', async () => {
+      const definition = await declareSecret('secret-fails', failingRemoval);
+
+      const ran = await failureOf(runner.run(definition, input()));
+      const { reference } = await runner.submit(definition, input());
+      provider.deferred = { status: 'ANSWERED', answer: provider.answer };
+      const collected = await failureOf(runner.collect(definition, reference));
+
+      for (const error of [ran, collected]) {
+        expect(error).toMatchObject({ code: 'RECORD_FAILED', usage: USAGE });
+        expect(error.message).not.toContain(SECRET);
+      }
+      const runs = await runsOf(definition.code);
+      expect(runs.map((run) => [run.status, run.output])).toEqual([['PENDING', null]]);
+    });
+  });
 });
 
 async function drain(stream: AsyncIterable<unknown>): Promise<void> {

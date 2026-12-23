@@ -40,8 +40,9 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   `import`. Also `check-state` (agent-major), `get-usage` (agent), `start` (agent-battery-run),
   `review` (agent-correction), `load` (agent-case) and `get-comparison` (agent-battery-result).
 - **Declaration and boot.** A bounded context declares an agent through `TOOLS_AGENT_REGISTRAR` in
-  `onModuleInit`, optionally with `prepareInput` and `readDocument` for its test cases. At boot the
-  loader writes a new major version with its active version `.0`, refreshes comparators and
+  `onModuleInit`, optionally with `prepareInput` and `readDocument` for its test cases and `removeSecrets`, which
+  returns an answer without the values that no record, result, difference or case may hold. At boot
+  the loader writes a new major version with its active version `.0`, refreshes comparators and
   not-stored marks of a registered one, and fails on a changed shape. It never changes content.
 - **Versions.** Every write of the versions of a major version locks its row first. Activation asks
   the provider adapter for a check before the transaction, retires the previous version and records

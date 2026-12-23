@@ -22,7 +22,12 @@ const ocrResult = (
   lines: [],
   taxes: [],
   extraFields: [],
-  reading: { model: 'claude-haiku-5-5-20260101', promptVersion: 'step-one-v4' },
+  reading: {
+    agent: 'invoice-step-one',
+    version: '1.0',
+    runId: 'run-1',
+    model: 'claude-haiku-5-5-20260101',
+  },
   rawResponse: {},
   ...overrides,
 });
@@ -495,7 +500,9 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
           {
             step: 'STEP_ONE',
             model: 'claude-haiku-5-5-20260101',
-            promptVersion: 'step-one-v4',
+            agent: 'invoice-step-one',
+            version: '1.0',
+            runId: 'run-1',
             replacedFields: [],
           },
         ],
@@ -554,14 +561,16 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       expect(mapped.header.extractedData.doubt).toEqual({ reasons, review: null });
     });
 
-    it('records the step 1 reading first: the model that answered and the prompt version', () => {
+    it('records the step 1 reading first: the agent, its version, the run and the model', () => {
       const { readings } = withLinesAndTaxes().header.extractedData;
 
       expect(readings).toHaveLength(1);
       expect(readings[0]).toMatchObject({
         step: 'STEP_ONE',
         model: 'claude-haiku-5-5-20260101',
-        promptVersion: 'step-one-v4',
+        agent: 'invoice-step-one',
+        version: '1.0',
+        runId: 'run-1',
       });
     });
 

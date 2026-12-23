@@ -10,8 +10,6 @@ requires:
   - automation
   - fiscal
   - sap-integration
-env:
-  ANTHROPIC_API_KEY: null
 backend:
   modules: [business-partner-portal]
   aggregates:

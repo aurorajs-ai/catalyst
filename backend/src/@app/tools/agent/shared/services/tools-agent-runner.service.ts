@@ -39,9 +39,11 @@ import {
   toolsBuildAgentProviderRequest,
   type ToolsAgentCapability,
 } from '../functions/tools-build-agent-provider-request.function.js';
+import { toolsRemoveAgentSecrets } from '../functions/tools-remove-agent-secrets.function.js';
 import { toolsStripAgentNotStored } from '../functions/tools-strip-agent-not-stored.function.js';
 import { toolsValidateAgentAnswer } from '../functions/tools-validate-agent-answer.function.js';
 import { ToolsAgentMonthUsageService } from './tools-agent-month-usage.service.js';
+import { ToolsAgentRegistryService } from './tools-agent-registry.service.js';
 import { ToolsAgentStateService } from './tools-agent-state.service.js';
 
 type Definition = ToolsAgentDefinition<any, any>;
@@ -87,6 +89,7 @@ export class ToolsAgentRunnerService implements Omit<
     private readonly runRepository: ToolsDrizzleAgentRunRepository,
     private readonly stateService: ToolsAgentStateService,
     private readonly monthUsageService: ToolsAgentMonthUsageService,
+    private readonly registry: ToolsAgentRegistryService,
     @Inject(TOOLS_AGENT_PROVIDERS) private readonly providers: ToolsAgentProvider[],
   ) {}
 
@@ -107,7 +110,7 @@ export class ToolsAgentRunnerService implements Omit<
       });
     }
 
-    return this.settle<TOutput>(prepared, answer, elapsed(startedAt));
+    return this.settle<TOutput>(definition, prepared, answer, elapsed(startedAt));
   }
 
   async *stream<TInput, TOutput>(
@@ -132,7 +135,7 @@ export class ToolsAgentRunnerService implements Omit<
       }
 
       isRecorded = true;
-      const result = await this.settle<TOutput>(prepared, answer, elapsed(startedAt));
+      const result = await this.settle<TOutput>(definition, prepared, answer, elapsed(startedAt));
       yield { type: 'complete', result };
     } catch (error) {
       if (isRecorded) throw error;
@@ -223,7 +226,7 @@ export class ToolsAgentRunnerService implements Omit<
         status: ToolsAgentRunStatusEnum.COMPLETED,
         model,
         ...usage,
-        output: toolsStripAgentNotStored(output, notStoredOf(resolved.major).output),
+        output: await this.storedOutput(definition, resolved.major, output),
       });
     } catch (error) {
       throw this.recordError(resolved, error, { usage, model });
@@ -392,6 +395,7 @@ export class ToolsAgentRunnerService implements Omit<
 
   /** Validates the answer of a finished call and records it, good or not. */
   private async settle<TOutput>(
+    definition: Definition,
     prepared: PreparedRun,
     { text, model, usage }: ToolsAgentProviderAnswer,
     durationMs: number,
@@ -408,6 +412,12 @@ export class ToolsAgentRunnerService implements Omit<
       );
     }
 
+    let stored: unknown;
+    try {
+      stored = await this.storedOutput(definition, prepared.major, output);
+    } catch (error) {
+      throw this.recordError(prepared, error, { usage, model });
+    }
     const runId = uuid();
     await this.write(prepared, {
       id: runId,
@@ -415,7 +425,7 @@ export class ToolsAgentRunnerService implements Omit<
       model,
       ...usage,
       durationMs,
-      output: toolsStripAgentNotStored(output, notStoredOf(prepared.major).output),
+      output: stored,
     });
 
     await this.stateService.recordRun(prepared);
@@ -427,6 +437,20 @@ export class ToolsAgentRunnerService implements Omit<
       runId,
       usage,
     };
+  }
+
+  /** The answer as a run keeps it. */
+  private async storedOutput(
+    { boundedContext, code, major: number }: Definition,
+    major: ToolsAgentMajor,
+    output: unknown,
+  ): Promise<unknown> {
+    const registration = this.registry.find(boundedContext, code, number);
+
+    return toolsStripAgentNotStored(
+      await toolsRemoveAgentSecrets(output, registration),
+      notStoredOf(major).output,
+    );
   }
 
   /** Writes the record of a failed call and returns the error for the consumer. */

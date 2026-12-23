@@ -66,7 +66,12 @@ const ocrResult = (
   lines: [],
   taxes: overrides.taxes ?? [{ kind: 'TAX', rate: 21, taxableAmount: 100, taxAmount: 21 }],
   extraFields: [],
-  reading: { model: 'claude-fictitious', promptVersion: 'step-one-v4' },
+  reading: {
+    agent: 'invoice-step-one',
+    version: '1.0',
+    runId: 'run-1',
+    model: 'claude-fictitious',
+  },
   rawResponse: RAW_RESPONSE,
 });
 
@@ -315,9 +320,40 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
         mediaType: 'application/pdf',
+        documentReference: DOCUMENT_ID,
         extraFieldNames: ['PO Number', 'Delivery Note', 'Locator'],
         legalEntityTin: null,
       });
+    });
+
+    it('asks for ENCRYPTED fields too, and stores no value of them in ocrData', async () => {
+      customFieldDefinitions.listActiveDefinitions.mockImplementation(async (entityType: string) =>
+        entityType === HEADER_ENTITY_TYPE
+          ? [
+              { id: 'id-pin', key: 'accessPin', type: 'ENCRYPTED' },
+              { id: 'id-po', key: 'PO Number', type: 'TEXT' },
+            ]
+          : [{ id: 'id-lot', key: 'lotSecret', type: 'ENCRYPTED' }],
+      );
+      const extraFields = [
+        { name: 'accessPin', value: 'sentinel-pin' },
+        { name: 'PO Number', value: 'PO-1' },
+        { name: 'lotSecret', value: 'sentinel-lot' },
+      ];
+      const result = { ...ocrResult(), extraFields, rawResponse: { total: 1, extraFields } };
+      ocr.analyze.mockResolvedValue(result);
+
+      await worker.extract(DOCUMENT_ID);
+
+      expect(ocr.analyze).toHaveBeenCalledWith(
+        expect.objectContaining({ extraFieldNames: ['accessPin', 'PO Number', 'lotSecret'] }),
+      );
+      expect(invoiceCreator.main.mock.calls[0]![0].documentOutcome.ocrData).toEqual({
+        total: 1,
+        extraFields: [{ name: 'PO Number', value: 'PO-1' }],
+      });
+      // The values themselves go on, to be encrypted by the value store.
+      expect(completion.main).toHaveBeenCalledWith(expect.objectContaining({ extraFields }));
     });
 
     it('reads the definitions of the two invoice entity types only', async () => {
@@ -336,6 +372,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).toHaveBeenCalledWith({
         content: FILE_BYTES,
         mediaType: 'application/pdf',
+        documentReference: DOCUMENT_ID,
         extraFieldNames: [],
         legalEntityTin: null,
       });
@@ -352,6 +389,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
       expect(ocr.analyze).toHaveBeenLastCalledWith({
         content: FILE_BYTES,
         mediaType: 'application/pdf',
+        documentReference: DOCUMENT_ID,
         extraFieldNames: ['PO Number', 'Locator'],
         legalEntityTin: null,
       });
@@ -407,7 +445,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
   });
 
   describe('model configuration (BR-BPP-SUPPLIER-DOCUMENT-026)', () => {
-    it('reads no key-value itself: the OCR adapter reads the step 1 model on every call', async () => {
+    it('reads no key-value itself: the agent version chooses the model', async () => {
       await expect(worker.extract(DOCUMENT_ID)).resolves.toBeUndefined();
 
       expect(ocr.analyze).toHaveBeenCalledTimes(1);

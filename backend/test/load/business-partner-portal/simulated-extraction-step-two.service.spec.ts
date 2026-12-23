@@ -6,7 +6,7 @@ import {
 import { SimulatedExtractionStepTwoService } from './simulated-extraction-step-two.service.js';
 
 const request = {
-  document: { content: Buffer.from('fake'), mediaType: 'application/pdf' },
+  document: { content: Buffer.from('fake'), mediaType: 'application/pdf', reference: 'document-1' },
   requestedFields: [],
   positions: [],
 };

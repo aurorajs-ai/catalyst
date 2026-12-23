@@ -1,4 +1,5 @@
 import type { BusinessPartnerPortalExtractionFieldScopeEnum } from '@api/graphql.js';
+import type { BusinessPartnerPortalInvoiceOcrReading } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import type {
   BusinessPartnerPortalDoubtReview,
   BusinessPartnerPortalDoubtReviewRequest,
@@ -10,6 +11,8 @@ export interface BusinessPartnerPortalExtractionStepTwoDocument {
   content: Buffer;
   /** Decides how an adapter hands the document to its provider (a PDF or an image). */
   mediaType: string;
+  /** Id of the supplier document, so a test case can read the same document again. */
+  reference: string;
 }
 
 /**
@@ -121,11 +124,8 @@ export interface BusinessPartnerPortalExtractionStepTwoReviewAnswer extends Busi
   fields: BusinessPartnerPortalExtractionStepTwoReviewFields;
 }
 
-/** Which model answered and with which prompt (BR-BPP-PURCHASE-INVOICE-HEADER-069). */
-export interface BusinessPartnerPortalExtractionStepTwoReading {
-  model: string;
-  promptVersion: string;
-}
+/** Which agent version answered, in which run (BR-BPP-PURCHASE-INVOICE-HEADER-069). */
+export type BusinessPartnerPortalExtractionStepTwoReading = BusinessPartnerPortalInvoiceOcrReading;
 
 export const BUSINESS_PARTNER_PORTAL_EXTRACTION_STEP_TWO_STATUS = {
   COMPLETED: 'completed',

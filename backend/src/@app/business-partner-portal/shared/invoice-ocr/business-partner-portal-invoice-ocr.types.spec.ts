@@ -28,10 +28,12 @@ describe('invoice OCR port types', () => {
     }>();
   });
 
-  it('records which model read the document with which prompt', () => {
+  it('records which agent version read the document, in which run and with which model', () => {
     expectTypeOf<BusinessPartnerPortalInvoiceOcrReading>().toEqualTypeOf<{
+      agent: string;
+      version: string;
+      runId: string;
       model: string;
-      promptVersion: string;
     }>();
     expectTypeOf<
       BusinessPartnerPortalInvoiceOcrResult['reading']

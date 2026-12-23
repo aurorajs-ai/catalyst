@@ -17,7 +17,9 @@ import {
   toolsCompareAgentValues,
   type ToolsAgentValueComparators,
 } from '../functions/tools-compare-agent-values.function.js';
+import { toolsRemoveAgentSecrets } from '../functions/tools-remove-agent-secrets.function.js';
 import { toolsStripAgentNotStored } from '../functions/tools-strip-agent-not-stored.function.js';
+import { ToolsAgentRegistryService } from './tools-agent-registry.service.js';
 
 /** Takes the values a person accepted for a run and leaves its differences to be classified. */
 @Injectable()
@@ -29,6 +31,7 @@ export class ToolsAgentFinalValuesService {
     private readonly versionRepository: ToolsDrizzleAgentVersionRepository,
     private readonly runRepository: ToolsDrizzleAgentRunRepository,
     private readonly correctionRepository: ToolsDrizzleAgentCorrectionRepository,
+    private readonly registry: ToolsAgentRegistryService,
   ) {}
 
   async record(
@@ -41,7 +44,15 @@ export class ToolsAgentFinalValuesService {
     const values = JSON.parse(JSON.stringify(finalValues ?? null)) as unknown;
     toolsCheckAgentValues(values, major);
     const { output: notStored } = major.notStored as { output: string[] };
-    const stored = toolsStripAgentNotStored(values, notStored);
+    const registration = this.registry.find(
+      definition.boundedContext,
+      definition.code,
+      definition.major,
+    );
+    const stored = toolsStripAgentNotStored(
+      await toolsRemoveAgentSecrets(values, registration),
+      notStored,
+    );
 
     await this.db.transaction(async (transaction) => {
       // The lock orders this with a review and with an erasure of the same run.

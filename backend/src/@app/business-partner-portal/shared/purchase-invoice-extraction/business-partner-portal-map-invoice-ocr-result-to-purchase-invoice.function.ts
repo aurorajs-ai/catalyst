@@ -11,6 +11,7 @@ import type {
 import type { BusinessPartnerPortalExtractionStepTwoRecordedRuns } from '../extraction-step-two/business-partner-portal-extraction-step-two-values.types.js';
 import type {
   BusinessPartnerPortalInvoiceOcrExtraField,
+  BusinessPartnerPortalInvoiceOcrReading,
   BusinessPartnerPortalInvoiceOcrResult,
 } from '../invoice-ocr/business-partner-portal-invoice-ocr.types.js';
 import { businessPartnerPortalLineTaxAmount } from '../purchase-invoice-tax-validation/business-partner-portal-line-tax-amount.function.js';
@@ -75,15 +76,13 @@ type MappedTaxBreakdown = MappedTaxBreakdowns[number];
 export type BusinessPartnerPortalExtractionReadingStep = 'STEP_ONE' | 'STEP_TWO';
 
 /**
- * One reading of a model: which step, which model answered, which prompt version asked, and the
- * fields it replaced (always empty for step 1).
+ * One reading of a model: which step, what read it and the fields it replaced (always empty for
+ * step 1). A reading stored before the agent manager names a prompt version instead of an agent.
  */
-export interface BusinessPartnerPortalExtractionReading {
+export type BusinessPartnerPortalExtractionReading = {
   step: BusinessPartnerPortalExtractionReadingStep;
-  model: string;
-  promptVersion: string;
   replacedFields: string[];
-}
+} & (BusinessPartnerPortalInvoiceOcrReading | { model: string; promptVersion: string });
 
 /**
  * What the pipeline stored in `purchase-invoice-header.extractedData`, in Aurora field names, with
@@ -314,8 +313,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         readings: [
           {
             step: 'STEP_ONE',
-            model: result.reading.model,
-            promptVersion: result.reading.promptVersion,
+            ...result.reading,
             replacedFields: [],
           },
         ],

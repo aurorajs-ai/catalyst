@@ -1,7 +1,6 @@
 import {
   BusinessPartnerPortalPurchaseInvoiceTraceEventTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-  ToolsCustomFieldDefinitionTypeEnum,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
@@ -40,8 +39,8 @@ import {
   businessPartnerPortalDeduceBreakdownTaxRate,
   businessPartnerPortalReadDeducibleBreakdown,
 } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
+import { businessPartnerPortalReadExtraFieldKeys } from './business-partner-portal-extra-field-keys.function.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from './business-partner-portal-purchase-invoice-custom-field-entity-type.constant.js';
 
 /** Largest difference between two sums that counts as equal when the invoice has no legal entity. */
 const DEFAULT_TOTAL_AMOUNT_TOLERANCE = 0.01;
@@ -144,15 +143,7 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
     // definitions are read only when there is an extra field to place.
     const encryptedFieldKeys =
       result.extraFields.length > 0
-        ? (
-            await this.customFieldDefinitions.listActiveDefinitions(
-              BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE.HEADER,
-            )
-          )
-            .filter(
-              (definition) => definition.type === ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED,
-            )
-            .map((definition) => definition.key)
+        ? (await businessPartnerPortalReadExtraFieldKeys(this.customFieldDefinitions)).encrypted
         : [];
     const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
       legalEntityId,

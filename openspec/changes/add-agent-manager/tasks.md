@@ -90,12 +90,12 @@
 
 ## 7. Invoice agents
 
-- [ ] 7.1 Write `invoice-step-one`, `invoice-fields` and `invoice-review` and generate them; verify
+- [x] 7.1 Write `invoice-step-one`, `invoice-fields` and `invoice-review` and generate them; verify
       version `1.0` of each one equals the snapshots of 1.1
-- [ ] 7.2 Write failing tests for the portal adapters: agent choice, encrypted fields left out,
-      batch mode, unknown reference, missing credential, reached limit in both steps and readings;
+- [x] 7.2 Write failing tests for the portal adapters: agent choice, encrypted fields read by step 1,
+      stored only encrypted and not asked by step 2, batch mode, unknown reference, missing credential, reached limit in both steps and readings;
       verify they fail
-- [ ] 7.3 Implement the adapters over the runner and remove the Anthropic code of the portal,
+- [x] 7.3 Implement the adapters over the runner and remove the Anthropic code of the portal,
       keeping the `@rule` citations of the moved behavior (BR-BPP-PURCHASE-INVOICE-HEADER-069, -080,
       BR-BPP-SUPPLIER-DOCUMENT-031); verify the tests of 7.2 and the portal suite pass
 - [ ] 7.4 Write failing tests for the final values at `APPROVED` and for the deletion of an invoice

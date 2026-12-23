@@ -33,7 +33,7 @@ export const FAKE_USAGE = { inputTokens: 100, outputTokens: 20 };
 
 /** Answers what the test sets, so no call leaves the machine. */
 export class FakeAgentProvider implements ToolsAgentProvider {
-  readonly name = 'fake';
+  readonly name: string = 'fake';
   readonly capabilities = {
     documents: true,
     streaming: true,

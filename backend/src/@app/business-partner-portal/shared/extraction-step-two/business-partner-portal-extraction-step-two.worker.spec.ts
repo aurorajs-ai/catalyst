@@ -52,7 +52,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
 
   const context = (overrides: Record<string, unknown> = {}) => ({
     request: {
-      document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
+      document: {
+        content: Buffer.from('%PDF'),
+        mediaType: 'application/pdf',
+        reference: 'document-1',
+      },
       requestedFields: [],
       positions: [],
       doubtReview: null,
@@ -85,7 +89,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     admittedValues: [],
   };
 
-  const READ_BY = { model: 'sonnet-dated', promptVersion: 'step-two-v4' };
+  const READ_BY = {
+    agent: 'invoice-fields',
+    version: '1.0',
+    runId: 'run-2',
+    model: 'sonnet-dated',
+  };
 
   const job = (data: Record<string, unknown> = { invoiceId: 'inv-1' }, opts: object = {}) => ({
     data: { ...data, __requestContext: JOB_ENVELOPE },
@@ -209,7 +218,12 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       lineTaxCorrections: [],
       removedTaxBreakdowns: [],
     };
-    const READING = { model: 'sonnet-dated', promptVersion: 'step-two-v1' };
+    const READING = {
+      agent: 'invoice-fields',
+      version: '1.0',
+      runId: 'run-2',
+      model: 'sonnet-dated',
+    };
     const doubtful = (overrides: Record<string, unknown> = {}, requestedFields = []) =>
       contextService.main.mockResolvedValue(
         context({
@@ -220,7 +234,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
             positions: [],
           },
           request: {
-            document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
+            document: {
+              content: Buffer.from('%PDF'),
+              mediaType: 'application/pdf',
+              reference: 'document-1',
+            },
             requestedFields: [],
             positions: [],
             doubtReview: { reasons: [], stepOneReading: {} },
@@ -341,8 +359,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       });
       expect(reconciliation.snapshot.readings.at(-1)).toEqual({
         step: 'STEP_TWO',
-        model: 'sonnet-dated',
-        promptVersion: 'step-two-v1',
+        ...READING,
         replacedFields: ['subtotal'],
       });
       expect(record).toEqual({
@@ -581,7 +598,11 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       const resolvable = (overrides: Record<string, unknown> = {}) =>
         doubtful({
           request: {
-            document: { content: Buffer.from('%PDF'), mediaType: 'application/pdf' },
+            document: {
+              content: Buffer.from('%PDF'),
+              mediaType: 'application/pdf',
+              reference: 'document-1',
+            },
             requestedFields: [],
             positions: [
               {
@@ -1092,7 +1113,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
     it('does not call the model for a doubt already reviewed with no profile field, and still ends in review', async () => {
       doubtful({
         request: {
-          document: { content: Buffer.alloc(0), mediaType: '' },
+          document: { content: Buffer.alloc(0), mediaType: '', reference: '' },
           requestedFields: [],
           positions: [],
           doubtReview: null,
@@ -1151,7 +1172,7 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       stepTwo.collect.mockResolvedValue({
         status: 'completed',
         answer: { header: [], lines: [], review: REVIEW },
-        reading: { model: 'batch-model', promptVersion: 'step-two-v0' },
+        reading: { agent: 'invoice-fields', version: '1.0', runId: 'run-3', model: 'batch-model' },
       });
 
       await worker.process(
@@ -1162,12 +1183,46 @@ describe('BusinessPartnerPortalExtractionStepTwoWorker', () => {
       const [, reconciliation] = writer.main.mock.calls[0]!;
       expect(reconciliation.snapshot.readings.at(-1)).toMatchObject({
         model: 'batch-model',
-        promptVersion: 'step-two-v0',
+        runId: 'run-3',
       });
     });
   });
 
   describe('a non-doubtful invoice', () => {
+    // The adapter never sends an ENCRYPTED field to a model, so these answers carry no reading.
+    describe('an answer no model read', () => {
+      const encrypted = headerField('accessPin', Origin.CUSTOM);
+      const unread = () => {
+        contextService.main.mockResolvedValue(
+          context({
+            requestedFields: [{ ...encrypted, valueType: 'ENCRYPTED' }, headerField('invoiceDate')],
+            customFields: { 'HEADER:accessPin': { type: 'ENCRYPTED', options: [] } },
+          }),
+        );
+        stepTwo.submit.mockResolvedValue({
+          status: 'completed',
+          answer: { header: [], lines: [] },
+        });
+      };
+
+      it('records the ENCRYPTED fields as asked, and only them, so they are not asked again', async () => {
+        unread();
+
+        await worker.process(job() as never, 'token');
+
+        const [, reconciliation, , record] = writer.main.mock.calls[0]!;
+        expect(reconciliation.snapshot.stepTwo.requested).toEqual([
+          { ...ASKED_INVOICE_DATE, origin: Origin.CUSTOM, code: 'accessPin' },
+        ]);
+        expect(record.isSnapshotChanged).toBe(true);
+        expect(reconciliation.entries[0]).toMatchObject({
+          code: 'accessPin',
+          outcome: 'NOT_FOUND',
+          stepOneValue: null,
+        });
+      });
+    });
+
     it('keeps going to EXTRACTED with a discrepancy, whatever the field: the business table decides', async () => {
       await worker.process(job() as never, 'token');
 

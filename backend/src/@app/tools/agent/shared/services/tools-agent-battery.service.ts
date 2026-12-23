@@ -28,6 +28,7 @@ import {
   toolsCompareAgentValues,
   type ToolsAgentValueComparators,
 } from '../functions/tools-compare-agent-values.function.js';
+import { toolsRemoveAgentSecrets } from '../functions/tools-remove-agent-secrets.function.js';
 import {
   toolsRetryAgentCall,
   toolsRunWithLimit,
@@ -146,7 +147,7 @@ export class ToolsAgentBatteryService implements OnApplicationBootstrap {
         Array.from({ length: battery.repetitions }, (_, index) => async () => {
           const isAlive = await this.batteryRunRepository.findById(batteryRunId);
           if (!isAlive) return null;
-          const execution = await this.call(testCase, major, version, prepare);
+          const execution = await this.call(testCase, major, version, registration, prepare);
           return { ...execution, repetition: index + 1 };
         }),
       );
@@ -219,6 +220,7 @@ export class ToolsAgentBatteryService implements OnApplicationBootstrap {
     testCase: ToolsAgentCase,
     major: ToolsAgentMajor,
     version: ToolsAgentVersion,
+    registration: ToolsAgentRegistration | undefined,
     prepare: () => Promise<unknown>,
   ): Promise<Omit<Execution, 'repetition'>> {
     const ids = { agentCaseId: testCase.id, versionId: version.id };
@@ -243,7 +245,10 @@ export class ToolsAgentBatteryService implements OnApplicationBootstrap {
         }
       }, this.retryDelaysMs);
       usage = answer.usage;
-      const output = toolsValidateAgentAnswer(answer.text, major.outputSchema);
+      const output = await toolsRemoveAgentSecrets(
+        toolsValidateAgentAnswer(answer.text, major.outputSchema),
+        registration,
+      );
       const { hits } = toolsCompareAgentValues({
         expected: testCase.expectedValues,
         actual: output,

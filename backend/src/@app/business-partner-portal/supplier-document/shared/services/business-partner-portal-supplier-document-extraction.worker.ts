@@ -9,9 +9,12 @@ import {
   BusinessPartnerPortalInvoiceOcrService,
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { businessPartnerPortalAssessExtractionDoubt } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.js';
+import {
+  businessPartnerPortalDropExtraFields,
+  businessPartnerPortalReadExtraFieldKeys,
+} from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extra-field-keys.function.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceExtractionCompletionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-extraction-completion.service.js';
-import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE } from '@app/business-partner-portal/shared/purchase-invoice-extraction/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import { RequestContext } from '@aurorajs.dev/core-back';
@@ -51,8 +54,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
 }
 
 /**
- * Extraction job of a received supplier-document: reads the stored file, runs the OCR port (a
- * Claude model, step 1), classifies the document and persists the outcome. The model alone decides
+ * Extraction job of a received supplier-document: reads the stored file, runs the OCR port (an
+ * agent, step 1), classifies the document and persists the outcome. The model alone decides
  * NOT_INVOICE (`isInvoice = false`); an invoice is DOUBTFUL only when the doubt check trips (the
  * model asked for review, a key field is missing or the figures do not add up), and INVOICE
  * otherwise. No confidence is read or stored.
@@ -60,11 +63,11 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
  * transaction as its outcome; the "purchase invoice extracted" flow runs after that commit.
  * A NOT_INVOICE document only gets its outcome written.
  *
- * The job reads no key-value: the OCR adapter reads the step 1 model on every call and, without
- * one, rejects the request, which fails the job with `CONFIG_INVALID` and no retries. The extra
+ * The job reads no key-value: the active version of the agent chooses the model and, without one,
+ * the OCR adapter rejects the request, which fails the job with `CONFIG_INVALID` and no retries. The extra
  * fields the OCR is asked for are the `key`s of the ACTIVE custom field definitions of the invoice
  * header and position, read on every job: the portal names no field, the client's definitions
- * decide. With no definition the list is empty, which is valid.
+ * decide. An ENCRYPTED one is asked for too, and its value is stored only encrypted. With no definition the list is empty, which is valid.
  *
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
@@ -130,7 +133,10 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       return;
     }
 
-    const extraFieldNames = await this.readExtraFieldNames();
+    // A definition created after a job started applies to the next job, not to this one.
+    const extraFieldKeys = await businessPartnerPortalReadExtraFieldKeys(
+      this.customFieldDefinitions,
+    );
     const file = this.storedFileOf(document);
 
     await this.updateByIdService.main({
@@ -147,7 +153,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       result = await this.ocr.analyze({
         content,
         mediaType: mimetype,
-        extraFieldNames,
+        documentReference: documentId,
+        extraFieldNames: extraFieldKeys.all,
         legalEntityTin,
       });
     } catch (error) {
@@ -177,7 +184,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     }
 
     const documentOutcome = {
-      ocrData: result.rawResponse,
+      // The answer is stored in the clear, so the ENCRYPTED values stay out of it.
+      ocrData: businessPartnerPortalDropExtraFields(result.rawResponse, extraFieldKeys.encrypted),
       classification,
       status,
       processedAt: new Date(),
@@ -205,7 +213,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
       isDoubtful:
         classification === BusinessPartnerPortalSupplierDocumentClassificationEnum.DOUBTFUL,
       extraFields: result.extraFields,
-      configuredExtraFieldNames: extraFieldNames,
+      configuredExtraFieldNames: extraFieldKeys.all,
     });
   }
 
@@ -339,19 +347,5 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
     const legalEntity = await this.findLegalEntityService.main(legalEntityId);
 
     return legalEntity?.tin ?? null;
-  }
-
-  /**
-   * Header definitions first, then position ones, deduplicated: a key defined on both asks the OCR
-   * once. A definition created after a job started applies to the next job, not to this one.
-   *
-   * @rule BR-BPP-SUPPLIER-DOCUMENT-026
-   */
-  private async readExtraFieldNames(): Promise<string[]> {
-    const { HEADER, POSITION } = BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE;
-    const header = await this.customFieldDefinitions.listActiveDefinitions(HEADER);
-    const position = await this.customFieldDefinitions.listActiveDefinitions(POSITION);
-
-    return [...new Set([...header, ...position].map((definition) => definition.key))];
   }
 }
