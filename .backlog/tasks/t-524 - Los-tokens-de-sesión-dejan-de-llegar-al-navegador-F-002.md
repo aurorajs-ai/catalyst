@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T16:58:35Z'
+updated_date: '2026-12-23T17:20:35Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -71,7 +71,7 @@ Files to touch:
 - [x] #4 La sesión del navegador termina a las 12 horas del inicio, y cada proyecto puede configurar ese máximo
 - [x] #5 Cerrar sesión, desactivar la cuenta o cambiar su contraseña termina la sesión del navegador en la petición siguiente
 - [x] #6 Suplantar una cuenta y volver a la propia funciona sin que el navegador reciba un token
-- [ ] #7 La voz del asistente funciona con la cookie de sesión
+- [x] #7 La voz del asistente funciona con la cookie de sesión
 - [x] #8 La app móvil, el servidor MCP y las integraciones siguen funcionando con Bearer
 - [x] #9 El paquete authorization-code ya no existe y las rutas /auth/* funcionan desde o-auth
 - [x] #10 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
@@ -126,4 +126,7 @@ Evidencias de los criterios (rama task/T-524, commit a1ba39aebf):
 #12 Manual de o-auth: sin cambios (solo describe pantallas de administración que no cambian).
 #13 Manual de tools: sin cambios.
 Revisión final: dos jueces sin hallazgos; /code-review high con 7 hallazgos, 2 corregidos y 5 descartados con motivo; segundo juicio sin hallazgos.
+
+#7 Conversación hablada en Chrome contra pnpm dev, con ElevenLabs y Anthropic reales y tokens de acceso de 60 s: dos preguntas de la misma conversación separadas 106 s, ambas guardadas, y el servidor renovó el token de la sesión entre ellas. Repetido con audio sintético (pausas de 30 s y 75 s): respuestas con audio y sin tokens en el navegador.
+Incidencia sin reproducir: en un intento anterior la segunda pregunta no se detectó y las barras de nivel no se movieron (el navegador no recibía sonido). Causa no determinada; T-524 no cambia la captura del micrófono.
 <!-- SECTION:NOTES:END -->
