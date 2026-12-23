@@ -15,6 +15,7 @@ import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { OAuthAccessTokenStateReaderAdapter } from '@bridges/o-auth/access-token/adapters/index.js';
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
+import { OAuthBrowserSessionResolverAdapter } from '@bridges/o-auth/browser-session/adapters/index.js';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
 import { OAuthAccountSessionRevokerAdapter } from '@bridges/o-auth/session/adapters/index.js';
 import { HttpModule } from '@nestjs/axios';
@@ -120,6 +121,8 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     OAuthApplicationProvisionerAdapter,
     OAuthAccessTokenStateReaderAdapter,
     OAuthAccountSessionRevokerAdapter,
+    // manually maintained, re-apply after regen
+    OAuthBrowserSessionResolverAdapter,
     ...OAuthSessionApiResolvers,
     ...OAuthBrowserSessionApiResolvers,
   ],
@@ -128,6 +131,8 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     OAuthApplicationProvisionerAdapter,
     OAuthAccessTokenStateReaderAdapter,
     OAuthAccountSessionRevokerAdapter,
+    // manually maintained, re-apply after regen
+    OAuthBrowserSessionResolverAdapter,
   ],
 })
 export class OAuthModule {}

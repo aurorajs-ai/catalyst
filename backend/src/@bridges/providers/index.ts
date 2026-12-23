@@ -21,6 +21,7 @@ export * from './iam-client-reader.bridge.js';
 export * from './account-cache-invalidator.bridge.js';
 export * from './iam-account-session-revoker.bridge.js';
 export * from './access-token-state-reader.bridge.js';
+export * from './browser-session-resolver.bridge.js';
 export * from './o-auth-second-factor.bridge.js';
 export * from './automation-rules-engine-evaluator.bridge.js';
 export * from './automation-rules-engine-registrar.bridge.js';

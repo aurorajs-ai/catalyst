@@ -20,6 +20,7 @@ import {
   ACCOUNT_LOADER,
   AUDITING_HTTP_MONITOR,
   AuthenticationModule,
+  BROWSER_SESSION_RESOLVER,
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules/index.js';
 import { AuditingWriter } from '@aurorajs.dev/core-back';
@@ -59,6 +60,7 @@ import {
   automationStateMachineReaderBridge,
   automationStateMachineRegistrarBridge,
   automationStateMachineTransitionerBridge,
+  browserSessionResolverBridge,
   businessPartnerPortalCountryReaderBridge,
   businessPartnerPortalPurchaseTaxReaderBridge,
   businessPartnerPortalSapPullQueueBridge,
@@ -146,6 +148,7 @@ import { projectBridges } from '../project.composition.js';
     accountCacheInvalidatorBridge,
     iamAccountSessionRevokerBridge,
     accessTokenStateReaderBridge,
+    browserSessionResolverBridge,
     oAuthSecondFactorBridge,
     automationRulesEngineEvaluatorBridge,
     automationRulesEngineRegistrarBridge,
@@ -187,6 +190,7 @@ import { projectBridges } from '../project.composition.js';
     ACCOUNT_CACHE_INVALIDATOR,
     IAM_ACCOUNT_SESSION_REVOKER,
     ACCESS_TOKEN_STATE_READER,
+    BROWSER_SESSION_RESOLVER,
     OAUTH_SECOND_FACTOR,
     AUTOMATION_RULES_ENGINE_EVALUATOR,
     AUTOMATION_RULES_ENGINE_REGISTRAR,

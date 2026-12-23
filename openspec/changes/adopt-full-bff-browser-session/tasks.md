@@ -29,12 +29,12 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 4. Session store, renewal and resolution
 
-- [ ] 4.1 RED: specs of the session service — random identifier of 256 bits, only its digest stored, encrypted tokens, absolute expiry that a renewal does not move, undecryptable row treated as ended
-- [ ] 4.2 Implement the session service and `OAUTH_BROWSER_SESSION_TTL_SECONDS`, with `@rule BR-OAUTH-ACCESSTOKEN-004` on the write of the tokens; verify 4.1 passes
-- [ ] 4.3 RED: specs of the renewal — ten concurrent requests give one grant, two instances give one grant, a lost lease is taken after its expiry, `invalid_grant` ends the session, a network failure answers 503 and keeps it, no transaction is open during the grant
-- [ ] 4.4 Implement the renewal with the lease (design decision 7) for both modes, with `@rule BR-OAUTH-REFRESHTOKEN-002`; verify 4.3 passes
-- [ ] 4.5 RED then GREEN: port `BROWSER_SESSION_RESOLVER`, its null adapter, its adapter in `@bridges/o-auth` and its binding in `@bridges/providers`; verify a spec where the null adapter gives no session
-- [ ] 4.6 Measure the cost of one resolution (indexed read and decryption) against a Bearer request and write the figure in the Backlog task
+- [x] 4.1 RED: specs of the session service — random identifier of 256 bits, only its digest stored, encrypted tokens, absolute expiry that a renewal does not move, undecryptable row treated as ended
+- [x] 4.2 Implement the session service and `OAUTH_BROWSER_SESSION_TTL_SECONDS`, with `@rule BR-OAUTH-ACCESSTOKEN-004` on the write of the tokens; verify 4.1 passes
+- [x] 4.3 RED: specs of the renewal — ten concurrent requests give one grant, two instances give one grant, a lost lease is taken after its expiry, `invalid_grant` ends the session, a network failure answers 503 and keeps it, no transaction is open during the grant
+- [x] 4.4 Implement the renewal with the lease (design decision 7) for both modes, with `@rule BR-OAUTH-REFRESHTOKEN-002`; verify 4.3 passes
+- [x] 4.5 RED then GREEN: port `BROWSER_SESSION_RESOLVER`, its null adapter, its adapter in `@bridges/o-auth` and its binding in `@bridges/providers`; verify a spec where the null adapter gives no session
+- [x] 4.6 Measure the cost of one resolution (indexed read and decryption) against a Bearer request and write the figure in the Backlog task
 
 ## 5. Authentication of requests
 
