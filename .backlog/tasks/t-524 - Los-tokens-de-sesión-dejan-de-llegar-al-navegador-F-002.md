@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T11:09:30Z'
+updated_date: '2026-12-23T11:43:51Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -103,4 +103,6 @@ Grupo 6 de 10 implementado (32 de 56 tareas): login, estado, cierre e impersonac
 Grupo 7 de 10 implementado (34 de 56 tareas): el socket de voz acepta la cookie de sesión y la comprueba en cada mensaje.
 
 Grupo 8 de 10 implementado (42 de 56 tareas): el frontend usa el estado de sesión del backend y ya no guarda tokens. Falta probarlo en un navegador.
+
+Grupo 9 de 10: 47 de 56 tareas. Una aplicación nueva con identity compila, arranca e inicia sesión. La 9.4 sigue abierta: falta vaciar OAUTH_APPLICATION_SECRET en la plantilla .env del CLI.
 <!-- SECTION:NOTES:END -->
