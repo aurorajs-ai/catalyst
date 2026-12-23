@@ -125,7 +125,7 @@ With `--yes`, after the removals, the command SHALL fast-forward the main checko
 - **THEN** the main checkout is unchanged
 
 ### Requirement: Orchestrator offers to merge the pull request it opens
-The root `CLAUDE.md` Worktree Gate SHALL instruct the orchestrator, each time it opens a pull request in an interactive session, to ask the developer whether it should merge that pull request and clean up on their behalf. A yes SHALL cover that pull request only. A dispatched run (`BACKLOG_DISPATCH_ACTIVE=1`) SHALL NOT ask and SHALL NOT merge.
+The root `CLAUDE.md` Worktree Gate SHALL instruct the orchestrator, each time it opens a pull request in an interactive session, to ask the developer whether it should merge that pull request and clean up on their behalf. A yes SHALL cover that pull request only, including the commits the orchestrator pushes to it to fix a failed check or a conflict. A dispatched run (`BACKLOG_DISPATCH_ACTIVE=1`) SHALL NOT ask and SHALL NOT merge.
 
 #### Scenario: Pull request opened in a session
 - **WHEN** the orchestrator opens a pull request in an interactive session
@@ -140,7 +140,7 @@ The root `CLAUDE.md` Worktree Gate SHALL instruct the orchestrator, each time it
 - **THEN** no question is asked and the pull request stays open for a person
 
 ### Requirement: Delegated merge waits for every check
-After a yes, the orchestrator SHALL watch the checks of the pull request in the background and SHALL merge it with a merge commit only when at least one check is reported, every reported check has passed or was skipped, and the head commit is the one the developer said yes to. Without any reported check, it SHALL merge only after a second, explicit yes.
+After a yes, the orchestrator SHALL watch the checks of the pull request in the background and SHALL merge it with a merge commit only when at least one check is reported, every reported check has passed or was skipped, and the head commit is the one the developer said yes to or a later one that contains only the orchestrator's own fixes on top of it. Without any reported check, it SHALL merge only after a second, explicit yes.
 
 #### Scenario: Every check passes
 - **WHEN** every check of the delegated pull request passes
@@ -151,8 +151,21 @@ After a yes, the orchestrator SHALL watch the checks of the pull request in the 
 - **THEN** the orchestrator says so, does not merge, and asks whether to merge without CI
 
 #### Scenario: The branch moved after the yes
-- **WHEN** the head commit differs from the one the developer said yes to
+- **WHEN** the head commit differs from the one the developer said yes to for a reason other than the orchestrator's own fixes
 - **THEN** the orchestrator does not merge and asks again
+
+### Requirement: Delegated merge fixes its own failures
+After a yes, when a check fails or is cancelled, or the pull request has conflicts, the orchestrator SHALL fix the cause, push and watch the checks again, and SHALL repeat this until the pull request merges, without asking for a new yes. The fixes SHALL pass the same quality gates as any other change. It SHALL stop and ask only when a decision belongs to the developer: a material ambiguity, a fix that changes what the pull request delivers or drops or weakens a check, a new architectural artifact, a `judgment-day` escalation, or a cause it cannot find or cannot fix. After the merge it SHALL report each failure, its cause and the fix applied.
+
+#### Scenario: A check fails and the fix needs no decision
+- **WHEN** a check of the delegated pull request fails because the committed scaffold mirror is out of date
+- **THEN** the orchestrator regenerates the mirror, pushes, watches the checks again and merges when they pass, without asking
+- **AND** it reports the failure, its cause and the fix after the merge
+
+#### Scenario: The fix needs a decision
+- **WHEN** the only way to make a failed check pass is to change what the pull request delivers
+- **THEN** the orchestrator does not merge and asks the developer
+- **AND** the answer resumes the loop without a new yes
 
 ### Requirement: Cleanup follows the delegated merge
 After a delegated merge the orchestrator SHALL leave the worktree, run `pnpm worktree:prune --yes` from the main checkout with no further question, and report the result. It SHALL NOT run the cleanup when the merge did not happen.
