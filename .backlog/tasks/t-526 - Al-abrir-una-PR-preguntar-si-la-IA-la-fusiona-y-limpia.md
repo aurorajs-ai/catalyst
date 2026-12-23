@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T10:20:48Z'
-updated_date: '2026-12-23T10:48:26Z'
+updated_date: '2026-12-23T10:54:07Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -46,14 +46,14 @@ Files to touch:
 - [x] #6 La spec worktree-prune recoge las dos vías
 - [x] #7 Espejo del packager regenerado con scripts/packager/publish.mjs
 - [x] #8 Procesos y reglas de negocio de harness revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #9 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #9 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -80,6 +80,8 @@ Evidencia de los criterios:
 
 PR #17 fusionada (2d17bae31b) y limpieza hecha por la IA con el sí del desarrollador: primer uso real de la regla, sin bloqueos del modo auto.
 Criterio #9: documentación actualizada en https://github.com/aurorajs-ai/docs/pull/62, pendiente de fusión.
+
+Criterio #9: PR de docs #62 fusionada (cfb68801fb).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
