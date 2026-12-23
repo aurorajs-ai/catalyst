@@ -1,11 +1,11 @@
 ---
 id: T-524
 title: Los tokens de sesión dejan de llegar al navegador (F-002)
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T17:39:21Z'
+updated_date: '2026-12-23T17:52:42Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -84,10 +84,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -142,3 +142,23 @@ Incidencia sin reproducir: en un intento anterior la segunda pregunta no se dete
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #24
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T17:52:10Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+
+created: 2026-12-23T17:52:10Z
+
+---
+
+rama task/T-524 NO borrada: conserva commits que no están en origin/main (posible push de rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.
+
+---
+<!-- COMMENTS:END -->

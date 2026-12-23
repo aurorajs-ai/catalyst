@@ -3,11 +3,11 @@ id: T-528
 title: >-
   El test de scroll de async-multiple-search-select deja de fallar de forma
   intermitente
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T17:35:15Z'
-updated_date: '2026-12-23T17:47:11Z'
+updated_date: '2026-12-23T17:50:28Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -41,17 +41,17 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 El fallo se reproduce y se demuestra si la causa está en el test o en el componente
-- [ ] #2 El test pasa 20 ejecuciones seguidas con la máquina cargada
+- [x] #2 El test pasa 20 ejecuciones seguidas con la máquina cargada
 - [x] #3 El test falla si el componente desplaza la lista cuando el host añade una página
 - [x] #4 Procesos y reglas de negocio de `framework` revisados: procesos con `/processes:check`, reglas con `/business-rules:check` — sin cambios | actualizados <ids>
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -63,4 +63,19 @@ Evidencias de los criterios (main en c930d5423e; la corrección ya estaba integr
 - AC3: con el componente alterado para desplazar la fila activa al añadir una página, falla solo este test (1 de 35). Alteración revertida; 35/35 en verde.
 - AC4: sin cambios. processes:validate (9 ficheros) y br:validate (46 ficheros, 0 errores) en verde; no existe blueprint/framework y la corrección solo toca specs.
 - AC2: pendiente del resultado de 20 ejecuciones con carga.
+
+- AC2 (resultado): 20 de 20 ejecuciones seguidas en verde (83 tests cada una) en c930d5423e, medidas por la sesión T-523. Cada ejecución carga los dos specs de command-palette antes del test, el orden que fallaba. Carga media (1 min) de 7,1 a 16,6 con 16 CPU; la suite completa del frontend corría a la vez y pasó 2 veces (5039/5039).
+- DoD: el comando de la tarea pasa (35/35). Sin diff propio: la corrección es el PR #23 (rama fix/leaked-scroll-mock), integrado en main.
+- Paso a Done manual, autorizado por @carlos: el reconciliador busca un PR desde task/T-528 y no existe.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — la tarea lleva la etiqueta mode:supervised
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #23
 <!-- SECTION:NOTES:END -->
