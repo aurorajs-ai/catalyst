@@ -118,7 +118,14 @@ describe('GridSelectElement hosted by usePaginatedDataTable', () => {
     // biome-ignore lint/suspicious/noExplicitAny: invoke the protected search handler
     (dialog() as any).onSearchEmit('iam');
     fixture.detectChanges();
-    await settle(400);
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges();
+        expect(paginate).toHaveBeenCalled();
+      },
+      { timeout: 4000 },
+    );
+    await settle();
 
     expect(paginate).toHaveBeenCalledTimes(1);
     const { query } = paginate.mock.calls[0][0] as { query: Record<string, unknown> };
