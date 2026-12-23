@@ -110,7 +110,7 @@ export interface IToolsAgentRunner {
   /**
    * Removes the content of every run that read the document, failed ones included, and what was
    * made from it, and every test case that takes the document, inside the transaction of the
-   * consumer. The case of the reference makes no difference. Version, status, tokens, duration and
+   * consumer. The case, the hyphens and the braces of the reference make no difference. Version, status, tokens, duration and
    * dates stay.
    */
   eraseRuns(documentReference: string, options: { transaction: unknown }): Promise<void>;
