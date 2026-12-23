@@ -13,7 +13,6 @@ describe('PACKAGES catalog', () => {
     const table = PACKAGES.map((p) => ({ halves: p.halves, packageFolder: p.packageFolder }));
 
     expect(table).to.deep.equal([
-      { halves: ['back'], packageFolder: 'authorization-code' },
       { halves: ['back', 'front'], packageFolder: 'automation' },
       { halves: ['back', 'front'], packageFolder: 'common' },
       { halves: ['back', 'front'], packageFolder: 'dashboard' },

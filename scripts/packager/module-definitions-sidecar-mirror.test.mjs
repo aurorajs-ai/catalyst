@@ -21,7 +21,6 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SIDECAR_DIR = path.join(REPO_ROOT, 'packages', 'cli', 'src', 'templates', 'backend', 'module-definitions');
 const PACKAGED_BOUNDED_CONTEXTS = [
   'auditing',
-  'authorization-code',
   'automation',
   'common',
   'dashboard',
@@ -54,7 +53,6 @@ describe('the committed module-definitions sidecar', () => {
     const present = fs.existsSync(SIDECAR_DIR) ? fs.readdirSync(SIDECAR_DIR).sort() : [];
     assert.deepEqual(present, shipped);
     assert.ok(!present.includes('storage-account'));
-    assert.ok(!present.includes('authorization-code'));
   });
 
   for (const boundedContext of shipped) {

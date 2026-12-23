@@ -1,3 +1,4 @@
+import { PkceVerifierStoreService } from '@app/o-auth/flows/index.js';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -7,8 +8,7 @@ import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
 import type { Mock } from 'vitest';
 
-import { PkceVerifierStoreService } from '../pkce/index.js';
-import { AuthController } from './auth.controller.js';
+import { OAuthBrowserSessionController } from './o-auth-browser-session.controller.js';
 
 /**
  * Builds a minimal AxiosError-like object that resembles what Axios throws when the hub
@@ -34,7 +34,7 @@ function makeAxiosError(status: number, errorBody: Record<string, string>): Axio
 }
 
 /**
- * Unit tests for AuthController.
+ * Unit tests for OAuthBrowserSessionController.
  *
  * The BFF calls the hub via HttpService — all hub calls are mocked.
  * The controller is instantiated directly via `TestingModule.get()` and its methods
@@ -47,8 +47,8 @@ function makeAxiosError(status: number, errorBody: Record<string, string>): Axio
  *   4.3 — refreshToken: /token refresh grant
  *   Fix #2 — hub error mapping (clean HttpException, no secret/config leak)
  */
-describe('AuthController', () => {
-  let controller: AuthController;
+describe('OAuthBrowserSessionController', () => {
+  let controller: OAuthBrowserSessionController;
   let verifierStore: PkceVerifierStoreService;
 
   const mockConfigService = {
@@ -56,7 +56,7 @@ describe('AuthController', () => {
       const config: Record<string, string> = {
         OAUTH_HUB_SERVER_URL: 'http://hub:8080',
         // OAUTH_APPLICATION_CODE holds the application CODE (e.g. 'aurora'), not a UUID.
-        // See design.md D2 and auth.controller.ts comment.
+        // See design.md D2 and o-auth-browser-session.controller.ts comment.
         OAUTH_APPLICATION_CODE: 'aurora',
         OAUTH_APPLICATION_SECRET: 'test-secret',
         OAUTH_REDIRECT_URI: 'http://localhost:4201/callback',
@@ -75,7 +75,7 @@ describe('AuthController', () => {
 
     const moduleRef = await Test.createTestingModule({
       providers: [
-        AuthController,
+        OAuthBrowserSessionController,
         { provide: ConfigService, useValue: mockConfigService },
         { provide: HttpService, useValue: mockHttpService },
         {
@@ -85,7 +85,7 @@ describe('AuthController', () => {
       ],
     }).compile();
 
-    controller = moduleRef.get(AuthController);
+    controller = moduleRef.get(OAuthBrowserSessionController);
     verifierStore = moduleRef.get(PkceVerifierStoreService);
   });
 

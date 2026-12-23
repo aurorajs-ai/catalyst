@@ -30,8 +30,8 @@ The owner decides the kind with two questions, in order:
    process for a kind of business is a solution: `framework-solution` when catalyst owns it and
    distributes it to several clients, a client solution when the client owns it.
 
-"Nobody requires it" does not identify a solution: `dashboard`, `hub`, `reporting` and
-`authorization-code` are leaves and still framework.
+"Nobody requires it" does not identify a solution: `dashboard`, `hub` and `reporting` are leaves and
+still framework.
 
 ## What belongs in a manifest
 

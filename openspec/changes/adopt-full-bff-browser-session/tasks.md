@@ -12,11 +12,11 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 2. Move of the BFF into `o-auth`
 
-- [ ] 2.1 Move the controller, the PKCE helpers and the verifier store with their specs from `backend/src/@api/authorization-code/` into `o-auth` (design decision 2) with no behavior change, and register them in `OAuthModule`; verify the moved specs pass and every `/auth/*` route answers as before
-- [ ] 2.2 Delete `backend/src/@api/authorization-code/`, its import in `backend/src/app.module.ts` and `blueprint/packages/authorization-code.yaml`; verify the backend compiles
-- [ ] 2.3 RED: update the catalog tests of the CLI and of `scripts/packager/` to a catalog without `authorization-code`, and add the new paths to `identity`
-- [ ] 2.4 Remove the package from `packages/cli/src/generator/domain/config.ts` and from `scripts/packager/`; verify `pnpm cli:test` and the packager tests pass
-- [ ] 2.5 Document the retirement in `packages/cli/README.md` beside "Leave a package the CLI no longer ships"; verify the steps on a scaffold that has the package locked
+- [x] 2.1 Move the controller, the PKCE helpers and the verifier store with their specs from `backend/src/@api/authorization-code/` into `o-auth` (design decision 2) with no behavior change, and register them in `OAuthModule`; verify the moved specs pass and every `/auth/*` route answers as before
+- [x] 2.2 Delete `backend/src/@api/authorization-code/`, its import in `backend/src/app.module.ts` and `blueprint/packages/authorization-code.yaml`; verify the backend compiles
+- [x] 2.3 RED: update the catalog tests of the CLI and of `scripts/packager/` to a catalog without `authorization-code`, and add the new paths to `identity`
+- [x] 2.4 Remove the package from `packages/cli/src/generator/domain/config.ts` and from `scripts/packager/`; verify `pnpm cli:test` and the packager tests pass
+- [x] 2.5 Document the retirement in `packages/cli/README.md` beside "Leave a package the CLI no longer ships"; verify the steps on a scaffold that has the package locked
 
 ## 3. Confidential client
 

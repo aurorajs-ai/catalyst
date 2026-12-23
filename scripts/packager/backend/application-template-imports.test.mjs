@@ -218,7 +218,7 @@ describe('every specifier of the application template overlaid with the identity
 
 // ── T-163 follow-up A: the fixture BC (blueprint/fixture/, design D8: "exists only to prove
 // framework capabilities ... nothing depends on it") must never reach a scaffolded app, exactly
-// like AuthorizationCodeModule/IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
+// like IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
 // in `application.mjs`) ────────────────────────────────────────────────────────────────────────
 describe('the scaffold carries no reference to the fixture BC (D8)', () => {
   it('app.module.ts imports no FixtureModule and lists none in @Module({ imports })', () => {
@@ -250,7 +250,7 @@ function collectTsFiles(dir, accumulator) {
   }
 }
 
-describe('every relative specifier in the package fragments (iam/o-auth/hub/authorization-code/queue-manager) carries its explicit suffix', () => {
+describe('every relative specifier in the package fragments (iam/o-auth/hub/queue-manager) carries its explicit suffix', () => {
   it('no ./ or ../ specifier under packages/cli/src/templates/backend/packages/** is missing an extension', () => {
     const files = [];
     collectTsFiles(PACKAGES_DIR, files);

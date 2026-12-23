@@ -5,6 +5,7 @@
 // 1 - export controllers
 export {
   OAuthAuthorizeController,
+  OAuthBrowserSessionController,
   OAuthConfirmTwoFactorEnrollmentController,
   OAuthCreateTokenController,
   OAuthGetAuthorizationServerMetadataController,
@@ -21,6 +22,7 @@ export { OAuthCreateImpersonateTokenResolver };
 
 // 3 - import controllers
 import { OAuthAuthorizeController } from './controllers/o-auth-authorize.controller.js';
+import { OAuthBrowserSessionController } from './controllers/o-auth-browser-session.controller.js';
 import { OAuthConfirmTwoFactorEnrollmentController } from './controllers/o-auth-confirm-two-factor-enrollment.controller.js';
 import { OAuthCreateTokenController } from './controllers/o-auth-create-token.controller.js';
 import { OAuthGetAuthorizationServerMetadataController } from './controllers/o-auth-get-authorization-server-metadata.controller.js';
@@ -36,6 +38,7 @@ import { OAuthCreateImpersonateTokenResolver } from './resolvers/o-auth-create-i
 
 export const OAuthFlowsApiControllers = [
   OAuthAuthorizeController,
+  OAuthBrowserSessionController,
   OAuthConfirmTwoFactorEnrollmentController,
   OAuthCreateTokenController,
   OAuthGetAuthorizationServerMetadataController,

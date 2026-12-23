@@ -10,6 +10,11 @@ export type { OAuthAuthorizationServerMetadata } from './application/get-authori
 export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handler.js';
 
 // 3 - import services
+import {
+  generatePkceChallenge,
+  generatePkceVerifier,
+  PkceVerifierStoreService,
+} from './application/browser-session/pkce/index.js';
 import { OAuthCreateTokenAuthorizationCodeService } from './application/create-token/services/o-auth-create-token-authorization-code.service.js';
 import { OAuthCreateTokenClientCredentialsService } from './application/create-token/services/o-auth-create-token-client-credentials.service.js';
 import { OAuthCreateTokenRefreshService } from './application/create-token/services/o-auth-create-token-refresh.service.js';
@@ -68,6 +73,9 @@ export {
   OAuthRevokeAccountSessionsService,
   OAuthRevokeTokenService,
 };
+
+// Not in OAuthFlowsServices: `o-auth.module.ts` provides it through a factory.
+export { generatePkceChallenge, generatePkceVerifier, PkceVerifierStoreService };
 
 // 6 - export handlers
 export {

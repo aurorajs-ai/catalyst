@@ -313,7 +313,7 @@ describe('findForeignBoundedContextPaths', () => {
   it('does not treat a name that is no bounded context as foreign', () => {
     const found = findForeignBoundedContextPaths({
       boundedContexts,
-      manifest: manifest(['src/@app/alpha', 'src/@api/authorization-code']),
+      manifest: manifest(['src/@app/alpha', 'src/@api/not-a-bounded-context']),
     });
 
     assert.deepEqual(found, []);
@@ -351,7 +351,7 @@ describe('the real manifests', () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
 
-    assert.equal(manifests.length, 14);
+    assert.equal(manifests.length, 13);
     assert.deepEqual(findBoundedContextCollisions(manifests), []);
     for (const manifest of manifests) {
       assert.deepEqual(

@@ -450,15 +450,9 @@ export interface PackageDefinition {
 /**
  * The `framework` packages the CLI ships and the halves each one carries (a `framework-solution` is never listed). `catalyst add` installs from the
  * manifests in `blueprint/packages/`; `package-manifest-catalog.test.ts` pins that this list and the
- * manifests name the same packages and halves. `storage-account`, `authorization-code` and `mcp` ship no
- * frontend.
+ * manifests name the same packages and halves. `storage-account` and `mcp` ship no frontend.
  */
 export const PACKAGES: PackageDefinition[] = [
-  {
-    halves: ['back'],
-    name: 'Authorization Code',
-    packageFolder: 'authorization-code',
-  },
   {
     halves: ['back', 'front'],
     name: 'Automation',

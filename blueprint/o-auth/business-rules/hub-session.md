@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/hub-session
-last_updated: 2026-10-05
+last_updated: 2026-12-23
 keywords:
   - logout
   - cierre de sesión
@@ -31,7 +31,7 @@ keywords:
 paths:
   - backend/src/@app/o-auth/flows/application/session/**
   - backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts
-  - backend/src/@api/authorization-code/controllers/**
+  - backend/src/@api/o-auth/flows/controllers/o-auth-browser-session.controller.ts
   - frontend/src/app/domains/auth/sign-out/**
   - backend/src/@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts
   - backend/src/@app/o-auth/flows/application/sign-in/**

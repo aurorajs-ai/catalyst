@@ -1,3 +1,8 @@
+import {
+  generatePkceChallenge,
+  generatePkceVerifier,
+  PkceVerifierStoreService,
+} from '@app/o-auth/flows/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { HttpService } from '@nestjs/axios';
 import {
@@ -16,12 +21,6 @@ import type { AxiosError } from 'axios';
 import type { Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { lastValueFrom } from 'rxjs';
-
-import {
-  generatePkceChallenge,
-  generatePkceVerifier,
-  PkceVerifierStoreService,
-} from '../pkce/index.js';
 
 /**
  * Response shape from the hub's RFC 6749 POST /api/o-auth/token endpoint.
@@ -43,8 +42,8 @@ interface FrontendTokenResponse {
 }
 
 @Controller('auth')
-export class AuthController {
-  private readonly logger = new Logger(AuthController.name);
+export class OAuthBrowserSessionController {
+  private readonly logger = new Logger(OAuthBrowserSessionController.name);
   private readonly hubApiUrl: string;
 
   /**

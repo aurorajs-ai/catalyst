@@ -30,6 +30,7 @@ backend:
       - application
       - application-client
       - authorization-code
+      - browser-session
       - client
       - credential
       - refresh-token

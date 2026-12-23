@@ -2,7 +2,11 @@
  * @aurora-catalyst-generated
  * @source blueprint/o-auth
  */
-import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows/index.js';
+import {
+  OAuthFlowsHandlers,
+  OAuthFlowsServices,
+  PkceVerifierStoreService,
+} from '@app/o-auth/flows/index.js';
 import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/index.js';
 import { boundedContexts, permissions } from '@app/o-auth/o-auth.seed.js';
 import { TokenRetentionService } from '@app/o-auth/shared/index.js';
@@ -13,6 +17,7 @@ import { OAuthAccessTokenStateReaderAdapter } from '@bridges/o-auth/access-token
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
 import { OAuthAccountSessionRevokerAdapter } from '@bridges/o-auth/session/adapters/index.js';
+import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -52,6 +57,9 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
   imports: [
     SharedModule,
     AuthenticationModule,
+    // manually maintained, re-apply after regen: `OAuthBrowserSessionController` needs
+    // HttpService, and the SharedModule of a scaffolded project exports no HttpModule.
+    HttpModule,
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ name: 'default', limit: 100, ttl: 60_000 }]),
   ],
@@ -90,6 +98,21 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     ...OAuthFlowsHandlers,
     ...OAuthFlowsServices,
     TokenRetentionService,
+    // manually maintained, re-apply after regen — server-side PKCE verifier store.
+    // Stores the code_verifier keyed by state for the Authorization Code flow.
+    // Design: in-memory Map + 5-min TTL + single-use take.
+    // Swap for a Redis-backed impl (same interface) when multi-replica BFF is needed.
+    //
+    // useFactory (not a bare class provider): the constructor takes a primitive `ttlMs`
+    // param. Nest resolves deps by `design:paramtypes` and does NOT honor TS default
+    // values, so `providers: [PkceVerifierStoreService]` would make it try to resolve a
+    // `Number` provider and throw UnknownDependenciesException at boot. The factory
+    // constructs it explicitly with the default TTL; unit tests still `new` it with a
+    // short TTL directly.
+    {
+      provide: PkceVerifierStoreService,
+      useFactory: (): PkceVerifierStoreService => new PkceVerifierStoreService(),
+    },
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
     OAuthAccessTokenStateReaderAdapter,

@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-12-21T19:50:41.549Z`
+- Generado: `2026-12-23T05:54:51.531Z`
 - Reglas totales: **395**
   - Activas: 259
   - Derogadas: 136
@@ -204,10 +204,10 @@
 | `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-005` | La respuesta GraphQL de la impersonación devuelve el token con sus miembros RFC 6749 | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-CREDENTIAL-006` | Toda impersonación correcta escribe su fila de auditoría con el actor y la cuenta destino | o-auth | credential | `active` | `blocking` | 2026-10-18 | [link](../../blueprint/o-auth/business-rules/credential.md) |
-| `BR-OAUTH-HUBSESSION-003` | El logout revoca la fila de sesión y borra la cookie; `/authorize` exige fila viva (sucesora de BR-OAUTH-HUBSESSION-001) | o-auth | hub-session | `active` | `blocking` | 2026-10-05 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
-| `BR-OAUTH-HUBSESSION-006` | Validación same-origin de `post_logout_redirect_uri`, ignorando solo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-HUBSESSION-002) | o-auth | hub-session | `active` | `blocking` | 2026-10-05 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
-| `BR-OAUTH-HUBSESSION-007` | `POST /o-auth/sign-in` exige un `Origin` permitido (anti login CSRF) (sucesora de BR-OAUTH-HUBSESSION-004) | o-auth | hub-session | `active` | `blocking` | 2026-10-05 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
-| `BR-OAUTH-HUBSESSION-009` | La sesión de un usuario con 2FA nace en el punto de convergencia solo tras verificar su código con un reto de un solo uso y vida corta (sucesora de BR-OAUTH-HUBSESSION-008) | o-auth | hub-session | `active` | `blocking` | 2026-10-05 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-003` | El logout revoca la fila de sesión y borra la cookie; `/authorize` exige fila viva (sucesora de BR-OAUTH-HUBSESSION-001) | o-auth | hub-session | `active` | `blocking` | 2026-12-23 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-006` | Validación same-origin de `post_logout_redirect_uri`, ignorando solo el puerto en redirects loopback `http` (sucesora de BR-OAUTH-HUBSESSION-002) | o-auth | hub-session | `active` | `blocking` | 2026-12-23 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-007` | `POST /o-auth/sign-in` exige un `Origin` permitido (anti login CSRF) (sucesora de BR-OAUTH-HUBSESSION-004) | o-auth | hub-session | `active` | `blocking` | 2026-12-23 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-009` | La sesión de un usuario con 2FA nace en el punto de convergencia solo tras verificar su código con un reto de un solo uso y vida corta (sucesora de BR-OAUTH-HUBSESSION-008) | o-auth | hub-session | `active` | `blocking` | 2026-12-23 | [link](../../blueprint/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-REFRESHTOKEN-002` | Rotación atómica del refresh token; la reutilización de un refresh token revocado revoca todos los refresh tokens de su `authorizationCodeId` (sucesora de BR-OAUTH-REFRESHTOKEN-001) | o-auth | refresh-token | `active` | `blocking` | 2026-12-19 | [link](../../blueprint/o-auth/business-rules/refresh-token.md) |
 | `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-001` | La ocupación de una cola es su tiempo de trabajo real sobre sus huecos, y su estado sale de la ocupación y de la tendencia de lo pendiente | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../blueprint/queue-manager/business-rules/queue-load-snapshot.md) |
 | `BR-QUEUE-MANAGER-QUEUE-LOAD-SNAPSHOT-002` | El indicador global de carga es la cola con mayor ocupación, con su nombre, nunca la media | queue-manager | queue-load-snapshot | `active` | `informational` | 2026-10-30 | [link](../../blueprint/queue-manager/business-rules/queue-load-snapshot.md) |

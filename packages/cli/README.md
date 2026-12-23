@@ -16,6 +16,7 @@ A new CLI generated with oclif
 * [Adopt existing pipeline files](#adopt-existing-pipeline-files)
 * [Package kinds and solutions](#package-kinds-and-solutions)
 * [Leave a package the CLI no longer ships](#leave-a-package-the-cli-no-longer-ships)
+* [Retirement of the authorization-code package](#retirement-of-the-authorization-code-package)
 * [Install a framework solution from its repository](#install-a-framework-solution-from-its-repository)
 * [Sheets (Google Sheets Sync)](#sheets-google-sheets-sync)
 * [List configured bounded contexts](#list-configured-bounded-contexts)
@@ -251,7 +252,7 @@ From then on `catalyst upgrade` and `catalyst add` fetch every `source` entry at
 
 # Leave a package the CLI no longer ships
 
-A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`.
+A package the CLI stopped shipping leaves its files in the project, but the new CLI refuses to upgrade a lockfile that still locks it, and a render without it drops its registrations from the generated composition files. Taking it over as project-owned code is a one-time manual procedure. The example is `production-planning` in `globex-pp-aurora`. `authorization-code` needs none of this: see "Retirement of the authorization-code package" below.
 
 1. In the monorepo, before the release that removes the package: copy to the project whatever the monorepo holds for the package and the project lacks. For `production-planning` that is the four business-rule files, the ten `*.module.yaml` and `blueprint/production-planning/.locks/`. While the CLI ships a package, the render writes its `*.module.yaml` to `blueprint/<bc>/` (the module-definitions sidecar); the release that removes it stops delivering them, so copy them too, and copy by hand only what the render never delivers, such as `blueprint/<bc>/.locks/`.
 2. In the project, on a clean `main`: remove the package from `aurora.lock.yaml` and commit.
@@ -267,6 +268,15 @@ A package the CLI stopped shipping leaves its files in the project, but the new 
 6. Run `pnpm back:graphql:types`, build both stacks, commit, and push `main` and `aurora/scaffold` (`git push origin main aurora/scaffold`).
 
 From then on the package is project-owned: nothing in the CLI mentions it, and `catalyst generate` registers its bounded contexts in `project.composition.ts` like any other bounded context of the project.
+
+# Retirement of the authorization-code package
+
+The CLI ships no `authorization-code` package: its code, and the `/auth/*` routes, arrive with `identity`. A project whose `aurora.lock.yaml` contains `authorization-code` is refused by `catalyst upgrade`, `catalyst add` and `catalyst generate` until that line is gone.
+
+1. On a clean `main`, remove `- authorization-code` from `aurora.lock.yaml` and commit.
+2. Run `catalyst upgrade`.
+
+Nothing is restored or taken over. The merge moves the controller and the PKCE files into `o-auth`, keeping the changes the project made to them, and deletes `backend/src/@api/authorization-code/`. A project that changed `authorization-code.module.ts` gets a modify/delete conflict on it: move what the project added to `backend/src/@api/o-auth/o-auth.module.ts`, run `git rm` on the old file and commit.
 
 # Install a framework solution from its repository
 
