@@ -1,10 +1,11 @@
 ---
 id: T-527
 title: El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@carlos'
 created_date: '2026-12-23T15:14:51Z'
-updated_date: '2026-12-23T16:22:56Z'
+updated_date: '2026-12-23T17:49:32Z'
 labels:
   - tier:medium
   - lane:frontier
