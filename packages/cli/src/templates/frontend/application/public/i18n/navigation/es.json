@@ -4,9 +4,7 @@
   "Impersonation": {
     "Tooltip": "Estás suplantando esta cuenta — haz clic para volver a tu propia sesión",
     "EndedNotice": "Suplantación finalizada. Has vuelto a tu propia sesión.",
-    "ExpiredNotice": "La sesión de suplantación ha caducado. Has vuelto a tu propia sesión.",
-    "SwapRefusedNotice": "No se pudo iniciar la suplantación: ya hay otra sesión suplantada activa. Sigues en tu propia sesión.",
-    "NoStashedSessionNotice": "No queda ninguna sesión a la que volver, así que se ha cerrado tu sesión. Vuelve a iniciar sesión.",
+    "NotEndedNotice": "La suplantación no ha finalizado. Vuelve a intentarlo.",
     "Errors": {
       "AudienceRefused": "No se pudo iniciar la suplantación: la sesión actual se emitió para el servidor MCP y no puede usarse para suplantar una cuenta.",
       "Chain": "No se pudo iniciar la suplantación: ya estás suplantando una cuenta. Finaliza la suplantación actual antes de iniciar otra.",
@@ -23,7 +21,10 @@
   "Projects": "Proyectos",
   "Session": {
     "ExpiredNotice": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
-    "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo."
+    "OperationNotCompletedNotice": "Esta acción no se ha podido completar. Vuelve a intentarlo.",
+    "IdentityChangedNotice": "La sesión ha cambiado en este navegador.",
+    "UnavailableNotice": "El servicio de sesión no está disponible ahora. Vuelve a intentarlo en unos instantes.",
+    "Retry": "Reintentar"
   },
   "Tags": "Etiquetas",
   "UserManual": "Manual de usuario",

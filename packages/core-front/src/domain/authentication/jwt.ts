@@ -22,10 +22,8 @@ export function isTokenExpired(token: string): boolean {
 }
 
 /**
- * Reads the subject claim (`sub`) off an access token, i.e. the account the token acts AS. Together
- * with `getActorAccountId` it forms the `(account, actor)` identity tuple `TokenStore` compares to
- * decide whether a write changed the session identity. Returns `null` for no token, no `sub`, or an
- * unparsable one.
+ * Reads the subject claim (`sub`) off an access token, i.e. the account the token acts AS. Returns
+ * `null` for no token, no `sub`, or an unparsable one.
  */
 export function getAccountId(token: string): string | null {
   if (!token) return null;
@@ -42,8 +40,7 @@ export function getAccountId(token: string): string | null {
 /**
  * Reads the actor claim (`act.sub`, RFC 8693) off an access token, i.e. the real
  * account id behind an impersonated session. Returns `null` for a normal token (no `act` claim)
- * or an unparsable one. `TokenStore.isImpersonating` derives from this — the token is the
- * authority, never the presence of a stash.
+ * or an unparsable one.
  */
 export function getActorAccountId(token: string): string | null {
   if (!token) return null;

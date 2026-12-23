@@ -6,7 +6,7 @@ import {
   AuthenticationService,
   AuTwoFactorEnrollment,
   isSafeRedirectPath,
-  startAuthorizationRequest,
+  startSignIn,
   type TwoFactorEnrollment,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
@@ -408,7 +408,7 @@ export class LoginForm implements OnInit {
   /** Host named in the notice when a CIMD client started this sign-in; `null` otherwise. */
   readonly requestingHost = requestingHostOf(this.continueTarget);
 
-  /** The form is only reachable with a `continue`; otherwise the authorization request starts. */
+  /** The form is only reachable with a `continue`; otherwise the sign-in starts. */
   readonly showForm = this.continueTarget !== null;
 
   readonly loginModel = signal({
@@ -453,8 +453,8 @@ export class LoginForm implements OnInit {
 
   ngOnInit(): void {
     // Entered without a safe `continue` (typed URL, bookmark, the coordinator's sign-in redirect):
-    // start the same authorization request the guard would, so the form is always reached with one.
-    if (!this.showForm) void startAuthorizationRequest('');
+    // start the same sign-in the guard would, so the form is always reached with one.
+    if (!this.showForm) startSignIn();
   }
 
   login(event: Event) {

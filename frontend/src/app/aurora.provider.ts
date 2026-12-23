@@ -4,7 +4,6 @@ import {
   type EnvironmentProviders,
   type Provider,
 } from '@angular/core';
-import type { CanActivateFn } from '@angular/router';
 // File-level alias (HR-BARRELS-004 case 9 — a declared alias table entry, not a bare deep-path),
 // NOT the folder's `custom-field-capture-form` barrel: this file is eager (loaded at bootstrap),
 // and that barrel ALSO `export *`s the `CustomFieldCaptureForm` Angular component (and
@@ -15,42 +14,21 @@ import { CustomFieldCatalogService } from '@aurora/components/custom-field-captu
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
-  authenticationLocalGuard,
   AuthenticationService,
-  authorizationCodeGuard,
   CurrentAccountService,
   provideAuthenticatedInitializer,
   provideAuthentication,
+  sessionLoginGuard,
 } from '@aurora/modules/authentication';
 import { CommandPaletteNavigation } from '@aurora/modules/command-palette/command-palette-navigation';
 import { provideApollo } from '@aurora/modules/graphql';
 import { LangService } from '@aurora/modules/lang';
 import { ManualService } from '@aurora/modules/manual';
 import { provideValidationMessages } from '@aurora/pipes';
-import { environment } from 'environments/environment';
-import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
 import { auroraPortProviders } from './aurora-port.providers';
 import { auroraWidgetProviders } from './aurora-widget.providers';
 import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
 import { SidebarCommandPaletteNavigation } from './domains/admin/layout/sidebar/sidebar-command-palette-navigation';
-
-/**
- * Returns the correct authentication guard for the given deploy-time strategy.
- *
- * Exported so that unit tests can exercise the REAL selection logic:
- *   - AUTH_STRATEGY.LOCAL               → authenticationLocalGuard
- *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard
- *
- * Inverting this condition or renaming a branch will immediately fail tests
- * that import and call this function.
- */
-export const authGuardForStrategy = (strategy: AuthStrategy): CanActivateFn => {
-  if (strategy === AUTH_STRATEGY.AUTHORIZATION_CODE) {
-    return authorizationCodeGuard;
-  }
-
-  return authenticationLocalGuard;
-};
 
 export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthentication(),
@@ -74,10 +52,8 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   provideAuthenticatedInitializer(() => inject(CurrentAccountService).load()),
   // The in-app manual index (current language) loads once authenticated and reloads on language change.
   provideAuthenticatedInitializer(() => inject(ManualService).start()),
-  // AUTH_GUARD is wired from environment.authStrategy via authGuardForStrategy:
-  //   AUTH_STRATEGY.LOCAL               → authenticationLocalGuard (authorization code + PKCE)
-  //   AUTH_STRATEGY.AUTHORIZATION_CODE  → authorizationCodeGuard (delegates to hub, no local form)
-  { provide: AUTH_GUARD, useValue: authGuardForStrategy(environment.authStrategy) },
+  // One login guard for both strategies: the own backend runs the authorization request.
+  { provide: AUTH_GUARD, useValue: sessionLoginGuard },
   provideValidationMessages({
     uniqueEmail: { key: 'Validations.UniqueEmail' },
     uniqueUsername: { key: 'Validations.UniqueUsername' },

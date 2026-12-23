@@ -13,11 +13,7 @@ import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import {
-  AuthenticationService,
-  readPendingAuthorizationRequest,
-  type SignInOutcome,
-} from '@aurora';
+import { AuthenticationService, type SignInOutcome } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { environment } from 'environments/environment';
@@ -163,23 +159,17 @@ describe('LoginForm', () => {
     it.each([
       ['no continue param', {}],
       ['an off-origin continue', { continue: EVIL_URL }],
-    ])(
-      'starts the authorization request on init (%s) instead of rendering the form',
-      async (_label, params) => {
-        const { component } = setup(params);
+    ])('starts the sign-in on init (%s) instead of rendering the form', (_label, params) => {
+      sessionStorage.setItem('redirectURL', '/iam/accounts');
+      const { component } = setup(params);
 
-        expect(component.showForm).toBe(false);
-        component.ngOnInit();
-        // The PKCE challenge is derived asynchronously; wait for the navigation it ends with.
-        await vi.waitFor(() => expect(assignedHref).not.toBe(''));
+      expect(component.showForm).toBe(false);
+      component.ngOnInit();
 
-        expect(readPendingAuthorizationRequest()).not.toBeNull();
-        const url = new URL(assignedHref);
-        expect(url.pathname).toBe('/api/o-auth/authorize');
-        expect(url.searchParams.get('code_challenge_method')).toBe('S256');
-        expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:4200/auth/callback');
-      },
-    );
+      expect(assignedHref).toBe(`${environment.api.rest}/auth/login`);
+      // The route that the guard recorded survives the extra round-trip.
+      expect(sessionStorage.getItem('redirectURL')).toBe('/iam/accounts');
+    });
 
     it('never follows an unsafe continue after a successful sign-in', () => {
       const { component, signInSpy } = setup({ continue: EVIL_URL });
@@ -198,7 +188,6 @@ describe('LoginForm', () => {
       component.ngOnInit();
 
       expect(component.showForm).toBe(true);
-      expect(readPendingAuthorizationRequest()).toBeNull();
       expect(assignedHref).toBe('');
     });
 

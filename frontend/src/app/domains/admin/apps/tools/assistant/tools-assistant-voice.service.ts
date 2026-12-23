@@ -8,11 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import type { AssistedFormRegistrationToken } from '@aurora/modules/assisted-form';
-import {
-  SessionRecoveryCoordinatorService,
-  TokenStore,
-  type RecoveryOutcome,
-} from '@aurora/modules/authentication';
+import { SessionRecoveryCoordinatorService, SessionStore } from '@aurora/modules/authentication';
 import {
   ToolsAssistantConversationCoverageEnum,
   type ToolsAssistantAction,
@@ -21,7 +17,6 @@ import {
   type ToolsAssistantFieldValue,
 } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
-import { firstValueFrom } from 'rxjs';
 import {
   TOOLS_ASSISTANT_VAD_ASSET_FOLDER,
   TOOLS_ASSISTANT_VAD_MODEL,
@@ -67,7 +62,7 @@ export interface ToolsAssistantVoiceVad {
 
 /** Browser and third-party edges, replaceable in tests. */
 export interface ToolsAssistantVoiceAdapters {
-  connect(url: string, token: string): Promise<ToolsAssistantVoiceSocket>;
+  connect(url: string, identityKey: string | null): Promise<ToolsAssistantVoiceSocket>;
   getUserMedia(): Promise<MediaStream>;
   /** Resolves with a VAD already listening. */
   createVad(options: ToolsAssistantVoiceVadOptions): Promise<ToolsAssistantVoiceVad>;
@@ -79,11 +74,17 @@ export interface ToolsAssistantVoiceAdapters {
 // Both libraries are imported on demand: onnxruntime-web is megabytes and only a voice session
 // needs it or the socket.
 const DEFAULT_ADAPTERS: ToolsAssistantVoiceAdapters = {
-  async connect(url, token) {
+  async connect(url, identityKey) {
     const { io } = await import('socket.io-client');
-    // `reconnection: false`: a reconnect would reuse a token the server may have revoked, and a
-    // dropped session is shown to the user, who starts a new one.
-    const socket = io(url, { auth: { token }, transports: ['websocket'], reconnection: false });
+    // The session cookie authenticates; the key says which identity of the session is speaking,
+    // because a WebSocket cannot carry headers. `reconnection: false`: a reconnect would repeat a
+    // key that may be stale, and a dropped session is shown to the user, who starts a new one.
+    const socket = io(url, {
+      auth: { identityKey },
+      withCredentials: true,
+      transports: ['websocket'],
+      reconnection: false,
+    });
     return {
       on: (event, handler) => void socket.on(event, handler),
       emit: (event, payload) => void socket.emit(event, payload),
@@ -286,7 +287,7 @@ function toBytes(payload: unknown): Uint8Array | null {
 export class ToolsAssistantVoiceService {
   private readonly adapters = inject(TOOLS_ASSISTANT_VOICE_ADAPTERS);
   private readonly assistant = inject(ToolsAssistantService);
-  private readonly tokenStore = inject(TokenStore);
+  private readonly sessionStore = inject(SessionStore);
   private readonly sessionRecovery = inject(SessionRecoveryCoordinatorService);
 
   private readonly _state = signal<ToolsAssistantVoiceState>('idle');
@@ -362,17 +363,15 @@ export class ToolsAssistantVoiceService {
     this._errorKey.set(null);
     this._state.set('connecting');
 
-    await this.openSocket(id, true);
+    await this.openSocket(id);
   }
 
-  /** Connects with the access token held right now; `canRetry` allows one refresh-and-retry. */
-  private async openSocket(id: number, canRetry: boolean): Promise<void> {
-    // The identity the handshake token belongs to: the coordinator refuses to recover across a change.
-    const generation = this.tokenStore.identityGeneration();
+  private async openSocket(id: number): Promise<void> {
+    const identityKey = this.sessionStore.identityKey();
     let socket: ToolsAssistantVoiceSocket;
     try {
       const url = `${new URL(environment.api.rest).origin}/${NAMESPACE}`;
-      socket = await this.adapters.connect(url, this.tokenStore.accessToken());
+      socket = await this.adapters.connect(url, identityKey);
     } catch {
       this.closeWith(id, `${KEY}.Error.CONNECTION_FAILED`);
       return;
@@ -382,33 +381,22 @@ export class ToolsAssistantVoiceService {
       return;
     }
     this.socket = socket;
-    this.listenToSocket(socket, id, canRetry, generation);
+    this.listenToSocket(socket, id, identityKey);
   }
 
   /**
-   * The handshake used a stored token that may have expired while the user was idle: the app's
-   * session recovery refreshes it and, on a terminal failure, signs out and navigates to sign-in
-   * itself. Only its `retry` outcome reconnects, once, with the new token.
+   * `unauthorized` does not say whether the session ended, changed identity or lost the permission;
+   * the session state does. A session matter is announced by its owner and nothing is added here.
+   * The voice client recovers nothing by itself.
    */
-  private async refreshAndReconnect(
-    id: number,
-    refused: ToolsAssistantVoiceSocket,
-    generation: number,
+  private async closeUnauthorized(
+    identityKey: string | null,
+    phase: 'Refused' | 'SessionEnded',
   ): Promise<void> {
-    refused.disconnect();
-    this.socket = null;
-    let outcome: RecoveryOutcome = 'terminate';
-    try {
-      outcome = await firstValueFrom(this.sessionRecovery.recoverForOperation(generation));
-    } catch {
-      outcome = 'terminate';
-    }
-    if (id !== this.session) return;
-    if (outcome !== 'retry') {
-      this.closeWith(id, `${KEY}.Refused.unauthorized`);
-      return;
-    }
-    await this.openSocket(id, false);
+    this.teardown(false);
+    const closed = this.session;
+    if (await this.sessionRecovery.explainRefusal(identityKey)) return;
+    if (closed === this.session) this._errorKey.set(`${KEY}.${phase}.unauthorized`);
   }
 
   /**
@@ -473,8 +461,7 @@ export class ToolsAssistantVoiceService {
   private listenToSocket(
     socket: ToolsAssistantVoiceSocket,
     id: number,
-    canRetry: boolean,
-    generation: number,
+    identityKey: string | null,
   ): void {
     const guard =
       (handler: (payload?: unknown) => void) =>
@@ -496,8 +483,8 @@ export class ToolsAssistantVoiceService {
       'connect_error',
       guard((error) => {
         const reason = readField(error, 'message');
-        if (reason === 'unauthorized' && canRetry) {
-          void this.refreshAndReconnect(id, socket, generation);
+        if (reason === 'unauthorized') {
+          void this.closeUnauthorized(identityKey, 'Refused');
           return;
         }
         this.closeWith(
@@ -534,6 +521,10 @@ export class ToolsAssistantVoiceService {
       'voice:session-ended',
       guard((payload) => {
         const reason = readField(payload, 'reason');
+        if (reason === 'unauthorized') {
+          void this.closeUnauthorized(identityKey, 'SessionEnded');
+          return;
+        }
         this.closeWith(
           id,
           `${KEY}.SessionEnded.${isOneOf(SESSION_END_REASONS, reason) ? reason : 'disconnected'}`,

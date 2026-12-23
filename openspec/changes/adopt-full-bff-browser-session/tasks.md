@@ -61,14 +61,14 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 8. Frontend
 
-- [ ] 8.1 RED: specs of `SessionStore` and `AuthenticationService` — one `GET /auth/session` for several guards, state only from the backend, sign-out clears after a failure, old `localStorage` entries deleted and never sent
-- [ ] 8.2 Implement `SessionStore`, the service and its adapter; verify 8.1 passes
-- [ ] 8.3 RED: specs of the Apollo factory and the coordinator — credentials and header in every operation, no `Authorization`, one notice for concurrent failures, no second send, the paths for 401, 409 and 503
-- [ ] 8.4 Implement both and add the new notices to the translation files in English and Spanish; verify 8.3 passes
-- [ ] 8.5 RED then GREEN: one login guard and one callback guard for both strategies; delete `pkce.ts` and the state of `authorization-request.ts`; verify that `redirectURL` reaches the landing resolver and that a failed exchange does not start again
-- [ ] 8.6 RED then GREEN: sign-out page, account list action, header indicator, current account adapter and authenticated initializer over the new state; verify their specs with response fixtures that have the real shape of the backend
-- [ ] 8.7 RED then GREEN: voice client with the cookie and the identity key, without its own token recovery; verify its spec
-- [ ] 8.8 Delete `TokenStore` and update `frontend/src/@aurora/modules/authentication/README.md`; verify that `localStorage` holds no credential and that the full frontend suite and build pass
+- [x] 8.1 RED: specs of `SessionStore` and `AuthenticationService` — one `GET /auth/session` for several guards, state only from the backend, sign-out clears after a failure, old `localStorage` entries deleted and never sent
+- [x] 8.2 Implement `SessionStore`, the service and its adapter; verify 8.1 passes
+- [x] 8.3 RED: specs of the Apollo factory and the coordinator — credentials and header in every operation, no `Authorization`, one notice for concurrent failures, no second send, the paths for 401, 409 and 503
+- [x] 8.4 Implement both and add the new notices to the translation files in English and Spanish; verify 8.3 passes
+- [x] 8.5 RED then GREEN: one login guard and one callback guard for both strategies; delete `pkce.ts` and the state of `authorization-request.ts`; verify that `redirectURL` reaches the landing resolver and that a failed exchange does not start again
+- [x] 8.6 RED then GREEN: sign-out page, account list action, header indicator, current account adapter and authenticated initializer over the new state; verify their specs with response fixtures that have the real shape of the backend
+- [x] 8.7 RED then GREEN: voice client with the cookie and the identity key, without its own token recovery; verify its spec
+- [x] 8.8 Delete `TokenStore` and update `frontend/src/@aurora/modules/authentication/README.md`; verify that `localStorage` holds no credential and that the full frontend suite and build pass
 
 ## 9. Removal of the old surface, tools and documentation
 

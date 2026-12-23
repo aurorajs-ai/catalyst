@@ -1,26 +1,20 @@
 import { Routes } from '@angular/router';
-import {
-  authorizationCodeCallbackGuard,
-  localCallbackGuard,
-  noLocalAuthGuard,
-} from '@aurora/modules/authentication';
+import { noLocalAuthGuard, sessionCallbackGuard } from '@aurora/modules/authentication';
 
 export const routes: Routes = [
-  // This route is used as the callback URL for the authorization code flow.
-  // It should not be protected by the authentication guard, as it needs to be
-  // accessible without authentication to handle the callback from the authentication provider.
+  // The callbacks of the authorization code flow: `/callback` is the redirect URI of the hub
+  // strategy and `/auth/callback` that of the local one. They carry no authentication guard: they
+  // are what establishes the session.
   {
     path: 'callback',
-    canActivate: [authorizationCodeCallbackGuard],
+    canActivate: [sessionCallbackGuard],
     children: [],
   },
 
-  // The SPA's own authorization code + PKCE callback (local strategy). Declared BEFORE the `auth`
-  // group so it is not under noLocalAuthGuard, and with no authentication guard: it is what
-  // establishes the session.
+  // Declared BEFORE the `auth` group so it is not under noLocalAuthGuard.
   {
     path: 'auth/callback',
-    canActivate: [localCallbackGuard],
+    canActivate: [sessionCallbackGuard],
     children: [],
   },
 

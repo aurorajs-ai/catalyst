@@ -348,10 +348,10 @@
     "Voice.Error.CONNECTION_FAILED": "No se pudo establecer la conexión de voz.",
     "Voice.Error.MIC_DENIED": "El micrófono está bloqueado. Permite el acceso en el navegador para usar la voz.",
     "Voice.Error.VAD_FAILED": "No se pudo iniciar la detección de voz. Inténtalo de nuevo.",
-    "Voice.Refused.unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión para usar la voz.",
+    "Voice.Refused.unauthorized": "No se ha podido autorizar la voz para tu cuenta.",
     "Voice.Refused.forbidden": "No tienes permiso para usar la voz.",
     "Voice.Refused.unavailable": "La voz no está disponible en este momento.",
-    "Voice.SessionEnded.unauthorized": "La sesión de voz ha terminado porque tu sesión ha caducado.",
+    "Voice.SessionEnded.unauthorized": "La sesión de voz ha terminado porque ya no tienes acceso a la voz.",
     "Voice.SessionEnded.unavailable": "La sesión de voz ha terminado porque la voz se ha desactivado.",
     "Voice.SessionEnded.disconnected": "La sesión de voz ha terminado porque se perdió la conexión."
   },

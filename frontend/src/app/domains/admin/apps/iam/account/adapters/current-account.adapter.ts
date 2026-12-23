@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal, type Signal } from '@angular/core';
 import { avatarInitials } from '@aurora/lib';
-import { CurrentAccountService, TokenStore } from '@aurora/modules/authentication';
+import { CurrentAccountService, SessionStore } from '@aurora/modules/authentication';
 import { LangService } from '@aurora/modules/lang';
 import { TranslocoService } from '@jsverse/transloco';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
@@ -31,7 +31,7 @@ import {
 @Injectable()
 export class CurrentAccountIamAdapter extends CurrentAccountService {
   private readonly apollo = inject(Apollo);
-  private readonly tokenStore = inject(TokenStore);
+  private readonly sessionStore = inject(SessionStore);
   private readonly dialog = inject(HlmDialogService);
   private readonly transloco = inject(TranslocoService);
   private readonly langService = inject(LangService);
@@ -112,10 +112,10 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
         if (account) this.preferProfileLang(account.user?.langId ?? null);
       });
 
-    // Sign-out only clears the token store; without this the previous account would linger and
+    // Sign-out only clears the session store; without this the previous account would linger and
     // consumers keyed on `accountId()` (the manual index) would never see the session end.
     effect(() => {
-      if (this.tokenStore.authenticated()) return;
+      if (this.sessionStore.authenticated()) return;
       this.account.set(null);
       this.avatarSig.set(null);
       this.permissionsSig.set([]);

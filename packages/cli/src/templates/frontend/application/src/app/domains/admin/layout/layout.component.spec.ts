@@ -23,9 +23,6 @@ class HelpPanelStub {}
 @Component({ selector: 'au-command-palette', template: '' })
 class CommandPaletteStub {}
 
-@Component({ selector: 'hlm-toaster', template: '' })
-class ToasterStub {}
-
 @Component({ selector: 'router-outlet', template: '' })
 class RouterOutletStub {}
 
@@ -56,7 +53,6 @@ async function render(entry?: new () => HelpAssistantEntry): Promise<HTMLElement
         SiteHeaderStub,
         HelpPanelStub,
         CommandPaletteStub,
-        ToasterStub,
         RouterOutletStub,
       ],
     },
@@ -93,6 +89,12 @@ describe('AdminLayout help assistant', () => {
 });
 
 describe('AdminLayout command palette', () => {
+  it('mounts no toaster of its own: the one of the application shows every notice', async () => {
+    const element = await render();
+
+    expect(element.querySelector('hlm-toaster')).toBeNull();
+  });
+
   it('mounts the command palette once, whatever the bindings', async () => {
     const element = await render();
 
@@ -119,7 +121,6 @@ describe('AdminLayout command palette', () => {
           SiteHeaderStub,
           HelpPanelStub,
           IconProbeStub,
-          ToasterStub,
           RouterOutletStub,
         ],
       },

@@ -7747,6 +7747,40 @@ export type OAuthAuthorizationCode = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
+export type OAuthBrowserSession = {
+  __typename?: 'OAuthBrowserSession';
+  /** Access token of the signed-in account, encrypted at rest and decrypted only server-side to serve the requests of the session. Never returned to any client. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  accessToken?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Expiration timestamp of the access token. It decides whether the pair needs a renewal without decrypting the token. */
+  accessTokenExpiresAt: Scalars['GraphQLISODateTime']['output'];
+  /** ID of the account that signed in. Indexed so account-wide revocation (deactivation, password change) can revoke every browser session of one account. No relationship declared: the account lives in another bounded context (iam). */
+  accountId: Scalars['ID']['output'];
+  /** Timestamp when the session was created. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Absolute expiration timestamp of the session, fixed at sign-in. No activity, renewal or impersonation moves it. */
+  expiresAt: Scalars['GraphQLISODateTime']['output'];
+  /** Unique identifier for the browser session. UUID v4 format, generated on creation. It never leaves the backend. */
+  id: Scalars['ID']['output'];
+  /** Random opaque value of the identity the session currently acts as. It changes at the start and at the end of an impersonation and differs between sessions; a request that carries the key of another identity is refused. */
+  identityKey: Scalars['GraphQLString']['output'];
+  /** ID of the account that the session impersonates; null outside an impersonation. No relationship declared: the account lives in another bounded context (iam). */
+  impersonatedAccountId?: Maybe<Scalars['ID']['output']>;
+  /** Access token of the impersonated account, encrypted at rest and never returned to any client; null outside an impersonation. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  impersonationAccessToken?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Expiration timestamp of the impersonation access token; null outside an impersonation. */
+  impersonationExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Indicates whether the session has ended. Set to true on sign-out and on account-wide revocation; a revoked session no longer authenticates even when its cookie has not expired. */
+  isRevoked: Scalars['GraphQLBoolean']['output'];
+  /** Refresh token of the signed-in account, encrypted at rest and decrypted only server-side to renew or revoke the pair. Never returned to any client. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  refreshToken?: Maybe<Scalars['GraphQLString']['output']>;
+  /** End of the lease held by the request that is renewing the token pair, so that concurrent requests cause a single refresh grant; null when no renewal is in progress. */
+  renewalLeaseExpiresAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Lowercase hex SHA-256 digest of the session cookie value; the value itself is never stored. A digest of a random value of at least 256 bits needs no salt or slow hash and allows an exact indexed lookup when the browser presents the cookie. */
+  tokenHash: Scalars['GraphQLString']['output'];
+  /** Timestamp when the session was last updated. Automatically updated on modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
 export type OAuthClient = {
   __typename?: 'OAuthClient';
   /** Lifetime of access tokens in seconds. Determines how long access tokens remain valid after creation. Typical values: 3600 (1 hour) to 86400 (24 hours). NULL uses system default. */
@@ -7825,6 +7859,22 @@ export type OAuthCreateAuthorizationCodeInput = {
   redirectUri: Scalars['GraphQLString']['input'];
   resource?: InputMaybe<Scalars['GraphQLString']['input']>;
   scopes?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type OAuthCreateBrowserSessionInput = {
+  accessToken: Scalars['GraphQLString']['input'];
+  accessTokenExpiresAt: Scalars['GraphQLISODateTime']['input'];
+  accountId: Scalars['ID']['input'];
+  expiresAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  identityKey: Scalars['GraphQLString']['input'];
+  impersonatedAccountId?: InputMaybe<Scalars['ID']['input']>;
+  impersonationAccessToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  impersonationExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  isRevoked: Scalars['GraphQLBoolean']['input'];
+  refreshToken: Scalars['GraphQLString']['input'];
+  renewalLeaseExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  tokenHash: Scalars['GraphQLString']['input'];
 };
 
 export type OAuthCreateClientInput = {
@@ -8067,6 +8117,38 @@ export type OAuthUpdateAuthorizationCodesInput = {
   redirectUri?: InputMaybe<Scalars['GraphQLString']['input']>;
   resource?: InputMaybe<Scalars['GraphQLString']['input']>;
   scopes?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type OAuthUpdateBrowserSessionByIdInput = {
+  accessToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  accessTokenExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  identityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  impersonatedAccountId?: InputMaybe<Scalars['ID']['input']>;
+  impersonationAccessToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  impersonationExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  refreshToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  renewalLeaseExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type OAuthUpdateBrowserSessionsInput = {
+  accessToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  accessTokenExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  identityKey?: InputMaybe<Scalars['GraphQLString']['input']>;
+  impersonatedAccountId?: InputMaybe<Scalars['ID']['input']>;
+  impersonationAccessToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  impersonationExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  refreshToken?: InputMaybe<Scalars['GraphQLString']['input']>;
+  renewalLeaseExpiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  tokenHash?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type OAuthUpdateClientByIdInput = {

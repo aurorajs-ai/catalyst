@@ -7,7 +7,7 @@
 export interface ImpersonateActionSession {
   /** `CurrentAccountService.hasPermission('oAuth.credential.impersonalize')`. */
   hasImpersonatePermission: boolean;
-  /** `TokenStore.isImpersonating()` — true while the CURRENT session is itself impersonated. */
+  /** `SessionStore.isImpersonating()` — true while the CURRENT session is itself impersonated. */
   isImpersonating: boolean;
   /** `CurrentAccountService.email()` — the operator's own email, to hide their own row. */
   currentEmail: string;

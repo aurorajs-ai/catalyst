@@ -1,52 +1,25 @@
 import { environment } from 'environments/environment';
-import { deriveCodeChallenge, generateCodeVerifier, generateState } from './pkce';
 
-/** `sessionStorage` key of the authorization request awaiting its `/auth/callback`. */
-export const AUTHORIZATION_REQUEST_KEY = 'authorization-request';
-
-/** What the callback needs to redeem the code: the CSRF `state`, the PKCE secret and the landing. */
-export interface PendingAuthorizationRequest {
-  state: string;
-  codeVerifier: string;
-  redirectURL: string;
-}
-
-/** The SPA's own redirect target; `/callback` stays reserved for satellites. */
-export const authorizationRedirectUri = (): string => `${window.location.origin}/auth/callback`;
-
-export function readPendingAuthorizationRequest(): PendingAuthorizationRequest | null {
-  try {
-    const raw = sessionStorage.getItem(AUTHORIZATION_REQUEST_KEY);
-    return raw ? (JSON.parse(raw) as PendingAuthorizationRequest) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearPendingAuthorizationRequest(): void {
-  sessionStorage.removeItem(AUTHORIZATION_REQUEST_KEY);
-}
+/** `sessionStorage` key of the route to open once the sign-in completes. */
+export const REDIRECT_URL_KEY = 'redirectURL';
 
 /**
- * Starts an authorization code + PKCE request: stores the pending request, then navigates the
- * browser to `/o-auth/authorize`. The backend answers with a code (live hub session) or sends the
- * user to the sign-in form with a `continue` back to this same request.
+ * Starts the sign-in: a navigation to the backend, which creates the `state` and the PKCE values
+ * and redirects to the authorization endpoint.
+ *
+ * @param redirectURL - The route to come back to; without one, a pending route is kept.
+ * `/sign-out` is never a destination.
  */
-export async function startAuthorizationRequest(redirectURL: string): Promise<void> {
-  const request: PendingAuthorizationRequest = {
-    state: generateState(),
-    codeVerifier: generateCodeVerifier(),
-    redirectURL,
-  };
-  sessionStorage.setItem(AUTHORIZATION_REQUEST_KEY, JSON.stringify(request));
+export function startSignIn(redirectURL?: string): void {
+  if (redirectURL === '/sign-out') sessionStorage.removeItem(REDIRECT_URL_KEY);
+  else if (redirectURL) sessionStorage.setItem(REDIRECT_URL_KEY, redirectURL);
 
-  const params = new URLSearchParams({
-    response_type: 'code',
-    client_id: environment.oAuth.applicationCode,
-    redirect_uri: authorizationRedirectUri(),
-    state: request.state,
-    code_challenge: await deriveCodeChallenge(request.codeVerifier),
-    code_challenge_method: 'S256',
-  });
-  window.location.href = `${environment.api.rest}/o-auth/authorize?${params}`;
+  window.location.href = `${environment.api.rest}/auth/login`;
+}
+
+/** The pending route, read once. The landing resolution validates it. */
+export function takeRedirectURL(): string | null {
+  const redirectURL = sessionStorage.getItem(REDIRECT_URL_KEY);
+  sessionStorage.removeItem(REDIRECT_URL_KEY);
+  return redirectURL;
 }

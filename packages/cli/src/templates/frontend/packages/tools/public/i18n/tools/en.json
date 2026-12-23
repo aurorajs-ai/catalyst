@@ -348,10 +348,10 @@
     "Voice.Error.CONNECTION_FAILED": "The voice connection could not be established.",
     "Voice.Error.MIC_DENIED": "The microphone is blocked. Allow access to it in your browser to use voice.",
     "Voice.Error.VAD_FAILED": "Voice detection could not start. Please try again.",
-    "Voice.Refused.unauthorized": "Your session has expired. Sign in again to use voice.",
+    "Voice.Refused.unauthorized": "Voice could not be authorized for your account.",
     "Voice.Refused.forbidden": "You do not have permission to use voice.",
     "Voice.Refused.unavailable": "Voice is not available right now.",
-    "Voice.SessionEnded.unauthorized": "The voice session ended because your session expired.",
+    "Voice.SessionEnded.unauthorized": "The voice session ended because you no longer have access to voice.",
     "Voice.SessionEnded.unavailable": "The voice session ended because voice was turned off.",
     "Voice.SessionEnded.disconnected": "The voice session ended because the connection was lost."
   },
