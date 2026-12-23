@@ -48,7 +48,11 @@ export interface OAuthBrowserSessionClient {
   userAgent: string | null;
 }
 
-export type OAuthBrowserSessionResolution = Exclude<BrowserSessionResolution, { kind: 'none' }>;
+export type OAuthBrowserSessionResolution =
+  | Extract<BrowserSessionResolution, { kind: 'resolved' }>
+  | { kind: typeof BROWSER_SESSION_RESOLUTION_KIND.UNAVAILABLE }
+  /** `endedNow` is true when this resolution is the one that ended the session. */
+  | { kind: typeof BROWSER_SESSION_RESOLUTION_KIND.ENDED; endedNow: boolean };
 
 /** A row as the services read it, tokens in ciphertext; the API type describes the masked one. */
 type SessionRow = NonNullable<
@@ -101,11 +105,11 @@ export class OAuthBrowserSessionService {
     client: OAuthBrowserSessionClient,
   ): Promise<OAuthBrowserSessionResolution> {
     const row = await this.findByToken(sessionToken);
-    if (!row || row.isRevoked) return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+    if (!row || row.isRevoked) return ended(false);
 
     if (new Date(row.expiresAt).getTime() <= Date.now()) {
       await this.endRow(row.id);
-      return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+      return ended(true);
     }
 
     return isFresh(row) ? this.toResolved(row) : this.renew(row, client);
@@ -132,7 +136,7 @@ export class OAuthBrowserSessionService {
     while (!claimed) {
       await sleep(RENEWAL_POLL_MS);
       const row = await this.findRow(stale.id);
-      if (!row || row.isRevoked) return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+      if (!row || row.isRevoked) return ended(false);
       if (row.accessToken !== stale.accessToken) return this.toResolved(row);
       // A free lease with the same token: the holder of the lease could not renew.
       if (!row.renewalLeaseExpiresAt) return { kind: BROWSER_SESSION_RESOLUTION_KIND.UNAVAILABLE };
@@ -178,7 +182,7 @@ export class OAuthBrowserSessionService {
     if (!stored) {
       // Signed out during the grant: the sign-out revoked the previous pair, not this one.
       await this.issuer.revoke(grant.refreshToken);
-      return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+      return ended(false);
     }
 
     return {
@@ -214,8 +218,10 @@ export class OAuthBrowserSessionService {
 
   /** The session cannot continue and there is no token that the issuer would still accept. */
   private async endRefused(id: string): Promise<OAuthBrowserSessionResolution> {
+    // A sign-out during the grant also makes the issuer refuse: the session was already over.
+    const wasRevoked = (await this.findRow(id))!.isRevoked;
     await this.updateHandler.main({ id, isRevoked: true, renewalLeaseExpiresAt: null });
-    return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+    return ended(!wasRevoked);
   }
 
   private async findByToken(sessionToken: string): Promise<SessionRow | null> {
@@ -231,7 +237,7 @@ export class OAuthBrowserSessionService {
     const accessToken = this.decrypt(row.accessToken);
     if (accessToken === null) {
       await this.markRevoked(row.id);
-      return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED };
+      return ended(true);
     }
 
     return {
@@ -262,6 +268,10 @@ export class OAuthBrowserSessionService {
       return null;
     }
   }
+}
+
+function ended(endedNow: boolean): OAuthBrowserSessionResolution {
+  return { kind: BROWSER_SESSION_RESOLUTION_KIND.ENDED, endedNow };
 }
 
 function isFresh(row: SessionRow): boolean {

@@ -214,10 +214,16 @@ describe('o-auth — browser session renewal across instances (e2e)', () => {
     const { sessionToken, identityKey } = await openStale();
     issuer.duringGrant = () => services[1].end(sessionToken);
 
-    await expect(services[0].resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+    await expect(services[0].resolve(sessionToken, CLIENT)).resolves.toEqual({
+      kind: 'ended',
+      endedNow: false,
+    });
 
     expect(issuer.revoked).toEqual(['refresh-0', 'refresh-1']);
     expect((await rowOf(identityKey)).is_revoked).toBe(true);
-    await expect(services[1].resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+    await expect(services[1].resolve(sessionToken, CLIENT)).resolves.toEqual({
+      kind: 'ended',
+      endedNow: false,
+    });
   });
 });

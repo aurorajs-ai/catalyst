@@ -12,6 +12,10 @@ import {
  */
 @Injectable()
 export class NullBrowserSessionResolverAdapter implements IBrowserSessionResolver {
+  hasSessionCookie(_request: BrowserSessionRequest): boolean {
+    return false;
+  }
+
   resolve(_request: BrowserSessionRequest): Promise<BrowserSessionResolution> {
     return Promise.resolve({ kind: BROWSER_SESSION_RESOLUTION_KIND.NONE });
   }

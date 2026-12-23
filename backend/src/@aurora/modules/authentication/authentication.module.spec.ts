@@ -20,6 +20,7 @@ import { AuthenticationModule } from './authentication.module.js';
 import {
   ACCESS_TOKEN_STATE_READER,
   ACCOUNT_LOADER,
+  BROWSER_SESSION_RESOLVER,
   HUB_SESSION_MANAGER,
   JWT_SIGNER,
 } from './domain/ports/index.js';
@@ -129,14 +130,13 @@ describe('AuthenticationModule — none mode integration', () => {
   });
 });
 
-
 // ── Local defaults come from the composition point ─────────────────────────────
 // `@config/authentication` selects them per project: the scaffold (no identity) declares an
-// anonymous ACCOUNT_LOADER and a null ACCESS_TOKEN_STATE_READER, a project with identity declares
+// anonymous ACCOUNT_LOADER and null ACCESS_TOKEN_STATE_READER and BROWSER_SESSION_RESOLVER, a project with identity declares
 // none. NestJS is MODULE-WINS (nestjs-provider-precedence.spec.ts): a binding inside this module
 // shadows the @Global BridgesModule's IAM bridge, so with identity the module must carry none.
 
-const BOUND_TOKENS = [ACCOUNT_LOADER, ACCESS_TOKEN_STATE_READER];
+const BOUND_TOKENS = [ACCOUNT_LOADER, ACCESS_TOKEN_STATE_READER, BROWSER_SESSION_RESOLVER];
 
 function boundTokens(providers: unknown[]): unknown[] {
   return providers
@@ -154,7 +154,7 @@ describe('AuthenticationModule — local defaults of the composition point', () 
     }
   });
 
-  it('binds ACCOUNT_LOADER and ACCESS_TOKEN_STATE_READER only when the composition point does', () => {
+  it('binds the tokens with a local default only when the composition point does', () => {
     expect(boundTokens(providers)).toEqual(boundTokens(authenticationLocalProviders));
   });
 

@@ -31,23 +31,46 @@ describe('OAuthBrowserSessionResolverAdapter', () => {
   it.each([undefined, 'hub_session=abc'])(
     'gives no session for the cookie header %j',
     async (cookie) => {
+      expect(adapter.hasSessionCookie({ headers: { cookie } })).toBe(false);
       await expect(adapter.resolve({ headers: { cookie } })).resolves.toEqual({ kind: 'none' });
       expect(sessionService.resolve).not.toHaveBeenCalled();
     },
   );
 
   it('resolves the session of the cookie for the client of the request', async () => {
-    sessionService.resolve.mockResolvedValue({ kind: 'ended' });
+    sessionService.resolve.mockResolvedValue({ kind: 'unavailable' });
 
     const resolution = await adapter.resolve({
       headers: { cookie: `${COOKIE}=the-token`, 'user-agent': 'vitest' },
       ip: '10.0.0.1',
     });
 
-    expect(resolution).toEqual({ kind: 'ended' });
+    expect(resolution).toEqual({ kind: 'unavailable' });
     expect(sessionService.resolve).toHaveBeenCalledWith('the-token', {
       ipAddress: '10.0.0.1',
       userAgent: 'vitest',
     });
   });
+
+  it('sees the session cookie without a read of the session', () => {
+    expect(adapter.hasSessionCookie({ headers: { cookie: `${COOKIE}=the-token` } })).toBe(true);
+    expect(sessionService.resolve).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      true,
+      `${COOKIE}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=Strict`,
+    ],
+    [false, null],
+  ])(
+    'gives the deletion of the cookie only when the resolution ended the session (%s)',
+    async (endedNow, expiredCookie) => {
+      sessionService.resolve.mockResolvedValue({ kind: 'ended', endedNow });
+
+      await expect(
+        adapter.resolve({ headers: { cookie: `${COOKIE}=the-token` } }),
+      ).resolves.toEqual({ kind: 'ended', expiredCookie });
+    },
+  );
 });

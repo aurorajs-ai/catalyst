@@ -1,14 +1,24 @@
 import { PkceVerifierStoreService } from '@app/o-auth/flows/index.js';
+import {
+  BROWSER_SESSION_RESOLVER,
+  extractAccessToken,
+} from '@aurora/modules/authentication/index.js';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { AxiosError } from 'axios';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { of, throwError } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import { OAuthBrowserSessionController } from './o-auth-browser-session.controller.js';
+
+// The real extractor, observable: the token of a cookie session is stored by the guard, not here.
+vi.mock('@aurora/modules/authentication/index.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aurora/modules/authentication/index.js')>();
+  return { ...actual, extractAccessToken: vi.fn(actual.extractAccessToken) };
+});
 
 /**
  * Builds a minimal AxiosError-like object that resembles what Axios throws when the hub
@@ -78,6 +88,7 @@ describe('OAuthBrowserSessionController', () => {
         OAuthBrowserSessionController,
         { provide: ConfigService, useValue: mockConfigService },
         { provide: HttpService, useValue: mockHttpService },
+        { provide: BROWSER_SESSION_RESOLVER, useValue: {} },
         {
           provide: PkceVerifierStoreService,
           useValue: new PkceVerifierStoreService(),
@@ -433,6 +444,30 @@ describe('OAuthBrowserSessionController', () => {
   // ---------------------------------------------------------------------------
   // Task 2.1 — POST /auth/logout (un-stub hub revocation)
   // ---------------------------------------------------------------------------
+  describe('getMe', () => {
+    beforeEach(() => {
+      mockHttpService.post.mockReturnValue(of({ data: { data: { iamMeAccount: { id: 'a' } } } }));
+    });
+
+    const forwarded = () => mockHttpService.post.mock.calls[0][2].headers.Authorization;
+
+    it('asks the hub with the bearer token of the request', async () => {
+      await controller.getMe({ headers: { authorization: 'Bearer from-header' } } as Request);
+
+      expect(forwarded()).toBe('Bearer from-header');
+    });
+
+    it('asks the hub with the token of the cookie session', async () => {
+      const req = { headers: {} } as Request;
+      vi.mocked(extractAccessToken).mockReturnValueOnce('from-session');
+
+      await controller.getMe(req);
+
+      expect(forwarded()).toBe('Bearer from-session');
+      expect(req.headers).toEqual({});
+    });
+  });
+
   describe('logout', () => {
     const hubRevokeUrl = 'http://hub:8080/api/o-auth/revoke';
 

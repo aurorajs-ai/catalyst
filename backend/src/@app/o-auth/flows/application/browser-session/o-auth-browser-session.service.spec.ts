@@ -197,14 +197,20 @@ describe('OAuthBrowserSessionService', () => {
     it('refuses an identifier that names no session', async () => {
       await service.open(TOKENS);
 
-      await expect(service.resolve('unknown', CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve('unknown', CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: false,
+      });
     });
 
     it('never resolves a revoked session', async () => {
       const { sessionToken } = await service.open(TOKENS);
       onlyRow().isRevoked = true;
 
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: false,
+      });
     });
 
     it('ends an expired session and revokes its refresh token at the issuer', async () => {
@@ -212,7 +218,10 @@ describe('OAuthBrowserSessionService', () => {
       const { sessionToken } = await service.open(TOKENS);
       vi.setSystemTime(new Date(NOW.getTime() + 60_000));
 
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: true,
+      });
       expect(onlyRow().isRevoked).toBe(true);
       expect(issuer.revoke).toHaveBeenCalledWith(TOKENS.refreshToken);
       expect(issuer.refresh).not.toHaveBeenCalled();
@@ -222,7 +231,10 @@ describe('OAuthBrowserSessionService', () => {
       const { sessionToken } = await service.open(TOKENS);
       writeKeyPair();
 
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: true,
+      });
       expect(onlyRow().isRevoked).toBe(true);
       expect(issuer.revoke).not.toHaveBeenCalled();
     });
@@ -254,7 +266,10 @@ describe('OAuthBrowserSessionService', () => {
 
       expect(onlyRow().isRevoked).toBe(true);
       expect(issuer.revoke).toHaveBeenCalledWith(TOKENS.refreshToken);
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: false,
+      });
     });
 
     it('does nothing for an identifier that names no live session', async () => {
@@ -378,7 +393,10 @@ describe('OAuthBrowserSessionService', () => {
       const { sessionToken } = await openWithStaleToken();
       issuer.refresh.mockResolvedValue({ kind: 'refused' });
 
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: true,
+      });
       expect(onlyRow().isRevoked).toBe(true);
       expect(onlyRow().renewalLeaseExpiresAt).toBeNull();
     });
@@ -418,7 +436,11 @@ describe('OAuthBrowserSessionService', () => {
       settle({ kind: 'refused' });
       await vi.advanceTimersByTimeAsync(100);
 
-      expect(await Promise.all(requests)).toEqual([{ kind: 'ended' }, { kind: 'ended' }]);
+      // Only the request that ran the grant ended the session.
+      expect(await Promise.all(requests)).toEqual([
+        { kind: 'ended', endedNow: true },
+        { kind: 'ended', endedNow: false },
+      ]);
       expect(issuer.refresh).toHaveBeenCalledTimes(1);
     });
 
@@ -431,16 +453,31 @@ describe('OAuthBrowserSessionService', () => {
       await service.end(sessionToken);
       settle(RENEWED);
 
-      await expect(request).resolves.toEqual({ kind: 'ended' });
+      await expect(request).resolves.toEqual({ kind: 'ended', endedNow: false });
       expect(issuer.revoke).toHaveBeenCalledWith(RENEWED.refreshToken);
       expect(Crypt.decryptWithAuroraPrivateKey(onlyRow().refreshToken)).toBe(TOKENS.refreshToken);
+    });
+
+    it('does not count as its own end a refusal that a sign-out caused', async () => {
+      const { sessionToken } = await openWithStaleToken();
+      const settle = holdGrant();
+
+      const request = service.resolve(sessionToken, CLIENT);
+      await vi.advanceTimersByTimeAsync(0);
+      await service.end(sessionToken);
+      settle({ kind: 'refused' });
+
+      await expect(request).resolves.toEqual({ kind: 'ended', endedNow: false });
     });
 
     it('ends a session whose stale tokens cannot be decrypted', async () => {
       const { sessionToken } = await openWithStaleToken();
       writeKeyPair();
 
-      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({ kind: 'ended' });
+      await expect(service.resolve(sessionToken, CLIENT)).resolves.toEqual({
+        kind: 'ended',
+        endedNow: true,
+      });
       expect(onlyRow().isRevoked).toBe(true);
       expect(issuer.refresh).not.toHaveBeenCalled();
     });

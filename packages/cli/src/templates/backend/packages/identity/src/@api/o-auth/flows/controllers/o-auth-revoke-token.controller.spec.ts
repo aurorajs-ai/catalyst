@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Mock } from 'vitest';
 import { OAuthRevokeTokenController } from './o-auth-revoke-token.controller.js';
+import { OAUTH_TOKEN_THROTTLE } from './o-auth-token.throttle.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';
 
@@ -179,8 +180,11 @@ describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
       expect(guards).toContain(ThrottlerGuard);
     });
 
-    it('declares the default budget of 5 requests per 60 seconds', () => {
-      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(5);
+    // The budget itself is measured over HTTP in `o-auth-token.throttle.spec.ts`.
+    it('declares the budget shared with token issuance', () => {
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', controller.main)).toBe(
+        OAUTH_TOKEN_THROTTLE.default.limit,
+      );
       expect(Reflect.getMetadata('THROTTLER:TTLdefault', controller.main)).toBe(60_000);
     });
   });

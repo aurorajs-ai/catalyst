@@ -17,9 +17,9 @@ import { Provider } from '@nestjs/common';
 export const authenticationGuards = [AuthenticationJwtGuard, AuthorizationPermissionsGuard];
 
 /**
- * Local defaults of `AuthenticationModule`: none. `identity` binds the real `ACCOUNT_LOADER` and
- * `ACCESS_TOKEN_STATE_READER` through `BridgesModule`, and a provider declared inside the module
- * would shadow the global one. Spread by `authentication.module.ts`, which stays a leaf
- * (HR-MODGRAPH-001).
+ * Local defaults of `AuthenticationModule`: none. `identity` binds the real `ACCOUNT_LOADER`,
+ * `ACCESS_TOKEN_STATE_READER` and `BROWSER_SESSION_RESOLVER` through `BridgesModule`, and a
+ * provider declared inside the module would shadow the global one. Spread by
+ * `authentication.module.ts`, which stays a leaf (HR-MODGRAPH-001).
  */
 export const authenticationLocalProviders: Provider[] = [];

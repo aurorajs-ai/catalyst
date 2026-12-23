@@ -101,7 +101,8 @@ To run this backend as the identity authority:
    OAUTH_LOGIN_LOCK_SECONDS=900        # 15 min
 
    # Rate limiting per IP (defaults shown)
-   THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token
+   THROTTLE_OAUTH_TOKEN_LIMIT=5        # POST /o-auth/token, public clients, per IP
+   THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT=120  # /o-auth/token and /revoke with Basic, per client_id and IP
    THROTTLE_OAUTH_TOKEN_TTL_MS=60000
    THROTTLE_OAUTH_SIGN_IN_LIMIT=5      # POST /o-auth/sign-in
    THROTTLE_OAUTH_SIGN_IN_TTL_MS=60000
@@ -163,10 +164,15 @@ To run this backend as the identity authority:
 
    Presenting the other method than the declared one answers `invalid_client`. The application is
    linked to its `OAuthClient` rows through the `OAuthApplicationClient` pivot table. Minimum seed
-   for the SPA login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
-   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'NONE' }`
+   for the web login, which an empty database receives at boot from `OAuthBootstrapSeeder`:
+   - `OAuthApplication { code: 'aurora', tokenEndpointAuthMethod: 'CLIENT_SECRET_BASIC' }`, its secret
+     taken from `OAUTH_APPLICATION_SECRET`
    - `OAuthClient { grantType: 'AUTHORIZATION_CODE', redirect: '<frontend>/auth/callback', ... }` +
      `OAuthApplicationClient { applicationId, clientId }`
+
+   In `local-provider` mode the boot fails without `OAUTH_APPLICATION_SECRET`. On a database that
+   already holds a confidential `aurora` with no stored secret, the boot stores the hash of that
+   value; a stored secret is never replaced.
 
    The token-issuance flow authenticates the application, then resolves the single client matching
    the requested grant type. `OAuthClient.secret` is NOT read for authentication. A refresh token is
@@ -206,9 +212,10 @@ To run this backend as the identity authority:
      --data-urlencode "state=<random>" --data-urlencode "code_challenge=$CHALLENGE" \
      --data-urlencode "code_challenge_method=S256"
 
-   # 3. Token: a public client sends client_id and no secret.
+   # 3. Token: a confidential client authenticates with Authorization: Basic.
    curl -X POST http://localhost:9080/api/o-auth/token \
-     -d "grant_type=authorization_code&client_id=aurora&code=<code>" \
+     -u "aurora:$OAUTH_APPLICATION_SECRET" \
+     -d "grant_type=authorization_code&code=<code>" \
      --data-urlencode "redirect_uri=http://localhost:4200/auth/callback" \
      -d "code_verifier=$VERIFIER"
    ```

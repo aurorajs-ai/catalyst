@@ -1,5 +1,9 @@
 import { OAuthBrowserSessionService } from '@app/o-auth/flows/index.js';
-import { oAuthBrowserSessionCookieName, oAuthParseCookie } from '@app/o-auth/shared/index.js';
+import {
+  oAuthBrowserSessionCookieName,
+  oAuthParseCookie,
+  oAuthSerializeBrowserSessionCookie,
+} from '@app/o-auth/shared/index.js';
 import {
   BROWSER_SESSION_RESOLUTION_KIND,
   type BrowserSessionRequest,
@@ -17,16 +21,32 @@ export class OAuthBrowserSessionResolverAdapter implements IBrowserSessionResolv
     private readonly sessionService: OAuthBrowserSessionService,
   ) {}
 
+  hasSessionCookie(request: BrowserSessionRequest): boolean {
+    return this.readSessionToken(request) !== undefined;
+  }
+
   async resolve(request: BrowserSessionRequest): Promise<BrowserSessionResolution> {
-    const sessionToken = oAuthParseCookie(
-      request.headers.cookie,
-      oAuthBrowserSessionCookieName(this.configService),
-    );
+    const sessionToken = this.readSessionToken(request);
     if (!sessionToken) return { kind: BROWSER_SESSION_RESOLUTION_KIND.NONE };
 
-    return this.sessionService.resolve(sessionToken, {
+    const resolution = await this.sessionService.resolve(sessionToken, {
       ipAddress: request.ip ?? null,
       userAgent: request.headers['user-agent'] ?? null,
     });
+    if (resolution.kind !== BROWSER_SESSION_RESOLUTION_KIND.ENDED) return resolution;
+
+    return {
+      kind: resolution.kind,
+      expiredCookie: resolution.endedNow
+        ? oAuthSerializeBrowserSessionCookie(this.configService, '', new Date(0))
+        : null,
+    };
+  }
+
+  private readSessionToken(request: BrowserSessionRequest): string | undefined {
+    return (
+      oAuthParseCookie(request.headers.cookie, oAuthBrowserSessionCookieName(this.configService)) ||
+      undefined
+    );
   }
 }

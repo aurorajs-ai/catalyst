@@ -4,6 +4,7 @@ import {
   PkceVerifierStoreService,
 } from '@app/o-auth/flows/index.js';
 import { Auth } from '@aurora/decorators/index.js';
+import { extractAccessToken } from '@aurora/modules/authentication/index.js';
 import { HttpService } from '@nestjs/axios';
 import {
   BadRequestException,
@@ -229,8 +230,6 @@ export class OAuthBrowserSessionController {
   @Get('me')
   @Auth()
   async getMe(@Req() req: Request): Promise<object> {
-    const authorization = req.headers.authorization;
-
     // Proxy the iamMeAccount query to the HUB's GraphQL endpoint.
     const response = await lastValueFrom(
       this.httpService.post(
@@ -274,7 +273,7 @@ export class OAuthBrowserSessionController {
         {
           headers: {
             'Content-Type': 'application/json',
-            Authorization: authorization,
+            Authorization: `Bearer ${extractAccessToken(req)}`,
           },
         },
       ),

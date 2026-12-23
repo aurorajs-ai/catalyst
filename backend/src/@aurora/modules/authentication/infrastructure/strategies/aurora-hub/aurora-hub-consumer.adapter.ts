@@ -5,10 +5,11 @@ import axios from 'axios';
 import type { Cache } from 'cache-manager';
 import type { Request } from 'express';
 import { passportJwtSecret } from 'jwks-rsa';
-import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
+import type { StrategyOptionsWithRequest } from 'passport-jwt';
 import { InvalidTokenError } from '../../../domain/errors/index.js';
 import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports/index.js';
 import { ACCESS_TOKEN_TYP, TOKEN_ISSUER } from '../../../domain/token-format.js';
+import { extractAccessToken } from '../access-token-extractor.js';
 import { readBearerTokenTyp } from '../bearer-token-header.js';
 import { buildJwtTokenCacheKey, CACHE_TTL_MS } from '../cache-key.js';
 
@@ -33,7 +34,7 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
     }
 
     return {
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: extractAccessToken,
       passReqToCallback: true,
       secretOrKeyProvider: passportJwtSecret({
         jwksUri: `${this.hubApiUrl}/.well-known/jwks.json`,
@@ -63,7 +64,6 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
     const cached = await this.cacheManager.get<AuthenticatedAccount>(cacheKey);
     if (cached) return cached;
 
-    const authorization = req.headers.authorization;
     const response = await axios.post(
       `${this.hubApiUrl}/graphql`,
       {
@@ -107,7 +107,7 @@ export class AuroraHubConsumerAdapter implements IAuthenticationStrategy {
       {
         headers: {
           'Content-Type': 'application/json',
-          Authorization: authorization,
+          Authorization: `Bearer ${extractAccessToken(req)}`,
         },
       },
     );

@@ -8,4 +8,10 @@ describe('NullBrowserSessionResolverAdapter', () => {
       kind: 'none',
     });
   });
+
+  it('reports no session cookie, so the request is answered as one without a credential', () => {
+    const request = { headers: { cookie: '__Host-Http-aurora-session-aurora=abc' } };
+
+    expect(new NullBrowserSessionResolverAdapter().hasSessionCookie(request)).toBe(false);
+  });
 });

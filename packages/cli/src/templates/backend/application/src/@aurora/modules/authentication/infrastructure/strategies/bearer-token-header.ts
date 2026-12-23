@@ -1,17 +1,15 @@
 import type { Request } from 'express';
-import { ExtractJwt } from 'passport-jwt';
-
-const extractBearer = ExtractJwt.fromAuthHeaderAsBearerToken();
+import { extractAccessToken } from './access-token-extractor.js';
 
 /**
- * JOSE header `typ` of the request's bearer token, or `null` when there is no readable one.
+ * JOSE header `typ` of the request's access token, or `null` when there is no readable one.
  *
- * passport-jwt hands `validate` only the payload, so the header is read by decoding the raw bearer
+ * passport-jwt hands `validate` only the payload, so the header is read by decoding the raw token
  * again. That is safe only AFTER passport verified the signature, which covers the header: call
  * this from `validate`, never before verification.
  */
 export function readBearerTokenTyp(req: Request): string | null {
-  const token = extractBearer(req);
+  const token = extractAccessToken(req);
   if (!token) return null;
 
   try {

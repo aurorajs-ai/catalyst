@@ -7,6 +7,7 @@ import {
   type McpGraphqlClient,
   type McpModuleEntry,
 } from '@app/mcp/domain/index.js';
+import { BearerOnly } from '@aurora/modules/authentication/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {
   Controller,
@@ -28,6 +29,8 @@ import { McpExceptionFilter, McpGuard } from '../infrastructure/index.js';
  * before the router reads it.
  */
 @Controller('mcp')
+// An MCP client is not a browser: a session cookie is no credential here.
+@BearerOnly()
 @UseGuards(McpGuard)
 @UseFilters(McpExceptionFilter)
 export class McpController {

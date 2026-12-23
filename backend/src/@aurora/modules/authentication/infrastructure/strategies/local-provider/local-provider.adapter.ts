@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request } from 'express';
 import { readFileSync } from 'node:fs';
-import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
+import type { StrategyOptionsWithRequest } from 'passport-jwt';
 import { InvalidTokenError } from '../../../domain/errors/index.js';
 import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports/index.js';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
 import { ACCESS_TOKEN_TYP, readActorId, TOKEN_ISSUER } from '../../../domain/token-format.js';
+import { extractAccessToken } from '../access-token-extractor.js';
 import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
 import {
   AudienceConfinementService,
@@ -48,7 +49,7 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
 
   getPassportOptions(): StrategyOptionsWithRequest {
     return {
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: extractAccessToken,
       passReqToCallback: true,
       secretOrKey: this.publicKey,
       algorithms: ['RS256'],

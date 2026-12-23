@@ -32,7 +32,7 @@ Each environment (local, dev, QA, production) needs the four things below.
 
 | Entity      | Field                      | Value                                                                                                                                   |
 | ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Application | code                       | the `client_id`, equal to `environment.oAuth.applicationCode`: `aurora-mobile` in the aurora-catalyst repository, `aurora` in a project |
+| Application | code                       | the `client_id`, equal to `environment.oAuth.applicationCode`: `aurora-mobile`                                                          |
 | Application | token endpoint auth method | `NONE` (a public client: the installable package ships no secret)                                                                       |
 | Client      | grant type                 | `AUTHORIZATION_CODE`                                                                                                                    |
 | Client      | redirect                   | the return address of the table above; for a deployed environment `https://<web domain>/mobile/auth/callback`                           |
@@ -51,19 +51,19 @@ The session and the first-run mark live in Android shared preferences, which are
 backup and device transfer (`data_extraction_rules.xml`, `backup_rules.xml`): encrypted values are
 useless without the Keystore key of the device that wrote them.
 
-On an empty database the bootstrap seeder creates the application and the client. The seeded
-redirect is `<OAUTH_SIGN_IN_FRONTEND_URL>/auth/callback`, which matches the loopback return address
-because the port is ignored. On a database that already holds applications nothing is seeded: create
-both records in the administration panel.
+Nothing seeds this application: register it once per database in the administration panel, in the
+aurora-catalyst repository and in a project alike. The application `aurora` that the bootstrap seeder
+creates belongs to the web application and is confidential (`CLIENT_SECRET_BASIC`), so the mobile
+application cannot use it.
 
-- **Project**: the `identity` package seeds the application `aurora`, the one the web application
-  uses, and `environment.oAuth.applicationCode` is already `aurora`. Local sign-in needs no record.
-  `OAUTH_SIGN_IN_FRONTEND_URL` defaults to `http://localhost:4200`; set it when the web application
-  serves another port. `APP_CORS_ORIGIN` has no default: see the next section. A deployed environment needs its own application and client,
-  because a client holds one redirect: create them as the table says and set `applicationCode` in
-  that environment file.
-- **aurora-catalyst repository**: start the backend with `BOOTSTRAP_OAUTH_APP_CODE=aurora-mobile`
-  and `OAUTH_SIGN_IN_FRONTEND_URL=http://localhost:<web port>`.
+- **Local sign-in**: code `aurora-mobile`, method `NONE`, and an `AUTHORIZATION_CODE` client with
+  redirect `http://localhost:8299/auth/callback`, linked to it. It also covers the desktop browser,
+  because the port of a loopback address is ignored. `APP_CORS_ORIGIN` has no default: see the next
+  section.
+- **A deployed environment** needs its own application and client, because a client holds one
+  redirect: create them as the table says and set `applicationCode` in that environment file.
+- **A project whose mobile application already used the code `aurora`**: register `aurora-mobile`
+  and publish the application with that code before the backend that makes `aurora` confidential.
 
 The sign-in page itself is the web application (`OAUTH_SIGN_IN_FRONTEND_URL`), so the web
 application must be reachable from the device browser.

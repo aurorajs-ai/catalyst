@@ -1,8 +1,9 @@
 import {
   AudienceConfinementService,
   AuthenticationModule,
+  BROWSER_SESSION_RESOLVER,
 } from '@aurora/modules/authentication/index.js';
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { McpModule } from './mcp.module.js';
@@ -12,10 +13,19 @@ import { McpModule } from './mcp.module.js';
 @Module({ providers: [AudienceConfinementService], exports: [AudienceConfinementService] })
 class AuthenticationModuleStub {}
 
+// The application binds the session port in the @Global() BridgesModule; the guard needs it.
+@Global()
+@Module({
+  providers: [{ provide: BROWSER_SESSION_RESOLVER, useValue: {} }],
+  exports: [BROWSER_SESSION_RESOLVER],
+})
+class BrowserSessionBindingStub {}
+
 const boot = (env: Record<string, string>) =>
   Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true, load: [() => env] }),
+      BrowserSessionBindingStub,
       McpModule,
     ],
   })

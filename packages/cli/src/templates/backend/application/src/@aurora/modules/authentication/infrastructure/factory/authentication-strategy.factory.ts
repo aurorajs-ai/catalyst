@@ -1,12 +1,13 @@
 import type { FactoryProvider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
+import type { StrategyOptionsWithRequest } from 'passport-jwt';
 import {
   AUTHENTICATION_STRATEGY,
   type AuthenticatedAccount,
   type IAuthenticationStrategy,
 } from '../../domain/ports/index.js';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
+import { extractAccessToken } from '../strategies/access-token-extractor.js';
 import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub/index.js';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 
@@ -43,7 +44,7 @@ const NONE_STRATEGY_DUMMY_SECRET = 'aurora-none-mode-dummy-secret-never-used';
 const noneStrategy: IAuthenticationStrategy = {
   getPassportOptions(): StrategyOptionsWithRequest {
     return {
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: extractAccessToken,
       passReqToCallback: true,
       secretOrKey: NONE_STRATEGY_DUMMY_SECRET,
     };

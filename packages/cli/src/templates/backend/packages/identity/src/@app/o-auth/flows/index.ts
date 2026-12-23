@@ -6,10 +6,19 @@
 export * from './domain/index.js';
 
 // 2 - export types
+export type { OAuthBrowserSessionRefreshResult } from './application/browser-session/o-auth-browser-session-issuer.service.js';
+export type {
+  OAuthBrowserSessionClient,
+  OAuthBrowserSessionResolution,
+  OAuthOpenBrowserSessionInput,
+  OAuthOpenedBrowserSession,
+} from './application/browser-session/o-auth-browser-session.service.js';
 export type { OAuthAuthorizationServerMetadata } from './application/get-authorization-server-metadata/o-auth-get-authorization-server-metadata.handler.js';
 export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handler.js';
 
 // 3 - import services
+import { OAuthBrowserSessionIssuerService } from './application/browser-session/o-auth-browser-session-issuer.service.js';
+import { OAuthBrowserSessionService } from './application/browser-session/o-auth-browser-session.service.js';
 import {
   generatePkceChallenge,
   generatePkceVerifier,
@@ -52,6 +61,8 @@ export const OAuthFlowsHandlers = [
 ];
 
 export const OAuthFlowsServices = [
+  OAuthBrowserSessionIssuerService,
+  OAuthBrowserSessionService,
   OAuthCompleteSignInService,
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,
@@ -64,6 +75,8 @@ export const OAuthFlowsServices = [
 ];
 // 5 - export services
 export {
+  OAuthBrowserSessionIssuerService,
+  OAuthBrowserSessionService,
   OAuthCompleteSignInService,
   OAuthCreateImpersonateTokenService,
   OAuthCreateTokenAuthorizationCodeService,

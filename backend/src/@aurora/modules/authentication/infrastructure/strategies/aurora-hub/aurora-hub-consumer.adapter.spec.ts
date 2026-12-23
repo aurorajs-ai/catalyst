@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import type { Mock } from 'vitest';
 import { InvalidTokenError } from '../../../domain/errors/index.js';
 import type { AuthenticatedAccount } from '../../../domain/ports/index.js';
+import { keepSessionAccessToken } from '../access-token-extractor.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 import { AuroraHubConsumerAdapter } from './aurora-hub-consumer.adapter.js';
 
@@ -148,6 +149,23 @@ describe('AuroraHubConsumerAdapter', () => {
       const [url, , config] = post.mock.calls[0];
       expect(url).toBe(`${HUB_URL}/graphql`);
       expect(config.headers.Authorization).toBe(req.headers.authorization);
+    });
+
+    it('forwards the token of a cookie session as Bearer, and not the cookie', async () => {
+      const accountId = randomUUID();
+      post.mockResolvedValue({ data: { data: { iamMeAccount: hubAccount(accountId) } } });
+      const token = buildRequest().headers.authorization!.split(' ')[1];
+      const req = { headers: { cookie: 'aurora-session-aurora=opaque' } } as Request;
+      keepSessionAccessToken(req, token);
+
+      await adapter.validate(req, buildPayload(accountId));
+
+      const [, , config] = post.mock.calls[0];
+      expect(config.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      });
+      expect(req.headers.authorization).toBeUndefined();
     });
 
     it('requests dAncestorTenants in the iamMeAccount selection and carries the hub value on the principal', async () => {

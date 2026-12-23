@@ -38,10 +38,10 @@ failing test and shows that it fails for the expected reason. The next task make
 
 ## 5. Authentication of requests
 
-- [ ] 5.1 RED: specs of the extractor and the guard — header wins, invalid header with a valid cookie answers 401, 403 without the custom header or with an origin that is not allowed, a read without `Origin` passes, 409 for another key, one resolution for several root fields, one more resolution after a parallel rotation, cookie ignored with `OAUTH_STRATEGY=none`
-- [ ] 5.2 Implement the shared extractor and the checks in the guard, and use the extractor in the Passport adapters, the `typ` reader, the hub consumer and `GET /auth/me`; keep MCP with Bearer only; verify 5.1 and the existing authentication specs pass
-- [ ] 5.3 RED then GREEN: generate the default binding of the port in `packages/cli/src/generator/domain/backend-composition.ts`, with and without `identity`; verify `pnpm cli:test` passes and the generated composition of this repository matches
-- [ ] 5.4 Verify that CORS accepts `X-Aurora-Session` with credentials for `APP_CORS_ORIGIN` and refuses another origin, with an acceptance test
+- [x] 5.1 RED: specs of the extractor and the guard — header wins, invalid header with a valid cookie answers 401, 403 without the custom header or with an origin that is not allowed, a read without `Origin` passes, 409 for another key, one resolution for several root fields, one more resolution after a parallel rotation, cookie ignored with `OAUTH_STRATEGY=none`
+- [x] 5.2 Implement the shared extractor and the checks in the guard, and use the extractor in the Passport adapters, the `typ` reader, the hub consumer and `GET /auth/me`; keep MCP with Bearer only; verify 5.1 and the existing authentication specs pass
+- [x] 5.3 RED then GREEN: generate the default binding of the port in `packages/cli/src/generator/domain/backend-composition.ts`, with and without `identity`; verify `pnpm cli:test` passes and the generated composition of this repository matches
+- [x] 5.4 Verify that CORS accepts `X-Aurora-Session` with credentials for `APP_CORS_ORIGIN` and refuses another origin, with an acceptance test
 
 ## 6. Endpoints of the BFF
 

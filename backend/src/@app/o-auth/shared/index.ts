@@ -11,5 +11,6 @@ export * from './functions/o-auth-parse-hub-session-cookie.function.js';
 export * from './functions/o-auth-redirect-uri-matches.function.js';
 export * from './functions/o-auth-resolve-application-client.function.js';
 export * from './functions/o-auth-safe-string-compare.function.js';
+export * from './functions/o-auth-serialize-browser-session-cookie.function.js';
 export * from './functions/o-auth-translate-delete-authorization-code-error.function.js';
 export * from './services/token-retention.service.js';

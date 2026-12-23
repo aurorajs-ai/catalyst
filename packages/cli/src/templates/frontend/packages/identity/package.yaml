@@ -57,6 +57,8 @@ backend:
         token: { name: IAM_ACCOUNT_SESSION_REVOKER, from: '@bridges/iam/account-session/index.js' }
       - name: access-token-state-reader
         token: { name: ACCESS_TOKEN_STATE_READER, from: '@aurora/modules/index.js' }
+      - name: browser-session-resolver
+        token: { name: BROWSER_SESSION_RESOLVER, from: '@aurora/modules/index.js' }
       - name: o-auth-second-factor
         token: { name: OAUTH_SECOND_FACTOR, from: '@bridges/o-auth/second-factor/index.js' }
   paths:
@@ -77,6 +79,7 @@ backend:
     - src/@bridges/providers/account-cache-invalidator.bridge.ts
     - src/@bridges/providers/iam-account-session-revoker.bridge.ts
     - src/@bridges/providers/access-token-state-reader.bridge.ts
+    - src/@bridges/providers/browser-session-resolver.bridge.ts
     - src/@bridges/providers/o-auth-second-factor.bridge.ts
     - test/acceptance/o-auth
     - test/acceptance/authentication/authentication-access-token.fixture.ts
