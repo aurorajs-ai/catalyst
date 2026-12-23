@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T08:25:00Z'
+updated_date: '2026-12-23T09:10:02Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -97,4 +97,6 @@ Grupos 1 a 3 de 10 implementados (14 de 56 tareas). Grupo 3 pendiente de commit.
 Grupo 4 de 10 implementado (20 de 56 tareas). Medición de la tarea 4.6, resolver una sesión (lectura indexada y descifrado): mediana 1,28 ms y p95 1,57 ms (segunda ronda 1,13 y 1,36). El descifrado RSA-2048 supone 0,71 ms de mediana. Referencia con Bearer: GET /auth/verify 0,89 ms de mediana y 1,48 ms de p95. Método: 2000 llamadas secuenciales por ronda tras 200 de calentamiento, unas 10 000 filas, PostgreSQL 18 en Docker, Apple M3 Max. La resolución se mide dentro del proceso y las peticiones Bearer por HTTP local.
 
 Grupo 5 de 10 implementado (24 de 56 tareas): la cookie de sesión autentica peticiones REST y GraphQL.
+
+Grupo 6 de 10 implementado (32 de 56 tareas): login, estado, cierre e impersonación con sesión de navegador; revocación por cuenta y limpieza diaria.
 <!-- SECTION:NOTES:END -->
