@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T17:52:42Z'
+updated_date: '2026-12-23T18:07:14Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -141,6 +141,8 @@ Incidencia sin reproducir: en un intento anterior la segunda pregunta no se dete
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #24
+
+- Archivado y promoción de reglas (PR #26): nuevas BR-OAUTH-BROWSERSESSION-001 a -005, BR-IAM-ACCOUNT-025 y BR-OAUTH-APPLICATION-004 (sucede a -003, derogada). Con referencia nueva: BR-OAUTH-ACCESSTOKEN-004, BR-OAUTH-CREDENTIAL-005, BR-IAM-ACCOUNT-016 y BR-TOOLS-ASSISTANT-USAGE-012. Queda la documentación técnica (AC #14).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
