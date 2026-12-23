@@ -20,7 +20,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { finalize, map } from 'rxjs';
-import { readAgentApiError } from '../../agent/data-access/agent-manager.derive';
+import { injectAgentErrorText } from '../../agent/data-access/agent-manager.format';
 import { createAssistantCaseMutation } from '../data-access/assistant-case.graphql';
 
 /** Turns a turn of a conversation into a test case of the assistant agent. */
@@ -282,6 +282,7 @@ export class AssistantCaseDialogComponent {
   // injections
   private readonly apollo = inject(Apollo);
   private readonly transloco = inject(TranslocoService);
+  private readonly errorText = injectAgentErrorText();
 
   // inputs
   readonly turn = model<ToolsAssistantConversation | null>(null);
@@ -392,7 +393,7 @@ export class AssistantCaseDialogComponent {
           toast.success(this.transloco.translate('tools.assistant-conversation.TestCaseCreated'));
           this.turn.set(null);
         },
-        error: (error: unknown) => this.failure.set(readAgentApiError(error).message),
+        error: (error: unknown) => this.failure.set(this.errorText(error)),
       });
   }
 }

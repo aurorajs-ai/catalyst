@@ -52,7 +52,7 @@ export const getAgentStandaloneColumns = (properties?: {
     {
       accessorKey: 'threshold',
       id: 'threshold',
-      size: 100,
+      size: 200,
       label: () => translator?.translate('tools.agent.Threshold') ?? 'Threshold',
       sortable: true,
       filterable: true,
@@ -63,7 +63,7 @@ export const getAgentStandaloneColumns = (properties?: {
     {
       accessorKey: 'monthlyTokenLimit',
       id: 'monthlyTokenLimit',
-      size: 100,
+      size: 230,
       label: () => translator?.translate('tools.agent.MonthlyTokenLimit') ?? 'MonthlyTokenLimit',
       sortable: true,
       filterable: true,

@@ -75,12 +75,13 @@ describe('AgentMajorStateComponent', () => {
     expect(checked).toHaveBeenCalledWith(fresh);
   });
 
-  it('shows the message of a check that the API refuses', async () => {
+  it('shows the translated message of a check that the API refuses', async () => {
     const { fixture } = await setup({
       overrides: {
         ToolsCheckStateAgentMajorForManager: refused(
           'tools.error.agentMajorNotFound',
           'ToolsAgentMajor with id: major-2, not found',
+          { params: { id: 'major-2' } },
         ),
       },
     });
@@ -88,7 +89,7 @@ describe('AgentMajorStateComponent', () => {
     await press(fixture, 'Check again');
 
     expect(textOf(root(fixture).querySelector('[data-testid="check-error"]'))).toContain(
-      'not found',
+      'The major version major-2 of the agent does not exist',
     );
   });
 

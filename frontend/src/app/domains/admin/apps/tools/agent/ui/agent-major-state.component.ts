@@ -8,8 +8,8 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { finalize } from 'rxjs';
-import { readAgentApiError } from '../data-access/agent-manager.derive';
 import { injectAgentManagerApi, type AgentMajor } from '../data-access/agent-manager.fetcher';
+import { injectAgentErrorText } from '../data-access/agent-manager.format';
 
 /** State of the active version of one major version, with the button that checks it again. */
 @Component({
@@ -105,6 +105,7 @@ export class AgentMajorStateComponent {
   // injections
   private readonly account = inject(CurrentAccountService);
   private readonly api = injectAgentManagerApi();
+  private readonly errorText = injectAgentErrorText();
 
   // inputs
   readonly major = input.required<AgentMajor>();
@@ -132,7 +133,7 @@ export class AgentMajorStateComponent {
       .pipe(finalize(() => this.checking.set(false)))
       .subscribe({
         next: (major) => this.checked.emit(major),
-        error: (error: unknown) => this.failure.set(readAgentApiError(error).message),
+        error: (error: unknown) => this.failure.set(this.errorText(error)),
       });
   }
 }

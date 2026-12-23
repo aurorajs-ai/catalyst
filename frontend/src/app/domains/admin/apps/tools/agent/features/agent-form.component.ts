@@ -22,7 +22,7 @@ import { type ToolsAgent } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12">
           <label hlmFieldLabel>
             {{ t('tools.agent.Threshold') }}
             <span
@@ -45,8 +45,9 @@ import { type ToolsAgent } from '@src/src/app/aurora.types';
               {{ error | validationMessage }}
             </hlm-field-error>
           }
+          <p hlmFieldDescription>{{ t('tools.agent.ThresholdHelp') }}</p>
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-8">
+        <hlm-field class="col-span-12">
           <label hlmFieldLabel>
             {{ t('tools.agent.MonthlyTokenLimit') }}
           </label>

@@ -18,13 +18,13 @@ import {
   descriptionEntries,
   descriptionRecord,
   inputFieldRows,
-  readAgentApiError,
 } from '../data-access/agent-manager.derive';
 import {
   injectAgentManagerApi,
   type AgentMajor,
   type AgentVersion,
 } from '../data-access/agent-manager.fetcher';
+import { injectAgentErrorText } from '../data-access/agent-manager.format';
 
 const contentOf = (version: AgentVersion) => ({
   provider: version.provider,
@@ -290,6 +290,7 @@ export class AgentVersionEditorComponent {
   // injections
   private readonly account = inject(CurrentAccountService);
   private readonly api = injectAgentManagerApi();
+  private readonly errorText = injectAgentErrorText();
   private readonly transloco = inject(TranslocoService);
 
   // inputs
@@ -351,7 +352,7 @@ export class AgentVersionEditorComponent {
             toast.success(this.transloco.translate('tools.agent.DraftSaved'));
             this.saved.emit();
           },
-          error: (error: unknown) => this.failure.set(readAgentApiError(error).message),
+          error: (error: unknown) => this.failure.set(this.errorText(error)),
         });
     });
   }

@@ -154,11 +154,11 @@ import { AgentFormComponent } from './agent-form.component';
             @if (canUpdate()) {
               <au-agent-form
                 #form
+                class="block"
                 [initial]="shell.initial()"
                 mode="edit"
                 (save)="onSave($event)"
               />
-              <p class="text-muted-foreground text-xs">{{ t('tools.agent.ThresholdHelp') }}</p>
               <div class="flex justify-end">
                 <button
                   type="submit"

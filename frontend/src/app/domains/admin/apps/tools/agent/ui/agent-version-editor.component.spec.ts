@@ -106,12 +106,13 @@ describe('AgentVersionEditorComponent', () => {
     expect(saved).toHaveBeenCalledOnce();
   });
 
-  it('shows the message of the API that names the wrong field and keeps the edit', async () => {
+  it('shows the translated message of the API that names the wrong field and keeps the edit', async () => {
     const { fixture, saved } = await setup({
       overrides: {
         ToolsUpdateDraftAgentVersionForManager: refused(
           'tools.error.agentContentInvalid',
-          'The content of the version is not valid: the template uses the unknown field "lang"',
+          'raw message of the API',
+          { params: { detail: 'the template uses the unknown field "lang"' } },
         ),
       },
     });
@@ -120,7 +121,7 @@ describe('AgentVersionEditorComponent', () => {
     await press(fixture, 'Save draft');
 
     expect(textOf(root(fixture).querySelector('[role="alert"]'))).toContain(
-      'the template uses the unknown field "lang"',
+      'The content of the version is not valid: the template uses the unknown field "lang"',
     );
     expect(field(root(fixture), 'messageTemplate').value).toBe('{{lang}}');
     expect(saved).not.toHaveBeenCalled();
