@@ -5,7 +5,10 @@
 import { ToolsAgent, ToolsUpdateAgentByIdInput } from '@api/graphql.js';
 import { ToolsFindAgentByIdService } from '@app/tools/agent/application/find/tools-find-agent-by-id.service.js';
 import { ToolsUpdateAgentByIdService } from '@app/tools/agent/application/update/tools-update-agent-by-id.service.js';
-import { ToolsAgentFieldSchema } from '@app/tools/agent/domain/index.js';
+import {
+  ToolsAgentFieldSchema,
+  toolsAgentSettingsNegative,
+} from '@app/tools/agent/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -25,6 +28,13 @@ export class ToolsUpdateAgentByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ToolsAgent> {
+    // #region AI customizations
+    // No type handler enforces the `unsigned` of the YAML.
+    if ((payload.threshold ?? 0) < 0 || (payload.monthlyTokenLimit ?? 0) < 0) {
+      throw toolsAgentSettingsNegative();
+    }
+    // #endregion
+
     const agent = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!agent) {

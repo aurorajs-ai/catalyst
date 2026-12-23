@@ -167,6 +167,16 @@ describe('AgentDetailComponent', () => {
     ).toBeNull();
   });
 
+  it.each(['#threshold', '#monthlyTokenLimit'])('does not save a negative %s', async (field) => {
+    const { fixture } = await setup();
+
+    await fill(fixture, field, '-1');
+    expect(findButton('Save')!.disabled).toBe(true);
+
+    await fill(fixture, field, '0');
+    expect(findButton('Save')!.disabled).toBe(false);
+  });
+
   it('reads the state and the activations again after an activation', async () => {
     const { fixture, backend } = await setup();
     const versions = fixture.debugElement.query(By.directive(AgentVersionsComponent))

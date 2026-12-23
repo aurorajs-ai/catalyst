@@ -75,6 +75,7 @@
     "agentNotFound": "El agente {{id}} no existe",
     "agentMajorNotFound": "La versión mayor {{id}} del agente no existe",
     "agentVersionNotFound": "La versión {{id}} del agente no existe",
+    "agentSettingsNegative": "El umbral y el límite mensual de tokens no pueden ser negativos",
     "agentUsagePeriodInvalid": "El periodo necesita un inicio válido y un fin posterior",
     "agentVersionNotDraft": "Solo se puede editar o eliminar un borrador",
     "agentVersionAlreadyActive": "La versión ya está activa",

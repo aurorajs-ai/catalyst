@@ -75,6 +75,7 @@
     "agentNotFound": "The agent {{id}} does not exist",
     "agentMajorNotFound": "The major version {{id}} of the agent does not exist",
     "agentVersionNotFound": "The version {{id}} of the agent does not exist",
+    "agentSettingsNegative": "The threshold and the monthly token limit cannot be negative",
     "agentUsagePeriodInvalid": "The period needs a valid start and a later end",
     "agentVersionNotDraft": "Only a draft can be edited or deleted",
     "agentVersionAlreadyActive": "The version is already active",

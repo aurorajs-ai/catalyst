@@ -35,6 +35,16 @@ export function toolsAgentNotFound(id: string): HttpException {
   );
 }
 
+export function toolsAgentSettingsNegative(): HttpException {
+  return new BadRequestException(
+    body(
+      400,
+      'agentSettingsNegative',
+      'The threshold and the monthly token limit cannot be negative',
+    ),
+  );
+}
+
 export function toolsAgentUsagePeriodInvalid(): HttpException {
   return new BadRequestException(
     body(400, 'agentUsagePeriodInvalid', 'The period needs a valid "from" and a later "to"'),

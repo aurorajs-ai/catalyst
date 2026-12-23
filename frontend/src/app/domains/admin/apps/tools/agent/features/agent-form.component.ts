@@ -3,7 +3,7 @@
  * @source blueprint/tools/agent.module.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { form, FormField, min, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -105,6 +105,10 @@ export class AgentFormComponent {
 
   readonly signalForm = form(this.model, (path) => {
     required(path.threshold);
+    // #region AI customizations
+    min(path.threshold, 0);
+    min(path.monthlyTokenLimit, 0);
+    // #endregion
   });
 
   submit(): void {

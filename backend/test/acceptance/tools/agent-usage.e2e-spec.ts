@@ -145,7 +145,7 @@ describe('tools agent usage and limit (e2e)', () => {
 
   beforeAll(async () => {
     context = await bootAgentApp([provider], {
-      [ADMIN_ID]: ['tools.agent.get'],
+      [ADMIN_ID]: ['tools.agent.get', 'tools.agent.update'],
       [OTHER_ID]: ['tools.agentRun.get'],
     });
     runner = context.app.get<IToolsAgentRunner>(TOOLS_AGENT_RUNNER, { strict: false });
@@ -323,6 +323,30 @@ describe('tools agent usage and limit (e2e)', () => {
 
       expect(refused.code).toBe('MONTHLY_LIMIT_REACHED');
       await expect(runner.run(agent.definition, INPUT)).resolves.toBeDefined();
+    });
+
+    it.each(['monthlyTokenLimit', 'threshold'])('refuses a negative %s', async (field) => {
+      const agent = await declare(`negative-${field.toLowerCase()}`);
+      const update = async (value: number) =>
+        (
+          await request(context.app.getHttpServer())
+            .post('/graphql')
+            .set('Authorization', `Bearer ${context.tokens.get(ADMIN_ID)}`)
+            .send({
+              query: `mutation ($payload: ToolsUpdateAgentByIdInput!) {
+                toolsUpdateAgentById(payload: $payload) { ${field} }
+              }`,
+              variables: { payload: { id: agent.agentId, [field]: value } },
+            })
+        ).body;
+
+      expect((await update(0)).data.toolsUpdateAgentById).toEqual({ [field]: 0 });
+      const refused = await update(-1);
+
+      expect(refused.errors[0].extensions.originalError).toMatchObject({
+        statusCode: 400,
+        translation: 'tools.error.agentSettingsNegative',
+      });
     });
 
     it('adds every version of the agent in this month, erased runs too', async () => {
