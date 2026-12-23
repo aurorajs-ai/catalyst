@@ -4,13 +4,14 @@ title: El tipo de GraphQL para subir ficheros valida sus valores de forma síncr
 status: To Do
 assignee: []
 created_date: '2026-12-23T15:14:51Z'
-updated_date: '2026-12-23T15:15:17Z'
+updated_date: '2026-12-23T16:22:56Z'
 labels:
   - tier:medium
   - lane:frontier
   - path:direct
   - mode:supervised
   - bc:framework
+milestone: m-25
 dependencies: []
 references:
   - T-523

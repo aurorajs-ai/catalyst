@@ -38,9 +38,9 @@ export class ToolsAssistantQuotaService {
    * token. The limit over all accounts together is the one of the assistant agent, which the runner
    * checks.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — reaching the account limit refuses the question before the
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — reaching the account limit refuses the question before the
    *   provider is called.
-   * @rule BR-TOOLS-ASSISTANT-USAGE-POLICY-001 — the effective limit is the highest among the
+   * @rule BR-TOOLS-ASSISTANT-USAGE-POLICY-002 — the effective limit is the highest among the
    *   policies of the account's roles; a role without a policy contributes none.
    */
   async check(principal: { accountId: string; roleIds: string[] }): Promise<AssistantQuotaVerdict> {
@@ -62,7 +62,7 @@ export class ToolsAssistantQuotaService {
   /**
    * Adds the tokens of one call to the account's row of the current month, in one atomic statement.
    *
-   * @rule BR-TOOLS-ASSISTANT-USAGE-001 — every call that reached the provider is recorded, whether
+   * @rule BR-TOOLS-ASSISTANT-USAGE-014 — every call that reached the provider is recorded, whether
    *   it answered or declined.
    */
   async record(

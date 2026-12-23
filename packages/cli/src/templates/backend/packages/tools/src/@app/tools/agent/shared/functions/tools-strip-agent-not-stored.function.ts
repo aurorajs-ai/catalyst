@@ -1,6 +1,8 @@
 /**
  * A copy of the value without the fields marked as not stored. A path reads `header.total`,
  * `lines[].amount`, or `tags[]` for the items of a list.
+ *
+ * @rule BR-TOOLS-AGENT-006
  */
 export function toolsStripAgentNotStored(value: unknown, paths: string[]): unknown {
   return paths.reduce((kept, path) => strip(kept, path.match(/\[\]|[^.[\]]+/g)!), value);

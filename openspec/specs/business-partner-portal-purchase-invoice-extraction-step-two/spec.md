@@ -5,9 +5,13 @@ The optional second extraction step of a purchase invoice. Once the supplier is 
 
 ## Requirements
 
-### Requirement: Step 2 is a portal port with an Anthropic adapter and an empty adapter
+### Requirement: Step 2 is a portal port with an agent adapter and an empty adapter
 
-The portal SHALL define its own step 2 port with two adapters. The Anthropic adapter reads the requested fields with structured output (a JSON schema answer). The empty adapter answers no field, so every step 1 value stays as it is. Exactly one adapter SHALL be bound, in the business-partner-portal composition point, by code and without any environment switch. The core of the bounded context SHALL NOT load the Anthropic SDK through its barrels.
+The portal SHALL define its own step 2 port with two adapters. The agent adapter reads the requested
+fields by running the invoice agents through the agent port of `tools`, and the active version
+chooses the provider. The empty adapter answers no field, so every step 1 value stays as it is.
+Exactly one adapter SHALL be bound, in the business-partner-portal composition point, by code and
+without any environment switch. The bounded context SHALL NOT import a provider SDK.
 
 #### Scenario: Empty adapter wired
 
@@ -17,23 +21,9 @@ The portal SHALL define its own step 2 port with two adapters. The Anthropic ada
 
 #### Scenario: Core barrels stay SDK-free
 
-- **WHEN** the business-partner-portal core barrels are imported with the Anthropic SDK made to throw
-  on load
+- **WHEN** the business-partner-portal barrels, the agent adapter included, are imported with every
+  provider SDK made to throw on load
 - **THEN** the import succeeds
-
-### Requirement: The Anthropic API key is a secret read fail-closed
-
-While the Anthropic adapter is bound, `ANTHROPIC_API_KEY` SHALL be read from the environment, which is the SOPS-encrypted `.env`. If it is missing or blank, the backend SHALL fail to boot with a message that names the variable and never carries a value. The key SHALL NOT be stored in key-value, logged, traced or sent anywhere but to the Anthropic API.
-
-#### Scenario: Missing key
-
-- **WHEN** the backend boots with the Anthropic adapter bound and no `ANTHROPIC_API_KEY`
-- **THEN** boot fails with an error that names `ANTHROPIC_API_KEY` and contains no secret value
-
-#### Scenario: Empty adapter needs no key
-
-- **WHEN** the backend boots with the empty adapter bound and no `ANTHROPIC_API_KEY`
-- **THEN** boot succeeds
 
 ### Requirement: Step 2 replaces only machine-written values and marks discrepancies
 
@@ -133,7 +123,15 @@ A successful step 2 run SHALL record one `EXTRACTION_STEP_TWO_FIELDS_READ` trace
 
 ### Requirement: Step 2 has a batch mode that defers the job without a failure
 
-The Anthropic adapter SHALL read the model and the batch mode from key-value on every attempt. In batch mode it SHALL submit a Message Batch and return a pending reference. The job SHALL then keep that reference, defer itself without recording a failure or consuming an attempt as failed, and collect the result on a later pass. A pending poll SHALL collect before it builds any context. A batch that ends without a usable result SHALL be a failure of that attempt, and the job SHALL drop the reference first, so the next attempt submits again instead of collecting the same ended batch. A missing or invalid model key SHALL fail the job without retries. A batch that waits longer than `businessPartnerPortal.processing.timeoutMinutes` is moved to `ERROR` with `TIMEOUT` by the timeout sweep.
+The agent adapter SHALL read the batch mode from key-value on every attempt; the model comes from
+the active version of the agent. In batch mode it SHALL start a deferred run and return its
+reference. The job SHALL then keep that reference, defer itself without recording a failure or
+consuming an attempt as failed, and collect the result on a later pass. A pending poll SHALL collect
+before it builds any context. A batch that ends without a usable result SHALL be a failure of that
+attempt, and the job SHALL drop the reference first, so the next attempt submits again instead of
+collecting the same ended batch. An agent without a version to run SHALL fail the job without
+retries. A batch that waits longer than `businessPartnerPortal.processing.timeoutMinutes` is moved
+to `ERROR` with `TIMEOUT` by the timeout sweep.
 
 #### Scenario: Pending batch
 
@@ -147,8 +145,10 @@ The Anthropic adapter SHALL read the model and the batch mode from key-value on 
 
 #### Scenario: Batch ended without a usable result
 
-- **WHEN** a pass finds the batch `expired`, `canceled` or `errored`, or an answer the mapper rejects
-- **THEN** the job data loses its reference, the attempt fails, and the next attempt submits a new request
+- **WHEN** a pass finds the batch `expired`, `canceled` or `errored`, or an answer the mapper
+  rejects
+- **THEN** the job data loses its reference, the attempt fails, and the next attempt submits a new
+  request
 
 #### Scenario: Batch ended
 
@@ -157,9 +157,15 @@ The Anthropic adapter SHALL read the model and the batch mode from key-value on 
 
 #### Scenario: Missing model
 
-- **WHEN** the model key has no value
+- **WHEN** the agent has no active version
 - **THEN** the job fails at once without retries and the invoice is in `IN_REVIEW` with
   `EXTENDING_FAILED`
+
+#### Scenario: A reference from before the agent manager
+
+- **WHEN** a pass collects a reference that no agent run holds
+- **THEN** the job data loses its reference, the attempt fails, and the next attempt submits a new
+  request
 
 ### Requirement: Step 2 runs in EXTENDING and ends in EXTRACTED
 
@@ -364,3 +370,14 @@ Step 2 SHALL write the replaced columns, the replaced custom values, the snapsho
 
 - **WHEN** the move to `EXTRACTED` is rejected after the step 2 writes were issued
 - **THEN** the writes roll back with it, the invoice stays in `EXTENDING`, and the retry reads the same untouched data
+
+### Requirement: A missing provider credential fails step 2 visibly
+
+When the credential of the provider of the active version is missing, the step 2 job SHALL fail
+without retries and the invoice SHALL be in `IN_REVIEW` with `EXTENDING_FAILED`. The error SHALL
+name the variable and SHALL NOT carry a value. The boot SHALL succeed.
+
+#### Scenario: Missing credential
+
+- **WHEN** the backend runs without the credential and an invoice enters `EXTENDING`
+- **THEN** the invoice ends in `IN_REVIEW` with `EXTENDING_FAILED` and the trace names the variable

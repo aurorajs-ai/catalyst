@@ -15,6 +15,8 @@ export class ToolsAgentMonthUsageService {
   /**
    * Every run of the agent counts, whatever its major version, pinned or erased. A run counts in
    * the month it was created: a deferred one was asked for then, and nothing dates its answer.
+   *
+   * @rule BR-TOOLS-AGENT-008
    */
   async total(agentId: string): Promise<number> {
     const now = new Date();

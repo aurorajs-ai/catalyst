@@ -203,7 +203,7 @@ cabecera, sus lineas con los impuestos leidos, el desglose de impuestos y el vin
   de impuestos, porque las de retencion y recargo de equivalencia repiten esa base); `INVOICE` en otro caso. El
   proveedor y el modelo son los de la version activa del agente: sin version, sin credencial, con el limite
   mensual agotado o con una negativa del modelo, el job falla con `CONFIG_INVALID` y sin reintentos
-  (BR-BPP-SUPPLIER-DOCUMENT-026). No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068):
+  (BR-BPP-SUPPLIER-DOCUMENT-045). No se guarda ninguna confianza (BR-BPP-PURCHASE-INVOICE-HEADER-068):
   `extractedData` lleva los motivos de duda y una entrada por lectura con su agente, la version del agente,
   el id de la ejecucion y el modelo (BR-BPP-PURCHASE-INVOICE-HEADER-069). Las lecturas anteriores a los
   agentes llevan solo el modelo y la version del prompt.

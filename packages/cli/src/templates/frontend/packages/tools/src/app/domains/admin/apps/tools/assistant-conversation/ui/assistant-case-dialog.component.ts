@@ -20,7 +20,7 @@ import {
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { finalize, map } from 'rxjs';
-import { injectAgentErrorText } from '../../agent/data-access/agent-manager.format';
+import { injectAgentErrorText } from '../../agent/data-access';
 import { createAssistantCaseMutation } from '../data-access/assistant-case.graphql';
 
 /** Turns a turn of a conversation into a test case of the assistant agent. */

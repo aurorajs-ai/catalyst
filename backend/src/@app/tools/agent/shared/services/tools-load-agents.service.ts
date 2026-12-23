@@ -46,6 +46,7 @@ export class ToolsLoadAgentsService implements OnApplicationBootstrap {
     void this.stateService.checkAll(majorIds);
   }
 
+  /** @rule BR-TOOLS-AGENT-001 */
   private async load(
     definition: ToolsAgentDefinition<unknown, unknown>,
     transaction: unknown,

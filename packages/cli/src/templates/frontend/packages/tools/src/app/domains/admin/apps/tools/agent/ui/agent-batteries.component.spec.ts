@@ -16,7 +16,7 @@ import {
   textOf,
   version,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentBatteriesComponent, BATTERY_POLL_MS } from './agent-batteries.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({
@@ -75,8 +75,10 @@ describe('AgentBatteriesComponent', () => {
 
   afterEach(() => {
     removeOverlays();
-    vi.useRealTimers();
+    // The mocks first: a spy over a fake timer puts the fake back when it is restored, and the
+    // spec files share one process.
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('lists the batteries of the major version with their state and result', async () => {

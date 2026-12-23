@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-12-03
+last_updated: 2026-12-23
 keywords:
   - supplier document
   - documento de proveedor
@@ -716,61 +716,6 @@ firmada sale del backend por esta vía.
 
 ---
 
-## BR-BPP-SUPPLIER-DOCUMENT-026 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-014: el job de extracción no lee umbrales; el adaptador del paso 1 lee el modelo de `businessPartnerPortal.extractionStepOne.model` en cada llamada y, sin valor, el job falla con `CONFIG_INVALID` sin reintentos; los campos adicionales salen de las definiciones activas de campos personalizados
-
-| Campo      | Valor |
-| ---------- | ----- |
-| Estado     | `active` |
-| Severidad  | `blocking` |
-| Origen     | Backlog T-391 (extracción con Claude en dos pasos, sin Azure ni confianza); sustituye a BR-BPP-SUPPLIER-DOCUMENT-014 |
-| Trigger en | business-partner-portal/supplier-document (job de extracción) |
-| Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `status`) |
-
-### Enunciado
-
-El job de extracción no lee ninguna clave de key-value ni ningún umbral: la clasificación no depende de configuración (BR-BPP-SUPPLIER-DOCUMENT-027). El modelo que lee la factura en el paso 1 es la clave `businessPartnerPortal.extractionStepOne.model` (sembrada con `claude-haiku-5-5`), que el adaptador del paso 1 lee en CADA llamada, de modo que el cambio de un operador se aplica al documento siguiente. El código no define ningún valor por defecto. Si la clave no tiene valor (ausente, inactiva o `null`), o su valor no es un texto con contenido, el adaptador rechaza la petición con el error agnóstico `BusinessPartnerPortalInvoiceOcrInvalidRequestError`, cuyo mensaje nombra la clave, y el job falla con `CONFIG_INVALID`. También es `CONFIG_INVALID` toda petición que el adaptador rechaza por una causa que repetir no arregla: una negativa del modelo (`stop_reason = refusal`), una respuesta cortada por el límite de tokens (`max_tokens`) o un documento cuyo tipo no es PDF, PNG, JPEG, WebP ni GIF. El fallo es irrecuperable (BullMQ no gasta reintentos) y el documento pasa a `ERROR` (BR-BPP-SUPPLIER-DOCUMENT-028). Si leer la clave lanza un error (por ejemplo, la base de datos no responde), el error se propaga sin tocar y el job se reintenta. El job ya ha marcado el documento en `PROCESSING` y ha leído su fichero cuando el adaptador rechaza la petición; el modelo no llega a llamarse salvo en la negativa y en la respuesta cortada. Sin la variable de entorno `ANTHROPIC_API_KEY` la aplicación no arranca mientras el adaptador del paso 1 esté enlazado: el constructor del adaptador lanza. Los campos adicionales que se piden al modelo NO son una clave de configuración: son las `key` de las definiciones ACTIVAS de campos personalizados del `entityType` de la cabecera de factura y del de la línea, sin duplicados, leídas en cada ejecución antes de leer el fichero; el núcleo no nombra ningún campo de cliente ni crea definiciones. Sin definiciones la lista es vacía, y es válida (una instalación nueva no tiene ninguna). Si no se pueden LEER las definiciones (por ejemplo, la base de datos no responde), el error se propaga como un fallo ordinario y reintentable, antes de leer el fichero. Un documento sin fichero (`FILE_MISSING`) o que ya no existe (`DOCUMENT_NOT_FOUND`) falla igual de forma irrecuperable.
-
-### Casos exhaustivos
-
-| # | Situación | `errorCode` | ¿Llama al modelo? | ¿Se reintenta? |
-| - | --------- | ----------- | ----------------- | -------------- |
-| 1 | La clave del modelo no tiene valor (`null`, ausente o inactiva) | `CONFIG_INVALID` | no | no |
-| 2 | El valor de la clave no es un texto o es un texto en blanco | `CONFIG_INVALID` | no | no |
-| 3 | La clave tiene un texto con contenido | — (válido) | sí, con ese modelo | — |
-| 4 | Leer la clave lanza un error | — (error ordinario) | no | sí |
-| 5 | El modelo se niega (`refusal`) o la respuesta se corta (`max_tokens`) | `CONFIG_INVALID` | se intenta | no |
-| 6 | El documento no es PDF, PNG, JPEG, WebP ni GIF | `CONFIG_INVALID` | no | no |
-| 7 | Sin definiciones activas de cabecera ni de línea | — (válido, lista vacía) | sí | — |
-| 8 | Definiciones activas de cabecera y de línea | — (válido) | sí, con sus `key` sin duplicados | — |
-| 9 | No se pueden leer las definiciones | — (error ordinario) | no | sí |
-| 10 | El documento no tiene fichero o ya no existe | `FILE_MISSING` o `DOCUMENT_NOT_FOUND` | no | no |
-| 11 | Falta `ANTHROPIC_API_KEY` | la aplicación no arranca | — | — |
-
-### Implementa
-
-- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-invoice-ocr.service.ts`
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: traduce el error agnóstico a `CONFIG_INVALID` irrecuperable; `readExtraFieldNames()`: las `key` de las definiciones activas de cabecera y línea, sin duplicados
-- `backend/src/@bridges/tools/custom-field/ports/tools-custom-field-definition-reader.port.ts` — `listActiveDefinitions()`: las definiciones activas de un `entityType`
-- `backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr-invalid-request.error.ts` — error agnóstico del puerto de OCR que el adaptador lanza y el job traduce a `CONFIG_INVALID`
-
-### Tests
-
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'model configuration (BR-BPP-SUPPLIER-DOCUMENT-026)' > 'reads no key-value itself: the OCR adapter reads the step 1 model on every call'`
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'model configuration (BR-BPP-SUPPLIER-DOCUMENT-026)' > 'maps an invalid-request error of the OCR port (no model, a refusal, a cut answer) to an unrecoverable CONFIG_INVALID'`
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks the OCR for the keys of the active header and position definitions, header first, without duplicates'`
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks for no extra fields, without failing, when no definition exists (a fresh install)'`
-- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'lets a failed definition read propagate as a retryable error, before any OCR call or write'`
-
-### Reglas relacionadas
-
-- **BR-BPP-SUPPLIER-DOCUMENT-014** — derogada por esta regla: ya no hay umbrales de clasificación que leer, y el modelo del paso 1 sustituye a la lectura de claves en el job.
-- **BR-BPP-SUPPLIER-DOCUMENT-008** — derogada antes por BR-BPP-SUPPLIER-DOCUMENT-014.
-- **BR-BPP-SUPPLIER-DOCUMENT-028** — fija cómo el fallo irrecuperable queda registrado en el documento.
-- **BR-BPP-SUPPLIER-DOCUMENT-027** — la clasificación que el modelo hace sin umbrales.
-- **BR-BPP-PURCHASE-INVOICE-HEADER-072** — qué hace el flujo con los campos adicionales que el modelo encontró.
-
----
-
 ## BR-BPP-SUPPLIER-DOCUMENT-033 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-027: el modelo del paso 1 clasifica el documento sin confianza ni umbrales (`NOT_INVOICE` solo si responde `isInvoice = false`, `DOUBTFUL` solo si salta la comprobación de duda), concilia los importes de línea con los totales leídos —las líneas sin porcentaje se prueban primero como exentas— y deja el documento con factura en `LINKED` con `linkedAt` en la misma transacción
 
 | Campo      | Valor |
@@ -783,7 +728,7 @@ El job de extracción no lee ninguna clave de key-value ni ningún umbral: la cl
 
 ### Enunciado
 
-La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y no usa ninguna confianza ni ningún umbral: el documento es `NOT_INVOICE` y `DISCARDED` solo si el modelo responde `isInvoice = false`, sea cual sea el resto de su respuesta; si no, es `DOUBTFUL` solo cuando salta la comprobación de duda y `INVOICE` en otro caso, los dos con estado `PROCESSED` mientras no haya factura. La comprobación de duda (`businessPartnerPortalAssessExtractionDoubt`) salta, con un motivo por cada causa, cuando: el modelo pide revisión (`classification.needsReview`, motivo `MODEL_NEEDS_REVIEW` con su `reviewReason`); falta el número de factura (vacío o en blanco), la fecha o el total (motivo `KEY_FIELD_MISSING` con el campo: `supplierInvoiceNumber`, `invoiceDate` o `totalAmount`); o, con total leído, |base + cuota − total| supera 0,01 (motivo `TOTALS_MISMATCH` con la base, la cuota y el total), donde la base es la suma de los `taxableAmount` de las filas del desglose leído de tipo `TAX` (IVA, IGIC o IPSI, también al 0 %, exentas y no sujetas), o el subtotal leído si ninguna de esas filas trae base, y la cuota es el `totalTax` leído; el modelo marca cada fila del resumen de impuestos como `TAX`, `WITHHOLDING` (una retención, como el IRPF) o `EQUIVALENCE_SURCHARGE` (recargo de equivalencia), porque las dos últimas repiten la base de la fila de impuesto a la que se aplican y no se suman a la base; una base, una cuota o un subtotal sin leer cuentan como 0, y una diferencia de exactamente 0,01 no es duda. Lo que el modelo lee se estrecha en la frontera antes de escribirse en columnas tipadas: una fecha (`invoiceDate`, `dueDate`) que no es un día real `AAAA-MM-DD` se lee como ausente, una moneda que no son tres letras se lee como ausente, y los textos se cortan a la longitud de su columna (nombre y CIF del proveedor, CIF de la sociedad y número de factura); una fecha de factura ausente da el motivo `KEY_FIELD_MISSING`. Los motivos se guardan en `extractedData.doubt.reasons` (BR-BPP-PURCHASE-INVOICE-HEADER-069). `DOUBTFUL` es la marca persistida con la que el flujo reconoce a la factura dudosa, que pasa siempre por el paso 2 y termina en revisión (BR-BPP-PURCHASE-INVOICE-HEADER-070 y BR-BPP-PURCHASE-INVOICE-HEADER-072). Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta del modelo (el JSON que devolvió, ya interpretado), `classification`, `status` a `LINKED` —no a `PROCESSED`: el documento ya tiene factura— y `linkedAt` con el instante de la escritura, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el modelo leyó y nada más, salvo el importe de las líneas, que se concilia con los totales leídos: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, los importes de cabecera (0 cuando faltan) y la dirección del proveedor (`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, cada una recortada a la longitud de su columna y `NULL` cuando el OCR no la leyó, y `supplierCountryCode` solo cuando el país leído son exactamente dos letras, en mayúsculas; cualquier otro valor lo deja a `NULL` para no inventar nunca un código); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después, BR-BPP-PURCHASE-INVOICE-HEADER-059) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Algunas facturas imprimen el importe de cada línea CON el impuesto incluido y el desglose de base e impuesto al pie. Por eso, antes de escribir, el job prueba las dos lecturas de las líneas, en este orden, con una tolerancia que es `totalAmountTolerance` de la sociedad del documento (un céntimo, `0.01`, si no tiene sociedad) y con las sumas redondeadas a céntimos: (1) si la suma de las líneas coincide con el subtotal leído, las líneas son netas y se guardan tal como se leyeron; (2) si no, y coincide con el total leído, las líneas llevan el impuesto incluido y las líneas con porcentaje se convierten a neto (`importe / (1 + porcentaje / 100)`) y las que no lo traen se prueban en este orden: (2a) como exentas, tal como se leyeron, y (2b) si con ellas no cuadra, convertidas proporcionalmente (`importe x subtotal / total`); cada resultado convertido se redondea a céntimos y el resto del redondeo se suma a la línea CONVERTIDA de mayor importe (la primera si hay empate; nunca a una línea exenta), de modo que la suma de las líneas sea EXACTAMENTE el subtotal; un resto mayor que la tolerancia más medio céntimo por línea convertida no es redondeo (el porcentaje de alguna línea no casa con el pie) y esa prueba no vale; si no vale ni la 2a ni la 2b, la factura sigue la vía 3; sin ninguna línea con porcentaje, la 2a deja un resto igual a subtotal − total y pasa a la 2b; (3) si no coincide con ninguno, si el resto no es redondeo, o si el OCR no leyó el subtotal o el total, los importes se guardan tal como se leyeron y la revisión muestra los avisos de BR-BPP-PURCHASE-INVOICE-HEADER-074 (esta regla no los duplica). El importe convertido de cada línea convertida se escribe como neto en `positionTotal` y en `subtotal`, y su `unitPrice` es ese neto dividido por la cantidad (1 si no hay) redondeado a céntimos; una línea no convertida (exenta, de una lectura neta o sin coincidencia) conserva sus valores. Las posiciones de `extractedData` llevan los mismos valores; `ocrData`, los importes de cabecera y el desglose de impuestos conservan lo leído. Una línea sin importe queda fuera de las sumas. Toda conversión escribe en la misma transacción una traza `LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED` con el subtotal, el total, la tolerancia y, por posición, el importe antes y después; sin conversión no se escribe traza. La sociedad se lee antes de abrir la transacción. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-072. El id fiscal del proveedor (`supplierTaxId`) es el que el modelo lee tal como lo imprime la factura: no se toma del texto del documento ni el código lo filtra. El `tin` de la sociedad del documento (`legalEntityId`) lo lee el job antes de llamar al modelo y lo entrega como `legalEntityTin` —`null` si el documento no tiene sociedad o esta ya no existe, y el modelo se llama igualmente—; la petición le dice que ese id es el de NUESTRA empresa, el cliente, y nunca el del proveedor. Un id que el modelo no leyó queda `null` y la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-059) lo trata como cualquier CIF ausente.
+La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-045) y no usa ninguna confianza ni ningún umbral: el documento es `NOT_INVOICE` y `DISCARDED` solo si el modelo responde `isInvoice = false`, sea cual sea el resto de su respuesta; si no, es `DOUBTFUL` solo cuando salta la comprobación de duda y `INVOICE` en otro caso, los dos con estado `PROCESSED` mientras no haya factura. La comprobación de duda (`businessPartnerPortalAssessExtractionDoubt`) salta, con un motivo por cada causa, cuando: el modelo pide revisión (`classification.needsReview`, motivo `MODEL_NEEDS_REVIEW` con su `reviewReason`); falta el número de factura (vacío o en blanco), la fecha o el total (motivo `KEY_FIELD_MISSING` con el campo: `supplierInvoiceNumber`, `invoiceDate` o `totalAmount`); o, con total leído, |base + cuota − total| supera 0,01 (motivo `TOTALS_MISMATCH` con la base, la cuota y el total), donde la base es la suma de los `taxableAmount` de las filas del desglose leído de tipo `TAX` (IVA, IGIC o IPSI, también al 0 %, exentas y no sujetas), o el subtotal leído si ninguna de esas filas trae base, y la cuota es el `totalTax` leído; el modelo marca cada fila del resumen de impuestos como `TAX`, `WITHHOLDING` (una retención, como el IRPF) o `EQUIVALENCE_SURCHARGE` (recargo de equivalencia), porque las dos últimas repiten la base de la fila de impuesto a la que se aplican y no se suman a la base; una base, una cuota o un subtotal sin leer cuentan como 0, y una diferencia de exactamente 0,01 no es duda. Lo que el modelo lee se estrecha en la frontera antes de escribirse en columnas tipadas: una fecha (`invoiceDate`, `dueDate`) que no es un día real `AAAA-MM-DD` se lee como ausente, una moneda que no son tres letras se lee como ausente, y los textos se cortan a la longitud de su columna (nombre y CIF del proveedor, CIF de la sociedad y número de factura); una fecha de factura ausente da el motivo `KEY_FIELD_MISSING`. Los motivos se guardan en `extractedData.doubt.reasons` (BR-BPP-PURCHASE-INVOICE-HEADER-069). `DOUBTFUL` es la marca persistida con la que el flujo reconoce a la factura dudosa, que pasa siempre por el paso 2 y termina en revisión (BR-BPP-PURCHASE-INVOICE-HEADER-070 y BR-BPP-PURCHASE-INVOICE-HEADER-072). Un documento `NOT_INVOICE` recibe su resultado en una sola escritura y no genera factura. Un documento `INVOICE` o `DOUBTFUL` escribe en UNA sola transacción de base de datos: el resultado del documento (`ocrData` con la respuesta del modelo (el JSON que devolvió, ya interpretado), `classification`, `status` a `LINKED` —no a `PROCESSED`: el documento ya tiene factura— y `linkedAt` con el instante de la escritura, `processedAt`, `errorCode` y `errorMessage` a `null`), la cabecera de la factura, sus líneas con los impuestos leídos, el desglose de impuestos y `purchaseInvoiceHeaderId` en el documento (vínculo 1:1). La factura nace en el estado inicial de su máquina de estados (`RECEIVED`) y su número interno lo genera la base de datos (BR-BPP-PURCHASE-INVOICE-HEADER-001). Se copia lo que el modelo leyó y nada más, salvo el importe de las líneas, que se concilia con los totales leídos: `supplierName`, `supplierTaxId`, `customerTaxId`, `invoiceNumber`, `invoiceDate`, `dueDate`, `currencyCode`, los importes de cabecera (0 cuando faltan) y la dirección del proveedor (`supplierAddressLine1`, `supplierAddressLine2`, `supplierCity`, `supplierPostalCode`, `supplierProvince`, cada una recortada a la longitud de su columna y `NULL` cuando el OCR no la leyó, y `supplierCountryCode` solo cuando el país leído son exactamente dos letras, en mayúsculas; cualquier otro valor lo deja a `NULL` para no inventar nunca un código); `legalEntityId` se copia del documento si lo tiene; `businessPartnerId`, `fiscalPositionId` y `paymentMethodId` quedan a `null` (la identificación los resuelve después, BR-BPP-PURCHASE-INVOICE-HEADER-059) y ningún impuesto se casa con el catálogo fiscal. Si cualquier escritura falla no se conserva ninguna, el error llega al job y el reintento repite el OCR. Algunas facturas imprimen el importe de cada línea CON el impuesto incluido y el desglose de base e impuesto al pie. Por eso, antes de escribir, el job prueba las dos lecturas de las líneas, en este orden, con una tolerancia que es `totalAmountTolerance` de la sociedad del documento (un céntimo, `0.01`, si no tiene sociedad) y con las sumas redondeadas a céntimos: (1) si la suma de las líneas coincide con el subtotal leído, las líneas son netas y se guardan tal como se leyeron; (2) si no, y coincide con el total leído, las líneas llevan el impuesto incluido y las líneas con porcentaje se convierten a neto (`importe / (1 + porcentaje / 100)`) y las que no lo traen se prueban en este orden: (2a) como exentas, tal como se leyeron, y (2b) si con ellas no cuadra, convertidas proporcionalmente (`importe x subtotal / total`); cada resultado convertido se redondea a céntimos y el resto del redondeo se suma a la línea CONVERTIDA de mayor importe (la primera si hay empate; nunca a una línea exenta), de modo que la suma de las líneas sea EXACTAMENTE el subtotal; un resto mayor que la tolerancia más medio céntimo por línea convertida no es redondeo (el porcentaje de alguna línea no casa con el pie) y esa prueba no vale; si no vale ni la 2a ni la 2b, la factura sigue la vía 3; sin ninguna línea con porcentaje, la 2a deja un resto igual a subtotal − total y pasa a la 2b; (3) si no coincide con ninguno, si el resto no es redondeo, o si el OCR no leyó el subtotal o el total, los importes se guardan tal como se leyeron y la revisión muestra los avisos de BR-BPP-PURCHASE-INVOICE-HEADER-074 (esta regla no los duplica). El importe convertido de cada línea convertida se escribe como neto en `positionTotal` y en `subtotal`, y su `unitPrice` es ese neto dividido por la cantidad (1 si no hay) redondeado a céntimos; una línea no convertida (exenta, de una lectura neta o sin coincidencia) conserva sus valores. Las posiciones de `extractedData` llevan los mismos valores; `ocrData`, los importes de cabecera y el desglose de impuestos conservan lo leído. Una línea sin importe queda fuera de las sumas. Toda conversión escribe en la misma transacción una traza `LINE_AMOUNTS_TAX_INCLUSIVE_CONVERTED` con el subtotal, el total, la tolerancia y, por posición, el importe antes y después; sin conversión no se escribe traza. La sociedad se lee antes de abrir la transacción. Tras confirmar la transacción se ejecuta el flujo de BR-BPP-PURCHASE-INVOICE-HEADER-072. El id fiscal del proveedor (`supplierTaxId`) es el que el modelo lee tal como lo imprime la factura: no se toma del texto del documento ni el código lo filtra. El `tin` de la sociedad del documento (`legalEntityId`) lo lee el job antes de llamar al modelo y lo entrega como `legalEntityTin` —`null` si el documento no tiene sociedad o esta ya no existe, y el modelo se llama igualmente—; la petición le dice que ese id es el de NUESTRA empresa, el cliente, y nunca el del proveedor. Un id que el modelo no leyó queda `null` y la identificación (BR-BPP-PURCHASE-INVOICE-HEADER-059) lo trata como cualquier CIF ausente.
 
 ### Casos exhaustivos
 
@@ -922,7 +867,7 @@ La clasificación la hace el modelo del paso 1 (BR-BPP-SUPPLIER-DOCUMENT-026) y 
 - **BR-BPP-SUPPLIER-DOCUMENT-027** — derogada por esta regla: misma redacción, más la prueba de las líneas sin porcentaje como exentas antes que proporcionales y la conversión de `unitPrice` y `subtotal` de las líneas convertidas.
 - **BR-BPP-SUPPLIER-DOCUMENT-025** — derogada antes por BR-BPP-SUPPLIER-DOCUMENT-027: la clasificación ya no usa la confianza del OCR ni los umbrales de key-value, y el id fiscal del proveedor ya no se toma del texto del documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-024**, **BR-BPP-SUPPLIER-DOCUMENT-023**, **BR-BPP-SUPPLIER-DOCUMENT-018** y **BR-BPP-SUPPLIER-DOCUMENT-015** — derogadas antes, en cadena; el documento con factura termina en `LINKED` con `linkedAt` y se concilian los importes de línea.
-- **BR-BPP-SUPPLIER-DOCUMENT-026** — el modelo del paso 1 y la configuración que su adaptador lee.
+- **BR-BPP-SUPPLIER-DOCUMENT-045** — el modelo del paso 1 y la configuración que su adaptador lee.
 - **BR-BPP-SUPPLIER-DOCUMENT-028** — fija cómo el fallo del job queda registrado en el documento.
 - **BR-BPP-SUPPLIER-DOCUMENT-029** — un descuento o comisión global es una línea negativa, que entra en la conciliación como cualquier otra.
 - **BR-BPP-SUPPLIER-DOCUMENT-017** — la bandeja del back office excluye los `LINKED`; la lectura tenant no cambia.
@@ -957,7 +902,7 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 | - | --------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | 1 | error del modelo o del almacenamiento        | `< máximo`                            | `errorCode = OCR_FAILED`, `errorMessage`, `retryCount`, `lastRetryAt`; el estado no cambia |
 | 2 | error del modelo o del almacenamiento        | `>= máximo`                           | lo anterior más `status = ERROR` y `processedAt`                                          |
-| 3 | error irrecuperable (BR-BPP-SUPPLIER-DOCUMENT-026, documento o fichero ausente, petición inválida al modelo) | cualquiera                | lo anterior con el `errorCode` del propio error, más `status = ERROR` y `processedAt`     |
+| 3 | error irrecuperable (BR-BPP-SUPPLIER-DOCUMENT-045, documento o fichero ausente, petición inválida al modelo) | cualquiera                | lo anterior con el `errorCode` del propio error, más `status = ERROR` y `processedAt`     |
 | 4 | el propio fallo de escritura del rastro       | cualquiera                            | se registra en el log; no se relanza                                                      |
 | 5 | cualquier fallo con el documento ya fuera de `UPLOADED`/`PROCESSING` | cualquiera     | no se escribe nada; se registra en el log                                                 |
 
@@ -980,7 +925,7 @@ La cola de extracción reintenta un job fallido con backoff exponencial; los int
 
 - **BR-BPP-SUPPLIER-DOCUMENT-007** — derogada por esta regla: misma redacción, sin `ocrConfidenceScore`, que ya no existe.
 - **BR-BPP-SUPPLIER-DOCUMENT-040** — mismo agregado; el rastro del fallo nunca toca `ocrData`.
-- **BR-BPP-SUPPLIER-DOCUMENT-026** — la configuración ausente o inválida es un fallo irrecuperable.
+- **BR-BPP-SUPPLIER-DOCUMENT-045** — la configuración ausente o inválida es un fallo irrecuperable.
 
 ---
 
@@ -1660,3 +1605,59 @@ La regla BR-BPP-SUPPLIER-DOCUMENT-038 decide si un anticipo, un depósito o un p
 - **BR-BPP-SUPPLIER-DOCUMENT-038** — extendida: la base que decide es la última impresa y el importe a pagar no es el total final; el resto de la regla 038 no cambia.
 - **BR-BPP-SUPPLIER-DOCUMENT-030** — la deducción que la base imponible descuenta es una línea negativa.
 - **BR-BPP-PURCHASE-INVOICE-HEADER-069** — cada cambio del prompt sube su versión.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-045 — Sustituye a BR-BPP-SUPPLIER-DOCUMENT-026: el job de extracción no lee umbrales ni el modelo de key-value; la versión activa del agente `invoice-step-one` elige proveedor y modelo, y un fallo que repetir no arregla deja el job en `CONFIG_INVALID` sin reintentos; los campos adicionales salen de las definiciones activas de campos personalizados
+
+| Campo      | Valor |
+| ---------- | ----- |
+| Estado     | `active` |
+| Severidad  | `blocking` |
+| Origen     | openspec/changes/archive/2026-12-23-add-agent-manager/proposal.md; sustituye a BR-BPP-SUPPLIER-DOCUMENT-026 |
+| Trigger en | business-partner-portal/supplier-document (job de extracción) |
+| Efecto en  | business-partner-portal/supplier-document (`errorCode`, `errorMessage`, `status`) |
+
+### Enunciado
+
+El job de extracción no lee ningún umbral ni ninguna clave de key-value: la clasificación no depende de configuración (BR-BPP-SUPPLIER-DOCUMENT-027) y el paso 1 lo lee la versión activa del agente `invoice-step-one`, que elige proveedor y modelo, de modo que una activación se aplica al documento siguiente. Un fallo de la ejecución que otro intento no arregla deja el job en `CONFIG_INVALID` sin reintentos y el documento en `ERROR` (BR-BPP-SUPPLIER-DOCUMENT-028); una respuesta no válida (`INVALID_ANSWER`) y los fallos reintentables se reintentan. La aplicación arranca sin `ANTHROPIC_API_KEY`: falla la extracción y el error nombra la variable. Los campos adicionales que se piden al modelo son las `key` de las definiciones ACTIVAS de campos personalizados del `entityType` de la cabecera de factura y del de la línea, sin duplicados, leídas en cada ejecución antes de leer el fichero; el núcleo no nombra ningún campo de cliente ni crea definiciones. Un documento sin fichero (`FILE_MISSING`) o que ya no existe (`DOCUMENT_NOT_FOUND`) falla de forma irrecuperable.
+
+### Casos exhaustivos
+
+| # | Situación | `errorCode` | ¿Llama al modelo? | ¿Se reintenta? |
+| - | --------- | ----------- | ----------------- | -------------- |
+| 1 | El agente no tiene versión activa o el proveedor de la versión no tiene adaptador | `CONFIG_INVALID` | no | no |
+| 2 | Falta la variable de entorno del proveedor (`ANTHROPIC_API_KEY`) | `CONFIG_INVALID` | no | no |
+| 3 | El agente alcanzó su límite mensual de tokens (BR-TOOLS-AGENT-008) | `CONFIG_INVALID` | no | no |
+| 4 | El documento no es PDF, PNG, JPEG, WebP ni GIF | `CONFIG_INVALID` | no | no |
+| 5 | El proveedor rechaza la credencial, el modelo o la petición | `CONFIG_INVALID` | se intenta | no |
+| 6 | El modelo se niega (`REFUSAL`) o la respuesta se corta (`MAX_TOKENS`) | `CONFIG_INVALID` | sí | no |
+| 7 | Respuesta no válida, fallo del proveedor o ejecución que no se pudo registrar | `OCR_FAILED` | sí | sí |
+| 8 | Sin definiciones activas de cabecera ni de línea | — (válido, lista vacía) | sí | — |
+| 9 | Definiciones activas de cabecera y de línea | — (válido) | sí, con sus `key` sin duplicados | — |
+| 10 | No se pueden leer las definiciones | — (error ordinario) | no | sí |
+| 11 | El documento no tiene fichero o ya no existe | `FILE_MISSING` o `DOCUMENT_NOT_FOUND` | no | no |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-invoice-ocr.service.ts` — `analyze()`: ejecuta `invoice-step-one` y convierte el fallo final en el error de petición no válida.
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-is-final-agent-failure.function.ts` — qué fallo no se reintenta.
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.ts` — `extract()`: lo traduce a `CONFIG_INVALID` irrecuperable.
+- `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extra-field-keys.function.ts` — `businessPartnerPortalReadExtraFieldKeys()`: las `key` de las definiciones activas de cabecera y línea, sin duplicados.
+- `blueprint/business-partner-portal/agents/invoice-step-one.agent` — contenido de la versión `1.0`.
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'model configuration (BR-BPP-SUPPLIER-DOCUMENT-045)' > 'reads no key-value itself: the agent version chooses the model'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'model configuration (BR-BPP-SUPPLIER-DOCUMENT-045)' > 'maps an invalid-request error of the OCR port (no model, a refusal, a cut answer) to an unrecoverable CONFIG_INVALID'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks the OCR for the keys of the active header and position definitions, header first, without duplicates'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'asks for no extra fields, without failing, when no definition exists (a fresh install)'`
+- `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.spec.ts:'configuration' > 'lets a failed definition read propagate as a retryable error, before any OCR call or write'`
+- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-invoice-ocr.service.spec.ts` — qué códigos de la ejecución se convierten en petición no válida y cuáles se dejan reintentar.
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-014** — derogada antes: ya no hay umbrales de clasificación que leer.
+- **BR-BPP-SUPPLIER-DOCUMENT-028** — fija cómo el fallo irrecuperable queda registrado en el documento.
+- **BR-BPP-SUPPLIER-DOCUMENT-027** — la clasificación que el modelo hace sin umbrales.
+- **BR-BPP-PURCHASE-INVOICE-HEADER-072** — qué hace el flujo con los campos adicionales que el modelo encontró.

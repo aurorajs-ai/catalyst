@@ -15,7 +15,7 @@ import {
   stubResizeObserver,
   textOf,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentActivationsComponent } from '../ui/agent-activations.component';
 import { AgentVersionsComponent } from '../ui/agent-versions.component';
 import AgentDetailComponent from './agent-detail.component';

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T15:54:48Z'
+updated_date: '2026-12-23T17:20:35Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -65,19 +65,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tras iniciar sesión en modo local, ni el almacenamiento del navegador ni ninguna respuesta que recibe contienen un token de acceso o de refresco
-- [ ] #2 Lo mismo se cumple en un satélite (OAUTH_STRATEGY=aurora-hub) con el hub en otro sitio
-- [ ] #3 Una petición con la cookie de sesión y sin la cabecera propia, o con un Origin no permitido, se rechaza
-- [ ] #4 La sesión del navegador termina a las 12 horas del inicio, y cada proyecto puede configurar ese máximo
-- [ ] #5 Cerrar sesión, desactivar la cuenta o cambiar su contraseña termina la sesión del navegador en la petición siguiente
-- [ ] #6 Suplantar una cuenta y volver a la propia funciona sin que el navegador reciba un token
-- [ ] #7 La voz del asistente funciona con la cookie de sesión
-- [ ] #8 La app móvil, el servidor MCP y las integraciones siguen funcionando con Bearer
-- [ ] #9 El paquete authorization-code ya no existe y las rutas /auth/* funcionan desde o-auth
-- [ ] #10 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #11 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #12 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
-- [ ] #13 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #1 Tras iniciar sesión en modo local, ni el almacenamiento del navegador ni ninguna respuesta que recibe contienen un token de acceso o de refresco
+- [x] #2 Lo mismo se cumple en un satélite (OAUTH_STRATEGY=aurora-hub) con el hub en otro sitio
+- [x] #3 Una petición con la cookie de sesión y sin la cabecera propia, o con un Origin no permitido, se rechaza
+- [x] #4 La sesión del navegador termina a las 12 horas del inicio, y cada proyecto puede configurar ese máximo
+- [x] #5 Cerrar sesión, desactivar la cuenta o cambiar su contraseña termina la sesión del navegador en la petición siguiente
+- [x] #6 Suplantar una cuenta y volver a la propia funciona sin que el navegador reciba un token
+- [x] #7 La voz del asistente funciona con la cookie de sesión
+- [x] #8 La app móvil, el servidor MCP y las integraciones siguen funcionando con Bearer
+- [x] #9 El paquete authorization-code ya no existe y las rutas /auth/* funcionan desde o-auth
+- [x] #10 Procesos y reglas de negocio de o-auth revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #11 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [x] #12 Manual de o-auth revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
+- [x] #13 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [ ] #14 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 <!-- AC:END -->
 
@@ -111,4 +111,22 @@ Cierre de sesión corregido en commit aparte: si POST /auth/logout falla, /sign-
 Grupo 9 en 378e33cc8a; cierre de sesión en e7380fcad1. Grupo 10: 10.1 probada en Chrome (inicio, renovación, suplantación, dos pestañas, cierre con fallo y reintento; de voz, solo la autenticación del socket), 10.2 probada con satélite en 127.0.0.1 y hub en localhost, 10.3 probada (móvil por HTTP, MCP y client credentials 40/40, suite móvil 350). En curso: conformidad con la especificación y revisión de seguridad.
 
 Grupo 10: 10.4 y 10.5 cerradas. Backend 9660, frontend, packager 616 y CLI 5801 en verde; validadores en verde. La conformidad con la especificación y la revisión de seguridad han terminado y sus correcciones están en commits. Quedan la decisión sobre el límite de peticiones del endpoint de tokens, los jueces y la revisión final.
+
+Evidencias de los criterios (rama task/T-524, commit a1ba39aebf):
+#1 Navegador Chrome contra pnpm dev: sin JWT ni campos de token en red, almacenamiento ni cookies legibles; browser-session-sign-in.e2e-spec.ts.
+#2 Chrome con el satélite en 127.0.0.1 y el hub en localhost: login, renovación y cierre sin fugas; browser-session-hub.e2e-spec.ts.
+#3 browser-session-requests.e2e-spec.ts y las pruebas de la guarda.
+#4 Máximo de 43200 s, configurable con OAUTH_BROWSER_SESSION_TTL_SECONDS; browser-session-renewal.e2e-spec.ts y browser-session-requests.e2e-spec.ts.
+#5 y #6 browser-session-impersonation.e2e-spec.ts; suplantación y vuelta probadas en Chrome.
+#7 Sin marcar: el socket se autentica con la cookie (assistant-voice-browser-session.e2e-spec.ts), falta una conversación hablada.
+#8 Flujo PKCE de la app móvil por HTTP, suite móvil 350, e2e de MCP y client-credentials. Sin teléfono físico.
+#9 blueprint/packages sin authorization-code; package-catalog.test.ts; /auth/* servido por o-auth.
+#10 Procesos de o-auth: sin cambios. Reglas: BR-OAUTH-APPLICATION-003 se deroga, BR-OAUTH-ACCESSTOKEN-004 y BR-OAUTH-CREDENTIAL-005 se extienden, y las nuevas declaradas en proposal.md se promueven tras el archivado.
+#11 Procesos de tools: sin cambios. Reglas: BR-TOOLS-ASSISTANT-USAGE-012 se extiende tras el archivado.
+#12 Manual de o-auth: sin cambios (solo describe pantallas de administración que no cambian).
+#13 Manual de tools: sin cambios.
+Revisión final: dos jueces sin hallazgos; /code-review high con 7 hallazgos, 2 corregidos y 5 descartados con motivo; segundo juicio sin hallazgos.
+
+#7 Conversación hablada en Chrome contra pnpm dev, con ElevenLabs y Anthropic reales y tokens de acceso de 60 s: dos preguntas de la misma conversación separadas 106 s, ambas guardadas, y el servidor renovó el token de la sesión entre ellas. Repetido con audio sintético (pausas de 30 s y 75 s): respuestas con audio y sin tokens en el navegador.
+Incidencia sin reproducir: en un intento anterior la segunda pregunta no se detectó y las barras de nivel no se movieron (el navegador no recibía sonido). Causa no determinada; T-524 no cambia la captura del micrófono.
 <!-- SECTION:NOTES:END -->

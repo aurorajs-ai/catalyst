@@ -12,7 +12,7 @@ import {
   settle,
   textOf,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentMajorStateComponent } from './agent-major-state.component';
 
 async function setup(

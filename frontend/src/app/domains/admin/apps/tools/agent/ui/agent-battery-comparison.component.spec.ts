@@ -8,7 +8,7 @@ import {
   settle,
   stubResizeObserver,
   textOf,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentBatteryComparisonComponent } from './agent-battery-comparison.component';
 
 async function setup(permissions?: string[]) {

@@ -27,7 +27,7 @@ describe('business-partner-portal seed key-values', () => {
     });
   });
 
-  describe('confidence thresholds are gone (BR-BPP-SUPPLIER-DOCUMENT-026)', () => {
+  describe('confidence thresholds are gone (BR-BPP-SUPPLIER-DOCUMENT-045)', () => {
     it.each([
       'businessPartnerPortal.documentExtraction.discardThreshold',
       'businessPartnerPortal.documentExtraction.doubtThreshold',

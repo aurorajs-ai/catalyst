@@ -14,7 +14,7 @@ import {
   stubResizeObserver,
   textOf,
   type Handler,
-} from '../data-access/agent-manager.fixtures';
+} from '../testing';
 import { AgentCorrectionsComponent } from './agent-corrections.component';
 
 vi.mock('@spartan-ng/brain/sonner', () => ({

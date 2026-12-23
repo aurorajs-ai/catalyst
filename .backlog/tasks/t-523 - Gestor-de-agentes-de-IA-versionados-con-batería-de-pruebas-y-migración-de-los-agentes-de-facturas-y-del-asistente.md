@@ -3,11 +3,11 @@ id: T-523
 title: >-
   Gestor de agentes de IA versionados con batería de pruebas, y migración de los
   agentes de facturas y del asistente
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:13:55Z'
-updated_date: '2026-12-23T15:16:10Z'
+updated_date: '2026-12-23T17:13:11Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -72,7 +72,7 @@ Files to touch:
 - [x] #5 La revisión de seguridad (/security-review) y la verificación final (judgment-day y /code-review high) no dejan hallazgos confirmados sin arreglar
 - [x] #6 Procesos y reglas de negocio de tools revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
 - [x] #7 Procesos y reglas de negocio de business-partner-portal revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
-- [ ] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [x] #8 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
 - [x] #9 Manual de tools revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 - [x] #10 Manual de business-partner-portal revisado con catalyst-user-manual (tarea, diff y capítulo) — sin cambios | actualizado <capítulos>
 <!-- AC:END -->
@@ -81,7 +81,7 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -112,4 +112,20 @@ PR #18 abierta. El criterio #8 (documentación técnica) queda pendiente hasta d
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #18
+
+Archivado y promoción de reglas en la PR #21. Reglas nuevas: BR-TOOLS-AGENT-001 a -008, BR-TOOLS-ASSISTANT-USAGE-014, BR-TOOLS-ASSISTANT-USAGE-POLICY-002 y BR-BPP-SUPPLIER-DOCUMENT-045. Ampliadas: BR-BPP-PURCHASE-INVOICE-HEADER-068, -069, -080 y -090.
+
+Criterio 8: documentación técnica actualizada en la PR 65 del repositorio docs (concepto, guía y referencia de los agentes, en inglés y español).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T16:13:48Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
