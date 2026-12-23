@@ -183,7 +183,7 @@ Validation SHALL fail, naming the manifest and the field, when:
 
 - **WHEN** `node scripts/packager/publish.mjs` runs
 - **THEN** `packages/cli/src/templates/backend/module-definitions/` holds a folder for exactly the bounded contexts owned by a `framework` package that have at least one `blueprint/<bc>/*.module.yaml`, each byte-identical to its sources
-- **AND** it holds no folder for `storage-account` or `authorization-code`, which have no module definitions
+- **AND** it holds no folder for `storage-account`, which has no module definitions
 
 #### Scenario: A module-definition-only change runs the drift gate
 
@@ -250,7 +250,7 @@ The owner SHALL decide the kind with two questions in order. First: does a frame
 #### Scenario: The catalog is classified
 
 - **WHEN** the manifests of `blueprint/packages/` are read
-- **THEN** `authorization-code`, `automation`, `common`, `dashboard`, `fiscal`, `hub`, `identity`, `queue-manager`, `reporting`, `sap-integration`, `storage-account` and `tools` declare `kind: framework`, `business-partner-portal` declares `kind: framework-solution`, and no `production-planning` manifest exists
+- **THEN** `automation`, `common`, `dashboard`, `fiscal`, `hub`, `identity`, `queue-manager`, `reporting`, `sap-integration`, `storage-account` and `tools` declare `kind: framework`, `business-partner-portal` declares `kind: framework-solution`, and no `production-planning` manifest exists
 
 ### Requirement: The packager SHALL publish a framework solution only to its own repository tree
 

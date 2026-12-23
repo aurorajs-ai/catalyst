@@ -202,25 +202,33 @@ SHALL not stop playback. Implements the barge-in case of the rule that replaces 
 
 ### Requirement: The voice socket authenticates the handshake like the dashboard socket
 
-The voice socket SHALL accept a connection only with an access token, given in the handshake auth or in
-the `Authorization: Bearer` header, that verifies and is still live. A missing, invalid, expired or
-revoked token SHALL be refused with `unauthorized`. The access token is the only credential of the
-socket (no cookie or other ambient credential), so the socket does not depend on an origin check.
+The voice socket SHALL accept a connection with one of two credentials: an access token given in the
+handshake auth or in the `Authorization: Bearer` header, or the cookie of a live browser session. A missing,
+invalid, expired or revoked credential SHALL be refused with `unauthorized`. The cookie is an ambient
+credential, so a handshake that uses it SHALL also carry an `Origin` in `APP_CORS_ORIGIN` and the current
+identity key in the handshake auth; otherwise it SHALL be refused with `unauthorized`. A handshake with a
+token does not depend on an origin check. The backend renews the tokens of the session before it decides; when it cannot renew them, it SHALL refuse the
+handshake with `unauthorized` and keep the session.
 
 #### Scenario: No token
 
-- **WHEN** a client connects without a token
+- **WHEN** a client connects without a token and without a session cookie
 - **THEN** the handshake is refused with `unauthorized`
 
 #### Scenario: Expired token on the client
 
-- **WHEN** the chat opens a session after the stored access token expired while the user was idle
-- **THEN** the client refreshes the session through the application's session recovery and retries the connection once with the new token only when recovery answers to retry; otherwise the `unauthorized` refusal is shown, and a failed refresh also signs the user out to the sign-in page
+- **WHEN** the chat opens a voice session after the access token of the browser session expired while the user was idle
+- **THEN** the backend renews it and the connection is accepted at the first attempt
 
 #### Scenario: Revoked token
 
-- **WHEN** a client connects with a token that was revoked
+- **WHEN** a client connects with a token that was revoked or with the cookie of an ended session
 - **THEN** the handshake is refused with `unauthorized`
+
+#### Scenario: Handshake from another site
+
+- **WHEN** a page on another site opens the socket and the browser sends the session cookie
+- **THEN** the handshake is refused with `unauthorized`, also when it has no `Origin` header
 
 ### Requirement: The voice socket requires the ask permission and an enabled channel
 
@@ -244,10 +252,12 @@ assistant switch on and at least one mode key `true`. No new permission SHALL ex
 
 ### Requirement: Every voice message re-checks the token, the permission and the voice switches
 
-Every message received on an open session SHALL re-assert that the handshake token is still live and the
+Every message received on an open session SHALL re-assert that the credential of the handshake is still live and the
 account still holds `tools.assistant.ask`, and that `tools.assistant.isEnabled` plus at least one mode key
-are still `true`. When the token or the permission check fails, the server SHALL emit `voice:session-ended`
-with reason `unauthorized` and disconnect; when the switches are off, with reason `unavailable`. In both
+are still `true`. For a browser session, live means that the session did not end and keeps the identity key of
+the handshake; a renewal of its tokens does not end the voice session. When the credential or the permission check fails, the server SHALL emit `voice:session-ended`
+with reason `unauthorized` and disconnect; when the switches are off, or the tokens of the
+browser session cannot be renewed at that moment, with reason `unavailable`. In both
 cases it SHALL process nothing of that message.
 
 #### Scenario: Token revoked mid-session
@@ -264,6 +274,16 @@ cases it SHALL process nothing of that message.
 
 - **WHEN** `tools.assistant.isEnabled` or both mode keys are turned off while a session is open and the client sends a phrase
 - **THEN** the server emits `voice:session-ended` with reason `unavailable`, disconnects and calls no speech provider and no model
+
+#### Scenario: Token renewed mid-session
+
+- **WHEN** the backend renews the tokens of the browser session while a voice session is open
+- **THEN** the next voice message is processed
+
+#### Scenario: Identity changed mid-session
+
+- **WHEN** the browser session starts or ends an impersonation while a voice session is open and the client sends a phrase
+- **THEN** the voice session ends with reason `unauthorized` and nothing of that message is processed
 
 ### Requirement: A phrase has bounded size and one request is in flight
 
