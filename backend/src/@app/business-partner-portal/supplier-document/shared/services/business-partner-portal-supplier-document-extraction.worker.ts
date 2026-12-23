@@ -10,7 +10,7 @@ import {
 } from '@app/business-partner-portal/shared/invoice-ocr/index.js';
 import { businessPartnerPortalAssessExtractionDoubt } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-assess-extraction-doubt.function.js';
 import {
-  businessPartnerPortalDropExtraFields,
+  businessPartnerPortalKeepExtraFields,
   businessPartnerPortalReadExtraFieldKeys,
 } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-extra-field-keys.function.js';
 import { BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService } from '@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.js';
@@ -67,7 +67,8 @@ export class BusinessPartnerPortalSupplierDocumentExtractionError extends Unreco
  * the OCR adapter rejects the request, which fails the job with `CONFIG_INVALID` and no retries. The extra
  * fields the OCR is asked for are the `key`s of the ACTIVE custom field definitions of the invoice
  * header and position, read on every job: the portal names no field, the client's definitions
- * decide. An ENCRYPTED one is asked for too, and its value is stored only encrypted. With no definition the list is empty, which is valid.
+ * decide. An ENCRYPTED one is asked for too, and its value is stored only encrypted. With no
+ * definition the list is empty, which is valid.
  *
  * `extract()` and `onWorkerFailed()` are public so tests call them without a BullMQ worker.
  *
@@ -185,7 +186,7 @@ export class BusinessPartnerPortalSupplierDocumentExtractionWorker extends Worke
 
     const documentOutcome = {
       // The answer is stored in the clear, so the ENCRYPTED values stay out of it.
-      ocrData: businessPartnerPortalDropExtraFields(result.rawResponse, extraFieldKeys.encrypted),
+      ocrData: businessPartnerPortalKeepExtraFields(result.rawResponse, extraFieldKeys.plain),
       classification,
       status,
       processedAt: new Date(),

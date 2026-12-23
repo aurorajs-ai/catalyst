@@ -70,7 +70,7 @@ export class ToolsAgentRunnerAdapter implements IToolsAgentRunner {
     return this.caseService.create(definition, testCase);
   }
 
-  eraseRuns(runIds: string[], options: { transaction: unknown }): Promise<void> {
-    return this.runner.eraseRuns(runIds, options);
+  eraseRuns(documentReference: string, options: { transaction: unknown }): Promise<void> {
+    return this.runner.eraseRuns(documentReference, options);
   }
 }

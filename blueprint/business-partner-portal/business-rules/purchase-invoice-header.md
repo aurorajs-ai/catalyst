@@ -1648,7 +1648,7 @@ La operación `report-erp-status` es solo REST (sin GraphQL ni pantalla) y la ll
 
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — construye la instantánea sin confianza, con `extraFields` sin las claves cifradas
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-purchase-invoice-create-from-extraction.service.ts` — la escribe en la transacción que crea la factura y pasa al mapeo las claves `ENCRYPTED`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-one-answer.function.ts` — `extraFields` de la respuesta del modelo como `{ name, value }`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-one-answer.function.ts` — `extraFields` de la respuesta del modelo como `{ name, value }`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-reconcile-extraction-step-two.function.ts` — `applyToSnapshot()`: el valor que sustituye el paso 2 entra en la instantánea, sin confianza
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — escribe la instantánea junto con la cabecera cuando algo se sustituyó
 
@@ -1696,9 +1696,11 @@ Además de `{ header, positions, taxBreakdowns, extraFields }` (BR-BPP-PURCHASE-
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-doubt.types.ts` — los tipos de los motivos, de la acción y de la revisión
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.ts` — escribe `doubt.reasons` y la entrada `STEP_ONE` de `readings`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — `businessPartnerPortalRecordExtractionStepTwo()`: guarda la revisión, los motivos que añade y la entrada `STEP_TWO`
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-invoice-ocr.service.ts` — `reading` del paso 1 con el modelo que respondió y la versión del prompt
-- `backend/src/@app/business-partner-portal/anthropic/infrastructure/business-partner-portal-anthropic-extraction-step-two.service.ts` — `reading` del paso 2, también al recoger un batch
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — `BUSINESS_PARTNER_PORTAL_ANTHROPIC_STEP_TWO_PROMPT_VERSION`
+- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-invoice-ocr.service.ts` — `reading` del paso 1 con el modelo que respondió
+- `backend/src/@app/business-partner-portal/agents/infrastructure/business-partner-portal-agent-extraction-step-two.service.ts` — `reading` del paso 2, también al recoger un batch
+- `blueprint/business-partner-portal/agents/invoice-fields.agent`
+- `blueprint/business-partner-portal/agents/invoice-review.agent`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-two-agent-input.function.ts`
 
 ### Tests
 
@@ -2269,10 +2271,12 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — guarda la revisión (con `reasonAnswers` y `lineTaxCorrections`), la lectura y las peticiones hechas (`stepTwo.requested`) en `extractedData`, añade `REASON_UNANSWERED` y `LINE_TAX_CORRECTION_REJECTED` y actualiza la instantánea y `replacedFields` con el IVA y el importe de línea corregidos
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-job.types.ts` — lo que el lote lleva con el trabajo: la referencia y lo pedido al enviar
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — escribe valores, instantánea y traza con la `review` en la transacción del movimiento; `writeLineTax`: importes de la posición y alta, cambio o baja de su fila de impuesto con los servicios generados
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — la petición con `doubtReview` (tipo de línea, resumen impreso, catálogo solo con proveedor) y `step-two-v6`; esfuerzo `high` con revisión de duda y `low` solo con perfil
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts` — el esquema del perfil (sin `review`) y el completo con `review`, `reasonAnswers` y `lineTaxCorrections` requeridos, con los valores de la revisión como textos planos
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — agrupa por número las listas planas de la revisión y mapea el texto vacío a nulo
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — estrecha la respuesta con guardas, sin casts
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — la petición con `doubtReview` (tipo de línea, resumen impreso, catálogo solo con proveedor); esfuerzo `high` con revisión de duda y `low` solo con perfil
+- `blueprint/business-partner-portal/agents/invoice-review.agent`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-two-agent-input.function.ts`
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — el esquema del perfil (sin `review`) y el completo con `review`, `reasonAnswers` y `lineTaxCorrections` requeridos, con los valores de la revisión como textos planos
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.ts` — agrupa por número las listas planas de la revisión y mapea el texto vacío a nulo
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.ts` — estrecha la respuesta con guardas, sin casts
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-producer.service.ts` — encolado; un fallo lleva a `IN_REVIEW` con los issues de un paso 2 fallido
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-failure-issues.service.ts` — `main()`: `EXTENDING_FAILED` y, si la factura es dudosa sin resolver, `DOUBTFUL_DOCUMENT`; lo comparten el trabajo y el productor
 - `backend/src/@app/business-partner-portal/purchase-invoice-header/application/transition/business-partner-portal-transition-purchase-invoice-header.handler.ts` — guarda de la transición manual a `EXTENDING`: exige `EXTENDING_FAILED` y quita solo ese issue
@@ -2330,8 +2334,8 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'leaves a row base outside the row tolerance of its printed summary row'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'leaves a rate of the lines that the printed summary does not have'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'one condition fails: nothing is applied' > 'does not add up base + tax to the printed total'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'businessPartnerPortalAnthropicMapStepTwoAnswer' > 'doubt review' > 'maps an empty text of a review value to null: the model found nothing, nothing replaces'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'businessPartnerPortalAnthropicBuildStepTwoRequest' > 'doubt review' > 'says there are no catalog percentages when the catalog is empty, listing none'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.spec.ts:'businessPartnerPortalMapStepTwoAnswer' > 'doubt review' > 'maps an empty text of a review value to null: the model found nothing, nothing replaces'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-two/%s'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'validates the lines without a correction with the rate they store, not the printed one'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'subtracts a withholding printed positive'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-line-tax-corrections.function.spec.ts:'businessPartnerPortalValidateLineTaxCorrections' > 'the set holds' > 'an invoice with a withholding (BR-BPP-PURCHASE-INVOICE-HEADER-074)' > 'subtracts a withholding printed negative'`
@@ -2367,17 +2371,8 @@ rutina compartida ──decisión──► EXTENDING ──trabajo, una llamada�
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes them after the reconciliation of the positions and before the trace'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the line tax corrections of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'writes nothing about taxes when no set was applied'`
 - `backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/business-partner-portal-reconcile-invoice-line-amounts.function.spec.ts:'charges the summary prints as exempt (Robleda Servizi 2026/000012, reduced)' > 'converts only the accommodation when the cancellations carry no percentage (path 2a)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'rejects a review without the answers to the reasons or the line tax corrections'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'constrains the answer with the profile schema, which has no review: the full schema blows the grammar limit of the API'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'sends the schema with the review only when a doubt review is asked'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'keeps the review schema under the size of the last full schema the API compiled (step-two-v5)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'maps an empty text of an action to null, the way the stored action says "none"'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'keeps the reason the model gives when the review did not reconcile'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the current tax rate of every position and says when it has none'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'gives the printed tax summary rows'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'lists the catalog percentages of the supplier country only when the invoice has a supplier'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'asks to answer every reason separately and to propose line tax corrections only with the catalog (BR-BPP-PURCHASE-INVOICE-HEADER-080)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'describes reasonAnswers and lineTaxCorrections in the schema, required in the review'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.spec.ts:'maps an empty text of an action to null, the way the stored action says "none"'`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.spec.ts:'keeps the reason the model gives when the review did not reconcile'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'gives the printed summary and the catalog percentages of the supplier country, without withholdings'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'gives the territorial selection of the supplier region'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'line tax context of the doubt review (BR-BPP-PURCHASE-INVOICE-HEADER-080)' > 'reads no supplier or catalog when no doubt review is asked'`
@@ -2500,17 +2495,15 @@ BR-BPP-PURCHASE-INVOICE-HEADER-080 fija qué recibe el modelo del paso 2 por cad
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — `positionLine` lista el descuento y su porcentaje solo cuando hay descuento; el prompt de sistema explica la cuenta de la línea; `step-two-v7`
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — `positionLine` lista el descuento y su porcentaje solo cuando hay descuento; el prompt de sistema explica la cuenta de la línea
+- `blueprint/business-partner-portal/agents/invoice-review.agent`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-two-agent-input.function.ts`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.ts` — `main` carga `discountAmount` y `discountPercent` de la posición guardada en la posición de la petición
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.types.ts` — la posición de la petición lleva `discountAmount` y `discountPercent`
 
 ### Tests
 
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'writes the figures of an undiscounted position exactly as before'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'states that the unit price is before the line discount and the total after it (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'adds the printed percentage of the line discount when there is one'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'tells the model that a discounted line is not an error (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'pins the prompt version recorded in every step-two reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-two/%s'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'carries the line discount a position stores, with its printed percentage (BR-BPP-PURCHASE-INVOICE-HEADER-083)'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-context.service.spec.ts:'lists the stored positions as locators, with their amounts as numbers'`
 
@@ -2784,9 +2777,11 @@ El prompt de sistema de la revisión pasa a `step-two-v8` y el esquema de la res
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.ts` — borra las filas aceptadas por id en la misma transacción, sin actualizarlas antes, y las lista en la traza
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.ts` — quita las filas aceptadas de `extractedData.taxBreakdowns`, guarda `removedTaxBreakdowns` en `doubt.review` y añade el motivo del rechazo
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-is-doubt-resolved.function.ts` — un rechazo de la baja de filas impide resolver la duda
-- `backend/src/@app/business-partner-portal/anthropic/shared/types/business-partner-portal-anthropic-step-two-answer.types.ts` — `removedTaxBreakdowns` en el esquema de la respuesta
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.ts` — estrecha `removedTaxBreakdowns` con guardas
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.ts` — el prompt `step-two-v8` con la instrucción de `removedTaxBreakdowns`
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — `removedTaxBreakdowns` en el esquema de la respuesta
+- `blueprint/business-partner-portal/agents/invoice-review.agent`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-map-step-two-answer.function.ts` — estrecha `removedTaxBreakdowns` con guardas
+- `blueprint/business-partner-portal/agents/invoice-fields.agent` — el prompt con la instrucción de `removedTaxBreakdowns`
+- `backend/src/@app/business-partner-portal/agents/shared/functions/business-partner-portal-to-step-two-agent-input.function.ts`
 
 Las demás piezas (comprobación aritmética, conciliación de filas, corrección del IVA de línea) son las de BR-BPP-PURCHASE-INVOICE-HEADER-081, que esta regla restablece con la excepción nueva.
 
@@ -2798,14 +2793,12 @@ Las demás piezas (comprobación aritmética, conciliación de filas, correcció
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-validate-tax-breakdown-removals.function.spec.ts:'businessPartnerPortalValidateTaxBreakdownRemovals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the set when a targeted row carries a human correction'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'removes the accepted row from the database write and from the snapshot, and resolves the doubt'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the whole set when the remaining rows do not match the totals, removing nothing'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-map-step-two-answer.function.spec.ts:'businessPartnerPortalAnthropicMapStepTwoAnswer' > 'doubt review' > 'reads an absent removedTaxBreakdowns as none: a step-two-v7 batch collected after the deploy'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'keeps a row a person added: a targeted row with no step 1 counterpart is a human correction'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'rejects the set when a person added a row, as the numbering no longer matches step 1'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two.worker.spec.ts:'tax breakdown rows that are not a tax (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'validates with the values the review corrects in the remaining rows'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-extraction-step-two-writer.service.spec.ts:'the tax breakdown rows the doubt review removed (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'deletes each accepted row by its id through the generated service, on the transaction'`
 - `backend/src/@app/business-partner-portal/shared/extraction-step-two/business-partner-portal-record-extraction-step-two.function.spec.ts:'the tax breakdown removals (BR-BPP-PURCHASE-INVOICE-HEADER-086)' > 'takes an accepted row out of the snapshot and keeps the other rows in order'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'lets the review list a row that is not a tax instead of correcting it to zero (BR-BPP-PURCHASE-INVOICE-HEADER-086)'`
-- `backend/src/@app/business-partner-portal/anthropic/shared/functions/business-partner-portal-anthropic-build-step-two-request.function.spec.ts:'doubt review' > 'pins the prompt version recorded in every step-two reading'`
+- `backend/src/@app/business-partner-portal/agents/testing/provider-parity.spec.ts:'agent provider parity: business partner portal' > 'emits the frozen request of step-two/%s'`
 
 ### Reglas relacionadas
 

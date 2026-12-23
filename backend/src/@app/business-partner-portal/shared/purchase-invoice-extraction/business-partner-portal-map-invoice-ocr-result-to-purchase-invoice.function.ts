@@ -200,17 +200,11 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
     legalEntityId: string | null;
     totalAmountTolerance: number;
     taxRateDeduction?: BusinessPartnerPortalDeducedBreakdownTaxRate | null;
-    /**
-     * Keys of the ENCRYPTED header definitions. The snapshot is plaintext, so their extra fields
-     * are not copied into it (the value store encrypts them when they are saved by key).
-     */
-    encryptedFieldKeys?: readonly string[];
     /** Why the extraction found the invoice doubtful; stored in `extractedData.doubt.reasons`. */
     doubtReasons?: readonly BusinessPartnerPortalDoubtReason[];
   },
 ): BusinessPartnerPortalMappedPurchaseInvoice {
   const { header } = result;
-  const encryptedFieldKeys = context.encryptedFieldKeys ?? [];
   const address = header.supplierAddress;
 
   const headerFields: WrittenHeaderFields = {
@@ -306,9 +300,7 @@ export function businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
         header: { ...headerFields },
         positions: snapshotPositions,
         taxBreakdowns: taxBreakdowns.map((breakdown) => ({ ...breakdown })),
-        extraFields: result.extraFields
-          .filter((extraField) => !encryptedFieldKeys.includes(extraField.name))
-          .map((extraField) => ({ ...extraField })),
+        extraFields: result.extraFields.map((extraField) => ({ ...extraField })),
         doubt: { reasons: [...(context.doubtReasons ?? [])], review: null },
         readings: [
           {

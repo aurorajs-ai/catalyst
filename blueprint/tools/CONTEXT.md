@@ -84,8 +84,9 @@ Cross-cutting platform capabilities offered to every other bounded context: data
   answer whose run cannot be written fails with `RECORD_FAILED`, because an unrecorded run would
   escape the usage figures and the erasure. Every failure is a `ToolsAgentRunError` with a code, a
   retryable mark and the usage when the provider reported it. A stream the consumer stops is a
-  `FAILED` run with the tokens reported until then. `eraseRuns` runs inside the transaction of the
-  consumer and removes content, corrections and cases; the figures stay.
+  `FAILED` run with the tokens reported until then. `eraseRuns` takes the reference of a document and
+  runs inside the transaction of the consumer: every run that read it, failed ones included, loses
+  its content, corrections and cases; the figures stay.
 - **Final values and corrections.** `recordFinal` takes the values a person accepted, partial or
   whole: a field not sent is not checked. Each difference with the answer, by the comparators of the
   major version, becomes a `PENDING` correction; a second call replaces them while none is

@@ -613,9 +613,16 @@ describe('tools agent runner (e2e)', () => {
   });
 
   describe('eraseRuns', () => {
+    const fileOf = (reference: string) => ({
+      mediaType: 'application/pdf',
+      content: Buffer.from('pdf'),
+      reference,
+    });
+
     const fill = async (name: string) => {
       const definition = await declare(name);
-      const { runId } = await runner.run(definition, input());
+      const reference = randomUUID();
+      const { runId } = await runner.run(definition, input({ file: fileOf(reference) }));
       const [major] = await rows(sql`
         SELECT v.major_id AS id FROM tools_agent_run r
         JOIN tools_agent_version v ON v.id = r.version_id WHERE r.id = ${runId}
@@ -629,7 +636,7 @@ describe('tools agent runner (e2e)', () => {
         (id, major_id, name, input, expected_values, run_id, created_at)
         VALUES (${randomUUID()}, ${major.id}, 'case', '{}', '{}', ${runId}, NOW())`);
 
-      return { definition, runId };
+      return { definition, reference, runId };
     };
 
     const derivedOf = async (runId: string) => [
@@ -638,10 +645,10 @@ describe('tools agent runner (e2e)', () => {
     ];
 
     it('removes the content, the corrections and the cases, and keeps the figures', async () => {
-      const { definition, runId } = await fill('erase');
-      const other = await runner.run(definition, input());
+      const { definition, reference, runId } = await fill('erase');
+      const other = await runner.run(definition, input({ file: fileOf(randomUUID()) }));
 
-      await db.transaction((transaction) => runner.eraseRuns([runId], { transaction }));
+      await db.transaction((transaction) => runner.eraseRuns(reference, { transaction }));
 
       const [erased, kept] = await runsOf(definition.code);
       expect(erased).toMatchObject({
@@ -660,12 +667,29 @@ describe('tools agent runner (e2e)', () => {
       expect(kept).toMatchObject({ id: other.runId, erased_at: null, output: { category: 'BUG' } });
     });
 
+    it('removes the content of a failed run and of another agent that read the document', async () => {
+      const { definition, reference } = await fill('erase-failed');
+      const other = await declare('erase-other-agent');
+      await runner.run(other, input({ file: fileOf(reference) }));
+      provider.failure = new ToolsAgentRunError('INVALID_ANSWER', 'Bad answer');
+      await failureOf(runner.run(definition, input({ file: fileOf(reference) })));
+
+      await db.transaction((transaction) => runner.eraseRuns(reference, { transaction }));
+
+      const runs = [...(await runsOf(definition.code)), ...(await runsOf(other.code))];
+      expect(runs.map(({ status }) => status)).toEqual(['COMPLETED', 'FAILED', 'COMPLETED']);
+      for (const run of runs) {
+        expect(run).toMatchObject({ input: null, output: null, error: null });
+        expect(run.erased_at).not.toBeNull();
+      }
+    });
+
     it('leaves everything as it was when the transaction of the consumer fails', async () => {
-      const { definition, runId } = await fill('erase-rollback');
+      const { definition, reference, runId } = await fill('erase-rollback');
 
       await expect(
         db.transaction(async (transaction) => {
-          await runner.eraseRuns([runId], { transaction });
+          await runner.eraseRuns(reference, { transaction });
           throw new Error('consumer failed');
         }),
       ).rejects.toThrow('consumer failed');
@@ -679,7 +703,11 @@ describe('tools agent runner (e2e)', () => {
 
     it('gives no content back to an erased pending run whose answer arrives', async () => {
       const definition = await declare('erase-pending');
-      const { reference, runId } = await runner.submit(definition, input());
+      const documentReference = randomUUID();
+      const { reference } = await runner.submit(
+        definition,
+        input({ file: fileOf(documentReference) }),
+      );
       // The erasure commits while the answer is on its way.
       provider.deferred = {
         status: 'ANSWERED',
@@ -687,7 +715,7 @@ describe('tools agent runner (e2e)', () => {
       };
       const collect = provider.collect.bind(provider);
       provider.collect = async () => {
-        await db.transaction((transaction) => runner.eraseRuns([runId], { transaction }));
+        await db.transaction((transaction) => runner.eraseRuns(documentReference, { transaction }));
         return collect();
       };
 

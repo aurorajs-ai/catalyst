@@ -165,12 +165,16 @@ identifiers are stable.
 - Step 1 reads the ENCRYPTED custom fields, as before: without them every invoice that needs one
   would be blocked until a person typed it. Their values are stored only encrypted. A not-stored
   mark is a fixed path and cannot name them, so the portal registers `removeSecrets` for
-  `invoice-step-one`, and leaves the same entries out of the snapshot and of `ocrData`. When
+  `invoice-step-one`. There, in the snapshot and in `ocrData` it keeps only the extra fields whose
+  name is exactly that of an active definition that is not ENCRYPTED: a misspelled name or an
+  inactive definition cannot let a value through. When
   `removeSecrets` fails, a run fails with `RECORD_FAILED` and writes nothing, and a battery records
   an error. Limit: a battery cannot measure how a version reads those fields.
 - Step 2 does not request them: it never writes or traces an ENCRYPTED answer. They are recorded as
   asked without a model call, so a reprocess does not send the invoice through step 2 again.
-- Deleting an invoice erases the content of its runs inside its transaction, through `eraseRuns`.
+- Deleting a supplier document, alone or with its invoice, erases the content of its runs inside the
+  same transaction, through `eraseRuns`. It goes by document and not by run id: a failed step 2 run
+  holds the lines of the invoice, and its id never reaches the invoice.
   The row stays with its version, date, tokens and duration, because the monthly limit and the use
   panel add them.
 - Reading runs, corrections and cases needs permissions of their own, because they hold customer
@@ -222,6 +226,25 @@ one case is the whole difference.
 The portal sends the final values from a listener that runs after the transition to `APPROVED`
 commits. It maps the invoice to the output shape of each run. It leaves out what it cannot match
 with certainty, such as a line that a reviewer split. A field that is not sent is not compared.
+
+The rule of the certain set is that a difference must be the work of a person. The portal does not
+keep the output of a run, only what the code made of it, so:
+
+- The announcement is the event `businessPartnerPortal.purchaseInvoiceHeader.approved`, emitted by
+  the service that decides what entering a state implies. That service runs after the commit of every
+  path, and no committed-transition event existed. It is not awaited.
+- Step 1 compares the stored answer (`supplier-document.ocrData`) with the snapshot. A field is sent
+  only while both say the same: a cut, a normalisation, a conversion or a step 2 replacement drops
+  it. Totals, line discounts and line amounts are derived by a review save, so they are sent only
+  unchanged. Supplier, customer, payment terms and extra fields are never sent.
+- The lines are sent only while there are as many as were read, each with its read description or
+  net amount; positions of one `printedCount` that no longer agree drop that field. The tax summary
+  is sent only while untouched.
+- Step 2 lists are expected whole, so every asked field is named, with a value only when the run
+  wrote it (`replacedFields`) and the invoice now holds another one. The doubt review is not sent,
+  nor anything of an invoice with two step 2 readings, because `stepTwo.requested` adds them up.
+- Accepted loss: a field a run missed or left unwritten and a person then filled becomes no
+  correction in step 2.
 
 ### D11. Export and import
 

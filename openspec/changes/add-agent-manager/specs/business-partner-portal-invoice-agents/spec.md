@@ -64,6 +64,11 @@ it SHALL stay `NOT_FOUND` and count as asked.
 
 A battery therefore does not measure how a version reads these fields.
 
+#### Scenario: A misspelled name
+
+- **WHEN** the model returns an extra field whose name is not that of an active plain definition
+- **THEN** its value is stored in none of those places
+
 #### Scenario: Step 1 reads it
 
 - **WHEN** an invoice with an ENCRYPTED header field is extracted
@@ -108,11 +113,18 @@ readings after the transition commits. A failure SHALL be logged and SHALL NOT c
 
 Deleting an invoice SHALL erase the content of its agent runs and delete their corrections and the
 test cases made from them, in the same transaction (extends BR-BPP-PURCHASE-INVOICE-HEADER-090).
+The runs of an invoice are all those that read its document, failed ones included. Deleting a
+supplier document that is not linked to an invoice SHALL erase its runs in the same way.
 
 #### Scenario: An invoice with a test case
 
 - **WHEN** a person deletes an invoice that gave one test case
 - **THEN** the invoice and that case no longer exist, and its runs keep only their figures
+
+#### Scenario: A document that is not an invoice
+
+- **WHEN** a person deletes a supplier document that step 1 classified as not an invoice
+- **THEN** the run that read it keeps only its figures
 
 ### Requirement: A missing provider credential fails step 1 visibly
 

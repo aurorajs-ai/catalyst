@@ -244,8 +244,12 @@ describe('tools agent corrections and cases (e2e)', () => {
 
     it('never puts content back into an erased run', async () => {
       const definition = await declare('erased');
-      const runId = await runOf(definition);
-      await db.transaction((transaction) => runner.eraseRuns([runId], { transaction }));
+      const reference = randomUUID();
+      const runId = await runOf(definition, {
+        subject: 'Invoice',
+        file: { mediaType: 'application/pdf', content: Buffer.from('pdf'), reference },
+      });
+      await db.transaction((transaction) => runner.eraseRuns(reference, { transaction }));
 
       await runner.recordFinal(definition, runId, { costCenter: 'B' });
 

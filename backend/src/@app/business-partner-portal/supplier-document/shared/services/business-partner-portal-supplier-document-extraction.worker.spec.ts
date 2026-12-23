@@ -339,6 +339,7 @@ describe('BusinessPartnerPortalSupplierDocumentExtractionWorker', () => {
         { name: 'accessPin', value: 'sentinel-pin' },
         { name: 'PO Number', value: 'PO-1' },
         { name: 'lotSecret', value: 'sentinel-lot' },
+        { name: 'Access PIN', value: 'sentinel-pin' },
       ];
       const result = { ...ocrResult(), extraFields, rawResponse: { total: 1, extraFields } };
       ocr.analyze.mockResolvedValue(result);

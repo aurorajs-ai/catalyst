@@ -6,6 +6,7 @@
  * fakes, so no call leaves the machine.
  */
 import { BUSINESS_PARTNER_PORTAL_INVOICE_STEP_ONE_AGENT as AGENT } from '@app/business-partner-portal/agents/index.js';
+import { BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler } from '@app/business-partner-portal/purchase-invoice-header/application/delete/business-partner-portal-delete-purchase-invoice-header-by-id.handler.js';
 import { businessPartnerPortalPurchaseInvoiceHeaderCustomFieldValueTable } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header-custom-field-value.schema.js';
 import { BusinessPartnerPortalSupplierDocumentExtractionWorker } from '@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-extraction.worker.js';
 import type { ToolsAgentProviderRequest } from '@app/tools/agent/domain/index.js';
@@ -40,6 +41,8 @@ const EXTRA_FIELDS = [
   { name: HEADER_KEY, value: HEADER_SECRET },
   { name: PLAIN_KEY, value: 'PO-1' },
   { name: LINE_KEY, value: LINE_SECRET },
+  // The model can misspell the name of a field.
+  { name: HEADER_KEY.toUpperCase(), value: HEADER_SECRET },
 ];
 
 const ANSWER = {
@@ -134,7 +137,7 @@ describe('ENCRYPTED extra fields of step 1 (e2e)', () => {
     overrides.mockImplementationOnce((metadata, options) =>
       createTestingModule(metadata, options)
         .overrideProvider(STORAGE_ACCOUNT_FILE_MANAGER)
-        .useValue({ readFile: async () => Buffer.from('%PDF') }),
+        .useValue({ readFile: async () => Buffer.from('%PDF'), deleteFile: async () => undefined }),
     );
     ({ app, db, tokens, close } = await bootAgentApp([provider], {
       [TESTER_ID]: ['tools.agentBatteryRun.start'],
@@ -286,5 +289,20 @@ describe('ENCRYPTED extra fields of step 1 (e2e)', () => {
       WHERE v.purchase_invoice_header_id = ${document.invoice_id} AND d.key = ${HEADER_KEY}
     `);
     expect(stored).toEqual([{ value_encrypted: expect.any(String) }]);
+
+    // Deleting the invoice leaves no content of the runs that read its document.
+    const runsOfDocument = () =>
+      rows(sql`SELECT id FROM tools_agent_run WHERE strpos(input::text, ${DOCUMENT_ID}) > 0`);
+    const [run] = await runsOfDocument();
+    expect(run).toBeDefined();
+    await inSystemContext(() =>
+      app
+        .get(BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler, { strict: false })
+        .main(document.invoice_id),
+    );
+    expect(await runsOfDocument()).toEqual([]);
+    expect(await rows(sql`SELECT output FROM tools_agent_run WHERE id = ${run.id}`)).toEqual([
+      { output: null },
+    ]);
   });
 });

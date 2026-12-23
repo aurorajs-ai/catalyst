@@ -4,7 +4,7 @@ import {
   BUSINESS_PARTNER_PORTAL_INVOICE_STEP_ONE_AGENT,
 } from '@app/business-partner-portal/agents/index.js';
 import {
-  businessPartnerPortalDropExtraFields,
+  businessPartnerPortalKeepExtraFields,
   businessPartnerPortalReadExtraFieldKeys,
 } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
@@ -41,9 +41,9 @@ export class BusinessPartnerPortalInvoiceAgentsRegistration implements OnModuleI
     this.registrar.register(BUSINESS_PARTNER_PORTAL_INVOICE_STEP_ONE_AGENT, {
       readDocument,
       removeSecrets: async (answer) =>
-        businessPartnerPortalDropExtraFields(
+        businessPartnerPortalKeepExtraFields(
           answer,
-          (await businessPartnerPortalReadExtraFieldKeys(this.definitionReader)).encrypted,
+          (await businessPartnerPortalReadExtraFieldKeys(this.definitionReader)).plain,
         ),
     });
     this.registrar.register(BUSINESS_PARTNER_PORTAL_INVOICE_FIELDS_AGENT, { readDocument });

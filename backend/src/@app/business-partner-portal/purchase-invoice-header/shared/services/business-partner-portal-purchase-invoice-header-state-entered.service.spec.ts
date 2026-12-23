@@ -2,6 +2,7 @@ import { BusinessPartnerPortalExtractionStepTwoProducerService } from '@app/busi
 import { BusinessPartnerPortalNoticeNotificationService } from '@app/business-partner-portal/shared/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceProcessingProducerService } from '@app/business-partner-portal/shared/purchase-invoice-processing/business-partner-portal-purchase-invoice-processing-producer.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceSendProducerService } from '@app/business-partner-portal/shared/purchase-invoice-sending/business-partner-portal-purchase-invoice-send-producer.service.js';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService } from './business-partner-portal-purchase-invoice-header-state-entered.service.js';
 
@@ -10,6 +11,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService', () => 
   const stepTwoProducer = { enqueue: vi.fn() };
   const sendProducer = { enqueue: vi.fn() };
   const processingProducer = { enqueue: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
   let service: BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService;
 
   const invoice = {
@@ -53,6 +55,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService', () => 
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+        { provide: EventEmitter2, useValue: eventEmitter },
         { provide: BusinessPartnerPortalNoticeNotificationService, useValue: noticeService },
         {
           provide: BusinessPartnerPortalExtractionStepTwoProducerService,
@@ -70,6 +73,24 @@ describe('BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService', () => 
     }).compile();
 
     service = moduleRef.get(BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService);
+  });
+
+  describe('approval', () => {
+    it('announces the invoice that entered APPROVED, and still enqueues its send', async () => {
+      await service.main(invoice, state('APPROVED', 'READY_TO_SEND'));
+
+      expect(eventEmitter.emit.mock.calls).toEqual([
+        ['businessPartnerPortal.purchaseInvoiceHeader.approved', { invoiceId: 'inv-1' }],
+      ]);
+      expect(sendProducer.enqueue).toHaveBeenCalledWith('inv-1');
+    });
+
+    it('announces nothing for another state, also one that is ready to send', async () => {
+      await service.main(invoice, state('CLIENT_READY', 'READY_TO_SEND'));
+      await service.main(invoice, state('IN_REVIEW', 'REVIEW'));
+
+      expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
   });
 
   describe('jobs', () => {

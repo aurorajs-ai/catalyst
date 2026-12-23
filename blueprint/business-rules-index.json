@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T22:50:52.529Z",
+  "generatedAt": "2026-12-23T07:55:01.765Z",
   "totalFiles": 45,
   "totalRules": 395,
   "activeRules": 259,
@@ -6915,7 +6915,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7004,7 +7004,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7093,7 +7093,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7182,7 +7182,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7271,7 +7271,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7360,7 +7360,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7449,7 +7449,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7538,7 +7538,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7627,7 +7627,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7716,7 +7716,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7805,7 +7805,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7894,7 +7894,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -7983,7 +7983,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8072,7 +8072,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8161,7 +8161,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8250,7 +8250,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8339,7 +8339,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8428,7 +8428,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8517,7 +8517,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8606,7 +8606,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8695,7 +8695,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8784,7 +8784,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8873,7 +8873,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -8962,7 +8962,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -9051,7 +9051,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -9140,7 +9140,7 @@
         "backend/src/@app/business-partner-portal/supplier-document/**",
         "backend/src/@config/bullmq/business-partner-portal-queue.module.ts",
         "backend/src/@app/business-partner-portal/shared/purchase-invoice-extraction/**",
-        "backend/src/@app/business-partner-portal/anthropic/**",
+        "backend/src/@app/business-partner-portal/agents/**",
         "backend/src/@api/business-partner-portal/supplier-document/**",
         "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
       ],
@@ -34832,7 +34832,7 @@
       ]
     },
     {
-      "pattern": "backend/src/@app/business-partner-portal/anthropic/**",
+      "pattern": "backend/src/@app/business-partner-portal/agents/**",
       "ruleIds": [
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",

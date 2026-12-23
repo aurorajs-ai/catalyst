@@ -38,7 +38,8 @@ export class BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdService {
    * Deletes the invoice and, with the same repository options (so inside the caller's
    * transaction), its linked supplier document ROW, which the invoice owns (BR-BPP-SUPPLIER-DOCUMENT-017),
    * and every dependent row the child tables hold without a foreign key: lines, the taxes of those
-   * lines, the tax breakdown and the traces.
+   * lines, the tax breakdown and the traces. The document row takes the content of its agent runs
+   * with it.
    * Returns the document's stored file for the caller to remove AFTER its transaction commits;
    * this service never touches storage.
    *

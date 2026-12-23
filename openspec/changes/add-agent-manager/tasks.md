@@ -98,13 +98,13 @@
 - [x] 7.3 Implement the adapters over the runner and remove the Anthropic code of the portal,
       keeping the `@rule` citations of the moved behavior (BR-BPP-PURCHASE-INVOICE-HEADER-069, -080,
       BR-BPP-SUPPLIER-DOCUMENT-031); verify the tests of 7.2 and the portal suite pass
-- [ ] 7.4 Write failing tests for the final values at `APPROVED` and for the deletion of an invoice
+- [x] 7.4 Write failing tests for the final values at `APPROVED` and for the deletion of an invoice
       with runs and cases; verify they fail
-- [ ] 7.5 Implement both, citing BR-BPP-PURCHASE-INVOICE-HEADER-090 in the deletion; verify the
+- [x] 7.5 Implement both, citing BR-BPP-PURCHASE-INVOICE-HEADER-090 in the deletion; verify the
       tests of 7.4 pass
-- [ ] 7.6 Write the migration of the two portal model keys and remove them from the seed; verify it
+- [x] 7.6 Write the migration of the two portal model keys and remove them from the seed; verify it
       on a database with a changed model, with the seeded model and without the keys
-- [ ] 7.7 Update the `CONTEXT.md` of the portal; verify it names no removed key
+- [x] 7.7 Update the `CONTEXT.md` of the portal; verify it names no removed key
 
 ## 8. Assistant agent
 

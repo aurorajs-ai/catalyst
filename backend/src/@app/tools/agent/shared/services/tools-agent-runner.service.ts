@@ -32,7 +32,7 @@ import {
   type ToolsAgentUsage,
 } from '@bridges/tools/agent/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { toolsAgentRunError, toolsErrorName } from '../functions/tools-agent-run-error.function.js';
 import {
@@ -243,12 +243,15 @@ export class ToolsAgentRunnerService implements Omit<
     };
   }
 
-  async eraseRuns(runIds: string[], { transaction }: { transaction: unknown }): Promise<void> {
-    if (runIds.length === 0) return;
+  async eraseRuns(
+    documentReference: string,
+    { transaction }: { transaction: unknown },
+  ): Promise<void> {
     const tx = transaction as NodePgDatabase;
 
     // The runs first: their row locks make a collection in flight wait and then see the erasure.
-    await tx
+    // By document and not by run: a consumer never learns the id of a run that failed.
+    const erased = await tx
       .update(toolsAgentRunTable)
       .set({
         input: null,
@@ -259,7 +262,14 @@ export class ToolsAgentRunnerService implements Omit<
         erasedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       })
-      .where(inArray(toolsAgentRunTable.id, runIds));
+      .where(
+        sql`jsonb_path_exists(${toolsAgentRunTable.input}::jsonb, '$.*.reference ? (@ == $reference)',
+          jsonb_build_object('reference', ${documentReference}::text))`,
+      )
+      .returning({ id: toolsAgentRunTable.id });
+    if (erased.length === 0) return;
+
+    const runIds = erased.map(({ id }) => id);
     await tx
       .delete(toolsAgentCorrectionTable)
       .where(inArray(toolsAgentCorrectionTable.runId, runIds));

@@ -108,8 +108,9 @@ export interface IToolsAgentRunner {
   ): Promise<string>;
 
   /**
-   * Removes the content of the runs and what was made from it, inside the transaction of the
-   * consumer. Version, status, tokens, duration and dates stay.
+   * Removes the content of every run that read the document, failed ones included, and what was
+   * made from it, inside the transaction of the consumer. Version, status, tokens, duration and
+   * dates stay.
    */
-  eraseRuns(runIds: string[], options: { transaction: unknown }): Promise<void>;
+  eraseRuns(documentReference: string, options: { transaction: unknown }): Promise<void>;
 }

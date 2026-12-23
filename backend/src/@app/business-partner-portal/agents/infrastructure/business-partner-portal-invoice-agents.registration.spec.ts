@@ -69,7 +69,7 @@ describe('BusinessPartnerPortalInvoiceAgentsRegistration', () => {
     await expect(readDocument('document-1')).rejects.toThrow('document-1');
   });
 
-  it('keeps the values of ENCRYPTED definitions out of what is stored of a step one answer', async () => {
+  it('stores of a step one answer only the extra fields of an active plain definition', async () => {
     definitionReader.listActiveDefinitions.mockImplementation(async (entityType: string) =>
       entityType === 'BusinessPartnerPortalPurchaseInvoiceHeader'
         ? [
@@ -85,6 +85,8 @@ describe('BusinessPartnerPortalInvoiceAgentsRegistration', () => {
         { name: 'accessPin', value: '1234' },
         { name: 'poNumber', value: 'PO-1' },
         { name: 'lotSecret', value: 'L-9' },
+        // The model misspelled an ENCRYPTED one, or its definition is no longer active.
+        { name: 'AccessPin', value: '1234' },
       ],
     };
 
@@ -96,7 +98,7 @@ describe('BusinessPartnerPortalInvoiceAgentsRegistration', () => {
     await expect(removeSecrets({ header: { total: 1 } })).resolves.toStrictEqual({
       header: { total: 1 },
     });
-    expect(answer.extraFields).toHaveLength(3);
+    expect(answer.extraFields).toHaveLength(4);
     expect(fields.removeSecrets).toBeUndefined();
     expect(review.removeSecrets).toBeUndefined();
   });

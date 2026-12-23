@@ -265,7 +265,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       definitionReader.listActiveDefinitions.mockImplementation(async (entityType: string) =>
         entityType === 'BusinessPartnerPortalPurchaseInvoicePosition'
           ? [{ id: 'd-2', key: 'taxSecret', type: ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED }]
-          : [],
+          : [{ id: 'd-1', key: 'agencyCode', type: ToolsCustomFieldDefinitionTypeEnum.TEXT }],
       );
 
       await run({ ...ocrResult(), extraFields });
@@ -276,7 +276,7 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       expect(header.extractedData.extraFields.map((field) => field.name)).toEqual(['agencyCode']);
     });
 
-    it('are all kept when no definition is ENCRYPTED', async () => {
+    it('leave out a name that no active definition has: it can be a misspelled ENCRYPTED one', async () => {
       definitionReader.listActiveDefinitions.mockResolvedValue([
         { id: 'd-1', key: 'agencyCode', type: ToolsCustomFieldDefinitionTypeEnum.TEXT },
       ]);
@@ -284,9 +284,9 @@ describe('BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService', () =
       await run({ ...ocrResult(), extraFields });
 
       const header = calls.find((call) => call.name === 'header')!.payload as {
-        extractedData: { extraFields: unknown[] };
+        extractedData: { extraFields: { name: string }[] };
       };
-      expect(header.extractedData.extraFields).toHaveLength(2);
+      expect(header.extractedData.extraFields.map((field) => field.name)).toEqual(['agencyCode']);
     });
 
     it('cost no definition read when the OCR found no extra field', async () => {

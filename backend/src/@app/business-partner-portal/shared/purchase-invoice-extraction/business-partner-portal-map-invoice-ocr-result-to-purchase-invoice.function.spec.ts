@@ -527,22 +527,6 @@ describe('businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice', () => {
       ]);
     });
 
-    it('leaves out the extra fields of an ENCRYPTED definition: the snapshot is plaintext', () => {
-      const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(
-        ocrResult({
-          extraFields: [
-            { name: 'agencyCode', value: 'MAD01' },
-            { name: 'taxSecret', value: 'S-123' },
-          ],
-        }),
-        { legalEntityId: 'le-1', totalAmountTolerance: 0.01, encryptedFieldKeys: ['taxSecret'] },
-      );
-
-      expect(mapped.header.extractedData.extraFields).toEqual([
-        { name: 'agencyCode', value: 'MAD01' },
-      ]);
-    });
-
     it('stores an empty extraFields list when the OCR returned none', () => {
       expect(withLinesAndTaxes().header.extractedData.extraFields).toEqual([]);
     });

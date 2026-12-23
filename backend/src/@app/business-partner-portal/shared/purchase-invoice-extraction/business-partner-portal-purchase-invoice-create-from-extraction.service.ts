@@ -39,7 +39,10 @@ import {
   businessPartnerPortalDeduceBreakdownTaxRate,
   businessPartnerPortalReadDeducibleBreakdown,
 } from './business-partner-portal-deduce-breakdown-tax-rate.function.js';
-import { businessPartnerPortalReadExtraFieldKeys } from './business-partner-portal-extra-field-keys.function.js';
+import {
+  businessPartnerPortalKeepExtraFields,
+  businessPartnerPortalReadExtraFieldKeys,
+} from './business-partner-portal-extra-field-keys.function.js';
 import { businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice } from './business-partner-portal-map-invoice-ocr-result-to-purchase-invoice.function.js';
 
 /** Largest difference between two sums that counts as equal when the invoice has no legal entity. */
@@ -139,17 +142,18 @@ export class BusinessPartnerPortalPurchaseInvoiceCreateFromExtractionService {
             rowTolerance: Number(legalEntity.rowAmountTolerance),
           })
         : null;
-    // The snapshot keeps the extra fields in plaintext, so the ENCRYPTED ones stay out of it. The
-    // definitions are read only when there is an extra field to place.
-    const encryptedFieldKeys =
+    // The snapshot is plaintext. The definitions are read only when there is a field to place.
+    const storable =
       result.extraFields.length > 0
-        ? (await businessPartnerPortalReadExtraFieldKeys(this.customFieldDefinitions)).encrypted
-        : [];
-    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(result, {
+        ? businessPartnerPortalKeepExtraFields(
+            result,
+            (await businessPartnerPortalReadExtraFieldKeys(this.customFieldDefinitions)).plain,
+          )
+        : result;
+    const mapped = businessPartnerPortalMapInvoiceOcrResultToPurchaseInvoice(storable, {
       legalEntityId,
       totalAmountTolerance,
       taxRateDeduction,
-      encryptedFieldKeys,
       doubtReasons,
     });
 
