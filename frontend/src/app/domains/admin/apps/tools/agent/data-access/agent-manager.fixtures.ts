@@ -33,6 +33,14 @@ export const ALL_PERMISSIONS = [
   'tools.agentVersion.export',
   'tools.agentVersion.import',
   'tools.agentActivation.get',
+  'tools.agentCase.get',
+  'tools.agentCase.load',
+  'tools.agentCase.delete',
+  'tools.agentBatteryRun.get',
+  'tools.agentBatteryRun.start',
+  'tools.agentBatteryResult.get',
+  'tools.agentCorrection.get',
+  'tools.agentCorrection.review',
 ];
 
 export const MAJOR_2 = {
@@ -46,6 +54,7 @@ export const MAJOR_2 = {
       items: { type: 'object', fields: { key: { type: 'text' } } },
     },
   },
+  comparators: { fields: {}, listKeys: { header: ['key'] } },
   state: 'ERROR',
   stateMessage: 'The variable ANTHROPIC_API_KEY is not configured',
   checkedAt: '2026-12-20T10:15:00.000Z',
@@ -145,6 +154,159 @@ export const ACTIVATIONS = [
   },
 ];
 
+export const CASES = [
+  {
+    __typename: 'ToolsAgentCase',
+    id: 'case-2',
+    name: 'Corrections of run run-1',
+    runId: 'run-1',
+    createdAt: '2026-12-20T11:00:00.000Z',
+  },
+  {
+    __typename: 'ToolsAgentCase',
+    id: 'case-1',
+    name: 'intro-purpose',
+    runId: null,
+    createdAt: '2026-12-19T11:00:00.000Z',
+  },
+];
+
+export const CASE_DETAIL = {
+  __typename: 'ToolsAgentCase',
+  id: 'case-1',
+  input: null,
+  startingData: { question: 'What is the Key Values screen for?', lang: 'en' },
+  expectedValues: { coverage: 'ANSWERED', citedSectionIds: ['tools.key-value.intro'] },
+};
+
+export function batteryRun(
+  id: string,
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED',
+  extra: object = {},
+) {
+  return {
+    __typename: 'ToolsAgentBatteryRun',
+    id,
+    candidateVersionId: 'major-2-v2',
+    activeVersionId: 'major-2-v1',
+    repetitions: 3,
+    status,
+    hasPassed: null,
+    accountUsername: 'maria',
+    createdAt: '2026-12-21T11:00:00.000Z',
+    ...extra,
+  };
+}
+
+export const COMPARISON = {
+  __typename: 'ToolsAgentBatteryComparison',
+  comparedCases: 2,
+  errorCaseIds: ['case-2'],
+  differingCases: [
+    {
+      __typename: 'ToolsAgentBatteryDifferingCase',
+      agentCaseId: 'case-1',
+      fields: ['header[cif]'],
+    },
+  ],
+  fields: [
+    {
+      __typename: 'ToolsAgentBatteryFieldFigures',
+      field: 'total',
+      cases: 2,
+      candidateHits: 2,
+      activeHits: 1,
+      difference: 1,
+      isWorse: false,
+      isUnstable: false,
+    },
+    {
+      __typename: 'ToolsAgentBatteryFieldFigures',
+      field: 'header[cif]',
+      cases: 2,
+      candidateHits: 0,
+      activeHits: 2,
+      difference: -2,
+      isWorse: true,
+      isUnstable: true,
+    },
+  ],
+  versions: [
+    {
+      __typename: 'ToolsAgentBatteryVersionFigures',
+      versionId: 'major-2-v2',
+      inputTokens: 1200,
+      outputTokens: 90,
+    },
+    {
+      __typename: 'ToolsAgentBatteryVersionFigures',
+      versionId: 'major-2-v1',
+      inputTokens: 1000,
+      outputTokens: 80,
+    },
+  ],
+};
+
+function result(
+  agentCaseId: string,
+  versionId: string,
+  repetition: number,
+  cif: string | null,
+  durationMs: number,
+  error: string | null = null,
+) {
+  return {
+    __typename: 'ToolsAgentBatteryResult',
+    id: `${agentCaseId}-${versionId}-${repetition}`,
+    agentCaseId,
+    versionId,
+    repetition,
+    output: cif === null ? null : { total: 10, header: [{ key: 'cif', value: cif }] },
+    durationMs,
+    error,
+  };
+}
+
+export const RESULTS = [
+  result('case-1', 'major-2-v2', 1, 'B222', 100),
+  result('case-1', 'major-2-v2', 2, 'B333', 300),
+  result('case-1', 'major-2-v1', 1, 'B111', 500),
+  result('case-2', 'major-2-v2', 1, null, 200, 'The provider did not answer'),
+];
+
+export const EXPECTATIONS = [
+  {
+    __typename: 'ToolsAgentCase',
+    id: 'case-1',
+    name: 'intro-purpose',
+    expectedValues: { header: [{ key: 'cif', value: 'B111' }] },
+  },
+  {
+    __typename: 'ToolsAgentCase',
+    id: 'case-2',
+    name: 'Corrections of run run-1',
+    expectedValues: { total: 10 },
+  },
+];
+
+export function correction(
+  id: string,
+  runId: string,
+  fieldPath: string,
+  status: 'PENDING' | 'AGENT_ERROR' | 'DISCARDED' = 'PENDING',
+) {
+  return {
+    __typename: 'ToolsAgentCorrection',
+    id,
+    runId,
+    fieldPath,
+    answeredValue: '2026-05-03',
+    finalValue: '2026-03-05',
+    status,
+    createdAt: '2026-12-21T09:00:00.000Z',
+  };
+}
+
 /** A refusal as the API sends it through Apollo. */
 export function refusal(
   translation: string,
@@ -157,7 +319,7 @@ export function refusal(
         message: 'Bad Request Exception',
         extensions: {
           code: 'BAD_REQUEST',
-          originalError: { statusCode: 400, message, translation, placeholders: {}, ...extra },
+          originalError: { statusCode: 400, message, translation, params: {}, ...extra },
         },
       },
     ],
@@ -188,6 +350,22 @@ export function createBackend(overrides: Record<string, Handler> = {}) {
     ToolsGetAgentVersionsForManager: answered({ toolsGetAgentVersions: VERSIONS }),
     ToolsGetAgentActivationsForManager: answered({ toolsGetAgentActivations: ACTIVATIONS }),
     ToolsGetUsageAgent: answered({ toolsGetUsageAgent: USAGE }),
+    ToolsGetAgentCasesForManager: answered({ toolsGetAgentCases: CASES }),
+    ToolsFindAgentCaseForManager: answered({ toolsFindAgentCaseById: CASE_DETAIL }),
+    ToolsGetAgentCaseExpectationsForManager: answered({ toolsGetAgentCases: EXPECTATIONS }),
+    ToolsGetAgentBatteryRunsForManager: answered({
+      toolsGetAgentBatteryRuns: [batteryRun('battery-1', 'COMPLETED', { hasPassed: false })],
+    }),
+    ToolsGetAgentBatteryComparisonForManager: answered({
+      toolsGetComparisonAgentBatteryResult: COMPARISON,
+    }),
+    ToolsGetAgentBatteryResultsForManager: answered({ toolsGetAgentBatteryResults: RESULTS }),
+    ToolsGetAgentCorrectionsForManager: answered({
+      toolsGetAgentCorrections: [
+        correction('cor-1', 'run-7', 'header[invoiceDate].value'),
+        correction('cor-2', 'run-7', 'total'),
+      ],
+    }),
     ...overrides,
   };
   const calls: { name: string; variables: any }[] = [];

@@ -68,15 +68,16 @@ describe('AgentVersionImportDialogComponent', () => {
     const { fixture, imported } = await setup({
       ToolsImportAgentVersionForManager: refused(
         'tools.error.agentVersionExists',
-        'Version 2.4 already exists: change the version in the file',
+        'Raw message of the API',
+        { params: { version: '2.4' } },
       ),
     });
 
     await choose(fixture, 'agent: assistant');
     await press(fixture, 'Import', dialog());
 
-    expect(textOf(dialog().querySelector('[role="alert"]'))).toContain(
-      'Version 2.4 already exists',
+    expect(textOf(dialog().querySelector('[role="alert"]'))).toBe(
+      'Version 2.4 already exists: change the version in the file',
     );
     expect(fixture.componentInstance.open()).toBe(true);
     expect(imported).not.toHaveBeenCalled();

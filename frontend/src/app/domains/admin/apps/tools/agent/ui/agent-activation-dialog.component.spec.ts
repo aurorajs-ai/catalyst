@@ -110,13 +110,16 @@ describe('AgentActivationDialogComponent', () => {
     const { fixture, activated } = await setup({
       ToolsActivateAgentVersionForManager: refused(
         'tools.error.agentProviderCheckFailed',
-        'The version cannot be activated: ANTHROPIC_API_KEY is not configured',
+        'Raw message of the API',
+        { params: { detail: 'ANTHROPIC_API_KEY is not configured' } },
       ),
     });
 
     await press(fixture, 'Activate', dialog()!);
 
-    expect(textOf(dialog()!.querySelector('[role="alert"]'))).toContain('ANTHROPIC_API_KEY');
+    expect(textOf(dialog()!.querySelector('[role="alert"]'))).toBe(
+      'The version cannot be activated: ANTHROPIC_API_KEY is not configured',
+    );
     expect(reason()).toBeNull();
     expect(activated).not.toHaveBeenCalled();
   });

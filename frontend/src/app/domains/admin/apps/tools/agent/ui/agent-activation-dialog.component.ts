@@ -20,6 +20,7 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { finalize } from 'rxjs';
 import { readAgentApiError, type AgentApiError } from '../data-access/agent-manager.derive';
 import { injectAgentManagerApi, type AgentVersion } from '../data-access/agent-manager.fetcher';
+import { injectAgentErrorText } from '../data-access/agent-manager.format';
 
 const REGRESSION = 'tools.error.agentActivationRegression';
 /** The refusals that a written reason lifts. */
@@ -138,6 +139,7 @@ const REASON_REFUSALS = [REGRESSION, 'tools.error.agentActivationReasonRequired'
 export class AgentActivationDialogComponent {
   // injections
   private readonly api = injectAgentManagerApi();
+  private readonly errorText = injectAgentErrorText();
   private readonly transloco = inject(TranslocoService);
 
   // inputs
@@ -192,7 +194,7 @@ export class AgentActivationDialogComponent {
           if (REASON_REFUSALS.includes(refusal.translation ?? '')) {
             this.refusal.set(refusal);
           } else {
-            this.failure.set(refusal.message);
+            this.failure.set(this.errorText(error));
           }
         },
       });

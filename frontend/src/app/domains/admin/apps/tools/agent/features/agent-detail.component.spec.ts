@@ -76,7 +76,7 @@ describe('AgentDetailComponent', () => {
     expect(backend.callsOf('ToolsGetAgentMajorsForManager')[0].variables.query.where).toEqual({
       agentId: { eq: 'agent-1' },
     });
-    expect(tabs(root(fixture))).toEqual(['Versions', 'Use', 'Activations']);
+    expect(tabs(root(fixture))).toEqual(['Versions', 'Use', 'Activations', 'Tests', 'Corrections']);
     expect(backend.callsOf('ToolsGetAgentVersionsForManager')[0].variables.query.where).toEqual({
       majorId: { eq: 'major-2' },
     });
@@ -113,6 +113,24 @@ describe('AgentDetailComponent', () => {
       ['Versions', 'Use'],
     ],
     [['tools.agentActivation.get'], ['Use', 'Activations']],
+    [
+      ['tools.agentMajor.get', 'tools.agentCase.get'],
+      ['Use', 'Tests'],
+    ],
+    [
+      ['tools.agentMajor.get', 'tools.agentCase.load'],
+      ['Use', 'Tests'],
+    ],
+    [
+      ['tools.agentMajor.get', 'tools.agentBatteryRun.get'],
+      ['Use', 'Tests'],
+    ],
+    [
+      ['tools.agentMajor.get', 'tools.agentCorrection.get'],
+      ['Use', 'Corrections'],
+    ],
+    // Both tabs need the major version.
+    [['tools.agentCase.get', 'tools.agentCorrection.get'], ['Use']],
     // The versions need the shape of their major version.
     [['tools.agentVersion.get'], ['Use']],
   ])('shows with %s the tabs %s', async (permissions, expected) => {
@@ -178,5 +196,23 @@ describe('AgentDetailComponent', () => {
     expect(
       backend.callsOf('ToolsGetAgentVersionsForManager').at(-1)!.variables.query.where,
     ).toEqual({ majorId: { eq: MAJOR_1.id } });
+  });
+
+  it('reads the cases and batteries only while their tab is open', async () => {
+    const { fixture, backend } = await setup();
+    const tab = (name: string) =>
+      Array.from(root(fixture).querySelectorAll<HTMLElement>('[role="tab"]')).find(
+        (element) => textOf(element) === name,
+      )!;
+    expect(backend.callsOf('ToolsGetAgentBatteryRunsForManager')).toHaveLength(0);
+
+    tab('Tests').click();
+    await settle(fixture);
+    expect(backend.callsOf('ToolsGetAgentBatteryRunsForManager')).toHaveLength(1);
+
+    tab('Corrections').click();
+    await settle(fixture);
+    expect(root(fixture).querySelector('au-agent-tests')).toBeNull();
+    expect(backend.callsOf('ToolsGetAgentCorrectionsForManager')).toHaveLength(1);
   });
 });

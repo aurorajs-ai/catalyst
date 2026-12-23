@@ -20,6 +20,8 @@ export interface AgentApiError {
   /** Transloco key the API sends, the only stable identifier of a refusal. */
   translation: string | null;
   message: string;
+  /** Values the Transloco text of the key interpolates. */
+  params: Record<string, string>;
   fields: string[];
 }
 
@@ -85,6 +87,78 @@ export const readAgentApiError = (error: unknown): AgentApiError => {
   return {
     translation: original?.translation ?? null,
     message: original?.message ?? (error as Error).message,
+    params: original?.params ?? {},
     fields: original?.fields ?? [],
   };
+};
+
+/**
+ * The part of an answer a row of a battery figure names: a top-level field, `list[key]` or
+ * `list[].inner[key]`, where the key joins the values of the list keys of the major version.
+ */
+export const rowValue = (
+  answer: unknown,
+  row: string,
+  listKeys: Record<string, string[]>,
+): unknown => {
+  const match = /^(.*)\[([^\]]+)\]$/.exec(row);
+  if (!match) return valueAt(answer, row);
+
+  const [, path, key] = match;
+  const list = path
+    .split('[].')
+    .reduce<unknown[]>(
+      (items, name) => items.flatMap((item) => (valueAt(item, name) as unknown[]) ?? []),
+      [answer],
+    );
+  const found = list.filter(
+    (item) => listKeys[path]?.map((name) => String(valueAt(item, name) ?? null)).join(', ') === key,
+  );
+
+  return found.length > 1 ? found : found[0];
+};
+
+const valueAt = (value: unknown, name: string): unknown =>
+  (value as Record<string, unknown> | null | undefined)?.[name];
+
+export const formatJson = (value: unknown): string => {
+  if (value === null || value === undefined) return '—';
+
+  return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+};
+
+export const median = (values: readonly (number | null | undefined)[]): number | null => {
+  const sorted = values.filter((value): value is number => value != null).sort((a, b) => a - b);
+  if (sorted.length === 0) return null;
+  const middle = Math.floor(sorted.length / 2);
+
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+export interface AgentCorrectionGroup<T> {
+  runId: string;
+  createdAt: string;
+  isPending: boolean;
+  corrections: T[];
+}
+
+export const groupCorrections = <
+  T extends { runId: string; status: string; createdAt?: string | null },
+>(
+  corrections: readonly T[],
+): AgentCorrectionGroup<T>[] => {
+  const groups = new Map<string, AgentCorrectionGroup<T>>();
+  for (const correction of corrections) {
+    const group = groups.get(correction.runId) ?? {
+      runId: correction.runId,
+      createdAt: correction.createdAt ?? '',
+      isPending: false,
+      corrections: [],
+    };
+    group.corrections.push(correction);
+    group.isPending ||= correction.status === 'PENDING';
+    groups.set(correction.runId, group);
+  }
+
+  return [...groups.values()].sort((left, right) => right.createdAt.localeCompare(left.createdAt));
 };

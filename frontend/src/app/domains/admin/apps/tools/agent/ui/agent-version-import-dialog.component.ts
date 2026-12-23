@@ -7,8 +7,8 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { finalize, from, switchMap } from 'rxjs';
-import { readAgentApiError } from '../data-access/agent-manager.derive';
 import { injectAgentManagerApi, type AgentVersion } from '../data-access/agent-manager.fetcher';
+import { injectAgentErrorText } from '../data-access/agent-manager.format';
 
 /** Sends the text of an exported `.agent` file; the API makes a draft of it. */
 @Component({
@@ -89,6 +89,7 @@ import { injectAgentManagerApi, type AgentVersion } from '../data-access/agent-m
 export class AgentVersionImportDialogComponent {
   // injections
   private readonly api = injectAgentManagerApi();
+  private readonly errorText = injectAgentErrorText();
 
   // inputs
   readonly open = model(false);
@@ -125,7 +126,7 @@ export class AgentVersionImportDialogComponent {
           this.open.set(false);
           this.imported.emit(draft);
         },
-        error: (error: unknown) => this.failure.set(readAgentApiError(error).message),
+        error: (error: unknown) => this.failure.set(this.errorText(error)),
       });
   }
 }

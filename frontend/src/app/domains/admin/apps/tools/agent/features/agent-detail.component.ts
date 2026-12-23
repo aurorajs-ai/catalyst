@@ -28,7 +28,9 @@ import { injectAgentNumberFormat } from '../data-access/agent-manager.format';
 import { AGENT_DETAIL_CONFIG } from '../data-access/agent.detail-config';
 import { AGENT_LIST_CONFIG } from '../data-access/agent.list-config';
 import { AgentActivationsComponent } from '../ui/agent-activations.component';
+import { AgentCorrectionsComponent } from '../ui/agent-corrections.component';
 import { AgentMajorStateComponent } from '../ui/agent-major-state.component';
+import { AgentTestsComponent } from '../ui/agent-tests.component';
 import { AgentUsageComponent } from '../ui/agent-usage.component';
 import { AgentVersionsComponent } from '../ui/agent-versions.component';
 import { AgentFormComponent } from './agent-form.component';
@@ -44,8 +46,10 @@ import { AgentFormComponent } from './agent-form.component';
     HlmSpinnerImports,
     HlmTabsImports,
     AgentActivationsComponent,
+    AgentCorrectionsComponent,
     AgentFormComponent,
     AgentMajorStateComponent,
+    AgentTestsComponent,
     AgentUsageComponent,
     AgentVersionsComponent,
   ],
@@ -196,7 +200,12 @@ import { AgentFormComponent } from './agent-form.component';
           @if (canReadActivations()) {
             <button hlmTabsTrigger="activations">{{ t('tools.agent.Activations') }}</button>
           }
-          <!-- Tests and Corrections: a trigger each here, with its content below. -->
+          @if (canReadTests()) {
+            <button hlmTabsTrigger="tests">{{ t('tools.agent.Tests') }}</button>
+          }
+          @if (canReadCorrections()) {
+            <button hlmTabsTrigger="corrections">{{ t('tools.agent.Corrections') }}</button>
+          }
         </hlm-tabs-list>
 
         @if (canReadVersions()) {
@@ -237,6 +246,27 @@ import { AgentFormComponent } from './agent-form.component';
             }
           </div>
         }
+        <!-- Built only while open: closing the tab ends its polling. -->
+        @if (canReadTests()) {
+          <div
+            class="pt-2"
+            hlmTabsContent="tests"
+          >
+            @if (activeTab() === 'tests' && selectedMajor(); as major) {
+              <au-agent-tests [major]="major" />
+            }
+          </div>
+        }
+        @if (canReadCorrections()) {
+          <div
+            class="pt-2"
+            hlmTabsContent="corrections"
+          >
+            @if (activeTab() === 'corrections' && selectedMajor(); as major) {
+              <au-agent-corrections [major]="major" />
+            }
+          </div>
+        }
       </hlm-tabs>
     </div>
   `,
@@ -273,6 +303,17 @@ export default class AgentDetailComponent {
   );
   protected readonly canReadActivations = computed(() =>
     this.account.hasPermission('tools.agentActivation.get'),
+  );
+
+  protected readonly canReadTests = computed(
+    () =>
+      this.canReadMajors() &&
+      ['agentCase.get', 'agentCase.load', 'agentBatteryRun.get'].some((permission) =>
+        this.account.hasPermission(`tools.${permission}`),
+      ),
+  );
+  protected readonly canReadCorrections = computed(
+    () => this.canReadMajors() && this.account.hasPermission('tools.agentCorrection.get'),
   );
 
   // signals

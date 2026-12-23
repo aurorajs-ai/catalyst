@@ -137,12 +137,12 @@
       checks it again; verify both open with the read permission only
 - [x] 9.2 Write failing component tests and implement the version editor with activation, reason,
       rollback, export and import; verify the tests pass
-- [ ] 9.3 Write failing component tests and implement the battery start (repetitions and number of
+- [x] 9.3 Write failing component tests and implement the battery start (repetitions and number of
       calls) and its comparison with the cases that differ; verify the tests pass
-- [ ] 9.4 Write failing component tests and implement the correction review; verify the tests pass
-- [ ] 9.5 Write failing component tests and implement the dialog that creates a case from a
+- [x] 9.4 Write failing component tests and implement the correction review; verify the tests pass
+- [x] 9.5 Write failing component tests and implement the dialog that creates a case from a
       conversation turn; verify the tests pass
-- [ ] 9.6 Add the two processes, the guided actions and the manual chapters in Spanish and English;
+- [x] 9.6 Add the two processes, the guided actions and the manual chapters in Spanish and English;
       verify `pnpm processes:validate` and `pnpm manual:compile` pass
 - [x] 9.7 Write failing component tests and implement the use panel in the agent detail, with the
       monthly limit and its consumption; verify the tests pass

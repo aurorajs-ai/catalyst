@@ -12,9 +12,9 @@ function body(
   statusCode: number,
   translation: string,
   message: string,
-  placeholders: Record<string, string> = {},
+  params: Record<string, string> = {},
 ) {
-  return { statusCode, message, translation: `tools.error.${translation}`, placeholders };
+  return { statusCode, message, translation: `tools.error.${translation}`, params };
 }
 
 export function toolsAgentVersionNotFound(id: string): HttpException {
