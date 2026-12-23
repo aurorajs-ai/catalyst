@@ -136,6 +136,8 @@ export class ToolsActivateAgentVersionHandler {
   /**
    * The battery the activation relies on: the last one that compared this version, as it is now,
    * with the active one. Without a passed one a reason is demanded.
+   *
+   * @rule BR-TOOLS-AGENT-004
    */
   private async assessBattery(
     version: ToolsAgentVersion,

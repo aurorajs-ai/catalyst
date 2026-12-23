@@ -147,7 +147,7 @@ describe('ToolsAssistantQuotaService', () => {
     });
   });
 
-  // @rule BR-TOOLS-ASSISTANT-USAGE-001
+  // @rule BR-TOOLS-ASSISTANT-USAGE-014
   it('reads no configuration but the switch: the limit over all accounts is the agent', async () => {
     policies = [{ roleId: ROLE_A, monthlyTokenLimit: 100 }];
     accountRow = { inputTokens: 10, outputTokens: 10 };

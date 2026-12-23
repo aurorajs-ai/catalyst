@@ -8,7 +8,7 @@ import { BUSINESS_PARTNER_PORTAL_PURCHASE_INVOICE_CUSTOM_FIELD_ENTITY_TYPE as EN
  * step 1 asks for, and among them the `plain` ones, the only ones whose values can be stored in the
  * clear.
  *
- * @rule BR-BPP-SUPPLIER-DOCUMENT-026
+ * @rule BR-BPP-SUPPLIER-DOCUMENT-045
  */
 export async function businessPartnerPortalReadExtraFieldKeys(
   reader: IToolsCustomFieldDefinitionReader,

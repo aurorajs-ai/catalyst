@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-conversation
-last_updated: 2026-11-03
+last_updated: 2026-12-23
 keywords:
   - conversación del asistente
   - assistant conversation
@@ -69,4 +69,4 @@ Un trabajo diario borra de forma definitiva los turnos más antiguos que los dí
 
 ### Reglas relacionadas
 
-- **BR-TOOLS-ASSISTANT-USAGE-001** — el handler de la pregunta crea el turno que esta regla acaba borrando.
+- **BR-TOOLS-ASSISTANT-USAGE-014** — el handler de la pregunta crea el turno que esta regla acaba borrando.

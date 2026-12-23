@@ -3,7 +3,7 @@ bounded_contexts:
   - tools
 aggregates:
   - tools/assistant-usage
-last_updated: 2026-12-21
+last_updated: 2026-12-23
 keywords:
   - uso del asistente
   - assistant usage
@@ -11,8 +11,8 @@ keywords:
   - token ledger
   - cuota
   - quota
-  - tope global
-  - global cap
+  - límite del agente
+  - agent limit
   - límite de la cuenta
   - account limit
   - acciones guiadas
@@ -36,58 +36,8 @@ paths:
 >
 > - **Libro de uso (`tools/assistant-usage`)**: una fila por `(accountId, period)` con los tokens de entrada y salida gastados en el mes (UTC, `YYYY-MM`). Nadie lo escribe por API: solo lo escribe la comprobación de cuota al registrar una llamada.
 > - **Llamada al proveedor**: una pregunta que llega al modelo del proveedor y gasta tokens, se responda o no.
-> - **Veredicto de cuota**: resultado de `check`, evaluado en este orden: `DISABLED`, `GLOBAL_CAP`, `ACCOUNT_LIMIT`, `ALLOWED`.
+> - **Veredicto de cuota**: resultado de `check`, evaluado en este orden: `DISABLED`, `ACCOUNT_LIMIT`, `ALLOWED`. El límite del agente lo comprueba después su ejecución (BR-TOOLS-AGENT-008).
 > - **Acción guiada**: acción que una pantalla declara en `blueprint/<bc>/actions.yaml` (abrir la pantalla, abrir su formulario de alta, lanzar su recorrido).
-
----
-
-## BR-TOOLS-ASSISTANT-USAGE-001 — Toda llamada al proveedor registra los tokens que este reporta; con el límite o el tope alcanzados no se llama
-
-| Campo      | Valor                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                                                |
-| Severidad  | `blocking`                                                                                              |
-| Origen     | openspec/changes/archive/2026-11-03-add-help-center-assistant/proposal.md                               |
-| Trigger en | tools/assistant-usage-policy (límite efectivo de la cuenta)                                             |
-
-### Enunciado
-
-Toda llamada al proveedor consume los tokens que reporta y los registra en el libro de uso de la cuenta del token, también cuando la respuesta rechaza la pregunta o la declara fuera de alcance. Si la cuenta ha alcanzado su límite mensual o se ha alcanzado el tope global, la pregunta se rechaza antes de llamar al proveedor y no se registra nada.
-
-### Casos exhaustivos
-
-| #  | Situación                                                                                      | Resultado                                                                                                                  |
-| -- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1  | El asistente está apagado (`tools.assistant.isEnabled` distinto de `true`)                     | `DISABLED`: se rechaza antes del proveedor; no se lee el manual, no se registra uso ni se guarda turno                     |
-| 2  | El total del mes (entrada + salida) de todas las cuentas alcanza el tope global                | `GLOBAL_CAP`: se rechaza antes del proveedor; el tope se evalúa antes que el límite de la cuenta                           |
-| 3  | El tope global es `null`                                                                       | Sin tope global: no se consulta el total del mes                                                                           |
-| 4  | El total del mes de la cuenta alcanza su límite efectivo                                       | `ACCOUNT_LIMIT`: se rechaza antes del proveedor                                                                            |
-| 5  | Tope o límite igual a 0                                                                        | Bloquea desde el primer token                                                                                              |
-| 6  | Por debajo del tope y del límite (o sin ellos)                                                 | `ALLOWED`: se llama al proveedor                                                                                           |
-| 7  | El proveedor responde con una respuesta normal                                                 | Se suman sus tokens de entrada y salida a la fila `(cuenta, mes)`                                                          |
-| 8  | El proveedor responde y la respuesta declina la pregunta o la da por no cubierta (`NOT_FOUND`) | Se registran sus tokens igual que en el caso 7                                                                             |
-| 9  | El proveedor falla con un error que informa de los tokens ya gastados                          | Se registran esos tokens, no se guarda turno y se devuelve error de proveedor                                              |
-| 10 | El proveedor falla sin informar de tokens                                                      | No se registra nada (no se puede saber qué se gastó), no se guarda turno y se devuelve error de proveedor                  |
-| 11 | La llamada al proveedor funcionó pero el turno no se pudo guardar                              | Los tokens ya están registrados (el registro precede al guardado) y se devuelve error de turno no guardado                 |
-| 12 | Primera llamada de la cuenta en un mes nuevo                                                   | Se crea la fila del mes; nada se reinicia                                                                                  |
-| 13 | Dos llamadas concurrentes de la misma cuenta                                                   | Ambas se cuentan (incremento atómico); la comprobación no reserva, así que el exceso máximo es una llamada por petición concurrente |
-| 14 | La cuenta que se registra                                                                      | Siempre la del token; ningún dato del cliente la nombra                                                                    |
-
-### Tests
-
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is DISABLED when the switch is %s, without reading consumption'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is ACCOUNT_LIMIT when the account reaches the effective limit'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'reads the row of the account and the current UTC month'`
-- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'adds the tokens and the username to the account and the current UTC month'`
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s with its translated message and never reaches the model'`
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of the call for the account'`
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens also when the answer declines the question'`
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records nothing and stores nothing on a provider error without usage'`
-- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of a provider error that carries usage, and stores no turn'`
-
-### Reglas relacionadas
-
-- **BR-TOOLS-ASSISTANT-USAGE-POLICY-001** — define el límite efectivo de la cuenta que esta regla aplica.
 
 ---
 
@@ -211,7 +161,7 @@ El asistente solo puede ofrecer acciones que una pantalla ha declarado en `actio
 ### Reglas relacionadas
 
 - **BR-TOOLS-ASSISTANT-USAGE-002** — derogada por esta regla: su «como máximo navega, abre el formulario de alta y lanza el recorrido» dejó de ser cierto cuando la acción empezó a rellenar su `prefill`.
-- **BR-TOOLS-ASSISTANT-USAGE-001** — comparte el handler de la pregunta; esta regla acota lo que se ofrece, aquella lo que se gasta.
+- **BR-TOOLS-ASSISTANT-USAGE-014** — comparte el handler de la pregunta; esta regla acota lo que se ofrece, aquella lo que se gasta.
 - **BR-TOOLS-ASSISTANT-USAGE-005** — gobierna las escrituras que el asistente hace en un formulario ya abierto; esta, las del `prefill` de una acción de alta.
 
 ---
@@ -352,7 +302,7 @@ Con cada pregunta hecha desde una pantalla que publica su contexto, el chat env�
 
 ### Reglas relacionadas
 
-- **BR-TOOLS-ASSISTANT-USAGE-001** — una pregunta con contexto de pantalla se cobra y se rechaza por cuota igual que cualquier otra; una pantalla inválida se rechaza antes de la cuota y no gasta nada (casos 5, 6).
+- **BR-TOOLS-ASSISTANT-USAGE-014** — una pregunta con contexto de pantalla se cobra y se rechaza por cuota igual que cualquier otra; una pantalla inválida se rechaza antes de la cuota y no gasta nada (casos 5, 6).
 - **BR-TOOLS-ASSISTANT-USAGE-003** — el contexto pertenece a la pregunta actual y nunca entra en la ventana de turnos previos (caso 7).
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones de pantalla son contexto, no acciones guiadas: el modelo no puede elegirlas (caso 10).
 - **BR-TOOLS-ASSISTANT-USAGE-005** — la foto del formulario viaja junto al contexto de pantalla sin cambiar (caso 3).
@@ -454,7 +404,7 @@ El servidor transcribe la frase y emite `voice:transcript` antes de consultar el
 | --- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Una frase se transcribe con texto                                                                     | El servidor emite `voice:transcript` antes de consultar el manual y el modelo; el chat la recorta y la muestra como mensaje del usuario, con el chat pendiente hasta que llega el turno                                                         |
 | 2   | La transcripción llega vacía o solo con espacios                                                      | No se consulta el manual, ni se pregunta, ni se emite turno ni error: manos libres vuelve a escuchar y pulsar para hablar cierra la sesión                                                                                                     |
-| 3   | La pregunta hablada supera la cuota de la cuenta, el límite global o la longitud                      | `prepare` la rechaza antes del modelo exactamente como a la escrita (BR-TOOLS-ASSISTANT-USAGE-001 y BR-TOOLS-ASSISTANT-USAGE-POLICY-001) y el socket emite solo el código del error, sin tocar la voz                                          |
+| 3   | La pregunta hablada supera la cuota de la cuenta, el límite del agente o la longitud                      | `prepare` la rechaza antes del modelo exactamente como a la escrita (BR-TOOLS-ASSISTANT-USAGE-014 y BR-TOOLS-ASSISTANT-USAGE-POLICY-002) y el socket emite solo el código del error, sin tocar la voz                                          |
 | 4   | La pregunta hablada se hace desde una pantalla o un formulario que publican contexto                  | La frase lleva la foto del formulario y el contexto de pantalla, tomados al enviarla, y el servidor los pasa a `prepare` sin interpretarlos: se filtran igual que en una escrita (BR-TOOLS-ASSISTANT-USAGE-005 y BR-TOOLS-ASSISTANT-USAGE-006) |
 | 5   | El mensaje incluye un texto de pregunta, un `accountId` o un id de turno                              | Se ignoran: la pregunta es solo la transcripción del audio y la cuenta, los permisos y los roles salen de la cuenta viva del token del handshake                                                                                               |
 | 6   | El turno se guarda                                                                                    | Se guarda con la misma cuenta, conversación, modelo, alojamiento y coste estimado que un turno escrito, porque pasa por el mismo `finish`; entra en la ventana de turnos previos (BR-TOOLS-ASSISTANT-USAGE-003)                                |
@@ -487,12 +437,12 @@ El servidor transcribe la frase y emite `voice:transcript` antes de consultar el
 
 ### Reglas relacionadas
 
-- **BR-TOOLS-ASSISTANT-USAGE-001** — la cuota se cobra y rechaza igual que en una pregunta escrita (caso 3).
+- **BR-TOOLS-ASSISTANT-USAGE-014** — la cuota se cobra y rechaza igual que en una pregunta escrita (caso 3).
 - **BR-TOOLS-ASSISTANT-USAGE-003** — la pregunta hablada entra en la ventana de turnos como su transcripción (caso 6).
 - **BR-TOOLS-ASSISTANT-USAGE-004** — la voz no ejecuta acciones: solo se ofrecen como botones (caso 7).
 - **BR-TOOLS-ASSISTANT-USAGE-005** — la foto del formulario y sus escrituras no cambian con la voz (caso 4).
 - **BR-TOOLS-ASSISTANT-USAGE-006** — el contexto de pantalla viaja con la pregunta hablada (caso 4).
-- **BR-TOOLS-ASSISTANT-USAGE-POLICY-001** — el límite de la cuenta aplica a las preguntas habladas (caso 3).
+- **BR-TOOLS-ASSISTANT-USAGE-POLICY-002** — el límite de la cuenta aplica a las preguntas habladas (caso 3).
 - **BR-TOOLS-ASSISTANT-USAGE-010** — cuándo existe la sesión que produce la frase.
 - **BR-TOOLS-ASSISTANT-USAGE-008** — regla derogada que esta sustituye; el servidor solo transcribía y el chat preguntaba.
 
@@ -555,7 +505,7 @@ El servidor solo sintetiza el texto `answer` que produce su propia llamada al mo
 ### Reglas relacionadas
 
 - **BR-TOOLS-ASSISTANT-CONVERSATION-001** — el audio no cambia la API de lectura de turnos ni su permiso: el servidor ya no lee turnos por id para hablarlos.
-- **BR-TOOLS-ASSISTANT-USAGE-001** — el uso de la llamada se registra también cuando el barge-in corta su audio.
+- **BR-TOOLS-ASSISTANT-USAGE-014** — el uso de la llamada se registra también cuando el barge-in corta su audio.
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones no se ejecutan por voz; siguen ofrecidas como botones.
 - **BR-TOOLS-ASSISTANT-USAGE-011** — la pregunta hablada cuya respuesta se pronuncia.
 - **BR-TOOLS-ASSISTANT-USAGE-009** — regla derogada que esta sustituye; el socket pronunciaba un turno guardado por id.
@@ -604,3 +554,58 @@ Junto a cada cita de una respuesta, el chat ofrece el recorrido guiado de la pan
 ### Reglas relacionadas
 
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones guiadas siguen saliendo solo de `actions.yaml`; el recorrido de una cita no es una acción ni se añade a las de la sección.
+
+---
+
+## BR-TOOLS-ASSISTANT-USAGE-014 — Toda llamada consume los tokens que reporta; alcanzar el límite de la cuenta o el del agente rechaza la pregunta antes del proveedor
+
+| Campo      | Valor                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                                               |
+| Severidad  | `blocking`                                                                                                             |
+| Origen     | openspec/changes/archive/2026-12-23-add-agent-manager/proposal.md; sustituye a la primera regla de este libro de uso    |
+| Trigger en | tools/assistant-usage-policy (límite efectivo de la cuenta), tools/agent (límite mensual del agente `tools/assistant`)  |
+
+### Enunciado
+
+Toda llamada al proveedor consume los tokens que reporta y los registra en el libro de uso de la cuenta del token, también cuando la respuesta rechaza la pregunta o la declara fuera de alcance. Si la cuenta ha alcanzado su límite mensual o el agente del asistente el suyo, la pregunta se rechaza antes de llamar al proveedor y no se registra nada.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | El asistente está apagado (`tools.assistant.isEnabled` distinto de `true`) | `DISABLED`: se rechaza antes del proveedor; no se lee el manual, no se registra uso ni se guarda turno |
+| 2 | El agente `tools/assistant` alcanzó su límite mensual de tokens, que suma las llamadas de todas las cuentas | La pregunta se rechaza con el mensaje del límite del agente antes del proveedor; no se registra uso ni se guarda turno (BR-TOOLS-AGENT-008) |
+| 3 | El agente no tiene límite mensual | No hay límite común: solo rige el de la cuenta |
+| 4 | El total del mes (entrada + salida) de la cuenta alcanza su límite efectivo | `ACCOUNT_LIMIT`: se rechaza antes del proveedor y antes de comprobar el límite del agente |
+| 5 | Límite de la cuenta o del agente igual a 0 | Bloquea desde el primer token |
+| 6 | Por debajo de los dos límites (o sin ellos) | Se llama al proveedor |
+| 7 | El proveedor responde con una respuesta normal | Se suman sus tokens de entrada y salida a la fila `(cuenta, mes)` |
+| 8 | El proveedor responde y la respuesta declina la pregunta o la da por no cubierta (`NOT_FOUND`) | Se registran sus tokens igual que en el caso 7 |
+| 9 | La llamada falla con un error que informa de los tokens ya gastados (una respuesta vacía o no válida incluida) | Se registran esos tokens, no se guarda turno y se devuelve error de proveedor |
+| 10 | La llamada falla sin informar de tokens | No se registra nada en la cuenta, no se guarda turno y se devuelve error de proveedor |
+| 11 | La llamada al proveedor funcionó pero el turno no se pudo guardar | Los tokens ya están registrados (el registro precede al guardado) y se devuelve error de turno no guardado |
+| 12 | Primera llamada de la cuenta en un mes nuevo | Se crea la fila del mes; nada se reinicia |
+| 13 | Dos llamadas concurrentes de la misma cuenta | Ambas se cuentan (incremento atómico); la comprobación no reserva, así que el exceso máximo es una llamada por petición concurrente |
+| 14 | La cuenta que se registra | Siempre la del token; ningún dato del cliente la nombra |
+
+### Tests
+
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is DISABLED when the switch is %s, without reading consumption'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'is ACCOUNT_LIMIT when the account reaches the effective limit'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'reads no configuration but the switch: the limit over all accounts is the agent'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'reads the row of the account and the current UTC month'`
+- `backend/src/@app/tools/assistant-usage/application/quota/tools-assistant-quota.service.spec.ts:'adds the tokens and the username to the account and the current UTC month'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses %s with its translated message and never reaches the model'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'refuses with its own translated message, stores no turn and records no usage'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of the call for the account'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens also when the answer declines the question'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records nothing and stores nothing on a provider error without usage'`
+- `backend/src/@app/tools/assistant-usage/application/ask-assistant/tools-ask-assistant-assistant-usage.handler.spec.ts:'records the tokens of a provider error that carries usage, and stores no turn'`
+- `backend/src/@app/tools/agents/infrastructure/tools-assistant-agent-model.service.spec.ts:'raises the limit error from %s without calling the provider'`
+- `backend/test/acceptance/tools/assistant-agent.e2e-spec.ts:'refuses a question with the message of the agent limit, without calling the provider'`
+
+### Reglas relacionadas
+
+- **BR-TOOLS-ASSISTANT-USAGE-POLICY-002** — define el límite efectivo de la cuenta que esta regla aplica.
+- **BR-TOOLS-AGENT-008** — el límite mensual del agente.

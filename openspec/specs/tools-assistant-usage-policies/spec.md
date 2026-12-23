@@ -135,7 +135,7 @@ Every usage ledger entry SHALL hold, beside its account id, the username of the 
 by the authenticated token of the call that last added tokens to it. Each recording SHALL write that
 username, so an entry always shows the username of its most recent call. The username SHALL come
 from the token, never from a client payload (implements BR-IAM-ACCOUNT-009, keeps
-BR-TOOLS-ASSISTANT-USAGE-001 case 14). The `tools` bounded context SHALL obtain the label without
+BR-TOOLS-ASSISTANT-USAGE-014 case 14). The `tools` bounded context SHALL obtain the label without
 reading the account directory of `iam`, at write time or at read time: the label is a copy stored in
 the entry. The usage screen SHALL show the username as a column of the list. Entries recorded before
 this capability existed SHALL keep an empty account label until a later call of the same account in

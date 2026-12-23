@@ -114,6 +114,8 @@ export class ToolsAgentCaseService {
   /**
    * The case of a reviewed run, or null when the run cannot be one: its input has a field that is
    * not stored, or a document that cannot be read again.
+   *
+   * @rule BR-TOOLS-AGENT-006
    */
   async createFromRun(
     run: ToolsAgentRun,

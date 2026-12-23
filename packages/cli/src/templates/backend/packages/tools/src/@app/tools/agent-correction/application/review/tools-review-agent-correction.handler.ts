@@ -41,6 +41,8 @@ export class ToolsReviewAgentCorrectionHandler {
   /**
    * Classifies one difference. The one that leaves no difference of its run pending makes the test
    * case, when at least one of them is an error of the agent.
+   *
+   * @rule BR-TOOLS-AGENT-007
    */
   async main(
     payload: ToolsReviewAgentCorrectionInput | ToolsReviewAgentCorrectionDto,

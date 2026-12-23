@@ -355,7 +355,7 @@ and token usage as the single call. Every adapter SHALL implement it, with no pr
 #### Scenario: A failure after tokens were spent
 
 - **WHEN** a streamed answer cannot be parsed or stops before it is complete
-- **THEN** the call fails as a provider error carrying the usage the provider reported, so it is recorded (BR-TOOLS-ASSISTANT-USAGE-001)
+- **THEN** the call fails as a provider error carrying the usage the provider reported, so it is recorded (BR-TOOLS-ASSISTANT-USAGE-014)
 
 #### Scenario: Escaped characters in the answer
 
