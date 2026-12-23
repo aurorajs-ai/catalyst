@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-23T11:43:51Z'
+updated_date: '2026-12-23T15:13:18Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -105,4 +105,6 @@ Grupo 7 de 10 implementado (34 de 56 tareas): el socket de voz acepta la cookie 
 Grupo 8 de 10 implementado (42 de 56 tareas): el frontend usa el estado de sesión del backend y ya no guarda tokens. Falta probarlo en un navegador.
 
 Grupo 9 de 10: 47 de 56 tareas. Una aplicación nueva con identity compila, arranca e inicia sesión. La 9.4 sigue abierta: falta vaciar OAUTH_APPLICATION_SECRET en la plantilla .env del CLI.
+
+Cierre de sesión corregido en commit aparte: si POST /auth/logout falla, /sign-out avisa y ofrece reintentar, y solo navega al emisor tras la confirmación del backend. Frontend 4882, CLI 5801 y empaquetador 616 en verde. Pendiente 9.4 (vaciar el secreto de la plantilla .env).
 <!-- SECTION:NOTES:END -->

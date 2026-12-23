@@ -1,0 +1,56 @@
+---
+id: T-527
+title: El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
+status: To Do
+assignee: []
+created_date: '2026-12-23T15:14:51Z'
+updated_date: '2026-12-23T15:15:17Z'
+labels:
+  - tier:medium
+  - lane:frontier
+  - path:direct
+  - mode:supervised
+  - bc:framework
+dependencies: []
+references:
+  - T-523
+priority: high
+type: bug
+ordinal: 399001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: UploadScalar carga su implementación con un import dinámico, y por eso sus tres métodos son asíncronos. GraphQL los llama de forma síncrona y no espera el resultado, así que la validación del valor no funciona como debe.
+
+Evidencia: packages/core-back/src/infrastructure/@api/graphql/scalars/upload.scalar.ts:7. La prueba e2e de storage-account sustituye este tipo por un doble, así que ninguna prueba lo cubre.
+
+Hecho cuando: los tres métodos son síncronos, un valor incorrecto recibe un error normal de GraphQL y una subida real sigue funcionando.
+
+Va supervisada: toca packages/core-back/. Pasa /security-review, porque es subida de ficheros. Los proyectos instalados lo reciben con una versión publicada nueva de core-back.
+
+Test command: pnpm --filter @aurorajs.dev/core-back test src/infrastructure/@api/graphql/scalars/
+
+Files to touch:
+- packages/core-back/src/infrastructure/@api/graphql/scalars/upload.scalar.ts
+- packages/core-back/package.json
+- backend/test/acceptance/storage-account/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una prueba escrita antes del arreglo falla con el código actual y pasa con el nuevo
+- [ ] #2 Una prueba e2e sube un fichero con el tipo real, sin el doble
+- [ ] #3 Procesos y reglas de negocio de framework revisados: procesos con /processes:check, reglas con /business-rules:check — sin cambios | actualizados <ids>
+- [ ] #4 Documentación técnica revisada con catalyst-docs-from-spec (tarea y diff) — sin cambios | actualizada <PR de docs>
+- [ ] #5 Un valor que no es un fichero recibe un error de validación de GraphQL
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
