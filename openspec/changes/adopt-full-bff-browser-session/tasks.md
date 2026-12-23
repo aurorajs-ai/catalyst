@@ -83,8 +83,8 @@ failing test and shows that it fails for the expected reason. The next task make
 ## 10. Integration checks
 
 - [ ] 10.1 In a browser, against `pnpm dev` of the worktree: sign in, work past the expiry of the access token, impersonate, use voice, sign out, and use two tabs with two identities; verify in the network panel and in the storage panel that no token appears
-- [ ] 10.2 Repeat the sign-in, the renewal and the sign-out with a satellite and a hub on two different sites
-- [ ] 10.3 Verify the mobile application, the MCP server and one client-credentials integration with Bearer
+- [x] 10.2 Repeat the sign-in, the renewal and the sign-out with a satellite and a hub on two different sites
+- [x] 10.3 Verify the mobile application, the MCP server and one client-credentials integration with Bearer
 - [ ] 10.4 Run the backend, frontend, CLI and packager suites, Prettier on the diff, the barrels lint, `pnpm br:validate` and `pnpm hr:validate`
 - [ ] 10.5 SPEC CONFORMITY — fresh context, read-only verifier, not the implementer: classify every requirement and scenario of `specs/**` as implemented, partial or missing, with file, line and test. Checked boxes are not evidence. Every partial or missing item returns to implementation
 - [ ] 10.6 `/security-review` of the diff in fresh context; fix every confirmed finding before 10.7

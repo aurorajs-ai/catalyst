@@ -33,6 +33,7 @@ export class PkceVerifierStoreService {
   }
 
   put(state: string, verifier: string, loginToken: string): void {
+    this.dropExpired();
     this.entries.set(state, {
       verifier,
       loginTokenDigest: digest(loginToken),
@@ -59,6 +60,14 @@ export class PkceVerifierStoreService {
 
     this.entries.delete(state);
     return entry.verifier;
+  }
+
+  /** Nobody takes an abandoned login. A `Map` keeps the insertion order, which is the expiry order. */
+  private dropExpired(): void {
+    for (const [state, entry] of this.entries) {
+      if (Date.now() <= entry.expiresAt) return;
+      this.entries.delete(state);
+    }
   }
 }
 

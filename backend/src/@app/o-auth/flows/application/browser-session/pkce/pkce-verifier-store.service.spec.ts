@@ -74,6 +74,24 @@ describe('PkceVerifierStoreService', () => {
     });
   });
 
+  describe('abandoned logins', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('drops the expired entries when another login starts, and keeps the live ones', () => {
+      vi.useFakeTimers();
+      const shortTtlStore = new PkceVerifierStoreService(1_000);
+      const entries = (shortTtlStore as unknown as { entries: Map<string, unknown> }).entries;
+      shortTtlStore.put('state-abandoned', 'verifier-1', 'browser-a');
+      vi.advanceTimersByTime(600);
+      shortTtlStore.put('state-live', 'verifier-2', 'browser-b');
+      vi.advanceTimersByTime(600);
+
+      shortTtlStore.put('state-new', 'verifier-3', 'browser-c');
+
+      expect([...entries.keys()]).toEqual(['state-live', 'state-new']);
+    });
+  });
+
   describe('multiple independent states', () => {
     it('each state is independent — taking one does not affect others', () => {
       store.put('state-A', 'verifier-A', 'browser-a');
