@@ -190,9 +190,12 @@ Tomada sobre `origin/main` en `8e010ebc73`, con el método de la línea base (§
 final»). El script nuevo reproduce las cifras del 2026-12-09 en las 10 tareas: mismas líneas, mismos
 arreglos y mismo ciclo.
 
-**Recomendación: mantener SDD para las Complex de solución y la vía directa para las Medium, sin exigir
-el plan de doc-14.** La vía con plan no igualó la línea base en ningún tier, y no hay prueba de que
-ahorre coste ni de que mejore la calidad.
+**Recomendación: mantener SDD y no cambiar la tabla de triaje de `CLAUDE.md`.** La vía con plan no igualó
+la línea base en ningún tier, y no hay prueba de que ahorre coste ni de que mejore la calidad.
+
+**Decisión del propietario (2026-12-23):** la tabla queda como está. Complex: SDD obligatorio. Medium: se
+recomienda SDD y el propietario elige; la otra opción es la vía directa, sin plan. Si una Medium necesita un
+plan, eso justifica SDD. La vía de doc-14 deja de usarse.
 
 ### Arreglos posteriores al merge
 
@@ -294,6 +297,7 @@ Los 7 sin sitio:
   lenguaje, un flujo que se siguió ajustando después.
 - Un commit `fix` puede contar en varias tareas, y una tarea padre comparte líneas con sus subtareas. Los
   37 arreglos de SDD en noviembre son 24 commits distintos; los 24 de la vía con plan, 20.
+- **SDD en Medium no está medido:** solo hay 3 tareas desde noviembre, 1 con la ventana cerrada.
 - SZZ no separa un defecto de un cambio de requisito.
 - La gravedad de los hallazgos no se compara: ni el histórico ni las tareas por SDD la guardan.
 - Los jueces leyeron la tarea y la PR antes de listar los requisitos, así que la lista no es del todo ciega.
