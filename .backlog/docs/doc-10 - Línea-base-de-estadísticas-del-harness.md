@@ -184,6 +184,121 @@ Los 8 arreglos son 7 commits: `aad85bfaf` cuenta para T-364 y para T-374.
 - **Los graves se concentran en la ronda 1:** 15 en las 10 tareas; en las rondas siguientes, 1
   (T-367). La línea base no guarda la gravedad, así que no hay comparación.
 
+## Medición del 2026-12-23 — comparación de las tres vías (T-351, criterios #3 a #5)
+
+Tomada sobre `origin/main` en `8e010ebc73`, con el método de la línea base (§ Método, «Comparación
+final»). El script nuevo reproduce las cifras del 2026-12-09 en las 10 tareas: mismas líneas, mismos
+arreglos y mismo ciclo.
+
+**Recomendación: mantener SDD para las Complex de solución y la vía directa para las Medium, sin exigir
+el plan de doc-14.** La vía con plan no igualó la línea base en ningún tier, y no hay prueba de que
+ahorre coste ni de que mejore la calidad.
+
+### Arreglos posteriores al merge
+
+Población: tareas de solución `Done` con la ventana de 28 días cerrada. «Noviembre» = fusionadas desde el
+2026-11-01; «histórico» = antes. El intervalo es *bootstrap* (se recalcula la tasa 4.000 veces con
+remuestreos de las tareas).
+
+| Tier | Vía | Tareas | Líneas | Arreglos | Con ≥1 arreglo | Arreglos / 1.000 líneas | Intervalo 95 % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium | Con plan (doc-14) | 23 | 9.246 | 21 | 12 | 2,27 | 1,20–3,74 |
+| Medium | Directa sin plan, noviembre | 22 | 4.221 | 11 | 7 | 2,61 | 1,00–4,91 |
+| Medium | Directa, histórico | 112 | 77.769 | 47 | 35 | 0,60 | 0,37–0,95 |
+| Complex | Con plan (doc-14) | 9 | 23.124 | 24 | 5 | 1,04 | 0,38–1,34 |
+| Complex | SDD, noviembre | 13 | 52.518 | 37 | 9 | 0,70 | 0,32–1,23 |
+| Complex | SDD, histórico | 54 | 229.255 | 81 | 36 | 0,35 | 0,25–0,51 |
+
+Prueba de permutación (probabilidad de ver una diferencia igual o mayor por azar; solo tareas con líneas
+escritas a mano):
+
+| Comparación | Tasas | p |
+| --- | --- | --- |
+| Medium: con plan frente a directa sin plan, noviembre | 2,27 / 2,37 | 0,93 |
+| Complex: con plan frente a SDD, noviembre | 1,04 / 0,70 | 0,43 |
+| Complex de business-partner-portal: con plan frente a SDD histórico | 1,10 / 0,45 | 0,01 |
+| La misma, sin T-391 | 0,94 / 0,45 | 0,02 |
+| Medium: directa sin plan, noviembre frente a histórico | 2,37 / 0,57 | < 0,01 |
+| Complex: SDD, noviembre frente a histórico | 0,70 / 0,35 | 0,07 |
+
+### Cobertura de dominio
+
+Comprobación hecha el 2026-12-23, **después de los merges**: tres jueces en contexto nuevo leyeron cada
+PR tal como se fusionó. No sustituye al control que doc-14 pedía antes del merge, que casi no se registró.
+
+Conformidad: ¿cada criterio de dominio tiene una regla o una sección de CONTEXT.md que lo enuncia?
+
+| Tarea | Criterios de dominio | Documentados | Sin sitio |
+| --- | --- | --- | --- |
+| T-353 | 3 | 3 | 0 |
+| T-354 | 2 | 2 | 0 |
+| T-355 | 4 | 4 | 0 |
+| T-358 | 0 | — | — |
+| T-364 | 7 | 7 | 0 |
+| T-365 | 3 | 3 | 0 |
+| T-367 | 5 | 4 | 1 |
+| T-368 | 2 | 2 | 0 |
+| T-369 | 6 | 6 (1 parcial) | 0 |
+| T-374 | 4 | 4 | 0 |
+| **Total** | **36** | **35** | **1** |
+
+Cobertura en las 5 Complex: requisitos de dominio que habría recogido una spec, sacados del código, y dónde
+quedaron.
+
+| Tarea | Requisitos | Regla | CONTEXT.md | Proceso | Ninguno |
+| --- | --- | --- | --- | --- | --- |
+| T-354 | 8 | 6 | 2 | 0 | 0 |
+| T-367 | 12 | 6 | 1 | 0 | 5 |
+| T-368 | 16 | 15 | 0 | 0 | 1 |
+| T-369 | 16 | 14 | 1 | 0 | 1 |
+| T-374 | 16 | 14 | 2 | 0 | 0 |
+| **Total** | **68** | **55** | **6** | **0** | **7 (10 %)** |
+
+Los 7 sin sitio:
+
+- T-367: idioma de respaldo del nombre de un estado en pantalla; orden de la lista de facturas por el orden
+  del estado (es también el criterio sin sitio); la columna Estado no se busca ni se filtra; nombre de las
+  opciones de «mover a estado» en el idioma de respaldo; búsqueda de esas opciones por código o por nombre.
+- T-368: orden del desplegable de estados cuando hay varias máquinas.
+- T-369: orden de la columna del estado del ERP, que no se busca ni se filtra.
+
+### Coste
+
+- La única comparación directa es la A/B de T-391 y T-392 (notas de T-351): el mismo trabajo costó
+  82–92 $ con plan, sin contar el plan, y 88–97 $ por SDD. La sesión activa fue igual (~2,2 h).
+- El ciclo mediano es menor con plan (0,50 d frente a 1,60 d por SDD en noviembre), pero esas Complex
+  también son más pequeñas (mediana de 1.237 líneas frente a 3.397). No demuestra un ahorro.
+- SDD produce más texto (~8.900 palabras frente a ~770). En la A/B ese texto no se tradujo en un coste mayor.
+
+### Lectura
+
+- **Noviembre fue peor en las vías sin plan de doc-14 también.** La tasa de la directa sin plan se
+  multiplicó por cuatro y la de SDD por dos. Comparar la vía con plan solo con el histórico la perjudica.
+- **Dentro de noviembre no se distingue ninguna vía.** En Medium las tasas son casi iguales: el plan no
+  muestra efecto. En Complex la tasa con plan es mayor, pero el azar basta para explicarlo.
+- **En Complex ningún corte favorece a la vía con plan** donde hay más de una tarea por grupo: ni en
+  conjunto, ni sin T-391 (0,84), ni sin subtareas (1,04 frente a 0,49), ni dentro de business-partner-portal.
+- **El dominio no se pierde sin spec.** El 90 % de los requisitos quedó en una regla o en CONTEXT.md. La
+  medición de `tools` del 2026-11-02 dio 33 de 39 (85 %) sobre specs de SDD, con otro procedimiento. Los
+  huecos son de presentación y de opciones de selección; ninguno afecta a datos guardados ni a permisos.
+- **Lo que sostiene la recomendación es la carga de la prueba.** El experimento pedía igualar o batir 0,61
+  y 0,32. No lo hizo, y tampoco hay un ahorro medido que compense la duda.
+- **Ampliar la medición no compensa.** Con 9 y 13 tareas no se distingue 1,04 de 0,70. Separarlas exigiría
+  muchas más Complex del mismo bounded context y el mismo periodo por las dos vías.
+
+### Límites
+
+- **Vía y bounded context van juntos.** 8 de las 9 Complex con plan son de business-partner-portal; 11 de
+  las 13 por SDD son de `tools`. No se puede separar el efecto de cada uno.
+- T-391 aporta 14 de los 24 arreglos de las Complex con plan. Es la extracción de facturas con un modelo de
+  lenguaje, un flujo que se siguió ajustando después.
+- Un commit `fix` puede contar en varias tareas, y una tarea padre comparte líneas con sus subtareas. Los
+  37 arreglos de SDD en noviembre son 24 commits distintos; los 24 de la vía con plan, 20.
+- SZZ no separa un defecto de un cambio de requisito.
+- La gravedad de los hallazgos no se compara: ni el histórico ni las tareas por SDD la guardan.
+- Los jueces leyeron la tarea y la PR antes de listar los requisitos, así que la lista no es del todo ciega.
+  No ejecutaron tests.
+
 ## Método
 
 Se ejecuta desde la raíz del checkout principal.
@@ -683,4 +798,189 @@ if __name__=='__main__':
             for g in ('doc14','sdd','direct-sin-plan','hist'):
                 sel=[r for r in rows if r['cell']==cl and r['tier']==tier and r['grp']==g]
                 if sel: print(cl,tier,g,fmt(agg(sel)))
+```
+
+### Comparación final (T-351)
+
+Sustituye a los scripts anteriores para medir después del 2026-12-20. Ese día se reescribió la historia del
+repositorio: los hashes y los números de PR de las secciones anteriores son los del repositorio archivado.
+El método no cambia; cambian tres cosas:
+
+- **El merge de cada PR se busca por su asunto** (número y rama) en `origin/main`, no por su hash. Las PR
+  sin ese merge quedan fuera; el script las lista.
+- **La población sale de las etiquetas:** todas las tareas de solución `Done`, Medium o Complex.
+- **`RENAME`** es el hash nuevo del commit que renombró `cliter/` a `blueprint/`.
+
+T-375 y T-426 quedan fuera, como en «Grupo de control del experimento». `measure3.py` se ejecuta desde la
+raíz de un checkout y tarda unos 2 minutos con 8 procesos.
+
+```bash
+git fetch origin
+for r in catalyst-archive catalyst-archive-2 catalyst; do
+  GITHUB_TOKEN= gh pr list -R aurorajs-ai/$r --state all --limit 3000 \
+    --json number,headRefName,state,mergedAt,mergeCommit,createdAt,title,body > <dir>/prs-$r.json
+done
+python3 <dir>/measure3.py <dir> <dir>/result3.json
+python3 <dir>/agg3.py <dir>/result3.json
+python3 <dir>/perm.py <dir>/result3.json
+```
+
+```python
+"""T-351 final measurement: same method as measure2.py (SZZ, 28 d, hand-written lines, blueprint rename),
+over the rewritten history. PR merge commits are resolved by merge subject (number + branch), not by hash.
+Run from a checkout of the repo with origin/main fetched. usage: measure3.py <prs-dir> <out.json>"""
+import glob, json, os, re, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timedelta, timezone
+DIR, OUT = sys.argv[1], sys.argv[2]
+WINDOW = timedelta(days=28); NOW = datetime.now(timezone.utc)
+RENAME = '4312eaeea3c16b2d37e7ed26cb0a89e3cfd99486'
+NOISE = re.compile(r'(aurora\.types\.ts$|pnpm-lock\.yaml$|^\.backlog/|business-rules-index\.json$|harness-rules-index\.json$|^docs/business-rules/INDEX\.md$|^packages/cli/src/templates/)')
+CODE = re.compile(r'^(?!.*/\.tmp_)(?!backend/src/database/).*\.(ts|html|css|scss|eta|mjs|js)$')
+FIX = re.compile(r'^fix(\(|:|!)')
+EXCL = {'cli', 'framework', 'harness', 'docs', 'manual'}
+def sh(*a): return subprocess.run(a, capture_output=True, check=True).stdout.decode('utf8', 'replace')
+def dt(s): return datetime.fromisoformat(s.replace('Z', '+00:00'))
+def both(p): return {p, re.sub(r'^cliter/', 'blueprint/', p), re.sub(r'^blueprint/', 'cliter/', p)}
+merges = {}
+for l in sh('git', 'log', 'origin/main', '--merges', '--format=%H|%s').splitlines():
+    h, s = l.split('|', 1); m = re.match(r'Merge pull request #(\d+) from [^/]+/(\S+)', s)
+    if m: merges[(int(m[1]), m[2])] = h
+prs = []  # (repo, number, branch, mergedAt, commit)
+missing = []
+for repo in ('catalyst-archive', 'catalyst-archive-2', 'catalyst'):
+    for p in json.load(open(f'{DIR}/prs-{repo}.json')):
+        if not p['mergedAt']: continue
+        c = merges.get((p['number'], p['headRefName']))
+        (prs if c else missing).append(dict(repo=repo, n=p['number'], br=p['headRefName'], at=p['mergedAt'], c=c))
+def load():
+    d = {}
+    for f in glob.glob('.backlog/tasks/*.md') + glob.glob('.backlog/completed/*.md') + glob.glob('.backlog/archive/tasks/*.md'):
+        t = open(f, errors='ignore').read()
+        tid = re.search(r'^id: (.*)$', t, re.M)[1].strip().upper()
+        m = re.search(r'^labels:\n((?:\s+- .*\n)+)', t, re.M)
+        labels = re.findall(r"- '?([^'\n]+)'?", m[1]) if m else []
+        g = lambda p: [l[len(p):] for l in labels if l.startswith(p)]
+        c = dt(re.search(r"^created_date: '?([^'\n]+)'?", t, re.M)[1].replace(' ', 'T'))
+        if c.tzinfo is None: c = c.replace(tzinfo=timezone.utc)
+        src = {int(x) for x in re.findall(r'\*\*Fuente:\*\*\s*PR #(\d+)', t)}
+        mine = [p for p in prs if re.match(rf'task/{re.escape(tid)}$', p['br'], re.I) or (p['repo'] == 'catalyst-archive' and p['n'] in src)]
+        lost = [p['n'] for p in missing if re.match(rf'task/{re.escape(tid)}$', p['br'], re.I)]
+        r = re.search(r'\*\*Rondas de corrección:\*\*\s*(\S+)', t)
+        d[tid] = dict(tid=tid, file=f, status=re.search(r'^status: (.*)$', t, re.M)[1].strip(), tier=(g('tier:') or ['?'])[0],
+            path=(g('path:') or ['?'])[0], bcs=g('bc:'), created=c, doc14=bool(re.search(r'doc-14|Experimento T-351', t)),
+            plan='SECTION:PLAN:BEGIN' in t, rounds=r[1] if r else None, prs=mine, lost=lost)
+    return d
+allfix = []
+for b in sh('git', 'log', 'origin/main', '--no-merges', '--since=2026-05-01', '--format=@@%H|%cI|%s', '--name-only').split('@@')[1:]:
+    head, *fs = b.strip().split('\n')
+    if head.count('|') < 2: continue
+    h, d, s = head.split('|', 2)
+    if FIX.match(s): allfix.append((dt(d), h, s, {f for f in fs if f and not NOISE.search(f)}))
+def generated(c, path):
+    for ref in (c, f'{c}^1'):
+        r = subprocess.run(['git', 'cat-file', 'blob', f'{ref}:{path}'], capture_output=True)
+        if r.returncode == 0: return b'@aurora-catalyst-generated' in r.stdout[:600]
+    return False
+HUNK = re.compile(r'^@@ -(\d+)(?:,(\d+))? ', re.M)
+def szz(fix, paths, own):
+    for f in paths:
+        try: diff = sh('git', 'diff', '-U0', f'{fix}^', fix, '--', f)
+        except subprocess.CalledProcessError: continue
+        for a, b in HUNK.findall(diff):
+            n = 1 if b == '' else int(b)
+            if n == 0: continue
+            try: bl = sh('git', 'blame', '--porcelain', '--ignore-rev', RENAME, '-L', f'{a},+{n}', f'{fix}^', '--', f)
+            except subprocess.CalledProcessError: continue
+            if any(l.split(' ', 1)[0] in own for l in bl.split('\n') if re.match(r'^[0-9a-f]{40} ', l)): return True
+    return False
+def measure(t):
+    last = dt(max(p['at'] for p in t['prs'])); lines, files, own = 0, set(), set()
+    for p in t['prs']:
+        c = p['c']
+        for ln in sh('git', 'diff', '--numstat', f'{c}^1', c).split('\n'):
+            a = ln.split('\t')
+            if len(a) == 3 and a[0].isdigit() and not NOISE.search(a[2]) and CODE.search(a[2]) and not generated(c, a[2]): lines += int(a[0]) + int(a[1])
+        for f in sh('git', 'diff', '--name-only', f'{c}^1', c).split('\n'):
+            if f and not NOISE.search(f): files |= both(f)
+        own |= set(sh('git', 'rev-list', f'{c}^1..{c}').split())
+    att = [x for x in allfix if last < x[0] <= last + WINDOW and x[1] not in own and x[3] & files and szz(x[1], sorted(x[3] & files), own)]
+    return dict(tid=t['tid'], file=t['file'], tier=t['tier'], path=t['path'], bcs=t['bcs'], doc14=t['doc14'], plan=t['plan'], rounds=t['rounds'],
+        prs=[p['n'] for p in t['prs']], repo=t['prs'][0]['repo'], merged=last.isoformat(), complete=NOW - last >= WINDOW, lines=lines, nfiles=len(files),
+        fixes=[[x[1][:10], x[0].date().isoformat(), x[2][:100]] for x in att], cycle=(last - t['created']).total_seconds() / 86400)
+if __name__ == '__main__':
+    T = load()
+    sel = [t for t in T.values() if t['status'] == 'Done' and t['tier'] in ('medium', 'complex') and t['bcs'] and not set(t['bcs']) & EXCL]
+    print('PR sin merge en la historia nueva:', len(missing), [(m['repo'], m['n'], m['br']) for m in missing if m['br'].startswith('task/')])
+    print('solucion Done', len(sel), 'sin PR', sorted(t['tid'] for t in sel if not t['prs']))
+    with ProcessPoolExecutor(8) as ex: rows = list(ex.map(measure, [t for t in sel if t['prs']]))
+    json.dump(rows, open(OUT, 'w'), indent=1); print('medidas', len(rows))
+```
+
+```python
+# agg3.py
+import json, random, statistics as st, sys
+R=[r for r in json.load(open(sys.argv[1])) if r['tid'] not in ('T-375','T-426')]
+def cell(r):
+    b=set(r['bcs'])
+    if len(b)>4: return 'multi'
+    if 'business-partner-portal' in b: return 'bpp'
+    if 'automation' in b: return 'automation'
+    if b<={'tools','acme'}: return 'tools'
+    return 'otros'
+def grp(r):
+    if r['merged'][:10]<'2026-11-01': return 'hist-'+r['path']
+    if r['doc14'] and r['plan'] and r['path']=='direct': return 'doc14'
+    if r['path']=='sdd': return 'sdd'
+    return 'directa+plan-sin-doc14' if r['plan'] else 'directa-sin-plan'
+for r in R: r['cell'],r['grp'],r['F']=cell(r),grp(r),len(r['fixes'])
+random.seed(351)
+def rate(s): L=sum(r['lines'] for r in s); return 1000*sum(r['F'] for r in s)/L if L else None
+def ci(s,n=4000):
+    v=sorted(x for x in (rate(random.choices(s,k=len(s))) for _ in range(n)) if x is not None)
+    return f"[{v[int(.025*len(v))]:.2f}-{v[int(.975*len(v))]:.2f}]" if v else '-'
+def show(lbl,s):
+    c=[r for r in s if r['complete']]
+    if not s: return
+    x=rate(c) if c else None
+    cy=[r['cycle'] for r in s if r['cycle']>0]
+    print(f"{lbl:44} n={len(s):3} cerr={len(c):3} L={sum(r['lines'] for r in c):6} F={sum(r['F'] for r in c):3} conFix={sum(r['F']>0 for r in c):3} tasa={'-' if x is None else f'{x:.2f}'} {ci(c) if c else ''} medL={st.median([r['lines'] for r in c]) if c else '-'} ciclo={st.median(cy) if cy else 0:.2f}")
+G=['doc14','sdd','directa-sin-plan','directa+plan-sin-doc14','hist-direct','hist-sdd']
+print('== global');
+for t in ('medium','complex'):
+    for g in G: show(f'{t} {g}',[r for r in R if r['tier']==t and r['grp']==g])
+print('== por BC')
+for c in ('bpp','automation','tools','otros','multi'):
+    for t in ('medium','complex'):
+        for g in G: show(f'{c} {t} {g}',[r for r in R if r['cell']==c and r['tier']==t and r['grp']==g])
+print('== rondas'); 
+for t in ('medium','complex'):
+    for g in G:
+        v=[int(r['rounds']) for r in R if r['tier']==t and r['grp']==g and (r['rounds'] or '').isdigit()]
+        if v: print(t,g,'n',len(v),'media %.2f'%st.mean(v))
+print('== detalle periodo, ventana cerrada')
+for r in sorted(R,key=lambda r:(r['tier'],r['grp'],r['merged'])):
+    if r['merged'][:10]>='2026-11-01' and r['complete']: print(r['tid'],r['tier'],r['grp'],r['cell'],r['merged'][:10],'L',r['lines'],'F',r['F'],'r',r['rounds'],[f[0]+' '+f[2][:60] for f in r['fixes']])
+```
+
+```python
+# perm.py
+import sys,io,contextlib,random
+sys.argv=['x',sys.argv[1]]
+with contextlib.redirect_stdout(io.StringIO()): exec(open(sys.argv[1].replace('result3.json','agg3.py')).read())
+A=[r for r in R if r['complete'] and r['lines']>0]
+def test(l,a,b,n=20000):
+    d=rate(a)-rate(b); p=a+b; k=0
+    for _ in range(n):
+        random.shuffle(p)
+        if abs(rate(p[:len(a)])-rate(p[len(a):]))>=abs(d)-1e-12: k+=1
+    print(f"{l}: {len(a)} vs {len(b)}; {rate(a):.2f} vs {rate(b):.2f}; p={k/n:.2f}")
+g=lambda t,*gs,c=None:[r for r in A if r['tier']==t and r['grp'] in gs and (c is None or r['cell']==c)]
+test('Complex doc14 vs SDD nov',g('complex','doc14'),g('complex','sdd'))
+test('Medium doc14 vs directa nov',g('medium','doc14'),g('medium','directa-sin-plan'))
+test('Complex bpp doc14 vs SDD hist',g('complex','doc14',c='bpp'),g('complex','hist-sdd',c='bpp'))
+test('Complex bpp doc14 sin T-391 vs SDD hist',[r for r in g('complex','doc14',c='bpp') if r['tid']!='T-391'],g('complex','hist-sdd',c='bpp'))
+test('Medium bpp doc14 vs directa hist',g('medium','doc14',c='bpp'),g('medium','hist-direct',c='bpp'))
+test('Medium directa nov vs hist',g('medium','directa-sin-plan'),g('medium','hist-direct'))
+test('Complex SDD nov vs hist',g('complex','sdd'),g('complex','hist-sdd'))
 ```
