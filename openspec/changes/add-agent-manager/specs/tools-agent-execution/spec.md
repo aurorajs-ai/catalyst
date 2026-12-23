@@ -242,16 +242,21 @@ or logged.
 
 ### Requirement: A consumer can erase the content of its runs
 
-The port SHALL let a consumer erase every run that read a document, by the reference of the document
-and inside the transaction of the consumer, failed and pending runs included. Erasing
-SHALL remove the input, the output, the error detail and the document references of each run, and
-SHALL delete the corrections and the test cases made from them. The version, the date, the tokens,
-the duration and whether the run failed SHALL stay.
+The port SHALL let a consumer erase every run that read a document, failed and pending ones
+included, by the reference of the document and inside the transaction of the consumer. Erasing SHALL
+remove the input, the output, the error detail and the references of each run, and SHALL delete its
+corrections and every test case made from it or that takes the document. The version, the date, the
+tokens, the duration and whether the run failed SHALL stay.
 
 #### Scenario: A run that failed
 
 - **WHEN** a document was read by a run that failed and by another that completed, and it is erased
 - **THEN** neither run keeps its content
+
+#### Scenario: A loaded case takes the document
+
+- **WHEN** a case loaded from a file takes a document and that document is erased
+- **THEN** the case and its battery results no longer exist, although no run read the document
 
 #### Scenario: The transaction of the consumer fails
 

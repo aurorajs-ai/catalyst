@@ -684,6 +684,33 @@ describe('tools agent runner (e2e)', () => {
       }
     });
 
+    it('removes the cases that take the document but come from no run', async () => {
+      const definition = await declare('erase-loaded-case');
+      const [major] = await rows(sql`
+        SELECT m.id FROM tools_agent_major m JOIN tools_agent a ON a.id = m.agent_id
+        WHERE a.code = ${definition.code}
+      `);
+      const [gone, kept] = [randomUUID(), randomUUID()];
+      const [goneCase, keptCase] = [randomUUID(), randomUUID()];
+      for (const [id, reference] of [
+        [goneCase, gone],
+        [keptCase, kept],
+      ]) {
+        const stored = JSON.stringify({ file: { mediaType: 'application/pdf', reference } });
+        await db.execute(sql`INSERT INTO tools_agent_case
+          (id, major_id, name, input, expected_values, created_at)
+          VALUES (${id}, ${major.id}, 'loaded', ${stored}, '{}', NOW())`);
+      }
+
+      // No run ever read the document.
+      await db.transaction((transaction) => runner.eraseRuns(gone, { transaction }));
+
+      const left = await rows(
+        sql`SELECT id FROM tools_agent_case WHERE id IN (${goneCase}, ${keptCase})`,
+      );
+      expect(left).toEqual([{ id: keptCase }]);
+    });
+
     it('leaves everything as it was when the transaction of the consumer fails', async () => {
       const { definition, reference, runId } = await fill('erase-rollback');
 

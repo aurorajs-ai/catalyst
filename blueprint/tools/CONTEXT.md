@@ -88,7 +88,8 @@ To declare, connect or test an agent, read `.claude/skills/catalyst-agent/SKILL.
   retryable mark and the usage when the provider reported it. A stream the consumer stops is a
   `FAILED` run with the tokens reported until then. `eraseRuns` takes the reference of a document and
   runs inside the transaction of the consumer: every run that read it, failed ones included, loses
-  its content, corrections and cases; the figures stay.
+  its content, corrections and cases; the figures stay. A loaded case that takes the document goes
+  too, with its battery results.
 - **Final values and corrections.** `recordFinal` takes the values a person accepted, partial or
   whole: a field not sent is not checked. Each difference with the answer, by the comparators of the
   major version, becomes a `PENDING` correction; a second call replaces them while none is
@@ -125,6 +126,10 @@ To declare, connect or test an agent, read `.claude/skills/catalyst-agent/SKILL.
   `agent-major`, `agent-version`, `agent-activation` or `agent-battery-run` reaches them. Among these
   four, a relation does cross permissions: reading corrections or cases reaches their run, and reading
   battery results reaches their case and its run.
+  A battery reads the document that a case names without the permission of its consumer: loading cases,
+  starting batteries and reading their results amounts to reading every supplier document, and with
+  `editDraft`, to reading any value printed in one, those of ENCRYPTED custom fields included. Give
+  these permissions to administrators only.
 - **Deletes.** A version with a run or an activation record cannot be deleted. Deleting a draft
   deletes its batteries and their results. Deleting a run deletes its corrections and cases.
 

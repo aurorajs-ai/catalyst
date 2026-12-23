@@ -32,8 +32,9 @@ import {
   type ToolsAgentUsage,
 } from '@bridges/tools/agent/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, inArray, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { toolsAgentRunError, toolsErrorName } from '../functions/tools-agent-run-error.function.js';
 import {
   toolsBuildAgentProviderRequest,
@@ -248,6 +249,9 @@ export class ToolsAgentRunnerService implements Omit<
     { transaction }: { transaction: unknown },
   ): Promise<void> {
     const tx = transaction as NodePgDatabase;
+    const takesDocument = (input: AnyPgColumn) =>
+      sql`jsonb_path_exists(${input}::jsonb, '$.*.reference ? (@ == $reference)',
+        jsonb_build_object('reference', ${documentReference}::text))`;
 
     // The runs first: their row locks make a collection in flight wait and then see the erasure.
     // By document and not by run: a consumer never learns the id of a run that failed.
@@ -262,18 +266,19 @@ export class ToolsAgentRunnerService implements Omit<
         erasedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       })
-      .where(
-        sql`jsonb_path_exists(${toolsAgentRunTable.input}::jsonb, '$.*.reference ? (@ == $reference)',
-          jsonb_build_object('reference', ${documentReference}::text))`,
-      )
+      .where(takesDocument(toolsAgentRunTable.input))
       .returning({ id: toolsAgentRunTable.id });
-    if (erased.length === 0) return;
 
     const runIds = erased.map(({ id }) => id);
     await tx
       .delete(toolsAgentCorrectionTable)
       .where(inArray(toolsAgentCorrectionTable.runId, runIds));
-    await tx.delete(toolsAgentCaseTable).where(inArray(toolsAgentCaseTable.runId, runIds));
+    // A loaded case comes from no run, and its battery results hold readings of the document.
+    await tx
+      .delete(toolsAgentCaseTable)
+      .where(
+        or(inArray(toolsAgentCaseTable.runId, runIds), takesDocument(toolsAgentCaseTable.input)),
+      );
   }
 
   /** Everything that can refuse a run before its provider is called. It writes nothing. */
