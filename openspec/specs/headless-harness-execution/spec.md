@@ -163,15 +163,16 @@ directly, since the human already approved the split in conversation.
 
 ### Requirement: Dispatched-Minor exception to the tier table
 
-The system SHALL require TDD and a Sonnet review for any dispatched Minor task, even though the
-interactive tier table would normally skip both for Minor work, because a weaker model executes
-it unattended.
+The system SHALL require a Sonnet review for any dispatched Minor task, even though the interactive
+tier table would normally skip it for Minor work, because a weaker model executes it unattended. TDD
+is not part of the exception: it applies in any tier when the task changes the behavior of
+hand-written code.
 
-#### Scenario: A local-lane Minor task still gets TDD and review
+#### Scenario: A local-lane Minor task still gets a review
 
 - **WHEN** a `tier:minor` task is dispatched to the local lane
-- **THEN** its execution follows TDD and its dispatch close includes the local lane's Sonnet
-  reviewer, despite Minor normally skipping both gates in an interactive session
+- **THEN** its dispatch close includes the local lane's Sonnet reviewer, despite Minor normally
+  skipping that gate in an interactive session
 
 ### Requirement: Security paths never dispatch to the local lane
 

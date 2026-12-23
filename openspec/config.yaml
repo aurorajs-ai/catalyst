@@ -225,7 +225,7 @@ rules:
       edit the rule file directly (state `derogated` plus a replacement rule with
       a new identifier) and run `pnpm hr:generate && pnpm hr:validate`. This is a
       manual catalog edit, not a promote command.
-    - Sequence tasks TEST-FIRST — for every task that writes non-trivial
+    - Sequence tasks TEST-FIRST — for every task that changes the behavior of
       hand-written code, emit the failing-test task BEFORE its implementation task
       (red → green → refactor, per `superpowers:test-driven-development`). EXCLUDE
       tasks that only touch CLI-generated code (`@aurora-catalyst-generated`) —

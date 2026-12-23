@@ -428,7 +428,7 @@ export function backlogRulesForTask(taskId: string, mainCheckoutPath: string): s
  *
  * Granted per launch rather than as a standing `Bash(pnpm --filter * test*)` in the lane settings:
  * that trailing glob matched every pnpm subcommand whose words happened to line up, while TDD is
- * mandatory for a dispatched task and the executor needs exactly one command to run.
+ * mandatory when a task changes behavior and the executor needs exactly one command to run.
  */
 export function testCommandRuleForTask(declared: string | null): string[] {
   const resolved = resolveTestCommand(declared);
