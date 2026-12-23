@@ -43,7 +43,7 @@ export class OAuthCentralApplicationInitializer implements OnApplicationBootstra
     private readonly updateApplicationHandler: OAuthUpdateApplicationByIdHandler,
   ) {}
 
-  /** @rule BR-OAUTH-APPLICATION-003 */
+  /** @rule BR-OAUTH-APPLICATION-004 */
   @WithSystemContext('o-auth.central-application-initializer')
   async onApplicationBootstrap(): Promise<void> {
     const mode = resolveAuthenticationMode(this.configService.get<string>('OAUTH_STRATEGY'));

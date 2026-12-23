@@ -3,7 +3,7 @@ bounded_contexts:
   - o-auth
 aggregates:
   - o-auth/credential
-last_updated: 2026-10-18
+last_updated: 2026-12-23
 keywords:
   - impersonación
   - impersonation
@@ -123,6 +123,7 @@ Sucesora de **BR-OAUTH-CREDENTIAL-004**; conserva todo lo que esa regla fijaba s
 
 ### Reglas relacionadas
 
+- **BR-OAUTH-BROWSERSESSION-001** — la mutación sigue siendo el único transporte que devuelve el token y rechaza una petición con la cookie; `/auth/impersonation` inicia la impersonación sin devolverlo.
 - **BR-OAUTH-CREDENTIAL-004** — regla derogada que esta sucede (retirada la respuesta REST).
 - **BR-OAUTH-CREDENTIAL-001** y **BR-OAUTH-CREDENTIAL-006** — vetos previos y fila de auditoría, sin cambios.
 - **BR-OAUTH-HUBSESSION-005** — un token con `act` no crea hub_session.

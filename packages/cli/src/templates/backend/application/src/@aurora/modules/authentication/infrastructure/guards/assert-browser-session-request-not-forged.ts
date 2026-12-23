@@ -7,6 +7,7 @@ import { BROWSER_SESSION_KEY_HEADER } from '../../domain/ports/browser-session-r
  * make the browser send the cookie, but it cannot set the custom header without a preflight. A
  * request without `Origin` is a same-origin read, which the header covers.
  *
+ * @rule BR-OAUTH-BROWSERSESSION-003
  * @param allowedOrigins - The value of `APP_CORS_ORIGIN`.
  */
 export function assertBrowserSessionRequestNotForged(

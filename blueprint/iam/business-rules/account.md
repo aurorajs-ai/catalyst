@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-12-20
+last_updated: 2026-12-23
 keywords:
   - segundo factor
   - two-factor
@@ -399,7 +399,7 @@ iamChangePasswordMeAccount(currentPassword, newPassword)
 - `backend/src/@api/iam/account/resolvers/iam-change-password-me-account.resolver.ts:16-28` — mutación GraphQL; `backend/src/@api/iam/account/controllers/iam-change-password-me-account.controller.ts:14-40` — `POST iam/account/change-password-me`.
 - `backend/src/@api/iam/account/graphql/iam-account.graphql:212` — firma `iamChangePasswordMeAccount(currentPassword: String!, newPassword: String!): Boolean!`.
 - `backend/src/i18n/es/iam.json:28` y `backend/src/i18n/en/iam.json:28` — clave `wrongCurrentPassword`.
-- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-45` — transacción de revocación al otro lado del puerto (ver BR-IAM-ACCOUNT-006).
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:19-46` — transacción de revocación al otro lado del puerto (ver BR-IAM-ACCOUNT-006).
 
 ### Tests
 
@@ -840,6 +840,7 @@ Sucesora de **BR-IAM-ACCOUNT-006**; el invariante no cambia, pero el update masi
 
 ### Reglas relacionadas
 
+- **BR-IAM-ACCOUNT-025** — amplía el alcance a las sesiones de navegador y a los tokens de impersonación que la cuenta obtuvo como operador.
 - **BR-IAM-ACCOUNT-006** — regla derogada que esta sucede (retirados los updates masivos de cuentas y de usuarios).
 - **BR-IAM-ACCOUNT-014** — una cuenta gestionada se desactiva a través de su dueño; la revocación sigue a esa escritura.
 - **BR-OAUTH-ACCESSTOKEN-003** — las filas revocadas hacen que el token falle en la petición siguiente.
@@ -1334,3 +1335,53 @@ emisión de token (authorization_code | refresh_token | client_credentials | imp
 - **BR-IAM-ACCOUNT-014** — la guarda de registro gestionado corre antes y se extiende al borrado del usuario.
 - **BR-IAM-ACCOUNT-016** — borrar el usuario revoca los tokens y sesiones de la cuenta.
 - **BR-IAM-ACCOUNT-018** — la guarda de `SUDO` corre antes y se extiende al borrado del usuario.
+
+---
+
+## BR-IAM-ACCOUNT-025 — Desactivar una cuenta, cambiar su contraseña o borrar su usuario termina también sus sesiones de navegador
+
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | `openspec/changes/archive/2026-12-23-adopt-full-bff-browser-session/proposal.md` |
+
+### Enunciado
+
+La revocación de **BR-IAM-ACCOUNT-016** alcanza las sesiones de navegador de la cuenta y los tokens de impersonación que la cuenta obtuvo como operador. Si un operador está impersonando a la cuenta afectada, su sesión no termina: vuelve al operador con otra clave de identidad. Todo ocurre en la misma transacción. En un satélite, el hub revoca sus propios tokens y la sesión del satélite termina en su siguiente renovación.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --- | --- |
+| 1 | Desactivación, contraseña nueva o borrado del usuario de la cuenta | Terminan todas sus sesiones de navegador |
+| 2 | La cuenta es el operador de una impersonación en curso | Su sesión termina y el token de impersonación se revoca |
+| 3 | La cuenta impersonó sin sesión de navegador | Sus tokens de impersonación también se revocan |
+| 4 | La cuenta es la impersonada en la sesión de otro operador | La impersonación acaba y la sesión sigue como el operador, con otra clave |
+| 5 | La cuenta es de un hub y la sesión es de un satélite | La sesión termina cuando el hub rechaza la siguiente renovación |
+| 6 | La revocación falla a mitad | No queda ninguna revocación parcial y el fallo llega a quien la pidió |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:31-70` — transacción de revocación.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:51-54` — tokens de impersonación del operador.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.ts:58-65` — sesiones de la cuenta y sesiones que la impersonan.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:398` — desactivación y contraseña.
+- `backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts:59` — contraseña propia.
+- `backend/src/@app/iam/user/application/reset-password/iam-reset-password-user.handler.ts:78` — restablecimiento de contraseña.
+- `backend/src/@app/iam/user/application/delete/iam-delete-user-by-id.handler.ts:91` — borrado del usuario.
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts:'revokes the browser sessions of the accounts and returns those that impersonate one to their operator'`
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts:'revokes the tokens that the accounts hold as impersonators of another account'`
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-account-sessions.service.spec.ts:'propagates a failure so the caller sees it (the transaction rolls back)'`
+- `backend/test/acceptance/o-auth/browser-session-impersonation.e2e-spec.ts:'ends the sessions of a revoked account and returns those that impersonate it to their operator'`
+- `backend/test/acceptance/o-auth/browser-session-impersonation.e2e-spec.ts:'revokes the impersonation tokens of a revoked operator, with or without a browser session'`
+- `backend/test/acceptance/o-auth/browser-session-hub.e2e-spec.ts:'ends the session when the hub refuses the refresh token'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-016** — escrituras que causan la revocación y su orden; esta regla amplía su alcance.
+- **BR-OAUTH-BROWSERSESSION-004** — la clave de identidad que cambia al volver al operador.
+- **BR-OAUTH-BROWSERSESSION-005** — la renovación rechazada que termina la sesión de un satélite.

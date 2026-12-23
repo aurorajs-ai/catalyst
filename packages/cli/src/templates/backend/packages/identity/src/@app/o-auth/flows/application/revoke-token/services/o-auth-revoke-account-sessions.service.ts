@@ -25,7 +25,8 @@ export class OAuthRevokeAccountSessionsService {
 
   /**
    * @rule BR-IAM-ACCOUNT-016 — a deactivation or a password change ends every session of the
-   * account, the browser sessions included.
+   * account.
+   * @rule BR-IAM-ACCOUNT-025 — the browser sessions and the impersonation tokens included.
    */
   async main(accountIds: string[], options?: RepositoryOptions): Promise<void> {
     if (accountIds.length === 0) return;
