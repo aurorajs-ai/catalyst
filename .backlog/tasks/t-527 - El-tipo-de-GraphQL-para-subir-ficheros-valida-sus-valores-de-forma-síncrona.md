@@ -1,11 +1,11 @@
 ---
 id: T-527
 title: El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
-status: In Progress
+status: Done
 assignee:
   - '@carlos'
 created_date: '2026-12-23T15:14:51Z'
-updated_date: '2026-12-23T18:27:05Z'
+updated_date: '2026-12-23T18:33:19Z'
 labels:
   - tier:medium
   - lane:frontier
@@ -84,3 +84,15 @@ PR: https://github.com/aurorajs-ai/catalyst/pull/25
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #25
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-23T18:33:19Z
+
+---
+
+PR mergeado: tarea completada.
+
+---
+<!-- COMMENTS:END -->
