@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:48:15Z'
-updated_date: '2026-12-22T22:48:15Z'
+updated_date: '2026-12-23T06:28:28Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -88,3 +88,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Grupos 1 a 3 de 10 implementados (14 de 56 tareas). Grupo 3 pendiente de commit.
+<!-- SECTION:NOTES:END -->
