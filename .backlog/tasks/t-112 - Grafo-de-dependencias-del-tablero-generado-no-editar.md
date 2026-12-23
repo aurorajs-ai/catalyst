@@ -4,7 +4,7 @@ title: Grafo de dependencias del tablero (generado, no editar)
 status: To Do
 assignee: []
 created_date: '2026-09-17T10:53:00Z'
-updated_date: '2026-12-23T17:54:53Z'
+updated_date: '2026-12-23T18:02:01Z'
 labels:
   - tier:minor
   - lane:frontier
@@ -39,9 +39,7 @@ LISTAS — sin dependencias abiertas
   T-455 [To Do] - Explorar la generación y el mantenimiento del BPMN 2.0 de cada proceso de negocio
   T-492 [To Do] - Contexto: evolución del motor de reglas hacia una base de decisión extensible
   T-498 [To Do] - Consultas analíticas en el MCP: agregar, agrupar por periodo y ordenar por agregado
-  T-524 [In Progress] - Los tokens de sesión dejan de llegar al navegador (F-002)
   T-527 [In Progress] - El tipo de GraphQL para subir ficheros valida sus valores de forma síncrona
-  T-528 [In Progress] - El test de scroll de async-multiple-search-select deja de fallar de forma intermitente
 EN ESPERA
   T-437 [To Do] - Clasificador de relevancia para el modo manos libres  espera a: T-436
 <!-- SECTION:DESCRIPTION:END -->
