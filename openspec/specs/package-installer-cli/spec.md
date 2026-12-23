@@ -208,7 +208,6 @@ too (owner rule). The catalog SHALL be:
 
 | Package | Halves | `requires` |
 | --- | --- | --- |
-| `authorization-code` | back | — |
 | `automation` | back, front | `identity` |
 | `business-partner-portal` | back, front | `identity`, `queue-manager`, `common`, `storage-account`, `automation`, `fiscal`, `sap-integration` |
 | `common` | back, front | `identity` |
@@ -236,7 +235,7 @@ also installable on its own. No manifest declares members: grouping is expressed
 #### Scenario: One catalog with declared halves
 
 - **WHEN** the catalog is inspected
-- **THEN** it contains exactly the fourteen packages of the table, each declaring copy paths for at
+- **THEN** it contains exactly the thirteen packages of the table, each declaring copy paths for at
   least one half
 - **AND** it contains no package named `iam` or `o-auth`
 
@@ -291,17 +290,6 @@ destination and as its installer's working directory.
 - **WHEN** `catalyst add identity` runs from a directory with no `backend/src` or no `frontend/src` child
 - **THEN** the command throws an error naming the expected workspace location
 - **AND** no partial copy or wiring is performed in either workspace
-
-### Requirement: A back-only package SHALL install only its backend half
-
-A package that declares `halves: ['back']` SHALL copy and wire only the backend, and SHALL NOT require a
-`frontend/` workspace.
-
-#### Scenario: authorization-code installs only the backend
-
-- **WHEN** `catalyst add authorization-code` runs
-- **THEN** only `templates/backend/packages/authorization-code` is copied and its backend installer runs
-- **AND** nothing under `frontend/` is read, created or changed
 
 ### Requirement: `catalyst add tools` SHALL install both halves of tools without identity
 
@@ -604,7 +592,7 @@ The backend `identity` installer MUST register the `iam` and `o-auth` schemas an
 uses, idempotently. The first registration lets the repositories of both bounded contexts query.
 The second feeds the masked-property query guard: an aggregate missing from it is not walked, so a
 masked property reachable by relation from it becomes queryable again (BR-IAM-USER-002,
-BR-OAUTH-APPLICATION-003).
+BR-OAUTH-APPLICATION-004).
 
 #### Scenario: The seeders of a new application read and write iam and o-auth
 
@@ -1180,3 +1168,14 @@ In a project whose rendered packages own the target bounded context, generating 
 - **GIVEN** a project rendered with `identity` and `tools`
 - **WHEN** the developer generates a project module whose relation declares `modulePath: sales/customer` and `blueprint/sales/customer.module.yaml` does not exist
 - **THEN** generation fails with `relationship.modulePath "sales/customer" does not name an existing schema`, naming the expected file
+
+### Requirement: A package without a frontend half SHALL install only its backend half
+
+A package that declares `halves: ['back']` SHALL copy and wire only the backend, and SHALL NOT require a
+`frontend/` workspace.
+
+#### Scenario: storage-account installs only the backend
+
+- **WHEN** `catalyst add storage-account` runs on an application with `identity`
+- **THEN** only `templates/backend/packages/storage-account` is copied and its backend installer runs
+- **AND** nothing under `frontend/` is read, created or changed

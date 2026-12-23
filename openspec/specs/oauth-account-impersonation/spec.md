@@ -9,10 +9,11 @@ refused, and what audit evidence every impersonation leaves behind.
 
 ### Requirement: Impersonation is a dedicated flow exposed over GraphQL
 
-The system SHALL expose account impersonation as a dedicated OAuth protocol flow over GraphQL only
-(mutation `oAuthCreateImpersonateToken`), and the resolver MUST delegate to the composite handler
-without replicating any validation, veto, or issuance logic. No REST route exposes impersonation
-(`POST /api/o-auth/impersonate` is retired). Impersonation MUST NOT be exposed as an additional `grant_type` of
+The system SHALL issue an impersonation token to a caller only through a dedicated OAuth protocol flow over
+GraphQL (mutation `oAuthCreateImpersonateToken`), and the resolver MUST delegate to the composite handler
+without replicating any validation, veto, or issuance logic. No REST route returns an
+impersonation token (`POST /api/o-auth/impersonate` is retired). The browser session
+of the BFF is the one other caller of the composite handler (`oauth-browser-session`); it returns no token. Impersonation MUST NOT be exposed as an additional `grant_type` of
 `POST /api/o-auth/token`: that endpoint authenticates an application by its declared client
 authentication method, whereas impersonation is requested by an already-authenticated principal
 presenting a Bearer token. The flow follows the hand-written protocol-flow structure per HR-FLOWS-001,
@@ -37,7 +38,7 @@ like every access token it is revocable through its `jti` row. Successor of BR-O
 
 #### Scenario: Neither transport carries its own decision logic
 
-- **WHEN** the impersonation resolver is inspected (it is the only transport left)
+- **WHEN** the impersonation resolver is inspected (it is the only transport that returns a token)
 - **THEN** it contains neither the permission checks, the vetoes, the token TTL, nor the audit write
 - **AND** it calls the composite handler exactly once per request
 
@@ -367,22 +368,35 @@ issued, no audit row written — rather than falling back to a snapshot it canno
 - **AND** the refusal is distinguishable from the anti-escalation vetoes (V1/V2/V3) and from the
   target existence/active/clientId refusals, since none of those conditions apply here
 
-### Requirement: Ending an impersonation revokes its access token
+### Requirement: The impersonation mutation refuses the session cookie
 
-When the frontend ends an impersonation (stop impersonation, sign-out or session recovery while impersonating), it SHALL revoke the impersonation access token through the revoke flow with `tokenTypeHint` `access_token` before restoring or clearing the operator session. The revocation is best-effort: the local unwind never waits for or depends on it.
+The mutation `oAuthCreateImpersonateToken` returns a token, so it SHALL accept only requests authenticated by an `Authorization` header. A request authenticated by the session cookie SHALL be refused as forbidden before any token is issued. Exception to BR-OAUTH-CREDENTIAL-005: a browser session starts an impersonation through `POST /auth/impersonation`, which returns no token.
+
+#### Scenario: Cookie request
+
+- **WHEN** a script in the page of a permitted operator calls the mutation with the session cookie
+- **THEN** the request is refused, no token is issued and no audit row is written
+
+#### Scenario: Bearer request
+
+- **WHEN** a permitted operator calls the mutation with a Bearer token
+- **THEN** the mutation answers as before
+
+### Requirement: The end of an impersonation revokes its token
+
+When an impersonation of a browser session ends (stop, sign-out or end of the session), the backend SHALL revoke the impersonation access token through the revoke flow with `tokenTypeHint` `access_token`. The revocation is best-effort: the return to the operator never waits for or depends on it. When the session ends because the account of the operator is revoked, that revocation includes the token (`oauth-token-revocation`).
 
 #### Scenario: Stopping an impersonation revokes the impersonation token
 
 - **GIVEN** an operator impersonating an account
 - **WHEN** the operator stops the impersonation
-- **THEN** the impersonation access token is sent to the revoke flow with `tokenTypeHint = "access_token"`
-- **AND** the operator's own credentials are restored regardless of the outcome of that call
+- **THEN** the impersonation access token is revoked with `tokenTypeHint = "access_token"`
+- **AND** the operator's own identity is restored regardless of the outcome of that call
 
-#### Scenario: A stale stash behind the operator's own token revokes nothing
+#### Scenario: A stop without an impersonation revokes nothing
 
-- **GIVEN** an origin stash left in storage while the ACTIVE access token carries no `act` claim
-- **WHEN** stop impersonation is invoked
-- **THEN** it reports failure, sends no revoke request and leaves the active credentials untouched
+- **WHEN** stop is invoked in a session that is not impersonated
+- **THEN** it reports that nothing changed, sends no revoke request and leaves the session untouched
 
 #### Scenario: Signing out while impersonating revokes both credentials
 

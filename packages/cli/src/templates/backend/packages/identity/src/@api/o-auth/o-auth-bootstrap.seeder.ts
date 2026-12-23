@@ -66,7 +66,7 @@ export class OAuthBootstrapSeeder implements OnApplicationBootstrap {
     private readonly createApplicationClientService: OAuthCreateApplicationClientService,
   ) {}
 
-  /** @rule BR-OAUTH-APPLICATION-003 */
+  /** @rule BR-OAUTH-APPLICATION-004 */
   @WithSystemContext('o-auth.bootstrap-seeder')
   async onApplicationBootstrap(): Promise<void> {
     if (!bootstrapSeederIsEnabled()) {

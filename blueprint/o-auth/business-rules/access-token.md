@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - o-auth/access-token
   - o-auth/refresh-token
-last_updated: 2026-12-19
+last_updated: 2026-12-23
 keywords:
   - masking
   - enmascarado
@@ -144,6 +144,7 @@ Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no
 
 ### Reglas relacionadas
 
+- **BR-OAUTH-BROWSERSESSION-001** — excepción: el backend de una aplicación web guarda cifrados los tokens de sus sesiones de navegador. El emisor sigue sin guardarlos.
 - **BR-OAUTH-ACCESSTOKEN-002** — regla derogada que esta sucede.
 - **BR-OAUTH-REFRESHTOKEN-002** — rotación y reutilización del refresh token.
 

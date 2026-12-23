@@ -5,8 +5,10 @@ bounded_contexts:
 aggregates:
   - o-auth/application
   - hub/app
-last_updated: 2026-10-02
+last_updated: 2026-12-23
 keywords:
+  - cliente confidencial
+  - confidential client
   - secret hasheado
   - bcrypt hash
   - enmascarado
@@ -40,6 +42,7 @@ paths:
   - backend/src/@app/o-auth/application/application/paginate/**
   - backend/src/@app/o-auth/shared/functions/o-auth-authenticate-application.function.ts
   - backend/src/@api/o-auth/o-auth-bootstrap.seeder.ts
+  - backend/src/@api/o-auth/o-auth-central-application.initializer.ts
   - backend/test/oauth-bootstrap-seeder-idempotency.e2e-spec.ts
   - backend/src/@app/o-auth/shared/functions/o-auth-identify-client.function.ts
   - backend/src/@app/o-auth/shared/functions/o-auth-parse-basic-auth.function.ts
@@ -56,7 +59,7 @@ paths:
 > - **`@Format`**: decorador Aurora en los handlers de lectura (find, find-by-id, get, paginate) que enmascara los campos de tipo `password` a `undefined` antes de serializar la respuesta.
 > - **`Obj.diff`**: utilidad Aurora que compara payload vs. registro persistido y devuelve solo las claves que cambian. Un campo cuyo valor en el payload es `undefined` (resultado del enmascarado) no aparece en el diff y, por tanto, no se escribe.
 > - **dummy compare**: comparación bcrypt contra un hash fijo sin preimage conocido, ejecutada en el camino "aplicación no encontrada" para igualar el tiempo de respuesta con el camino "secreto incorrecto" y evitar ataques de temporización que revelarían si un `code` existe.
-> - **Seeder de arranque**: `OAuthBootstrapSeeder` solo siembra cuando `o_auth_application` está vacía: la aplicación `aurora` como cliente público (`NONE`, sin secret), su cliente `AUTHORIZATION_CODE` y el pivote. No genera ni reconcilia ningún secret; las bases existentes las lleva a esa forma la migración de datos `spa-public-client`.
+> - **Seeder de arranque**: `OAuthBootstrapSeeder` solo siembra cuando `o_auth_application` está vacía: la aplicación `aurora` como cliente confidencial (`CLIENT_SECRET_BASIC`, con el hash de `OAUTH_APPLICATION_SECRET`), su cliente `AUTHORIZATION_CODE` y el pivote. No reconcilia ningún secret; a las bases existentes las lleva a esa forma la migración de datos `o-auth-confidential-central-application`, y `OAuthCentralApplicationInitializer` guarda el hash que falta.
 
 ---
 
@@ -118,7 +121,7 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 
 ### Reglas relacionadas
 
-- **BR-OAUTH-APPLICATION-003** — complementaria: cómo se persiste, enmascara y compara el secreto cuando existe.
+- **BR-OAUTH-APPLICATION-004** — complementaria: cómo se persiste, enmascara y compara el secreto cuando existe.
 - **BR-OAUTH-APPLICATION-001** — derogada; esta regla recoge su dummy compare y lo extiende al método declarado.
 - **BR-OAUTH-AUTHCODE-003** — el canje del código autentica al cliente por esta regla antes de comprobar el binding.
 - **BR-OAUTH-AUTHCODE-004** — PKCE S256 es lo que protege el canje de un cliente público, que no tiene secreto.
@@ -126,80 +129,59 @@ La autenticación de un cliente en `POST /o-auth/token` y `POST /o-auth/revoke` 
 
 ---
 
-## BR-OAUTH-APPLICATION-003 — El secret de OAuthApplication, cuando existe, se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara; una aplicación `NONE` no tiene secret (sucesora de BR-OAUTH-APPLICATION-001)
+## BR-OAUTH-APPLICATION-004 — El secret de OAuthApplication se persiste con hash bcrypt, se enmascara y solo se compara; el seeder crea `aurora` como cliente confidencial con el secreto del entorno
 
-| Campo     | Valor                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                       |
-| Severidad | `blocking`                                                                                     |
-| Origen    | openspec/changes/archive/2026-10-02-spa-public-client-pkce-login/proposal.md                   |
+| Campo | Valor |
+| --- | --- |
+| Estado | `active` |
+| Severidad | `blocking` |
+| Origen | `openspec/changes/archive/2026-12-23-adopt-full-bff-browser-session/proposal.md` |
 
 ### Enunciado
 
-Cuando una `OAuthApplication` tiene `secret`, se persiste **siempre** como hash bcrypt (coste 10, vía `@ApplySchema` en los handlers de escritura), se enmascara a `undefined` en toda lectura (vía `@Format`) y solo se compara con `bcrypt.compare`; nunca se devuelve legible. El campo es nullable: una aplicación `NONE` no tiene `secret`. El seeder de arranque ya no genera ni reconcilia ningún secret: solo siembra `aurora` como cliente público cuando la tabla de aplicaciones está vacía.
-
-### Diagrama de cascada
-
-```
-Escritura (create/update):
-  payload.secret (plaintext)
-    │
-    ▼ @ApplySchema({ schema: OAuthApplicationFieldSchema })
-    │  → type 'password': bcrypt.hash(plaintext, 10)
-    ▼
-  o_auth_application.secret = '$2b$10$...'
-
-Edición sin tocar el secret:
-  form omite el campo → payload.secret = undefined (enmascarado)
-    │
-    ▼ Obj.diffAtomic(payload, application)
-  el delta no incluye secret → el hash almacenado queda intacto
-
-Lectura (find / find-by-id / get / paginate / delete):
-  @Format(OAuthApplicationFieldSchema) → secret = undefined en la respuesta
-
-Seeder (OnApplicationBootstrap):
-  ¿existe alguna aplicación?
-    ├── sí → no hace nada (ni crea ni reconcilia; bcrypt no se invoca)
-    └── no → UNA transacción: aurora (NONE, sin secret) + cliente AUTHORIZATION_CODE + pivote
-```
+Sucesora de **BR-OAUTH-APPLICATION-003**. Cuando una `OAuthApplication` tiene `secret`, se guarda **siempre** como hash bcrypt (coste 10), se enmascara a `undefined` en toda lectura y solo se compara con `bcrypt.compare`. Una aplicación `NONE` no tiene `secret`. Cambia el arranque: con la tabla de aplicaciones vacía, el seeder crea `aurora` como cliente confidencial (`CLIENT_SECRET_BASIC`) con el hash de `OAUTH_APPLICATION_SECRET`. En modo `local-provider`, el backend no arranca sin `OAUTH_APPLICATION_CODE` y `OAUTH_APPLICATION_SECRET`, y guarda el hash en una `aurora` confidencial que aún no tiene secret. El arranque nunca sustituye un secret guardado.
 
 ### Casos exhaustivos
 
-| #  | Operación | Condición | Resultado |
-| -- | --------- | --------- | --------- |
-| 1  | Alta de aplicación `CLIENT_SECRET_BASIC` | `secret: 'plaintext'` | Se persiste `$2b$10$...`; el plaintext nunca llega a la base de datos |
-| 2  | Edición con secret nuevo | `secret: 'nuevo'` | Se persiste el hash nuevo; el anterior deja de autenticar |
-| 3  | Edición sin secret (el formulario omite el campo) | `secret: undefined` | El delta (`Obj.diffAtomic`) no lo incluye; el hash persistido queda intacto |
-| 4  | Alta o edición de aplicación `NONE` | Sin `secret` (ausente o vacío) | Se persiste con `secret = null` (el saneado de core-back convierte un valor vacío en `null` en un campo `password` nullable); `PasswordTypeHandler` solo hashea un valor no vacío; ninguna ruta lo compara |
-| 5  | Lectura (find, find-by-id, get, paginate, delete) | Cualquier `OAuthApplication` | `secret === undefined` en la respuesta |
-| 6  | Autenticación con secret almacenado | `bcrypt.compare(presentado, hash)` | Coincide: autenticado; no coincide: `invalid_client` (ver BR-OAUTH-APPLICATION-002) |
-| 7  | Intento de averiguar el secret por `where`, `order` o `aggregation` | Cualquier vector de consulta sobre `secret` | Rechazado o sin fuga (ver BR-OAUTH-ACCESSTOKEN-002 y el e2e de propiedades enmascaradas) |
-| 8  | Seeder con tabla `o_auth_application` vacía | Arranque habilitado (`BOOTSTRAP_SEED=true` o `NODE_ENV !== 'production'`) | Crea en UNA transacción `aurora` con `tokenEndpointAuthMethod: NONE` y sin `secret`, el cliente `AUTHORIZATION_CODE` y el pivote |
-| 9  | Seeder con alguna aplicación existente | Segundo arranque, o instalación inicializada | No escribe nada y no llama a bcrypt: la decisión de un operador que editó o borró esas filas se respeta |
-| 10 | Seeder: fallo a mitad de la siembra | Cualquier error al crear cliente o pivote | La transacción deshace todo; la tabla sigue vacía y el siguiente arranque reintenta; el error se registra y no impide arrancar |
-| 11 | Bases de datos existentes | Anteriores a este cambio | Las lleva a esta forma la migración de datos `spa-public-client`, no el seeder |
+| # | Situación | Resultado |
+| - | --- | --- |
+| 1 | Alta de aplicación `CLIENT_SECRET_BASIC` con `secret` | Se guarda `$2b$10$...`; el texto en claro no llega a la base de datos |
+| 2 | Edición con un secret nuevo | Se guarda el hash nuevo; el anterior deja de autenticar |
+| 3 | Edición sin secret (el formulario omite el campo) | El delta no lo incluye; el hash guardado queda intacto |
+| 4 | Alta o edición de aplicación `NONE` sin `secret` | Se guarda `secret = null`; ninguna ruta lo compara |
+| 5 | Lectura (find, find-by-id, get, paginate, delete) | `secret === undefined` en la respuesta |
+| 6 | Autenticación con secret guardado | `bcrypt.compare`: coincide, autenticado; no coincide, `invalid_client` (BR-OAUTH-APPLICATION-002) |
+| 7 | Consulta sobre `secret` en `where`, `order` o `aggregation` | Rechazada o sin fuga |
+| 8 | Seeder habilitado, tabla vacía y `OAUTH_APPLICATION_SECRET` con valor | Crea en una transacción `aurora` confidencial, el cliente `AUTHORIZATION_CODE` y el pivote |
+| 9 | Seeder habilitado, tabla vacía y sin `OAUTH_APPLICATION_SECRET` | No siembra nada y deja un aviso |
+| 10 | Seeder con alguna aplicación existente | No escribe nada, sea cual sea el secreto del entorno |
+| 11 | El seeder falla a mitad de la siembra | La transacción deshace todo; el error se registra y el seeder no impide arrancar |
+| 12 | Modo `local-provider` sin `OAUTH_APPLICATION_CODE` o sin `OAUTH_APPLICATION_SECRET` | El backend no arranca y el error nombra la variable |
+| 13 | Modo `local-provider`, `aurora` confidencial y sin secret (el estado que deja la migración) | El arranque guarda el hash de `OAUTH_APPLICATION_SECRET`, también en producción |
+| 14 | Modo `local-provider` y `aurora` con secret, aunque difiera del entorno | No se sustituye |
+| 15 | `aurora` pública o inexistente | El inicializador no escribe nada |
+| 16 | Modo distinto de `local-provider` | El inicializador no exige variables ni escribe |
 
 ### Tests
 
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'seeds aurora as a public application: NONE and no secret'`
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'never calls bcrypt: there is no secret to hash or compare'`
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'writes nothing: no application, client or pivot'`
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'does not reconcile a secret either: bcrypt is never called'`
+- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'seeds aurora as a confidential application with the secret of the environment'`
+- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'writes nothing, whatever secret the environment holds now'`
 - `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'writes the application, the client and the pivot inside ONE transaction'`
-- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'lets the transaction roll back when the client write fails: the failure propagates through it'`
 - `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'swallows a seeding failure so the application still boots'`
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.spec.ts:'(D6-a) updating name without touching secret — service must NOT receive secret in the delta'`
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.spec.ts:'(D6-b) updating with a new explicit secret — service receives the new value (bcrypt hashed by @Sanitize)'`
-- `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.spec.ts:'declares `secret` as type: "password" (BR-OAUTH-APPLICATION-001)'` — el título cita la regla derogada.
-- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.spec.ts:'accepts a public NONE application without a secret'`
-- `backend/test/acceptance/o-auth/oauth-bootstrap-seeder-idempotency.e2e-spec.ts:'step 1 — aurora is a public client: method NONE and no stored secret'`
+- `backend/src/@api/o-auth/o-auth-bootstrap.seeder.spec.ts:'stores the bcrypt hash of the secret, hashed exactly once'`
+- `backend/src/@api/o-auth/o-auth-central-application.initializer.spec.ts:'stores the bcrypt hash in a confidential aurora that has no secret'`
+- `backend/src/@api/o-auth/o-auth-central-application.initializer.spec.ts:'never replaces a stored secret, also when it differs from the environment'`
+- `backend/src/@api/o-auth/o-auth-central-application.initializer.spec.ts:'writes nothing to a public aurora'`
+- `backend/src/@api/o-auth/o-auth-central-application.initializer.spec.ts:'writes nothing when there is no aurora'`
+- `backend/test/acceptance/o-auth/oauth-bootstrap-seeder-idempotency.e2e-spec.ts:'step 1 — aurora is a confidential client that stores the hash of its secret'`
 - `backend/test/acceptance/o-auth/oauth-bootstrap-seeder-idempotency.e2e-spec.ts:'step 3 — second boot issues NO DB write (application and client rows unchanged)'`
+- `backend/test/acceptance/o-auth/oauth-bootstrap-seeder-idempotency.e2e-spec.ts:'step 5 — the upgrade makes a public aurora confidential and changes no other application'`
+- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.spec.ts:'(D6-a) updating name without touching secret — service must NOT receive secret in the delta'`
 - `backend/test/acceptance/o-auth/masked-property-query-guard.e2e-spec.ts:'vector 4 (iLike prefix oracle): a correct and an incorrect prefix must be indistinguishable'`
 
 ### Reglas relacionadas
 
-- **BR-OAUTH-APPLICATION-001** — derogada. Conserva: hash bcrypt coste 10, enmascarado en lectura, solo comparación, guarda contra sobreescritura enmascarada. Cambia: el secret es nullable, el seeder ya no lo siembra ni lo reconcilia, y el dummy compare pasó a BR-OAUTH-APPLICATION-002.
+- **BR-OAUTH-APPLICATION-003** — regla derogada que esta sucede; su seeder creaba `aurora` como cliente público sin secret.
 - **BR-OAUTH-APPLICATION-002** — el método declarado decide si el secret se exige y se compara.
-- **BR-OAUTH-ACCESSTOKEN-001** y **BR-OAUTH-ACCESSTOKEN-002** — el mismo mecanismo de propiedades enmascaradas y su cierre en el Query DSL.
-- **BR-HUB-APP-003** — la entrega one-time del plaintext en el credential bundle de los satélites (clientes confidenciales).
+- **BR-OAUTH-BROWSERSESSION-001** — `aurora` es confidencial porque su backend guarda los tokens del navegador.
+- **BR-HUB-APP-003** — entrega única del secret en claro a los satélites.

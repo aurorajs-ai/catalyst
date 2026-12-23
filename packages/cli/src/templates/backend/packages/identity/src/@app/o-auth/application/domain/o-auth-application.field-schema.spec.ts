@@ -11,7 +11,7 @@
 import { OAuthApplicationFieldSchema } from './o-auth-application.field-schema.js';
 
 describe('OAuthApplicationFieldSchema', () => {
-  it('declares `secret` as type: "password" (BR-OAUTH-APPLICATION-003)', () => {
+  it('declares `secret` as type: "password" (BR-OAUTH-APPLICATION-004)', () => {
     const secretField = OAuthApplicationFieldSchema.find((field) => field.name === 'secret');
 
     expect(secretField).toBeDefined();

@@ -504,6 +504,7 @@ El servidor solo sintetiza el texto `answer` que produce su propia llamada al mo
 
 ### Reglas relacionadas
 
+- **BR-OAUTH-BROWSERSESSION-001** — la credencial del handshake es un token o la cookie de sesión; la cuenta del turno es la de esa credencial.
 - **BR-TOOLS-ASSISTANT-CONVERSATION-001** — el audio no cambia la API de lectura de turnos ni su permiso: el servidor ya no lee turnos por id para hablarlos.
 - **BR-TOOLS-ASSISTANT-USAGE-014** — el uso de la llamada se registra también cuando el barge-in corta su audio.
 - **BR-TOOLS-ASSISTANT-USAGE-004** — las acciones no se ejecutan por voz; siguen ofrecidas como botones.

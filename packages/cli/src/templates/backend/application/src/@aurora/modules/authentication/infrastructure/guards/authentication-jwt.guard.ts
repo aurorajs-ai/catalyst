@@ -192,7 +192,11 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     return resolution;
   }
 
-  /** Makes the token of the session the token of the request, or renders why there is none. */
+  /**
+   * Makes the token of the session the token of the request, or renders why there is none.
+   *
+   * @rule BR-OAUTH-BROWSERSESSION-004 — another identity key answers 409 and the request does not run.
+   */
   private async resolveSession(
     context: ExecutionContext,
     request: Request,

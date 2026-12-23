@@ -14,7 +14,7 @@ The Aurora frontend SHALL submit username/password credentials by invoking `Auth
 - **WHEN** the user submits the form shown at `/auth/sign-in?continue=<authorize URL>` with a valid username and password of a user without 2FA
 - **THEN** `POST /api/o-auth/sign-in` is sent with the credentials and cookies enabled and answers 204
 - **AND** the browser navigates to the `continue` URL
-- **AND** `TokenStore` is unchanged by the sign-in itself
+- **AND** the session state is unchanged by the sign-in itself
 
 #### Scenario: A 2FA user is asked for the code
 
@@ -52,19 +52,17 @@ The login form SHALL track an in-flight signal that is set to `true` immediately
 
 ### Requirement: 401 GraphQL responses redirect the user to sign-in
 
-The Apollo client SHALL, on an access-expiry `UNAUTHENTICATED` error, FIRST attempt a transparent token refresh and retry the operation (see capability `frontend-transparent-token-refresh`); it MUST route the user to `/auth/sign-in` through the session recovery coordinator's terminal path ONLY when the refresh is unavailable or fails (no refresh token, or the refresh grant returns `invalid_grant`). Redirect is the fallback, not the default behavior.
+The backend renews the access token, so a 401 `invalid_token` response means that the session ended. The client SHALL then clear the session state, inform the user once and navigate to the start of the sign-in, keeping the current URL as the return route. It SHALL NOT attempt a refresh.
 
 #### Scenario: Expired access token is refreshed transparently
 
-- **WHEN** a GraphQL operation returns `UNAUTHENTICATED` because the access token expired and a refresh token is present
-- **THEN** the Apollo `ErrorLink` triggers a transparent refresh and retries the operation
-- **AND** the user is NOT redirected
+- **WHEN** the access token of a live session expires and the user sends a GraphQL operation
+- **THEN** the operation succeeds and the user is NOT redirected
 
 #### Scenario: Refresh failure bounces the user to sign-in
 
-- **WHEN** the transparent refresh is unavailable or fails (no refresh token, or `invalid_grant`)
-- **THEN** the Apollo `ErrorLink` hands the failure to the session recovery coordinator, whose terminal path clears the credentials and navigates
-- **AND** the user is redirected to `/auth/sign-in`
+- **WHEN** a GraphQL operation answers 401 because the session ended
+- **THEN** the session state is cleared, one notice is shown and the user is redirected to the sign-in
 
 ### Requirement: All login UI strings are translatable via Transloco scopes
 
@@ -86,7 +84,7 @@ The sign-in components (`sign-in.component.ts`, `login-form.ts`) SHALL NOT conta
 
 ### Requirement: Successful login navigates to the resolved landing route; failure stays on `/auth/sign-in`
 
-The component layer (NOT the adapter) SHALL handle navigation after a completed login: once `/auth/callback` has stored the tokens it MUST hand the pending `redirectURL` to the landing resolver, which resolves the landing route — a validated `redirectURL` first, then the first role of the session carrying a validated `defaultRedirection`, then `/` — as specified by the capability `frontend-role-ui-preferences`. A failed sign-in performs no navigation and the form remains visible for retry.
+The component layer (NOT the adapter) SHALL handle navigation after a completed login: once the callback has opened the session it MUST hand the pending `redirectURL` to the landing resolver, which resolves the landing route — a validated `redirectURL` first, then the first role of the session carrying a validated `defaultRedirection`, then `/` — as specified by the capability `frontend-role-ui-preferences`. A failed sign-in performs no navigation and the form remains visible for retry.
 
 The navigation MUST be sequenced behind the settled load of the current account, so the role
 preference is read from the session that just signed in. The login form itself performs no landing
@@ -94,17 +92,17 @@ resolution: after a successful sign-in it always follows its `continue` URL.
 
 #### Scenario: Successful login without a redirect parameter honors the role preference
 
-- **WHEN** the callback stores the tokens, no `redirectURL` was pending, and the session's first role declares `defaultRedirection: '/dashboard'`
+- **WHEN** the callback opens the session, no `redirectURL` was pending, and the session's first role declares `defaultRedirection: '/dashboard'`
 - **THEN** the SPA navigates to `/dashboard`
 
 #### Scenario: Successful login with a safe redirect parameter honors it
 
-- **WHEN** the callback stores the tokens after a bounce that recorded `redirectURL=/iam/accounts`
+- **WHEN** the callback opens the session after a bounce that recorded `redirectURL=/iam/accounts`
 - **THEN** the SPA navigates to `/iam/accounts`, regardless of any role preference
 
 #### Scenario: Successful login with neither a parameter nor a role preference navigates home
 
-- **WHEN** the callback stores the tokens, no `redirectURL` was pending, and no role carries a redirection
+- **WHEN** the callback opens the session, no `redirectURL` was pending, and no role carries a redirection
 - **THEN** the SPA navigates to `/`
 
 #### Scenario: The OAuth continue branch is unaffected
@@ -119,82 +117,59 @@ resolution: after a successful sign-in it always follows its `continue` URL.
 - **THEN** the component does NOT navigate
 - **AND** the form remains visible with the email value preserved
 
-### Requirement: The SPA is a public client and carries no client secret
-
-In the local authentication strategy (`environment.authStrategy = 'local'`) the SPA SHALL act as an OAuth public client identified only by `environment.oAuth.applicationCode` (its `client_id`). No environment file, environment type, request header or request body of the SPA SHALL contain an application secret, and no SPA request SHALL carry an HTTP Basic `Authorization` header. The `'password'` strategy SHALL NOT exist.
-
-#### Scenario: No secret in the environments
-
-- **WHEN** every `frontend/src/environments/*.ts` file and the `Environment` type are inspected
-- **THEN** none declares an `applicationSecret` (or any other client secret) field
-
-#### Scenario: No Basic header leaves the SPA
-
-- **WHEN** the SPA signs in, redeems a code, refreshes and signs out
-- **THEN** no outgoing request carries an `Authorization: Basic …` header
-
-#### Scenario: Only two strategies exist
-
-- **WHEN** the `AUTH_STRATEGY` constant is inspected
-- **THEN** it offers exactly `'local'` and `'authorization-code'`
-
 ### Requirement: Protected routes start an authorization request when the session is missing
 
-In the local strategy, the guard wired to the `AUTH_GUARD` token SHALL consult `AuthenticationService.check()` and allow navigation when it resolves `true`. When it resolves `false`, the guard SHALL start an authorization request instead of rendering a login form: it generates a random `state` and a random PKCE `code_verifier` (43–128 characters from the RFC 7636 unreserved set, from a cryptographically secure source), derives `code_challenge = BASE64URL(SHA256(code_verifier))`, stores `{ state, codeVerifier, redirectURL }` in `sessionStorage` (`redirectURL` = the URL the user asked for, except `/sign-out`), and navigates the browser to `{environment.api.rest}/o-auth/authorize` with `response_type=code`, `client_id`, `redirect_uri = {window.location.origin}/auth/callback`, `state`, `code_challenge` and `code_challenge_method=S256`. The backend then either redirects back with a code (live hub session — silent login) or redirects to `/auth/sign-in?continue=<authorize URL>`. Entering `/auth/sign-in` without a safe `continue` SHALL start the same authorization request, so the login form is always reached with a `continue`.
-
-`check()` MUST treat the access token as the only locally-inspectable credential. The refresh token is OPAQUE (RFC 6749 — random bytes, not a JWT), so `check()` MUST NOT run `isTokenExpired()` against it; its validity is discovered only by asking the backend through the session recovery coordinator.
+In both strategies, the guard wired to the `AUTH_GUARD` token SHALL consult `AuthenticationService.check()` and allow navigation when it resolves `true`. When it resolves `false`, the guard SHALL store the requested URL (except `/sign-out`) in `sessionStorage` as `redirectURL` and navigate the browser to `{environment.api.rest}/auth/login`. The backend generates the `state` and the PKCE values and redirects to the authorization endpoint, which then either redirects back with a code (live hub session — silent login) or redirects to the sign-in page. Entering `/auth/sign-in` without a safe `continue` SHALL start the same navigation, so the login form is always reached with a `continue`.
 
 #### Scenario: Unauthenticated navigation starts PKCE
 
 - **WHEN** an unauthenticated user navigates to `/iam/accounts`
-- **THEN** `sessionStorage` holds a fresh `state`, a `code_verifier` and `redirectURL=/iam/accounts`
-- **AND** the browser navigates to `/api/o-auth/authorize` with `code_challenge_method=S256`, the S256 challenge of that verifier, the same `state` and `redirect_uri` ending in `/auth/callback`
+- **THEN** `sessionStorage` holds `redirectURL=/iam/accounts` and no `state` and no `code_verifier`
+- **AND** the browser navigates to `/api/auth/login`
 
 #### Scenario: Every request gets its own verifier and state
 
 - **WHEN** two authorization requests are started
-- **THEN** their `state` values differ and their `code_verifier` values differ
+- **THEN** the backend generates different `state` and `code_challenge` values for each one
 
 #### Scenario: Authenticated user with a valid access token proceeds
 
-- **WHEN** a user with a non-expired access JWT and a stored opaque refresh token navigates to a protected route
-- **THEN** `check()` returns `true` WITHOUT inspecting the refresh token's contents
-- **AND** the route activates
+- **WHEN** a user with a live session navigates to a protected route
+- **THEN** `check()` returns `true` and the route activates
 
 #### Scenario: Sign-in page without continue starts the authorization request
 
 - **WHEN** the user opens `/auth/sign-in` with no `continue` parameter (or an unsafe one)
-- **THEN** the authorization request is started exactly as from the guard
+- **THEN** the browser navigates to `/api/auth/login` exactly as from the guard
 - **AND** the login form is not shown until the backend redirects back with a `continue`
 
 ### Requirement: The SPA redeems the authorization code at `/auth/callback`
 
-The SPA SHALL expose the route `/auth/callback`, reachable without authentication and distinct from the satellite route `/callback` (which keeps redeeming through the BFF). On entry it SHALL read `code` and `state` from the query string and the pending request from `sessionStorage`. When the stored request is absent or its `state` differs from the received one, it SHALL discard the pending request, perform no token request and navigate to `/callback-error`. Otherwise it SHALL POST `application/x-www-form-urlencoded` to `{environment.api.rest}/o-auth/token` with `grant_type=authorization_code`, `code`, `redirect_uri` (the exact value it sent to `/authorize`), `code_verifier` and `client_id`, without any `Authorization` header; on success it SHALL store the returned pair in `TokenStore`, delete the pending request, and hand the stored `redirectURL` to the landing resolver (precedence of BR-IAM-ROLE-001). Any failure of the exchange SHALL delete the pending request and navigate to `/callback-error`; it SHALL NOT restart the authorization request automatically.
+The SPA SHALL expose the route `/auth/callback` for the local strategy and `/callback` for satellites, both reachable without authentication and both with the same behavior. On entry it SHALL read `code` and `state` from the query string and send them once to `POST {environment.api.rest}/auth/token`. On success it SHALL store the returned session state, delete the pending `redirectURL` and hand it to the landing resolver (precedence of BR-IAM-ROLE-001). If `code` or `state` is missing, or the call fails, it SHALL delete the pending `redirectURL` and navigate to `/callback-error`; it SHALL NOT restart the authorization request automatically. The code and the state SHALL NOT stay in the browser history.
 
 #### Scenario: Successful redemption lands on the requested route
 
-- **GIVEN** a pending request `{ state: "s1", codeVerifier: "v1", redirectURL: "/iam/accounts" }`
+- **GIVEN** a pending `redirectURL` of `/iam/accounts`
 - **WHEN** the browser arrives at `/auth/callback?code=c1&state=s1`
-- **THEN** one form-urlencoded POST reaches `/api/o-auth/token` with `grant_type=authorization_code`, `code=c1`, `code_verifier=v1`, `client_id` and the same `redirect_uri`
-- **AND** `TokenStore` holds the returned access and refresh tokens
-- **AND** the landing resolver receives `/iam/accounts` and the pending request is gone
+- **THEN** one POST reaches `/api/auth/token` with `code=c1` and `state=s1`
+- **AND** the landing resolver receives `/iam/accounts` and the pending value is gone
 
 #### Scenario: State mismatch is refused without a token request
 
-- **WHEN** the browser arrives at `/auth/callback?code=c1&state=forged` while the pending `state` is `s1` (or no request is pending)
-- **THEN** no request reaches the token endpoint
+- **WHEN** the browser arrives at `/auth/callback?code=c1&state=forged`
+- **THEN** the backend refuses the call without a token exchange
 - **AND** the user lands on `/callback-error`
 
 #### Scenario: Failed exchange does not loop
 
-- **WHEN** the token endpoint answers with an error
+- **WHEN** `POST /auth/token` answers with an error
 - **THEN** the user lands on `/callback-error`
 - **AND** no new authorization request is started automatically
 
 #### Scenario: Satellite callback is unchanged
 
 - **WHEN** a satellite (`authStrategy = 'authorization-code'`) receives `/callback?code&state`
-- **THEN** it still redeems through its BFF `POST /auth/token`, as before this change
+- **THEN** it redeems through its BFF `POST /auth/token`, as `/auth/callback` does
 
 ### Requirement: The login asks for the second factor
 
@@ -255,3 +230,17 @@ other `continue`, no notice SHALL be shown.
 #### Scenario: Notice text is translated
 - **WHEN** the panel language is Spanish
 - **THEN** the notice comes from the `auth` translation scope, with the host interpolated, and no hardcoded string
+
+### Requirement: The SPA is not an OAuth client
+
+The SPA SHALL send no request to the token endpoint or to the revocation endpoint and SHALL hold no client secret, PKCE verifier or token, in the `'local'` and `'authorization-code'` strategies. Its backend SHALL be the OAuth client in both. The `'password'` strategy SHALL NOT exist.
+
+#### Scenario: No secret in the environments
+
+- **WHEN** every `frontend/src/environments/*.ts` file and the `Environment` type are inspected
+- **THEN** none declares a client secret field
+
+#### Scenario: No token request leaves the SPA
+
+- **WHEN** the user signs in, works past the expiry of the access token and signs out
+- **THEN** no request of the SPA reaches `/api/o-auth/token` or `/api/o-auth/revoke`

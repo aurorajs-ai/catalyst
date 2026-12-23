@@ -97,6 +97,8 @@ export class OAuthBrowserSessionService {
   /**
    * @rule BR-OAUTH-ACCESSTOKEN-004 — the client of the issuer is the one place that stores an
    * access token: encrypted, by the `encrypted` type of the handler schema.
+   * @rule BR-OAUTH-BROWSERSESSION-001 — only the digest of the identifier is stored.
+   * @rule BR-OAUTH-BROWSERSESSION-002 — the expiry is fixed here and nothing moves it.
    */
   async open(input: OAuthOpenBrowserSessionInput): Promise<OAuthOpenedBrowserSession> {
     const sessionToken = randomBytes(32).toString('base64url');
@@ -149,6 +151,8 @@ export class OAuthBrowserSessionService {
    * Makes the session act as the target of an impersonation, under a new identity key. Null when
    * the session is no longer under `identityKey`, the identity that asked for the impersonation.
    * The expiry of the session does not move.
+   *
+   * @rule BR-OAUTH-BROWSERSESSION-004
    */
   async startImpersonation(
     sessionToken: string,
@@ -198,6 +202,8 @@ export class OAuthBrowserSessionService {
   /**
    * One request renews while the others, of this instance or of another, wait for its result. No
    * transaction is open during the grant: the lease is a column, not a row lock.
+   *
+   * @rule BR-OAUTH-BROWSERSESSION-005
    */
   private async renew(
     stale: SessionRow,
@@ -323,6 +329,8 @@ export class OAuthBrowserSessionService {
   /**
    * One conditional `UPDATE`, so concurrent requests restore once; all of them then read the
    * operator under a key that no client holds yet, and none of them runs.
+   *
+   * @rule BR-OAUTH-BROWSERSESSION-004
    */
   private async restoreOperator(row: SessionRow): Promise<SessionRow | null> {
     await this.repository.replaceIdentity(row.id, row.identityKey, operatorIdentity());

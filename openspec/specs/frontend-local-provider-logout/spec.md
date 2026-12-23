@@ -2,39 +2,47 @@
 
 ## Purpose
 TBD - created by archiving change add-local-provider-logout. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Logout revokes the session server-side
 
-`AuthenticationService.signOut()` SHALL attempt server-side revocation of the current refresh token before discarding local credentials, by POSTing `application/x-www-form-urlencoded` `token=<refresh token>` and `client_id=<applicationCode>` to `{environment.api.rest}/o-auth/revoke` (RFC 7009) with no `Authorization` header, so logout ends the token session on the server and not only in the browser.
+`AuthenticationService.signOut()` SHALL call `POST {environment.api.rest}/auth/logout` in both strategies. The backend ends the browser session and revokes its tokens, so logout ends the session on the server and not only in the browser. The client SHALL send no token.
 
 #### Scenario: Revoke is called with the current refresh token
 
-- **WHEN** the user logs out and a refresh token is present in the token store
-- **THEN** `signOut()` sends one form-urlencoded request to `/api/o-auth/revoke` carrying that refresh token and the `client_id`, with no `Authorization` header
-- **AND** then clears the local credentials
+- **WHEN** the user logs out
+- **THEN** `signOut()` sends one request to `/api/auth/logout` with the session cookie and no token
+- **AND** the backend revokes the refresh token of that session
 
-### Requirement: Local credentials are always cleared
+### Requirement: Session state is cleared when the backend confirms the logout
 
-Logout SHALL clear the local credentials regardless of the revoke call's outcome (best-effort): a network or server error during revoke MUST NOT leave the user in a logged-in client state.
+Logout SHALL clear the session state of the client when the backend confirms the end of the session. The session cookie is `HttpOnly`, so only the backend can end the session: when the call fails, the client MUST NOT report a completed logout. It SHALL keep the session state, tell the user that the session can still be open, and offer to try again.
 
 #### Scenario: Revoke call fails
 
-- **WHEN** the revocation request errors (network or server failure)
-- **THEN** `signOut()` still clears the local token store
-- **AND** completes the logout as successful from the client's perspective
+- **WHEN** the logout request errors (network or server failure)
+- **THEN** `signOut()` emits the error and leaves the session state unchanged
+- **AND** `/sign-out` shows that the logout did not complete, with a retry action
+- **AND** the browser does not navigate to `/api/auth/logout`
+
+#### Scenario: The user tries again
+
+- **WHEN** the user activates the retry action and the backend confirms the end of the session
+- **THEN** the session state is cleared and the logout continues with the redirect
 
 ### Requirement: Logout trigger and redirect
 
-The application SHALL provide a logout trigger at the `/sign-out` route that invokes `signOut()`. In the local strategy it SHALL then end the hub session by navigating the browser to `{environment.api.rest}/o-auth/logout?client_id=<applicationCode>&post_logout_redirect_uri=<window.location.origin>/signed-out` (capability `oauth-rp-initiated-logout`), so a later authorization request cannot sign the user back in silently with a surviving `hub_session` cookie. The satellite strategy keeps navigating to its own BFF logout endpoint.
+The application SHALL provide a logout trigger at the `/sign-out` route that invokes `signOut()`. In both strategies, after the backend confirms the end of the session, it SHALL navigate the browser to `{environment.api.rest}/auth/logout`, which redirects to the logout endpoint of the issuer (capability `oauth-rp-initiated-logout`), so a later authorization request cannot sign the user back in silently with a surviving `hub_session` cookie.
 
 #### Scenario: Navigating to sign-out logs the user out
 
 - **WHEN** the user navigates to `/sign-out` in the local strategy
 - **THEN** `signOut()` runs
-- **AND** the browser navigates to `/api/o-auth/logout` with the `client_id` and a `post_logout_redirect_uri` ending in `/signed-out`
+- **AND** the browser navigates to `/api/auth/logout`, which redirects to `/api/o-auth/logout` with the `client_id` and a `post_logout_redirect_uri` ending in `/signed-out`
 - **AND** the user ends on `/signed-out` with the `hub_session` row revoked
 
 #### Scenario: After logout the guard blocks protected routes
 
-- **WHEN** a logged-out user (no local credentials, hub session revoked) attempts to navigate to a guarded route
+- **WHEN** a logged-out user (no browser session, hub session revoked) attempts to navigate to a guarded route
 - **THEN** the authorization request ends on `/auth/sign-in?continue=…` and the login form is shown

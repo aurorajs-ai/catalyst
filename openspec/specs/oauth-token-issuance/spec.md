@@ -242,7 +242,7 @@ obligation covers every writer of the aggregate: the three grants and the impers
 
 ### Requirement: Rate limiting on `/api/oauth/token`
 
-The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler`. The limit SHALL default to 5 requests per 60_000 ms (1 minute) per remote IP address, configurable via env vars `THROTTLE_OAUTH_TOKEN_LIMIT` (default 5) and `THROTTLE_OAUTH_TOKEN_TTL_MS` (default 60000). Requests in excess of the limit MUST be rejected with HTTP 429 and the standard `Retry-After` header. No other endpoint in the application is required to carry rate limiting in this phase.
+The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler`. The limit SHALL default to 5 requests per 60_000 ms (1 minute) per remote IP address, configurable via env vars `THROTTLE_OAUTH_TOKEN_LIMIT` (default 5) and `THROTTLE_OAUTH_TOKEN_TTL_MS` (default 60000). Requests in excess of the limit MUST be rejected with HTTP 429 and the standard `Retry-After` header. A request with HTTP Basic whose `client_id` is a registered application that declares `CLIENT_SECRET_BASIC` SHALL have its own budget instead, counted per `client_id` and IP address, configurable via `THROTTLE_OAUTH_CONFIDENTIAL_CLIENT_LIMIT` (default 120) with the same window, because one satellite backend renews the sessions of all its users from one address. HTTP Basic with any other `client_id` SHALL spend the budget of the IP address, so a caller cannot open a new budget with an invented name. The budget can thus show that a confidential `client_id` exists: a `client_id` is a public identifier, not a secret. No other endpoint in the application is required to carry rate limiting in this phase.
 
 #### Scenario: 6th request within 1 minute throttled
 
@@ -255,6 +255,26 @@ The endpoint `POST /api/oauth/token` MUST be rate-limited via `@nestjs/throttler
 - **WHEN** the application boots with `THROTTLE_OAUTH_TOKEN_LIMIT=100`
 - **THEN** 100 requests within the TTL window are processed
 - **AND** the 101st is throttled
+
+#### Scenario: A satellite renews many sessions
+
+- **WHEN** one satellite backend sends 60 refresh grants with HTTP Basic within 60 seconds with defaults
+- **THEN** none of them is throttled
+
+#### Scenario: The confidential budget has a limit
+
+- **WHEN** one address sends 121 requests with HTTP Basic for the same `client_id` within 60 seconds with defaults
+- **THEN** the last one returns HTTP 429, whether or not the secret is correct
+
+#### Scenario: Invented client names share the budget of the address
+
+- **WHEN** one address sends 6 requests with HTTP Basic within 60 seconds with defaults, each with a different `client_id` that no application has
+- **THEN** the 6th returns HTTP 429
+
+#### Scenario: HTTP Basic for a public application
+
+- **WHEN** one address sends 6 requests with HTTP Basic for an application that declares `NONE` within 60 seconds with defaults
+- **THEN** the 6th returns HTTP 429
 
 ### Requirement: Every token issuance refreshes the account's `dPermissions` snapshot
 
@@ -426,12 +446,12 @@ A public client is identified, not authenticated: the guarantees of a code excha
 
 #### Scenario: Public client exchanges a code without a secret
 
-- **WHEN** `POST /api/o-auth/token` carries no `Authorization` header, `client_id=aurora` in the form body, `grant_type=authorization_code`, a valid code, its `redirect_uri` and a matching `code_verifier`, and the `aurora` application declares `NONE`
+- **WHEN** `POST /api/o-auth/token` carries no `Authorization` header, `client_id=aurora-mobile` in the form body, `grant_type=authorization_code`, a valid code, its `redirect_uri` and a matching `code_verifier`, and the `aurora-mobile` application declares `NONE`
 - **THEN** the response is HTTP 200 with `{ access_token, token_type: "Bearer", expires_in, refresh_token }`
 
 #### Scenario: Public client refreshes without a secret
 
-- **WHEN** `POST /api/o-auth/token` carries `client_id=aurora` in the form body, `grant_type=refresh_token` and a live refresh token issued to a client of `aurora`, which declares `NONE`
+- **WHEN** `POST /api/o-auth/token` carries `client_id=aurora-mobile` in the form body, `grant_type=refresh_token` and a live refresh token issued to a client of `aurora-mobile`, which declares `NONE`
 - **THEN** the response is HTTP 200 with a rotated pair
 
 #### Scenario: Public client presenting Basic credentials is rejected
