@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@carlos'
 created_date: '2026-12-22T19:13:55Z'
-updated_date: '2026-12-23T11:28:02Z'
+updated_date: '2026-12-23T15:16:10Z'
 labels:
   - tier:complex
   - lane:frontier
@@ -20,6 +20,7 @@ dependencies:
   - T-472
 references:
   - https://github.com/aurorajs-ai/catalyst/pull/11
+  - https://github.com/aurorajs-ai/catalyst/pull/18
 documentation:
   - openspec/changes/add-agent-manager/proposal.md
   - openspec/changes/add-agent-manager/design.md
@@ -78,10 +79,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -98,4 +99,17 @@ Evidencia de los criterios (2026-12-23):
 #9 Manual de tools: actualizados agent, assistant-conversation, assistant-usage y assistant-usage-policy (es y en), y el recorrido guiado de agent.
 #10 Manual de business-partner-portal: sin cambios; el diff no toca sus pantallas.
 #8 queda abierto: se cierra después de fusionar la PR.
+
+PR #18 abierta. El criterio #8 (documentación técnica) queda pendiente hasta después de fusionar. Prettier pasa en el diff salvo backend/src/@bridges/providers/index.ts, que conserva su orden a propósito, y dos snapshots de Drizzle generados. Lectura real (tarea 11.1): tres facturas y una pregunta al asistente, siete ejecuciones completadas.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca autorización, .claude/skills/ y package.json, y pide decisiones de una persona
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 6 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #18
 <!-- SECTION:NOTES:END -->
